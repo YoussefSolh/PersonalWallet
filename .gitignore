@@ -35,3 +35,4 @@ client_secret_*.json
 *.hprof
 /.claude/settings.local.json
 /nul
+keystore.properties

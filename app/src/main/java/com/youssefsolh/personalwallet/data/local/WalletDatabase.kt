@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
         CurrencyEntity::class
     ],
     version = WalletDatabase.VERSION,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class WalletDatabase : RoomDatabase() {
     abstract fun walletDao(): WalletDao

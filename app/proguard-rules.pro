@@ -141,9 +141,18 @@
 # ===================================
 # SQLCipher Database Encryption
 # ===================================
--keep class net.sqlcipher.** { *; }
--keep class net.sqlcipher.database.** { *; }
--dontwarn net.sqlcipher.**
+# sqlcipher-android (net.zetetic) calls back into Java from JNI, so its classes
+# must keep their names and members.
+-keep class net.zetetic.database.** { *; }
+-dontwarn net.zetetic.database.**
+
+# ===================================
+# Strip verbose logging from release builds (debug logs include account emails)
+# ===================================
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+}
 
 # ===================================
 # Optimization Settings
