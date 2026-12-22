@@ -6,6 +6,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -25,6 +27,8 @@ fun DashboardScreen(
     onNavigateToWalletDetail: (String) -> Unit,
     onNavigateToAddWallet: () -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToReports: () -> Unit = {},
+    onNavigateToDebts: () -> Unit = {},
     viewModel: WalletListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,6 +38,12 @@ fun DashboardScreen(
             TopAppBar(
                 title = { Text("Personal Wallet") },
                 actions = {
+                    IconButton(onClick = onNavigateToReports) {
+                        Icon(Icons.Default.PieChart, contentDescription = "Reports")
+                    }
+                    IconButton(onClick = onNavigateToDebts) {
+                        Icon(Icons.Default.Handshake, contentDescription = "Debts")
+                    }
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }

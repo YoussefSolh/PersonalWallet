@@ -36,6 +36,7 @@ class WalletDetailViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
+    private val deleteWalletUseCase: com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase,
     private val csvExporter: CsvExporter
 ) : ViewModel() {
 
@@ -43,12 +44,23 @@ class WalletDetailViewModel @Inject constructor(
     val uiState: StateFlow<WalletDetailUiState> = _uiState.asStateFlow()
 
     private val _searchQuery = MutableStateFlow("")
-    private val _filterType = MutableStateFlow<TransactionType?>(null)
+    private val _filters = MutableStateFlow(TransactionFilters())
     private val walletIdFlow = MutableStateFlow<String?>(null)
     private val reloadTick = MutableStateFlow(0)
 
     init {
         observeTransactions()
+        viewModelScope.launch {
+            runCatching {
+                categoryRepository.getAllCategories().collect { categories ->
+                    _uiState.value = _uiState.value.copy(
+                        categories = categories.filterNot {
+                            it.id in com.youssefsolh.personalwallet.domain.model.SystemCategories.ids
+                        }
+                    )
+                }
+            }
+        }
     }
 
     /**
@@ -61,15 +73,17 @@ class WalletDetailViewModel @Inject constructor(
             combine(
                 walletIdFlow.filterNotNull(),
                 _searchQuery.debounce(300),
-                _filterType,
+                _filters,
                 reloadTick
-            ) { id, query, type, _ -> Triple(id, query, type) }
-                .flatMapLatest { (id, query, type) ->
+            ) { id, query, filters, _ -> Triple(id, query, filters) }
+                .flatMapLatest { (id, query, filters) ->
                     flow {
                         emitAll(
                             transactionRepository.getTransactionsByWalletFiltered(
                                 walletId = id,
-                                type = type,
+                                type = filters.type,
+                                categoryId = filters.categoryId,
+                                startDate = filters.period.startMillis(System.currentTimeMillis()),
                                 searchQuery = query.ifBlank { null }
                             ).map { id to it }
                         )
@@ -104,8 +118,27 @@ class WalletDetailViewModel @Inject constructor(
     }
 
     fun onFilterTypeChanged(type: TransactionType?) {
-        _filterType.value = type
+        _filters.value = _filters.value.copy(type = type)
         _uiState.value = _uiState.value.copy(filterType = type)
+    }
+
+    fun onCategoryFilterChanged(categoryId: String?) {
+        _filters.value = _filters.value.copy(categoryId = categoryId)
+        _uiState.value = _uiState.value.copy(categoryFilterId = categoryId)
+    }
+
+    fun onPeriodChanged(period: TransactionPeriod) {
+        _filters.value = _filters.value.copy(period = period)
+        _uiState.value = _uiState.value.copy(period = period)
+    }
+
+    fun clearFilters() {
+        _filters.value = TransactionFilters()
+        _uiState.value = _uiState.value.copy(
+            filterType = null,
+            categoryFilterId = null,
+            period = TransactionPeriod.ALL
+        )
     }
 
     fun loadWallet(walletId: String) {
@@ -126,14 +159,28 @@ class WalletDetailViewModel @Inject constructor(
         }
     }
 
+    /** Deletes the wallet being viewed; [onDeleted] runs once it is gone. */
+    fun deleteWallet(onDeleted: () -> Unit) {
+        val id = walletIdFlow.value ?: return
+        viewModelScope.launch {
+            deleteWalletUseCase(id).fold(
+                onSuccess = { onDeleted() },
+                onFailure = { e ->
+                    _uiState.value = _uiState.value.copy(message = e.message ?: "Couldn't delete the wallet")
+                }
+            )
+        }
+    }
+
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
             deleteTransactionUseCase(transaction).onSuccess {
                 // Reload wallet to get updated balance
                 uiState.value.wallet?.let { loadWallet(it.id) }
             }.onFailure { error ->
+                // A refused delete is a message, not a screen-wide error
                 _uiState.value = _uiState.value.copy(
-                    error = error.message ?: "Failed to delete transaction"
+                    message = error.message ?: "Failed to delete transaction"
                 )
             }
         }
@@ -189,6 +236,10 @@ class WalletDetailViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(exportSuccess = null)
     }
 
+    fun clearMessage() {
+        _uiState.value = _uiState.value.copy(message = null)
+    }
+
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
     }
@@ -224,12 +275,47 @@ data class TransactionWithCategory(
         get() = isIncoming
 }
 
+data class TransactionFilters(
+    val type: TransactionType? = null,
+    val categoryId: String? = null,
+    val period: TransactionPeriod = TransactionPeriod.ALL
+)
+
+enum class TransactionPeriod(val label: String) {
+    ALL("All time"),
+    THIS_MONTH("This month"),
+    LAST_30_DAYS("Last 30 days"),
+    THIS_YEAR("This year");
+
+    /** Start of the period in device local time, or null for no lower bound. */
+    fun startMillis(now: Long): Long? {
+        val calendar = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        fun startOfDay() = calendar.apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        return when (this) {
+            ALL -> null
+            THIS_MONTH -> startOfDay().apply { set(java.util.Calendar.DAY_OF_MONTH, 1) }.timeInMillis
+            LAST_30_DAYS -> startOfDay().apply { add(java.util.Calendar.DAY_OF_YEAR, -29) }.timeInMillis
+            THIS_YEAR -> startOfDay().apply { set(java.util.Calendar.DAY_OF_YEAR, 1) }.timeInMillis
+        }
+    }
+}
+
 data class WalletDetailUiState(
     val wallet: Wallet? = null,
     val transactionsWithCategories: List<TransactionWithCategory> = emptyList(),
     val searchQuery: String = "",
     val filterType: TransactionType? = null,
+    val categoryFilterId: String? = null,
+    val period: TransactionPeriod = TransactionPeriod.ALL,
+    val categories: List<Category> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val exportSuccess: String? = null
+    val exportSuccess: String? = null,
+    /** One-off message for a snackbar, e.g. a refused delete. */
+    val message: String? = null
 )

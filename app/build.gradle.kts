@@ -170,6 +170,8 @@ dependencies {
 
     // Security & Biometric
     implementation(libs.androidx.biometric)
+    // The app theme extends Theme.AppCompat and MainActivity is a FragmentActivity (needed by BiometricPrompt)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.security)
 
     // Serialization

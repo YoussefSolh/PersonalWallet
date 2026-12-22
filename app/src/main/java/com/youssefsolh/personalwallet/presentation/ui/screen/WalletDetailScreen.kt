@@ -29,6 +29,10 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransactionWithCategory
+import com.youssefsolh.personalwallet.presentation.viewmodel.TransactionPeriod
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailViewModel
 import androidx.compose.ui.graphics.Color as ComposeColor
 
@@ -46,6 +50,29 @@ fun WalletDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var selectedTransactionWithCategory by remember { mutableStateOf<TransactionWithCategory?>(null) }
+    var showDeleteWalletDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteWalletDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteWalletDialog = false },
+            title = { Text("Delete wallet?") },
+            text = {
+                Text(
+                    "\"${uiState.wallet?.name ?: "This wallet"}\" and its income and expenses will be deleted. " +
+                        "Transfers to and from other wallets are kept so their balances stay correct."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteWalletDialog = false
+                    viewModel.deleteWallet(onDeleted = onNavigateBack)
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteWalletDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showFilterDialog by remember { mutableStateOf(false) }
     var showSearchBar by remember { mutableStateOf(false) }
@@ -61,6 +88,13 @@ fun WalletDetailScreen(
         uiState.exportSuccess?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.clearExportSuccess()
+        }
+    }
+
+    LaunchedEffect(uiState.message) {
+        uiState.message?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.clearMessage()
         }
     }
 
@@ -102,6 +136,9 @@ fun WalletDetailScreen(
                     }
                     IconButton(onClick = { onNavigateToTransfer(walletId) }) {
                         Icon(Icons.Default.SwapHoriz, contentDescription = "Transfer")
+                    }
+                    IconButton(onClick = { showDeleteWalletDialog = true }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete wallet")
                     }
                 }
             )
@@ -354,51 +391,73 @@ fun WalletDetailScreen(
                     if (showFilterDialog) {
                         AlertDialog(
                             onDismissRequest = { showFilterDialog = false },
-                            title = { Text("Filter Transactions") },
+                            title = { Text("Filter transactions") },
                             text = {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("Select transaction type:")
+                                Column(
+                                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text("Type", style = MaterialTheme.typography.titleSmall)
+                                    Row(
+                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        listOf(
+                                            null to "All",
+                                            TransactionType.INCOME to "Income",
+                                            TransactionType.EXPENSE to "Expense",
+                                            TransactionType.TRANSFER to "Transfer"
+                                        ).forEach { (type, label) ->
+                                            FilterChip(
+                                                selected = uiState.filterType == type,
+                                                onClick = { viewModel.onFilterTypeChanged(type) },
+                                                label = { Text(label) }
+                                            )
+                                        }
+                                    }
 
-                                    FilterChip(
-                                        selected = uiState.filterType == null,
-                                        onClick = {
-                                            viewModel.onFilterTypeChanged(null)
-                                            showFilterDialog = false
-                                        },
-                                        label = { Text("All") }
-                                    )
+                                    Text("Period", style = MaterialTheme.typography.titleSmall)
+                                    Row(
+                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        TransactionPeriod.entries.forEach { period ->
+                                            FilterChip(
+                                                selected = uiState.period == period,
+                                                onClick = { viewModel.onPeriodChanged(period) },
+                                                label = { Text(period.label) }
+                                            )
+                                        }
+                                    }
 
-                                    FilterChip(
-                                        selected = uiState.filterType == TransactionType.INCOME,
-                                        onClick = {
-                                            viewModel.onFilterTypeChanged(TransactionType.INCOME)
-                                            showFilterDialog = false
-                                        },
-                                        label = { Text("Income") }
-                                    )
-
-                                    FilterChip(
-                                        selected = uiState.filterType == TransactionType.EXPENSE,
-                                        onClick = {
-                                            viewModel.onFilterTypeChanged(TransactionType.EXPENSE)
-                                            showFilterDialog = false
-                                        },
-                                        label = { Text("Expense") }
-                                    )
-
-                                    FilterChip(
-                                        selected = uiState.filterType == TransactionType.TRANSFER,
-                                        onClick = {
-                                            viewModel.onFilterTypeChanged(TransactionType.TRANSFER)
-                                            showFilterDialog = false
-                                        },
-                                        label = { Text("Transfer") }
-                                    )
+                                    Text("Category", style = MaterialTheme.typography.titleSmall)
+                                    Row(
+                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        FilterChip(
+                                            selected = uiState.categoryFilterId == null,
+                                            onClick = { viewModel.onCategoryFilterChanged(null) },
+                                            label = { Text("All") }
+                                        )
+                                        uiState.categories.forEach { category ->
+                                            FilterChip(
+                                                selected = uiState.categoryFilterId == category.id,
+                                                onClick = { viewModel.onCategoryFilterChanged(category.id) },
+                                                label = { Text("${category.icon} ${category.name}") }
+                                            )
+                                        }
+                                    }
                                 }
                             },
                             confirmButton = {
                                 TextButton(onClick = { showFilterDialog = false }) {
-                                    Text("Close")
+                                    Text("Done")
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { viewModel.clearFilters() }) {
+                                    Text("Clear")
                                 }
                             }
                         )

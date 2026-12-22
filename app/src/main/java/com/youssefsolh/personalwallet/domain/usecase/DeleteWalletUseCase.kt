@@ -1,0 +1,28 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import javax.inject.Inject
+
+/**
+ * Deletes a wallet (soft delete) together with its own income and expense rows.
+ *
+ * Transfers to and from other wallets are kept: they moved real money in or out of
+ * wallets that still exist, so removing them would change those balances. They show
+ * the deleted wallet as "Deleted wallet".
+ */
+class DeleteWalletUseCase @Inject constructor(
+    private val walletRepository: WalletRepository,
+    private val transactionRepository: TransactionRepository,
+    private val transactionRunner: TransactionRunner
+) {
+    suspend operator fun invoke(walletId: String): Result<Unit> = runCatching {
+        transactionRunner.runInTransaction {
+            walletRepository.getWalletById(walletId)
+                ?: throw IllegalStateException("This wallet no longer exists")
+            transactionRepository.deleteIncomeAndExpensesForWallet(walletId)
+            walletRepository.deleteWallet(walletId)
+        }
+    }
+}

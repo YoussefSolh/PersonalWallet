@@ -72,4 +72,12 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE userId = :userId")
     suspend fun deleteAllTransactionsForUser(userId: String)
 
+    @Query("""
+        UPDATE transactions SET isDeleted = 1, updatedAt = :timestamp
+        WHERE userId = :userId AND isDeleted = 0
+        AND type IN ('INCOME', 'EXPENSE')
+        AND (fromWalletId = :walletId OR toWalletId = :walletId)
+    """)
+    suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
+
 }

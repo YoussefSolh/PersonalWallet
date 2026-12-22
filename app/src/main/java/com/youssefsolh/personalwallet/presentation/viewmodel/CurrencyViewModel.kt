@@ -15,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CurrencyViewModel @Inject constructor(
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val setDefaultCurrencyUseCase: com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CurrencyUiState())
@@ -126,6 +127,14 @@ class CurrencyViewModel @Inject constructor(
     fun deleteCurrency(code: String) {
         viewModelScope.launch {
             currencyRepository.deleteCurrency(code).onFailure { error ->
+                _uiState.value = _uiState.value.copy(error = error.message)
+            }
+        }
+    }
+
+    fun setDefaultCurrency(code: String) {
+        viewModelScope.launch {
+            setDefaultCurrencyUseCase(code).onFailure { error ->
                 _uiState.value = _uiState.value.copy(error = error.message)
             }
         }

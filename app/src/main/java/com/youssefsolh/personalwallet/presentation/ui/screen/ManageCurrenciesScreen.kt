@@ -29,6 +29,7 @@ fun ManageCurrenciesScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var currencyToDelete by remember { mutableStateOf<Currency?>(null) }
+    var currencyToMakeDefault by remember { mutableStateOf<com.youssefsolh.personalwallet.domain.model.Currency?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiState.error) {
@@ -103,6 +104,11 @@ fun ManageCurrenciesScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                            if (!currency.isDefault) {
+                                TextButton(onClick = { currencyToMakeDefault = currency }) {
+                                    Text("Make default")
+                                }
+                            }
                             if (!currency.isDefault && !currency.isSystemCurrency) {
                                 IconButton(onClick = { currencyToDelete = currency }) {
                                     Icon(Icons.Default.Delete, "Delete")
@@ -113,6 +119,28 @@ fun ManageCurrenciesScreen(
                 }
             }
         }
+    }
+
+    currencyToMakeDefault?.let { currency ->
+        AlertDialog(
+            onDismissRequest = { currencyToMakeDefault = null },
+            title = { Text("Make ${currency.code} the default?") },
+            text = {
+                Text(
+                    "Totals and reports will be shown in ${currency.code}. Every exchange rate is recalculated " +
+                        "against ${currency.code}, so conversions between currencies stay the same."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setDefaultCurrency(currency.code)
+                    currencyToMakeDefault = null
+                }) { Text("Make default") }
+            },
+            dismissButton = {
+                TextButton(onClick = { currencyToMakeDefault = null }) { Text("Cancel") }
+            }
+        )
     }
 
     currencyToDelete?.let { currency ->

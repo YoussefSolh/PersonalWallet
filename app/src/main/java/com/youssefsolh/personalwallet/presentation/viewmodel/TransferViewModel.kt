@@ -59,7 +59,7 @@ class TransferViewModel @Inject constructor(
         val state = _uiState.value
         val fromWallet = state.fromWallet
         val toWallet = state.toWallet
-        val amount = state.amount.toBigDecimalOrNull()
+        val amount = com.youssefsolh.personalwallet.domain.util.MoneyParser.parseOrNull(state.amount)
 
         if (fromWallet == null || toWallet == null || amount == null || amount <= BigDecimal.ZERO) {
             _uiState.value = state.copy(convertedAmount = null)
@@ -93,12 +93,17 @@ class TransferViewModel @Inject constructor(
         val convertedAmount = amountInDefault.multiply(toCurrency.exchangeRateToDefault)
             .setScale(2, BigDecimal.ROUND_HALF_UP)
 
-        _uiState.value = state.copy(convertedAmount = convertedAmount)
+        _uiState.value = state.copy(
+            convertedAmount = convertedAmount,
+            // Follow the rate until the user types their own figure
+            destinationAmount = if (state.destinationEdited) state.destinationAmount else convertedAmount.toPlainString()
+        )
     }
 
     fun onFromWalletSelected(wallet: Wallet) {
         _uiState.value = _uiState.value.copy(
             fromWallet = wallet,
+            destinationEdited = false,
             errorMessage = null
         )
         calculateConvertedAmount()
@@ -107,6 +112,7 @@ class TransferViewModel @Inject constructor(
     fun onToWalletSelected(wallet: Wallet) {
         _uiState.value = _uiState.value.copy(
             toWallet = wallet,
+            destinationEdited = false,
             errorMessage = null
         )
         calculateConvertedAmount()
@@ -118,6 +124,15 @@ class TransferViewModel @Inject constructor(
             errorMessage = null
         )
         calculateConvertedAmount()
+    }
+
+    /** The amount the destination actually received, when the bank's rate differs from the stored one. */
+    fun onDestinationAmountChanged(text: String) {
+        _uiState.value = _uiState.value.copy(
+            destinationAmount = text,
+            destinationEdited = true,
+            errorMessage = null
+        )
     }
 
     fun onDescriptionChanged(description: String) {
@@ -150,10 +165,24 @@ class TransferViewModel @Inject constructor(
             return
         }
 
-        val amount = state.amount.toBigDecimalOrNull()
-        if (amount == null || amount <= BigDecimal.ZERO) {
-            _uiState.value = state.copy(errorMessage = "Please enter valid amount")
-            return
+        val amount = when (val parsed = com.youssefsolh.personalwallet.domain.util.MoneyParser.parse(state.amount)) {
+            is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Ok -> parsed.value
+            is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Error -> {
+                _uiState.value = state.copy(errorMessage = parsed.message)
+                return
+            }
+        }
+
+        // Only cross-currency transfers carry a separate received amount
+        var destinationAmount: BigDecimal? = null
+        if (state.fromWallet.currency != state.toWallet.currency && state.destinationAmount.isNotBlank()) {
+            destinationAmount = when (val parsed = com.youssefsolh.personalwallet.domain.util.MoneyParser.parse(state.destinationAmount)) {
+                is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Ok -> parsed.value
+                is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Error -> {
+                    _uiState.value = state.copy(errorMessage = "Amount received: ${parsed.message}")
+                    return
+                }
+            }
         }
 
         if (amount > state.fromWallet.balance && !state.isDebt) {
@@ -178,7 +207,8 @@ class TransferViewModel @Inject constructor(
                 fromWalletId = state.fromWallet.id,
                 toWalletId = state.toWallet.id,
                 isDebt = state.isDebt,
-                debtSettled = false
+                debtSettled = false,
+                destinationAmount = destinationAmount
             )
 
             val result = addTransactionUseCase(transaction)
@@ -206,5 +236,8 @@ data class TransferUiState(
     val isDebt: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val convertedAmount: BigDecimal? = null
+    val convertedAmount: BigDecimal? = null,
+    /** Text of the "amount received" field; follows [convertedAmount] until edited. */
+    val destinationAmount: String = "",
+    val destinationEdited: Boolean = false
 )

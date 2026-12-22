@@ -21,4 +21,10 @@ class UserDataRepositoryImpl @Inject constructor(
         transactionDao.reassignUser(fromUserIds, toUserId)
         categoryDao.reassignUser(fromUserIds, toUserId)
     }
+
+    override suspend fun deleteAllData(userId: String) {
+        transactionDao.deleteAllTransactionsForUser(userId)
+        walletDao.deleteAllWalletsForUser(userId)
+        categoryDao.deleteAllCategoriesForUser(userId)
+    }
 }

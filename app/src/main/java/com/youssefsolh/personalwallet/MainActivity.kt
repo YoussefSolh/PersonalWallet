@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import android.view.WindowManager
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.LockScreen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,7 +41,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var userPreferences: UserPreferences
@@ -52,11 +55,31 @@ class MainActivity : ComponentActivity() {
             val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
 
             val startupState by startupViewModel.state.collectAsState()
+            val lockEnabled by userPreferences.appLockEnabled.collectAsState(initial = null)
+            val unlocked by AppLock.unlocked.collectAsState()
+
+            // Keep wallet contents out of screenshots and the recent-apps preview while locking is on
+            LaunchedEffect(lockEnabled) {
+                if (lockEnabled == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
             var recoveryNotice by remember { mutableStateOf<String?>(null) }
 
             PersonalWalletTheme(themeMode = themeMode) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    when (val state = startupState) {
+                    if (lockEnabled == null) {
+                        Box(
+                            modifier = Modifier.fillMaxSize().padding(innerPadding),
+                            contentAlignment = Alignment.Center
+                        ) { CircularProgressIndicator() }
+                    } else if (lockEnabled == true && !unlocked) {
+                        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                            LockScreen(this@MainActivity)
+                        }
+                    } else when (val state = startupState) {
                         is StartupState.Loading -> Box(
                             modifier = Modifier.fillMaxSize().padding(innerPadding),
                             contentAlignment = Alignment.Center
@@ -83,7 +106,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (recoveryNotice != null) {
+                if (recoveryNotice != null && (lockEnabled != true || unlocked)) {
                     AlertDialog(
                         onDismissRequest = {},
                         title = { Text("Wallet data couldn't be unlocked") },
@@ -104,5 +127,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppLock.onAppShown()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AppLock.onAppHidden()
     }
 }

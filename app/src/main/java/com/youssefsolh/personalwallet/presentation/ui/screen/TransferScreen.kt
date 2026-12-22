@@ -173,39 +173,26 @@ fun TransferScreen(
                 singleLine = true
             )
 
-            // Show converted amount if currencies differ
+            // Cross-currency: show the amount received, editable when the real rate differed
             if (uiState.convertedAmount != null && uiState.toWallet != null) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = "Destination will receive:",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                text = "${getCurrencySymbol(uiState.toWallet!!.currency)}${uiState.convertedAmount}",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                OutlinedTextField(
+                    value = uiState.destinationAmount,
+                    onValueChange = viewModel::onDestinationAmountChanged,
+                    label = { Text("Amount received") },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    prefix = { Text(getCurrencySymbol(uiState.toWallet!!.currency)) },
+                    supportingText = {
                         Text(
-                            text = "≈",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            if (uiState.destinationEdited) {
+                                "At the stored rate: ${getCurrencySymbol(uiState.toWallet!!.currency)}${uiState.convertedAmount}"
+                            } else {
+                                "Converted at the stored rate. Change it if your bank gave a different amount."
+                            }
                         )
-                    }
-                }
+                    },
+                    singleLine = true
+                )
             }
 
             // Description Input

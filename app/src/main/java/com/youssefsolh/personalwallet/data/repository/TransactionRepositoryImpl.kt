@@ -96,4 +96,8 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.getIncomeAndExpensesBetween(currentUserProvider.getCurrentUserId(), startDate, endDate)
             .map { it.toDomain() }
     }
+
+    override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
+        transactionDao.deleteIncomeAndExpensesForWallet(walletId, currentUserProvider.getCurrentUserId())
+    }
 }

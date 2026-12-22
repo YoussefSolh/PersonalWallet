@@ -30,4 +30,7 @@ interface TransactionRepository {
 
     /** All non-deleted income and expense rows in the period, for reports. */
     suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction>
+
+    /** Soft-deletes the wallet's own income and expense rows. Transfers are left alone. */
+    suspend fun deleteIncomeAndExpensesForWallet(walletId: String)
 }

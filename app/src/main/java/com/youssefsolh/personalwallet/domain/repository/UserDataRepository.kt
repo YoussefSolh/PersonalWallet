@@ -7,4 +7,7 @@ interface UserDataRepository {
 
     /** Moves every row owned by [fromUserIds] to [toUserId]. Call inside a transaction. */
     suspend fun moveData(fromUserIds: List<String>, toUserId: String)
+
+    /** Permanently deletes every wallet, transaction and custom category of [userId]. */
+    suspend fun deleteAllData(userId: String)
 }

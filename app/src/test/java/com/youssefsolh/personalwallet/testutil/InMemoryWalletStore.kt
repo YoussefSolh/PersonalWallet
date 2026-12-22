@@ -116,6 +116,12 @@ class InMemoryWalletStore {
                     it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE) &&
                     it.timestamp in startDate..endDate
             }
+        override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
+            active().filter {
+                it.type != com.youssefsolh.personalwallet.domain.model.TransactionType.TRANSFER &&
+                    (it.fromWalletId == walletId || it.toWalletId == walletId)
+            }.forEach { transactions[it.id] = it.copy(isDeleted = true) }
+        }
     }
 
     val currencyRepository = object : CurrencyRepository {

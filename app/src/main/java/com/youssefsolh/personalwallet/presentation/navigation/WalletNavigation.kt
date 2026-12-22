@@ -51,7 +51,9 @@ fun WalletNavigation(
                 },
                 onNavigateToSettings = {
                     navController.navigate("settings")
-                }
+                },
+                onNavigateToReports = { navController.navigate("reports") },
+                onNavigateToDebts = { navController.navigate("debts") }
             )
         }
 

@@ -42,18 +42,25 @@ class UserPreferences @Inject constructor(
     companion object {
         private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
-        private val DEFAULT_CURRENCY_KEY = stringPreferencesKey("default_currency")
         private val RESTORE_PROMPTED_EMAIL_KEY = stringPreferencesKey("restore_prompted_email")
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
         private val ORPHANED_DATA_MIGRATED_KEY = booleanPreferencesKey("orphaned_data_migrated")
         private val SESSION_MODE_KEY = stringPreferencesKey("session_mode")
         private val LAST_BACKUP_TIME_KEY = longPreferencesKey("last_backup_time")
+        private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
         const val SESSION_GUEST = "guest"
     }
 
     private val guestIdMutex = Mutex()
+
+    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
+    val appLockEnabled: Flow<Boolean> = context.dataStore.data.map { it[APP_LOCK_KEY] ?: false }
+
+    suspend fun setAppLockEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[APP_LOCK_KEY] = enabled }
+    }
 
     /** "google", "guest", or null when nobody is signed in. */
     suspend fun getSessionMode(): String? = context.dataStore.data.first()[SESSION_MODE_KEY]
@@ -85,27 +92,11 @@ class UserPreferences @Inject constructor(
     }
 
     /**
-     * Get the default currency as a Flow
-     */
-    val defaultCurrency: Flow<String> = context.dataStore.data.map { preferences ->
-        preferences[DEFAULT_CURRENCY_KEY] ?: "USD"
-    }
-
-    /**
      * Set the theme mode
      */
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
             preferences[THEME_MODE_KEY] = mode.name
-        }
-    }
-
-    /**
-     * Set the default currency
-     */
-    suspend fun setDefaultCurrency(currency: String) {
-        context.dataStore.edit { preferences ->
-            preferences[DEFAULT_CURRENCY_KEY] = currency
         }
     }
 

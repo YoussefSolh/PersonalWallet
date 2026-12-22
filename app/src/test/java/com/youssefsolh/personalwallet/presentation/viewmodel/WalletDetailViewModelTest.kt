@@ -80,11 +80,13 @@ class WalletDetailViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        coEvery { categoryRepository.getAllCategories() } returns flowOf(listOf(testCategory))
         viewModel = WalletDetailViewModel(
             walletRepository = walletRepository,
             transactionRepository = transactionRepository,
             categoryRepository = categoryRepository,
             deleteTransactionUseCase = deleteTransactionUseCase,
+            deleteWalletUseCase = mockk(relaxed = true),
             csvExporter = csvExporter
         )
     }
@@ -207,6 +209,37 @@ class WalletDetailViewModelTest {
     }
 
     @Test
+    fun `period and category filters are passed to the query`() = runTest {
+        coEvery { walletRepository.getWalletById("wallet1") } returns testWallet
+        coEvery {
+            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any())
+        } returns flowOf(listOf(testTransaction))
+        coEvery { categoryRepository.getCategoryById("cat1") } returns testCategory
+
+        viewModel.loadWallet("wallet1")
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.onPeriodChanged(TransactionPeriod.THIS_MONTH)
+        viewModel.onCategoryFilterChanged("cat1")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        coVerify {
+            transactionRepository.getTransactionsByWalletFiltered(
+                walletId = "wallet1",
+                type = null,
+                categoryId = "cat1",
+                startDate = match<Long> { it > 0 },
+                endDate = null,
+                searchQuery = null
+            )
+        }
+        assertThat(viewModel.uiState.value.categories).containsExactly(testCategory)
+
+        viewModel.clearFilters()
+        assertThat(viewModel.uiState.value.period).isEqualTo(TransactionPeriod.ALL)
+        assertThat(viewModel.uiState.value.categoryFilterId).isNull()
+    }
+
+    @Test
     fun `deleting transaction should reload wallet`() = runTest {
         // Given
         coEvery { walletRepository.getWalletById("wallet1") } returns testWallet
@@ -249,7 +282,8 @@ class WalletDetailViewModelTest {
 
         // Then
         val state = viewModel.uiState.value
-        assertThat(state.error).isEqualTo(errorMessage)
+        assertThat(state.message).isEqualTo(errorMessage)
+        assertThat(state.error).isNull()
     }
 
     @Test
@@ -299,7 +333,8 @@ class WalletDetailViewModelTest {
         val transactionWithCategory = TransactionWithCategory(
             transaction = testTransaction,
             category = testCategory,
-            currentWalletId = "wallet1"
+            currentWalletId = "wallet1",
+            currencySymbol = "$"
         )
 
         coEvery { walletRepository.getWalletById("wallet1") } returns testWallet
@@ -377,11 +412,12 @@ class WalletDetailViewModelTest {
         val transactionWithCategory = TransactionWithCategory(
             transaction = testTransaction,
             category = testCategory,
-            currentWalletId = "wallet1"
+            currentWalletId = "wallet1",
+            currencySymbol = "$"
         )
 
         // Then
-        assertThat(transactionWithCategory.displayAmount).isEqualTo("-$50")
+        assertThat(transactionWithCategory.displayAmount).isEqualTo("-$50.00")
         assertThat(transactionWithCategory.displayColor).isFalse()
     }
 
@@ -392,11 +428,12 @@ class WalletDetailViewModelTest {
         val transactionWithCategory = TransactionWithCategory(
             transaction = incomeTransaction,
             category = testCategory,
-            currentWalletId = "wallet1"
+            currentWalletId = "wallet1",
+            currencySymbol = "$"
         )
 
         // Then
-        assertThat(transactionWithCategory.displayAmount).isEqualTo("+$50")
+        assertThat(transactionWithCategory.displayAmount).isEqualTo("+$50.00")
         assertThat(transactionWithCategory.displayColor).isTrue()
     }
 
@@ -411,12 +448,27 @@ class WalletDetailViewModelTest {
         val transactionWithCategory = TransactionWithCategory(
             transaction = transferTransaction,
             category = null,
-            currentWalletId = "wallet1" // Current wallet is the source
+            currentWalletId = "wallet1", // Current wallet is the source
+            currencySymbol = "$"
         )
 
         // Then
-        assertThat(transactionWithCategory.displayAmount).isEqualTo("-$50")
+        assertThat(transactionWithCategory.displayAmount).isEqualTo("-$50.00")
         assertThat(transactionWithCategory.displayColor).isFalse()
+    }
+
+    @Test
+    fun `incoming transfer shows the amount credited in this wallet's currency`() {
+        val transfer = testTransaction.copy(
+            type = TransactionType.TRANSFER,
+            fromWalletId = "wallet2",
+            toWalletId = "wallet1",
+            amount = BigDecimal("100"),
+            destinationAmount = BigDecimal("92.00")
+        )
+        val row = TransactionWithCategory(transfer, null, currentWalletId = "wallet1", currencySymbol = "€")
+
+        assertThat(row.displayAmount).isEqualTo("+€92.00")
     }
 
     @Test
@@ -430,11 +482,12 @@ class WalletDetailViewModelTest {
         val transactionWithCategory = TransactionWithCategory(
             transaction = transferTransaction,
             category = null,
-            currentWalletId = "wallet1" // Current wallet is the destination
+            currentWalletId = "wallet1", // Current wallet is the destination
+            currencySymbol = "$"
         )
 
         // Then
-        assertThat(transactionWithCategory.displayAmount).isEqualTo("+$50")
+        assertThat(transactionWithCategory.displayAmount).isEqualTo("+$50.00")
         assertThat(transactionWithCategory.displayColor).isTrue()
     }
 }
