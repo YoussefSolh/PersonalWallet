@@ -1,444 +1,100 @@
 # Personal Wallet
 
-A comprehensive Android personal finance management application built with Kotlin, Jetpack Compose, and Clean Architecture principles.
+An Android app for tracking personal money across several wallets and currencies.
+Data stays on the device in an encrypted database; signed-in users can back up to the
+private app folder of their own Google Drive.
 
-## Business Overview
+Kotlin · Jetpack Compose (Material 3) · Hilt · Room + SQLCipher · DataStore ·
+Google Sign-In · Drive API · minSdk 24, compileSdk 36.
 
-Personal Wallet is a mobile application designed to help users manage their personal finances efficiently. The app allows users to:
+## Features
 
-- Track multiple wallets (bank accounts, cash, credit cards, etc.)
-- Record income and expense transactions
-- Monitor spending across different categories
-- View transaction history and wallet balances
-- Secure data with biometric authentication
-- Backup and sync data with Google Drive
+- **Wallets** in any currency, with balances kept exact (`BigDecimal`, never `Double`).
+  Editing a balance records a "Balance adjustment" transaction so history still adds up;
+  a wallet's currency is locked once it has transactions. Deleting a wallet removes its
+  own income and expenses and keeps transfers to other wallets.
+- **Transactions**: income, expense and transfer, with categories, search and filters
+  (type, period, category). Each row records the currency, the default currency, the
+  rate and the converted amount at the time it was written.
+- **Transfers between currencies** convert at the stored rate; the amount actually
+  received can be overridden. Edits and deletes reverse exactly what was credited.
+- **Debts**: a transfer can be marked as a debt and settled later. Deleting a settlement
+  reopens its debt; a settled debt can't be deleted before its settlement.
+- **Currencies**: add your own with manual rates, and change the default currency
+  (all rates are re-based so cross rates don't move).
+- **Reports**: income, expenses and spending by category, converted to the default
+  currency at current rates.
+- **Accounts**: guest mode, or Google sign-in. On first Google sign-in the app offers to
+  move guest data to the account. The session is remembered across restarts.
+- **Backups** to Google Drive (`drive.appdata` scope): the newest 5 are kept, each can be
+  restored (after confirmation) or deleted. Backups include currencies.
+- **Privacy and security**: encrypted database (key in the Android Keystore), optional
+  app lock with fingerprint, face or device PIN, screenshots blocked while the lock is on,
+  CSV export via the share sheet, and "Delete all my data" in Settings.
+  See [docs/PRIVACY.md](docs/PRIVACY.md).
 
-### Key Features
+## Status
 
-1. **Multi-Wallet Management**: Create and manage unlimited wallets with different currencies
-2. **Transaction Tracking**: Record income, expenses, and transfers between wallets
-3. **Guest Mode**: Try the app without signing in
-4. **Biometric Security**: Secure your financial data with fingerprint/face authentication
-5. **Cloud Backup**: Automatic backup to Google Drive (when logged in)
-6. **Category Management**: Organize transactions by customizable categories
-7. **Real-time Balance Updates**: Instant balance calculations across all wallets
+Version 0.1.0, in development. The plan, current state and open questions are in
+[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md). Not yet released on Google Play.
 
----
+## Build
 
-## Application Functionality Map
+Requirements: JDK 17 and the Android SDK (Android Studio Ladybug or later works).
 
-This section provides a complete map of all screens and user flows in the application.
-
-### 1. Authentication Flow
-
-```
-┌─────────────────┐
-│  Login Screen   │
-│                 │
-│  Options:       │
-│  - Sign In      │
-│  - Guest Mode   │
-└────────┬────────┘
-         │
-         ├─ Sign In → Google Authentication → Dashboard
-         │
-         └─ Guest Mode → Dashboard (limited features)
-```
-
-**Screen**: `LoginScreen.kt`
-**Route**: `login` (start destination)
-**Purpose**: User authentication entry point
-
----
-
-### 2. Dashboard (Home Screen)
-
-```
-┌──────────────────────────────┐
-│      Dashboard Screen         │
-│                               │
-│  [Settings Icon]              │
-│                               │
-│  ┌────────────────────────┐  │
-│  │   Total Balance        │  │
-│  │   $X,XXX.XX           │  │
-│  └────────────────────────┘  │
-│                               │
-│  Wallets:                     │
-│  ┌────────────────────────┐  │
-│  │ Wallet 1    $XXX.XX    │──┼─→ Click → Wallet Detail
-│  └────────────────────────┘  │
-│  ┌────────────────────────┐  │
-│  │ Wallet 2    $XXX.XX    │──┼─→ Click → Wallet Detail
-│  └────────────────────────┘  │
-│                               │
-│              [+] FAB          │──→ Add Wallet
-└──────────────────────────────┘
+```bash
+./gradlew assembleDebug            # debug APK
+./gradlew testDebugUnitTest        # JVM unit tests
+./gradlew lintDebug                # lint against app/lint-baseline.xml
+./gradlew connectedDebugAndroidTest  # Room migration tests on a device or emulator
 ```
 
-**Screen**: `DashboardScreen.kt`
-**Route**: `dashboard`
-**Purpose**: Main hub showing all wallets and total balance
+Google sign-in needs an OAuth client in Google Cloud with this app's package name and the
+SHA-1 of the signing key (debug and release are different keys).
 
-**Actions**:
-- Click on any wallet → Navigate to Wallet Detail Screen
-- Click [+] FAB button → Navigate to Add Wallet Screen
-- Click Settings icon → Navigate to Settings Screen
+### Release signing
 
----
+Release builds are signed when these are set, either as environment variables or as keys
+in an untracked `keystore.properties` at the project root:
 
-### 3. Wallet Detail Screen
+| Environment variable | `keystore.properties` key |
+|---|---|
+| `RELEASE_STORE_FILE` | `storeFile` |
+| `RELEASE_STORE_PASSWORD` | `storePassword` |
+| `RELEASE_KEY_ALIAS` | `keyAlias` |
+| `RELEASE_KEY_PASSWORD` | `keyPassword` |
 
-```
-┌──────────────────────────────┐
-│   [←] Wallet Name             │
-│                               │
-│  ┌────────────────────────┐  │
-│  │  Current Balance       │  │
-│  │  $X,XXX.XX            │  │
-│  │  USD                   │  │
-│  └────────────────────────┘  │
-│                               │
-│  Transactions:                │
-│  ┌────────────────────────┐  │
-│  │ Grocery Shopping       │  │
-│  │ EXPENSE    -$50.00    │  │
-│  └────────────────────────┘  │
-│  ┌────────────────────────┐  │
-│  │ Salary                 │  │
-│  │ INCOME     +$2000.00  │  │
-│  └────────────────────────┘  │
-│                               │
-│              [+] FAB          │──→ Add Transaction
-└──────────────────────────────┘
-```
+Without them, `assembleRelease` falls back to the debug key (useful for CI checks only).
+`VERSION_CODE` sets the version code (default 1).
 
-**Screen**: `WalletDetailScreen.kt`
-**Route**: `wallet_detail/{walletId}`
-**Purpose**: View individual wallet balance and transaction history
+## CI
 
-**Actions**:
-- Click [←] back button → Return to Dashboard
-- Click [+] FAB button → Navigate to Add Transaction Screen
-- View all transactions for this specific wallet
+`.github/workflows/android-ci.yml` runs on every push and pull request:
+debug build, unit tests, lint, minified release build, instrumented test compile, a check
+that Room schemas and the lint baseline are committed, and the instrumented tests on an
+API 34 emulator.
 
-**This is where you ADD TRANSACTIONS**: Click the [+] button on a wallet detail screen!
+`.github/workflows/release.yml` runs on a `v*` tag: it builds a signed AAB and APK and
+attaches them to a draft GitHub release. It needs the `RELEASE_KEYSTORE_BASE64`,
+`RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` secrets.
 
----
+## Database
 
-### 4. Add Wallet Screen
+Room schemas are exported to `app/schemas/` and committed. Every schema change needs a
+version bump, a `Migration`, and a test in `WalletDatabaseMigrationTest`. Versions 4 to 6
+were rebuilt from the migrations, since they were never exported at the time.
+
+## Project layout
 
 ```
-┌──────────────────────────────┐
-│   [←] Add Wallet              │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Wallet Name            │  │
-│  │ [Input Field]          │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Initial Balance        │  │
-│  │ $[Input Field]         │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Currency               │  │
-│  │ [Input Field: USD]     │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │   Create Wallet        │  │
-│  └────────────────────────┘  │
-└──────────────────────────────┘
+app/src/main/java/com/youssefsolh/personalwallet/
+  data/          Room entities, DAOs, repositories, Drive and auth services
+  domain/        models, repository interfaces, use cases, MoneyParser
+  presentation/  Compose screens, view models, navigation, app lock
+  di/            Hilt modules
+docs/            development plan, privacy policy, archived reports
 ```
-
-**Screen**: `AddWalletScreen.kt`
-**Route**: `add_wallet`
-**Purpose**: Create a new wallet
-
-**Actions**:
-- Fill in wallet name, initial balance, and currency
-- Click "Create Wallet" → Wallet is created and user returns to Dashboard
-- Click [←] back button → Return to Dashboard without creating
-
----
-
-### 5. Add Transaction Screen
-
-```
-┌──────────────────────────────┐
-│   [←] Add Transaction         │
-│                               │
-│  Transaction Type:            │
-│  ┌──────────┐ ┌──────────┐  │
-│  │ Income   │ │ Expense  │  │ ← Click to select
-│  └──────────┘ └──────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Amount                 │  │
-│  │ $[Input Field]         │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Description            │  │
-│  │ [Input Field]          │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │  Add Transaction       │  │
-│  └────────────────────────┘  │
-└──────────────────────────────┘
-```
-
-**Screen**: `AddTransactionScreen.kt`
-**Route**: `add_transaction/{walletId}`
-**Purpose**: Add income or expense transaction to a specific wallet
-
-**Actions**:
-- Select transaction type (Income or Expense)
-- Enter amount and description
-- Click "Add Transaction" → Transaction is added and wallet balance updates
-- Click [←] back button → Return to Wallet Detail without adding
-
----
-
-### 6. Settings Screen
-
-```
-┌──────────────────────────────┐
-│   [←] Settings                │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Account                │  │
-│  │ Manage your account    │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Backup & Sync          │  │
-│  │ Google Drive backup    │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Security               │  │
-│  │ Biometric settings     │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ Currency               │  │
-│  │ Default: USD           │  │
-│  └────────────────────────┘  │
-│                               │
-│  ┌────────────────────────┐  │
-│  │ About                  │  │
-│  │ Version 1.0            │  │
-│  └────────────────────────┘  │
-└──────────────────────────────┘
-```
-
-**Screen**: `SettingsScreen.kt`
-**Route**: `settings`
-**Purpose**: App configuration and preferences
-
-**Actions**:
-- Click [←] back button → Return to Dashboard
-- Click on any setting item → Navigate to specific setting detail (TODO)
-
----
-
-## Complete Navigation Flow
-
-```
-Login Screen (Start)
-    │
-    ├─→ Sign In → Dashboard
-    └─→ Guest Mode → Dashboard
-                        │
-                        ├─→ Click Wallet → Wallet Detail Screen
-                        │                       │
-                        │                       └─→ [+] → Add Transaction Screen
-                        │                                      │
-                        │                                      └─→ Back to Wallet Detail
-                        │
-                        ├─→ [+] FAB → Add Wallet Screen
-                        │                  │
-                        │                  └─→ Back to Dashboard
-                        │
-                        └─→ Settings Icon → Settings Screen
-                                              │
-                                              └─→ Back to Dashboard
-```
-
----
-
-## User Journeys
-
-### Journey 1: New User Sets Up First Wallet
-1. Open app → Login Screen
-2. Click "Continue as Guest"
-3. Dashboard appears (empty state: "No wallets found")
-4. Click [+] FAB button
-5. Fill in wallet details (e.g., "Cash Wallet", $500, USD)
-6. Click "Create Wallet"
-7. Return to Dashboard → See new wallet
-
-### Journey 2: Adding a Transaction
-1. From Dashboard → Click on a wallet
-2. Wallet Detail Screen opens
-3. Click [+] FAB button
-4. Select transaction type (Income/Expense)
-5. Enter amount (e.g., $50) and description (e.g., "Grocery Shopping")
-6. Click "Add Transaction"
-7. Return to Wallet Detail → See new transaction and updated balance
-
-### Journey 3: Viewing All Wallets
-1. From Dashboard → View all wallets at once
-2. See total balance across all wallets at the top
-3. Each wallet shows name, currency, and current balance
-4. Click any wallet to see its details
-
----
-
-## Technical Architecture
-
-### Technology Stack
-- **Language**: Kotlin
-- **UI Framework**: Jetpack Compose (Material 3)
-- **Architecture**: Clean Architecture (Domain, Data, Presentation layers)
-- **Dependency Injection**: Hilt
-- **Database**: Room
-- **Async**: Coroutines + Flow
-- **Navigation**: Jetpack Navigation Compose
-- **Authentication**: Google Sign-In
-- **Cloud Storage**: Google Drive API
-
-### Project Structure
-```
-app/
-├── domain/
-│   ├── model/          # Data models (Wallet, Transaction, Category)
-│   ├── repository/     # Repository interfaces
-│   └── usecase/        # Business logic use cases
-├── data/
-│   ├── local/          # Room database
-│   ├── remote/         # Google Drive API
-│   └── repository/     # Repository implementations
-└── presentation/
-    ├── ui/screen/      # Compose UI screens
-    ├── viewmodel/      # ViewModels
-    └── navigation/     # Navigation graph
-```
-
----
-
-## Build and Run
-
-### Prerequisites
-- Android Studio Hedgehog or later
-- JDK 17
-- Android SDK 24+ (targetSdk 34)
-
-### Setup
-1. Clone the repository
-2. Open in Android Studio
-3. Sync Gradle dependencies
-4. Run the app on an emulator or physical device
-
-### Gradle Configuration
-- `compileSdk = 36`
-- `minSdk = 24`
-- `targetSdk = 34`
-
----
-
-## Current Status
-
-### ✅ Implemented Features
-
-**Authentication & Security**
-- ✅ Google Sign-In authentication
-- ✅ Guest mode support
-- ✅ Biometric authentication (fingerprint/face unlock)
-- ✅ Sign out functionality
-
-**Wallet Management**
-- ✅ Create multiple wallets with different currencies
-- ✅ Dashboard with wallet list and total balance
-- ✅ View wallet details with transaction history
-- ✅ Real-time balance calculations
-- ✅ Delete wallets
-
-**Transaction Management**
-- ✅ Add transactions (Income/Expense/Transfer)
-- ✅ Transfer money between wallets
-- ✅ Edit transactions
-- ✅ Delete transactions with balance recalculation
-- ✅ Transaction search with debounce
-- ✅ Filter transactions by type (Income/Expense/Transfer)
-- ✅ Debt tracking on transfers
-- ✅ Settle debts with reverse transactions
-
-**Category Management**
-- ✅ 16 predefined categories with icons
-- ✅ View all categories (Income/Expense)
-- ✅ Create custom categories
-- ✅ Category-based transaction organization
-
-**Debt Management**
-- ✅ Mark transfers as debt
-- ✅ View active debts list
-- ✅ Settle debts automatically
-- ✅ Track debt settlement history
-
-**Reports & Analytics**
-- ✅ Weekly/Monthly/Yearly reports
-- ✅ Income vs Expense summary
-- ✅ Net income calculation
-- ✅ Spending by category with percentages
-- ✅ Visual progress bars for spending
-- ✅ Transaction count per category
-
-**Backup & Sync**
-- ✅ Google Drive backup integration
-- ✅ Export data to JSON
-- ✅ Restore data from backup
-- ✅ Last backup timestamp tracking
-- ✅ List available backups
-
-**Testing**
-- ✅ Unit tests for use cases
-- ✅ Transaction logic tests
-- ✅ UI integration tests
-- ✅ Mockito + Coroutines test setup
-
----
-
-## FAQ
-
-**Q: Where do I add transactions?**
-A: From the Dashboard, click on any wallet to open the Wallet Detail screen. Then click the [+] button at the bottom right to add a transaction to that wallet.
-
-**Q: What's the difference between "Add Wallet" and "Add Transaction"?**
-A:
-- **Add Wallet**: Creates a new wallet/account (e.g., "Bank Account", "Cash", "Credit Card")
-- **Add Transaction**: Records a financial activity (income or expense) within a specific wallet
-
-**Q: Can I use the app without signing in?**
-A: Yes! Click "Continue as Guest" on the login screen. Note that guest mode data is stored locally only and won't sync to the cloud.
-
-**Q: How do I view all my transactions?**
-A: Click on any wallet from the Dashboard. The Wallet Detail screen shows all transactions for that wallet.
-
----
 
 ## License
 
-[Add your license here]
-
-## Contributing
-
-[Add contribution guidelines here]
-
-## Support
-
-For issues and feature requests, please open an issue on GitHub.
+Not yet chosen.

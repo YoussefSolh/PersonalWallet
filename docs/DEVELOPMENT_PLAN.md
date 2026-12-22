@@ -358,3 +358,36 @@ In order. Items 1 to 3 need the owner; the rest can be done by anyone with CI ac
 9. `BigDecimal` amount entry with the shared parser and tests (task 1.4).
 10. Fix transaction edit so it keeps debt flags and transfer direction (task 1.5).
 11. Correct the README status list and archive the root-level report files (task 0.10).
+
+---
+
+## 7. Steps only the owner can do
+
+These need your accounts, keys or device. Nothing here was attempted on the branch.
+
+| # | Step | Why | Plan task |
+|---|---|---|---|
+| O1 | Back up to Drive from the build you use today. | Safety net before installing anything new over real data. | 0.8 |
+| O2 | Diff the eight rebuilt currency files against your local originals; say which version wins. | They were rebuilt because the originals were never pushed. | 0.1, Q11 |
+| O3 | Build the branch on your machine and install it over your real data. Check balances, a cross-currency transfer, a debt and its settlement. | A CI-built APK has a different signing key and can't update the installed app. Migrations 6→7 and 7→8 run on first open. | 0.8, 4.10 |
+| O4 | Answer the questions in 5.2, or confirm the defaults in 5.3. | Q1 (debt model) gates 2.8. | 5.2 |
+| O5 | Create an upload keystore, keep it outside the repo, and add the four release secrets to GitHub (`RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`). | `release.yml` refuses to build without them. | 4.1, 4.7 |
+| O6 | In Google Cloud, add the SHA-1 of the upload key and (after the first Play upload) of the Play app-signing key to the Android OAuth client. Publish the OAuth consent screen. | Without both, Google sign-in fails in release builds with status 10. | 4.2 |
+| O7 | Create the Play Console listing: icon, screenshots, descriptions, content rating, Data safety form (answers follow `docs/PRIVACY.md`). | Play requirement. | 4.8, 4.5 |
+| O8 | Review `docs/PRIVACY.md`, add a contact email, and host it at a public URL. | Play needs a privacy policy URL. | 4.5 |
+| O9 | Merge: open the PR from `claude/focused-babbage-olncfo` into `dev/v0.1` when you're happy. | Nothing is merged on your behalf (Q10). | 0.9 |
+| O10 | Choose a license. | README says "not yet chosen". | none |
+
+## 8. Progress on this branch
+
+Done on `claude/focused-babbage-olncfo` and checked by CI (debug build, unit tests, lint,
+minified release build, schema check, instrumented tests on an API 34 emulator).
+Nothing has been tried on a physical device.
+
+| Phase | Done | Not done, and why |
+|---|---|---|
+| 0 | 0.3 schemas (4 to 8 committed; 4 to 6 rebuilt from the migrations), 0.4 instrumented setup, 0.5 migration tests (5→8, 6→7, 7→8, open with Room), 0.6 emulator job, 0.7 lint and minified release in CI, 0.10 README and archive | 0.1, 0.2, 0.8, 0.9 need the owner (section 7). The old `CreateWalletFlowTest` was removed: it drove the real app and could not pass on CI. A new UI test should use fakes. |
+| 1 | 1.1 to 1.16 | The two-user instrumented test from the acceptance list is not written yet; the unit tests cover the identity logic. A Double-ban lint rule is not added. |
+| 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.9 and 2.10 dead code | 2.8 debts with counterparties (Q1 open). 2.5 all-wallets transaction list not built. 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
+| 3 | 3.2 snackbars on Settings and wallet detail, 3.3 Reports and Debts on the dashboard | 3.1 string resources, 3.4 charts, 3.5 to 3.7 not started. |
+| 4 | 4.3 SQLCipher keep rules and release `Log.d`/`Log.v` stripping, 4.4 version from `BuildConfig` and `VERSION_CODE`, 4.5 draft privacy policy, 4.6 no SDK (Q9), 4.7 release workflow | 4.1, 4.2, 4.8 need the owner. 4.9 security pass and 4.10 upgrade test on a device not done. |
