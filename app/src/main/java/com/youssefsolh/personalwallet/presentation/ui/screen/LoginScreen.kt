@@ -38,8 +38,7 @@ fun LoginScreen(
         try {
             val account = task.getResult(ApiException::class.java)
             if (account != null) {
-                // Sign in with the account directly, no idToken needed for basic auth
-                viewModel.signInWithGoogleAccount(account)
+                viewModel.onGoogleSignInSucceeded()
             } else {
                 viewModel.handleGoogleSignInError("Failed to retrieve account information")
             }
@@ -69,10 +68,34 @@ fun LoginScreen(
     }
 
     // Navigate on successful login
-    LaunchedEffect(uiState.isSignedIn, uiState.showRestorePrompt, uiState.isCheckingBackups, uiState.isRestoring) {
-        if (uiState.isSignedIn && !uiState.showRestorePrompt && !uiState.isCheckingBackups && !uiState.isRestoring) {
+    LaunchedEffect(uiState.isSignedIn, uiState.showRestorePrompt, uiState.isCheckingBackups, uiState.isRestoring, uiState.showClaimPrompt, uiState.isLoading) {
+        if (uiState.isSignedIn && !uiState.showRestorePrompt && !uiState.isCheckingBackups &&
+            !uiState.isRestoring && !uiState.showClaimPrompt && !uiState.isLoading
+        ) {
             onLoginSuccess()
         }
+    }
+
+    if (uiState.showClaimPrompt) {
+        val count = uiState.claimableWalletCount
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Move data to your account?") },
+            text = {
+                Text(
+                    "This device has $count wallet${if (count == 1) "" else "s"} created without signing in. " +
+                        "Move ${if (count == 1) "it" else "them"}, with their transactions and custom categories, " +
+                        "to ${uiState.user?.email ?: "your Google account"}? If you choose Keep separate, " +
+                        "they stay available in guest mode."
+                )
+            },
+            confirmButton = {
+                Button(onClick = { viewModel.onClaimGuestDataAnswered(true) }) { Text("Move") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.onClaimGuestDataAnswered(false) }) { Text("Keep separate") }
+            }
+        )
     }
 
     // Restore backup dialog

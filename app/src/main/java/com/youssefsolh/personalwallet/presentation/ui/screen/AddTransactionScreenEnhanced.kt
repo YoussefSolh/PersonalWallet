@@ -41,9 +41,7 @@ fun AddTransactionScreenEnhanced(
 ) {
     val isEditMode = transactionId != null
     var amount by remember { mutableStateOf("") }
-    var amountError by remember { mutableStateOf<String?>(null) }
     var description by remember { mutableStateOf("") }
-    var descriptionError by remember { mutableStateOf<String?>(null) }
     var selectedType by remember { mutableStateOf(TransactionType.EXPENSE) }
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
     var selectedToWallet by remember { mutableStateOf<Wallet?>(null) }
@@ -56,28 +54,36 @@ fun AddTransactionScreenEnhanced(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(walletId, selectedType) {
-        viewModel.loadData(walletId, selectedType)
+    LaunchedEffect(walletId, transactionId) {
+        viewModel.start(walletId, transactionId)
     }
-
-    // Load transaction if editing
-    LaunchedEffect(transactionId) {
-        transactionId?.let { viewModel.loadTransaction(it) }
+    LaunchedEffect(selectedType) {
+        viewModel.onTypeSelected(selectedType)
     }
+    val amountError = uiState.fieldErrors[AddTransactionEnhancedViewModel.Field.AMOUNT]
+    val descriptionError = uiState.fieldErrors[AddTransactionEnhancedViewModel.Field.DESCRIPTION]
+    val categoryError = uiState.fieldErrors[AddTransactionEnhancedViewModel.Field.CATEGORY]
+    val destinationError = uiState.fieldErrors[AddTransactionEnhancedViewModel.Field.DESTINATION]
+    val currencySymbol = uiState.sourceWallet?.currencySymbol ?: ""
+    var formPopulated by remember { mutableStateOf(false) }
 
     // Populate form with transaction data when loaded
     LaunchedEffect(uiState.transaction) {
-        uiState.transaction?.let { transaction ->
-            amount = transaction.amount.toString()
+        val transaction = uiState.transaction
+        if (transaction != null && !formPopulated) {
+            formPopulated = true
+            amount = transaction.amount.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
             description = transaction.description
             selectedType = transaction.type
             selectedDate = transaction.timestamp
+        }
+    }
 
-            // For income and expense, set the category
-            if (transaction.type != TransactionType.TRANSFER) {
-                // Find and set the category from loaded categories
-                selectedCategory = uiState.categories.find { it.id == transaction.categoryId }
-            }
+    // Categories load per type, so pick the stored one once its list is there
+    LaunchedEffect(uiState.transaction, uiState.categories) {
+        val transaction = uiState.transaction
+        if (transaction != null && selectedCategory == null && transaction.type == selectedType) {
+            selectedCategory = uiState.categories.find { it.id == transaction.categoryId }
         }
     }
 
@@ -257,15 +263,12 @@ fun AddTransactionScreenEnhanced(
             item {
                 OutlinedTextField(
                     value = amount,
-                    onValueChange = {
-                        amount = it
-                        amountError = null
-                    },
+                    onValueChange = { amount = it },
                     label = { Text("Amount") },
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    prefix = { Text("$") },
+                    prefix = { if (currencySymbol.isNotEmpty()) Text(currencySymbol) },
                     isError = amountError != null,
                     supportingText = amountError?.let { { Text(it) } },
                     placeholder = { Text("0.00") }
@@ -309,6 +312,9 @@ fun AddTransactionScreenEnhanced(
                             }
                         }
                     }
+                    if (categoryError != null) {
+                        Text(categoryError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
 
@@ -330,7 +336,7 @@ fun AddTransactionScreenEnhanced(
                                 Column {
                                     Text(selectedToWallet!!.name)
                                     Text(
-                                        "Balance: $${selectedToWallet!!.balance}",
+                                        "Balance: ${selectedToWallet!!.getFormattedBalance()}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -343,16 +349,16 @@ fun AddTransactionScreenEnhanced(
                             }
                         }
                     }
+                    if (destinationError != null) {
+                        Text(destinationError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
 
             item {
                 OutlinedTextField(
                     value = description,
-                    onValueChange = {
-                        description = it
-                        descriptionError = null
-                    },
+                    onValueChange = { description = it },
                     label = { Text("Description") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -412,70 +418,14 @@ fun AddTransactionScreenEnhanced(
             item {
                 Button(
                     onClick = {
-                        // Validate all fields
-                        var hasError = false
-
-                        if (amount.isBlank()) {
-                            amountError = "Amount is required"
-                            hasError = true
-                        } else {
-                            val amountValue = amount.toDoubleOrNull()
-                            when {
-                                amountValue == null -> {
-                                    amountError = "Please enter a valid number"
-                                    hasError = true
-                                }
-                                amountValue <= 0 -> {
-                                    amountError = "Amount must be greater than zero"
-                                    hasError = true
-                                }
-                            }
-                        }
-
-                        if (description.isBlank()) {
-                            descriptionError = "Description is required"
-                            hasError = true
-                        } else if (description.length < 2) {
-                            descriptionError = "Description must be at least 2 characters"
-                            hasError = true
-                        }
-
-                        // Validate category for income/expense
-                        if (selectedType != TransactionType.TRANSFER && selectedCategory == null) {
-                            hasError = true
-                            // Show snackbar or toast for category selection
-                        }
-
-                        // Validate destination wallet for transfers
-                        if (selectedType == TransactionType.TRANSFER && selectedToWallet == null) {
-                            hasError = true
-                            // Show snackbar or toast for wallet selection
-                        }
-
-                        if (!hasError) {
-                            if (isEditMode && transactionId != null) {
-                                viewModel.updateTransaction(
-                                    transactionId = transactionId,
-                                    fromWalletId = walletId,
-                                    toWalletId = selectedToWallet?.id,
-                                    amount = amount.toDouble(),
-                                    description = description.trim(),
-                                    type = selectedType,
-                                    categoryId = selectedCategory?.id ?: "default",
-                                    timestamp = selectedDate
-                                )
-                            } else {
-                                viewModel.addTransaction(
-                                    fromWalletId = walletId,
-                                    toWalletId = selectedToWallet?.id,
-                                    amount = amount.toDouble(),
-                                    description = description.trim(),
-                                    type = selectedType,
-                                    categoryId = selectedCategory?.id ?: "default",
-                                    timestamp = selectedDate
-                                )
-                            }
-                        }
+                        viewModel.save(
+                            amountText = amount,
+                            description = description,
+                            type = selectedType,
+                            category = selectedCategory,
+                            toWalletId = selectedToWallet?.id,
+                            timestamp = selectedDate
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !uiState.isLoading

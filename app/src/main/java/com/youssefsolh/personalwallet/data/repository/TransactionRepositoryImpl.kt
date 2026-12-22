@@ -70,7 +70,7 @@ class TransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteTransaction(id: String) {
-        transactionDao.deleteTransaction(id)
+        transactionDao.deleteTransaction(id, currentUserProvider.getCurrentUserId())
     }
 
     override suspend fun getDebtTransactions(): Flow<List<Transaction>> {
@@ -81,6 +81,19 @@ class TransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {
-        transactionDao.settleDebt(debtTransactionId, settlementTransactionId)
+        transactionDao.settleDebt(debtTransactionId, settlementTransactionId, currentUserProvider.getCurrentUserId())
+    }
+
+    override suspend fun reopenDebt(debtTransactionId: String) {
+        transactionDao.reopenDebt(debtTransactionId, currentUserProvider.getCurrentUserId())
+    }
+
+    override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? {
+        return transactionDao.findDebtSettledBy(currentUserProvider.getCurrentUserId(), settlementTransactionId)?.toDomain()
+    }
+
+    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> {
+        return transactionDao.getIncomeAndExpensesBetween(currentUserProvider.getCurrentUserId(), startDate, endDate)
+            .map { it.toDomain() }
     }
 }

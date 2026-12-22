@@ -15,7 +15,8 @@ import javax.inject.Inject
 @HiltViewModel
 class DebtViewModel @Inject constructor(
     private val getActiveDebtsUseCase: GetActiveDebtsUseCase,
-    private val settleDebtUseCase: SettleDebtUseCase
+    private val settleDebtUseCase: SettleDebtUseCase,
+    private val getAllWalletsUseCase: com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DebtUiState())
@@ -23,6 +24,13 @@ class DebtViewModel @Inject constructor(
 
     init {
         loadDebts()
+        viewModelScope.launch {
+            runCatching {
+                getAllWalletsUseCase().collect { wallets ->
+                    _uiState.value = _uiState.value.copy(wallets = wallets.associateBy { it.id })
+                }
+            }
+        }
     }
 
     private fun loadDebts() {
@@ -75,6 +83,7 @@ class DebtViewModel @Inject constructor(
 
 data class DebtUiState(
     val debts: List<Transaction> = emptyList(),
+    val wallets: Map<String, com.youssefsolh.personalwallet.domain.model.Wallet> = emptyMap(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null

@@ -21,4 +21,13 @@ interface TransactionRepository {
     suspend fun deleteTransaction(id: String)
     suspend fun getDebtTransactions(): Flow<List<Transaction>>
     suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String)
+
+    /** Marks a settled debt as open again (its settlement was deleted). */
+    suspend fun reopenDebt(debtTransactionId: String)
+
+    /** The debt that [settlementTransactionId] settled, if any. */
+    suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction?
+
+    /** All non-deleted income and expense rows in the period, for reports. */
+    suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction>
 }

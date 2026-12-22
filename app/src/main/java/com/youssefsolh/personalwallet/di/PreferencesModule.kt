@@ -20,4 +20,8 @@ object PreferencesModule {
     ): UserPreferences {
         return UserPreferences(context)
     }
+
+    @Provides
+    fun provideLastBackupTimeStore(userPreferences: UserPreferences): com.youssefsolh.personalwallet.data.local.LastBackupTimeStore =
+        userPreferences
 }

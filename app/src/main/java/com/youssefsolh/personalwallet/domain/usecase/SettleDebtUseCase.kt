@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
@@ -23,7 +24,7 @@ class SettleDebtUseCase @Inject constructor(
                     destinationAmount = debtTransaction.amount,
                     type = TransactionType.TRANSFER,
                     description = "Debt Settlement: ${debtTransaction.description}",
-                    categoryId = "settlement",
+                    categoryId = SystemCategories.SETTLEMENT,
                     fromWalletId = debtTransaction.toWalletId,
                     toWalletId = debtTransaction.fromWalletId,
                     isDebt = false,

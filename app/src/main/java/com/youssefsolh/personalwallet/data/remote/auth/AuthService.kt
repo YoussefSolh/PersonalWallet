@@ -67,25 +67,6 @@ class AuthService @Inject constructor(
     }
 
     /**
-     * Verify the ID token and get account information
-     * @param idToken The ID token from Google Sign-In
-     * @return GoogleSignInAccount if verification succeeds
-     * @throws Exception if verification fails
-     */
-    fun verifyIdToken(idToken: String): GoogleSignInAccount? {
-        // In a production app, you would verify the ID token with your backend here
-        // For now, we just get the current account
-        val account = getCurrentGoogleAccount()
-
-        if (account?.idToken != idToken) {
-            Log.w(TAG, "ID token mismatch")
-            return null
-        }
-
-        return account
-    }
-
-    /**
      * Convert GoogleSignInAccount to User domain model
      * @param account The Google account to convert
      * @return User domain model

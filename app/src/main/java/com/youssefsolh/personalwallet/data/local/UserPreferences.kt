@@ -5,11 +5,15 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,7 +38,7 @@ enum class ThemeMode {
 @Singleton
 class UserPreferences @Inject constructor(
     private val context: Context
-) {
+) : LastBackupTimeStore {
     companion object {
         private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
@@ -42,6 +46,34 @@ class UserPreferences @Inject constructor(
         private val RESTORE_PROMPTED_EMAIL_KEY = stringPreferencesKey("restore_prompted_email")
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
         private val ORPHANED_DATA_MIGRATED_KEY = booleanPreferencesKey("orphaned_data_migrated")
+        private val SESSION_MODE_KEY = stringPreferencesKey("session_mode")
+        private val LAST_BACKUP_TIME_KEY = longPreferencesKey("last_backup_time")
+
+        const val SESSION_GOOGLE = "google"
+        const val SESSION_GUEST = "guest"
+    }
+
+    private val guestIdMutex = Mutex()
+
+    /** "google", "guest", or null when nobody is signed in. */
+    suspend fun getSessionMode(): String? = context.dataStore.data.first()[SESSION_MODE_KEY]
+
+    suspend fun setSessionMode(mode: String?) {
+        context.dataStore.edit { preferences ->
+            if (mode == null) preferences.remove(SESSION_MODE_KEY) else preferences[SESSION_MODE_KEY] = mode
+        }
+    }
+
+    /** Returns this device's guest id, creating and storing one on first use. */
+    suspend fun getOrCreateGuestUserId(): String = guestIdMutex.withLock {
+        getGuestUserId() ?: "guest_${UUID.randomUUID()}".also { setGuestUserId(it) }
+    }
+
+    /** Time of the last successful Drive backup, or null. */
+    override fun lastBackupTime(): Flow<Long?> = context.dataStore.data.map { it[LAST_BACKUP_TIME_KEY] }
+
+    override suspend fun setLastBackupTime(time: Long) {
+        context.dataStore.edit { it[LAST_BACKUP_TIME_KEY] = time }
     }
 
     /**

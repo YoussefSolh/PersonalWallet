@@ -49,4 +49,10 @@ abstract class RepositoryModule {
     abstract fun bindTransactionRunner(
         roomTransactionRunner: RoomTransactionRunner
     ): TransactionRunner
+
+    @Binds
+    @Singleton
+    abstract fun bindUserDataRepository(
+        impl: com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
+    ): com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 }

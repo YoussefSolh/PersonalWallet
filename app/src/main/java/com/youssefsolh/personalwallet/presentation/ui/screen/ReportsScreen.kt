@@ -111,7 +111,7 @@ fun ReportsScreen(
                                             Text(
                                                 text = com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
                                                     summary.totalIncome,
-                                                    "$"  // TODO: Use default currency symbol
+                                                    summary.currencySymbol
                                                 ),
                                                 fontSize = 20.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -128,7 +128,7 @@ fun ReportsScreen(
                                             Text(
                                                 text = com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
                                                     summary.totalExpense,
-                                                    "$"  // TODO: Use default currency symbol
+                                                    summary.currencySymbol
                                                 ),
                                                 fontSize = 20.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -155,7 +155,7 @@ fun ReportsScreen(
                                         Text(
                                             text = com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
                                                 summary.netIncome,
-                                                "$"  // TODO: Use default currency symbol
+                                                summary.currencySymbol
                                             ),
                                             fontSize = 24.sp,
                                             fontWeight = FontWeight.Bold,
@@ -197,7 +197,7 @@ fun ReportsScreen(
                         }
                     } else {
                         items(uiState.categorySpending) { spending ->
-                            CategorySpendingItem(spending)
+                            CategorySpendingItem(spending, uiState.summary?.currencySymbol ?: "")
                         }
                     }
                 }
@@ -207,7 +207,7 @@ fun ReportsScreen(
 }
 
 @Composable
-fun CategorySpendingItem(spending: CategorySpending) {
+fun CategorySpendingItem(spending: CategorySpending, symbol: String) {
     Card(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -236,7 +236,7 @@ fun CategorySpendingItem(spending: CategorySpending) {
                     Text(
                         text = com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
                             spending.totalAmount,
-                            "$"  // TODO: Use default currency symbol
+                            symbol
                         ),
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp

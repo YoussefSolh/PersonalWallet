@@ -1,0 +1,24 @@
+package com.youssefsolh.personalwallet.data.repository
+
+import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
+import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.WalletDao
+import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class UserDataRepositoryImpl @Inject constructor(
+    private val walletDao: WalletDao,
+    private val transactionDao: TransactionDao,
+    private val categoryDao: CategoryDao
+) : UserDataRepository {
+
+    override suspend fun countWallets(userIds: List<String>): Int = walletDao.countWalletsForUsers(userIds)
+
+    override suspend fun moveData(fromUserIds: List<String>, toUserId: String) {
+        walletDao.reassignUser(fromUserIds, toUserId)
+        transactionDao.reassignUser(fromUserIds, toUserId)
+        categoryDao.reassignUser(fromUserIds, toUserId)
+    }
+}

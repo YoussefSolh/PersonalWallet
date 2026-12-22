@@ -1,0 +1,69 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import kotlinx.coroutines.flow.first
+import java.math.BigDecimal
+import java.util.UUID
+import javax.inject.Inject
+
+/**
+ * Edits a wallet's name, currency and balance.
+ *
+ * - `createdAt` and everything else not on the form is kept.
+ * - The currency can only change while the wallet has no transactions, because
+ *   existing amounts would otherwise be read in the wrong currency.
+ * - A new balance is never written directly. The difference is recorded as a
+ *   "Balance adjustment" income or expense, so the history still adds up.
+ */
+class EditWalletUseCase @Inject constructor(
+    private val walletRepository: WalletRepository,
+    private val transactionRepository: TransactionRepository,
+    private val addTransactionUseCase: AddTransactionUseCase,
+    private val transactionRunner: TransactionRunner
+) {
+    suspend operator fun invoke(
+        walletId: String,
+        name: String,
+        balance: BigDecimal,
+        currency: String
+    ): Result<Unit> = runCatching {
+        transactionRunner.runInTransaction {
+            val stored = walletRepository.getWalletById(walletId)
+                ?: throw IllegalStateException("This wallet no longer exists")
+
+            if (stored.currency != currency && hasTransactions(walletId)) {
+                throw IllegalStateException(
+                    "The currency can't be changed because this wallet already has transactions."
+                )
+            }
+
+            walletRepository.updateWallet(
+                stored.copy(name = name, currency = currency, updatedAt = System.currentTimeMillis())
+            )
+
+            val difference = balance - stored.balance
+            if (difference.signum() != 0) {
+                val isIncrease = difference.signum() > 0
+                addTransactionUseCase(
+                    Transaction(
+                        id = UUID.randomUUID().toString(),
+                        amount = difference.abs(),
+                        type = if (isIncrease) TransactionType.INCOME else TransactionType.EXPENSE,
+                        description = "Balance adjustment",
+                        categoryId = if (isIncrease) SystemCategories.ADJUSTMENT_INCOME else SystemCategories.ADJUSTMENT_EXPENSE,
+                        fromWalletId = if (isIncrease) null else walletId,
+                        toWalletId = if (isIncrease) walletId else null
+                    )
+                ).getOrThrow()
+            }
+        }
+    }
+
+    suspend fun hasTransactions(walletId: String): Boolean =
+        transactionRepository.getTransactionsByWallet(walletId).first().isNotEmpty()
+}

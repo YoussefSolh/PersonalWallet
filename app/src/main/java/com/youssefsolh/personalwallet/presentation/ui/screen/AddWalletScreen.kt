@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyDropdown
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyViewModel
@@ -56,7 +57,7 @@ fun AddWalletScreen(
     LaunchedEffect(uiState.wallet, currencyUiState.currencies) {
         uiState.wallet?.let { wallet ->
             name = wallet.name
-            initialBalance = wallet.balance.toString()
+            initialBalance = wallet.balance.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
             // Find the currency object from the code
             selectedCurrency = currencyUiState.currencies.find { it.code == wallet.currency }
         }
@@ -111,9 +112,14 @@ fun AddWalletScreen(
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
-                prefix = { Text(selectedCurrency?.symbol ?: "$") },
+                prefix = { selectedCurrency?.symbol?.let { Text(it) } },
                 isError = balanceError != null,
-                supportingText = balanceError?.let { { Text(it) } },
+                supportingText = {
+                    when {
+                        balanceError != null -> Text(balanceError!!)
+                        isEditMode -> Text("A change is recorded as a balance adjustment transaction")
+                    }
+                },
                 placeholder = { Text("0.00") }
             )
 
@@ -128,6 +134,8 @@ fun AddWalletScreen(
                 modifier = Modifier.fillMaxWidth(),
                 isError = currencyError != null,
                 supportingText = currencyError
+                    ?: if (uiState.currencyLocked) "Can't change: this wallet has transactions" else null,
+                enabled = !uiState.currencyLocked
             )
 
             if (uiState.error != null) {
@@ -159,21 +167,11 @@ fun AddWalletScreen(
                         hasError = true
                     }
 
-                    if (initialBalance.isBlank()) {
-                        balanceError = "Initial balance is required"
+                    // Negative balances are allowed (credit cards, overdrafts)
+                    val parsedBalance = MoneyParser.parse(initialBalance, allowZero = true, allowNegative = true)
+                    if (parsedBalance is MoneyParser.Result.Error) {
+                        balanceError = parsedBalance.message
                         hasError = true
-                    } else {
-                        val balanceValue = initialBalance.toDoubleOrNull()
-                        when {
-                            balanceValue == null -> {
-                                balanceError = "Please enter a valid number"
-                                hasError = true
-                            }
-                            balanceValue < 0 -> {
-                                balanceError = "Balance cannot be negative"
-                                hasError = true
-                            }
-                        }
                     }
 
                     if (selectedCurrency == null) {
@@ -187,13 +185,13 @@ fun AddWalletScreen(
                             viewModel.updateWallet(
                                 id = walletId,
                                 name = name.trim(),
-                                balance = initialBalance.toDouble(),
+                                balance = (parsedBalance as MoneyParser.Result.Ok).value,
                                 currency = currencyCode
                             )
                         } else {
                             viewModel.createWallet(
                                 name = name.trim(),
-                                initialBalance = initialBalance.toDouble(),
+                                initialBalance = (parsedBalance as MoneyParser.Result.Ok).value,
                                 currency = currencyCode
                             )
                         }

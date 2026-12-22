@@ -1,0 +1,40 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+
+/**
+ * Moves data created on this device without a Google account (the guest id, and rows
+ * left as ORPHANED_DATA by database migration 1 to 2) to the signed-in Google account.
+ * Nothing moves unless the user agrees; [countClaimableWallets] is used to ask first.
+ */
+class ClaimGuestDataUseCase @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val userDataRepository: UserDataRepository,
+    private val transactionRunner: TransactionRunner
+) {
+    companion object {
+        const val ORPHANED_DATA_USER_ID = "ORPHANED_DATA"
+    }
+
+    private suspend fun sourceIds() = listOf(authRepository.getDeviceGuestId(), ORPHANED_DATA_USER_ID)
+
+    /** Wallets that would move to the current Google account; 0 when signed in as guest. */
+    suspend fun countClaimableWallets(): Int {
+        val user = authRepository.getCurrentUser().first() ?: return 0
+        if (user.isGuest) return 0
+        return userDataRepository.countWallets(sourceIds())
+    }
+
+    suspend operator fun invoke(): Result<Unit> = runCatching {
+        val user = authRepository.getCurrentUser().first()
+            ?: throw IllegalStateException("Not signed in")
+        require(!user.isGuest) { "Guest data can only be moved to a Google account" }
+        transactionRunner.runInTransaction {
+            userDataRepository.moveData(sourceIds(), user.id)
+        }
+    }
+}

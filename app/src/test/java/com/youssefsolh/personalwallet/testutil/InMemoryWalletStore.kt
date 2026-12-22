@@ -103,6 +103,19 @@ class InMemoryWalletStore {
                 transactions[debtTransactionId] = it.copy(debtSettled = true, relatedTransactionId = settlementTransactionId)
             }
         }
+        override suspend fun reopenDebt(debtTransactionId: String) {
+            transactions[debtTransactionId]?.let {
+                transactions[debtTransactionId] = it.copy(debtSettled = false, relatedTransactionId = null)
+            }
+        }
+        override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? =
+            active().firstOrNull { it.isDebt && it.relatedTransactionId == settlementTransactionId }
+        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> =
+            active().filter {
+                (it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME ||
+                    it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE) &&
+                    it.timestamp in startDate..endDate
+            }
     }
 
     val currencyRepository = object : CurrencyRepository {

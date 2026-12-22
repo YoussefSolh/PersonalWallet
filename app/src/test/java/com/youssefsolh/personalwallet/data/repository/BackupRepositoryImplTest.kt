@@ -3,7 +3,12 @@ package com.youssefsolh.personalwallet.data.repository
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.LastBackupTimeStore
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
+import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
+import com.youssefsolh.personalwallet.domain.model.Currency
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.CategoryEntity
@@ -17,7 +22,6 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import io.mockk.coEvery
@@ -42,7 +46,12 @@ class BackupRepositoryImplTest {
     private val transactionDao: TransactionDao = mockk(relaxed = true)
     private val categoryDao: CategoryDao = mockk(relaxed = true)
     private val driveService: DriveService = mockk()
-    private val authRepository: AuthRepository = mockk()
+    private val currencyDao: CurrencyDao = mockk(relaxed = true)
+    private val lastBackupTime = MutableStateFlow<Long?>(null)
+    private val lastBackupTimeStore = object : LastBackupTimeStore {
+        override fun lastBackupTime() = lastBackupTime
+        override suspend fun setLastBackupTime(time: Long) { lastBackupTime.value = time }
+    }
     private val authService: AuthService = mockk()
     private val currentUserProvider: CurrentUserProvider = mockk()
     private val googleSignInAccount: GoogleSignInAccount = mockk()
@@ -122,15 +131,17 @@ class BackupRepositoryImplTest {
     @Before
     fun setup() {
         coEvery { currentUserProvider.getCurrentUserId() } returns USER_ID
+        every { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
         repository = BackupRepositoryImpl(
             walletDao,
             transactionDao,
             categoryDao,
+            currencyDao,
             driveService,
-            authRepository,
             authService,
             currentUserProvider,
-            transactionRunner
+            transactionRunner,
+            lastBackupTimeStore
         )
     }
 
@@ -167,11 +178,82 @@ class BackupRepositoryImplTest {
         every { googleSignInAccount.email } returns EMAIL
         every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
         coEvery { driveService.uploadBackup(EMAIL, backupData) } returns Result.success("file123")
+        coEvery { driveService.listBackups(EMAIL) } returns Result.success(emptyList())
 
         val result = repository.uploadBackupToDrive(backupData)
 
         assertThat(result.getOrNull()).isEqualTo("file123")
         assertThat(repository.getLastBackupTimestamp()).isNotNull()
+    }
+
+    @Test
+    fun `upload keeps only the newest backups`() = runTest {
+        every { googleSignInAccount.email } returns EMAIL
+        every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
+        coEvery { driveService.uploadBackup(EMAIL, backupData) } returns Result.success("new")
+        val listing = (1..7).map { DriveBackupInfo(id = "b$it", name = "wallet_backup_$it", timestamp = it.toLong(), size = 1) }
+        coEvery { driveService.listBackups(EMAIL) } returns Result.success(listing)
+        coEvery { driveService.deleteBackup(EMAIL, any()) } returns Result.success(Unit)
+
+        repository.uploadBackupToDrive(backupData).getOrThrow()
+
+        coVerify(exactly = 1) { driveService.deleteBackup(EMAIL, "b1") }
+        coVerify(exactly = 1) { driveService.deleteBackup(EMAIL, "b2") }
+        coVerify(exactly = 2) { driveService.deleteBackup(EMAIL, any()) }
+    }
+
+    @Test
+    fun `createBackup includes currencies`() = runTest {
+        coEvery { walletDao.getAllWalletsSync(USER_ID) } returns emptyList()
+        every { transactionDao.getAllTransactions(USER_ID) } returns flowOf(emptyList())
+        every { categoryDao.getAllCategories(USER_ID) } returns flowOf(emptyList())
+        every { currencyDao.getAllCurrencies() } returns flowOf(
+            listOf(CurrencyEntity(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = "0.9"))
+        )
+
+        val data = repository.createBackup().getOrThrow()
+
+        assertThat(data.currencies.map { it.code }).containsExactly("EUR")
+        assertThat(data.version).isEqualTo(BackupData.CURRENT_VERSION)
+    }
+
+    @Test
+    fun `restore adds missing currencies re-based on the local default and keeps local rates`() = runTest {
+        coEvery { currencyDao.getDefaultCurrencySync() } returns
+            CurrencyEntity(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode("EUR") } returns
+            CurrencyEntity(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode("GBP") } returns null
+        val inserted = mutableListOf<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+
+        // Backup made on a USD-default device: 1 USD = 0.5 EUR = 0.4 GBP
+        val backup = BackupData(
+            wallets = emptyList(), transactions = emptyList(), categories = emptyList(),
+            currencies = listOf(
+                Currency(code = "USD", name = "US Dollar", symbol = "$", exchangeRateToDefault = BigDecimal.ONE, isDefault = true),
+                Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.5")),
+                Currency(code = "GBP", name = "Pound", symbol = "£", exchangeRateToDefault = BigDecimal("0.4"))
+            )
+        )
+        coEvery { currencyDao.getCurrencyByCode("USD") } returns null
+
+        repository.restoreBackup(backup).getOrThrow()
+
+        val byCode = inserted.associateBy { it.code }
+        assertThat(byCode.keys).containsExactly("USD", "GBP")
+        // 1 EUR = 2 USD and 1 EUR = 0.8 GBP
+        assertThat(BigDecimal(byCode.getValue("USD").exchangeRateToDefault)).isEquivalentAccordingToCompareTo(BigDecimal("2"))
+        assertThat(BigDecimal(byCode.getValue("GBP").exchangeRateToDefault)).isEquivalentAccordingToCompareTo(BigDecimal("0.8"))
+        assertThat(byCode.getValue("USD").isDefault).isFalse()
+    }
+
+    @Test
+    fun `restore refuses a backup from a newer format`() = runTest {
+        val result = repository.restoreBackup(BackupData(emptyList(), emptyList(), emptyList(), version = "99"))
+
+        assertThat(result.isFailure).isTrue()
+        coVerify(exactly = 0) { walletDao.deleteAllWalletsForUser(any()) }
     }
 
     @Test

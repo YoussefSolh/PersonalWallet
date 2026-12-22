@@ -17,22 +17,47 @@ class UpdateTransactionUseCase @Inject constructor(
                 // Reverse what is actually stored, not what the UI last saw
                 val stored = transactionRepository.getTransactionById(oldTransaction.id)
                     ?: throw IllegalStateException("Transaction ${oldTransaction.id} not found")
-                balanceUpdater.reverse(stored)
 
-                val keepsTransferLegs = newTransaction.type == TransactionType.TRANSFER &&
-                    stored.type == TransactionType.TRANSFER &&
+                val legsUnchanged = stored.type == newTransaction.type &&
                     stored.amount.compareTo(newTransaction.amount) == 0 &&
                     stored.fromWalletId == newTransaction.fromWalletId &&
                     stored.toWalletId == newTransaction.toWalletId
 
-                val updated = balanceUpdater.withDestinationAmount(
-                    newTransaction.copy(
-                        // Keep the original conversion when the transfer legs are unchanged;
-                        // otherwise convert again at current rates.
-                        destinationAmount = if (keepsTransferLegs) stored.destinationAmount else null,
-                        updatedAt = System.currentTimeMillis()
+                if (!legsUnchanged && stored.isDebt && stored.debtSettled) {
+                    throw IllegalStateException(
+                        "This debt has been settled. Delete its settlement before changing the amount, type or wallets."
                     )
-                )
+                }
+                if (!legsUnchanged && transactionRepository.findDebtSettledBy(stored.id) != null) {
+                    throw IllegalStateException(
+                        "This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets."
+                    )
+                }
+
+                balanceUpdater.reverse(stored)
+
+                val prepared = if (legsUnchanged) {
+                    // Keep the conversion and currency data recorded when the row was written
+                    newTransaction.copy(
+                        destinationAmount = stored.destinationAmount,
+                        originalCurrency = stored.originalCurrency,
+                        defaultCurrency = stored.defaultCurrency,
+                        exchangeRate = stored.exchangeRate,
+                        amountInDefaultCurrency = stored.amountInDefaultCurrency
+                    ).let {
+                        // Rows written before destinationAmount existed still need one
+                        if (it.type == TransactionType.TRANSFER && it.destinationAmount == null) {
+                            balanceUpdater.withDestinationAmount(it)
+                        } else {
+                            it
+                        }
+                    }
+                } else {
+                    // Amount or wallets changed: convert again at current rates
+                    balanceUpdater.prepare(newTransaction.copy(destinationAmount = null))
+                }
+
+                val updated = prepared.copy(updatedAt = System.currentTimeMillis())
                 transactionRepository.updateTransaction(updated)
                 balanceUpdater.apply(updated)
             }

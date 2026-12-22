@@ -52,7 +52,7 @@ class CsvExporter @Inject constructor(
                     writer.append(
                         "${dateFormatter.format(Date(transaction.timestamp))}," +
                         "${transaction.type.name}," +
-                        "${transaction.amount}," +
+                        "${signedAmount(txnWithCategory)}," +
                         "${escapeCsvField(category?.name ?: "Uncategorized")}," +
                         "${escapeCsvField(transaction.description)}," +
                         "${escapeCsvField(walletName ?: "All Wallets")}\n"
@@ -78,7 +78,8 @@ class CsvExporter @Inject constructor(
      */
     fun exportTransactionsToDetailedCsv(
         transactions: List<TransactionWithCategory>,
-        walletName: String? = null
+        walletName: String? = null,
+        walletCurrency: String? = null
     ): Result<Uri> {
         return try {
             val fileName = generateFileName(walletName, detailed = true)
@@ -98,8 +99,8 @@ class CsvExporter @Inject constructor(
                         "${SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(dateTime)}," +
                         "${SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(dateTime)}," +
                         "${transaction.type.name}," +
-                        "${transaction.amount}," +
-                        "USD," + // TODO: Get from wallet
+                        "${signedAmount(txnWithCategory)}," +
+                        "${escapeCsvField(walletCurrency ?: transaction.originalCurrency)}," +
                         "${escapeCsvField(category?.name ?: "Uncategorized")}," +
                         "${category?.color ?: ""}," +
                         "${escapeCsvField(transaction.description)}," +
@@ -119,6 +120,12 @@ class CsvExporter @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    /** Amount in the exported wallet's currency, negative when money left the wallet. */
+    private fun signedAmount(row: TransactionWithCategory): String {
+        val amount = row.amountInWallet.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
+        return if (row.isIncoming) amount else "-$amount"
     }
 
     /**

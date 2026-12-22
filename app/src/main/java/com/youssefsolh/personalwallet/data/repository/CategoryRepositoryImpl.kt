@@ -48,7 +48,7 @@ class CategoryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteCategory(id: String) {
-        categoryDao.deleteCategory(id)
+        categoryDao.deleteCategory(id, currentUserProvider.getCurrentUserId())
     }
 
     override suspend fun getDefaultCategories(): List<Category> {

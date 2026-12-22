@@ -123,6 +123,8 @@ fun DebtListScreen(
                     items(uiState.debts) { debt ->
                         DebtCard(
                             debt = debt,
+                            fromWallet = uiState.wallets[debt.fromWalletId],
+                            toWallet = uiState.wallets[debt.toWalletId],
                             onSettle = { selectedDebt = debt }
                         )
                     }
@@ -135,7 +137,13 @@ fun DebtListScreen(
                     onDismissRequest = { selectedDebt = null },
                     title = { Text("Settle Debt") },
                     text = {
-                        Text("Are you sure you want to settle this debt of $${selectedDebt!!.amount}? This will create a reverse transaction.")
+                        Text(
+                            "Settle this debt of " +
+                                com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
+                                    selectedDebt!!.amount,
+                                    uiState.wallets[selectedDebt!!.fromWalletId]?.currencySymbol ?: ""
+                                ) + "? This records a transfer back to the wallet it came from."
+                        )
                     },
                     confirmButton = {
                         Button(
@@ -161,6 +169,8 @@ fun DebtListScreen(
 @Composable
 fun DebtCard(
     debt: Transaction,
+    fromWallet: com.youssefsolh.personalwallet.domain.model.Wallet?,
+    toWallet: com.youssefsolh.personalwallet.domain.model.Wallet?,
     onSettle: () -> Unit
 ) {
     val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
@@ -183,6 +193,12 @@ fun DebtCard(
                     fontSize = 16.sp
                 )
                 Text(
+                    text = "${fromWallet?.name ?: "Deleted wallet"} → ${toWallet?.name ?: "Deleted wallet"}",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Text(
                     text = date,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -191,7 +207,7 @@ fun DebtCard(
                 Text(
                     text = com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
                         debt.amount,
-                        "$"  // TODO: Use default currency symbol
+                        fromWallet?.currencySymbol ?: ""
                     ),
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,

@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,16 +40,17 @@ abstract class WalletDatabase : RoomDatabase() {
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
-        const val VERSION = 7
+        const val VERSION = 8
 
         fun buildDatabase(
             context: Context,
-            factory: androidx.sqlite.db.SupportSQLiteOpenHelper.Factory? = null
+            factory: androidx.sqlite.db.SupportSQLiteOpenHelper.Factory? = null,
+            name: String = DATABASE_NAME
         ): WalletDatabase {
             val builder = Room.databaseBuilder(
                 context.applicationContext,
                 WalletDatabase::class.java,
-                DATABASE_NAME
+                name
             )
 
             // Apply encryption factory if provided
@@ -70,7 +72,7 @@ abstract class WalletDatabase : RoomDatabase() {
                             val timestamp = System.currentTimeMillis()
                             var categoryCount = 0
 
-                            DefaultCategories.getDefaultCategories().forEach { category ->
+                            (DefaultCategories.getDefaultCategories() + SystemCategories.all()).forEach { category ->
                                 db.execSQL("""
                                     INSERT OR IGNORE INTO categories
                                     (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
@@ -110,7 +112,7 @@ abstract class WalletDatabase : RoomDatabase() {
                         }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .build()
         }
 
@@ -477,6 +479,54 @@ abstract class WalletDatabase : RoomDatabase() {
                     AND (SELECT c.exchange_rate_to_default FROM wallets w JOIN currencies c ON c.code = w.currency WHERE w.id = transactions.toWalletId) IS NOT NULL
                 """)
                 Log.i(TAG, "MIGRATION_6_7 completed successfully")
+            }
+        }
+
+        /**
+         * Data only, no schema change:
+         * 1. Seeds the app's own categories (transfer, settlement, balance adjustment) as
+         *    shared rows so lists can always name them.
+         * 2. Fills the currency record on existing rows. MIGRATION_5_6 assumed every row was
+         *    in USD and skipped income. Rows now get their wallet's currency, the current
+         *    default currency, the current rate, and the amount converted at that rate.
+         *    Historical rates are unknown, so for rows written before this version the
+         *    converted amount is an estimate.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                Log.i(TAG, "Starting MIGRATION_7_8")
+                val timestamp = System.currentTimeMillis()
+                SystemCategories.all().forEach { category ->
+                    database.execSQL(
+                        """
+                        INSERT OR IGNORE INTO categories
+                        (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
+                        VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
+                        """,
+                        arrayOf(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
+                    )
+                }
+
+                database.execSQL(
+                    """
+                    UPDATE transactions SET original_currency = COALESCE(
+                        (SELECT currency FROM wallets WHERE wallets.id =
+                            CASE WHEN transactions.type = 'INCOME' THEN transactions.toWalletId ELSE transactions.fromWalletId END),
+                        original_currency)
+                    """
+                )
+                database.execSQL(
+                    """
+                    UPDATE transactions SET
+                        default_currency = COALESCE((SELECT code FROM currencies WHERE is_default = 1 LIMIT 1), default_currency),
+                        exchange_rate = COALESCE((SELECT exchange_rate_to_default FROM currencies WHERE code = transactions.original_currency), '1'),
+                        amount_in_default_currency = COALESCE(
+                            (SELECT printf('%.2f', CAST(transactions.amount AS REAL) / CAST(exchange_rate_to_default AS REAL))
+                             FROM currencies WHERE code = transactions.original_currency AND CAST(exchange_rate_to_default AS REAL) > 0),
+                            transactions.amount)
+                    """
+                )
+                Log.i(TAG, "MIGRATION_7_8 completed successfully")
             }
         }
     }

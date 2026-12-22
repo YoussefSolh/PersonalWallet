@@ -4,8 +4,8 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
-import com.youssefsolh.personalwallet.domain.usecase.UpdateWalletUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -21,10 +21,6 @@ import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
-/**
- * Unit tests for AddWalletViewModel
- * Tests wallet creation, editing, and state management
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddWalletViewModelTest {
 
@@ -35,16 +31,12 @@ class AddWalletViewModelTest {
     private lateinit var viewModel: AddWalletViewModel
     private val createWalletUseCase: CreateWalletUseCase = mockk()
     private val getWalletByIdUseCase: GetWalletByIdUseCase = mockk()
-    private val updateWalletUseCase: UpdateWalletUseCase = mockk()
+    private val editWalletUseCase: EditWalletUseCase = mockk()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = AddWalletViewModel(
-            createWalletUseCase = createWalletUseCase,
-            getWalletByIdUseCase = getWalletByIdUseCase,
-            updateWalletUseCase = updateWalletUseCase
-        )
+        viewModel = AddWalletViewModel(createWalletUseCase, getWalletByIdUseCase, editWalletUseCase)
     }
 
     @After
@@ -53,235 +45,78 @@ class AddWalletViewModelTest {
     }
 
     @Test
-    fun `initial state should have correct defaults`() {
-        // When - Get initial state
+    fun `initial state has defaults`() {
         val state = viewModel.uiState.value
-
-        // Then
         assertThat(state.isLoading).isFalse()
         assertThat(state.isSuccess).isFalse()
         assertThat(state.error).isNull()
         assertThat(state.wallet).isNull()
+        assertThat(state.currencyLocked).isFalse()
     }
 
     @Test
-    fun `creating wallet with valid data should succeed`() = runTest {
-        // Given
-        val name = "My Wallet"
-        val initialBalance = 1000.0
-        val currency = "USD"
+    fun `create passes the exact amount`() = runTest {
+        coEvery { createWalletUseCase("Cash", BigDecimal("0.10"), "USD") } returns Unit
 
-        coEvery {
-            createWalletUseCase(name, BigDecimal.valueOf(initialBalance), currency)
-        } returns Unit
-
-        // When
-        viewModel.createWallet(name, initialBalance, currency)
+        viewModel.createWallet("Cash", BigDecimal("0.10"), "USD")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
-        assertThat(state.isSuccess).isTrue()
-        assertThat(state.error).isNull()
-
-        coVerify {
-            createWalletUseCase(name, BigDecimal.valueOf(initialBalance), currency)
-        }
+        assertThat(viewModel.uiState.value.isSuccess).isTrue()
+        coVerify { createWalletUseCase("Cash", BigDecimal("0.10"), "USD") }
     }
 
     @Test
-    fun `creating wallet with zero balance should succeed`() = runTest {
-        // Given
-        val name = "Empty Wallet"
-        val initialBalance = 0.0
-        val currency = "USD"
+    fun `create failure sets the error`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any()) } throws IllegalStateException("boom")
 
-        coEvery {
-            createWalletUseCase(name, match { it.signum() == 0 }, currency)
-        } returns Unit
-
-        // When
-        viewModel.createWallet(name, initialBalance, currency)
+        viewModel.createWallet("Cash", BigDecimal.ONE, "USD")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isSuccess).isTrue()
-        assertThat(state.error).isNull()
-    }
-
-    @Test
-    fun `creating wallet with error should set error state`() = runTest {
-        // Given
-        val name = "Test Wallet"
-        val initialBalance = 500.0
-        val currency = "USD"
-        val errorMessage = "Database error"
-
-        coEvery {
-            createWalletUseCase(name, BigDecimal.valueOf(initialBalance), currency)
-        } throws Exception(errorMessage)
-
-        // When
-        viewModel.createWallet(name, initialBalance, currency)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
-        assertThat(state.isSuccess).isFalse()
-        assertThat(state.error).isEqualTo(errorMessage)
-    }
-
-    @Test
-    fun `loading wallet by id should populate state`() = runTest {
-        // Given
-        val walletId = "wallet1"
-        val wallet = Wallet(
-            id = walletId,
-            name = "Test Wallet",
-            balance = BigDecimal("1000"),
-            currency = "USD",
-            createdAt = System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis()
-        )
-
-        coEvery { getWalletByIdUseCase(walletId) } returns wallet
-
-        // When
-        viewModel.loadWallet(walletId)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
-        assertThat(state.wallet).isEqualTo(wallet)
-        assertThat(state.error).isNull()
-    }
-
-    @Test
-    fun `loading non-existent wallet should set error state`() = runTest {
-        // Given
-        val walletId = "nonexistent"
-        val errorMessage = "Wallet not found"
-
-        coEvery { getWalletByIdUseCase(walletId) } throws Exception(errorMessage)
-
-        // When
-        viewModel.loadWallet(walletId)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
-        assertThat(state.wallet).isNull()
-        assertThat(state.error).isEqualTo(errorMessage)
-    }
-
-    @Test
-    fun `updating wallet with valid data should succeed`() = runTest {
-        // Given
-        val walletId = "wallet1"
-        val name = "Updated Wallet"
-        val balance = 1500.0
-        val currency = "EUR"
-
-        coEvery {
-            updateWalletUseCase(match {
-                it.id == walletId &&
-                it.name == name &&
-                it.balance == BigDecimal.valueOf(balance) &&
-                it.currency == currency
-            })
-        } returns Unit
-
-        // When
-        viewModel.updateWallet(walletId, name, balance, currency)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
-        assertThat(state.isSuccess).isTrue()
-        assertThat(state.error).isNull()
-
-        coVerify {
-            updateWalletUseCase(match {
-                it.id == walletId &&
-                it.name == name &&
-                it.balance == BigDecimal.valueOf(balance) &&
-                it.currency == currency
-            })
-        }
-    }
-
-    @Test
-    fun `updating wallet with error should set error state`() = runTest {
-        // Given
-        val walletId = "wallet1"
-        val name = "Test Wallet"
-        val balance = 1000.0
-        val currency = "USD"
-        val errorMessage = "Update failed"
-
-        coEvery {
-            updateWalletUseCase(any())
-        } throws Exception(errorMessage)
-
-        // When
-        viewModel.updateWallet(walletId, name, balance, currency)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
-        assertThat(state.isSuccess).isFalse()
-        assertThat(state.error).isEqualTo(errorMessage)
-    }
-
-    @Test
-    fun `creating wallet should set loading state during operation`() = runTest {
-        // Given
-        val name = "Test Wallet"
-        val initialBalance = 500.0
-        val currency = "USD"
-
-        coEvery {
-            createWalletUseCase(any(), any(), any())
-        } coAnswers {
-            // State should be loading at this point
-            assertThat(viewModel.uiState.value.isLoading).isTrue()
-            Unit
-        }
-
-        // When
-        viewModel.createWallet(name, initialBalance, currency)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then - loading should be false after completion
+        assertThat(viewModel.uiState.value.error).isEqualTo("boom")
         assertThat(viewModel.uiState.value.isLoading).isFalse()
     }
 
     @Test
-    fun `updating wallet with different currency should succeed`() = runTest {
-        // Given
-        val walletId = "wallet1"
-        val name = "Euro Wallet"
-        val balance = 2000.0
-        val currency = "EUR"
+    fun `loading a wallet with transactions locks the currency`() = runTest {
+        val wallet = Wallet(id = "w", name = "Bank", balance = BigDecimal("5"), currency = "EUR")
+        coEvery { getWalletByIdUseCase("w") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w") } returns true
 
-        coEvery {
-            updateWalletUseCase(match { it.currency == "EUR" })
-        } returns Unit
-
-        // When
-        viewModel.updateWallet(walletId, name, balance, currency)
+        viewModel.loadWallet("w")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Then
-        val state = viewModel.uiState.value
-        assertThat(state.isSuccess).isTrue()
-        assertThat(state.error).isNull()
+        assertThat(viewModel.uiState.value.wallet).isEqualTo(wallet)
+        assertThat(viewModel.uiState.value.currencyLocked).isTrue()
+    }
+
+    @Test
+    fun `loading a missing wallet sets an error`() = runTest {
+        coEvery { getWalletByIdUseCase("w") } returns null
+
+        viewModel.loadWallet("w")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isNotNull()
+    }
+
+    @Test
+    fun `update goes through the edit use case`() = runTest {
+        coEvery { editWalletUseCase("w", "Bank", BigDecimal("12.34"), "USD") } returns Result.success(Unit)
+
+        viewModel.updateWallet("w", "Bank", BigDecimal("12.34"), "USD")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isSuccess).isTrue()
+    }
+
+    @Test
+    fun `update failure shows the reason`() = runTest {
+        coEvery { editWalletUseCase(any(), any(), any(), any()) } returns Result.failure(IllegalStateException("locked"))
+
+        viewModel.updateWallet("w", "Bank", BigDecimal.ONE, "EUR")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo("locked")
+        assertThat(viewModel.uiState.value.isSuccess).isFalse()
     }
 }

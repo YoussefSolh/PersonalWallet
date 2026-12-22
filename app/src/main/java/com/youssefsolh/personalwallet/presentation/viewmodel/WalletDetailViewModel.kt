@@ -14,7 +14,15 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,20 +44,56 @@ class WalletDetailViewModel @Inject constructor(
 
     private val _searchQuery = MutableStateFlow("")
     private val _filterType = MutableStateFlow<TransactionType?>(null)
+    private val walletIdFlow = MutableStateFlow<String?>(null)
+    private val reloadTick = MutableStateFlow(0)
 
     init {
-        observeSearchQuery()
+        observeTransactions()
     }
 
-    @OptIn(FlowPreview::class)
-    private fun observeSearchQuery() {
+    /**
+     * One collector for the list. A new search, filter or wallet cancels the previous
+     * query (flatMapLatest) instead of starting another collector next to it.
+     */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private fun observeTransactions() {
         viewModelScope.launch {
-            _searchQuery
-                .debounce(300)
-                .collect { query ->
-                    uiState.value.wallet?.let { wallet ->
-                        loadTransactions(wallet.id, query, _filterType.value)
+            combine(
+                walletIdFlow.filterNotNull(),
+                _searchQuery.debounce(300),
+                _filterType,
+                reloadTick
+            ) { id, query, type, _ -> Triple(id, query, type) }
+                .flatMapLatest { (id, query, type) ->
+                    flow {
+                        emitAll(
+                            transactionRepository.getTransactionsByWalletFiltered(
+                                walletId = id,
+                                type = type,
+                                searchQuery = query.ifBlank { null }
+                            ).map { id to it }
+                        )
+                    }.catch { e ->
+                        _uiState.value = _uiState.value.copy(isLoading = false, error = e.message)
                     }
+                }
+                .collect { (id, transactions) ->
+                    // The list re-emits after every change, so the balance shown stays current
+                    val wallet = walletRepository.getWalletById(id) ?: _uiState.value.wallet
+                    val symbol = wallet?.currencySymbol ?: ""
+                    val rows = transactions.map { transaction ->
+                        TransactionWithCategory(
+                            transaction = transaction,
+                            category = categoryRepository.getCategoryById(transaction.categoryId),
+                            currentWalletId = id,
+                            currencySymbol = symbol
+                        )
+                    }
+                    _uiState.value = _uiState.value.copy(
+                        wallet = wallet,
+                        transactionsWithCategories = rows,
+                        isLoading = false
+                    )
                 }
         }
     }
@@ -62,9 +106,6 @@ class WalletDetailViewModel @Inject constructor(
     fun onFilterTypeChanged(type: TransactionType?) {
         _filterType.value = type
         _uiState.value = _uiState.value.copy(filterType = type)
-        uiState.value.wallet?.let { wallet ->
-            loadTransactions(wallet.id, _searchQuery.value, type)
-        }
     }
 
     fun loadWallet(walletId: String) {
@@ -72,52 +113,15 @@ class WalletDetailViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isLoading = true)
             try {
                 val wallet = walletRepository.getWalletById(walletId)
-
                 if (wallet != null) {
                     _uiState.value = _uiState.value.copy(wallet = wallet)
-                    loadTransactions(walletId, _searchQuery.value, _filterType.value)
+                    walletIdFlow.value = walletId
+                    reloadTick.value++
                 } else {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = "Wallet not found"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = "Wallet not found")
                 }
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    error = e.message
-                )
-            }
-        }
-    }
-
-    private fun loadTransactions(walletId: String, searchQuery: String, filterType: TransactionType?) {
-        viewModelScope.launch {
-            try {
-                transactionRepository.getTransactionsByWalletFiltered(
-                    walletId = walletId,
-                    type = filterType,
-                    searchQuery = searchQuery.ifBlank { null }
-                ).collect { transactions ->
-                    // Load categories for each transaction
-                    val transactionsWithCategories = transactions.map { transaction ->
-                        val category = categoryRepository.getCategoryById(transaction.categoryId)
-                        TransactionWithCategory(
-                            transaction = transaction,
-                            category = category,
-                            currentWalletId = walletId
-                        )
-                    }
-                    _uiState.value = _uiState.value.copy(
-                        transactionsWithCategories = transactionsWithCategories,
-                        isLoading = false
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    error = e.message
-                )
+                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message)
             }
         }
     }
@@ -154,7 +158,7 @@ class WalletDetailViewModel @Inject constructor(
             }
 
             val result = if (detailed) {
-                csvExporter.exportTransactionsToDetailedCsv(transactions, walletName)
+                csvExporter.exportTransactionsToDetailedCsv(transactions, walletName, _uiState.value.wallet?.currency)
             } else {
                 csvExporter.exportTransactionsToCsv(transactions, walletName)
             }
@@ -193,30 +197,31 @@ class WalletDetailViewModel @Inject constructor(
 data class TransactionWithCategory(
     val transaction: Transaction,
     val category: Category?,
-    val currentWalletId: String
+    val currentWalletId: String,
+    /** Symbol of the wallet being viewed; every amount below is in its currency. */
+    val currencySymbol: String = ""
 ) {
-    // Helper to determine if amount should be positive or negative for display
-    val displayAmount: String
+    /** True when money comes into the wallet being viewed. */
+    val isIncoming: Boolean
         get() = when (transaction.type) {
-            TransactionType.INCOME -> "+$${transaction.amount}"
-            TransactionType.EXPENSE -> "-$${transaction.amount}"
-            TransactionType.TRANSFER -> {
-                // If current wallet is the source, show negative (money out)
-                // If current wallet is the destination, show positive (money in)
-                if (transaction.fromWalletId == currentWalletId) {
-                    "-$${transaction.amount}"
-                } else {
-                    "+$${transaction.amount}"
-                }
-            }
+            TransactionType.INCOME -> true
+            TransactionType.EXPENSE -> false
+            TransactionType.TRANSFER -> transaction.toWalletId == currentWalletId
         }
 
-    val displayColor: Boolean
-        get() = when (transaction.type) {
-            TransactionType.INCOME -> true // positive color
-            TransactionType.EXPENSE -> false // negative color
-            TransactionType.TRANSFER -> transaction.toWalletId == currentWalletId // positive if receiving
+    /** Amount in the viewed wallet's currency: an incoming transfer shows what was credited. */
+    val amountInWallet: java.math.BigDecimal
+        get() = if (transaction.type == TransactionType.TRANSFER && isIncoming) {
+            transaction.destinationAmount ?: transaction.amount
+        } else {
+            transaction.amount
         }
+
+    val displayAmount: String
+        get() = (if (isIncoming) "+" else "-") + Wallet.formatAmountWithCurrency(amountInWallet, currencySymbol)
+
+    val displayColor: Boolean
+        get() = isIncoming
 }
 
 data class WalletDetailUiState(

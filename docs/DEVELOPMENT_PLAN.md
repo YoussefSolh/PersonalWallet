@@ -321,6 +321,26 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 - **Q12. Target for 1.0:** personal use and sideloading, or a public Play listing? If the first, Phase 4 shrinks to signing, R8 and versioning.
 - **Q13. Is the OAuth client id in `strings.xml` (`372990766518-...`) on a Google Cloud project you still control,** with the debug SHA-1 registered? CI and other machines sign debug builds with a different key, so Google sign-in only works on builds from your machine today.
 
+### 5.3 Assumptions used while the questions are open
+
+Work on this branch went ahead using the defaults below. Each one is the safer or smaller option. If your answer is different, the item listed is what has to change.
+
+| Q | Default used | Affects |
+|---|---|---|
+| Q1 | A debt stays what the code already does: a transfer between two of your own wallets, flagged as a debt. There is no counterparty model. | 2.8 not done |
+| Q2 | The default currency **can** be changed. Every rate is re-based in one transaction. Reports and the dashboard convert at **current** rates from each transaction's own currency. The stored `amount_in_default_currency` is a record of the value at the time the transaction was written. | 1.9, 2.3 |
+| Q3 | On Google sign-in, if the device has guest data (or rows left as `ORPHANED_DATA` by migration 1→2), the app asks whether to move it to the account. Nothing moves without a yes. | 1.2, 2.9 |
+| Q4 | Currencies and rates are per device. Backups include currencies. A restore adds the ones that are missing and never overwrites a local rate. | 1.11 |
+| Q5 | Changing a wallet's balance on the edit screen writes an **adjustment** transaction (income or expense, category "Balance adjustment"). It never overwrites the balance silently. | 1.6 |
+| Q6 | Deleting a wallet soft-deletes the wallet and its own income and expense rows. Transfers to or from wallets that remain are kept, and the remaining wallet's balance is unchanged. The confirmation dialog says this. | 2.1 |
+| Q7 | Only the owner's device has data below version 7. Migrations 1 to 5 stay but get no new tests. | 3.2 |
+| Q8 | Everything stays at 2 decimal places. | 3.1 |
+| Q9 | No third-party crash SDK. Android vitals only. | 4.6 |
+| Q10 | Nothing is merged on this branch's behalf. The owner opens or approves the PR. | 0.9 |
+| Q11 | The rebuilt currency files stay until the owner says otherwise. | 0.1 |
+| Q12 | Aim for a public Play listing. Steps that need the owner's accounts are listed in section 7 and not done. | 4.x |
+| Q13 | Owner to confirm. | 4.2 |
+
 ---
 
 ## 6. Next two weeks

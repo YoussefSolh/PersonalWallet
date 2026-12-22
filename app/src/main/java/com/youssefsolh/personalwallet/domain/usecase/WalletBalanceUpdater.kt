@@ -43,6 +43,38 @@ class WalletBalanceUpdater @Inject constructor(
         return transaction.copy(destinationAmount = converted)
     }
 
+    /**
+     * Fills in everything derived from the wallets and rates of the moment: the transfer's
+     * credited amount and the currency record (wallet currency, default currency, rate,
+     * and the amount in the default currency).
+     */
+    suspend fun prepare(transaction: Transaction): Transaction = withCurrencyStamp(withDestinationAmount(transaction))
+
+    /** Records the currency data for [transaction] at the current rates. */
+    suspend fun withCurrencyStamp(transaction: Transaction): Transaction {
+        val walletId = when (transaction.type) {
+            TransactionType.INCOME -> transaction.toWalletId
+            TransactionType.EXPENSE, TransactionType.TRANSFER -> transaction.fromWalletId
+        }
+        val wallet = walletId?.let { walletRepository.getWalletById(it) } ?: return transaction
+        val defaultCurrency = currencyRepository.getDefaultCurrencySync()
+        val walletCurrency = currencyRepository.getCurrencyByCode(wallet.currency)
+        if (defaultCurrency == null || walletCurrency == null) {
+            return transaction.copy(
+                originalCurrency = wallet.currency,
+                defaultCurrency = defaultCurrency?.code ?: wallet.currency,
+                exchangeRate = BigDecimal.ONE,
+                amountInDefaultCurrency = transaction.amount
+            )
+        }
+        return transaction.copy(
+            originalCurrency = wallet.currency,
+            defaultCurrency = defaultCurrency.code,
+            exchangeRate = walletCurrency.exchangeRateToDefault,
+            amountInDefaultCurrency = walletCurrency.toDefault(transaction.amount).setScale(2, RoundingMode.HALF_UP)
+        )
+    }
+
     suspend fun apply(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE)
 
     suspend fun reverse(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE.negate())

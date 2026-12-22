@@ -1,0 +1,10 @@
+package com.youssefsolh.personalwallet.domain.repository
+
+/** Operations on all rows owned by a user id, across wallets, transactions and categories. */
+interface UserDataRepository {
+    /** Number of active wallets owned by any of [userIds]. */
+    suspend fun countWallets(userIds: List<String>): Int
+
+    /** Moves every row owned by [fromUserIds] to [toUserId]. Call inside a transaction. */
+    suspend fun moveData(fromUserIds: List<String>, toUserId: String)
+}

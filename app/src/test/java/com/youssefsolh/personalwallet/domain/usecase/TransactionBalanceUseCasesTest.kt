@@ -205,4 +205,158 @@ class TransactionBalanceUseCasesTest {
         assertBalance("40", "usd2")
         assertEquals(1, store.transactions.size)
     }
+
+    // ========== Debt and settlement consistency ==========
+
+    private suspend fun settledDebt(): Pair<Transaction, Transaction> {
+        add(tx("debt", TransactionType.TRANSFER, "30", from = "usd", to = "usd2", isDebt = true)).getOrThrow()
+        settle(store.transactions.getValue("debt")).getOrThrow()
+        val debt = store.transactions.getValue("debt")
+        val settlement = store.transactions.getValue(debt.relatedTransactionId!!)
+        return debt to settlement
+    }
+
+    @Test
+    fun `deleting a settled debt is refused and changes nothing`() = runTest {
+        val (debt, _) = settledDebt()
+
+        assertTrue(delete(debt).isFailure)
+        assertFalse(store.transactions.getValue("debt").isDeleted)
+        assertBalance("100", "usd")
+        assertBalance("0", "usd2")
+    }
+
+    @Test
+    fun `deleting a settlement reopens its debt`() = runTest {
+        val (_, settlement) = settledDebt()
+
+        delete(settlement).getOrThrow()
+
+        val debt = store.transactions.getValue("debt")
+        assertFalse(debt.debtSettled)
+        assertEquals(null, debt.relatedTransactionId)
+        assertBalance("70", "usd")
+        assertBalance("30", "usd2")
+    }
+
+    @Test
+    fun `changing the amount of a settled debt is refused`() = runTest {
+        val (debt, _) = settledDebt()
+
+        val result = update(debt, debt.copy(amount = BigDecimal("31")))
+
+        assertTrue(result.isFailure)
+        assertBalance("100", "usd")
+    }
+
+    @Test
+    fun `editing the description of a settled debt keeps it settled`() = runTest {
+        val (debt, _) = settledDebt()
+
+        update(debt, debt.copy(description = "lunch")).getOrThrow()
+
+        val stored = store.transactions.getValue("debt")
+        assertTrue(stored.isDebt)
+        assertTrue(stored.debtSettled)
+        assertEquals("lunch", stored.description)
+        assertBalance("100", "usd")
+    }
+
+    @Test
+    fun `changing the amount of a settlement is refused`() = runTest {
+        val (_, settlement) = settledDebt()
+
+        assertTrue(update(settlement, settlement.copy(amount = BigDecimal("1"))).isFailure)
+    }
+
+    // ========== Currency record ==========
+
+    @Test
+    fun `new rows record the wallet currency and the amount in the default currency`() = runTest {
+        add(tx("e", TransactionType.EXPENSE, "9.20", from = "eur")).getOrThrow()
+
+        val stored = store.transactions.getValue("e")
+        assertEquals("EUR", stored.originalCurrency)
+        assertEquals("USD", stored.defaultCurrency)
+        assertEquals(0, BigDecimal("0.92").compareTo(stored.exchangeRate))
+        assertEquals(0, BigDecimal("10.00").compareTo(stored.amountInDefaultCurrency))
+    }
+
+    @Test
+    fun `income is recorded in the receiving wallet's currency`() = runTest {
+        add(tx("i", TransactionType.INCOME, "4.60", to = "eur")).getOrThrow()
+
+        assertEquals("EUR", store.transactions.getValue("i").originalCurrency)
+        assertEquals(0, BigDecimal("5.00").compareTo(store.transactions.getValue("i").amountInDefaultCurrency))
+    }
+
+    @Test
+    fun `editing only the description keeps the recorded rate`() = runTest {
+        add(tx("e", TransactionType.EXPENSE, "9.20", from = "eur")).getOrThrow()
+        store.addCurrency("EUR", "0.50")
+        val stored = store.transactions.getValue("e")
+
+        update(stored, stored.copy(description = "changed")).getOrThrow()
+
+        assertEquals(0, BigDecimal("0.92").compareTo(store.transactions.getValue("e").exchangeRate))
+    }
+
+    // ========== Balance invariant ==========
+
+    /**
+     * Random add, edit, delete and settle operations. Afterwards every wallet's balance
+     * must equal its opening balance plus the signed sum of its live transactions.
+     */
+    @Test
+    fun `balances always match the transaction history`() = runTest {
+        val random = java.util.Random(42)
+        val walletIds = listOf("usd", "usd2", "eur")
+        val opening = walletIds.associateWith { store.balanceOf(it) }
+        val types = TransactionType.values()
+
+        repeat(300) { step ->
+            val live = store.transactions.values.filter { !it.isDeleted }
+            when (random.nextInt(4)) {
+                0, 1 -> {
+                    val type = types[random.nextInt(types.size)]
+                    val from = walletIds[random.nextInt(3)]
+                    val to = walletIds.filter { it != from }[random.nextInt(2)]
+                    val amount = BigDecimal(random.nextInt(10_000) + 1).movePointLeft(2)
+                    add(
+                        when (type) {
+                            TransactionType.INCOME -> tx("t$step", type, amount.toPlainString(), to = to)
+                            TransactionType.EXPENSE -> tx("t$step", type, amount.toPlainString(), from = from)
+                            TransactionType.TRANSFER -> tx("t$step", type, amount.toPlainString(), from = from, to = to, isDebt = random.nextBoolean())
+                        }
+                    )
+                }
+                2 -> live.randomOrNull(random)?.let { t ->
+                    val newAmount = BigDecimal(random.nextInt(10_000) + 1).movePointLeft(2)
+                    update(t, t.copy(amount = if (random.nextBoolean()) newAmount else t.amount, description = "e$step"))
+                }
+                else -> live.randomOrNull(random)?.let { t ->
+                    if (t.isDebt && !t.debtSettled && random.nextBoolean()) settle(t) else delete(t)
+                }
+            }
+        }
+
+        val live = store.transactions.values.filter { !it.isDeleted }
+        walletIds.forEach { walletId ->
+            var expected = opening.getValue(walletId)
+            live.forEach { t ->
+                when (t.type) {
+                    TransactionType.INCOME -> if (t.toWalletId == walletId) expected += t.amount
+                    TransactionType.EXPENSE -> if (t.fromWalletId == walletId) expected -= t.amount
+                    TransactionType.TRANSFER -> {
+                        if (t.fromWalletId == walletId) expected -= t.amount
+                        if (t.toWalletId == walletId) expected += (t.destinationAmount ?: t.amount)
+                    }
+                }
+            }
+            assertEquals("balance of $walletId", 0, expected.compareTo(store.balanceOf(walletId)))
+        }
+    }
+
+    private fun <T> List<T>.randomOrNull(random: java.util.Random): T? =
+        if (isEmpty()) null else this[random.nextInt(size)]
 }

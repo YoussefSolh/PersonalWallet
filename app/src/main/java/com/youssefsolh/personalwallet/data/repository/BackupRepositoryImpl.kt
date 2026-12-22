@@ -2,7 +2,9 @@ package com.youssefsolh.personalwallet.data.repository
 
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.LastBackupTimeStore
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
+import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
@@ -10,11 +12,13 @@ import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
 import com.youssefsolh.personalwallet.data.remote.drive.DriveService
 import com.youssefsolh.personalwallet.domain.model.BackupData
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import java.math.RoundingMode
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,39 +27,21 @@ class BackupRepositoryImpl @Inject constructor(
     private val walletDao: WalletDao,
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
+    private val currencyDao: CurrencyDao,
     private val driveService: DriveService,
-    private val authRepository: AuthRepository,
     private val authService: AuthService,
     private val currentUserProvider: CurrentUserProvider,
-    private val transactionRunner: TransactionRunner
+    private val transactionRunner: TransactionRunner,
+    private val lastBackupTimeStore: LastBackupTimeStore
 ) : BackupRepository {
 
     companion object {
         private const val TAG = "BackupRepository"
     }
 
-    private var lastBackupTimestamp: Long? = null
-
-    override fun setCurrentUser(email: String?) {
-        // No longer needed - we get user from authRepository
-    }
-
-    private suspend fun getCurrentUserEmail(): String? {
-        // Get the actual Google account from the device, not from cached User model
-        val googleAccount = authService.getCurrentGoogleAccount()
-        Log.d(TAG, "Getting current Google account - email: ${googleAccount?.email}")
-
-        if (googleAccount == null) {
-            Log.w(TAG, "No Google account signed in")
-            return null
-        }
-
-        val email = googleAccount.email
-        // Ensure email is not blank
-        val result = if (email.isNullOrBlank()) null else email
-        Log.d(TAG, "Current Google account email result: $result")
-        return result
-    }
+    /** Drive is reached through the Google account signed in on the device. */
+    private fun getCurrentUserEmail(): String? =
+        authService.getCurrentGoogleAccount()?.email?.takeIf { it.isNotBlank() }
 
     override suspend fun createBackup(): Result<BackupData> {
         return try {
@@ -63,31 +49,41 @@ class BackupRepositoryImpl @Inject constructor(
             val wallets = walletDao.getAllWalletsSync(userId).map { it.toDomain() }
             val transactions = transactionDao.getAllTransactions(userId).first().map { it.toDomain() }
             val categories = categoryDao.getAllCategories(userId).first().map { it.toDomain() }
+            val currencies = currencyDao.getAllCurrencies().first().map { it.toDomain() }
 
-            val backupData = BackupData(
-                wallets = wallets,
-                transactions = transactions,
-                categories = categories
+            Result.success(
+                BackupData(
+                    wallets = wallets,
+                    transactions = transactions,
+                    categories = categories,
+                    currencies = currencies
+                )
             )
-
-            Result.success(backupData)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
     override suspend fun uploadBackupToDrive(backupData: BackupData): Result<String> {
-        Log.d(TAG, "uploadBackupToDrive called")
         val email = getCurrentUserEmail()
-        if (email == null) {
-            Log.e(TAG, "Cannot upload backup - user not signed in")
-            return Result.failure(Exception("User not signed in. Please sign in with a Google account to use backup."))
-        }
+            ?: return Result.failure(Exception("User not signed in. Please sign in with a Google account to use backup."))
 
-        Log.d(TAG, "Uploading backup for email: $email")
         return driveService.uploadBackup(email, backupData).onSuccess {
-            lastBackupTimestamp = System.currentTimeMillis()
-            Log.d(TAG, "Backup upload successful, timestamp updated")
+            lastBackupTimeStore.setLastBackupTime(System.currentTimeMillis())
+            pruneOldBackups(email)
+        }
+    }
+
+    /** Best effort: a failure here never fails the backup that just succeeded. */
+    private suspend fun pruneOldBackups(email: String) {
+        driveService.listBackups(email).onSuccess { backups ->
+            backups.sortedByDescending { it.timestamp }
+                .drop(BackupRepository.KEEP_BACKUPS)
+                .forEach { old ->
+                    driveService.deleteBackup(email, old.id).onFailure {
+                        Log.w(TAG, "Could not delete old backup ${old.id}", it)
+                    }
+                }
         }
     }
 
@@ -98,16 +94,22 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun restoreBackup(backupData: BackupData): Result<Unit> {
         return try {
+            if (BackupData.majorVersion(backupData.version) > BackupData.majorVersion(BackupData.CURRENT_VERSION)) {
+                throw IllegalStateException(
+                    "This backup was made by a newer version of the app. Update the app to restore it."
+                )
+            }
             val userId = currentUserProvider.getCurrentUserId()
 
             // All-or-nothing: a failure part way through leaves the existing data intact
             transactionRunner.runInTransaction {
+                addMissingCurrencies(backupData.currencies)
+
                 // Clear only the current user's data; other accounts on this device are untouched
                 walletDao.deleteAllWalletsForUser(userId)
                 transactionDao.deleteAllTransactionsForUser(userId)
                 categoryDao.deleteAllCategoriesForUser(userId)
 
-                // Insert backup data
                 backupData.wallets.forEach { wallet ->
                     walletDao.insertWallet(wallet.toEntity(userId))
                 }
@@ -129,12 +131,52 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getLastBackupTimestamp(): Long? {
-        return lastBackupTimestamp
+    /**
+     * Currencies are per device. A restore adds the ones this device lacks and never
+     * changes a local rate. Rates in the backup are relative to the backup's default
+     * currency, so they are re-based on this device's default when the backup has it.
+     */
+    private suspend fun addMissingCurrencies(backupCurrencies: List<Currency>) {
+        if (backupCurrencies.isEmpty()) return
+        val localDefault = currencyDao.getDefaultCurrencySync()?.toDomain()
+        val localDefaultInBackup = localDefault?.let { d -> backupCurrencies.find { it.code == d.code } }
+
+        backupCurrencies.forEach { currency ->
+            if (currencyDao.getCurrencyByCode(currency.code) != null) return@forEach
+            val rate = if (localDefaultInBackup != null && localDefaultInBackup.exchangeRateToDefault.signum() > 0) {
+                currency.exchangeRateToDefault.divide(localDefaultInBackup.exchangeRateToDefault, 10, RoundingMode.HALF_UP)
+            } else {
+                currency.exchangeRateToDefault
+            }
+            currencyDao.insertCurrency(
+                currency.copy(
+                    exchangeRateToDefault = rate.stripTrailingZeros(),
+                    isDefault = false,
+                    isSystemCurrency = false,
+                    isManualRate = true
+                ).toEntity()
+            )
+        }
     }
+
+    override suspend fun getLastBackupTimestamp(): Long? = lastBackupTimeStore.lastBackupTime().first()
+
+    override fun observeLastBackupTimestamp(): Flow<Long?> = lastBackupTimeStore.lastBackupTime()
 
     override suspend fun listDriveBackups(): Result<List<DriveBackupInfo>> {
         val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
         return driveService.listBackups(email)
+    }
+
+    override suspend fun deleteDriveBackup(fileId: String): Result<Unit> {
+        val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
+        return driveService.deleteBackup(email, fileId)
+    }
+
+    override suspend fun deleteAllDriveBackups(): Result<Unit> {
+        val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
+        return driveService.listBackups(email).mapCatching { backups ->
+            backups.forEach { driveService.deleteBackup(email, it.id).getOrThrow() }
+        }
     }
 }

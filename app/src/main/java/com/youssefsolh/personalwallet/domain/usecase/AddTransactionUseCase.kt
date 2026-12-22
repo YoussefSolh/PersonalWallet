@@ -13,7 +13,7 @@ class AddTransactionUseCase @Inject constructor(
     suspend operator fun invoke(transaction: Transaction): Result<Unit> {
         return try {
             transactionRunner.runInTransaction {
-                val toSave = balanceUpdater.withDestinationAmount(transaction)
+                val toSave = balanceUpdater.prepare(transaction)
                 transactionRepository.insertTransaction(toSave)
                 balanceUpdater.apply(toSave)
             }

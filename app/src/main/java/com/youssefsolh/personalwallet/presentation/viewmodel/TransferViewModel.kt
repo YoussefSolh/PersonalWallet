@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -173,7 +174,7 @@ class TransferViewModel @Inject constructor(
                 amount = amount,
                 type = TransactionType.TRANSFER,
                 description = state.description,
-                categoryId = "transfer", // Default transfer category
+                categoryId = SystemCategories.TRANSFER,
                 fromWalletId = state.fromWallet.id,
                 toWalletId = state.toWallet.id,
                 isDebt = state.isDebt,

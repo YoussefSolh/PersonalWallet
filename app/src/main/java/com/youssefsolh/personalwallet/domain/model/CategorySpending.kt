@@ -14,5 +14,7 @@ data class IncomeExpenseSummary(
     val totalIncome: BigDecimal,
     val totalExpense: BigDecimal,
     val netIncome: BigDecimal,
-    val period: String
+    val period: String,
+    val currencyCode: String = "USD",
+    val currencySymbol: String = "$"
 )

@@ -17,6 +17,13 @@ class DeleteTransactionUseCase @Inject constructor(
                 // repeated delete is a no-op instead of reversing the balance twice.
                 val stored = transactionRepository.getTransactionById(transaction.id)
                     ?: return@runInTransaction
+
+                if (stored.isDebt && stored.debtSettled) {
+                    throw IllegalStateException(
+                        "This debt has been settled. Delete its settlement first."
+                    )
+                }
+
                 balanceUpdater.reverse(stored)
 
                 // Mark transaction as deleted (soft delete)
@@ -26,6 +33,11 @@ class DeleteTransactionUseCase @Inject constructor(
                         updatedAt = System.currentTimeMillis()
                     )
                 )
+
+                // Deleting a settlement reopens the debt it settled
+                transactionRepository.findDebtSettledBy(stored.id)?.let { debt ->
+                    transactionRepository.reopenDebt(debt.id)
+                }
             }
             Result.success(Unit)
         } catch (e: Exception) {

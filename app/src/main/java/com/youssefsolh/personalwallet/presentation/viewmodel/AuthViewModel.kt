@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
 import com.youssefsolh.personalwallet.domain.model.User
@@ -12,7 +11,8 @@ import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.usecase.RestoreDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SignInAsGuestUseCase
-import com.youssefsolh.personalwallet.domain.usecase.SignInWithGoogleUseCase
+import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.usecase.ClaimGuestDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SignOutUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +23,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
+    private val authRepository: AuthRepository,
+    private val claimGuestDataUseCase: ClaimGuestDataUseCase,
     private val signInAsGuestUseCase: SignInAsGuestUseCase,
     private val signOutUseCase: SignOutUseCase,
     private val authService: AuthService,
@@ -46,26 +47,46 @@ class AuthViewModel @Inject constructor(
         )
     }
 
-    fun signInWithGoogleAccount(account: GoogleSignInAccount) {
+    /** Called after the Google sign-in intent returned an account. */
+    fun onGoogleSignInSucceeded() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-            try {
-                val user = authService.accountToUser(account)
-                _uiState.value = AuthUiState(
-                    user = user,
-                    isLoading = false,
-                    isSignedIn = true
-                )
+            authRepository.completeGoogleSignIn().fold(
+                onSuccess = { user ->
+                    val claimable = runCatching { claimGuestDataUseCase.countClaimableWallets() }.getOrDefault(0)
+                    _uiState.value = AuthUiState(
+                        user = user,
+                        isLoading = false,
+                        isSignedIn = true,
+                        claimableWalletCount = claimable,
+                        showClaimPrompt = claimable > 0
+                    )
+                    if (claimable == 0) checkForExistingBackups(user.email)
+                },
+                onFailure = { e ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Failed to sign in with Google"
+                    )
+                }
+            )
+        }
+    }
 
-                // Check for existing backups after successful sign-in
-                checkForExistingBackups(user.email)
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = e.message ?: "Failed to sign in with Google"
-                )
+    /** Answer to "move this device's guest data to your account?". */
+    fun onClaimGuestDataAnswered(move: Boolean) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(showClaimPrompt = false, isLoading = move)
+            if (move) {
+                claimGuestDataUseCase().onFailure { e ->
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "Couldn't move guest data: ${e.message}"
+                    )
+                }
             }
+            _uiState.value = _uiState.value.copy(isLoading = false)
+            _uiState.value.user?.email?.let { checkForExistingBackups(it) }
         }
     }
 
@@ -144,28 +165,6 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun signInWithGoogle(idToken: String) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-
-            signInWithGoogleUseCase(idToken).fold(
-                onSuccess = { user ->
-                    _uiState.value = AuthUiState(
-                        user = user,
-                        isLoading = false,
-                        isSignedIn = true
-                    )
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        errorMessage = error.message ?: "Failed to sign in"
-                    )
-                }
-            )
-        }
-    }
-
     fun signInAsGuest() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
@@ -205,5 +204,7 @@ data class AuthUiState(
     val availableBackups: List<DriveBackupInfo>? = null,
     val showRestorePrompt: Boolean = false,
     val isCheckingBackups: Boolean = false,
-    val isRestoring: Boolean = false
+    val isRestoring: Boolean = false,
+    val showClaimPrompt: Boolean = false,
+    val claimableWalletCount: Int = 0
 )
