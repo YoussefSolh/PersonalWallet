@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -159,7 +160,7 @@ fun ReportsContent(state: ReportsUiState, actions: ReportsActions) {
                     message = stringResource(R.string.reports_empty_message)
                 )
 
-                else -> ReportBody(report)
+                else -> ReportBody(report, state.previous)
             }
         }
     }
@@ -264,7 +265,7 @@ private fun StepButton(shown: Boolean, enabled: Boolean, icon: ImageVector, desc
 }
 
 @Composable
-private fun ReportBody(report: Report) {
+private fun ReportBody(report: Report, previous: PeriodTotals?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -272,7 +273,7 @@ private fun ReportBody(report: Report) {
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        SummaryCard(report)
+        SummaryCard(report, previous)
         TrendCard(report)
         CategoriesCard(report)
         if (report.hasConvertedAmounts) {
@@ -302,7 +303,7 @@ private fun ReportCard(content: @Composable ColumnScope.() -> Unit) {
 
 /** The period in three numbers: what is left, what came in and what went out. */
 @Composable
-private fun SummaryCard(report: Report) {
+private fun SummaryCard(report: Report, previous: PeriodTotals?) {
     val symbol = report.currencySymbol
     ReportCard {
         Column(
@@ -326,19 +327,43 @@ private fun SummaryCard(report: Report) {
         AmountRow(
             color = MaterialTheme.chartColors.income,
             label = stringResource(R.string.reports_income),
-            amount = formatMoney(report.totalIncome, symbol)
+            amount = formatMoney(report.totalIncome, symbol),
+            note = previous?.let { changeNote(report.totalIncome, it.income) }
         )
         AmountRow(
             color = MaterialTheme.chartColors.expense,
             label = stringResource(R.string.reports_expenses),
-            amount = formatMoney(report.totalExpense, symbol)
+            amount = formatMoney(report.totalExpense, symbol),
+            note = previous?.let { changeNote(report.totalExpense, it.expense) }
         )
+        if (previous != null) {
+            Text(
+                text = stringResource(
+                    if (previous.isPartial) R.string.reports_compared_partial else R.string.reports_compared
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** "12% more", or nothing when there was nothing before to measure against. */
+@Composable
+private fun changeNote(current: BigDecimal, before: BigDecimal): String? {
+    if (before.signum() <= 0) return null
+    val change = (current - before).toDouble() / before.toDouble()
+    val percent = formatPercent(kotlin.math.abs(change))
+    return when {
+        kotlin.math.abs(change) < 0.0005 -> stringResource(R.string.reports_change_same)
+        change > 0 -> stringResource(R.string.reports_change_more, percent)
+        else -> stringResource(R.string.reports_change_less, percent)
     }
 }
 
 /** A name with the dot of its chart colour, and its amount. The amount stays in the text colour. */
 @Composable
-private fun AmountRow(color: Color, label: String, amount: String) {
+private fun AmountRow(color: Color, label: String, amount: String, note: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -354,12 +379,22 @@ private fun AmountRow(color: Color, label: String, amount: String) {
                 .padding(end = 8.dp),
             style = MaterialTheme.typography.bodyLarge
         )
-        Text(
-            text = amount,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.End
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = amount,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.End
+            )
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End
+                )
+            }
+        }
     }
 }
 

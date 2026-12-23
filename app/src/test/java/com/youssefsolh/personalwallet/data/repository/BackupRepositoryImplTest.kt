@@ -1,10 +1,16 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import kotlinx.coroutines.flow.first
+import io.mockk.coVerifyOrder
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import android.database.sqlite.SQLiteConstraintException
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
-import com.youssefsolh.personalwallet.data.local.LastBackupTimeStore
+import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
@@ -46,12 +52,17 @@ class BackupRepositoryImplTest {
     private val walletDao: WalletDao = mockk(relaxed = true)
     private val transactionDao: TransactionDao = mockk(relaxed = true)
     private val categoryDao: CategoryDao = mockk(relaxed = true)
+    private val budgetDao: BudgetDao = mockk(relaxed = true)
+    private val recurringTransactionDao: RecurringTransactionDao = mockk(relaxed = true)
     private val driveService: DriveService = mockk()
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
-    private val lastBackupTimeStore = object : LastBackupTimeStore {
+    private val restoreTime = MutableStateFlow<Long?>(null)
+    private val backupTimeStore = object : BackupTimeStore {
         override fun lastBackupTime(userId: String) = lastBackupTime
         override suspend fun setLastBackupTime(userId: String, time: Long?) { lastBackupTime.value = time }
+        override fun restoreTime(userId: String) = restoreTime
+        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime.value = time }
     }
     private val authService: AuthService = mockk()
     private val currentUserProvider: CurrentUserProvider = mockk()
@@ -133,16 +144,22 @@ class BackupRepositoryImplTest {
     fun setup() {
         coEvery { currentUserProvider.getCurrentUserId() } returns USER_ID
         every { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
+        every { budgetDao.getBudgets(any()) } returns flowOf(emptyList())
+        every { recurringTransactionDao.getAll(any()) } returns flowOf(emptyList())
+        coEvery { walletDao.countWalletsForUsers(any()) } returns 0
         repository = BackupRepositoryImpl(
             walletDao,
             transactionDao,
             categoryDao,
             currencyDao,
+            budgetDao,
+            recurringTransactionDao,
+            UserDataRepositoryImpl(walletDao, transactionDao, categoryDao, budgetDao, recurringTransactionDao),
             driveService,
             authService,
             currentUserProvider,
             transactionRunner,
-            lastBackupTimeStore
+            backupTimeStore
         )
     }
 
@@ -298,6 +315,57 @@ class BackupRepositoryImplTest {
     // ========== restoreBackup ==========
 
     @Test
+    fun `a restore sets the replaced data aside and brings the backup in under new ids`() = runTest {
+        coEvery { walletDao.countWalletsForUsers(listOf(USER_ID)) } returns 1
+        val wallets = mutableListOf<WalletEntity>()
+        coEvery { walletDao.insertWallet(capture(wallets)) } returns Unit
+
+        repository.restoreBackup(backupData).getOrThrow()
+
+        coVerify(exactly = 1) { walletDao.reassignUser(listOf(USER_ID), REPLACED_ID) }
+        coVerify(exactly = 1) { transactionDao.reassignUser(listOf(USER_ID), REPLACED_ID) }
+        coVerify(exactly = 0) { walletDao.deleteAllWalletsForUser(USER_ID) }
+        assertThat(wallets.single().id).isNotEqualTo("wallet1")
+        assertThat(repository.observeUndoableRestore().first()).isNotNull()
+    }
+
+    @Test
+    fun `undoing a restore puts the replaced data back`() = runTest {
+        restoreTime.value = 5L
+        coEvery { walletDao.countWalletsForUsers(listOf(REPLACED_ID)) } returns 1
+
+        repository.undoRestore().getOrThrow()
+
+        coVerifyOrder {
+            walletDao.deleteAllWalletsForUser(USER_ID)
+            walletDao.reassignUser(listOf(REPLACED_ID), USER_ID)
+        }
+        assertThat(restoreTime.value).isNull()
+    }
+
+    @Test
+    fun `with nothing kept, undoing a restore changes nothing`() = runTest {
+        val error = repository.undoRestore().exceptionOrNull() as DomainException
+
+        assertThat(error.error).isEqualTo(DomainError.NOTHING_TO_UNDO)
+        coVerify(exactly = 0) { walletDao.deleteAllWalletsForUser(any()) }
+    }
+
+    @Test
+    fun `replaced data is deleted after a week, not before`() = runTest {
+        val day = 24L * 60 * 60 * 1000
+        restoreTime.value = 1_000L
+
+        repository.deleteExpiredReplacedData(now = 1_000L + 7 * day - 1)
+        coVerify(exactly = 0) { walletDao.deleteAllWalletsForUser(any()) }
+
+        repository.deleteExpiredReplacedData(now = 1_000L + 7 * day)
+        coVerify(exactly = 1) { walletDao.deleteAllWalletsForUser(REPLACED_ID) }
+        coVerify(exactly = 0) { walletDao.deleteAllWalletsForUser(USER_ID) }
+        assertThat(restoreTime.value).isNull()
+    }
+
+    @Test
     fun `restore clears only the current user's data inside one transaction`() = runTest {
         val deletesInTransaction = mutableListOf<Boolean>()
         coEvery { walletDao.deleteAllWalletsForUser(USER_ID) } answers { deletesInTransaction += inTransaction }
@@ -391,6 +459,7 @@ class BackupRepositoryImplTest {
 
     companion object {
         private const val USER_ID = "user1"
+        const val REPLACED_ID = "replaced_by_restore:$USER_ID"
         private const val EMAIL = "test@example.com"
     }
 }

@@ -47,6 +47,7 @@ class SessionUseCasesTest {
         coEvery { authRepository.getDeviceGuestId() } returns "guest_1"
         coEvery { authRepository.signOut() } returns Result.success(Unit)
         coEvery { backupRepository.deleteAllDriveBackups() } returns Result.success(Unit)
+        coEvery { backupRepository.discardReplacedData() } returns Unit
     }
 
     @Test
@@ -86,6 +87,7 @@ class SessionUseCasesTest {
         coVerifyOrder {
             backupRepository.deleteAllDriveBackups()
             userDataRepository.deleteAllData("google-1")
+            backupRepository.discardReplacedData()
             authRepository.signOut()
         }
     }

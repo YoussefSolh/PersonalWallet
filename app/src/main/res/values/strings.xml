@@ -20,6 +20,7 @@
     <string name="action_close">Close</string>
     <string name="action_done">Done</string>
     <string name="action_clear">Clear</string>
+    <string name="action_undo">Undo</string>
     <string name="action_retry">Try again</string>
     <string name="action_more">More options</string>
 
@@ -30,7 +31,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_network">No internet connection. Check your connection and try again.</string>
-    <string name="error_drive_permission">Google Drive needs your permission. Sign out, sign in with Google again and allow access.</string>
+    <string name="error_drive_permission">Google Drive needs your permission. Allow access in Settings, Backup and restore, and try again.</string>
     <string name="error_drive">Google Drive didn\'t respond as expected. Try again in a moment.</string>
     <string name="error_wallet_not_found">This wallet no longer exists.</string>
     <string name="error_transaction_not_found">This transaction no longer exists.</string>
@@ -47,6 +48,9 @@
     <string name="error_not_signed_in">You\'re not signed in.</string>
     <string name="error_google_account_required">Sign in with a Google account to use this.</string>
     <string name="error_sign_in_incomplete">Google sign-in didn\'t finish. Please try again.</string>
+    <string name="error_not_a_backup_file">This file isn\'t a Personal Wallet backup.</string>
+    <string name="error_nothing_to_undo">The data from before the restore is no longer kept.</string>
+    <string name="error_undo_not_possible">This can\'t be undone any more because the debt has changed.</string>
     <string name="error_backup_newer_version">This backup was made by a newer version of the app. Update the app to restore it.</string>
 
     <!-- Transaction types -->
@@ -207,6 +211,7 @@
     <string name="transaction_delete_title">Delete transaction?</string>
     <string name="transaction_delete_message">The wallet balance will be updated.</string>
     <string name="transaction_deleted">Transaction deleted</string>
+    <string name="transaction_undo_failed">Couldn\'t bring the transaction back.</string>
     <string name="transaction_delete_failed">Couldn\'t delete the transaction.</string>
 
     <!-- Export to CSV -->
@@ -274,6 +279,12 @@
     <string name="reports_net">Net</string>
     <string name="reports_income">Income</string>
     <string name="reports_expenses">Expenses</string>
+    <!-- How income or spending changed since the period before. %1$s is a percentage. -->
+    <string name="reports_change_more">%1$s more</string>
+    <string name="reports_change_less">%1$s less</string>
+    <string name="reports_change_same">Same as before</string>
+    <string name="reports_compared">Compared with the period before.</string>
+    <string name="reports_compared_partial">Compared with the same part of the period before.</string>
     <string name="reports_trend_title">Income and expenses</string>
     <string name="reports_trend_by_day">By day, in %1$s</string>
     <string name="reports_trend_by_week">By week, in %1$s</string>
@@ -349,7 +360,7 @@
     <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
     <string name="restore_confirm">Restore</string>
     <string name="restore_confirm_title">Restore this backup?</string>
-    <string name="restore_confirm_message">Your wallets, transactions and categories on this device will be replaced with the backup from %1$s. Anything added since then will be lost.</string>
+    <string name="restore_confirm_message">Your wallets, transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for 7 days.</string>
     <string name="restore_offer_title">Restore your backup?</string>
     <string name="restore_offer_message">Your Google Drive has a backup from %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -387,7 +398,7 @@
     <string name="settings_currencies_default">Default: %1$s. Exchange rates</string>
     <string name="settings_currencies_hint">Default currency and exchange rates</string>
     <string name="settings_backup">Backup and restore</string>
-    <string name="settings_backup_guest">Sign in with Google to back up to your Drive</string>
+    <string name="settings_backup_auto_failed">The last automatic backup didn\'t work</string>
     <string name="settings_backup_last">Last backup: %1$s</string>
     <string name="settings_backup_none">No backup yet</string>
     <string name="settings_delete_data">Delete all my data</string>
@@ -412,6 +423,32 @@
     <string name="backup_delete_progress">Deleting backup…</string>
     <string name="backup_deleted">Backup deleted</string>
     <string name="backup_delete_failed">Couldn\'t delete the backup.</string>
+
+    <string name="backup_drive_title">Google Drive</string>
+    <string name="backup_drive_guest">Sign in with Google to back up to your own Google Drive. As a guest you can save backups to a file.</string>
+    <string name="backup_permission_message">Google Drive needs your permission before backups can be made.</string>
+    <string name="backup_permission_action">Allow access</string>
+    <string name="backup_auto_title">Automatic backup</string>
+    <string name="backup_auto_off">Off</string>
+    <string name="backup_auto_daily">Every day</string>
+    <string name="backup_auto_weekly">Every week</string>
+    <string name="backup_auto_wifi">Only on Wi-Fi</string>
+    <string name="backup_auto_failed">The last automatic backup didn\'t work. Back up now to see why.</string>
+    <string name="backup_file_title">Backup file</string>
+    <string name="backup_file_message">Save a backup wherever you like. The file is not encrypted: anyone who can open it can read your transactions.</string>
+    <string name="backup_file_save">Save to a file</string>
+    <string name="backup_file_restore">Restore from a file</string>
+    <string name="backup_file_saved">Backup file saved</string>
+    <string name="backup_file_save_failed">Couldn\'t save the backup file.</string>
+    <string name="backup_file_read_failed">Couldn\'t read this file.</string>
+    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, transactions and categories on this device. You can undo this for 7 days.</string>
+    <string name="restore_undo_title">Undo the last restore?</string>
+    <string name="restore_undo_message">On %1$s a restore replaced the data on this device. The replaced data is kept for %2$d days.</string>
+    <string name="restore_undo_action">Undo restore</string>
+    <string name="restore_undo_confirm">This brings back the data from before the restore. Everything you added since then will be lost.</string>
+    <string name="restore_undone">Your earlier data is back</string>
+    <string name="restore_undo_failed">Couldn\'t undo the restore. Nothing was changed.</string>
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Delete all my data?</string>

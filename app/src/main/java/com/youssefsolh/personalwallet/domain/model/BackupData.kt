@@ -9,6 +9,9 @@ data class BackupData(
     val categories: List<Category>,
     /** Added in format 2. Missing (empty) in older backups. */
     val currencies: List<Currency> = emptyList(),
+    /** Missing (empty) in backups made before budgets and recurring transactions existed. */
+    val budgets: List<Budget> = emptyList(),
+    val recurring: List<RecurringTransaction> = emptyList(),
     val timestamp: Long = System.currentTimeMillis(),
     val version: String = CURRENT_VERSION
 ) {

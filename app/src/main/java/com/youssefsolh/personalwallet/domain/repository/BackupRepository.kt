@@ -10,6 +10,21 @@ interface BackupRepository {
     suspend fun uploadBackupToDrive(backupData: BackupData): Result<String>
     suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData>
     suspend fun restoreBackup(backupData: BackupData): Result<Unit>
+
+    /**
+     * When the last restore replaced data that can still be brought back, or null.
+     * The replaced data is kept for [KEEP_REPLACED_DATA_DAYS] days.
+     */
+    fun observeUndoableRestore(): Flow<Long?>
+
+    /** Puts back what the last restore replaced. Everything added since that restore is lost. */
+    suspend fun undoRestore(): Result<Unit>
+
+    /** Deletes the data replaced by the last restore, so it can no longer be put back. */
+    suspend fun discardReplacedData()
+
+    /** Deletes data replaced by a restore once it is too old to be brought back. */
+    suspend fun deleteExpiredReplacedData(now: Long)
     suspend fun getLastBackupTimestamp(): Long?
     fun observeLastBackupTimestamp(): Flow<Long?>
     suspend fun listDriveBackups(): Result<List<DriveBackupInfo>>
@@ -20,6 +35,7 @@ interface BackupRepository {
 
     companion object {
         const val KEEP_BACKUPS = 5
+        const val KEEP_REPLACED_DATA_DAYS = 7
     }
 }
 

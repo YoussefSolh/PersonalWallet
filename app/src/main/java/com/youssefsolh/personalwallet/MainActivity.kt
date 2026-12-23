@@ -129,6 +129,7 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         AppLock.onAppShown()
+        startupViewModel.onAppShown()
     }
 
     override fun onStop() {

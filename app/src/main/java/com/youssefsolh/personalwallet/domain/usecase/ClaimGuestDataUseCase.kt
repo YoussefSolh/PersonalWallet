@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
@@ -37,7 +38,7 @@ class ClaimGuestDataUseCase @Inject constructor(
         return userDataRepository.countWallets(listOf(user.id))
     }
 
-    suspend operator fun invoke(): Result<Unit> = runCatching {
+    suspend operator fun invoke(): Result<Unit> = resultOf {
         val user = authRepository.getCurrentUser().first()
             ?: throw DomainException(DomainError.NOT_SIGNED_IN, "Not signed in")
         if (user.isGuest) {

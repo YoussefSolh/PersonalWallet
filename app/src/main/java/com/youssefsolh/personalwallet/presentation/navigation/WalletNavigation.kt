@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -186,6 +187,7 @@ private fun WalletNavHost(
             SettingsScreen(
                 onNavigateToCategories = { navController.navigate(CategoriesRoute) },
                 onNavigateToCurrencies = { navController.navigate(CurrenciesRoute) },
+                onNavigateToBackup = { navController.navigate(BackupRoute) },
                 onSignedOut = {
                     navController.navigate(LoginRoute) {
                         // Leave nothing of the signed-in session on the back stack
@@ -197,6 +199,10 @@ private fun WalletNavHost(
                     navController.clearBackStack<SettingsRoute>()
                 }
             )
+        }
+
+        composable<BackupRoute> {
+            BackupScreen(onNavigateBack = back)
         }
 
         composable<WalletDetailRoute> { entry ->

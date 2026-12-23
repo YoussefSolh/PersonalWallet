@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -21,7 +22,7 @@ class SetDefaultCurrencyUseCase @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val transactionRunner: TransactionRunner
 ) {
-    suspend operator fun invoke(code: String): Result<Unit> = runCatching {
+    suspend operator fun invoke(code: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val newDefault = currencyRepository.getCurrencyByCode(code)
                 ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND, "Unknown currency $code")

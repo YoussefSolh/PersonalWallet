@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
+import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
+import com.youssefsolh.personalwallet.domain.model.PeriodTotals
+import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -176,6 +181,8 @@ object SampleData {
     private val utc: TimeZone = TimeZone.getTimeZone("UTC")
 
     /** March 2026 so far, by week: the weeks still to come are empty. */
+    private val previousMonth = PeriodTotals(BigDecimal("3650.00"), BigDecimal("1980.10"), isPartial = true)
+
     val reports: ReportsUiState = run {
         val month = ReportBuckets.unitContaining(NOW, ReportGranularity.MONTH, utc, Calendar.SUNDAY)
         reportState(
@@ -197,7 +204,7 @@ object SampleData {
                 Triple(transport, "143.15", 12)
             ),
             canGoForward = false
-        )
+        ).copy(previous = previousMonth)
     }
 
     /** All of 2025 by month, with amounts large enough for the axis to count in thousands. */
@@ -410,5 +417,16 @@ object SampleData {
         accountEmail = user.email,
         versionName = "1.0",
         versionCode = 1
+    )
+
+    val backup = BackupUiState(
+        isGuest = false,
+        lastBackup = NOW,
+        undoableRestore = NOW - DAY,
+        autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY),
+        backups = listOf(
+            DriveBackupInfo(id = "b2", name = "b2.json", timestamp = NOW, size = 48_000),
+            DriveBackupInfo(id = "b1", name = "b1.json", timestamp = NOW - 7 * DAY, size = 45_000)
+        )
     )
 }

@@ -23,6 +23,7 @@ interface TransactionDao {
         AND (:endDate IS NULL OR timestamp <= :endDate)
         AND (:searchQuery IS NULL OR description LIKE '%' || :searchQuery || '%')
         ORDER BY timestamp DESC
+        LIMIT :limit
     """)
     fun getTransactionsByWalletFiltered(
         userId: String,
@@ -31,8 +32,34 @@ interface TransactionDao {
         categoryId: String? = null,
         startDate: Long? = null,
         endDate: Long? = null,
-        searchQuery: String? = null
+        searchQuery: String? = null,
+        limit: Int = NO_LIMIT
     ): Flow<List<TransactionEntity>>
+
+    @Query("""
+        SELECT * FROM transactions
+        WHERE userId = :userId AND isDeleted = 0
+        AND (:type IS NULL OR type = :type)
+        AND (:startDate IS NULL OR timestamp >= :startDate)
+        AND (:searchQuery IS NULL OR description LIKE '%' || :searchQuery || '%')
+        ORDER BY timestamp DESC
+        LIMIT :limit
+    """)
+    fun search(
+        userId: String,
+        type: String?,
+        startDate: Long?,
+        searchQuery: String?,
+        limit: Int
+    ): Flow<List<TransactionEntity>>
+
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM transactions WHERE userId = :userId
+            AND (fromWalletId = :walletId OR toWalletId = :walletId) AND isDeleted = 0
+        )
+    """)
+    suspend fun hasTransactions(userId: String, walletId: String): Boolean
 
     @Query("SELECT * FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 0")
     suspend fun getTransactionById(userId: String, id: String): TransactionEntity?
@@ -80,4 +107,8 @@ interface TransactionDao {
     """)
     suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
+    companion object {
+        /** SQLite reads a negative limit as no limit. */
+        const val NO_LIMIT = -1
+    }
 }

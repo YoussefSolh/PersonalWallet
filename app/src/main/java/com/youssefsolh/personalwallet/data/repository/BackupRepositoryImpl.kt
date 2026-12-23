@@ -1,11 +1,15 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import android.database.sqlite.SQLiteConstraintException
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
-import com.youssefsolh.personalwallet.data.local.LastBackupTimeStore
+import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
@@ -36,15 +40,19 @@ class BackupRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
     private val currencyDao: CurrencyDao,
+    private val budgetDao: BudgetDao,
+    private val recurringTransactionDao: RecurringTransactionDao,
+    private val userDataRepository: UserDataRepository,
     private val driveService: DriveService,
     private val authService: AuthService,
     private val currentUserProvider: CurrentUserProvider,
     private val transactionRunner: TransactionRunner,
-    private val lastBackupTimeStore: LastBackupTimeStore
+    private val backupTimeStore: BackupTimeStore
 ) : BackupRepository {
 
     companion object {
         private const val TAG = "BackupRepository"
+        private const val DAY_MILLIS = 24L * 60 * 60 * 1000
     }
 
     private fun notSignedIn() = DomainException(DomainError.GOOGLE_ACCOUNT_REQUIRED, "User not signed in")
@@ -54,23 +62,21 @@ class BackupRepositoryImpl @Inject constructor(
         authService.getCurrentGoogleAccount()?.email?.takeIf { it.isNotBlank() }
 
     override suspend fun createBackup(): Result<BackupData> {
-        return try {
+        return resultOf {
             val userId = currentUserProvider.getCurrentUserId()
             val wallets = walletDao.getAllWalletsSync(userId).map { it.toDomain() }
             val transactions = transactionDao.getAllTransactions(userId).first().map { it.toDomain() }
             val categories = categoryDao.getAllCategoriesIncludingDeleted(userId).first().map { it.toDomain() }
             val currencies = currencyDao.getAllCurrencies().first().map { it.toDomain() }
 
-            Result.success(
-                BackupData(
-                    wallets = wallets,
-                    transactions = transactions,
-                    categories = categories,
-                    currencies = currencies
-                )
+            BackupData(
+                wallets = wallets,
+                transactions = transactions,
+                categories = categories,
+                currencies = currencies,
+                budgets = budgetDao.getBudgets(userId).first().map { it.toDomain() },
+                recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() }
             )
-        } catch (e: Exception) {
-            Result.failure(e)
         }
     }
 
@@ -84,7 +90,7 @@ class BackupRepositoryImpl @Inject constructor(
             )
 
         return driveService.uploadBackup(email, backupData).onSuccess {
-            lastBackupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), System.currentTimeMillis())
+            backupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), System.currentTimeMillis())
             pruneOldBackups(email)
         }
     }
@@ -127,16 +133,30 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    /** All-or-nothing: a failure part way through leaves the existing data intact. */
+    /**
+     * All-or-nothing: a failure part way through leaves the existing data intact.
+     *
+     * The data that is there is not deleted but set aside under an owner of its own, where
+     * no screen finds it, so that the restore can be undone. The backup often has the same
+     * ids as that data, so it goes in under new ones.
+     */
     private suspend fun replaceUserData(userId: String, backupData: BackupData) {
+        val replacedId = replacedDataId(userId)
+        var keptReplacedData = false
         transactionRunner.runInTransaction {
             addMissingCurrencies(backupData.currencies)
-            val backup = backupData.withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
+            keptReplacedData = userDataRepository.countWallets(listOf(userId)) > 0
+            val incoming = if (keptReplacedData) backupData.withFreshIds() else backupData
+            val backup = incoming.withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
 
-            // Clear only the current user's data; other accounts on this device are untouched
-            walletDao.deleteAllWalletsForUser(userId)
-            transactionDao.deleteAllTransactionsForUser(userId)
-            categoryDao.deleteAllCategoriesForUser(userId)
+            // Only the current user's data; other accounts on this device are untouched
+            userDataRepository.deleteAllData(replacedId)
+            if (keptReplacedData) {
+                userDataRepository.moveData(listOf(userId), replacedId)
+            } else {
+                // No wallets, so nothing worth keeping: at most some categories
+                userDataRepository.deleteAllData(userId)
+            }
 
             backup.wallets.forEach { walletDao.insertWallet(it.toEntity(userId)) }
             backup.transactions.forEach { transactionDao.insertTransaction(it.toEntity(userId)) }
@@ -144,7 +164,42 @@ class BackupRepositoryImpl @Inject constructor(
             // Default categories are shared rows (userId = 'default') that already exist;
             // re-inserting them under this user would take them away from everyone else.
             backup.categories.filterNot { it.isDefault }.forEach { categoryDao.insertCategory(it.toEntity(userId)) }
+            backup.budgets.forEach { budgetDao.insertBudget(it.toEntity(userId)) }
+            backup.recurring.forEach { recurringTransactionDao.insert(it.toEntity(userId)) }
         }
+        backupTimeStore.setRestoreTime(userId, System.currentTimeMillis().takeIf { keptReplacedData })
+    }
+
+    private fun replacedDataId(userId: String) = "replaced_by_restore:$userId"
+
+    override fun observeUndoableRestore(): Flow<Long?> = flow {
+        emitAll(backupTimeStore.restoreTime(currentUserProvider.getCurrentUserId()))
+    }
+
+    override suspend fun undoRestore(): Result<Unit> = resultOf {
+        val userId = currentUserProvider.getCurrentUserId()
+        val replacedId = replacedDataId(userId)
+        transactionRunner.runInTransaction {
+            if (userDataRepository.countWallets(listOf(replacedId)) == 0) {
+                throw DomainException(DomainError.NOTHING_TO_UNDO, "No replaced data is kept")
+            }
+            userDataRepository.deleteAllData(userId)
+            userDataRepository.moveData(listOf(replacedId), userId)
+        }
+        backupTimeStore.setRestoreTime(userId, null)
+    }
+
+    override suspend fun deleteExpiredReplacedData(now: Long) {
+        val userId = currentUserProvider.getCurrentUserId()
+        val restoredAt = backupTimeStore.restoreTime(userId).first() ?: return
+        if (now - restoredAt < BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS) return
+        discardReplacedData()
+    }
+
+    override suspend fun discardReplacedData() {
+        val userId = currentUserProvider.getCurrentUserId()
+        transactionRunner.runInTransaction { userDataRepository.deleteAllData(replacedDataId(userId)) }
+        backupTimeStore.setRestoreTime(userId, null)
     }
 
     /**
@@ -184,7 +239,7 @@ class BackupRepositoryImpl @Inject constructor(
     override suspend fun getLastBackupTimestamp(): Long? = observeLastBackupTimestamp().first()
 
     override fun observeLastBackupTimestamp(): Flow<Long?> = flow {
-        emitAll(lastBackupTimeStore.lastBackupTime(currentUserProvider.getCurrentUserId()))
+        emitAll(backupTimeStore.lastBackupTime(currentUserProvider.getCurrentUserId()))
     }
 
     override suspend fun listDriveBackups(): Result<List<DriveBackupInfo>> {
@@ -201,7 +256,7 @@ class BackupRepositoryImpl @Inject constructor(
         val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
         return driveService.listBackups(email).mapCatching { backups ->
             backups.forEach { driveService.deleteBackup(email, it.id).getOrThrow() }
-            lastBackupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), null)
+            backupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), null)
         }
     }
 }

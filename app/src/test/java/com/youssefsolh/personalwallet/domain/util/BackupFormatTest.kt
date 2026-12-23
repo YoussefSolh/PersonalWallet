@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.Budget
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
@@ -101,5 +104,35 @@ class BackupFormatTest {
         assertThat(fresh.categories.map { it.id }.last()).isEqualTo("food")
         val oldIds = backup.wallets.map { it.id } + backup.transactions.map { it.id } + "tea"
         assertThat(fresh.wallets.map { it.id } + fresh.transactions.map { it.id }).containsNoneIn(oldIds)
+    }
+
+    @Test
+    fun `budgets and recurring transactions survive, and follow their wallets and categories to new ids`() {
+        val rule = RecurringTransaction(
+            id = "r", amount = BigDecimal("5.00"), type = TransactionType.EXPENSE, description = "Tea", categoryId = "tea",
+            fromWalletId = backup.wallets.first().id, toWalletId = null, frequency = RecurrenceFrequency.WEEKLY, startDate = 1L
+        )
+        val full = backup.copy(
+            budgets = listOf(Budget(id = "b", categoryId = "tea", amount = BigDecimal("20.00"), currency = "USD")),
+            recurring = listOf(rule)
+        )
+        assertThat(BackupFormat.decode(BackupFormat.encode(full))).isEqualTo(full)
+
+        var next = 0
+        val fresh = full.withFreshIds { "new${next++}" }
+        assertThat(fresh.budgets.single().categoryId).isEqualTo(fresh.categories.first().id)
+        assertThat(fresh.recurring.single().categoryId).isEqualTo(fresh.categories.first().id)
+        assertThat(fresh.recurring.single().fromWalletId).isEqualTo(fresh.wallets.first().id)
+    }
+
+    @Test
+    fun `a file that is not a backup is recognised`() {
+        for (text in listOf("", "hello", "[1, 2]", """{"a": 1}""", "{", """{"version": {}, "wallets": []}""")) {
+            val error = assertThrows(DomainException::class.java) { BackupFormat.decodeFile(text) }
+            assertThat(error.error).isEqualTo(DomainError.NOT_A_BACKUP_FILE)
+        }
+        val newer = assertThrows(DomainException::class.java) { BackupFormat.decodeFile("""{"version": "3"}""") }
+        assertThat(newer.error).isEqualTo(DomainError.BACKUP_FROM_NEWER_VERSION)
+        assertThat(BackupFormat.decodeFile("\uFEFF" + BackupFormat.encode(backup))).isEqualTo(backup)
     }
 }

@@ -1,10 +1,12 @@
 package com.youssefsolh.personalwallet.testutil
 
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
@@ -47,11 +49,13 @@ class InMemoryWalletStore {
         override suspend fun <R> runInTransaction(block: suspend () -> R): R {
             val walletSnapshot = LinkedHashMap(wallets)
             val transactionSnapshot = LinkedHashMap(transactions)
+            val recurringSnapshot = LinkedHashMap(recurring)
             try {
                 return block()
             } catch (e: Throwable) {
                 wallets.clear(); wallets.putAll(walletSnapshot)
                 transactions.clear(); transactions.putAll(transactionSnapshot)
+                recurring.clear(); recurring.putAll(recurringSnapshot)
                 throw e
             }
         }
@@ -88,8 +92,17 @@ class InMemoryWalletStore {
             categoryId: String?,
             startDate: Long?,
             endDate: Long?,
-            searchQuery: String?
+            searchQuery: String?,
+            limit: Int?
         ): Flow<List<Transaction>> = getTransactionsByWallet(walletId)
+        override suspend fun search(
+            type: TransactionType?,
+            startDate: Long?,
+            searchQuery: String?,
+            limit: Int?
+        ): Flow<List<Transaction>> = getAllTransactions()
+        override suspend fun hasTransactions(walletId: String): Boolean =
+            active().any { it.fromWalletId == walletId || it.toWalletId == walletId }
         override suspend fun getTransactionById(id: String): Transaction? = transactions[id]?.takeIf { !it.isDeleted }
         override suspend fun insertTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun updateTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
@@ -122,6 +135,16 @@ class InMemoryWalletStore {
                     (it.fromWalletId == walletId || it.toWalletId == walletId)
             }.forEach { transactions[it.id] = it.copy(isDeleted = true) }
         }
+    }
+
+    val recurring = linkedMapOf<String, RecurringTransaction>()
+
+    val recurringRepository = object : RecurringTransactionRepository {
+        override suspend fun getAll(): Flow<List<RecurringTransaction>> = flowOf(recurring.values.toList())
+        override suspend fun getById(id: String): RecurringTransaction? = recurring[id]
+        override suspend fun insert(rule: RecurringTransaction) { recurring[rule.id] = rule }
+        override suspend fun update(rule: RecurringTransaction) { recurring[rule.id] = rule }
+        override suspend fun delete(id: String) { recurring.remove(id) }
     }
 
     val currencyRepository = object : CurrencyRepository {

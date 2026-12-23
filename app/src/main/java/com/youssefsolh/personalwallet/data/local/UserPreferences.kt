@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.local
 
+import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -39,7 +41,7 @@ enum class ThemeMode {
 @Singleton
 class UserPreferences @Inject constructor(
     private val context: Context
-) : LastBackupTimeStore {
+) : BackupTimeStore {
     companion object {
         private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
@@ -47,7 +49,11 @@ class UserPreferences @Inject constructor(
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
         private val SESSION_MODE_KEY = stringPreferencesKey("session_mode")
         private fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
+        private fun restoreTimeKey(userId: String) = longPreferencesKey("restore_time_$userId")
         private val MOVE_DATA_ANSWERED_KEY = stringSetPreferencesKey("move_data_answered")
+        private val AUTO_BACKUP_INTERVAL_KEY = stringPreferencesKey("auto_backup_interval")
+        private val AUTO_BACKUP_WIFI_KEY = booleanPreferencesKey("auto_backup_wifi_only")
+        private val AUTO_BACKUP_FAILED_KEY = booleanPreferencesKey("auto_backup_failed")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
@@ -73,6 +79,27 @@ class UserPreferences @Inject constructor(
         context.dataStore.edit { it[SESSION_MODE_KEY] = mode }
     }
 
+    val autoBackup: Flow<AutoBackupSettings> = context.dataStore.data.map { preferences ->
+        val stored = preferences[AUTO_BACKUP_INTERVAL_KEY]
+        AutoBackupSettings(
+            interval = AutoBackupInterval.entries.firstOrNull { it.name == stored } ?: AutoBackupInterval.OFF,
+            wifiOnly = preferences[AUTO_BACKUP_WIFI_KEY] ?: true,
+            lastFailed = preferences[AUTO_BACKUP_FAILED_KEY] ?: false
+        )
+    }
+
+    suspend fun setAutoBackup(settings: AutoBackupSettings) {
+        context.dataStore.edit {
+            it[AUTO_BACKUP_INTERVAL_KEY] = settings.interval.name
+            it[AUTO_BACKUP_WIFI_KEY] = settings.wifiOnly
+            it[AUTO_BACKUP_FAILED_KEY] = settings.lastFailed
+        }
+    }
+
+    suspend fun setAutoBackupFailed(failed: Boolean) {
+        context.dataStore.edit { it[AUTO_BACKUP_FAILED_KEY] = failed }
+    }
+
     /** Whether the account was already asked if it wants this device's guest wallets. */
     suspend fun hasAnsweredMoveData(userId: String): Boolean =
         userId in context.dataStore.data.first()[MOVE_DATA_ANSWERED_KEY].orEmpty()
@@ -92,6 +119,14 @@ class UserPreferences @Inject constructor(
     override suspend fun setLastBackupTime(userId: String, time: Long?) {
         context.dataStore.edit { preferences ->
             if (time == null) preferences.remove(lastBackupTimeKey(userId)) else preferences[lastBackupTimeKey(userId)] = time
+        }
+    }
+
+    override fun restoreTime(userId: String): Flow<Long?> = context.dataStore.data.map { it[restoreTimeKey(userId)] }
+
+    override suspend fun setRestoreTime(userId: String, time: Long?) {
+        context.dataStore.edit { preferences ->
+            if (time == null) preferences.remove(restoreTimeKey(userId)) else preferences[restoreTimeKey(userId)] = time
         }
     }
 

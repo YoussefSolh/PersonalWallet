@@ -31,6 +31,14 @@ data class Report(
     val isEmpty: Boolean get() = transactionCount == 0
 }
 
+/** What came in and went out during a period, for comparing it with another one. */
+data class PeriodTotals(
+    val income: BigDecimal,
+    val expense: BigDecimal,
+    /** True when only the first part of the period was added up. */
+    val isPartial: Boolean
+)
+
 /** What was spent in one category during a report's period. */
 data class CategorySpending(
     val categoryId: String,

@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import kotlinx.coroutines.flow.first
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,6 +53,7 @@ class WalletDetailViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
+    private val undoDeleteTransactionUseCase: UndoDeleteTransactionUseCase,
     private val deleteWalletUseCase: DeleteWalletUseCase,
     private val csvExporter: CsvExporter
 ) : ViewModel() {
@@ -60,6 +64,7 @@ class WalletDetailViewModel @Inject constructor(
     private val walletId = MutableStateFlow<String?>(null)
     private val searchQuery = MutableStateFlow("")
     private val filters = MutableStateFlow(TransactionFilters())
+    private val limit = MutableStateFlow(PAGE_SIZE)
     private val reload = MutableStateFlow(0)
 
     /** True while this screen deletes its own wallet, so the wallet disappearing is not reported as an error. */
@@ -86,8 +91,9 @@ class WalletDetailViewModel @Inject constructor(
                 // Typing waits for a pause; the first load and clearing the search do not
                 searchQuery.debounce { query -> if (query.isEmpty()) 0L else SEARCH_DEBOUNCE_MILLIS },
                 filters,
+                limit,
                 reload
-            ) { id, query, activeFilters, _ -> Request(id, query.trim(), activeFilters) }
+            ) { id, query, activeFilters, limit, _ -> Request(id, query.trim(), activeFilters, limit) }
                 .flatMapLatest { request -> load(request) }
                 .collect { loaded -> show(loaded) }
         }
@@ -101,12 +107,13 @@ class WalletDetailViewModel @Inject constructor(
                     type = request.filters.type,
                     categoryId = request.filters.categoryId,
                     startDate = request.filters.period.startMillis(System.currentTimeMillis()),
-                    searchQuery = request.query.ifEmpty { null }
+                    searchQuery = request.query.ifEmpty { null },
+                    limit = request.limit
                 ),
                 categoryRepository.getAllCategoriesIncludingDeleted(),
                 walletRepository.getAllWallets()
             ) { transactions, categories, wallets ->
-                Loaded.Data(request.walletId, transactions, categories, wallets)
+                Loaded.Data(request, transactions, categories, wallets)
             }
         )
     }.catch { e -> emit(Loaded.Failed(e)) }
@@ -118,7 +125,7 @@ class WalletDetailViewModel @Inject constructor(
             }
 
             is Loaded.Data -> {
-                val wallet = loaded.wallets.firstOrNull { it.id == loaded.walletId }
+                val wallet = loaded.wallets.firstOrNull { it.id == loaded.request.walletId }
                 if (wallet == null) {
                     if (!deletingWallet) {
                         _uiState.update {
@@ -132,26 +139,12 @@ class WalletDetailViewModel @Inject constructor(
                     }
                     return
                 }
-                val categoriesById = loaded.categories.associateBy { it.id }
-                val walletNames = loaded.wallets.associate { it.id to it.name }
-                val rows = loaded.transactions.map { transaction ->
-                    val otherWalletId = when {
-                        transaction.type != TransactionType.TRANSFER -> null
-                        transaction.toWalletId == wallet.id -> transaction.fromWalletId
-                        else -> transaction.toWalletId
-                    }
-                    TransactionWithCategory(
-                        transaction = transaction,
-                        category = categoriesById[transaction.categoryId],
-                        currentWalletId = wallet.id,
-                        currencySymbol = wallet.currencySymbol,
-                        otherWalletName = otherWalletId?.let { walletNames[it] }
-                    )
-                }
+                val rows = loaded.rows(wallet)
                 _uiState.update {
                     it.copy(
                         wallet = wallet,
                         transactions = rows,
+                        hasMore = loaded.request.limit?.let { limit -> rows.size >= limit } ?: false,
                         categories = loaded.categories.filterNot { category ->
                             category.isDeleted || category.id in SystemCategories.ids
                         },
@@ -192,6 +185,14 @@ class WalletDetailViewModel @Inject constructor(
         }
     }
 
+    /** The end of the list came into view: read some more, if there is more. */
+    fun loadMore() {
+        // The list on screen may still be the one for the previous limit
+        if (_uiState.value.hasMore && _uiState.value.transactions.size >= limit.value) {
+            limit.update { it + PAGE_SIZE }
+        }
+    }
+
     /** Runs the query again, after a failed load. */
     fun refresh() {
         _uiState.update { it.copy(isLoading = true, error = null) }
@@ -220,7 +221,9 @@ class WalletDetailViewModel @Inject constructor(
         viewModelScope.launch {
             // The list and the balance update themselves once the row is gone
             deleteTransactionUseCase(transaction).fold(
-                onSuccess = { _uiState.update { it.copy(message = uiText(R.string.transaction_deleted)) } },
+                onSuccess = { deleted ->
+                    _uiState.update { it.copy(message = uiText(R.string.transaction_deleted), undoableDeletion = deleted) }
+                },
                 onFailure = { e ->
                     _uiState.update { it.copy(message = e.toUiText(R.string.transaction_delete_failed)) }
                 }
@@ -228,9 +231,19 @@ class WalletDetailViewModel @Inject constructor(
         }
     }
 
+    /** Brings a deleted transaction back. */
+    fun undoDelete(deletion: DeletedTransaction) {
+        viewModelScope.launch {
+            undoDeleteTransactionUseCase(deletion).onFailure { e ->
+                _uiState.update { it.copy(message = e.toUiText(R.string.transaction_undo_failed)) }
+            }
+        }
+    }
+
     /**
-     * Writes the transactions currently shown to a CSV file. The file's address appears in
-     * [WalletDetailUiState.exportedFile] for the screen to share.
+     * Writes the transactions that match the search and filters, also those not loaded yet,
+     * to a CSV file. The file's address appears in [WalletDetailUiState.exportedFile] for
+     * the screen to share.
      */
     fun exportCsv(detailed: Boolean) {
         val state = _uiState.value
@@ -242,7 +255,8 @@ class WalletDetailViewModel @Inject constructor(
         }
         _uiState.update { it.copy(isExporting = true) }
         viewModelScope.launch {
-            csvExporter.export(state.transactions, wallet.name, wallet.currency, detailed).fold(
+            val rows = if (state.hasMore) allRows(wallet) ?: state.transactions else state.transactions
+            csvExporter.export(rows, wallet.name, wallet.currency, detailed).fold(
                 onSuccess = { uri -> _uiState.update { it.copy(isExporting = false, exportedFile = uri) } },
                 onFailure = {
                     _uiState.update { it.copy(isExporting = false, message = uiText(R.string.export_failed)) }
@@ -251,25 +265,58 @@ class WalletDetailViewModel @Inject constructor(
         }
     }
 
+    private suspend fun allRows(wallet: Wallet): List<TransactionWithCategory>? {
+        val request = Request(wallet.id, searchQuery.value.trim(), filters.value, limit = null)
+        return (load(request).first() as? Loaded.Data)?.rows(wallet)
+    }
+
     fun onExportShared() = _uiState.update { it.copy(exportedFile = null) }
 
-    fun clearMessage() = _uiState.update { it.copy(message = null) }
+    fun clearMessage() = _uiState.update { it.copy(message = null, undoableDeletion = null) }
 
-    private data class Request(val walletId: String, val query: String, val filters: TransactionFilters)
+    /** [limit] is how many transactions to read at most; null for all of them. */
+    private data class Request(
+        val walletId: String,
+        val query: String,
+        val filters: TransactionFilters,
+        val limit: Int?
+    )
 
     private sealed interface Loaded {
         data class Data(
-            val walletId: String,
+            val request: Request,
             val transactions: List<Transaction>,
             val categories: List<Category>,
             val wallets: List<Wallet>
-        ) : Loaded
+        ) : Loaded {
+            fun rows(wallet: Wallet): List<TransactionWithCategory> {
+                val categoriesById = categories.associateBy { it.id }
+                val walletNames = wallets.associate { it.id to it.name }
+                return transactions.map { transaction ->
+                    val otherWalletId = when {
+                        transaction.type != TransactionType.TRANSFER -> null
+                        transaction.toWalletId == wallet.id -> transaction.fromWalletId
+                        else -> transaction.toWalletId
+                    }
+                    TransactionWithCategory(
+                        transaction = transaction,
+                        category = categoriesById[transaction.categoryId],
+                        currentWalletId = wallet.id,
+                        currencySymbol = wallet.currencySymbol,
+                        otherWalletName = otherWalletId?.let { walletNames[it] }
+                    )
+                }
+            }
+        }
 
         data class Failed(val cause: Throwable) : Loaded
     }
 
     private companion object {
         const val SEARCH_DEBOUNCE_MILLIS = 300L
+
+        /** Far more than fit on a screen, and few enough to read quickly. */
+        const val PAGE_SIZE = 200
     }
 }
 
@@ -308,6 +355,8 @@ data class WalletDetailUiState(
     val wallet: Wallet? = null,
     /** The wallet's transactions that match the search and filters, newest first. */
     val transactions: List<TransactionWithCategory> = emptyList(),
+    /** True when there are older transactions that have not been read yet. */
+    val hasMore: Boolean = false,
     val searchQuery: String = "",
     val filterType: TransactionType? = null,
     val categoryFilterId: String? = null,
@@ -319,6 +368,8 @@ data class WalletDetailUiState(
     val error: UiText? = null,
     /** One-off message for a snackbar, e.g. a refused delete. */
     val message: UiText? = null,
+    /** Comes with the message that a transaction was deleted, for its Undo button. */
+    val undoableDeletion: DeletedTransaction? = null,
     val isExporting: Boolean = false,
     /** A CSV file that is ready to be shared. */
     val exportedFile: Uri? = null,

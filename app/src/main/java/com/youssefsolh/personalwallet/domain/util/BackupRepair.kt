@@ -55,6 +55,15 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
                 toWalletId = transaction.toWalletId?.let { walletIds[it] ?: it },
                 relatedTransactionId = transaction.relatedTransactionId?.let { transactionIds[it] ?: it }
             )
+        },
+        budgets = budgets.map { it.copy(id = newId(), categoryId = categoryIds[it.categoryId] ?: it.categoryId) },
+        recurring = recurring.map { rule ->
+            rule.copy(
+                id = newId(),
+                categoryId = categoryIds[rule.categoryId] ?: rule.categoryId,
+                fromWalletId = rule.fromWalletId?.let { walletIds[it] ?: it },
+                toWalletId = rule.toWalletId?.let { walletIds[it] ?: it }
+            )
         }
     )
 }

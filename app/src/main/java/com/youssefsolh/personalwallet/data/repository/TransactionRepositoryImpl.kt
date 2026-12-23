@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
+import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
@@ -20,16 +23,12 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun getAllTransactions(): Flow<List<Transaction>> {
         val userId = currentUserProvider.getCurrentUserId()
-        return transactionDao.getAllTransactions(userId).map { entities ->
-            entities.map { it.toDomain() }
-        }
+        return transactionDao.getAllTransactions(userId).toDomain()
     }
 
     override suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>> {
         val userId = currentUserProvider.getCurrentUserId()
-        return transactionDao.getTransactionsByWallet(userId, walletId).map { entities ->
-            entities.map { it.toDomain() }
-        }
+        return transactionDao.getTransactionsByWallet(userId, walletId).toDomain()
     }
 
     override suspend fun getTransactionsByWalletFiltered(
@@ -38,7 +37,8 @@ class TransactionRepositoryImpl @Inject constructor(
         categoryId: String?,
         startDate: Long?,
         endDate: Long?,
-        searchQuery: String?
+        searchQuery: String?,
+        limit: Int?
     ): Flow<List<Transaction>> {
         val userId = currentUserProvider.getCurrentUserId()
         return transactionDao.getTransactionsByWalletFiltered(
@@ -48,11 +48,26 @@ class TransactionRepositoryImpl @Inject constructor(
             categoryId = categoryId,
             startDate = startDate,
             endDate = endDate,
-            searchQuery = searchQuery
-        ).map { entities ->
-            entities.map { it.toDomain() }
-        }
+            searchQuery = searchQuery,
+            limit = limit ?: TransactionDao.NO_LIMIT
+        ).toDomain()
     }
+
+    override suspend fun search(
+        type: TransactionType?,
+        startDate: Long?,
+        searchQuery: String?,
+        limit: Int?
+    ): Flow<List<Transaction>> = transactionDao.search(
+        userId = currentUserProvider.getCurrentUserId(),
+        type = type?.name,
+        startDate = startDate,
+        searchQuery = searchQuery,
+        limit = limit ?: TransactionDao.NO_LIMIT
+    ).toDomain()
+
+    override suspend fun hasTransactions(walletId: String): Boolean =
+        transactionDao.hasTransactions(currentUserProvider.getCurrentUserId(), walletId)
 
     override suspend fun getTransactionById(id: String): Transaction? {
         val userId = currentUserProvider.getCurrentUserId()
@@ -75,9 +90,7 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun getDebtTransactions(): Flow<List<Transaction>> {
         val userId = currentUserProvider.getCurrentUserId()
-        return transactionDao.getDebtTransactions(userId).map { entities ->
-            entities.map { it.toDomain() }
-        }
+        return transactionDao.getDebtTransactions(userId).toDomain()
     }
 
     override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {
@@ -100,4 +113,8 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
         transactionDao.deleteIncomeAndExpensesForWallet(walletId, currentUserProvider.getCurrentUserId())
     }
+
+    /** Off the main thread, where the screens collect: a long history takes a while to convert. */
+    private fun Flow<List<TransactionEntity>>.toDomain(): Flow<List<Transaction>> =
+        map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
 }

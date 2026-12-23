@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.data.local
 
+import com.youssefsolh.personalwallet.data.local.entity.RecurringTransactionEntity
+import com.youssefsolh.personalwallet.data.local.entity.BudgetEntity
+import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -26,7 +30,9 @@ import kotlinx.coroutines.launch
         WalletEntity::class,
         TransactionEntity::class,
         CategoryEntity::class,
-        CurrencyEntity::class
+        CurrencyEntity::class,
+        BudgetEntity::class,
+        RecurringTransactionEntity::class
     ],
     version = WalletDatabase.VERSION,
     exportSchema = true
@@ -36,11 +42,13 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun categoryDao(): CategoryDao
     abstract fun currencyDao(): CurrencyDao
+    abstract fun budgetDao(): BudgetDao
+    abstract fun recurringTransactionDao(): RecurringTransactionDao
 
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
-        const val VERSION = 8
+        const val VERSION = 9
 
         fun buildDatabase(
             context: Context,
@@ -112,8 +120,44 @@ abstract class WalletDatabase : RoomDatabase() {
                         }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
+        }
+
+        /**
+         * Adds budgets and recurring transactions, and indices for the transaction lists.
+         * Existing rows are not touched.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_userId_timestamp` ON `transactions` (`userId`, `timestamp`)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_fromWalletId` ON `transactions` (`fromWalletId`)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_toWalletId` ON `transactions` (`toWalletId`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `budgets` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `categoryId` TEXT NOT NULL,
+                        `amount` TEXT NOT NULL, `currency` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_budgets_userId` ON `budgets` (`userId`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `recurring_transactions` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `amount` TEXT NOT NULL,
+                        `type` TEXT NOT NULL, `description` TEXT NOT NULL, `categoryId` TEXT NOT NULL,
+                        `fromWalletId` TEXT, `toWalletId` TEXT, `frequency` TEXT NOT NULL,
+                        `startDate` INTEGER NOT NULL, `nextIndex` INTEGER NOT NULL, `isPaused` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_userId` ON `recurring_transactions` (`userId`)")
+            }
         }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {

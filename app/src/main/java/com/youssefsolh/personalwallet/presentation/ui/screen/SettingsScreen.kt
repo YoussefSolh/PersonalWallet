@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import android.text.format.Formatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,14 +13,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -45,10 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
@@ -57,14 +50,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
-import com.youssefsolh.personalwallet.domain.repository.BackupRepository
-import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.UiText
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
@@ -74,23 +63,21 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 class SettingsActions(
     val onOpenCategories: () -> Unit = {},
     val onOpenCurrencies: () -> Unit = {},
+    val onOpenBackup: () -> Unit = {},
     val onThemeSelected: (ThemeMode) -> Unit = {},
     val onAppLockToggled: (enable: Boolean) -> Unit = {},
-    val onLoadBackups: () -> Unit = {},
-    val onBackUp: () -> Unit = {},
-    val onRestore: (fileId: String) -> Unit = {},
-    val onDeleteBackup: (fileId: String) -> Unit = {},
     val onSignOut: () -> Unit = {},
     val onDeleteAllData: (alsoDriveBackups: Boolean) -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
-private enum class SettingsDialog { THEME, BACKUPS, SIGN_OUT, DELETE_DATA }
+private enum class SettingsDialog { THEME, SIGN_OUT, DELETE_DATA }
 
 @Composable
 fun SettingsScreen(
     onNavigateToCategories: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
+    onNavigateToBackup: () -> Unit,
     onSignedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -117,6 +104,7 @@ fun SettingsScreen(
         actions = SettingsActions(
             onOpenCategories = onNavigateToCategories,
             onOpenCurrencies = onNavigateToCurrencies,
+            onOpenBackup = onNavigateToBackup,
             onThemeSelected = viewModel::setThemeMode,
             onAppLockToggled = { enable ->
                 // Turning it off needs the device lock as well, so nobody else can do it
@@ -132,10 +120,6 @@ fun SettingsScreen(
                     )
                 }
             },
-            onLoadBackups = viewModel::loadAvailableBackups,
-            onBackUp = viewModel::createBackup,
-            onRestore = viewModel::restoreBackup,
-            onDeleteBackup = viewModel::deleteBackup,
             onSignOut = viewModel::signOut,
             onDeleteAllData = viewModel::deleteAllData,
             onMessageShown = viewModel::clearMessage
@@ -150,8 +134,8 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
 
-    // These two dialogs show the outcome themselves, because a snackbar would be behind them
-    val dialogShowsMessage = dialog == SettingsDialog.BACKUPS || dialog == SettingsDialog.DELETE_DATA
+    // That dialog shows the outcome itself, because a snackbar would be behind it
+    val dialogShowsMessage = dialog == SettingsDialog.DELETE_DATA
     SnackbarMessageEffect(
         message = if (dialogShowsMessage) null else state.message,
         snackbarHostState = snackbarHostState,
@@ -218,12 +202,12 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
             SettingsRow(
                 title = stringResource(R.string.settings_backup),
                 subtitle = when {
-                    state.isGuest -> stringResource(R.string.settings_backup_guest)
+                    state.autoBackupFailed && !state.isGuest -> stringResource(R.string.settings_backup_auto_failed)
                     state.lastBackupTimestamp != null ->
                         stringResource(R.string.settings_backup_last, formatDateTime(state.lastBackupTimestamp))
                     else -> stringResource(R.string.settings_backup_none)
                 },
-                onClick = if (state.isGuest) null else ({ dialog = SettingsDialog.BACKUPS })
+                onClick = actions.onOpenBackup
             )
             SettingsRow(
                 title = stringResource(R.string.settings_delete_data),
@@ -249,15 +233,6 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
                 dialog = null
             },
             onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.BACKUPS -> BackupsDialog(
-            state = state,
-            actions = actions,
-            onDismiss = {
-                actions.onMessageShown()
-                dialog = null
-            }
         )
 
         SettingsDialog.SIGN_OUT -> ConfirmDialog(
@@ -389,124 +364,6 @@ private fun ThemeDialog(selected: ThemeMode, onSelected: (ThemeMode) -> Unit, on
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
-}
-
-/** Makes a backup, and lists the ones on Google Drive to restore or delete. */
-@Composable
-private fun BackupsDialog(state: SettingsUiState, actions: SettingsActions, onDismiss: () -> Unit) {
-    LaunchedEffect(Unit) { actions.onLoadBackups() }
-
-    var restoringId by rememberSaveable { mutableStateOf<String?>(null) }
-    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
-    val busy = state.isBusyWithBackups
-
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.settings_backup)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(stringResource(R.string.backup_message, BackupRepository.KEEP_BACKUPS))
-                when {
-                    state.isBackingUp -> ProgressRow(stringResource(R.string.backup_progress))
-                    state.isRestoring -> ProgressRow(stringResource(R.string.restore_progress))
-                    state.isDeletingBackup -> ProgressRow(stringResource(R.string.backup_delete_progress))
-                    state.message != null -> DialogMessage(state.message)
-                }
-                HorizontalDivider()
-                Text(
-                    text = stringResource(R.string.backup_list_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.semantics { heading() }
-                )
-                when {
-                    state.availableBackups.isNotEmpty() -> state.availableBackups.forEach { backup ->
-                        BackupRow(
-                            backup = backup,
-                            enabled = !busy,
-                            onRestore = { restoringId = backup.id },
-                            onDelete = { deletingId = backup.id }
-                        )
-                    }
-
-                    state.isLoadingBackups -> ProgressRow(stringResource(R.string.state_loading))
-
-                    state.backupsError != null -> {
-                        InlineError(state.backupsError)
-                        TextButton(onClick = actions.onLoadBackups) { Text(stringResource(R.string.action_retry)) }
-                    }
-
-                    else -> Text(
-                        text = stringResource(R.string.backup_list_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = actions.onBackUp, enabled = !busy) { Text(stringResource(R.string.backup_now)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.action_close)) }
-        }
-    )
-
-    state.availableBackups.firstOrNull { it.id == restoringId }?.let { backup ->
-        ConfirmDialog(
-            title = stringResource(R.string.restore_confirm_title),
-            message = stringResource(R.string.restore_confirm_message, formatDateTime(backup.timestamp)),
-            confirmLabel = stringResource(R.string.restore_confirm),
-            destructive = true,
-            onConfirm = {
-                restoringId = null
-                actions.onRestore(backup.id)
-            },
-            onDismiss = { restoringId = null }
-        )
-    }
-    state.availableBackups.firstOrNull { it.id == deletingId }?.let { backup ->
-        ConfirmDialog(
-            title = stringResource(R.string.backup_delete_title),
-            message = stringResource(R.string.backup_delete_message, formatDateTime(backup.timestamp)),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingId = null
-                actions.onDeleteBackup(backup.id)
-            },
-            onDismiss = { deletingId = null }
-        )
-    }
-}
-
-@Composable
-private fun DialogMessage(message: UiText) {
-    Text(
-        text = message.asString(),
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    )
-}
-
-@Composable
-private fun BackupRow(backup: DriveBackupInfo, enabled: Boolean, onRestore: () -> Unit, onDelete: () -> Unit) {
-    val date = formatDateTime(backup.timestamp)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = date, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = Formatter.formatShortFileSize(LocalContext.current, backup.size),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        TextButton(onClick = onRestore, enabled = enabled) { Text(stringResource(R.string.restore_confirm)) }
-        IconButton(onClick = onDelete, enabled = enabled) {
-            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_backup_delete, date))
-        }
-    }
 }
 
 /** Deleting everything can't be undone, so the word has to be typed first. */

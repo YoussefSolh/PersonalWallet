@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import android.content.Intent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -108,6 +110,8 @@ class WalletDetailActions(
     val onRetry: () -> Unit = {},
     val onDeleteWallet: () -> Unit = {},
     val onDeleteTransaction: (Transaction) -> Unit = {},
+    val onUndoDelete: (DeletedTransaction) -> Unit = {},
+    val onLoadMore: () -> Unit = {},
     val onExport: (detailed: Boolean) -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -157,6 +161,8 @@ fun WalletDetailScreen(
             onRetry = viewModel::refresh,
             onDeleteWallet = viewModel::deleteWallet,
             onDeleteTransaction = viewModel::deleteTransaction,
+            onUndoDelete = viewModel::undoDelete,
+            onLoadMore = viewModel::loadMore,
             onExport = viewModel::exportCsv,
             onMessageShown = viewModel::clearMessage
         )
@@ -187,7 +193,14 @@ fun WalletDetailContent(
     onEditTransaction: (transactionId: String) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+    val deletion = state.undoableDeletion
+    SnackbarMessageEffect(
+        message = state.message,
+        snackbarHostState = snackbarHostState,
+        onConsumed = actions.onMessageShown,
+        actionLabel = deletion?.let { stringResource(R.string.action_undo) },
+        onAction = { if (deletion != null) actions.onUndoDelete(deletion) }
+    )
 
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -354,6 +367,13 @@ fun WalletDetailContent(
                                     dialog = WalletDialog.TRANSACTION
                                 }
                             )
+                        }
+                        if (state.hasMore) {
+                            item(key = "more") {
+                                // Composed when the end of the list comes near
+                                LaunchedEffect(state.transactions.size) { actions.onLoadMore() }
+                                ProgressRow(stringResource(R.string.state_loading), Modifier.padding(16.dp))
+                            }
                         }
                     }
                 }

@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -196,13 +198,16 @@ fun parseColorOrNull(hex: String?): Color? = try {
 
 /**
  * Shows [message] in a snackbar once. The message is marked as consumed before it is
- * shown, so coming back to the screen does not show it a second time.
+ * shown, so coming back to the screen does not show it a second time. With an
+ * [actionLabel] the snackbar has a button, such as "Undo", that calls [onAction].
  */
 @Composable
 fun SnackbarMessageEffect(
     message: UiText?,
     snackbarHostState: SnackbarHostState,
-    onConsumed: () -> Unit
+    onConsumed: () -> Unit,
+    actionLabel: String? = null,
+    onAction: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -211,7 +216,16 @@ fun SnackbarMessageEffect(
         if (message != null) {
             val text = message.asString(context)
             currentOnConsumed()
-            scope.launch { snackbarHostState.showSnackbar(text) }
+            scope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = text,
+                    actionLabel = actionLabel,
+                    // With something to tap it stays longer than a plain message, but not for ever
+                    duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short
+                )
+                // Deliberately the action that came with this message, not a later one
+                if (result == SnackbarResult.ActionPerformed) onAction()
+            }
         }
     }
 }

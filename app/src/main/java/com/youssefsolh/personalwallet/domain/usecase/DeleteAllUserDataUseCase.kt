@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
@@ -24,7 +25,7 @@ class DeleteAllUserDataUseCase @Inject constructor(
     private val signOutUseCase: SignOutUseCase,
     private val transactionRunner: TransactionRunner
 ) {
-    suspend operator fun invoke(alsoDeleteDriveBackups: Boolean): Result<Unit> = runCatching {
+    suspend operator fun invoke(alsoDeleteDriveBackups: Boolean): Result<Unit> = resultOf {
         val user = authRepository.getCurrentUser().first() ?: authRepository.restoreSession()
             ?: throw DomainException(DomainError.NOT_SIGNED_IN, "Not signed in")
         val userId = if (user.isGuest) authRepository.getDeviceGuestId() else user.id
@@ -34,6 +35,8 @@ class DeleteAllUserDataUseCase @Inject constructor(
         }
         transactionRunner.runInTransaction {
             userDataRepository.deleteAllData(userId)
+            // Also what an earlier restore replaced and is still kept for undoing it
+            backupRepository.discardReplacedData()
         }
         signOutUseCase().getOrThrow()
     }

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -8,7 +9,6 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -33,7 +33,7 @@ class EditWalletUseCase @Inject constructor(
         name: String,
         balance: BigDecimal,
         currency: String
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val stored = walletRepository.getWalletById(walletId)
                 ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
@@ -69,5 +69,5 @@ class EditWalletUseCase @Inject constructor(
     }
 
     suspend fun hasTransactions(walletId: String): Boolean =
-        transactionRepository.getTransactionsByWallet(walletId).first().isNotEmpty()
+        transactionRepository.hasTransactions(walletId)
 }

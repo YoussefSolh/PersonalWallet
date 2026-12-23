@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Report
@@ -30,6 +31,7 @@ class ReportsViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val getReport: GetReportUseCase = mockk()
+    private val getComparison: GetReportComparisonUseCase = mockk()
     private lateinit var viewModel: ReportsViewModel
 
     private val previousTimeZone = TimeZone.getDefault()
@@ -44,10 +46,11 @@ class ReportsViewModelTest {
         // Weeks, months and days are the device's: fix them so the dates below hold everywhere
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
         Locale.setDefault(Locale.US)
+        coEvery { getComparison(any(), any(), any(), any()) } returns Result.success(null)
         coEvery { getReport(any(), any(), any(), any()) } answers {
             Result.success(report(start = firstArg(), end = secondArg()))
         }
-        viewModel = ReportsViewModel(getReport)
+        viewModel = ReportsViewModel(getReport, getComparison)
         viewModel.now = { now }
     }
 
@@ -271,5 +274,16 @@ class ReportsViewModelTest {
 
         assertThat(state.canGoForward).isTrue()
         assertThat(state.startDate).isEqualTo(at(2026, Calendar.MARCH, 1))
+    }
+
+    @Test
+    fun `the report stays when it can not be compared`() = runTest {
+        coEvery { getComparison(any(), any(), any(), any()) } returns Result.failure(IllegalStateException())
+        viewModel.refresh()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.report).isNotNull()
+        assertThat(viewModel.uiState.value.previous).isNull()
+        assertThat(viewModel.uiState.value.error).isNull()
     }
 }

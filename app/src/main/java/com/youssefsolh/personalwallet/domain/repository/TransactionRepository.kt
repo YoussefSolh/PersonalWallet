@@ -13,8 +13,19 @@ interface TransactionRepository {
         categoryId: String? = null,
         startDate: Long? = null,
         endDate: Long? = null,
-        searchQuery: String? = null
+        searchQuery: String? = null,
+        /** At most this many, the newest; null for all of them. */
+        limit: Int? = null
     ): Flow<List<Transaction>>
+
+    /** The user's transactions in all wallets, newest first. */
+    suspend fun search(
+        type: TransactionType? = null,
+        startDate: Long? = null,
+        searchQuery: String? = null,
+        limit: Int? = null
+    ): Flow<List<Transaction>>
+    suspend fun hasTransactions(walletId: String): Boolean
     suspend fun getTransactionById(id: String): Transaction?
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)

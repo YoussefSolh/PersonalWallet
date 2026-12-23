@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
+import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -29,7 +31,8 @@ enum class ReportPeriod(val unit: ReportGranularity?) {
 
 @HiltViewModel
 class ReportsViewModel @Inject constructor(
-    private val getReport: GetReportUseCase
+    private val getReport: GetReportUseCase,
+    private val getComparison: GetReportComparisonUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReportsUiState())
@@ -110,7 +113,9 @@ class ReportsViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             getReport(state.startDate, state.endDate).fold(
                 onSuccess = { report ->
-                    _uiState.update { it.copy(report = report, isLoading = false, error = null) }
+                    // Nice to have: without it the report is still complete
+                    val previous = getComparison(state.startDate, state.endDate, state.period.unit, now()).getOrNull()
+                    _uiState.update { it.copy(report = report, previous = previous, isLoading = false, error = null) }
                 },
                 onFailure = { error ->
                     _uiState.update {
@@ -135,6 +140,8 @@ data class ReportsUiState(
     /** Whether a later week, month or year has already started. */
     val canGoForward: Boolean = false,
     val report: Report? = null,
+    /** The totals of the period before, when there was anything in it. */
+    val previous: PeriodTotals? = null,
     val isLoading: Boolean = true,
     val error: UiText? = null
 ) {

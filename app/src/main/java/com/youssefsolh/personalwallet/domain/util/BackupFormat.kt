@@ -23,6 +23,17 @@ object BackupFormat {
 
     fun encode(backup: BackupData): String = json.encodeToString(backup)
 
+    /**
+     * Reads a file the user picked, which may be anything. Something that is not a backup
+     * is a [DomainError.NOT_A_BACKUP_FILE]; one from a newer app keeps its own error.
+     */
+    fun decodeFile(text: String): BackupData = try {
+        // Files saved by some editors start with a byte order mark
+        decode(text.removePrefix("\uFEFF"))
+    } catch (e: IllegalArgumentException) {
+        throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a backup file", e)
+    }
+
     /** Checks the version before reading the rest, which a newer format may lay out differently. */
     fun decode(text: String): BackupData {
         val content = json.parseToJsonElement(text)

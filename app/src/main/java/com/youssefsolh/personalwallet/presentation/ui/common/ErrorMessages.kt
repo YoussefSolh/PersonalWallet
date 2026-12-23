@@ -30,6 +30,9 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.GOOGLE_ACCOUNT_REQUIRED -> R.string.error_google_account_required
     DomainError.SIGN_IN_INCOMPLETE -> R.string.error_sign_in_incomplete
     DomainError.BACKUP_FROM_NEWER_VERSION -> R.string.error_backup_newer_version
+    DomainError.NOT_A_BACKUP_FILE -> R.string.error_not_a_backup_file
+    DomainError.NOTHING_TO_UNDO -> R.string.error_nothing_to_undo
+    DomainError.UNDO_NOT_POSSIBLE -> R.string.error_undo_not_possible
 }
 
 /**

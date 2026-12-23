@@ -1,0 +1,96 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Test
+import java.math.BigDecimal
+
+class AddDueTransactionsUseCaseTest {
+
+    private val store = InMemoryWalletStore()
+    private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+    private val addDue = AddDueTransactionsUseCase(
+        store.recurringRepository,
+        store.walletRepository,
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner),
+        store.runner
+    )
+
+    private val start = 1_773_570_600_000L // 15 March 2026
+    private val rent = RecurringTransaction(
+        id = "rent",
+        amount = BigDecimal("100.00"),
+        type = TransactionType.EXPENSE,
+        description = "Rent",
+        categoryId = "expense_rent",
+        fromWalletId = "bank",
+        toWalletId = null,
+        frequency = RecurrenceFrequency.MONTHLY,
+        startDate = start
+    )
+
+    private fun month(index: Int) = Recurrence.date(start, RecurrenceFrequency.MONTHLY, index)
+
+    @Before
+    fun setup() {
+        store.addCurrency("USD", "1", isDefault = true)
+        store.addWallet("bank", "1000.00")
+        store.recurring["rent"] = rent
+    }
+
+    @Test
+    fun `nothing is added before the date`() = runTest {
+        assertThat(addDue(start - 1).getOrThrow()).isEqualTo(0)
+        assertThat(store.transactions).isEmpty()
+    }
+
+    @Test
+    fun `every date passed since the last time gets its own transaction`() = runTest {
+        assertThat(addDue(month(2)).getOrThrow()).isEqualTo(3)
+
+        assertThat(store.transactions.values.map { it.timestamp }).containsExactly(month(0), month(1), month(2)).inOrder()
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("700"))
+        assertThat(store.recurring.getValue("rent").nextDate).isEqualTo(month(3))
+    }
+
+    @Test
+    fun `running again adds nothing twice`() = runTest {
+        addDue(month(1)).getOrThrow()
+        assertThat(addDue(month(1)).getOrThrow()).isEqualTo(0)
+        assertThat(store.transactions).hasSize(2)
+    }
+
+    @Test
+    fun `a paused rule adds nothing`() = runTest {
+        store.recurring["rent"] = rent.copy(isPaused = true)
+        assertThat(addDue(month(2)).getOrThrow()).isEqualTo(0)
+    }
+
+    @Test
+    fun `a rule whose wallet was deleted is paused, and other rules go on`() = runTest {
+        store.addWallet("cash", "50.00")
+        store.recurring["lost"] = rent.copy(id = "lost", fromWalletId = "gone")
+        store.recurring["coffee"] = rent.copy(id = "coffee", fromWalletId = "cash", amount = BigDecimal("5.00"))
+
+        assertThat(addDue(start).getOrThrow()).isEqualTo(2)
+
+        assertThat(store.recurring.getValue("lost").isPaused).isTrue()
+        assertThat(store.balanceOf("cash")).isEquivalentAccordingToCompareTo(BigDecimal("45"))
+    }
+
+    @Test
+    fun `a transaction that fails is not counted on its rule`() = runTest {
+        store.failNextWalletUpdate = true
+
+        assertThat(addDue(start).isFailure).isTrue()
+
+        assertThat(store.transactions).isEmpty()
+        assertThat(store.recurring.getValue("rent").nextIndex).isEqualTo(0)
+    }
+}

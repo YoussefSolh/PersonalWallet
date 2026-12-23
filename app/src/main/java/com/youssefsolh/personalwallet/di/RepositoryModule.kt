@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.di
 
+import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
+import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
@@ -55,4 +59,14 @@ abstract class RepositoryModule {
     abstract fun bindUserDataRepository(
         impl: com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
     ): com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBudgetRepository(impl: BudgetRepositoryImpl): BudgetRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRecurringTransactionRepository(
+        impl: RecurringTransactionRepositoryImpl
+    ): RecurringTransactionRepository
 }

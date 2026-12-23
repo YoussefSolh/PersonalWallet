@@ -22,6 +22,7 @@ class TransactionBalanceUseCasesTest {
     private lateinit var update: UpdateTransactionUseCase
     private lateinit var delete: DeleteTransactionUseCase
     private lateinit var settle: SettleDebtUseCase
+    private lateinit var undoDelete: UndoDeleteTransactionUseCase
 
     @Before
     fun setup() {
@@ -36,6 +37,7 @@ class TransactionBalanceUseCasesTest {
         add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
         update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
         delete = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
+        undoDelete = UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
         settle = SettleDebtUseCase(store.transactionRepository, add, store.runner)
     }
 
@@ -257,6 +259,46 @@ class TransactionBalanceUseCasesTest {
 
         assertTrue(delete(debt).isFailure)
         assertFalse(store.transactions.getValue("debt").isDeleted)
+        assertBalance("100", "usd")
+        assertBalance("0", "usd2")
+    }
+
+    @Test
+    fun `undoing a delete brings back the transaction and the balances, once`() = runTest {
+        add(tx("t", TransactionType.TRANSFER, "30", from = "usd", to = "usd2")).getOrThrow()
+        val deleted = delete(store.transactions.getValue("t")).getOrThrow()!!
+        assertBalance("100", "usd")
+
+        undoDelete(deleted).getOrThrow()
+        undoDelete(deleted).getOrThrow()
+
+        assertFalse(store.transactions.getValue("t").isDeleted)
+        assertBalance("70", "usd")
+        assertBalance("30", "usd2")
+    }
+
+    @Test
+    fun `undoing the delete of a settlement settles its debt again`() = runTest {
+        val (_, settlement) = settledDebt()
+        val deleted = delete(settlement).getOrThrow()!!
+
+        undoDelete(deleted).getOrThrow()
+
+        val debt = store.transactions.getValue("debt")
+        assertEquals(true, debt.debtSettled)
+        assertEquals(settlement.id, debt.relatedTransactionId)
+        assertBalance("100", "usd")
+        assertBalance("0", "usd2")
+    }
+
+    @Test
+    fun `a settlement can not come back once its debt was settled another way`() = runTest {
+        val (_, settlement) = settledDebt()
+        val deleted = delete(settlement).getOrThrow()!!
+        settle(store.transactions.getValue("debt")).getOrThrow()
+
+        assertEquals(true, undoDelete(deleted).isFailure)
+
         assertBalance("100", "usd")
         assertBalance("0", "usd2")
     }

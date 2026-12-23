@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
@@ -11,7 +13,9 @@ import javax.inject.Singleton
 class UserDataRepositoryImpl @Inject constructor(
     private val walletDao: WalletDao,
     private val transactionDao: TransactionDao,
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val budgetDao: BudgetDao,
+    private val recurringTransactionDao: RecurringTransactionDao
 ) : UserDataRepository {
 
     override suspend fun countWallets(userIds: List<String>): Int = walletDao.countWalletsForUsers(userIds)
@@ -20,11 +24,16 @@ class UserDataRepositoryImpl @Inject constructor(
         walletDao.reassignUser(fromUserIds, toUserId)
         transactionDao.reassignUser(fromUserIds, toUserId)
         categoryDao.reassignUser(fromUserIds, toUserId)
+        budgetDao.deleteBudgetsAlreadySetBy(toUserId, fromUserIds)
+        budgetDao.reassignUser(fromUserIds, toUserId)
+        recurringTransactionDao.reassignUser(fromUserIds, toUserId)
     }
 
     override suspend fun deleteAllData(userId: String) {
         transactionDao.deleteAllTransactionsForUser(userId)
         walletDao.deleteAllWalletsForUser(userId)
         categoryDao.deleteAllCategoriesForUser(userId)
+        budgetDao.deleteAllForUser(userId)
+        recurringTransactionDao.deleteAllForUser(userId)
     }
 }

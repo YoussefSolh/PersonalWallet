@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.local.entity
 
+import androidx.room.Index
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -7,7 +8,11 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
 
-@Entity(tableName = "transactions")
+@Entity(
+    tableName = "transactions",
+    // For the lists (one wallet, newest first; everything, newest first) and the reports
+    indices = [Index("userId", "timestamp"), Index("fromWalletId"), Index("toWalletId")]
+)
 data class TransactionEntity(
     @PrimaryKey
     val id: String,

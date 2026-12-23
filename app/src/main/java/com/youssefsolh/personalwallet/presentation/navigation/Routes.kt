@@ -51,6 +51,9 @@ data object AddCategoryRoute
 data class EditCategoryRoute(val categoryId: String)
 
 @Serializable
+data object BackupRoute
+
+@Serializable
 data object CurrenciesRoute
 
 @Serializable

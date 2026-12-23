@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
@@ -19,7 +20,7 @@ class DeleteWalletUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val transactionRunner: TransactionRunner
 ) {
-    suspend operator fun invoke(walletId: String): Result<Unit> = runCatching {
+    suspend operator fun invoke(walletId: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             walletRepository.getWalletById(walletId)
                 ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")

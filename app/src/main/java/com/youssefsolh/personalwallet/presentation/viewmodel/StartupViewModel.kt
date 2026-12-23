@@ -1,5 +1,12 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,13 +39,23 @@ sealed interface StartupState {
 @HiltViewModel
 class StartupViewModel @Inject constructor(
     private val database: Lazy<WalletDatabase>,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
+    private val backupRepository: BackupRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
     val state: StateFlow<StartupState> = _state.asStateFlow()
 
+    /** Counts how often the app came to the front. */
+    private val shown = MutableStateFlow(0)
+
     init {
+        viewModelScope.launch {
+            state.first { it is StartupState.Ready }
+            combine(authRepository.getCurrentUser(), shown) { user, count -> user?.id to count }
+                .collectLatest { (userId, _) -> if (userId != null) runChores() }
+        }
         viewModelScope.launch {
             _state.value = try {
                 withContext(Dispatchers.IO) {
@@ -48,9 +65,29 @@ class StartupViewModel @Inject constructor(
                 val user = authRepository.restoreSession()
                 StartupState.Ready(signedIn = user != null)
             } catch (e: Exception) {
-                Log.e("StartupViewModel", "Startup failed", e)
+                Log.e(TAG, "Startup failed", e)
                 StartupState.Failed
             }
         }
+    }
+
+    /**
+     * Small chores for whoever is signed in, each time the app comes to the front and
+     * right after signing in: adding recurring transactions that are due, and dropping
+     * data that a restore replaced long ago. A failure is logged and tried again next time.
+     */
+    private suspend fun runChores() {
+        val now = System.currentTimeMillis()
+        addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
+        resultOf { backupRepository.deleteExpiredReplacedData(now) }
+            .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
+    }
+
+    fun onAppShown() {
+        shown.update { it + 1 }
+    }
+
+    private companion object {
+        const val TAG = "StartupViewModel"
     }
 }

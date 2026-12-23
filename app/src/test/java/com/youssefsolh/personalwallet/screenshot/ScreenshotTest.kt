@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -172,6 +174,13 @@ class ScreenshotTest {
         TabScreen(TopLevelTab.SETTINGS) {
             SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
         }
+    }
+
+    /** Tall enough to show every card. */
+    @Test
+    @Config(qualifiers = "+h1700dp")
+    fun backup() = capture("backup") {
+        BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
     }
 
     @Test
