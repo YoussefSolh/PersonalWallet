@@ -533,17 +533,18 @@ private fun TransactionRow(row: TransactionWithCategory, onClick: () -> Unit) {
         ) {
             CategoryAvatar(icon = row.category?.icon ?: "💰", colorHex = row.category?.color, size = 40.dp)
             Column(modifier = Modifier.weight(1f)) {
+                // Two lines each: on one line a long description pushes the date out of sight
                 Text(
                     text = transactionTitle(row),
                     style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = transactionSubtitle(row),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }

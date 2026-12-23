@@ -175,11 +175,11 @@ private fun WalletNavHost(
         }
 
         composable<ReportsRoute> {
-            ReportsScreen(onNavigateBack = back)
+            ReportsScreen()
         }
 
         composable<DebtsRoute> {
-            DebtListScreen(onNavigateBack = back)
+            DebtListScreen()
         }
 
         composable<SettingsRoute> {

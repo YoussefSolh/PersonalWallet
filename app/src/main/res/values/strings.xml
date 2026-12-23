@@ -259,4 +259,61 @@
     <string name="transfer_need_two_wallets_message">Add another wallet to move money between them.</string>
     <string name="error_source_required">Choose the wallet to transfer from.</string>
     <string name="transfer_failed">Couldn\'t make the transfer.</string>
+
+
+    <!-- Reports -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_period_week">Week</string>
+    <string name="reports_period_month">Month</string>
+    <string name="reports_period_year">Year</string>
+    <string name="reports_period_custom">Custom</string>
+    <string name="cd_reports_previous">Previous period</string>
+    <string name="cd_reports_next">Next period</string>
+    <string name="reports_net">Net</string>
+    <string name="reports_income">Income</string>
+    <string name="reports_expenses">Expenses</string>
+    <string name="reports_trend_title">Income and expenses</string>
+    <string name="reports_trend_by_day">By day, in %1$s</string>
+    <string name="reports_trend_by_week">By week, in %1$s</string>
+    <string name="reports_trend_by_month">By month, in %1$s</string>
+    <string name="reports_trend_by_year">By year, in %1$s</string>
+    <string name="reports_trend_hint">Tap a pair of bars to see its amounts.</string>
+    <string name="reports_trend_readout">%1$s: income %2$s, expenses %3$s</string>
+    <string name="reports_trend_chart_description">Bar chart comparing income and expenses across the period. The table view lists the amounts.</string>
+    <string name="cd_reports_show_table">Show as table</string>
+    <string name="cd_reports_show_chart">Show as chart</string>
+    <string name="reports_table_period">Period</string>
+    <string name="reports_categories_title">Spending by category</string>
+    <string name="reports_categories_empty">No spending in this period.</string>
+    <plurals name="reports_category_detail">
+        <item quantity="one">%1$s of spending · %2$d transaction</item>
+        <item quantity="other">%1$s of spending · %2$d transactions</item>
+    </plurals>
+    <string name="reports_empty_title">Nothing in this period</string>
+    <string name="reports_empty_message">Income and expenses dated in this period will show up here.</string>
+    <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at today\'s exchange rates.</string>
+    <string name="reports_load_failed">Couldn\'t load the report.</string>
+    <string name="chart_axis_thousands">%1$sK</string>
+    <string name="chart_axis_millions">%1$sM</string>
+    <string name="chart_axis_billions">%1$sB</string>
+
+
+    <!-- Debts -->
+    <string name="debts_title">Debts</string>
+    <plurals name="debts_open_count">
+        <item quantity="one">%1$d open debt</item>
+        <item quantity="other">%1$d open debts</item>
+    </plurals>
+    <string name="debts_untitled">Debt</string>
+    <string name="debts_route">From %1$s to %2$s</string>
+    <string name="debts_received">%1$s received</string>
+    <string name="debts_settle">Settle</string>
+    <string name="cd_debts_settle">Settle debt: %1$s</string>
+    <string name="debts_settle_title">Settle this debt?</string>
+    <string name="debts_settle_message">This moves %1$s back from %2$s to %3$s.</string>
+    <string name="debts_settled">Debt settled</string>
+    <string name="debts_settle_failed">Couldn\'t settle the debt.</string>
+    <string name="debts_load_failed">Couldn\'t load your debts.</string>
+    <string name="debts_empty_title">No open debts</string>
+    <string name="debts_empty_message">A transfer you mark as a debt stays here until it is settled.</string>
 </resources>

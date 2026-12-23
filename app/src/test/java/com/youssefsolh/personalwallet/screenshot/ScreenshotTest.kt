@@ -13,6 +13,10 @@ import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
@@ -114,6 +118,29 @@ class ScreenshotTest {
             actions = TransferActions(),
             onNavigateBack = {}
         )
+    }
+
+    @Test
+    fun reports() = capture("reports") {
+        TabScreen(TopLevelTab.REPORTS) {
+            ReportsContent(state = SampleData.reports, actions = ReportsActions())
+        }
+    }
+
+    /** A year of months on a screen tall enough to show the whole report, down to the last category. */
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun reportsYear() = capture("reports_year") {
+        TabScreen(TopLevelTab.REPORTS) {
+            ReportsContent(state = SampleData.reportsYear, actions = ReportsActions())
+        }
+    }
+
+    @Test
+    fun debts() = capture("debts") {
+        TabScreen(TopLevelTab.DEBTS) {
+            DebtListContent(state = SampleData.debts, actions = DebtListActions())
+        }
     }
 
     /** One of the four tab screens, inside the app's frame with the bottom bar. */

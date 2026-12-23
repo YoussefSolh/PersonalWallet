@@ -101,12 +101,19 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val LocalMoneyColors = staticCompositionLocalOf { LightMoneyColors }
+private val LocalChartColors = staticCompositionLocalOf { LightChartColors }
 
 /** The colours for income, expense and transfer amounts in the current theme. */
 val MaterialTheme.moneyColors: MoneyColors
     @Composable
     @ReadOnlyComposable
     get() = LocalMoneyColors.current
+
+/** The colours for the bars of a chart in the current theme. */
+val MaterialTheme.chartColors: ChartColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalChartColors.current
 
 @Composable
 fun PersonalWalletTheme(
@@ -142,7 +149,10 @@ fun PersonalWalletTheme(
         }
     }
 
-    CompositionLocalProvider(LocalMoneyColors provides if (darkTheme) DarkMoneyColors else LightMoneyColors) {
+    CompositionLocalProvider(
+        LocalMoneyColors provides if (darkTheme) DarkMoneyColors else LightMoneyColors,
+        LocalChartColors provides if (darkTheme) DarkChartColors else LightChartColors
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,

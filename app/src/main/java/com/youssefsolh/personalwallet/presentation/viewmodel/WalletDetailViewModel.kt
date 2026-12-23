@@ -286,18 +286,19 @@ enum class TransactionPeriod {
     /** Start of the period in device local time, or null for no lower bound. */
     fun startMillis(now: Long): Long? {
         val calendar = Calendar.getInstance().apply { timeInMillis = now }
-        fun startOfDay() = calendar.apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+        // The date first, then midnight: counting days back from a midnight that the
+        // clocks skipped (it happens in some time zones) would be an hour off
+        when (this) {
+            ALL -> return null
+            THIS_MONTH -> calendar.set(Calendar.DAY_OF_MONTH, 1)
+            LAST_30_DAYS -> calendar.add(Calendar.DAY_OF_YEAR, -29)
+            THIS_YEAR -> calendar.set(Calendar.DAY_OF_YEAR, 1)
         }
-        return when (this) {
-            ALL -> null
-            THIS_MONTH -> startOfDay().apply { set(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
-            LAST_30_DAYS -> startOfDay().apply { add(Calendar.DAY_OF_YEAR, -29) }.timeInMillis
-            THIS_YEAR -> startOfDay().apply { set(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
-        }
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
     }
 }
 

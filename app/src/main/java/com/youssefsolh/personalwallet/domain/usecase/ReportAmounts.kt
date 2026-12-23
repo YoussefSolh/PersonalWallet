@@ -24,13 +24,20 @@ class ReportAmounts @Inject constructor(
 ) {
     data class Row(val transaction: Transaction, val amountInDefault: BigDecimal)
 
-    data class Period(val rows: List<Row>, val defaultCurrencyCode: String, val defaultCurrencySymbol: String)
+    data class Period(
+        val rows: List<Row>,
+        val defaultCurrencyCode: String,
+        val defaultCurrencySymbol: String,
+        /** True when some rows were in another currency and had to be converted. */
+        val hasConvertedAmounts: Boolean = false
+    )
 
     suspend fun load(startDate: Long, endDate: Long): Period {
         val walletCurrency = walletRepository.getAllWallets().first().associate { it.id to it.currency }
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }
         val default = currencies.values.firstOrNull { it.isDefault }
 
+        var converted = false
         val rows = transactionRepository.getIncomeAndExpensesBetween(startDate, endDate)
             .filter { it.type == TransactionType.INCOME || it.type == TransactionType.EXPENSE }
             .filterNot { it.categoryId == SystemCategories.ADJUSTMENT_INCOME || it.categoryId == SystemCategories.ADJUSTMENT_EXPENSE }
@@ -39,18 +46,24 @@ class ReportAmounts @Inject constructor(
                 // A deleted wallet is not in the list; fall back to the currency recorded on the row
                 val code = walletId?.let { walletCurrency[it] } ?: t.originalCurrency
                 val currency = currencies[code]
-                val converted = if (currency == null || default == null || currency.code == default.code) {
+                val amount = if (
+                    currency == null || default == null || currency.code == default.code ||
+                    // A rate of zero cannot be converted with; leave the amount as it is
+                    currency.exchangeRateToDefault.signum() <= 0
+                ) {
                     t.amount
                 } else {
+                    converted = true
                     currency.toDefault(t.amount)
                 }
-                Row(t, converted)
+                Row(t, amount)
             }
 
         return Period(
             rows = rows,
             defaultCurrencyCode = default?.code ?: "USD",
-            defaultCurrencySymbol = default?.symbol ?: "$"
+            defaultCurrencySymbol = default?.symbol ?: "$",
+            hasConvertedAmounts = converted
         )
     }
 

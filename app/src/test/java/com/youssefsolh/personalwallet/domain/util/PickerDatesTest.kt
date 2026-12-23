@@ -92,4 +92,18 @@ class PickerDatesTest {
         assertThat(end - start + 1).isEqualTo(23L * 60 * 60 * 1000)
         assertThat(end).isEqualTo(at(newYork, 2026, Calendar.MARCH, 9) - 1)
     }
+
+    @Test
+    fun `a day whose midnight is skipped still ends where the next day begins`() {
+        // In Lebanon the clocks go from 00:00 straight to 01:00 on the last Sunday of March
+        val beirut = TimeZone.getTimeZone("Asia/Beirut")
+        val picked = at(utc, 2026, Calendar.MARCH, 29)
+
+        val start = PickerDates.startOfDay(picked, beirut)
+        val end = PickerDates.endOfDay(picked, beirut)
+
+        assertThat(start).isEqualTo(at(utc, 2026, Calendar.MARCH, 28, 22))
+        assertThat(end).isEqualTo(at(utc, 2026, Calendar.MARCH, 29, 21) - 1)
+        assertThat(end + 1).isEqualTo(PickerDates.startOfDay(at(utc, 2026, Calendar.MARCH, 30), beirut))
+    }
 }

@@ -36,3 +36,30 @@ val DarkMoneyColors = MoneyColors(
     expense = Color(0xFFFFB4AB),
     transfer = Color(0xFF9DD9F3)
 )
+
+/**
+ * Colours for the bars of a chart: money in and money out. They are not the text
+ * colours above: a bar is a filled shape, and needs a tone that stands out from the
+ * card behind it without glaring on it.
+ *
+ * Each pair was checked on the card colour the charts are drawn on (the theme's
+ * surfaceContainerLow): at least 3:1 contrast with the card, and far enough apart in
+ * lightness as well as hue to be told apart with red-green colour blindness. A chart
+ * still names its bars in a legend, so colour is never the only cue. Check a new
+ * colour the same way before changing one.
+ */
+@Immutable
+data class ChartColors(
+    val income: Color,
+    val expense: Color
+)
+
+val LightChartColors = ChartColors(
+    income = Color(0xFF269B7E),
+    expense = Color(0xFFBA1A1A)
+)
+
+val DarkChartColors = ChartColors(
+    income = Color(0xFF4CB589),
+    expense = Color(0xFFCF3D36)
+)

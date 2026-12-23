@@ -56,10 +56,12 @@ object PickerDates {
     /** The last millisecond of the picked day in [zone]. */
     fun endOfDay(pickerMillis: Long, zone: TimeZone = TimeZone.getDefault()): Long {
         val picked = Calendar.getInstance(utc).apply { timeInMillis = pickerMillis }
+        // The start of the next day is asked for by its date. Adding a day to the start of
+        // this one is an hour off where the clocks go forward at midnight, because that
+        // day starts at 01:00
         return Calendar.getInstance(zone).apply {
             clear()
-            set(picked.get(Calendar.YEAR), picked.get(Calendar.MONTH), picked.get(Calendar.DAY_OF_MONTH), 0, 0, 0)
-            add(Calendar.DAY_OF_MONTH, 1)
+            set(picked.get(Calendar.YEAR), picked.get(Calendar.MONTH), picked.get(Calendar.DAY_OF_MONTH) + 1, 0, 0, 0)
         }.timeInMillis - 1
     }
 }

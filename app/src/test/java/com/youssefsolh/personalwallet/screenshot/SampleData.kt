@@ -1,18 +1,30 @@
 package com.youssefsolh.personalwallet.screenshot
 
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.Report
+import com.youssefsolh.personalwallet.domain.model.ReportBucket
+import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
+import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
+import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletListUiState
 import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.Calendar
+import java.util.TimeZone
 
 /** Fixed data for the screenshot tests. Nothing here depends on the clock or the machine. */
 object SampleData {
@@ -149,6 +161,152 @@ object SampleData {
         description = "",
         isLoading = false
     )
+
+    private val rent = category("expense_rent", "Rent", "🏠", "#8E24AA", TransactionType.EXPENSE)
+    private val utilities = category("expense_utilities", "Utilities", "💡", "#F9A825", TransactionType.EXPENSE)
+    private val travel = category("expense_travel", "Travel", "✈️", "#00ACC1", TransactionType.EXPENSE)
+    private val health = category("expense_health", "Health", "💊", "#E53935", TransactionType.EXPENSE)
+
+    private val utc: TimeZone = TimeZone.getTimeZone("UTC")
+
+    /** March 2026 so far, by week: the weeks still to come are empty. */
+    val reports: ReportsUiState = run {
+        val month = ReportBuckets.unitContaining(NOW, ReportGranularity.MONTH, utc, Calendar.SUNDAY)
+        reportState(
+            period = ReportPeriod.MONTH,
+            range = month,
+            granularity = ReportGranularity.WEEK,
+            amounts = listOf(
+                "0.00" to "1486.20",
+                "3200.00" to "392.75",
+                "450.00" to "305.45",
+                "0.00" to "0.00",
+                "0.00" to "0.00"
+            ),
+            spending = listOf(
+                Triple(rent, "1200.00", 1),
+                Triple(groceries, "412.35", 9),
+                Triple(restaurants, "268.90", 7),
+                Triple(utilities, "160.00", 2),
+                Triple(transport, "143.15", 12)
+            ),
+            canGoForward = false
+        )
+    }
+
+    /** All of 2025 by month, with amounts large enough for the axis to count in thousands. */
+    val reportsYear: ReportsUiState = run {
+        val year = ReportBuckets.unitContaining(NOW - 365 * DAY, ReportGranularity.YEAR, utc, Calendar.SUNDAY)
+        reportState(
+            period = ReportPeriod.YEAR,
+            range = year,
+            granularity = ReportGranularity.MONTH,
+            amounts = listOf(
+                "3200.00" to "2710.40",
+                "3200.00" to "2385.15",
+                "3650.00" to "2590.80",
+                "3200.00" to "2444.25",
+                "3200.00" to "3120.60",
+                "12400.00" to "2876.90",
+                "3200.00" to "4310.75",
+                "3350.00" to "2695.30",
+                "3200.00" to "2512.45",
+                "3200.00" to "2630.10",
+                "3200.00" to "2988.65",
+                "4100.00" to "3905.20"
+            ),
+            spending = listOf(
+                Triple(rent, "14400.00", 12),
+                Triple(groceries, "6120.45", 118),
+                Triple(travel, "4980.30", 9),
+                Triple(restaurants, "3890.75", 86),
+                Triple(utilities, "2140.60", 24),
+                Triple(transport, "1986.20", 141),
+                Triple(health, "1652.25", 31)
+            ),
+            canGoForward = true
+        )
+    }
+
+    /** One plain debt, one between currencies, and one whose other wallet has been deleted. */
+    val debts = DebtUiState(
+        debts = listOf(
+            DebtRow(
+                debt = transaction(
+                    "d1", "60.00", TransactionType.TRANSFER, "Lent to Sam", SystemCategories.TRANSFER,
+                    from = "w1", to = "w4", at = NOW - 9 * DAY, isDebt = true
+                ),
+                fromWallet = wallets[0],
+                toWallet = wallets[3]
+            ),
+            DebtRow(
+                debt = transaction(
+                    "d2", "250.00", TransactionType.TRANSFER, "Flight deposit, to pay back after the trip", SystemCategories.TRANSFER,
+                    from = "w2", to = "w3", at = NOW - 20 * DAY, isDebt = true, destinationAmount = "230.00"
+                ),
+                fromWallet = wallets[1],
+                toWallet = wallets[2]
+            ),
+            DebtRow(
+                debt = transaction(
+                    "d3", "40.00", TransactionType.TRANSFER, "Float for the market stall", SystemCategories.TRANSFER,
+                    from = "w4", to = "gone", at = NOW - 41 * DAY, isDebt = true
+                ),
+                fromWallet = wallets[3],
+                toWallet = null
+            )
+        ),
+        isLoading = false
+    )
+
+    /**
+     * A report over [range] cut into steps of [granularity], with one pair of income and
+     * spending per step in [amounts]. The totals are added up from them.
+     */
+    private fun reportState(
+        period: ReportPeriod,
+        range: ReportBuckets.Range,
+        granularity: ReportGranularity,
+        amounts: List<Pair<String, String>>,
+        spending: List<Triple<Category, String, Int>>,
+        canGoForward: Boolean
+    ): ReportsUiState {
+        val steps = ReportBuckets.split(range.start, range.end, granularity, utc, Calendar.SUNDAY)
+        check(steps.size == amounts.size) { "${steps.size} steps but ${amounts.size} amounts" }
+        val buckets = steps.zip(amounts) { step, (income, expense) ->
+            ReportBucket(start = step.start, end = step.end, income = BigDecimal(income), expense = BigDecimal(expense))
+        }
+        val totalExpense = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.expense }
+        return ReportsUiState(
+            period = period,
+            startDate = range.start,
+            endDate = range.end,
+            hasPeriod = true,
+            canGoForward = canGoForward,
+            isLoading = false,
+            report = Report(
+                startDate = range.start,
+                endDate = range.end,
+                currencyCode = usd.code,
+                currencySymbol = usd.symbol,
+                totalIncome = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.income },
+                totalExpense = totalExpense,
+                categories = spending.map { (category, amount, count) ->
+                    CategorySpending(
+                        categoryId = category.id,
+                        category = category,
+                        totalAmount = BigDecimal(amount),
+                        transactionCount = count,
+                        share = BigDecimal(amount).divide(totalExpense, 4, RoundingMode.HALF_UP).toDouble()
+                    )
+                },
+                buckets = buckets,
+                granularity = granularity,
+                hasConvertedAmounts = true,
+                transactionCount = spending.sumOf { it.third } + amounts.count { BigDecimal(it.first).signum() > 0 }
+            )
+        )
+    }
 
     private fun category(id: String, name: String, icon: String, color: String, type: TransactionType) = Category(
         id = id,

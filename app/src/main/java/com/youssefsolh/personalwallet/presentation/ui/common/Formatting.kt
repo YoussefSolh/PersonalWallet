@@ -1,9 +1,14 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import android.content.Context
+import android.text.format.DateUtils
+import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -28,3 +33,58 @@ fun formatPercent(fraction: Double, locale: Locale = formatLocale()): String =
 /** A whole number with the locale's digits and grouping, e.g. "1,250". */
 fun formatCount(count: Int, locale: Locale = formatLocale()): String =
     NumberFormat.getIntegerInstance(locale).format(count)
+
+/** A plain number with the locale's digits and grouping, without trailing zeros: "2.5", "1,000". */
+fun formatNumber(value: BigDecimal, locale: Locale = formatLocale()): String =
+    NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 4 }.format(value)
+
+/**
+ * A stretch of days the way the device's language writes it, such as "Mar 9 – 15, 2026".
+ * A whole calendar month or year is named instead: "March 2026", "2026".
+ *
+ * [start] and [end] are the first and the last millisecond of the stretch.
+ */
+fun formatPeriod(context: Context, start: Long, end: Long, withYear: Boolean = true): String {
+    val stretch = ReportBuckets.Range(start, end)
+    val year = if (withYear) DateUtils.FORMAT_SHOW_YEAR else DateUtils.FORMAT_NO_YEAR
+    return when (stretch) {
+        ReportBuckets.unitContaining(start, ReportGranularity.YEAR) -> formatYear(start)
+        ReportBuckets.unitContaining(start, ReportGranularity.MONTH) ->
+            DateUtils.formatDateRange(context, start, end, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or year)
+        ReportBuckets.unitContaining(start, ReportGranularity.DAY) ->
+            DateUtils.formatDateRange(
+                context,
+                start,
+                end,
+                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or
+                    DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY or year
+            )
+        else ->
+            DateUtils.formatDateRange(context, start, end, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or year)
+    }
+}
+
+/**
+ * The few characters under one step of a chart's time axis: "Sun" or "15" for a day,
+ * "Mar 9" for the week that starts then, "Mar" for a month, "2026" for a year.
+ */
+fun formatAxisDate(
+    context: Context,
+    start: Long,
+    granularity: ReportGranularity,
+    stepCount: Int,
+    locale: Locale = formatLocale()
+): String = when (granularity) {
+    // The names of the weekdays fit while there is a week of them at most
+    ReportGranularity.DAY -> SimpleDateFormat(if (stepCount <= 7) "EEE" else "d", locale).format(Date(start))
+    ReportGranularity.WEEK -> DateUtils.formatDateTime(
+        context,
+        start,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_ABBREV_MONTH
+    )
+    ReportGranularity.MONTH -> SimpleDateFormat("LLL", locale).format(Date(start))
+    ReportGranularity.YEAR -> formatYear(start, locale)
+}
+
+private fun formatYear(millis: Long, locale: Locale = formatLocale()): String =
+    SimpleDateFormat("yyyy", locale).format(Date(millis))
