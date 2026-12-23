@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +48,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState

@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
-import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -8,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import io.mockk.coEvery

@@ -1,10 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
-import com.youssefsolh.personalwallet.domain.error.DomainException
-import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase

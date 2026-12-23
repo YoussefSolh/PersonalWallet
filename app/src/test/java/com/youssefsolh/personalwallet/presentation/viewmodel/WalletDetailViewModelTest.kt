@@ -1,9 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
-import io.mockk.slot
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
-import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
@@ -14,16 +10,20 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

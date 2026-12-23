@@ -43,8 +43,8 @@ import com.youssefsolh.personalwallet.presentation.ui.lock.LockScreen
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupState
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupViewModel
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
-import dagger.hilt.android.AndroidEntryPoint
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint

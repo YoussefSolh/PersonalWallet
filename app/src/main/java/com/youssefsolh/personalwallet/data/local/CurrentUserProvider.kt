@@ -1,12 +1,12 @@
 package com.youssefsolh.personalwallet.data.local
 
-import kotlinx.coroutines.currentCoroutineContext
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.AbstractCoroutineContextElement
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Provides the current user's id for data isolation. The user comes from

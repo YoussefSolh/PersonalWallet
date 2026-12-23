@@ -1,10 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
-import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
