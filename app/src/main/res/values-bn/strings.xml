@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ব্যক্তিগত ওয়ালেট</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_reports">রিপোর্ট</string>
+    <string name="nav_debts">ধার-দেনা</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Actions used on more than one screen -->
+    <string name="action_back">ফিরে যান</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_ok">ঠিক আছে</string>
+    <string name="action_delete">মুছুন</string>
+    <string name="action_edit">এডিট করুন</string>
+    <string name="action_close">বন্ধ করুন</string>
+    <string name="action_done">সম্পন্ন</string>
+    <string name="action_clear">সরান</string>
+    <string name="action_undo">ফিরিয়ে আনুন</string>
+    <string name="action_retry">আবার চেষ্টা করুন</string>
+    <string name="action_more">আরও বিকল্প</string>
+
+    <!-- Loading, empty and error states -->
+    <string name="state_loading">লোড হচ্ছে</string>
+    <string name="state_error_title">কোনো সমস্যা হয়েছে</string>
+
+    <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
+    <string name="error_generic">কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।</string>
+    <string name="error_network">ইন্টারনেট সংযোগ নেই। সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="error_drive_permission">Google Drive ব্যবহারের জন্য আপনার অনুমতি দরকার। সেটিংসের ‘ব্যাকআপ ও পুনরুদ্ধার’ থেকে অনুমতি দিয়ে আবার চেষ্টা করুন।</string>
+    <string name="error_drive">Google Drive থেকে ঠিকমতো সাড়া পাওয়া যায়নি। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="error_wallet_not_found">এই ওয়ালেটটি আর নেই।</string>
+    <string name="error_transaction_not_found">এই লেনদেনটি আর নেই।</string>
+    <string name="error_category_not_found">এই ক্যাটাগরিটি আর নেই।</string>
+    <string name="error_currency_not_found">এই মুদ্রাটি আর নেই।</string>
+    <string name="error_currency_exists">এই কোডের একটি মুদ্রা আগে থেকেই আছে।</string>
+    <string name="error_wallet_currency_locked">এই ওয়ালেটে লেনদেন আছে, তাই মুদ্রা বদলানো যাবে না।</string>
+    <string name="error_debt_settled_delete">এই ধার মেটানো হয়ে গেছে। আগে ধার মেটানোর লেনদেনটি মুছুন।</string>
+    <string name="error_debt_settled_edit">এই ধার মেটানো হয়ে গেছে। পরিমাণ, ধরন বা ওয়ালেট বদলানোর আগে ধার মেটানোর লেনদেনটি মুছুন।</string>
+    <string name="error_settlement_edit">এই ট্রান্সফার দিয়ে একটি ধার মেটানো হয়েছে। পরিমাণ, ধরন বা ওয়ালেট না বদলে এটি মুছে ধারটি আবার মেটান।</string>
+    <string name="error_currency_in_use">একটি ওয়ালেটে এই মুদ্রা ব্যবহার হচ্ছে, তাই এটি মোছা যাবে না।</string>
+    <string name="error_currency_not_deletable">এই মুদ্রা মোছা যাবে না।</string>
+    <string name="error_currency_no_rate">এই মুদ্রার কোনো বিনিময় হার নেই।</string>
+    <string name="error_not_signed_in">আপনি সাইন ইন করা নেই।</string>
+    <string name="error_google_account_required">এটি ব্যবহার করতে Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
+    <string name="error_sign_in_incomplete">Google সাইন-ইন শেষ হয়নি। আবার চেষ্টা করুন।</string>
+    <string name="error_not_a_backup_file">এই ফাইলটি ব্যক্তিগত ওয়ালেটের ব্যাকআপ নয়।</string>
+    <string name="error_nothing_to_undo">পুনরুদ্ধারের আগের ডেটা আর রাখা নেই।</string>
+    <string name="error_undo_not_possible">ধারটি বদলে গেছে, তাই এটি আর ফিরিয়ে আনা যাবে না।</string>
+    <string name="error_backup_newer_version">এই ব্যাকআপ অ্যাপের আরও নতুন ভার্সনে তৈরি। পুনরুদ্ধার করতে অ্যাপটি আপডেট করুন।</string>
+
+    <!-- Transaction types -->
+    <string name="type_income">আয়</string>
+    <string name="type_expense">খরচ</string>
+    <string name="type_transfer">ট্রান্সফার</string>
+
+    <!-- Startup and app lock -->
+    <string name="startup_failed_title">ব্যক্তিগত ওয়ালেট নিজের ডেটা খুলতে পারেনি</string>
+    <string name="startup_failed_message">অ্যাপটি বন্ধ করে আবার খুলুন। বারবার এমন হলেও আপনার ডেটা এই ডিভাইসেই আছে; অ্যাপটি আবার ইনস্টল করে Google Drive ব্যাকআপ পুনরুদ্ধার করলে ডেটা ফিরে আসবে।</string>
+    <string name="recovery_title">ওয়ালেটের ডেটা আনলক করা যায়নি</string>
+    <string name="recovery_message">আপনার সেভ করা ওয়ালেটের ডেটা এই ডিভাইসে ডিক্রিপ্ট করা যায়নি, তাই অ্যাপটি খালি ওয়ালেট দিয়ে শুরু হয়েছে। পুরোনো ডেটা মোছা হয়নি, রেখে দেওয়া হয়েছে। Google Drive ব্যাকআপ থাকলে সেটিংস থেকে তা পুনরুদ্ধার করুন।</string>
+    <string name="lock_title">ব্যক্তিগত ওয়ালেট লক করা আছে</string>
+    <string name="lock_unlock">আনলক করুন</string>
+    <string name="lock_unavailable">অ্যাপ লক এই ডিভাইসের স্ক্রিন লক ব্যবহার করে, কিন্তু এখন কোনো স্ক্রিন লক সেট করা নেই। অ্যাপটি খুলতে PIN, প্যাটার্ন, পাসওয়ার্ড বা ফিঙ্গারপ্রিন্ট সেট করুন।</string>
+    <string name="lock_open_settings">নিরাপত্তা সেটিংস খুলুন</string>
+    <string name="lock_prompt_title">ব্যক্তিগত ওয়ালেট আনলক করুন</string>
+
+    <!-- Home -->
+    <string name="dashboard_welcome">স্বাগতম, %1$s</string>
+    <string name="dashboard_guest_name">অতিথি</string>
+    <string name="dashboard_total_balance">মোট ব্যালেন্স</string>
+    <string name="dashboard_total_balance_in">বর্তমান হারে %1$s-এ</string>
+    <string name="dashboard_wallets">ওয়ালেট</string>
+    <string name="dashboard_add_wallet">ওয়ালেট যোগ করুন</string>
+    <string name="dashboard_empty_title">এখনও কোনো ওয়ালেট নেই</string>
+    <string name="dashboard_empty_message">টাকার হিসাব রাখা শুরু করতে আপনার প্রথম ওয়ালেট তৈরি করুন।</string>
+    <string name="dashboard_load_failed">আপনার ওয়ালেটগুলো লোড করা যায়নি।</string>
+    <string name="wallet_row_description">%1$s, %2$s, ব্যালেন্স %3$s</string>
+
+    <!-- Categories of transactions that belong to a debt with a person -->
+    <string name="category_debt_lent">ধার দেওয়া</string>
+    <string name="category_debt_borrowed">ধার নেওয়া</string>
+    <string name="category_debt_repaid_to_me">ধার ফেরত পাওয়া</string>
+    <string name="category_debt_repaid_by_me">ধার শোধ করা</string>
+
+    <!-- Built-in categories. Custom categories keep the name the user typed. -->
+    <string name="category_unknown">ক্যাটাগরি ছাড়া</string>
+    <string name="category_transfer">ট্রান্সফার</string>
+    <string name="category_settlement">ধার মেটানো</string>
+    <string name="category_adjustment">ব্যালেন্স সমন্বয়</string>
+    <string name="category_income_salary">বেতন</string>
+    <string name="category_income_freelance">ফ্রিল্যান্স</string>
+    <string name="category_income_investment">বিনিয়োগ</string>
+    <string name="category_income_gift">উপহার</string>
+    <string name="category_income_bonus">বোনাস</string>
+    <string name="category_income_rental">ভাড়া থেকে আয়</string>
+    <string name="category_income_refund">রিফান্ড</string>
+    <string name="category_income_other">অন্যান্য আয়</string>
+    <string name="category_expense_rent">বাড়ি ভাড়া/হোম লোন</string>
+    <string name="category_expense_food">খাবার ও খাওয়াদাওয়া</string>
+    <string name="category_expense_groceries">মুদি ও বাজার</string>
+    <string name="category_expense_transport">যাতায়াত</string>
+    <string name="category_expense_utilities">ইউটিলিটি</string>
+    <string name="category_expense_entertainment">বিনোদন</string>
+    <string name="category_expense_shopping">কেনাকাটা</string>
+    <string name="category_expense_health">স্বাস্থ্য ও চিকিৎসা</string>
+    <string name="category_expense_education">শিক্ষা</string>
+    <string name="category_expense_travel">ভ্রমণ</string>
+    <string name="category_expense_bills">বিল</string>
+    <string name="category_expense_fitness">ফিটনেস ও খেলাধুলা</string>
+    <string name="category_expense_pets">পোষা প্রাণী</string>
+    <string name="category_expense_home">ঘর ও বাগান</string>
+    <string name="category_expense_subscriptions">সাবস্ক্রিপশন</string>
+    <string name="category_expense_insurance">বিমা</string>
+    <string name="category_expense_personal_care">ব্যক্তিগত যত্ন</string>
+    <string name="category_expense_clothing">জামাকাপড়</string>
+    <string name="category_expense_fuel">গাড়ির জ্বালানি</string>
+    <string name="category_expense_internet">ইন্টারনেট ও ফোন</string>
+    <string name="category_expense_coffee">কফি ও নাশতা</string>
+    <string name="category_expense_gifts">উপহার দেওয়া</string>
+    <string name="category_expense_charity">দান ও অনুদান</string>
+    <string name="category_expense_car_maintenance">গাড়ির রক্ষণাবেক্ষণ</string>
+    <string name="category_expense_restaurants">রেস্তোরাঁ ও বার</string>
+    <string name="category_expense_loans">ঋণ ও ধার</string>
+    <string name="category_expense_savings">সঞ্চয়</string>
+    <string name="category_expense_children">সন্তান ও শিশুযত্ন</string>
+    <string name="category_expense_business">ব্যবসার খরচ</string>
+    <string name="category_expense_parking">পার্কিং ও টোল</string>
+    <string name="category_expense_laundry">লন্ড্রি ও পরিচ্ছন্নতা</string>
+    <string name="category_expense_books">বই ও মিডিয়া</string>
+    <string name="category_expense_furniture">আসবাব ও যন্ত্রপাতি</string>
+    <string name="category_expense_taxes">কর</string>
+    <string name="category_expense_other">অন্যান্য খরচ</string>
+
+    <!-- Words used on several screens -->
+    <string name="action_search">খুঁজুন</string>
+    <string name="action_filter">ফিল্টার</string>
+    <string name="action_save">সেভ করুন</string>
+    <string name="action_save_changes">পরিবর্তন সেভ করুন</string>
+    <string name="state_saving">সেভ হচ্ছে</string>
+    <string name="filter_all">সব</string>
+    <string name="wallet_select">ওয়ালেট বেছে নিন</string>
+    <string name="wallet_balance_value">ব্যালেন্স: %1$s</string>
+    <string name="currency_select">মুদ্রা বেছে নিন</string>
+    <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
+    <string name="currency_option">%1$s (%2$s) – %3$s</string>
+
+    <!-- Messages under an amount field -->
+    <string name="error_amount_required">পরিমাণ লিখুন।</string>
+    <string name="error_amount_invalid">সঠিক সংখ্যা লিখুন।</string>
+    <string name="error_amount_decimals">দশমিকের পরে সর্বোচ্চ ২টি ঘর ব্যবহার করুন।</string>
+    <string name="error_amount_ambiguous">হাজারের সংখ্যা কমা বা অন্য চিহ্ন ছাড়া লিখুন, যেমন ১৫০০।</string>
+    <string name="error_amount_not_positive">শূন্যের চেয়ে বেশি পরিমাণ লিখুন।</string>
+
+    <!-- Periods for filtering a list of transactions -->
+    <string name="period_all">সব সময়</string>
+    <string name="period_this_month">এই মাস</string>
+    <string name="period_last_30_days">গত ৩০ দিন</string>
+    <string name="period_this_year">এই বছর</string>
+
+    <!-- Add or edit a wallet -->
+    <string name="add_wallet_title">ওয়ালেট যোগ করুন</string>
+    <string name="edit_wallet_title">ওয়ালেট এডিট করুন</string>
+    <string name="wallet_name_label">ওয়ালেটের নাম</string>
+    <string name="wallet_name_hint">যেমন: নগদ, ব্যাংক অ্যাকাউন্ট</string>
+    <string name="wallet_starting_balance_label">শুরুর ব্যালেন্স</string>
+    <string name="wallet_current_balance_label">বর্তমান ব্যালেন্স</string>
+    <string name="wallet_balance_adjust_hint">বদলালে তা ব্যালেন্স সমন্বয় হিসেবে রেকর্ড হবে।</string>
+    <string name="wallet_currency_label">মুদ্রা</string>
+    <string name="wallet_currency_locked_hint">এই ওয়ালেটে লেনদেন আছে, তাই বদলানো যাবে না।</string>
+    <string name="add_wallet_submit">ওয়ালেট তৈরি করুন</string>
+    <string name="error_wallet_name_required">ওয়ালেটের নাম লিখুন।</string>
+    <string name="error_wallet_name_short">অন্তত ২টি অক্ষর ব্যবহার করুন।</string>
+    <string name="error_currency_required">একটি মুদ্রা বেছে নিন।</string>
+    <string name="wallet_save_failed">ওয়ালেটটি সেভ করা যায়নি।</string>
+    <string name="wallet_load_failed">এই ওয়ালেটটি লোড করা যায়নি।</string>
+
+    <!-- One wallet and its transactions -->
+    <string name="wallet_title_fallback">ওয়ালেট</string>
+    <string name="wallet_balance">বর্তমান ব্যালেন্স</string>
+    <string name="wallet_transactions">লেনদেন</string>
+    <string name="wallet_add_transaction">লেনদেন যোগ করুন</string>
+    <string name="wallet_search_hint">লেনদেন খুঁজুন</string>
+    <string name="cd_close_search">সার্চ বন্ধ করুন</string>
+    <string name="cd_clear_search">সার্চ মুছুন</string>
+    <plurals name="wallet_filters_active">
+        <item quantity="one">ফিল্টার, %1$dটি চালু</item>
+        <item quantity="other">ফিল্টার, %1$dটি চালু</item>
+    </plurals>
+    <string name="wallet_menu_transfer">টাকা ট্রান্সফার করুন</string>
+    <string name="wallet_menu_edit">ওয়ালেট এডিট করুন</string>
+    <string name="wallet_menu_export">CSV-তে এক্সপোর্ট করুন</string>
+    <string name="wallet_menu_delete">ওয়ালেট মুছুন</string>
+    <string name="wallet_empty_title">এখনও কোনো লেনদেন নেই</string>
+    <string name="wallet_empty_message">এই ওয়ালেটের হিসাব রাখা শুরু করতে আপনার প্রথম আয় বা খরচ যোগ করুন।</string>
+    <string name="wallet_no_results_title">মিল আছে এমন লেনদেন নেই</string>
+    <string name="wallet_no_results_message">অন্য কিছু লিখে খুঁজুন বা ফিল্টার বদলান।</string>
+    <string name="wallet_clear_filters">সার্চ ও ফিল্টার সরান</string>
+    <string name="wallet_delete_title">ওয়ালেট মুছবেন?</string>
+    <string name="wallet_delete_message">“%1$s” এবং এর আয় ও খরচ মুছে যাবে। অন্য ওয়ালেটের সঙ্গে করা ট্রান্সফারগুলো থাকবে, যাতে সেগুলোর ব্যালেন্স ঠিক থাকে।</string>
+    <string name="wallet_delete_failed">ওয়ালেটটি মোছা যায়নি।</string>
+    <string name="wallet_deleted_name">মুছে ফেলা ওয়ালেট</string>
+    <string name="wallet_filter_title">লেনদেন ফিল্টার করুন</string>
+    <string name="wallet_filter_type">ধরন</string>
+    <string name="wallet_filter_period">সময়কাল</string>
+    <string name="wallet_filter_category">ক্যাটাগরি</string>
+
+    <!-- A transaction in a list, and the dialog that opens when it is tapped -->
+    <string name="transaction_transfer_to">%1$s-এ ট্রান্সফার</string>
+    <string name="transaction_transfer_from">%1$s থেকে ট্রান্সফার</string>
+    <string name="transaction_settlement_of">ধার মেটানো: %1$s</string>
+    <string name="transaction_debt_open">ধার</string>
+    <string name="transaction_debt_settled">ধার, মেটানো হয়েছে</string>
+    <string name="transaction_delete_title">লেনদেন মুছবেন?</string>
+    <string name="transaction_delete_message">ওয়ালেটের ব্যালেন্স আপডেট হবে।</string>
+    <string name="transaction_deleted">লেনদেন মোছা হয়েছে</string>
+    <string name="transaction_undo_failed">লেনদেনটি ফিরিয়ে আনা যায়নি।</string>
+    <string name="transaction_delete_failed">লেনদেনটি মোছা যায়নি।</string>
+
+    <!-- Export to CSV -->
+    <string name="export_title">লেনদেন এক্সপোর্ট করুন</string>
+    <string name="export_message">এখানে দেখানো লেনদেনগুলোর একটি CSV ফাইল তৈরি হবে, যা স্প্রেডশিটে খোলা যায়। বিস্তারিত ভার্সনে সময়, মুদ্রা ও লেনদেনের আইডিও থাকে।</string>
+    <string name="export_basic">সাধারণ</string>
+    <string name="export_detailed">বিস্তারিত</string>
+    <string name="export_nothing">এক্সপোর্ট করার মতো কোনো লেনদেন নেই।</string>
+    <string name="export_failed">এক্সপোর্ট ফাইল তৈরি করা যায়নি।</string>
+    <string name="export_share_title">CSV শেয়ার করুন</string>
+    <string name="export_share_subject">%1$s-এর লেনদেন</string>
+
+    <!-- Add or edit a transaction -->
+    <string name="add_transaction_title">লেনদেন যোগ করুন</string>
+    <string name="edit_transaction_title">লেনদেন এডিট করুন</string>
+    <string name="transaction_wallet">ওয়ালেট: %1$s</string>
+    <string name="transaction_type_label">ধরন</string>
+    <string name="transaction_amount_label">পরিমাণ</string>
+    <string name="transaction_category_label">ক্যাটাগরি</string>
+    <string name="transaction_category_select">ক্যাটাগরি বেছে নিন</string>
+    <string name="transaction_category_dialog_title">একটি ক্যাটাগরি বেছে নিন</string>
+    <string name="transaction_category_add">নতুন ক্যাটাগরি যোগ করুন</string>
+    <string name="transaction_category_none">এই ধরনের কোনো ক্যাটাগরি এখনও নেই।</string>
+    <string name="transaction_destination_label">যে ওয়ালেটে যাবে</string>
+    <string name="transaction_no_other_wallets">ট্রান্সফার করতে আরেকটি ওয়ালেট যোগ করুন।</string>
+    <string name="transaction_description_label">বিবরণ</string>
+    <string name="transaction_description_optional_label">বিবরণ (ঐচ্ছিক)</string>
+    <string name="transaction_description_hint">যেমন: মাসের বাজার</string>
+    <string name="transaction_date_label">তারিখ</string>
+    <string name="add_transaction_submit">লেনদেন যোগ করুন</string>
+    <string name="error_category_required">একটি ক্যাটাগরি বেছে নিন।</string>
+    <string name="error_destination_required">যে ওয়ালেটে ট্রান্সফার করবেন, সেটি বেছে নিন।</string>
+    <string name="error_destination_same">অন্য একটি ওয়ালেট বেছে নিন।</string>
+    <string name="error_description_required">বিবরণ লিখুন।</string>
+    <string name="transaction_save_failed">লেনদেনটি সেভ করা যায়নি।</string>
+    <string name="transaction_load_failed">লেনদেনটি লোড করা যায়নি।</string>
+
+    <!-- Transfer between wallets -->
+    <string name="transfer_title">টাকা ট্রান্সফার করুন</string>
+    <string name="transfer_from_label">যে ওয়ালেট থেকে যাবে</string>
+    <string name="transfer_to_label">যে ওয়ালেটে যাবে</string>
+    <string name="transfer_received_label">প্রাপ্ত পরিমাণ</string>
+    <string name="transfer_received_hint">সেভ করা হারে হিসাব করা হয়েছে। অন্য পরিমাণ জমা হয়ে থাকলে বদলে দিন।</string>
+    <string name="transfer_received_rate">সেভ করা হারে: %1$s</string>
+    <string name="transfer_received_no_rate">এই দুই মুদ্রার মধ্যে কোনো বিনিময় হার সেভ করা নেই। যে পরিমাণ জমা হয়েছে, তা লিখুন।</string>
+    <string name="transfer_overdraw_warning">ওয়ালেটে এত টাকা নেই (আছে %1$s)। ব্যালেন্স শূন্যের নিচে চলে যাবে।</string>
+    <string name="transfer_description_hint">যেমন: মাসিক সঞ্চয়</string>
+    <string name="transfer_debt_title">ধার হিসেবে রাখুন</string>
+    <string name="transfer_debt_message">এই ট্রান্সফারটি ধার হিসেবে রাখুন, যা পরে মেটানো হবে।</string>
+    <string name="transfer_submit">ট্রান্সফার করুন</string>
+    <string name="transfer_need_two_wallets_title">দুটি ওয়ালেট দরকার</string>
+    <string name="transfer_need_two_wallets_message">এক ওয়ালেট থেকে অন্যটিতে টাকা পাঠাতে আরেকটি ওয়ালেট যোগ করুন।</string>
+    <string name="error_source_required">যে ওয়ালেট থেকে ট্রান্সফার করবেন, সেটি বেছে নিন।</string>
+    <string name="transfer_failed">ট্রান্সফার করা যায়নি।</string>
+
+    <!-- Reports -->
+    <string name="reports_title">রিপোর্ট</string>
+    <string name="reports_period_week">সপ্তাহ</string>
+    <string name="reports_period_month">মাস</string>
+    <string name="reports_period_year">বছর</string>
+    <string name="reports_period_custom">কাস্টম</string>
+    <string name="cd_reports_previous">আগের সময়কাল</string>
+    <string name="cd_reports_next">পরের সময়কাল</string>
+    <string name="reports_net">নিট</string>
+    <string name="reports_income">আয়</string>
+    <string name="reports_expenses">খরচ</string>
+    <!-- How income or spending changed since the period before. %1$s is a percentage. -->
+    <string name="reports_change_more">%1$s বেশি</string>
+    <string name="reports_change_less">%1$s কম</string>
+    <string name="reports_change_same">আগের মতোই</string>
+    <string name="reports_compared">আগের সময়কালের তুলনায়।</string>
+    <string name="reports_compared_partial">আগের সময়কালের একই অংশের তুলনায়।</string>
+    <string name="reports_trend_title">আয় ও খরচ</string>
+    <string name="reports_trend_by_day">দিন অনুযায়ী, %1$s-এ</string>
+    <string name="reports_trend_by_week">সপ্তাহ অনুযায়ী, %1$s-এ</string>
+    <string name="reports_trend_by_month">মাস অনুযায়ী, %1$s-এ</string>
+    <string name="reports_trend_by_year">বছর অনুযায়ী, %1$s-এ</string>
+    <string name="reports_trend_hint">পরিমাণ দেখতে একজোড়া বারে ট্যাপ করুন।</string>
+    <string name="reports_trend_readout">%1$s: আয় %2$s, খরচ %3$s</string>
+    <string name="reports_trend_chart_description">এই সময়কালের আয় ও খরচের তুলনা দেখানো বার চার্ট। টেবিলে পরিমাণগুলো তালিকা আকারে আছে।</string>
+    <string name="cd_reports_show_table">টেবিল হিসেবে দেখুন</string>
+    <string name="cd_reports_show_chart">চার্ট হিসেবে দেখুন</string>
+    <string name="reports_table_period">সময়কাল</string>
+    <string name="reports_categories_title">ক্যাটাগরি অনুযায়ী খরচ</string>
+    <string name="reports_categories_empty">এই সময়কালে কোনো খরচ নেই।</string>
+    <plurals name="reports_category_detail">
+        <item quantity="one">খরচের %1$s · %2$dটি লেনদেন</item>
+        <item quantity="other">খরচের %1$s · %2$dটি লেনদেন</item>
+    </plurals>
+    <string name="reports_empty_title">এই সময়কালে কিছু নেই</string>
+    <string name="reports_empty_message">এই সময়কালের আয় ও খরচ এখানে দেখা যাবে।</string>
+    <string name="reports_converted_note">অন্য মুদ্রার পরিমাণ আজকের বিনিময় হারে %1$s-এ রূপান্তর করা হয়েছে।</string>
+    <string name="reports_load_failed">রিপোর্ট লোড করা যায়নি।</string>
+    <string name="chart_axis_thousands">%1$s হাজার</string>
+    <string name="chart_axis_millions">%1$s মিলিয়ন</string>
+    <string name="chart_axis_billions">%1$s বিলিয়ন</string>
+
+    <!-- Debts -->
+    <string name="debts_title">ধার-দেনা</string>
+    <plurals name="debts_open_count">
+        <item quantity="one">আপনার ওয়ালেটগুলোর মধ্যে %1$dটি ধার</item>
+        <item quantity="other">আপনার ওয়ালেটগুলোর মধ্যে %1$dটি ধার</item>
+    </plurals>
+    <string name="debts_untitled">ধার</string>
+    <string name="debts_route">%1$s থেকে %2$s-এ</string>
+    <string name="debts_received">%1$s পাওয়া গেছে</string>
+    <string name="debts_settle">মেটান</string>
+    <string name="cd_debts_settle">ধার মেটান: %1$s</string>
+    <string name="debts_settle_title">এই ধার মেটাবেন?</string>
+    <string name="debts_settle_message">এতে %2$s থেকে %1$s ফেরত যাবে %3$s-এ।</string>
+    <string name="debts_settled">ধার মেটানো হয়েছে</string>
+    <string name="debts_settle_failed">ধারটি মেটানো যায়নি।</string>
+    <string name="debts_load_failed">আপনার ধার-দেনা লোড করা যায়নি।</string>
+    <string name="debts_empty_title">কোনো ধার বাকি নেই</string>
+    <string name="debts_empty_message">কাউকে ধার দিলে বা কারও কাছ থেকে ধার নিলে তা যোগ করুন। নিজের ওয়ালেটগুলোর মধ্যে যে ট্রান্সফার ধার হিসেবে রাখবেন, তা-ও এখানে দেখা যাবে।</string>
+
+    <!-- Sign in -->
+    <string name="login_message">আপনার ওয়ালেট, খরচ ও ধার-দেনার হিসাব রাখুন।</string>
+    <string name="login_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="login_guest">অতিথি হিসেবে চালিয়ে যান</string>
+    <string name="login_guest_hint">আপনার ডেটা সব সময় এই ডিভাইসেই থাকে। সাইন ইন করলে আপনার নিজের Google Drive-এ ব্যাকআপও রাখা যায়।</string>
+    <string name="login_signing_in">সাইন ইন হচ্ছে…</string>
+    <string name="login_looking_for_backups">ব্যাকআপ খোঁজা হচ্ছে…</string>
+    <string name="login_error_google">Google দিয়ে সাইন ইন করা যায়নি। আবার চেষ্টা করুন, অথবা অতিথি হিসেবে চালিয়ে যান।</string>
+    <string name="login_error_not_configured">অ্যাপের এই ভার্সনে Google সাইন-ইন চালু করা নেই। আপনি অতিথি হিসেবে চালিয়ে যেতে পারেন।</string>
+    <string name="login_error_no_google">এই ডিভাইসে Google সাইন-ইন ব্যবহার করা যায় না। আপনি অতিথি হিসেবে চালিয়ে যেতে পারেন।</string>
+    <string name="login_error_guest">অতিথি হিসেবে শুরু করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <!-- Moving wallets made without an account to the signed-in account -->
+    <string name="move_data_title">ওয়ালেটগুলো আপনার অ্যাকাউন্টে সরাবেন?</string>
+    <plurals name="move_data_message">
+        <item quantity="one">এই ডিভাইসে সাইন ইন ছাড়া তৈরি %1$dটি ওয়ালেট আছে। লেনদেন ও আপনার নিজের ক্যাটাগরিসহ এটি %2$s-এ সরাবেন? আলাদা রাখলে এটি অতিথি মোডে পাওয়া যাবে।</item>
+        <item quantity="other">এই ডিভাইসে সাইন ইন ছাড়া তৈরি %1$dটি ওয়ালেট আছে। লেনদেন ও আপনার নিজের ক্যাটাগরিসহ এগুলো %2$s-এ সরাবেন? আলাদা রাখলে এগুলো অতিথি মোডে পাওয়া যাবে।</item>
+    </plurals>
+    <string name="move_data_confirm">সরান</string>
+    <string name="move_data_keep">আলাদা রাখুন</string>
+    <string name="move_data_progress">সরানো হচ্ছে…</string>
+    <string name="move_data_failed">ওয়ালেটগুলো সরানো যায়নি। কিছুই বদলানো হয়নি।</string>
+
+    <!-- Restoring a backup -->
+    <string name="restore_title">ব্যাকআপ পুনরুদ্ধার হচ্ছে</string>
+    <string name="restore_progress">আপনার ডেটা পুনরুদ্ধার হচ্ছে…</string>
+    <string name="restore_done">ব্যাকআপ পুনরুদ্ধার হয়েছে</string>
+    <string name="restore_failed">ব্যাকআপ পুনরুদ্ধার করা যায়নি। এই ডিভাইসে আপনার ডেটা বদলানো হয়নি।</string>
+    <string name="restore_confirm">পুনরুদ্ধার করুন</string>
+    <string name="restore_confirm_title">এই ব্যাকআপ পুনরুদ্ধার করবেন?</string>
+    <string name="restore_confirm_message">এই ডিভাইসে থাকা আপনার ওয়ালেট, লেনদেন ও ক্যাটাগরির জায়গায় %1$s-এর ব্যাকআপ বসবে। ৭ দিন পর্যন্ত আগের ডেটা ফিরিয়ে আনতে পারবেন।</string>
+    <string name="restore_offer_title">আপনার ব্যাকআপ পুনরুদ্ধার করবেন?</string>
+    <string name="restore_offer_message">আপনার Google Drive-এ %1$s-এর একটি ব্যাকআপ আছে।</string>
+    <plurals name="restore_offer_replaces">
+        <item quantity="one">পুনরুদ্ধার করলে এইমাত্র আপনার অ্যাকাউন্টে সরানো %1$dটি ওয়ালেটের জায়গায় ব্যাকআপের ডেটা বসবে।</item>
+        <item quantity="other">পুনরুদ্ধার করলে এইমাত্র আপনার অ্যাকাউন্টে সরানো %1$dটি ওয়ালেটের জায়গায় ব্যাকআপের ডেটা বসবে।</item>
+    </plurals>
+    <string name="restore_offer_decline">এখন নয়</string>
+    <string name="restore_offer_keep">বর্তমান ডেটা রাখুন</string>
+
+    <!-- Settings -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_section_account">অ্যাকাউন্ট</string>
+    <string name="settings_section_money">টাকাপয়সা</string>
+    <string name="settings_budgets_hint">ক্যাটাগরির জন্য মাসিক সীমা ঠিক করুন</string>
+    <string name="settings_recurring_hint">ভাড়া, বেতন ও নিয়মিত হওয়া অন্যান্য লেনদেন</string>
+    <string name="settings_section_app">অ্যাপ</string>
+    <string name="settings_section_data">ডেটা</string>
+    <string name="settings_section_about">অ্যাপ সম্পর্কে</string>
+    <string name="settings_guest">অতিথি</string>
+    <string name="settings_google_account">Google অ্যাকাউন্ট</string>
+    <string name="settings_guest_hint">আপনার ডেটা এই ডিভাইসেই থাকে, এর ব্যাকআপ রাখা হয় না।</string>
+    <string name="settings_sign_out">সাইন আউট করুন</string>
+    <string name="settings_sign_out_hint">আপনার ডেটা এই ডিভাইসে থেকে যাবে।</string>
+    <string name="settings_sign_out_guest_hint">অতিথি মোড থেকে বেরিয়ে যান। আপনার ডেটা এই ডিভাইসে থেকে যাবে।</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_theme">থিম</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="theme_system">ডিভাইসের মতো</string>
+    <string name="settings_lock">অ্যাপ লক</string>
+    <string name="settings_lock_on">আপনার ফিঙ্গারপ্রিন্ট, মুখ বা ডিভাইসের PIN চাইবে</string>
+    <string name="settings_lock_off">বন্ধ</string>
+    <string name="settings_lock_unavailable">এটি ব্যবহার করতে এই ডিভাইসে স্ক্রিন লক সেট করুন</string>
+    <string name="settings_lock_turn_on">অ্যাপ লক চালু করুন</string>
+    <string name="settings_lock_turn_off">অ্যাপ লক বন্ধ করুন</string>
+    <string name="settings_categories">ক্যাটাগরি</string>
+    <string name="settings_categories_hint">নিজের ক্যাটাগরি যোগ করুন ও বদলান</string>
+    <string name="settings_currencies">মুদ্রা</string>
+    <string name="settings_currencies_default">ডিফল্ট: %1$s। বিনিময় হার</string>
+    <string name="settings_currencies_hint">ডিফল্ট মুদ্রা ও বিনিময় হার</string>
+    <string name="settings_backup">ব্যাকআপ ও পুনরুদ্ধার</string>
+    <string name="settings_backup_auto_failed">শেষ স্বয়ংক্রিয় ব্যাকআপটি হয়নি</string>
+    <string name="settings_backup_last">শেষ ব্যাকআপ: %1$s</string>
+    <string name="settings_backup_none">এখনও কোনো ব্যাকআপ নেই</string>
+    <string name="settings_delete_data">আমার সব ডেটা মুছুন</string>
+    <string name="settings_delete_data_hint">আপনার ওয়ালেট ও লেনদেন স্থায়ীভাবে মুছে ফেলুন</string>
+    <string name="settings_privacy">গোপনীয়তা</string>
+    <string name="settings_privacy_hint">অ্যাপটি আপনার ডেটা দিয়ে কী করে</string>
+    <string name="settings_version">ভার্সন %1$s (%2$d)</string>
+    <string name="sign_out_title">সাইন আউট করবেন?</string>
+    <string name="sign_out_message">আপনার ডেটা এই ডিভাইসেই থাকবে এবং আবার সাইন ইন করলে ফিরে পাবেন।</string>
+    <string name="sign_out_failed">সাইন আউট করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <!-- Backups on Google Drive -->
+    <string name="backup_message">ব্যাকআপ আপনার Google Drive-এ অ্যাপের একটি ব্যক্তিগত ফোল্ডারে সেভ হয়। সবচেয়ে নতুন %1$dটি রাখা হয়।</string>
+    <string name="backup_now">এখনই ব্যাকআপ নিন</string>
+    <string name="backup_progress">ব্যাকআপ তৈরি হচ্ছে…</string>
+    <string name="backup_created">ব্যাকআপ তৈরি হয়েছে</string>
+    <string name="backup_failed">ব্যাকআপ তৈরি করা যায়নি।</string>
+    <string name="backup_list_title">আপনার ব্যাকআপ</string>
+    <string name="backup_list_empty">এখনও কোনো ব্যাকআপ নেই।</string>
+    <string name="backup_list_failed">আপনার ব্যাকআপগুলো লোড করা যায়নি।</string>
+    <string name="cd_backup_delete">%1$s-এর ব্যাকআপ মুছুন</string>
+    <string name="backup_delete_title">এই ব্যাকআপ মুছবেন?</string>
+    <string name="backup_delete_message">%1$s-এর ব্যাকআপটি আপনার Google Drive থেকে মুছে যাবে।</string>
+    <string name="backup_delete_progress">ব্যাকআপ মোছা হচ্ছে…</string>
+    <string name="backup_deleted">ব্যাকআপ মোছা হয়েছে</string>
+    <string name="backup_delete_failed">ব্যাকআপটি মোছা যায়নি।</string>
+
+    <string name="backup_drive_title">Google Drive</string>
+    <string name="backup_drive_guest">নিজের Google Drive-এ ব্যাকআপ রাখতে Google দিয়ে সাইন ইন করুন। অতিথি হিসেবে আপনি ফাইলে ব্যাকআপ সেভ করতে পারেন।</string>
+    <string name="backup_permission_message">ব্যাকআপ নেওয়ার আগে Google Drive ব্যবহারের জন্য আপনার অনুমতি দরকার।</string>
+    <string name="backup_permission_action">অনুমতি দিন</string>
+    <string name="backup_auto_title">স্বয়ংক্রিয় ব্যাকআপ</string>
+    <string name="backup_auto_off">বন্ধ</string>
+    <string name="backup_auto_daily">প্রতিদিন</string>
+    <string name="backup_auto_weekly">প্রতি সপ্তাহে</string>
+    <string name="backup_auto_wifi">শুধু Wi-Fi-তে</string>
+    <string name="backup_auto_failed">শেষ স্বয়ংক্রিয় ব্যাকআপটি হয়নি। কারণ জানতে এখনই ব্যাকআপ নিন।</string>
+    <string name="backup_file_title">ব্যাকআপ ফাইল</string>
+    <string name="backup_file_message">যেখানে খুশি ব্যাকআপ সেভ করুন। ফাইলটি এনক্রিপ্ট করা নয়: যে কেউ এটি খুলতে পারলে আপনার লেনদেন পড়তে পারবেন।</string>
+    <string name="backup_file_save">ফাইলে সেভ করুন</string>
+    <string name="backup_file_restore">ফাইল থেকে পুনরুদ্ধার করুন</string>
+    <string name="backup_file_saved">ব্যাকআপ ফাইল সেভ হয়েছে</string>
+    <string name="backup_file_save_failed">ব্যাকআপ ফাইলটি সেভ করা যায়নি।</string>
+    <string name="backup_file_read_failed">এই ফাইলটি পড়া যায়নি।</string>
+    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">ফাইলটি %1$s-এর। ওয়ালেট: %2$d। লেনদেন: %3$d। এই ডিভাইসে থাকা আপনার ওয়ালেট, লেনদেন ও ক্যাটাগরির জায়গায় এই ফাইলের ডেটা বসবে। ৭ দিন পর্যন্ত আগের ডেটা ফিরিয়ে আনতে পারবেন।</string>
+    <string name="restore_undo_title">শেষ পুনরুদ্ধার বাতিল করবেন?</string>
+    <string name="restore_undo_message">%1$s-এ একটি পুনরুদ্ধারের ফলে এই ডিভাইসের ডেটা বদলে গেছে। আগের ডেটা %2$d দিন রাখা হয়।</string>
+    <string name="restore_undo_action">পুনরুদ্ধার বাতিল করুন</string>
+    <string name="restore_undo_confirm">এতে পুনরুদ্ধারের আগের ডেটা ফিরে আসবে। এরপর যা কিছু যোগ করেছেন, সব হারিয়ে যাবে।</string>
+    <string name="restore_undone">আপনার আগের ডেটা ফিরে এসেছে</string>
+    <string name="restore_undo_failed">পুনরুদ্ধার বাতিল করা যায়নি। কিছুই বদলানো হয়নি।</string>
+
+    <!-- Deleting all data. The word is typed by the user to confirm. -->
+    <string name="delete_data_title">আমার সব ডেটা মুছবেন?</string>
+    <string name="delete_data_message">এই ডিভাইসে থাকা আপনার সব ওয়ালেট, লেনদেন ও নিজের তৈরি ক্যাটাগরি স্থায়ীভাবে মুছে যাবে এবং আপনাকে সাইন আউট করা হবে।</string>
+    <string name="delete_data_drive">আমার Google Drive ব্যাকআপগুলোও মুছুন</string>
+    <string name="delete_data_word">DELETE</string>
+    <string name="delete_data_type_word">নিশ্চিত করতে %1$s লিখুন</string>
+    <string name="delete_data_confirm">সবকিছু মুছুন</string>
+    <string name="delete_data_progress">মোছা হচ্ছে…</string>
+    <string name="delete_data_failed">আপনার ডেটা মোছা যায়নি।</string>
+
+    <!-- Categories -->
+    <string name="categories_expense">খরচের ক্যাটাগরি</string>
+    <string name="categories_income">আয়ের ক্যাটাগরি</string>
+    <string name="categories_load_failed">আপনার ক্যাটাগরিগুলো লোড করা যায়নি।</string>
+    <string name="cd_category_edit">%1$s এডিট করুন</string>
+    <string name="cd_category_delete">%1$s মুছুন</string>
+    <string name="category_delete_title">ক্যাটাগরি মুছবেন?</string>
+    <string name="category_delete_message">“%1$s” আর বেছে নেওয়া যাবে না। যেসব লেনদেনে এটি আছে, সেগুলোতে থেকে যাবে।</string>
+    <string name="category_deleted">ক্যাটাগরি মোছা হয়েছে</string>
+    <string name="category_delete_failed">ক্যাটাগরিটি মোছা যায়নি।</string>
+    <string name="category_add_title">ক্যাটাগরি যোগ করুন</string>
+    <string name="category_edit_title">ক্যাটাগরি এডিট করুন</string>
+    <string name="category_name_label">ক্যাটাগরির নাম</string>
+    <string name="category_name_hint">যেমন: শখ</string>
+    <string name="category_type_locked_hint">ধরন বদলানো যাবে না, কারণ এই ক্যাটাগরিতে আগে থেকেই লেনদেন থাকতে পারে।</string>
+    <string name="category_icon_label">আইকন</string>
+    <string name="category_icon_choose">একটি আইকন বেছে নিন</string>
+    <string name="category_color_label">রং</string>
+    <string name="category_color_choose">একটি রং বেছে নিন</string>
+    <string name="category_submit">ক্যাটাগরি তৈরি করুন</string>
+    <string name="error_category_name_required">ক্যাটাগরির নাম লিখুন।</string>
+    <string name="category_save_failed">ক্যাটাগরিটি সেভ করা যায়নি।</string>
+    <string name="category_load_failed">এই ক্যাটাগরিটি লোড করা যায়নি।</string>
+    <string name="color_red">লাল</string>
+    <string name="color_pink">গোলাপি</string>
+    <string name="color_purple">বেগুনি</string>
+    <string name="color_deep_purple">গাঢ় বেগুনি</string>
+    <string name="color_indigo">ইন্ডিগো</string>
+    <string name="color_blue">নীল</string>
+    <string name="color_light_blue">হালকা নীল</string>
+    <string name="color_cyan">সায়ান</string>
+    <string name="color_teal">টিল</string>
+    <string name="color_green">সবুজ</string>
+    <string name="color_light_green">হালকা সবুজ</string>
+    <string name="color_lime">লাইম</string>
+    <string name="color_yellow">হলুদ</string>
+    <string name="color_amber">অ্যাম্বার</string>
+    <string name="color_orange">কমলা</string>
+    <string name="color_deep_orange">গাঢ় কমলা</string>
+    <string name="color_brown">বাদামি</string>
+    <string name="color_gray">ধূসর</string>
+    <string name="color_blue_gray">নীলচে ধূসর</string>
+    <string name="color_black">কালো</string>
+    <string name="color_custom">কাস্টম</string>
+
+    <!-- Currencies -->
+    <string name="currencies_load_failed">আপনার মুদ্রাগুলো লোড করা যায়নি।</string>
+    <string name="currency_default">ডিফল্ট মুদ্রা</string>
+    <string name="currency_no_rate">বিনিময় হার সেট করা নেই</string>
+    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
+    <string name="currency_rate_value">১ %1$s = %2$s %3$s</string>
+    <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
+    <string name="currency_rate_preview">%1$s, %2$s</string>
+    <string name="cd_currency_more">%1$s-এর আরও বিকল্প</string>
+    <string name="currency_make_default">ডিফল্ট করুন</string>
+    <string name="currency_make_default_title">%1$s ডিফল্ট করবেন?</string>
+    <string name="currency_make_default_message">মোট হিসাব ও রিপোর্ট %1$s-এ দেখানো হবে। সেই অনুযায়ী বিনিময় হার আবার হিসাব করা হবে, তাই পরিমাণের রূপান্তর আগের মতোই থাকবে।</string>
+    <string name="currency_default_changed">%1$s এখন ডিফল্ট মুদ্রা</string>
+    <string name="currency_default_failed">ডিফল্ট মুদ্রা বদলানো যায়নি।</string>
+    <string name="currency_delete_title">%1$s মুছবেন?</string>
+    <string name="currency_delete_message">কোনো ওয়ালেটে ব্যবহার হচ্ছে এমন মুদ্রা মোছা যায় না।</string>
+    <string name="currency_deleted">%1$s মোছা হয়েছে</string>
+    <string name="currency_delete_failed">মুদ্রাটি মোছা যায়নি।</string>
+    <string name="currency_add_title">মুদ্রা যোগ করুন</string>
+    <string name="currency_edit_title">মুদ্রা এডিট করুন</string>
+    <string name="currency_code_label">কোড</string>
+    <string name="currency_code_hint">তিনটি ইংরেজি অক্ষর, যেমন GBP</string>
+    <string name="currency_name_label">নাম</string>
+    <string name="currency_name_hint">যেমন: ব্রিটিশ পাউন্ড</string>
+    <string name="currency_symbol_label">প্রতীক</string>
+    <string name="currency_symbol_hint">যেমন: £</string>
+    <string name="currency_rate_label">১ %1$s-এর বিনিময় হার</string>
+    <string name="currency_rate_hint">আপনার ডিফল্ট মুদ্রার এক এককে এই মুদ্রা কতটা পাওয়া যায়।</string>
+    <string name="currency_default_rate_hint">এটি আপনার ডিফল্ট মুদ্রা। অন্য মুদ্রার হার এর তুলনায় ঠিক করা হয়।</string>
+    <string name="rates_auto_title">প্রতিদিন বিনিময় হার আপডেট করুন</string>
+    <string name="rates_auto_message">অ্যাপ খোলার সময়। আপনার নিজের দেওয়া হার কখনও বদলানো হয় না।</string>
+    <string name="rates_last_update">শেষ আপডেট: %1$s</string>
+    <string name="rates_update_now">এখনই আপডেট করুন</string>
+    <string name="rates_updating">বিনিময় হার আপডেট হচ্ছে…</string>
+    <!-- The credit the rates service requires, word for word -->
+    <string name="rates_updated">বিনিময় হার আপডেট হয়েছে</string>
+    <string name="rates_updated_except">আপডেট হয়েছে। এগুলোর অনলাইন হার নেই: %1$s</string>
+    <string name="rates_nothing_to_update">আপডেট করার কিছু নেই। সব হার আপনি নিজে দিয়েছেন।</string>
+    <string name="rates_update_failed">বিনিময় হার আপডেট করা যায়নি। আগের হারই ব্যবহার হচ্ছে।</string>
+    <string name="error_no_online_rate">আপনার ডিফল্ট মুদ্রার কোনো অনলাইন হার নেই।</string>
+    <string name="currency_online_label">অনলাইন হার</string>
+    <string name="currency_online_on">বিনিময় হার আপডেট হলে এটি বদলে যাবে</string>
+    <string name="currency_online_off">আপনার নিজের দেওয়া হার। এটি কখনও বদলানো হয় না।</string>
+    <string name="currency_submit">মুদ্রা যোগ করুন</string>
+    <string name="error_currency_code">তিন অক্ষরের ইংরেজি কোড লিখুন, যেমন GBP।</string>
+    <string name="error_currency_name_required">নাম লিখুন।</string>
+    <string name="error_currency_symbol_required">প্রতীক লিখুন।</string>
+    <string name="error_rate_required">বিনিময় হার লিখুন।</string>
+    <string name="error_rate_not_positive">শূন্যের চেয়ে বেশি হার লিখুন।</string>
+    <string name="currency_save_failed">মুদ্রাটি সেভ করা যায়নি।</string>
+    <string name="currency_load_failed">এই মুদ্রাটি লোড করা যায়নি।</string>
+
+    <!-- All transactions -->
+    <string name="transactions_title">সব লেনদেন</string>
+    <string name="transactions_empty_message">আপনার সব ওয়ালেটের আয়, খরচ ও ট্রান্সফার এখানে দেখা যাবে।</string>
+    <string name="transactions_load_failed">আপনার লেনদেনগুলো লোড করা যায়নি।</string>
+
+    <!-- Debts with people -->
+    <string name="debts_total_owed_to_you">আপনি পাবেন</string>
+    <string name="debts_total_you_owe">আপনি দেবেন</string>
+    <plurals name="debts_show_settled">
+        <item quantity="one">মেটানো %1$dটি ধার দেখুন</item>
+        <item quantity="other">মেটানো %1$dটি ধার দেখুন</item>
+    </plurals>
+    <string name="debts_hide_settled">মেটানো ধার লুকান</string>
+    <string name="debt_owes_you">আপনি পাবেন</string>
+    <string name="debt_you_owe">আপনি দেবেন</string>
+    <string name="debt_settled">মেটানো হয়েছে</string>
+    <string name="debt_due_on">শোধের তারিখ %1$s</string>
+    <string name="debt_overdue">%1$s থেকে মেয়াদ পেরিয়েছে</string>
+    <string name="debt_lent_on">%1$s-এ ধার দিয়েছেন</string>
+    <string name="debt_borrowed_on">%1$s-এ ধার নিয়েছেন</string>
+    <string name="debt_paid_of">%2$s-এর মধ্যে %1$s শোধ হয়েছে</string>
+    <string name="debt_add">ধার যোগ করুন</string>
+    <string name="debt_edit">ধার এডিট করুন</string>
+    <string name="debt_submit">ধার যোগ করুন</string>
+    <string name="debt_direction_lent">ধার দিয়েছি</string>
+    <string name="debt_direction_borrowed">ধার নিয়েছি</string>
+    <string name="debt_person_label">ব্যক্তি</string>
+    <string name="debt_description_hint">যেমন: কনসার্টের টিকিট</string>
+    <string name="debt_no_wallet">ওয়ালেট ছাড়া</string>
+    <string name="debt_due_label">শোধের তারিখ (ঐচ্ছিক)</string>
+    <string name="debt_due_none">শোধের তারিখ নেই</string>
+    <string name="debt_due_remove">শোধের তারিখ সরান</string>
+    <string name="debt_save_failed">ধারটি সেভ করা যায়নি।</string>
+    <string name="debt_delete_title">এই ধার মুছবেন?</string>
+    <string name="debt_delete_message">ধারটি ও এর পরিশোধগুলো মুছে যাবে এবং সংশ্লিষ্ট ওয়ালেটের ব্যালেন্স এমন হবে, যেন ধারটি কখনও ছিল না। শোধ হয়ে যাওয়া ধার না মুছে রেখেও দিতে পারেন।</string>
+    <string name="debt_delete_failed">ধারটি মোছা যায়নি।</string>
+    <string name="debt_payments_title">পরিশোধ</string>
+    <string name="debt_payments_empty">এখনও কিছু শোধ হয়নি।</string>
+    <string name="debt_payment_add">পরিশোধ রেকর্ড করুন</string>
+    <string name="debt_payment_no_wallet">%1$s · ওয়ালেট ছাড়া</string>
+    <string name="debt_payment_saved">পরিশোধ রেকর্ড হয়েছে</string>
+    <string name="debt_payment_failed">পরিশোধ রেকর্ড করা যায়নি।</string>
+    <string name="cd_debt_payment_delete">%2$s-এর %1$s পরিশোধ মুছুন</string>
+    <string name="debt_payment_delete_title">এই পরিশোধ মুছবেন?</string>
+    <string name="debt_payment_delete_message">ধারের বাকি পরিমাণ আবার বাড়বে এবং ওয়ালেটের ব্যালেন্স ঠিক করা হবে।</string>
+    <string name="debt_payment_deleted">পরিশোধ মোছা হয়েছে</string>
+    <string name="debt_payment_delete_failed">পরিশোধটি মোছা যায়নি।</string>
+    <string name="error_person_required">নাম লিখুন।</string>
+    <string name="error_debt_not_found">এই ধারটি আর নেই।</string>
+    <string name="error_payment_too_large">ধারের যতটা বাকি আছে, এটি তার চেয়ে বেশি।</string>
+    <string name="error_wallet_currency_differs">ধারটি যে মুদ্রায়, সেই মুদ্রার ওয়ালেট বেছে নিন।</string>
+    <string name="error_transaction_belongs_to_debt">এটি একটি ধারের অংশ। ‘ধার-দেনা’ থেকে এটি বদলান।</string>
+
+    <!-- Budgets -->
+    <string name="budgets_title">বাজেট</string>
+    <string name="budgets_empty_title">এখনও কোনো বাজেট নেই</string>
+    <string name="budgets_empty_message">কোনো ক্যাটাগরির মাসিক সীমা ঠিক করুন, তাহলে কতটা বাকি আছে দেখতে পাবেন।</string>
+    <string name="budgets_load_failed">আপনার বাজেটগুলো লোড করা যায়নি।</string>
+    <string name="budget_add">বাজেট যোগ করুন</string>
+    <string name="budget_edit">বাজেট এডিট করুন</string>
+    <string name="budget_amount_label">মাসিক সীমা</string>
+    <string name="budget_spent_of">%2$s-এর মধ্যে %1$s খরচ হয়েছে</string>
+    <string name="budget_left">%1$s বাকি</string>
+    <string name="budget_over">সীমার চেয়ে %1$s বেশি</string>
+    <string name="budget_save_failed">বাজেটটি সেভ করা যায়নি।</string>
+    <string name="budget_delete_failed">বাজেটটি মোছা যায়নি।</string>
+
+    <!-- Recurring transactions -->
+    <string name="recurring_title">নিয়মিত লেনদেন</string>
+    <string name="recurring_empty_title">এখনও কোনো নিয়মিত লেনদেন নেই</string>
+    <string name="recurring_empty_message">ভাড়া, বেতন বা সাবস্ক্রিপশন একবার যোগ করুন। প্রতিটি নির্ধারিত তারিখের লেনদেন অ্যাপটি রেকর্ড করবে, যখন আপনি এরপর অ্যাপ খুলবেন।</string>
+    <string name="recurring_load_failed">আপনার নিয়মিত লেনদেনগুলো লোড করা যায়নি।</string>
+    <string name="recurring_add">নিয়মিত লেনদেন যোগ করুন</string>
+    <string name="recurring_edit">নিয়মিত লেনদেন এডিট করুন</string>
+    <string name="recurring_submit">তৈরি করুন</string>
+    <string name="recurring_description_hint">যেমন: বাড়ি ভাড়া</string>
+    <string name="recurring_frequency_label">কতদিন পরপর</string>
+    <string name="recurring_first_label">প্রথম তারিখ</string>
+    <string name="recurring_next_label">পরের তারিখ</string>
+    <string name="recurring_next">পরের তারিখ: %1$s</string>
+    <string name="recurring_paused">থামানো আছে</string>
+    <string name="recurring_pause">থামান</string>
+    <string name="recurring_delete_title">এই নিয়মিত লেনদেন বন্ধ করবেন?</string>
+    <string name="recurring_delete_message">আগে যোগ হওয়া লেনদেনগুলো থেকে যাবে।</string>
+    <string name="recurring_save_failed">নিয়মিত লেনদেনটি সেভ করা যায়নি।</string>
+    <string name="recurring_delete_failed">নিয়মিত লেনদেনটি মোছা যায়নি।</string>
+    <string name="error_wallet_required">একটি ওয়ালেট বেছে নিন।</string>
+    <string name="frequency_daily">প্রতিদিন</string>
+    <string name="frequency_weekly">প্রতি সপ্তাহে</string>
+    <string name="frequency_two_weeks">প্রতি দুই সপ্তাহে</string>
+    <string name="frequency_monthly">প্রতি মাসে</string>
+    <string name="frequency_yearly">প্রতি বছর</string>
+
+    <!-- Privacy. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_device_title">আপনার ডিভাইসে</string>
+    <string name="privacy_device_text">আপনার ওয়ালেট, লেনদেন, বাজেট ও ক্যাটাগরি এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। Google দিয়ে সাইন ইন করলে অ্যাপটি আপনার অ্যাকাউন্ট আইডি, নাম, ইমেল ঠিকানা ও প্রোফাইল ছবিও রাখে, যাতে অ্যাকাউন্টগুলো আলাদা করা যায় এবং কে সাইন ইন করেছেন তা দেখানো যায়।</string>
+    <string name="privacy_drive_title">Google Drive ব্যাকআপ</string>
+    <string name="privacy_drive_text">আপনি ব্যাকআপ নিলে বা স্বয়ংক্রিয় ব্যাকআপ চালু করলে তা আপনার নিজের Google Drive-এ অ্যাপের একটি লুকানো ফোল্ডারে যায়। অ্যাপটি সেখানে আপনার অন্য ফাইল দেখতে পারে না, আর অন্য কেউ আপনার ব্যাকআপ দেখতে পারেন না।</string>
+    <string name="privacy_files_title">এক্সপোর্ট ও ব্যাকআপ ফাইল</string>
+    <string name="privacy_files_text">CSV এক্সপোর্ট বা ব্যাকআপ ফাইল শুধু সেখানেই যায়, যেখানে আপনি পাঠান বা সেভ করেন। এসব ফাইল এনক্রিপ্ট করা নয়, তাই নিরাপদ জায়গায় রাখুন।</string>
+    <string name="privacy_rates_title">বিনিময় হার</string>
+    <string name="privacy_rates_text">আপনি অনলাইনে বিনিময় হার আপডেট করলে অ্যাপটি exchangerate-api.com থেকে সবার জন্য উন্মুক্ত হারের তালিকা চায়। এই অনুরোধ সবার ক্ষেত্রে একই এবং এতে আপনার বা আপনার মুদ্রার কোনো তথ্য থাকে না। যেকোনো ওয়েবসাইটের মতো এই পরিষেবাও আপনার ইন্টারনেট (IP) ঠিকানা দেখতে পারে।</string>
+    <string name="privacy_nothing_title">আর কিছু নয়</string>
+    <string name="privacy_nothing_text">কোনো বিজ্ঞাপন, ট্র্যাকিং বা ক্র্যাশ রিপোর্টিং নেই। আপনার ডেটা বিক্রি বা শেয়ার করা হয় না।</string>
+    <string name="privacy_delete_title">আপনার ডেটা মোছা</string>
+    <string name="privacy_delete_text">সেটিংসের “আমার সব ডেটা মুছুন” এই ডিভাইস থেকে আপনার ডেটা মুছে দেয় এবং আপনি চাইলে Google Drive ব্যাকআপগুলোও। অ্যাপটি আনইনস্টল করলে ডিভাইসে থাকা সবকিছু মুছে যায়।</string>
+</resources>

@@ -100,6 +100,11 @@ android {
         compose = true
         buildConfig = true
     }
+    bundle {
+        // Play would leave out the languages the phone is not set to, and with them most of
+        // the choices in Settings
+        language { enableSplit = false }
+    }
     sourceSets {
         // Room schema JSON files, used by MigrationTestHelper
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
@@ -181,7 +186,7 @@ dependencies {
 
     // Security & Biometric
     implementation(libs.androidx.biometric)
-    // The app theme extends Theme.AppCompat and MainActivity is a FragmentActivity (needed by BiometricPrompt)
+    // The app theme extends Theme.AppCompat and MainActivity is an AppCompatActivity (for BiometricPrompt and the language setting)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.security)
 

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,13 +69,14 @@ class SettingsActions(
     val onOpenBackup: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
     val onThemeSelected: (ThemeMode) -> Unit = {},
+    val onLanguageSelected: (AppLanguage?) -> Unit = {},
     val onAppLockToggled: (enable: Boolean) -> Unit = {},
     val onSignOut: () -> Unit = {},
     val onDeleteAllData: (alsoDriveBackups: Boolean) -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
-private enum class SettingsDialog { THEME, SIGN_OUT, DELETE_DATA }
+private enum class SettingsDialog { LANGUAGE, THEME, SIGN_OUT, DELETE_DATA }
 
 @Composable
 fun SettingsScreen(
@@ -107,6 +109,8 @@ fun SettingsScreen(
     SettingsContent(
         state = state,
         lockAvailable = lockAvailable && activity != null,
+        // Changing it rebuilds the activity, so it need not be watched
+        language = remember { AppLanguage.current() },
         actions = SettingsActions(
             onOpenCategories = onNavigateToCategories,
             onOpenCurrencies = onNavigateToCurrencies,
@@ -115,6 +119,7 @@ fun SettingsScreen(
             onOpenBackup = onNavigateToBackup,
             onOpenPrivacy = onNavigateToPrivacy,
             onThemeSelected = viewModel::setThemeMode,
+            onLanguageSelected = AppLanguage::choose,
             onAppLockToggled = { enable ->
                 // Turning it off needs the device lock as well, so nobody else can do it
                 if (activity != null) {
@@ -139,7 +144,12 @@ fun SettingsScreen(
 /** The settings screen, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: SettingsActions) {
+fun SettingsContent(
+    state: SettingsUiState,
+    lockAvailable: Boolean,
+    actions: SettingsActions,
+    language: AppLanguage? = null
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
 
@@ -201,6 +211,11 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_app))
             SettingsRow(
+                title = stringResource(R.string.settings_language),
+                subtitle = stringResource(language?.nameRes ?: R.string.theme_system),
+                onClick = { dialog = SettingsDialog.LANGUAGE }
+            )
+            SettingsRow(
                 title = stringResource(R.string.settings_theme),
                 subtitle = stringResource(themeLabel(state.themeMode)),
                 onClick = { dialog = SettingsDialog.THEME }
@@ -253,8 +268,23 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
     }
 
     when (dialog) {
-        SettingsDialog.THEME -> ThemeDialog(
+        SettingsDialog.LANGUAGE -> ChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = listOf<AppLanguage?>(null) + AppLanguage.entries,
+            selected = language,
+            label = { stringResource(it?.nameRes ?: R.string.theme_system) },
+            onSelected = {
+                dialog = null
+                actions.onLanguageSelected(it)
+            },
+            onDismiss = { dialog = null }
+        )
+
+        SettingsDialog.THEME -> ChoiceDialog(
+            title = stringResource(R.string.settings_theme),
+            options = ThemeMode.entries,
             selected = state.themeMode,
+            label = { stringResource(themeLabel(it)) },
             onSelected = {
                 actions.onThemeSelected(it)
                 dialog = null
@@ -361,28 +391,40 @@ private fun SettingsSwitchRow(
     }
 }
 
+/** Chooses one of a few options. Closes as soon as one is tapped. */
 @Composable
-private fun ThemeDialog(selected: ThemeMode, onSelected: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelected: (T) -> Unit,
+    onDismiss: () -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_theme)) },
+        title = { Text(title) },
         text = {
-            Column(modifier = Modifier.selectableGroup()) {
-                ThemeMode.entries.forEach { mode ->
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .selectableGroup()
+            ) {
+                options.forEach { option ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .selectable(
-                                selected = mode == selected,
+                                selected = option == selected,
                                 role = Role.RadioButton,
-                                onClick = { onSelected(mode) }
+                                onClick = { onSelected(option) }
                             ),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        RadioButton(selected = mode == selected, onClick = null)
-                        Text(text = stringResource(themeLabel(mode)), style = MaterialTheme.typography.bodyLarge)
+                        RadioButton(selected = option == selected, onClick = null)
+                        Text(text = label(option), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
@@ -399,6 +441,8 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
     var alsoDrive by rememberSaveable { mutableStateOf(false) }
     var typed by rememberSaveable { mutableStateOf("") }
     val word = stringResource(R.string.delete_data_word)
+    // The English word always works, for keyboards that cannot write the local one
+    val confirmed = listOf(word, "DELETE").any { typed.trim().equals(it, ignoreCase = true) } // not UI text
     val busy = state.isDeletingData || state.isSignedOut
 
     AlertDialog(
@@ -445,12 +489,12 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
         },
         confirmButton = {
             TextButton(
-                enabled = !busy && typed.trim().equals(word, ignoreCase = true),
+                enabled = !busy && confirmed,
                 onClick = { onDelete(alsoDrive) }
             ) {
                 Text(
                     text = stringResource(R.string.delete_data_confirm),
-                    color = if (!busy && typed.trim().equals(word, ignoreCase = true)) {
+                    color = if (!busy && confirmed) {
                         MaterialTheme.colorScheme.error
                     } else {
                         Color.Unspecified

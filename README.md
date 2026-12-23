@@ -46,6 +46,9 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
   CSV export via the share sheet, and "Delete all my data" in Settings.
   See [docs/PRIVACY.md](docs/PRIVACY.md).
 
+- **Ten languages**: English, Chinese (simplified), Hindi, Spanish, Arabic (right to left),
+  French, Bengali, Portuguese, Russian and Indonesian. The app follows the device or a choice
+  in Settings.
 - **Accessibility**: labels and headings for screen readers, 48dp touch targets, amounts
   never told apart by color alone, light and dark themes, any orientation.
 
@@ -89,6 +92,14 @@ in an untracked `keystore.properties` at the project root:
 
 Without them, `assembleRelease` falls back to the debug key (useful for CI checks only).
 `VERSION_CODE` sets the version code (default 1).
+
+## Translations
+
+English is in `app/src/main/res/values/strings.xml`. Every other language has a `values-xx`
+folder with the same names; lint fails the build when one is missing. To add a language, add
+its folder, a value in `AppLanguage`, its own name as `language_xx`, and a line in
+`res/xml/locales_config.xml`. The translations were machine-made and still need a native
+speaker's review.
 
 ## CI
 

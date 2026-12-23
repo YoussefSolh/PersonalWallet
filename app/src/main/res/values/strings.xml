@@ -377,6 +377,18 @@
     <string name="restore_offer_decline">Not now</string>
     <string name="restore_offer_keep">Keep current data</string>
 
+    <!-- Every language is listed by its own name, so that people find theirs whatever the app is set to -->
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_ar" translatable="false">العربية</string>
+    <string name="language_zh" translatable="false">简体中文</string>
+    <string name="language_fr" translatable="false">Français</string>
+    <string name="language_hi" translatable="false">हिन्दी</string>
+    <string name="language_id" translatable="false">Bahasa Indonesia</string>
+    <string name="language_bn" translatable="false">বাংলা</string>
+    <string name="language_pt" translatable="false">Português</string>
+    <string name="language_ru" translatable="false">Русский</string>
+    <string name="language_es" translatable="false">Español</string>
+
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_account">Account</string>
@@ -392,6 +404,7 @@
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_sign_out_hint">Your data stays on this device.</string>
     <string name="settings_sign_out_guest_hint">Leave guest mode. Your data stays on this device.</string>
+    <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

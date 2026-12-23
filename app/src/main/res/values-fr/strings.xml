@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Portefeuille personnel</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_reports">Rapports</string>
+    <string name="nav_debts">Dettes</string>
+    <string name="nav_settings">Paramètres</string>
+
+    <!-- Actions used on more than one screen -->
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_done">Terminé</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_undo">Annuler</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_more">Plus d\'options</string>
+
+    <!-- Loading, empty and error states -->
+    <string name="state_loading">Chargement</string>
+    <string name="state_error_title">Un problème est survenu</string>
+
+    <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
+    <string name="error_generic">Un problème est survenu. Veuillez réessayer.</string>
+    <string name="error_network">Pas de connexion Internet. Vérifiez votre connexion et réessayez.</string>
+    <string name="error_drive_permission">Google Drive a besoin de votre autorisation. Autorisez l\'accès dans Paramètres, Sauvegarde et restauration, puis réessayez.</string>
+    <string name="error_drive">Google Drive n\'a pas répondu comme prévu. Réessayez dans un instant.</string>
+    <string name="error_wallet_not_found">Ce portefeuille n\'existe plus.</string>
+    <string name="error_transaction_not_found">Cette transaction n\'existe plus.</string>
+    <string name="error_category_not_found">Cette catégorie n\'existe plus.</string>
+    <string name="error_currency_not_found">Cette devise n\'existe plus.</string>
+    <string name="error_currency_exists">Une devise avec ce code existe déjà.</string>
+    <string name="error_wallet_currency_locked">La devise ne peut pas être modifiée, car ce portefeuille contient déjà des transactions.</string>
+    <string name="error_debt_settled_delete">Cette dette a été réglée. Supprimez d\'abord son règlement.</string>
+    <string name="error_debt_settled_edit">Cette dette a été réglée. Supprimez son règlement avant de modifier le montant, le type ou les portefeuilles.</string>
+    <string name="error_settlement_edit">Ce transfert règle une dette. Au lieu de modifier le montant, le type ou les portefeuilles, supprimez-le et réglez de nouveau la dette.</string>
+    <string name="error_currency_in_use">Cette devise est utilisée par un portefeuille et ne peut pas être supprimée.</string>
+    <string name="error_currency_not_deletable">Cette devise ne peut pas être supprimée.</string>
+    <string name="error_currency_no_rate">Cette devise n\'a pas de taux de change.</string>
+    <string name="error_not_signed_in">Vous n\'êtes pas connecté.</string>
+    <string name="error_google_account_required">Connectez-vous avec un compte Google pour utiliser cette fonction.</string>
+    <string name="error_sign_in_incomplete">La connexion à Google n\'a pas abouti. Veuillez réessayer.</string>
+    <string name="error_not_a_backup_file">Ce fichier n\'est pas une sauvegarde de Portefeuille personnel.</string>
+    <string name="error_nothing_to_undo">Les données d\'avant la restauration ne sont plus conservées.</string>
+    <string name="error_undo_not_possible">Cette action ne peut plus être annulée, car la dette a changé.</string>
+    <string name="error_backup_newer_version">Cette sauvegarde a été créée avec une version plus récente de l\'application. Mettez l\'application à jour pour la restaurer.</string>
+
+    <!-- Transaction types -->
+    <string name="type_income">Revenu</string>
+    <string name="type_expense">Dépense</string>
+    <string name="type_transfer">Transfert</string>
+
+    <!-- Startup and app lock -->
+    <string name="startup_failed_title">Portefeuille personnel n\'a pas pu ouvrir ses données</string>
+    <string name="startup_failed_message">Fermez l\'application et rouvrez-la. Si le problème persiste, vos données sont toujours sur cet appareil ; vous pourrez les récupérer en restaurant une sauvegarde Google Drive après avoir réinstallé l\'application.</string>
+    <string name="recovery_title">Les données des portefeuilles n\'ont pas pu être déverrouillées</string>
+    <string name="recovery_message">Vos données enregistrées n\'ont pas pu être déchiffrées sur cet appareil. L\'application a donc démarré avec un portefeuille vide. Les anciennes données ont été conservées, pas supprimées. Si vous avez une sauvegarde Google Drive, restaurez-la depuis les Paramètres.</string>
+    <string name="lock_title">Portefeuille personnel est verrouillé</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_unavailable">Le verrouillage de l\'application utilise le verrouillage de l\'écran de cet appareil, qui n\'est plus configuré. Configurez un code PIN, un schéma, un mot de passe ou une empreinte digitale pour ouvrir l\'application.</string>
+    <string name="lock_open_settings">Ouvrir les paramètres de sécurité</string>
+    <string name="lock_prompt_title">Déverrouiller Portefeuille personnel</string>
+
+    <!-- Home -->
+    <string name="dashboard_welcome">Bienvenue, %1$s</string>
+    <string name="dashboard_guest_name">Invité</string>
+    <string name="dashboard_total_balance">Solde total</string>
+    <string name="dashboard_total_balance_in">En %1$s aux taux actuels</string>
+    <string name="dashboard_wallets">Portefeuilles</string>
+    <string name="dashboard_add_wallet">Ajouter un portefeuille</string>
+    <string name="dashboard_empty_title">Aucun portefeuille</string>
+    <string name="dashboard_empty_message">Créez votre premier portefeuille pour commencer à suivre votre argent.</string>
+    <string name="dashboard_load_failed">Impossible de charger vos portefeuilles.</string>
+    <string name="wallet_row_description">%1$s, %2$s, solde %3$s</string>
+
+    <!-- Categories of transactions that belong to a debt with a person -->
+    <string name="category_debt_lent">Argent prêté</string>
+    <string name="category_debt_borrowed">Argent emprunté</string>
+    <string name="category_debt_repaid_to_me">Dette qu\'on vous a remboursée</string>
+    <string name="category_debt_repaid_by_me">Dette que vous avez remboursée</string>
+
+    <!-- Built-in categories. Custom categories keep the name the user typed. -->
+    <string name="category_unknown">Sans catégorie</string>
+    <string name="category_transfer">Transfert</string>
+    <string name="category_settlement">Règlement de dette</string>
+    <string name="category_adjustment">Ajustement du solde</string>
+    <string name="category_income_salary">Salaire</string>
+    <string name="category_income_freelance">Travail indépendant</string>
+    <string name="category_income_investment">Placements</string>
+    <string name="category_income_gift">Cadeau</string>
+    <string name="category_income_bonus">Prime</string>
+    <string name="category_income_rental">Revenus locatifs</string>
+    <string name="category_income_refund">Remboursement</string>
+    <string name="category_income_other">Autres revenus</string>
+    <string name="category_expense_rent">Loyer/Prêt immobilier</string>
+    <string name="category_expense_food">Alimentation et repas</string>
+    <string name="category_expense_groceries">Courses</string>
+    <string name="category_expense_transport">Transports</string>
+    <string name="category_expense_utilities">Eau et énergie</string>
+    <string name="category_expense_entertainment">Loisirs</string>
+    <string name="category_expense_shopping">Shopping</string>
+    <string name="category_expense_health">Santé</string>
+    <string name="category_expense_education">Éducation</string>
+    <string name="category_expense_travel">Voyages</string>
+    <string name="category_expense_bills">Factures</string>
+    <string name="category_expense_fitness">Sport et fitness</string>
+    <string name="category_expense_pets">Animaux</string>
+    <string name="category_expense_home">Maison et jardin</string>
+    <string name="category_expense_subscriptions">Abonnements</string>
+    <string name="category_expense_insurance">Assurances</string>
+    <string name="category_expense_personal_care">Soins personnels</string>
+    <string name="category_expense_clothing">Vêtements</string>
+    <string name="category_expense_fuel">Carburant</string>
+    <string name="category_expense_internet">Internet et téléphone</string>
+    <string name="category_expense_coffee">Cafés et en-cas</string>
+    <string name="category_expense_gifts">Cadeaux offerts</string>
+    <string name="category_expense_charity">Dons et associations</string>
+    <string name="category_expense_car_maintenance">Entretien automobile</string>
+    <string name="category_expense_restaurants">Restaurants et bars</string>
+    <string name="category_expense_loans">Prêts et dettes</string>
+    <string name="category_expense_savings">Épargne</string>
+    <string name="category_expense_children">Enfants et garde</string>
+    <string name="category_expense_business">Frais professionnels</string>
+    <string name="category_expense_parking">Parking et péages</string>
+    <string name="category_expense_laundry">Lessive et ménage</string>
+    <string name="category_expense_books">Livres et médias</string>
+    <string name="category_expense_furniture">Meubles et électroménager</string>
+    <string name="category_expense_taxes">Impôts</string>
+    <string name="category_expense_other">Autres dépenses</string>
+
+    <!-- Words used on several screens -->
+    <string name="action_search">Rechercher</string>
+    <string name="action_filter">Filtrer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_save_changes">Enregistrer les modifications</string>
+    <string name="state_saving">Enregistrement</string>
+    <string name="filter_all">Tout</string>
+    <string name="wallet_select">Choisir un portefeuille</string>
+    <string name="wallet_balance_value">Solde : %1$s</string>
+    <string name="currency_select">Choisir une devise</string>
+    <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
+    <string name="currency_option">%1$s (%2$s) – %3$s</string>
+
+    <!-- Messages under an amount field -->
+    <string name="error_amount_required">Saisissez un montant.</string>
+    <string name="error_amount_invalid">Saisissez un nombre valide.</string>
+    <string name="error_amount_decimals">Utilisez au maximum 2 décimales.</string>
+    <string name="error_amount_ambiguous">Écrivez les milliers sans séparateur, par exemple 1500.</string>
+    <string name="error_amount_not_positive">Saisissez un montant supérieur à zéro.</string>
+
+    <!-- Periods for filtering a list of transactions -->
+    <string name="period_all">Toute la période</string>
+    <string name="period_this_month">Ce mois-ci</string>
+    <string name="period_last_30_days">30 derniers jours</string>
+    <string name="period_this_year">Cette année</string>
+
+    <!-- Add or edit a wallet -->
+    <string name="add_wallet_title">Ajouter un portefeuille</string>
+    <string name="edit_wallet_title">Modifier le portefeuille</string>
+    <string name="wallet_name_label">Nom du portefeuille</string>
+    <string name="wallet_name_hint">Par exemple : Espèces, Compte bancaire</string>
+    <string name="wallet_starting_balance_label">Solde initial</string>
+    <string name="wallet_current_balance_label">Solde actuel</string>
+    <string name="wallet_balance_adjust_hint">Toute modification est enregistrée comme un ajustement du solde.</string>
+    <string name="wallet_currency_label">Devise</string>
+    <string name="wallet_currency_locked_hint">Non modifiable, car ce portefeuille contient des transactions.</string>
+    <string name="add_wallet_submit">Créer le portefeuille</string>
+    <string name="error_wallet_name_required">Saisissez un nom de portefeuille.</string>
+    <string name="error_wallet_name_short">Utilisez au moins 2 caractères.</string>
+    <string name="error_currency_required">Choisissez une devise.</string>
+    <string name="wallet_save_failed">Impossible d\'enregistrer le portefeuille.</string>
+    <string name="wallet_load_failed">Impossible de charger ce portefeuille.</string>
+
+    <!-- One wallet and its transactions -->
+    <string name="wallet_title_fallback">Portefeuille</string>
+    <string name="wallet_balance">Solde actuel</string>
+    <string name="wallet_transactions">Transactions</string>
+    <string name="wallet_add_transaction">Ajouter une transaction</string>
+    <string name="wallet_search_hint">Rechercher des transactions</string>
+    <string name="cd_close_search">Fermer la recherche</string>
+    <string name="cd_clear_search">Effacer la recherche</string>
+    <plurals name="wallet_filters_active">
+        <item quantity="one">Filtrer, %1$d filtre actif</item>
+        <item quantity="many">Filtrer, %1$d filtres actifs</item>
+        <item quantity="other">Filtrer, %1$d filtres actifs</item>
+    </plurals>
+    <string name="wallet_menu_transfer">Transférer de l\'argent</string>
+    <string name="wallet_menu_edit">Modifier le portefeuille</string>
+    <string name="wallet_menu_export">Exporter en CSV</string>
+    <string name="wallet_menu_delete">Supprimer le portefeuille</string>
+    <string name="wallet_empty_title">Aucune transaction</string>
+    <string name="wallet_empty_message">Ajoutez votre premier revenu ou votre première dépense pour commencer à suivre ce portefeuille.</string>
+    <string name="wallet_no_results_title">Aucune transaction correspondante</string>
+    <string name="wallet_no_results_message">Essayez une autre recherche ou modifiez les filtres.</string>
+    <string name="wallet_clear_filters">Effacer la recherche et les filtres</string>
+    <string name="wallet_delete_title">Supprimer le portefeuille ?</string>
+    <string name="wallet_delete_message">« %1$s » ainsi que ses revenus et dépenses seront supprimés. Les transferts avec d\'autres portefeuilles sont conservés pour que leurs soldes restent exacts.</string>
+    <string name="wallet_delete_failed">Impossible de supprimer le portefeuille.</string>
+    <string name="wallet_deleted_name">Portefeuille supprimé</string>
+    <string name="wallet_filter_title">Filtrer les transactions</string>
+    <string name="wallet_filter_type">Type</string>
+    <string name="wallet_filter_period">Période</string>
+    <string name="wallet_filter_category">Catégorie</string>
+
+    <!-- A transaction in a list, and the dialog that opens when it is tapped -->
+    <string name="transaction_transfer_to">Transfert vers %1$s</string>
+    <string name="transaction_transfer_from">Transfert depuis %1$s</string>
+    <string name="transaction_settlement_of">Règlement : %1$s</string>
+    <string name="transaction_debt_open">Dette</string>
+    <string name="transaction_debt_settled">Dette, réglée</string>
+    <string name="transaction_delete_title">Supprimer la transaction ?</string>
+    <string name="transaction_delete_message">Le solde du portefeuille sera mis à jour.</string>
+    <string name="transaction_deleted">Transaction supprimée</string>
+    <string name="transaction_undo_failed">Impossible de rétablir la transaction.</string>
+    <string name="transaction_delete_failed">Impossible de supprimer la transaction.</string>
+
+    <!-- Export to CSV -->
+    <string name="export_title">Exporter les transactions</string>
+    <string name="export_message">Crée un fichier CSV des transactions affichées, que vous pouvez ouvrir dans un tableur. La version détaillée ajoute l\'heure, la devise et l\'identifiant de la transaction.</string>
+    <string name="export_basic">Simple</string>
+    <string name="export_detailed">Détaillée</string>
+    <string name="export_nothing">Il n\'y a aucune transaction à exporter.</string>
+    <string name="export_failed">Impossible de créer le fichier d\'export.</string>
+    <string name="export_share_title">Partager le fichier CSV</string>
+    <string name="export_share_subject">Transactions : %1$s</string>
+
+    <!-- Add or edit a transaction -->
+    <string name="add_transaction_title">Ajouter une transaction</string>
+    <string name="edit_transaction_title">Modifier la transaction</string>
+    <string name="transaction_wallet">Portefeuille : %1$s</string>
+    <string name="transaction_type_label">Type</string>
+    <string name="transaction_amount_label">Montant</string>
+    <string name="transaction_category_label">Catégorie</string>
+    <string name="transaction_category_select">Choisir une catégorie</string>
+    <string name="transaction_category_dialog_title">Choisir une catégorie</string>
+    <string name="transaction_category_add">Ajouter une catégorie</string>
+    <string name="transaction_category_none">Il n\'y a pas encore de catégorie de ce type.</string>
+    <string name="transaction_destination_label">Vers le portefeuille</string>
+    <string name="transaction_no_other_wallets">Ajoutez un deuxième portefeuille pour effectuer des transferts.</string>
+    <string name="transaction_description_label">Description</string>
+    <string name="transaction_description_optional_label">Description (facultatif)</string>
+    <string name="transaction_description_hint">Par exemple : Courses alimentaires</string>
+    <string name="transaction_date_label">Date</string>
+    <string name="add_transaction_submit">Ajouter la transaction</string>
+    <string name="error_category_required">Choisissez une catégorie.</string>
+    <string name="error_destination_required">Choisissez le portefeuille de destination.</string>
+    <string name="error_destination_same">Choisissez un autre portefeuille.</string>
+    <string name="error_description_required">Saisissez une description.</string>
+    <string name="transaction_save_failed">Impossible d\'enregistrer la transaction.</string>
+    <string name="transaction_load_failed">Impossible de charger la transaction.</string>
+
+    <!-- Transfer between wallets -->
+    <string name="transfer_title">Transférer de l\'argent</string>
+    <string name="transfer_from_label">Depuis le portefeuille</string>
+    <string name="transfer_to_label">Vers le portefeuille</string>
+    <string name="transfer_received_label">Montant reçu</string>
+    <string name="transfer_received_hint">Converti au taux enregistré. Modifiez-le si le montant reçu est différent.</string>
+    <string name="transfer_received_rate">Au taux enregistré : %1$s</string>
+    <string name="transfer_received_no_rate">Aucun taux n\'est enregistré entre ces devises. Saisissez le montant reçu.</string>
+    <string name="transfer_overdraw_warning">Ce montant dépasse le contenu du portefeuille (%1$s). Son solde deviendra négatif.</string>
+    <string name="transfer_description_hint">Par exemple : Épargne mensuelle</string>
+    <string name="transfer_debt_title">Marquer comme dette</string>
+    <string name="transfer_debt_message">Suivre ce transfert comme une dette à régler plus tard.</string>
+    <string name="transfer_submit">Transférer</string>
+    <string name="transfer_need_two_wallets_title">Il vous faut deux portefeuilles</string>
+    <string name="transfer_need_two_wallets_message">Ajoutez un autre portefeuille pour transférer de l\'argent de l\'un à l\'autre.</string>
+    <string name="error_source_required">Choisissez le portefeuille d\'origine.</string>
+    <string name="transfer_failed">Impossible d\'effectuer le transfert.</string>
+
+    <!-- Reports -->
+    <string name="reports_title">Rapports</string>
+    <string name="reports_period_week">Semaine</string>
+    <string name="reports_period_month">Mois</string>
+    <string name="reports_period_year">Année</string>
+    <string name="reports_period_custom">Dates</string>
+    <string name="cd_reports_previous">Période précédente</string>
+    <string name="cd_reports_next">Période suivante</string>
+    <string name="reports_net">Net</string>
+    <string name="reports_income">Revenus</string>
+    <string name="reports_expenses">Dépenses</string>
+    <!-- How income or spending changed since the period before. %1$s is a percentage. -->
+    <string name="reports_change_more">%1$s de plus</string>
+    <string name="reports_change_less">%1$s de moins</string>
+    <string name="reports_change_same">Sans changement</string>
+    <string name="reports_compared">Par rapport à la période précédente.</string>
+    <string name="reports_compared_partial">Par rapport à la même partie de la période précédente.</string>
+    <string name="reports_trend_title">Revenus et dépenses</string>
+    <string name="reports_trend_by_day">Par jour, en %1$s</string>
+    <string name="reports_trend_by_week">Par semaine, en %1$s</string>
+    <string name="reports_trend_by_month">Par mois, en %1$s</string>
+    <string name="reports_trend_by_year">Par an, en %1$s</string>
+    <string name="reports_trend_hint">Touchez une paire de barres pour voir ses montants.</string>
+    <string name="reports_trend_readout">%1$s : revenus %2$s, dépenses %3$s</string>
+    <string name="reports_trend_chart_description">Graphique à barres comparant les revenus et les dépenses sur la période. Le tableau indique les montants.</string>
+    <string name="cd_reports_show_table">Afficher en tableau</string>
+    <string name="cd_reports_show_chart">Afficher en graphique</string>
+    <string name="reports_table_period">Période</string>
+    <string name="reports_categories_title">Dépenses par catégorie</string>
+    <string name="reports_categories_empty">Aucune dépense sur cette période.</string>
+    <plurals name="reports_category_detail">
+        <item quantity="one">%1$s des dépenses · %2$d transaction</item>
+        <item quantity="many">%1$s des dépenses · %2$d transactions</item>
+        <item quantity="other">%1$s des dépenses · %2$d transactions</item>
+    </plurals>
+    <string name="reports_empty_title">Rien sur cette période</string>
+    <string name="reports_empty_message">Les revenus et dépenses datés de cette période apparaîtront ici.</string>
+    <string name="reports_converted_note">Les montants dans d\'autres devises sont convertis en %1$s aux taux de change du jour.</string>
+    <string name="reports_load_failed">Impossible de charger le rapport.</string>
+    <string name="chart_axis_thousands">%1$s k</string>
+    <string name="chart_axis_millions">%1$s M</string>
+    <string name="chart_axis_billions">%1$s Md</string>
+
+    <!-- Debts -->
+    <string name="debts_title">Dettes</string>
+    <plurals name="debts_open_count">
+        <item quantity="one">%1$d dette entre vos portefeuilles</item>
+        <item quantity="many">%1$d dettes entre vos portefeuilles</item>
+        <item quantity="other">%1$d dettes entre vos portefeuilles</item>
+    </plurals>
+    <string name="debts_untitled">Dette</string>
+    <string name="debts_route">De %1$s vers %2$s</string>
+    <string name="debts_received">Reçu : %1$s</string>
+    <string name="debts_settle">Régler</string>
+    <string name="cd_debts_settle">Régler la dette : %1$s</string>
+    <string name="debts_settle_title">Régler cette dette ?</string>
+    <string name="debts_settle_message">Le montant de %1$s sera retransféré de %2$s vers %3$s.</string>
+    <string name="debts_settled">Dette réglée</string>
+    <string name="debts_settle_failed">Impossible de régler la dette.</string>
+    <string name="debts_load_failed">Impossible de charger vos dettes.</string>
+    <string name="debts_empty_title">Aucune dette en cours</string>
+    <string name="debts_empty_message">Ajoutez l\'argent que vous avez prêté ou emprunté. Les transferts entre vos propres portefeuilles que vous marquez comme dettes apparaissent aussi ici.</string>
+
+    <!-- Sign in -->
+    <string name="login_message">Suivez vos portefeuilles, vos dépenses et vos dettes.</string>
+    <string name="login_google">Se connecter avec Google</string>
+    <string name="login_guest">Continuer en tant qu\'invité</string>
+    <string name="login_guest_hint">Vos données restent toujours sur cet appareil. En vous connectant, vous pouvez aussi les sauvegarder sur votre propre Google Drive.</string>
+    <string name="login_signing_in">Connexion…</string>
+    <string name="login_looking_for_backups">Recherche de sauvegardes…</string>
+    <string name="login_error_google">Impossible de se connecter avec Google. Réessayez ou continuez en tant qu\'invité.</string>
+    <string name="login_error_not_configured">La connexion avec Google n\'est pas configurée pour cette version de l\'application. Vous pouvez continuer en tant qu\'invité.</string>
+    <string name="login_error_no_google">La connexion avec Google n\'est pas disponible sur cet appareil. Vous pouvez continuer en tant qu\'invité.</string>
+    <string name="login_error_guest">Impossible de démarrer en tant qu\'invité. Veuillez réessayer.</string>
+
+    <!-- Moving wallets made without an account to the signed-in account -->
+    <string name="move_data_title">Déplacer les portefeuilles vers votre compte ?</string>
+    <plurals name="move_data_message">
+        <item quantity="one">Cet appareil contient %1$d portefeuille créé sans connexion. Le déplacer vers %2$s, avec ses transactions et vos propres catégories ? Si vous le gardez séparé, il reste disponible en mode invité.</item>
+        <item quantity="many">Cet appareil contient %1$d portefeuilles créés sans connexion. Les déplacer vers %2$s, avec leurs transactions et vos propres catégories ? Si vous les gardez séparés, ils restent disponibles en mode invité.</item>
+        <item quantity="other">Cet appareil contient %1$d portefeuilles créés sans connexion. Les déplacer vers %2$s, avec leurs transactions et vos propres catégories ? Si vous les gardez séparés, ils restent disponibles en mode invité.</item>
+    </plurals>
+    <string name="move_data_confirm">Déplacer</string>
+    <string name="move_data_keep">Garder séparé</string>
+    <string name="move_data_progress">Déplacement…</string>
+    <string name="move_data_failed">Impossible de déplacer les portefeuilles. Rien n\'a été modifié.</string>
+
+    <!-- Restoring a backup -->
+    <string name="restore_title">Restauration de la sauvegarde</string>
+    <string name="restore_progress">Restauration de vos données…</string>
+    <string name="restore_done">Sauvegarde restaurée</string>
+    <string name="restore_failed">Impossible de restaurer la sauvegarde. Vos données sur cet appareil n\'ont pas été modifiées.</string>
+    <string name="restore_confirm">Restaurer</string>
+    <string name="restore_confirm_title">Restaurer cette sauvegarde ?</string>
+    <string name="restore_confirm_message">Vos portefeuilles, transactions et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant 7 jours.</string>
+    <string name="restore_offer_title">Restaurer votre sauvegarde ?</string>
+    <string name="restore_offer_message">Votre Google Drive contient une sauvegarde du %1$s.</string>
+    <plurals name="restore_offer_replaces">
+        <item quantity="one">Sa restauration remplacera %1$d portefeuille que vous venez de déplacer vers votre compte.</item>
+        <item quantity="many">Sa restauration remplacera les %1$d portefeuilles que vous venez de déplacer vers votre compte.</item>
+        <item quantity="other">Sa restauration remplacera les %1$d portefeuilles que vous venez de déplacer vers votre compte.</item>
+    </plurals>
+    <string name="restore_offer_decline">Pas maintenant</string>
+    <string name="restore_offer_keep">Garder les données actuelles</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_section_account">Compte</string>
+    <string name="settings_section_money">Argent</string>
+    <string name="settings_budgets_hint">Fixez une limite mensuelle pour une catégorie</string>
+    <string name="settings_recurring_hint">Loyer, salaire et autres opérations qui se répètent</string>
+    <string name="settings_section_app">Application</string>
+    <string name="settings_section_data">Données</string>
+    <string name="settings_section_about">À propos</string>
+    <string name="settings_guest">Invité</string>
+    <string name="settings_google_account">Compte Google</string>
+    <string name="settings_guest_hint">Vos données restent sur cet appareil et ne sont pas sauvegardées.</string>
+    <string name="settings_sign_out">Se déconnecter</string>
+    <string name="settings_sign_out_hint">Vos données restent sur cet appareil.</string>
+    <string name="settings_sign_out_guest_hint">Quitter le mode invité. Vos données restent sur cet appareil.</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_system">Comme l\'appareil</string>
+    <string name="settings_lock">Verrouillage de l\'application</string>
+    <string name="settings_lock_on">Demande votre empreinte, votre visage ou le code PIN de l\'appareil</string>
+    <string name="settings_lock_off">Désactivé</string>
+    <string name="settings_lock_unavailable">Configurez un verrouillage de l\'écran sur cet appareil pour utiliser cette fonction</string>
+    <string name="settings_lock_turn_on">Activer le verrouillage de l\'application</string>
+    <string name="settings_lock_turn_off">Désactiver le verrouillage de l\'application</string>
+    <string name="settings_categories">Catégories</string>
+    <string name="settings_categories_hint">Ajoutez et modifiez vos propres catégories</string>
+    <string name="settings_currencies">Devises</string>
+    <string name="settings_currencies_default">Par défaut : %1$s. Taux de change</string>
+    <string name="settings_currencies_hint">Devise par défaut et taux de change</string>
+    <string name="settings_backup">Sauvegarde et restauration</string>
+    <string name="settings_backup_auto_failed">La dernière sauvegarde automatique a échoué</string>
+    <string name="settings_backup_last">Dernière sauvegarde : %1$s</string>
+    <string name="settings_backup_none">Aucune sauvegarde</string>
+    <string name="settings_delete_data">Supprimer toutes mes données</string>
+    <string name="settings_delete_data_hint">Supprimez définitivement vos portefeuilles et transactions</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_privacy_hint">Ce que l\'application fait de vos données</string>
+    <string name="settings_version">Version %1$s (%2$d)</string>
+    <string name="sign_out_title">Se déconnecter ?</string>
+    <string name="sign_out_message">Vos données restent sur cet appareil et réapparaîtront quand vous vous reconnecterez.</string>
+    <string name="sign_out_failed">Impossible de se déconnecter. Veuillez réessayer.</string>
+
+    <!-- Backups on Google Drive -->
+    <string name="backup_message">Les sauvegardes sont enregistrées dans un dossier privé de l\'application sur votre Google Drive. Les %1$d plus récentes sont conservées.</string>
+    <string name="backup_now">Sauvegarder maintenant</string>
+    <string name="backup_progress">Création de la sauvegarde…</string>
+    <string name="backup_created">Sauvegarde créée</string>
+    <string name="backup_failed">Impossible de créer la sauvegarde.</string>
+    <string name="backup_list_title">Vos sauvegardes</string>
+    <string name="backup_list_empty">Aucune sauvegarde.</string>
+    <string name="backup_list_failed">Impossible de charger vos sauvegardes.</string>
+    <string name="cd_backup_delete">Supprimer la sauvegarde du %1$s</string>
+    <string name="backup_delete_title">Supprimer cette sauvegarde ?</string>
+    <string name="backup_delete_message">La sauvegarde du %1$s sera supprimée de votre Google Drive.</string>
+    <string name="backup_delete_progress">Suppression de la sauvegarde…</string>
+    <string name="backup_deleted">Sauvegarde supprimée</string>
+    <string name="backup_delete_failed">Impossible de supprimer la sauvegarde.</string>
+
+    <string name="backup_drive_title">Google Drive</string>
+    <string name="backup_drive_guest">Connectez-vous avec Google pour sauvegarder sur votre propre Google Drive. En tant qu\'invité, vous pouvez enregistrer des sauvegardes dans un fichier.</string>
+    <string name="backup_permission_message">Google Drive a besoin de votre autorisation pour que des sauvegardes puissent être créées.</string>
+    <string name="backup_permission_action">Autoriser l\'accès</string>
+    <string name="backup_auto_title">Sauvegarde automatique</string>
+    <string name="backup_auto_off">Désactivée</string>
+    <string name="backup_auto_daily">Tous les jours</string>
+    <string name="backup_auto_weekly">Toutes les semaines</string>
+    <string name="backup_auto_wifi">Uniquement en Wi-Fi</string>
+    <string name="backup_auto_failed">La dernière sauvegarde automatique a échoué. Sauvegardez maintenant pour savoir pourquoi.</string>
+    <string name="backup_file_title">Fichier de sauvegarde</string>
+    <string name="backup_file_message">Enregistrez une sauvegarde où vous voulez. Le fichier n\'est pas chiffré : toute personne qui peut l\'ouvrir peut lire vos transactions.</string>
+    <string name="backup_file_save">Enregistrer dans un fichier</string>
+    <string name="backup_file_restore">Restaurer depuis un fichier</string>
+    <string name="backup_file_saved">Fichier de sauvegarde enregistré</string>
+    <string name="backup_file_save_failed">Impossible d\'enregistrer le fichier de sauvegarde.</string>
+    <string name="backup_file_read_failed">Impossible de lire ce fichier.</string>
+    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, transactions et catégories sur cet appareil. Vous pouvez annuler cette action pendant 7 jours.</string>
+    <string name="restore_undo_title">Annuler la dernière restauration ?</string>
+    <string name="restore_undo_message">Le %1$s, une restauration a remplacé les données de cet appareil. Les données remplacées sont conservées pendant %2$d jours.</string>
+    <string name="restore_undo_action">Annuler la restauration</string>
+    <string name="restore_undo_confirm">Les données d\'avant la restauration seront rétablies. Tout ce que vous avez ajouté depuis sera perdu.</string>
+    <string name="restore_undone">Vos données précédentes sont rétablies</string>
+    <string name="restore_undo_failed">Impossible d\'annuler la restauration. Rien n\'a été modifié.</string>
+
+    <!-- Deleting all data. The word is typed by the user to confirm. -->
+    <string name="delete_data_title">Supprimer toutes mes données ?</string>
+    <string name="delete_data_message">Tous vos portefeuilles, transactions et catégories personnelles sur cet appareil seront définitivement supprimés, et vous serez déconnecté.</string>
+    <string name="delete_data_drive">Supprimer aussi mes sauvegardes Google Drive</string>
+    <string name="delete_data_word">SUPPRIMER</string>
+    <string name="delete_data_type_word">Saisissez %1$s pour confirmer</string>
+    <string name="delete_data_confirm">Tout supprimer</string>
+    <string name="delete_data_progress">Suppression…</string>
+    <string name="delete_data_failed">Impossible de supprimer vos données.</string>
+
+    <!-- Categories -->
+    <string name="categories_expense">Catégories de dépenses</string>
+    <string name="categories_income">Catégories de revenus</string>
+    <string name="categories_load_failed">Impossible de charger vos catégories.</string>
+    <string name="cd_category_edit">Modifier %1$s</string>
+    <string name="cd_category_delete">Supprimer %1$s</string>
+    <string name="category_delete_title">Supprimer la catégorie ?</string>
+    <string name="category_delete_message">« %1$s » ne pourra plus être choisie. Les transactions qui l\'utilisent la conservent.</string>
+    <string name="category_deleted">Catégorie supprimée</string>
+    <string name="category_delete_failed">Impossible de supprimer la catégorie.</string>
+    <string name="category_add_title">Ajouter une catégorie</string>
+    <string name="category_edit_title">Modifier la catégorie</string>
+    <string name="category_name_label">Nom de la catégorie</string>
+    <string name="category_name_hint">Par exemple : Passe-temps</string>
+    <string name="category_type_locked_hint">Le type ne peut pas être modifié, car des transactions utilisent peut-être déjà cette catégorie.</string>
+    <string name="category_icon_label">Icône</string>
+    <string name="category_icon_choose">Choisir une icône</string>
+    <string name="category_color_label">Couleur</string>
+    <string name="category_color_choose">Choisir une couleur</string>
+    <string name="category_submit">Créer la catégorie</string>
+    <string name="error_category_name_required">Saisissez un nom de catégorie.</string>
+    <string name="category_save_failed">Impossible d\'enregistrer la catégorie.</string>
+    <string name="category_load_failed">Impossible de charger cette catégorie.</string>
+    <string name="color_red">Rouge</string>
+    <string name="color_pink">Rose</string>
+    <string name="color_purple">Violet</string>
+    <string name="color_deep_purple">Violet foncé</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_blue">Bleu</string>
+    <string name="color_light_blue">Bleu clair</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_teal">Bleu canard</string>
+    <string name="color_green">Vert</string>
+    <string name="color_light_green">Vert clair</string>
+    <string name="color_lime">Citron vert</string>
+    <string name="color_yellow">Jaune</string>
+    <string name="color_amber">Ambre</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_deep_orange">Orange foncé</string>
+    <string name="color_brown">Marron</string>
+    <string name="color_gray">Gris</string>
+    <string name="color_blue_gray">Gris-bleu</string>
+    <string name="color_black">Noir</string>
+    <string name="color_custom">Personnalisée</string>
+
+    <!-- Currencies -->
+    <string name="currencies_load_failed">Impossible de charger vos devises.</string>
+    <string name="currency_default">Devise par défaut</string>
+    <string name="currency_no_rate">Aucun taux de change défini</string>
+    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
+    <string name="currency_rate_value">1 %1$s = %2$s %3$s</string>
+    <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
+    <string name="currency_rate_preview">%1$s, %2$s</string>
+    <string name="cd_currency_more">Plus d\'options pour %1$s</string>
+    <string name="currency_make_default">Définir par défaut</string>
+    <string name="currency_make_default_title">Définir %1$s comme devise par défaut ?</string>
+    <string name="currency_make_default_message">Les totaux et les rapports seront affichés en %1$s. Les taux de change sont recalculés en conséquence : les conversions restent donc les mêmes.</string>
+    <string name="currency_default_changed">%1$s est désormais la devise par défaut</string>
+    <string name="currency_default_failed">Impossible de changer la devise par défaut.</string>
+    <string name="currency_delete_title">Supprimer %1$s ?</string>
+    <string name="currency_delete_message">Une devise utilisée par un portefeuille ne peut pas être supprimée.</string>
+    <string name="currency_deleted">Devise %1$s supprimée</string>
+    <string name="currency_delete_failed">Impossible de supprimer la devise.</string>
+    <string name="currency_add_title">Ajouter une devise</string>
+    <string name="currency_edit_title">Modifier la devise</string>
+    <string name="currency_code_label">Code</string>
+    <string name="currency_code_hint">Trois lettres, comme GBP</string>
+    <string name="currency_name_label">Nom</string>
+    <string name="currency_name_hint">Par exemple : Livre sterling</string>
+    <string name="currency_symbol_label">Symbole</string>
+    <string name="currency_symbol_hint">Par exemple : £</string>
+    <string name="currency_rate_label">Taux de change pour 1 %1$s</string>
+    <string name="currency_rate_hint">Combien d\'unités de cette devise vous obtenez pour une unité de votre devise par défaut.</string>
+    <string name="currency_default_rate_hint">C\'est votre devise par défaut. Les taux des autres devises sont définis par rapport à elle.</string>
+    <string name="rates_auto_title">Actualiser les taux chaque jour</string>
+    <string name="rates_auto_message">À l\'ouverture de l\'application. Les taux que vous avez définis vous-même ne sont jamais modifiés.</string>
+    <string name="rates_last_update">Dernière actualisation : %1$s</string>
+    <string name="rates_update_now">Actualiser maintenant</string>
+    <string name="rates_updating">Actualisation des taux…</string>
+    <!-- The credit the rates service requires, word for word -->
+    <string name="rates_updated">Taux de change actualisés</string>
+    <string name="rates_updated_except">Taux actualisés. Aucun taux en ligne pour : %1$s</string>
+    <string name="rates_nothing_to_update">Rien à actualiser. Vous avez défini tous les taux vous-même.</string>
+    <string name="rates_update_failed">Impossible d\'actualiser les taux de change. Les anciens restent utilisés.</string>
+    <string name="error_no_online_rate">Il n\'y a pas de taux en ligne pour votre devise par défaut.</string>
+    <string name="currency_online_label">Taux en ligne</string>
+    <string name="currency_online_on">Remplacé à chaque actualisation des taux</string>
+    <string name="currency_online_off">Votre propre taux. Il n\'est jamais modifié.</string>
+    <string name="currency_submit">Ajouter la devise</string>
+    <string name="error_currency_code">Saisissez un code de trois lettres, comme GBP.</string>
+    <string name="error_currency_name_required">Saisissez un nom.</string>
+    <string name="error_currency_symbol_required">Saisissez un symbole.</string>
+    <string name="error_rate_required">Saisissez un taux de change.</string>
+    <string name="error_rate_not_positive">Saisissez un taux supérieur à zéro.</string>
+    <string name="currency_save_failed">Impossible d\'enregistrer la devise.</string>
+    <string name="currency_load_failed">Impossible de charger cette devise.</string>
+
+    <!-- All transactions -->
+    <string name="transactions_title">Toutes les transactions</string>
+    <string name="transactions_empty_message">Les revenus, dépenses et transferts de tous vos portefeuilles apparaîtront ici.</string>
+    <string name="transactions_load_failed">Impossible de charger vos transactions.</string>
+
+    <!-- Debts with people -->
+    <string name="debts_total_owed_to_you">On vous doit</string>
+    <string name="debts_total_you_owe">Vous devez</string>
+    <plurals name="debts_show_settled">
+        <item quantity="one">Afficher %1$d dette réglée</item>
+        <item quantity="many">Afficher %1$d dettes réglées</item>
+        <item quantity="other">Afficher %1$d dettes réglées</item>
+    </plurals>
+    <string name="debts_hide_settled">Masquer les dettes réglées</string>
+    <string name="debt_owes_you">Vous doit</string>
+    <string name="debt_you_owe">Vous devez</string>
+    <string name="debt_settled">Réglée</string>
+    <string name="debt_due_on">Échéance : %1$s</string>
+    <string name="debt_overdue">En retard depuis le %1$s</string>
+    <string name="debt_lent_on">Prêté le %1$s</string>
+    <string name="debt_borrowed_on">Emprunté le %1$s</string>
+    <string name="debt_paid_of">Remboursé : %1$s sur %2$s</string>
+    <string name="debt_add">Ajouter une dette</string>
+    <string name="debt_edit">Modifier la dette</string>
+    <string name="debt_submit">Ajouter la dette</string>
+    <string name="debt_direction_lent">J\'ai prêté</string>
+    <string name="debt_direction_borrowed">J\'ai emprunté</string>
+    <string name="debt_person_label">Personne</string>
+    <string name="debt_description_hint">Par exemple : Billets de concert</string>
+    <string name="debt_no_wallet">Aucun portefeuille</string>
+    <string name="debt_due_label">Date d\'échéance (facultatif)</string>
+    <string name="debt_due_none">Aucune échéance</string>
+    <string name="debt_due_remove">Supprimer l\'échéance</string>
+    <string name="debt_save_failed">Impossible d\'enregistrer la dette.</string>
+    <string name="debt_delete_title">Supprimer cette dette ?</string>
+    <string name="debt_delete_message">La dette et ses paiements sont supprimés, et les portefeuilles concernés retrouvent le solde qu\'ils auraient sans elle. Une dette remboursée peut très bien être conservée.</string>
+    <string name="debt_delete_failed">Impossible de supprimer la dette.</string>
+    <string name="debt_payments_title">Paiements</string>
+    <string name="debt_payments_empty">Rien n\'a encore été remboursé.</string>
+    <string name="debt_payment_add">Enregistrer un paiement</string>
+    <string name="debt_payment_no_wallet">%1$s · Aucun portefeuille</string>
+    <string name="debt_payment_saved">Paiement enregistré</string>
+    <string name="debt_payment_failed">Impossible d\'enregistrer le paiement.</string>
+    <string name="cd_debt_payment_delete">Supprimer le paiement de %1$s du %2$s</string>
+    <string name="debt_payment_delete_title">Supprimer ce paiement ?</string>
+    <string name="debt_payment_delete_message">Le montant restant dû augmente à nouveau et le solde du portefeuille est corrigé.</string>
+    <string name="debt_payment_deleted">Paiement supprimé</string>
+    <string name="debt_payment_delete_failed">Impossible de supprimer le paiement.</string>
+    <string name="error_person_required">Saisissez un nom.</string>
+    <string name="error_debt_not_found">Cette dette n\'existe plus.</string>
+    <string name="error_payment_too_large">Ce montant dépasse ce qu\'il reste à rembourser.</string>
+    <string name="error_wallet_currency_differs">Choisissez un portefeuille dans la devise de la dette.</string>
+    <string name="error_transaction_belongs_to_debt">Cette transaction est liée à une dette. Modifiez-la dans Dettes.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_title">Budgets</string>
+    <string name="budgets_empty_title">Aucun budget</string>
+    <string name="budgets_empty_message">Fixez une limite mensuelle pour une catégorie afin de voir ce qu\'il en reste.</string>
+    <string name="budgets_load_failed">Impossible de charger vos budgets.</string>
+    <string name="budget_add">Ajouter un budget</string>
+    <string name="budget_edit">Modifier le budget</string>
+    <string name="budget_amount_label">Limite par mois</string>
+    <string name="budget_spent_of">Dépensé : %1$s sur %2$s</string>
+    <string name="budget_left">Reste : %1$s</string>
+    <string name="budget_over">Limite dépassée de %1$s</string>
+    <string name="budget_save_failed">Impossible d\'enregistrer le budget.</string>
+    <string name="budget_delete_failed">Impossible de supprimer le budget.</string>
+
+    <!-- Recurring transactions -->
+    <string name="recurring_title">Transactions récurrentes</string>
+    <string name="recurring_empty_title">Aucune transaction récurrente</string>
+    <string name="recurring_empty_message">Ajoutez une seule fois un loyer, un salaire ou un abonnement. L\'application l\'enregistre à chaque échéance, dès que vous l\'ouvrez ensuite.</string>
+    <string name="recurring_load_failed">Impossible de charger vos transactions récurrentes.</string>
+    <string name="recurring_add">Ajouter une récurrence</string>
+    <string name="recurring_edit">Modifier la récurrence</string>
+    <string name="recurring_submit">Créer</string>
+    <string name="recurring_description_hint">Par exemple : Loyer</string>
+    <string name="recurring_frequency_label">Fréquence</string>
+    <string name="recurring_first_label">Première date</string>
+    <string name="recurring_next_label">Prochaine date</string>
+    <string name="recurring_next">Prochaine : %1$s</string>
+    <string name="recurring_paused">En pause</string>
+    <string name="recurring_pause">Mettre en pause</string>
+    <string name="recurring_delete_title">Arrêter cette récurrence ?</string>
+    <string name="recurring_delete_message">Les transactions déjà ajoutées sont conservées.</string>
+    <string name="recurring_save_failed">Impossible d\'enregistrer la transaction récurrente.</string>
+    <string name="recurring_delete_failed">Impossible de supprimer la transaction récurrente.</string>
+    <string name="error_wallet_required">Choisissez un portefeuille.</string>
+    <string name="frequency_daily">Tous les jours</string>
+    <string name="frequency_weekly">Toutes les semaines</string>
+    <string name="frequency_two_weeks">Toutes les deux semaines</string>
+    <string name="frequency_monthly">Tous les mois</string>
+    <string name="frequency_yearly">Tous les ans</string>
+
+    <!-- Privacy. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_device_title">Sur votre appareil</string>
+    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets et catégories sont conservés sur cet appareil, dans une base de données chiffrée. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom, votre adresse e-mail et votre photo de profil, pour distinguer les comptes et indiquer qui est connecté.</string>
+    <string name="privacy_drive_title">Sauvegardes Google Drive</string>
+    <string name="privacy_drive_text">Les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent, et personne d\'autre ne peut voir vos sauvegardes.</string>
+    <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>
+    <string name="privacy_files_text">Un export CSV ou un fichier de sauvegarde ne va que là où vous l\'envoyez ou l\'enregistrez. Ces fichiers ne sont pas chiffrés : conservez-les en lieu sûr.</string>
+    <string name="privacy_rates_title">Taux de change</string>
+    <string name="privacy_rates_text">Si vous actualisez les taux de change en ligne, l\'application demande à exchangerate-api.com sa liste publique de taux. La requête est la même pour tout le monde et ne contient rien sur vous ni sur vos devises. Comme tout site web, ce service peut voir votre adresse IP.</string>
+    <string name="privacy_nothing_title">Rien d\'autre</string>
+    <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports de plantage. Vos données ne sont ni vendues ni partagées.</string>
+    <string name="privacy_delete_title">Suppression de vos données</string>
+    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime vos données de cet appareil et, si vous le choisissez, vos sauvegardes Google Drive. Désinstaller l\'application supprime tout ce qui se trouve sur l\'appareil.</string>
+</resources>
