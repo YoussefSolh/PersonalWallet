@@ -122,7 +122,7 @@ jobs:
       matrix:
         include:
           # The oldest Android version the app supports. Plain Android: in the old image with
-          # Google's apps, those crash or hold up installs, and the tests need none of them
+          # Google's apps, those crash and cover ours, and the tests need none of them
           - api-level: 24
             target: default
           - api-level: 34

@@ -6,7 +6,7 @@
     <string name="nav_home">Início</string>
     <string name="nav_reports">Relatórios</string>
     <string name="nav_debts">Dívidas</string>
-    <string name="nav_settings">Configurações</string>
+    <string name="nav_settings">Ajustes</string>
 
     <!-- Actions used on more than one screen -->
     <string name="action_back">Voltar</string>
@@ -28,7 +28,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Algo deu errado. Tente de novo.</string>
     <string name="error_network">Sem conexão com a internet. Verifique a conexão e tente de novo.</string>
-    <string name="error_drive_permission">O Google Drive precisa da sua permissão. Permita o acesso em Configurações, Backup e restauração, e tente de novo.</string>
+    <string name="error_drive_permission">O Google Drive precisa da sua permissão. Permita o acesso em Ajustes, Backup e restauração, e tente de novo.</string>
     <string name="error_drive">O Google Drive não respondeu como esperado. Tente de novo daqui a pouco.</string>
     <string name="error_wallet_not_found">Esta carteira não existe mais.</string>
     <string name="error_transaction_not_found">Esta transação não existe mais.</string>
@@ -59,7 +59,7 @@
     <string name="startup_failed_title">O Carteira Pessoal não conseguiu abrir os dados</string>
     <string name="startup_failed_message">Feche o app e abra de novo. Se o problema continuar, seus dados ainda estão neste dispositivo; restaurar um backup do Google Drive depois de reinstalar o app traz os dados de volta.</string>
     <string name="recovery_title">Não foi possível desbloquear os dados das carteiras</string>
-    <string name="recovery_message">Não foi possível descriptografar neste dispositivo os dados salvos das suas carteiras, por isso o app começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup no Google Drive, restaure-o em Configurações.</string>
+    <string name="recovery_message">Não foi possível descriptografar neste dispositivo os dados salvos das suas carteiras, por isso o app começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup no Google Drive, restaure-o em Ajustes.</string>
     <string name="lock_title">O Carteira Pessoal está bloqueado</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_unavailable">O bloqueio do app usa o bloqueio de tela deste dispositivo, que não está mais configurado. Configure um PIN, padrão, senha ou impressão digital para abrir o app.</string>
@@ -277,7 +277,7 @@
     <string name="reports_period_week">Semana</string>
     <string name="reports_period_month">Mês</string>
     <string name="reports_period_year">Ano</string>
-    <string name="reports_period_custom">Personalizado</string>
+    <string name="reports_period_custom">Datas</string>
     <string name="cd_reports_previous">Período anterior</string>
     <string name="cd_reports_next">Próximo período</string>
     <string name="reports_net">Resultado</string>
@@ -378,7 +378,7 @@
     <string name="restore_offer_keep">Manter dados atuais</string>
 
     <!-- Settings -->
-    <string name="settings_title">Configurações</string>
+    <string name="settings_title">Ajustes</string>
     <string name="settings_section_account">Conta</string>
     <string name="settings_section_money">Dinheiro</string>
     <string name="settings_budgets_hint">Defina um limite mensal para uma categoria</string>
@@ -676,5 +676,5 @@
     <string name="privacy_nothing_title">Nada mais</string>
     <string name="privacy_nothing_text">Não há publicidade, rastreamento nem relatórios de falhas. Seus dados não são vendidos nem compartilhados.</string>
     <string name="privacy_delete_title">Como apagar seus dados</string>
-    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Configurações, remove seus dados deste dispositivo e, se você quiser, seus backups do Google Drive. Desinstalar o app remove tudo o que está no dispositivo.</string>
+    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove seus dados deste dispositivo e, se você quiser, seus backups do Google Drive. Desinstalar o app remove tudo o que está no dispositivo.</string>
 </resources>

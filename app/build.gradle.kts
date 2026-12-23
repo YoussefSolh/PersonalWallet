@@ -115,6 +115,8 @@ android {
         checkReleaseBuilds = false
         xmlReport = true
         htmlReport = true
+        // Warnings that are not in the baseline also show in the build log
+        textReport = true
     }
     packaging {
         resources {

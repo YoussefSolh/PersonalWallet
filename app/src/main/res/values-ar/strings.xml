@@ -150,13 +150,13 @@
     <string name="error_amount_required">أدخل مبلغًا.</string>
     <string name="error_amount_invalid">أدخل رقمًا صحيحًا.</string>
     <string name="error_amount_decimals">استخدم منزلتين عشريتين على الأكثر.</string>
-    <string name="error_amount_ambiguous">اكتب الآلاف بلا فاصلة، مثل 1500.</string>
+    <string name="error_amount_ambiguous">اكتب الآلاف بلا فاصلة، مثل ١٥٠٠.</string>
     <string name="error_amount_not_positive">أدخل مبلغًا أكبر من صفر.</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">كل الأوقات</string>
     <string name="period_this_month">هذا الشهر</string>
-    <string name="period_last_30_days">آخر 30 يومًا</string>
+    <string name="period_last_30_days">آخر ٣٠ يومًا</string>
     <string name="period_this_year">هذه السنة</string>
 
     <!-- Add or edit a wallet -->
@@ -378,7 +378,7 @@
     <string name="restore_failed">تعذّرت استعادة النسخة الاحتياطية. لم تتغيّر بياناتك على هذا الجهاز.</string>
     <string name="restore_confirm">استعادة</string>
     <string name="restore_confirm_title">استعادة هذه النسخة الاحتياطية؟</string>
-    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال 7 أيام.</string>
+    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال ٧ أيام.</string>
     <string name="restore_offer_title">استعادة نسختك الاحتياطية؟</string>
     <string name="restore_offer_message">توجد على Google Drive الخاص بك نسخة احتياطية بتاريخ %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -470,7 +470,7 @@
     <string name="backup_file_save_failed">تعذّر حفظ ملف النسخة الاحتياطية.</string>
     <string name="backup_file_read_failed">تعذّرت قراءة هذا الملف.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال 7 أيام.</string>
+    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال ٧ أيام.</string>
     <string name="restore_undo_title">التراجع عن آخر استعادة؟</string>
     <string name="restore_undo_message">في %1$s حلّت نسخة مستعادة محل البيانات على هذا الجهاز. يُحتفظ بالبيانات السابقة لمدة %2$d أيام.</string>
     <string name="restore_undo_action">التراجع عن الاستعادة</string>
@@ -538,7 +538,7 @@
     <string name="currency_default">العملة الافتراضية</string>
     <string name="currency_no_rate">لم يُحدَّد سعر صرف</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">⁦1 %1$s = %2$s %3$s⁩</string>
+    <string name="currency_rate_value">⁦١ %1$s = %2$s %3$s⁩</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s، %2$s</string>
     <string name="cd_currency_more">خيارات أخرى لعملة %1$s</string>
@@ -559,7 +559,7 @@
     <string name="currency_name_hint">مثال: الجنيه الإسترليني</string>
     <string name="currency_symbol_label">العلامة</string>
     <string name="currency_symbol_hint">مثال: £</string>
-    <string name="currency_rate_label">سعر الصرف مقابل 1 %1$s</string>
+    <string name="currency_rate_label">سعر الصرف مقابل ١ %1$s</string>
     <string name="currency_rate_hint">كم تساوي وحدة واحدة من عملتك الافتراضية بهذه العملة.</string>
     <string name="currency_default_rate_hint">هذه عملتك الافتراضية. تُحدَّد أسعار العملات الأخرى مقابلها.</string>
     <string name="rates_auto_title">تحديث الأسعار كل يوم</string>

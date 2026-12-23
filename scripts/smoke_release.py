@@ -19,8 +19,8 @@ APP_NAME = "Personal Wallet"
 TIMEOUT = 60
 
 
-def adb(*arguments, check=True):
-    result = subprocess.run(["adb", *arguments], capture_output=True, text=True, timeout=180)
+def adb(*arguments, check=True, timeout=180):
+    result = subprocess.run(["adb", *arguments], capture_output=True, text=True, timeout=timeout)
     if check and result.returncode != 0:
         raise RuntimeError(f"adb {' '.join(arguments)} failed: {result.stdout}{result.stderr}")
     return result.stdout
@@ -96,6 +96,22 @@ def tap(label):
     adb("shell", "input", "tap", str(x), str(y))
 
 
+def install(apk):
+    """Copies the app over and then installs it, as Gradle does.
+
+    adb would send it straight to the installer, and on Android 7 that sometimes hangs
+    before the phone has seen anything of it. Copying can stall too, so it gets a second
+    try. An app that the phone refuses is not tried again: that is a failure of the app.
+    """
+    try:
+        adb("install", "--no-streaming", apk, timeout=90)
+    except subprocess.TimeoutExpired:
+        print("The transfer to the emulator stalled. Trying once more.")
+        adb("reconnect", check=False)
+        adb("wait-for-device")
+        adb("install", "--no-streaming", "-r", apk)
+
+
 def start():
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 
@@ -105,7 +121,7 @@ def main(apk):
         # Google's check of installed apps can wait for an answer nobody gives here
         adb("shell", "settings", "put", "global", "package_verifier_enable", "0")
         adb("uninstall", PACKAGE, check=False)
-        adb("install", apk)
+        install(apk)
         adb("logcat", "-c")
         start()
         tap("Continue as guest")
