@@ -652,6 +652,11 @@
     <string name="frequency_monthly">Setiap bulan</string>
     <string name="frequency_yearly">Setiap tahun</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">Total saldo Anda. Jumlahnya disembunyikan saat kunci aplikasi aktif.</string>
+    <string name="widget_locked">Disembunyikan karena kunci aplikasi aktif</string>
+    <string name="widget_open_app">Ketuk untuk membuka aplikasi</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Di perangkat Anda</string>
     <string name="privacy_device_text">Dompet, transaksi, anggaran, dan kategori Anda disimpan di perangkat ini, dalam database terenkripsi. Jika Anda login dengan Google, aplikasi juga menyimpan ID akun, nama, alamat email, dan foto profil Anda untuk membedakan akun dan menampilkan siapa yang sedang login.</string>

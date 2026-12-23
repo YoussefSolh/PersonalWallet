@@ -658,6 +658,11 @@
     <string name="frequency_monthly">हर महीने</string>
     <string name="frequency_yearly">हर साल</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">आपका कुल बैलेंस। ऐप लॉक चालू होने पर रकम छिपी रहती है।</string>
+    <string name="widget_locked">ऐप लॉक चालू है, रकम छिपी है</string>
+    <string name="widget_open_app">ऐप खोलने के लिए टैप करें</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">आपके डिवाइस पर</string>
     <string name="privacy_device_text">आपके वॉलेट, लेन-देन, बजट और कैटेगरी इसी डिवाइस पर एक एन्क्रिप्ट किए गए डेटाबेस में रखे जाते हैं। Google से साइन इन करने पर ऐप आपके खाते की ID, नाम, ईमेल पता और प्रोफ़ाइल फ़ोटो भी रखता है, ताकि खातों को अलग-अलग पहचाना जा सके और दिखाया जा सके कि किसने साइन इन किया है।</string>

@@ -664,6 +664,11 @@
     <string name="frequency_monthly">Tous les mois</string>
     <string name="frequency_yearly">Tous les ans</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">Votre solde total. Le montant est masqué quand le verrouillage de l\'application est activé.</string>
+    <string name="widget_locked">Masqué : verrouillage activé</string>
+    <string name="widget_open_app">Touchez pour ouvrir l\'application</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>
     <string name="privacy_device_text">Vos portefeuilles, transactions, budgets et catégories sont conservés sur cet appareil, dans une base de données chiffrée. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom, votre adresse e-mail et votre photo de profil, pour distinguer les comptes et indiquer qui est connecté.</string>

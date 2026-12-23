@@ -43,6 +43,11 @@ When you export transactions to CSV, the file is created on your device and shar
 with the app you choose in the share sheet. A backup file is written only to the place you
 choose. Neither is encrypted, so keep them somewhere safe.
 
+## Home-screen widget
+
+If you place the widget, your total balance is visible on the home screen to anyone who holds
+the unlocked phone. While app lock is on the widget shows no amount.
+
 ## Device backups
 
 Android's own device backup does not include the encrypted database or its key, because

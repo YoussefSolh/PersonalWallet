@@ -658,6 +658,11 @@
     <string name="frequency_monthly">প্রতি মাসে</string>
     <string name="frequency_yearly">প্রতি বছর</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">আপনার মোট ব্যালেন্স। অ্যাপ লক চালু থাকলে পরিমাণ লুকানো থাকে।</string>
+    <string name="widget_locked">অ্যাপ লক চালু, পরিমাণ লুকানো</string>
+    <string name="widget_open_app">অ্যাপ খুলতে ট্যাপ করুন</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">আপনার ডিভাইসে</string>
     <string name="privacy_device_text">আপনার ওয়ালেট, লেনদেন, বাজেট ও ক্যাটাগরি এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। Google দিয়ে সাইন ইন করলে অ্যাপটি আপনার অ্যাকাউন্ট আইডি, নাম, ইমেল ঠিকানা ও প্রোফাইল ছবিও রাখে, যাতে অ্যাকাউন্টগুলো আলাদা করা যায় এবং কে সাইন ইন করেছেন তা দেখানো যায়।</string>

@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.ClaimGuestDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,7 +29,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import java.math.RoundingMode
 import javax.inject.Inject
 
 @HiltViewModel
@@ -69,7 +69,7 @@ class WalletListViewModel @Inject constructor(
                         ) { wallets, currencies, defaultCurrency ->
                             WalletListUiState(
                                 wallets = wallets,
-                                totalBalance = calculateTotalBalance(wallets, currencies, defaultCurrency),
+                                totalBalance = TotalBalance.of(wallets, currencies, defaultCurrency),
                                 defaultCurrency = defaultCurrency,
                                 isLoading = false
                             )
@@ -87,35 +87,6 @@ class WalletListViewModel @Inject constructor(
             }.collect { loaded ->
                 // The signed-in user and the question about guest data have their own sources
                 _uiState.update { loaded.copy(currentUser = it.currentUser, moveDataQuestion = it.moveDataQuestion) }
-            }
-        }
-    }
-
-    /**
-     * Calculate total balance by converting all wallet balances to the default currency.
-     */
-    private fun calculateTotalBalance(
-        wallets: List<Wallet>,
-        currencies: List<Currency>,
-        defaultCurrency: Currency?
-    ): BigDecimal {
-        if (defaultCurrency == null) {
-            // If no default currency, just sum up all balances (fallback)
-            return wallets.sumOf { it.balance }
-        }
-
-        // Create a map for quick currency lookup
-        val currencyMap = currencies.associateBy { it.code }
-
-        return wallets.sumOf { wallet ->
-            val walletCurrency = currencyMap[wallet.currency]
-            if (walletCurrency == null || wallet.currency == defaultCurrency.code || walletCurrency.exchangeRateToDefault.signum() <= 0) {
-                // Already in the default currency, or there is no usable rate to convert with
-                wallet.balance
-            } else {
-                // exchangeRateToDefault is how much of this currency equals 1 default unit,
-                // so converting to the default currency divides by it
-                wallet.balance.divide(walletCurrency.exchangeRateToDefault, 2, RoundingMode.HALF_UP)
             }
         }
     }

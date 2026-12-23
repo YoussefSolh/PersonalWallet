@@ -682,6 +682,11 @@
     <string name="frequency_monthly">كل شهر</string>
     <string name="frequency_yearly">كل سنة</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">إجمالي رصيدك. يُخفى المبلغ عندما يكون قفل التطبيق مفعّلًا.</string>
+    <string name="widget_locked">مخفي لأن قفل التطبيق مفعّل</string>
+    <string name="widget_open_app">اضغط لفتح التطبيق</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">على جهازك</string>
     <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك على هذا الجهاز في قاعدة بيانات مشفّرة. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني وصورتك الشخصية، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>

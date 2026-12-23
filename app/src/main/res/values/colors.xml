@@ -3,4 +3,7 @@
     <!-- Shown for a moment while the app starts, before the first screen is drawn.
          Matches the background colour of the app's own theme. -->
     <color name="window_background">#F6FBF3</color>
+    <!-- The home-screen widget, in the colours of the balance card on Home -->
+    <color name="widget_background">#C7F5D9</color>
+    <color name="widget_text">#002111</color>
 </resources>

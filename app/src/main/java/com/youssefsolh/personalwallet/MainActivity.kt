@@ -44,6 +44,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.StartupState
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupViewModel
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -51,6 +52,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var userPreferences: UserPreferences
+
+    @Inject
+    lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
 
     private val startupViewModel: StartupViewModel by viewModels()
 
@@ -135,6 +139,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         AppLock.onAppHidden()
+        balanceWidgetUpdater.updateSoon()
     }
 }
 

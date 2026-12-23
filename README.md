@@ -46,6 +46,7 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
   CSV export via the share sheet, and "Delete all my data" in Settings.
   See [docs/PRIVACY.md](docs/PRIVACY.md).
 
+- **Home-screen widget** with the total balance. While app lock is on it shows no amount.
 - **Ten languages**: English, Chinese (simplified), Hindi, Spanish, Arabic (right to left),
   French, Bengali, Portuguese, Russian and Indonesian. The app follows the device or a choice
   in Settings.

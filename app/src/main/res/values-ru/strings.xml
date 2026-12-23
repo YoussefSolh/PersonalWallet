@@ -670,6 +670,11 @@
     <string name="frequency_monthly">Каждый месяц</string>
     <string name="frequency_yearly">Каждый год</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">Ваш общий баланс. Когда включена блокировка приложения, сумма скрыта.</string>
+    <string name="widget_locked">Скрыто: включена блокировка приложения</string>
+    <string name="widget_open_app">Нажмите, чтобы открыть приложение</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">На вашем устройстве</string>
     <string name="privacy_device_text">Кошельки, операции, бюджеты и категории хранятся на этом устройстве в зашифрованной базе данных. Если вы входите через Google, приложение хранит также идентификатор аккаунта, имя, адрес почты и фото профиля, чтобы различать аккаунты и показывать, кто вошёл.</string>

@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet
 
+import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
+import com.youssefsolh.personalwallet.widget.BalanceWidgetState
+import java.util.Locale
+import android.widget.TextView
+import android.widget.FrameLayout
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -41,6 +46,9 @@ class LanguageTest {
         choose(AppLanguage.ARABIC)
         rule.waitUntilAtLeastOneExists(hasText("المحفظة الشخصية"), TIMEOUT_MS)
         assertThat(AppLanguage.current()).isEqualTo(AppLanguage.ARABIC)
+        // Amounts and dates go by the default locale, and the widget finds the language by itself
+        assertThat(Locale.getDefault().language).isEqualTo("ar")
+        rule.waitUntil(TIMEOUT_MS) { widgetTitle() == "إجمالي الرصيد" }
 
         choose(AppLanguage.INDONESIAN)
         rule.waitUntilDoesNotExist(hasText("المحفظة الشخصية"), TIMEOUT_MS)
@@ -49,6 +57,17 @@ class LanguageTest {
         choose(null)
         rule.waitUntilAtLeastOneExists(english, TIMEOUT_MS)
         assertThat(AppLanguage.current()).isNull()
+    }
+
+    private fun widgetTitle(): String {
+        val context = rule.activity.applicationContext
+        var title = ""
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            title = BalanceWidgetViews.build(context, BalanceWidgetState.Locked)
+                .apply(context, FrameLayout(context))
+                .findViewById<TextView>(R.id.widget_title).text.toString()
+        }
+        return title
     }
 
     private companion object {

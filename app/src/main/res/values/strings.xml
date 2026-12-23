@@ -676,6 +676,13 @@
     <string name="frequency_monthly">Every month</string>
     <string name="frequency_yearly">Every year</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">Your total balance. The amount is hidden while app lock is on.</string>
+    <string name="widget_locked">Hidden while app lock is on</string>
+    <string name="widget_open_app">Tap to open the app</string>
+    <!-- Only in the preview where widgets are chosen -->
+    <string name="widget_sample" translatable="false">$1,234.50</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
     <string name="privacy_device_text">Your wallets, transactions, budgets and categories are kept on this device, in an encrypted database. If you sign in with Google, the app also keeps your account id, name, email address and profile photo, to tell accounts apart and to show who is signed in.</string>

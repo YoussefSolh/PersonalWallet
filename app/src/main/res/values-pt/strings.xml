@@ -664,6 +664,11 @@
     <string name="frequency_monthly">Todos os meses</string>
     <string name="frequency_yearly">Todos os anos</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">Seu saldo total. O valor fica oculto quando o bloqueio do app está ativado.</string>
+    <string name="widget_locked">Oculto: bloqueio do app ativado</string>
+    <string name="widget_open_app">Toque para abrir o app</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">No seu dispositivo</string>
     <string name="privacy_device_text">Suas carteiras, transações, orçamentos e categorias ficam neste dispositivo, em um banco de dados criptografado. Se você entrar com o Google, o app também guarda o ID da sua conta, nome, endereço de e-mail e foto do perfil, para diferenciar as contas e mostrar quem entrou.</string>

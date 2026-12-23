@@ -652,6 +652,11 @@
     <string name="frequency_monthly">每月</string>
     <string name="frequency_yearly">每年</string>
 
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">显示你的总余额。开启应用锁后，金额会隐藏。</string>
+    <string name="widget_locked">应用锁已开启，金额已隐藏</string>
+    <string name="widget_open_app">点按以打开应用</string>
+
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">在你的设备上</string>
     <string name="privacy_device_text">你的钱包、交易、预算和分类保存在此设备上的加密数据库中。如果你使用 Google 账号登录，应用还会保存你的账号 ID、姓名、电子邮件地址和头像，用于区分不同账号并显示当前登录的用户。</string>

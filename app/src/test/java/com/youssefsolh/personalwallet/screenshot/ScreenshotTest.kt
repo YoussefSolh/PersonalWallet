@@ -1,5 +1,18 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
+import com.youssefsolh.personalwallet.widget.BalanceWidgetState
+import java.math.BigDecimal
+import org.robolectric.RuntimeEnvironment
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import android.widget.FrameLayout
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
@@ -293,6 +306,37 @@ class ScreenshotTest {
     private fun TabScreen(tab: TopLevelTab, content: @Composable () -> Unit) {
         WalletAppScaffold(currentTab = tab, onTabSelected = {}) { modifier ->
             Box(modifier = modifier) { content() }
+        }
+    }
+
+    /** Each state of the widget as the home screen draws it, over the colour of a wallpaper. */
+    @Test
+    fun widget() {
+        val states = listOf(
+            BalanceWidgetState.Balance(BigDecimal("16031.62"), "$"),
+            BalanceWidgetState.Balance(BigDecimal("1234567890.12"), "LBP "),
+            BalanceWidgetState.Locked,
+            BalanceWidgetState.OpenApp
+        )
+        for ((suffix, night) in listOf("light" to "notnight", "dark" to "night")) {
+            RuntimeEnvironment.setQualifiers("+$night")
+            captureRoboImage(filePath = "$SCREENSHOT_DIR/widget_$suffix.png") {
+                Column(
+                    modifier = Modifier
+                        .background(Color(0xFF7A8FA6))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    states.forEach { state ->
+                        AndroidView(
+                            factory = { context ->
+                                FrameLayout(context).apply { addView(BalanceWidgetViews.build(context, state).apply(context, this)) }
+                            },
+                            modifier = Modifier.size(width = 220.dp, height = 72.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 

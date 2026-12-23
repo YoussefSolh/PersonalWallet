@@ -322,7 +322,7 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 - **Q13. Is the OAuth client id in `strings.xml` (`372990766518-...`) on a Google Cloud project you still control,** with the debug SHA-1 registered? CI and other machines sign debug builds with a different key, so Google sign-in only works on builds from your machine today.
 
 - **Q14. May the app fetch exchange rates from the internet?** Answered: yes. It uses the open access endpoint of ExchangeRate-API (no key, daily rates, a credit link is required). Daily updates are off until turned on.
-- **Q15. Should there be a home-screen widget?** It would show amounts without unlocking the app.
+- **Q15. Should there be a home-screen widget?** Answered: yes. It shows the total balance, and no amount while app lock is on.
 - **Q16. Which languages should the app speak?** Answered: English and the nine others with the most speakers (Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian).
 
 ### 5.3 Assumptions used while the questions are open
@@ -379,6 +379,8 @@ them is not what you want.
   Their transactions can only be changed from the debt. There are no reminders.
 - **Budgets** are per category and calendar month. A budget keeps the currency it was set in.
 - **Reports** compare a period that is still going on with the same part of the one before.
+- **Widget.** One size-adjustable widget with the total, updated whenever the app is left. It has no
+  button for adding a transaction.
 - **Languages.** The app follows the device unless a language is chosen in Settings. Portuguese is
   Brazilian and Chinese is simplified. Names the user typed, and the names of the two built-in
   currencies, are not translated. The translations need a native speaker's review (O12).
@@ -437,7 +439,7 @@ Nothing has been tried on a physical device.
 | 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.8 debts with people, 2.9 and 2.10 dead code | 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
 | 3 | 3.1 all text in string resources, checked by CI; dates and amounts in the device's format. 3.2 one place turns errors into messages; exception text is never shown. 3.3 bottom navigation. 3.4 charts and custom date range. 3.5 loading, empty and error states. 3.6 labels, headings, touch targets, landscape. 3.7 typed routes. Screenshot tests in light and dark; one emulator test of the main flow | Decimal places per currency (Q8 default). The TalkBack pass and font scale 200% need a person with a device (section 7, O11). |
 | 4 | 4.3 shrinker rules reduced to what the libraries do not cover, and the minified app is used on an emulator in CI (guest sign-in, a wallet, a restart). 4.4 version from `BuildConfig` and `VERSION_CODE`. 4.5 draft privacy policy and a short version inside the app. 4.6 no SDK (Q9). 4.7 release workflow. 4.9 security pass, see below. Actions are pinned to commits; Dependabot is set up | 4.1, 4.2, 4.8 need the owner. 4.10 needs the owner's phone. Google sign-in and Drive in a minified build can't be tested in CI. |
-| 5 | Scheduled backup, backup files (save and restore), budgets, recurring transactions, all-wallet transaction list, comparison with the period before, online exchange rates, ten languages with right-to-left layout | Import from other apps' CSV files: which format. Home-screen widget: shows balances outside the app lock, so it needs a decision (Q15). Opening balance as a transaction and multi-device sync: not started. |
+| 5 | Scheduled backup, backup files (save and restore), budgets, recurring transactions, all-wallet transaction list, comparison with the period before, online exchange rates, ten languages with right-to-left layout, balance widget | Import from other apps' CSV files: which format. Opening balance as a transaction and multi-device sync: not started. |
 
 ### Review after Phase 3
 
