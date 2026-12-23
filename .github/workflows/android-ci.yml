@@ -120,8 +120,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest Android version the app supports, and a recent one
-        api-level: [ 24, 34 ]
+        include:
+          # The oldest Android version the app supports. Plain Android: in the old image with
+          # Google's apps, those crash or hold up installs, and the tests need none of them
+          - api-level: 24
+            target: default
+          - api-level: 34
+            target: google_apis
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -151,7 +156,7 @@ jobs:
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.target }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |

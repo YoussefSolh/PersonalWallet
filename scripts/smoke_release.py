@@ -101,10 +101,12 @@ def start():
 
 
 def main(apk):
-    adb("uninstall", PACKAGE, check=False)
-    adb("install", apk)
-    adb("logcat", "-c")
     try:
+        # Google's check of installed apps can wait for an answer nobody gives here
+        adb("shell", "settings", "put", "global", "package_verifier_enable", "0")
+        adb("uninstall", PACKAGE, check=False)
+        adb("install", apk)
+        adb("logcat", "-c")
         start()
         tap("Continue as guest")
         tap("Add wallet")
