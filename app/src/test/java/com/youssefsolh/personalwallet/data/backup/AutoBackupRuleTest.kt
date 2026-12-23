@@ -12,9 +12,10 @@ class AutoBackupRuleTest {
     private fun due(
         settings: AutoBackupSettings = daily,
         google: Boolean = true,
+        held: Boolean = false,
         wallets: Int = 1,
         last: Long? = null
-    ) = AutoBackupRule.isDue(settings, google, wallets, last, now)
+    ) = AutoBackupRule.isDue(settings, held, google, wallets, last, now)
 
     @Test
     fun `it runs for a Google user with wallets`() {
@@ -38,5 +39,10 @@ class AutoBackupRuleTest {
     @Test
     fun `a clock that was set back does not stop backups`() {
         assertThat(due(last = now + 1000 * hour)).isTrue()
+    }
+
+    @Test
+    fun `after data was lost, backups wait for the user`() {
+        assertThat(due(held = true)).isFalse()
     }
 }

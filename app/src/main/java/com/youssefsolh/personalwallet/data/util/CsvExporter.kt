@@ -43,6 +43,13 @@ class CsvExporter @Inject constructor(
         }
     }
 
+    /** Deletes exports older than a day; anyone they were shared with has them by then. */
+    suspend fun deleteOld() = withContext(Dispatchers.IO) { removeOldExports(File(context.cacheDir, EXPORT_DIRECTORY)) }
+
+    fun deleteAll() {
+        File(context.cacheDir, EXPORT_DIRECTORY).deleteRecursively()
+    }
+
     private fun removeOldExports(directory: File) {
         val cutoff = System.currentTimeMillis() - KEEP_EXPORTS_MILLIS
         directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }

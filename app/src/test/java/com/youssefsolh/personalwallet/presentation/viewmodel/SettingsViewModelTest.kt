@@ -68,7 +68,7 @@ class SettingsViewModelTest {
     fun setup() {
         every { backupRepository.observeLastBackupTimestamp() } returns flowOf(null)
         every { userPreferences.themeMode } returns flowOf(ThemeMode.DARK)
-        every { userPreferences.autoBackup } returns flowOf(AutoBackupSettings())
+        every { userPreferences.autoBackup(any()) } returns flowOf(AutoBackupSettings())
         every { userPreferences.appLockEnabled } returns flowOf(false)
         every { currencyRepository.getDefaultCurrency() } returns
             flowOf(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))

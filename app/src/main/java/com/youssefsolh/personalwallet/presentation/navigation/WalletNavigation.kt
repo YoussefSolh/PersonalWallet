@@ -1,5 +1,13 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
@@ -84,11 +92,41 @@ private fun NavHostController.openTab(tab: TopLevelTab) {
     }
 }
 
+/** Under this name a transaction's form finds the category that was created from it. */
+private const val NEW_CATEGORY = "new_category"
+
+/**
+ * Goes on from the screen of [entry], but only while that is the current screen. A screen
+ * that is sliding out still takes taps: a second tap on Back would close the screen below
+ * it too, and a second tap on a row would open it twice.
+ */
+private fun NavHostController.from(entry: NavBackStackEntry, go: NavHostController.() -> Unit) {
+    if (currentBackStackEntry?.id == entry.id) go()
+}
+
+private fun NavHostController.showHome() {
+    navigate(DashboardRoute) {
+        popUpTo<LoginRoute> { inclusive = true }
+    }
+}
+
+private fun NavHostController.showSignIn() {
+    navigate(LoginRoute) {
+        // Leave nothing of the signed-in session on the back stack
+        popUpTo(graph.id) { inclusive = true }
+    }
+    // Tabs left earlier were saved for later; the next account must not get them back
+    clearBackStack<ReportsRoute>()
+    clearBackStack<DebtsRoute>()
+    clearBackStack<SettingsRoute>()
+}
+
 /** The signed-in app: the navigation graph inside [WalletAppScaffold]. */
 @Composable
 fun WalletApp(
     startSignedIn: Boolean,
     modifier: Modifier = Modifier,
+    isFirstShow: () -> Boolean = { false },
     navController: NavHostController = rememberNavController()
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -106,6 +144,24 @@ fun WalletApp(
             modifier = contentModifier
         )
     }
+
+    // When Android had closed the app in the background, the screens come back as they were,
+    // though the session may have started or ended since they were saved
+    LaunchedEffect(Unit) {
+        if (!isFirstShow()) return@LaunchedEffect
+        val onSignIn = navController.currentDestination?.hasRoute<LoginRoute>() ?: return@LaunchedEffect
+        if (startSignedIn && onSignIn) navController.showHome()
+        if (!startSignedIn && !onSignIn) navController.showSignIn()
+    }
+    // The app leaves the screen while it is locked and gets a new controller afterwards. The
+    // old one would go on listening to the activity
+    DisposableEffect(navController) {
+        onDispose { navController.setLifecycleOwner(NoLifecycle) }
+    }
+}
+
+private object NoLifecycle : LifecycleOwner {
+    override val lifecycle: Lifecycle = LifecycleRegistry(this)
 }
 
 /**
@@ -155,198 +211,197 @@ private fun WalletNavHost(
     startSignedIn: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val back: () -> Unit = { navController.popBackStack() }
-
     NavHost(
         navController = navController,
         startDestination = if (startSignedIn) DashboardRoute else LoginRoute,
         modifier = modifier
     ) {
-        composable<LoginRoute> {
+        composable<LoginRoute> { entry ->
             // The sign-in screen has no top bar, so it keeps clear of the system bars here
             Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
                 LoginScreen(
-                    onLoginSuccess = {
-                        navController.navigate(DashboardRoute) {
-                            popUpTo<LoginRoute> { inclusive = true }
-                        }
-                    }
+                    onLoginSuccess = navController::showHome
                 )
             }
         }
 
-        composable<DashboardRoute> {
+        composable<DashboardRoute> { entry ->
             DashboardScreen(
-                onOpenWallet = { walletId -> navController.navigate(WalletDetailRoute(walletId)) },
-                onAddWallet = { navController.navigate(AddWalletRoute) },
-                onOpenTransactions = { navController.navigate(AllTransactionsRoute) }
+                onOpenWallet = { walletId -> navController.from(entry) { navigate(WalletDetailRoute(walletId)) } },
+                onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } },
+                onOpenTransactions = { navController.from(entry) { navigate(AllTransactionsRoute) } }
             )
         }
 
-        composable<ReportsRoute> {
+        composable<ReportsRoute> { entry ->
             ReportsScreen()
         }
 
-        composable<DebtsRoute> {
+        composable<DebtsRoute> { entry ->
             DebtListScreen(
-                onAddDebt = { navController.navigate(AddPersonDebtRoute) },
-                onOpenDebt = { debtId -> navController.navigate(PersonDebtRoute(debtId)) }
+                onAddDebt = { navController.from(entry) { navigate(AddPersonDebtRoute) } },
+                onOpenDebt = { debtId -> navController.from(entry) { navigate(PersonDebtRoute(debtId)) } }
             )
         }
 
-        composable<SettingsRoute> {
+        composable<SettingsRoute> { entry ->
             SettingsScreen(
-                onNavigateToCategories = { navController.navigate(CategoriesRoute) },
-                onNavigateToCurrencies = { navController.navigate(CurrenciesRoute) },
-                onNavigateToBudgets = { navController.navigate(BudgetsRoute) },
-                onNavigateToRecurring = { navController.navigate(RecurringRoute) },
-                onNavigateToPrivacy = { navController.navigate(PrivacyRoute) },
-                onNavigateToBackup = { navController.navigate(BackupRoute) },
-                onSignedOut = {
-                    navController.navigate(LoginRoute) {
-                        // Leave nothing of the signed-in session on the back stack
-                        popUpTo(navController.graph.id) { inclusive = true }
-                    }
-                    // Tabs left earlier were saved for later; the next account must not get them back
-                    navController.clearBackStack<ReportsRoute>()
-                    navController.clearBackStack<DebtsRoute>()
-                    navController.clearBackStack<SettingsRoute>()
-                }
+                onNavigateToCategories = { navController.from(entry) { navigate(CategoriesRoute) } },
+                onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
+                onNavigateToBudgets = { navController.from(entry) { navigate(BudgetsRoute) } },
+                onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
+                onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
+                onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
+                onSignedOut = navController::showSignIn
             )
         }
 
-        composable<BackupRoute> {
-            BackupScreen(onNavigateBack = back)
+        composable<BackupRoute> { entry ->
+            BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
-        composable<AllTransactionsRoute> {
+        composable<AllTransactionsRoute> { entry ->
             AllTransactionsScreen(
-                onNavigateBack = back,
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onOpenTransaction = { walletId, transactionId ->
-                    navController.navigate(EditTransactionRoute(walletId, transactionId))
+                    navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
                 }
             )
         }
 
-        composable<BudgetsRoute> {
-            BudgetsScreen(onNavigateBack = back)
+        composable<BudgetsRoute> { entry ->
+            BudgetsScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
-        composable<RecurringRoute> {
+        composable<RecurringRoute> { entry ->
             RecurringListScreen(
-                onNavigateBack = back,
-                onAdd = { navController.navigate(AddRecurringRoute) },
-                onEdit = { ruleId -> navController.navigate(EditRecurringRoute(ruleId)) }
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAdd = { navController.from(entry) { navigate(AddRecurringRoute) } },
+                onEdit = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
             )
         }
 
-        composable<AddRecurringRoute> {
-            EditRecurringScreen(onNavigateBack = back)
+        composable<AddRecurringRoute> { entry ->
+            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<EditRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = back, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
+            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
         }
 
-        composable<AddPersonDebtRoute> {
-            EditPersonDebtScreen(onNavigateBack = back)
+        composable<AddPersonDebtRoute> { entry ->
+            EditPersonDebtScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<PersonDebtRoute> { entry ->
             PersonDebtScreen(
                 debtId = entry.toRoute<PersonDebtRoute>().debtId,
-                onNavigateBack = back,
-                onEdit = { debtId -> navController.navigate(EditPersonDebtRoute(debtId)) }
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onEdit = { debtId -> navController.from(entry) { navigate(EditPersonDebtRoute(debtId)) } }
             )
         }
 
         composable<EditPersonDebtRoute> { entry ->
-            EditPersonDebtScreen(onNavigateBack = back, debtId = entry.toRoute<EditPersonDebtRoute>().debtId)
+            EditPersonDebtScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, debtId = entry.toRoute<EditPersonDebtRoute>().debtId)
         }
 
-        composable<PrivacyRoute> {
-            PrivacyScreen(onNavigateBack = back)
+        composable<PrivacyRoute> { entry ->
+            PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<WalletDetailRoute> { entry ->
             val route: WalletDetailRoute = entry.toRoute()
             WalletDetailScreen(
                 walletId = route.walletId,
-                onNavigateBack = back,
-                onNavigateToAddTransaction = { walletId -> navController.navigate(AddTransactionRoute(walletId)) },
-                onNavigateToTransfer = { walletId -> navController.navigate(TransferRoute(walletId)) },
-                onNavigateToEditWallet = { walletId -> navController.navigate(EditWalletRoute(walletId)) },
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onNavigateToAddTransaction = { walletId -> navController.from(entry) { navigate(AddTransactionRoute(walletId)) } },
+                onNavigateToTransfer = { walletId -> navController.from(entry) { navigate(TransferRoute(walletId)) } },
+                onNavigateToEditWallet = { walletId -> navController.from(entry) { navigate(EditWalletRoute(walletId)) } },
                 onNavigateToEditTransaction = { walletId, transactionId ->
-                    navController.navigate(EditTransactionRoute(walletId, transactionId))
+                    navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
                 }
             )
         }
 
-        composable<AddWalletRoute> {
-            AddWalletScreen(onNavigateBack = back)
+        composable<AddWalletRoute> { entry ->
+            AddWalletScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<EditWalletRoute> { entry ->
             val route: EditWalletRoute = entry.toRoute()
-            AddWalletScreen(walletId = route.walletId, onNavigateBack = back)
+            AddWalletScreen(walletId = route.walletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<AddTransactionRoute> { entry ->
             val route: AddTransactionRoute = entry.toRoute()
+            val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
             AddTransactionScreen(
                 walletId = route.walletId,
-                onNavigateBack = back,
-                onNavigateToAddCategory = { navController.navigate(AddCategoryRoute) }
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                newCategoryId = newCategoryId,
+                onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },
+                onNavigateToAddCategory = { type -> navController.from(entry) { navigate(AddCategoryRoute(type.name)) } }
             )
         }
 
         composable<EditTransactionRoute> { entry ->
             val route: EditTransactionRoute = entry.toRoute()
+            val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
             AddTransactionScreen(
                 walletId = route.walletId,
                 transactionId = route.transactionId,
-                onNavigateBack = back,
-                onNavigateToAddCategory = { navController.navigate(AddCategoryRoute) }
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                newCategoryId = newCategoryId,
+                onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },
+                onNavigateToAddCategory = { type -> navController.from(entry) { navigate(AddCategoryRoute(type.name)) } }
             )
         }
 
         composable<TransferRoute> { entry ->
             val route: TransferRoute = entry.toRoute()
-            TransferScreen(fromWalletId = route.fromWalletId, onNavigateBack = back)
+            TransferScreen(fromWalletId = route.fromWalletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
-        composable<CategoriesRoute> {
+        composable<CategoriesRoute> { entry ->
             CategoryListScreen(
-                onNavigateBack = back,
-                onNavigateToAddCategory = { navController.navigate(AddCategoryRoute) },
-                onNavigateToEditCategory = { categoryId -> navController.navigate(EditCategoryRoute(categoryId)) }
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onNavigateToAddCategory = { navController.from(entry) { navigate(AddCategoryRoute()) } },
+                onNavigateToEditCategory = { categoryId -> navController.from(entry) { navigate(EditCategoryRoute(categoryId)) } }
             )
         }
 
-        composable<AddCategoryRoute> {
-            AddCategoryScreen(onNavigateBack = back)
+        composable<AddCategoryRoute> { entry ->
+            val route: AddCategoryRoute = entry.toRoute()
+            AddCategoryScreen(
+                initialType = route.type?.let { TransactionType.valueOf(it) },
+                onCreated = { id, type ->
+                    // Opened from a transaction: choose the new category there, unless it is of another type
+                    if (type.name == route.type) navController.previousBackStackEntry?.savedStateHandle?.set(NEW_CATEGORY, id)
+                },
+                onNavigateBack = { navController.from(entry) { popBackStack() } }
+            )
         }
 
         composable<EditCategoryRoute> { entry ->
             val route: EditCategoryRoute = entry.toRoute()
-            AddCategoryScreen(categoryId = route.categoryId, onNavigateBack = back)
+            AddCategoryScreen(categoryId = route.categoryId, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
-        composable<CurrenciesRoute> {
+        composable<CurrenciesRoute> { entry ->
             ManageCurrenciesScreen(
-                onNavigateBack = back,
-                onNavigateToAddCurrency = { navController.navigate(AddCurrencyRoute) },
-                onNavigateToEditCurrency = { code -> navController.navigate(EditCurrencyRoute(code)) }
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onNavigateToAddCurrency = { navController.from(entry) { navigate(AddCurrencyRoute) } },
+                onNavigateToEditCurrency = { code -> navController.from(entry) { navigate(EditCurrencyRoute(code)) } }
             )
         }
 
-        composable<AddCurrencyRoute> {
-            AddCurrencyScreen(onNavigateBack = back)
+        composable<AddCurrencyRoute> { entry ->
+            AddCurrencyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<EditCurrencyRoute> { entry ->
             val route: EditCurrencyRoute = entry.toRoute()
-            AddCurrencyScreen(currencyCode = route.currencyCode, onNavigateBack = back)
+            AddCurrencyScreen(currencyCode = route.currencyCode, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
     }
 }

@@ -36,7 +36,10 @@ class WalletBalanceUpdater @Inject constructor(
         }
         val fromCurrency = currencyRepository.getCurrencyByCode(fromCode)
         val toCurrency = currencyRepository.getCurrencyByCode(toWallet.currency)
-        val converted = if (fromCurrency != null && toCurrency != null && fromCurrency.exchangeRateToDefault.signum() > 0) {
+        val converted = if (
+            fromCurrency != null && toCurrency != null &&
+            fromCurrency.exchangeRateToDefault.signum() > 0 && toCurrency.exchangeRateToDefault.signum() > 0
+        ) {
             toCurrency.fromDefault(fromCurrency.toDefault(transaction.amount))
                 .setScale(2, RoundingMode.HALF_UP)
         } else {

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.domain.util.BackupNames
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import kotlinx.coroutines.flow.first
 import io.mockk.coVerifyOrder
@@ -59,12 +60,14 @@ class BackupRepositoryImplTest {
     private val driveService: DriveService = mockk()
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
+    private var autoBackupReleased = false
     private val restoreTime = MutableStateFlow<Long?>(null)
     private val backupTimeStore = object : BackupTimeStore {
         override fun lastBackupTime(userId: String) = lastBackupTime
         override suspend fun setLastBackupTime(userId: String, time: Long?) { lastBackupTime.value = time }
         override fun restoreTime(userId: String) = restoreTime
         override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime.value = time }
+        override suspend fun releaseAutoBackup() { autoBackupReleased = true }
     }
     private val authService: AuthService = mockk()
     private val currentUserProvider: CurrentUserProvider = mockk()
@@ -145,6 +148,8 @@ class BackupRepositoryImplTest {
     @Before
     fun setup() {
         coEvery { currentUserProvider.getCurrentUserId() } returns USER_ID
+        coEvery { currentUserProvider.isGuest() } returns false
+        coEvery { currentUserProvider.getDeviceId() } returns DEVICE
         every { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
         every { budgetDao.getBudgets(any()) } returns flowOf(emptyList())
         every { recurringTransactionDao.getAll(any()) } returns flowOf(emptyList())
@@ -200,20 +205,21 @@ class BackupRepositoryImplTest {
     fun `upload succeeds for a signed-in Google account and records the timestamp`() = runTest {
         every { googleSignInAccount.email } returns EMAIL
         every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
-        coEvery { driveService.uploadBackup(EMAIL, backupData) } returns Result.success("file123")
+        coEvery { driveService.uploadBackup(EMAIL, backupData, DEVICE) } returns Result.success("file123")
         coEvery { driveService.listBackups(EMAIL) } returns Result.success(emptyList())
 
         val result = repository.uploadBackupToDrive(backupData)
 
         assertThat(result.getOrNull()).isEqualTo("file123")
         assertThat(repository.getLastBackupTimestamp()).isNotNull()
+        assertThat(autoBackupReleased).isTrue()
     }
 
     @Test
     fun `upload keeps only the newest backups`() = runTest {
         every { googleSignInAccount.email } returns EMAIL
         every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
-        coEvery { driveService.uploadBackup(EMAIL, backupData) } returns Result.success("new")
+        coEvery { driveService.uploadBackup(EMAIL, backupData, DEVICE) } returns Result.success("new")
         val listing = (1..7).map { DriveBackupInfo(id = "b$it", name = "wallet_backup_$it", timestamp = it.toLong(), size = 1) }
         coEvery { driveService.listBackups(EMAIL) } returns Result.success(listing)
         coEvery { driveService.deleteBackup(EMAIL, any()) } returns Result.success(Unit)
@@ -287,7 +293,7 @@ class BackupRepositoryImplTest {
 
         assertThat(result.isFailure).isTrue()
         assertThat(repository.getLastBackupTimestamp()).isNull()
-        coVerify(exactly = 0) { driveService.uploadBackup(any(), any()) }
+        coVerify(exactly = 0) { driveService.uploadBackup(any(), any(), any()) }
     }
 
     @Test
@@ -296,7 +302,7 @@ class BackupRepositoryImplTest {
         every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
 
         assertThat(repository.uploadBackupToDrive(backupData).isFailure).isTrue()
-        coVerify(exactly = 0) { driveService.uploadBackup(any(), any()) }
+        coVerify(exactly = 0) { driveService.uploadBackup(any(), any(), any()) }
     }
 
     @Test
@@ -359,6 +365,7 @@ class BackupRepositoryImplTest {
     @Test
     fun `replaced data is deleted after a week, not before`() = runTest {
         val day = 24L * 60 * 60 * 1000
+        coEvery { personDebtDao.ownersStartingWith("replaced_by_restore:") } returns listOf(REPLACED_ID)
         restoreTime.value = 1_000L
 
         repository.deleteExpiredReplacedData(now = 1_000L + 7 * day - 1)
@@ -409,6 +416,8 @@ class BackupRepositoryImplTest {
 
         assertThat(result.isFailure).isTrue()
         assertThat(transactionCount).isEqualTo(1)
+        // Nothing was replaced, so there is nothing to offer to bring back
+        assertThat(restoreTime.value).isNull()
     }
 
     @Test
@@ -462,9 +471,57 @@ class BackupRepositoryImplTest {
         coVerify(exactly = 0) { categoryDao.insertCategory(any()) }
     }
 
+    @Test
+    fun `replaced data whose time is not known is deleted too`() = runTest {
+        coEvery { personDebtDao.ownersStartingWith(any()) } returns listOf("replaced_by_restore:someone-else")
+
+        repository.deleteExpiredReplacedData(now = 5L)
+
+        coVerify(exactly = 1) { walletDao.deleteAllWalletsForUser("replaced_by_restore:someone-else") }
+    }
+
+    @Test
+    fun `backups of another phone are not cleared away`() = runTest {
+        every { googleSignInAccount.email } returns EMAIL
+        every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
+        coEvery { driveService.uploadBackup(EMAIL, backupData, DEVICE) } returns Result.success("new")
+        val mine = (11..16).map { DriveBackupInfo("m$it", BackupNames.create(it.toLong(), DEVICE), timestamp = it.toLong(), size = 1) }
+        val theirs = (1..6).map { DriveBackupInfo("t$it", BackupNames.create(it.toLong(), "guest_2"), timestamp = it.toLong(), size = 1) }
+        coEvery { driveService.listBackups(EMAIL) } returns Result.success(mine + theirs)
+        coEvery { driveService.deleteBackup(EMAIL, any()) } returns Result.success(Unit)
+
+        repository.uploadBackupToDrive(backupData).getOrThrow()
+
+        coVerify(exactly = 1) { driveService.deleteBackup(EMAIL, any()) }
+        coVerify(exactly = 1) { driveService.deleteBackup(EMAIL, "m11") }
+    }
+
+    @Test
+    fun `a guest never reaches the Drive of an account the phone still knows`() = runTest {
+        coEvery { currentUserProvider.isGuest() } returns true
+        every { googleSignInAccount.email } returns EMAIL
+        every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
+
+        assertThat(repository.uploadBackupToDrive(backupData).isFailure).isTrue()
+        coVerify(exactly = 0) { driveService.uploadBackup(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a backup is one look at the database`() = runTest {
+        var inside = false
+        coEvery { walletDao.getAllWalletsSync(USER_ID) } answers { inside = inTransaction; emptyList() }
+        every { transactionDao.getAllTransactions(USER_ID) } returns flowOf(emptyList())
+        every { categoryDao.getAllCategoriesIncludingDeleted(USER_ID) } returns flowOf(emptyList())
+
+        repository.createBackup().getOrThrow()
+
+        assertThat(inside).isTrue()
+    }
+
     companion object {
         private const val USER_ID = "user1"
         const val REPLACED_ID = "replaced_by_restore:$USER_ID"
+        private const val DEVICE = "guest_1"
         private const val EMAIL = "test@example.com"
     }
 }

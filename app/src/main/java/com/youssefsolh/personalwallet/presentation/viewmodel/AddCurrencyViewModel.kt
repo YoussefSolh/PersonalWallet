@@ -34,6 +34,9 @@ class AddCurrencyViewModel @Inject constructor(
     private var started = false
     private var existing: Currency? = null
 
+    /** The rate as it was put into the form, to tell whether the user changed it. */
+    private var loadedRate = ""
+
     /** Loads the form for a new currency, or for [code] when editing. Safe to call again. */
     fun start(code: String?) {
         if (started) return
@@ -47,6 +50,7 @@ class AddCurrencyViewModel @Inject constructor(
                     currencyRepository.getCurrencyByCode(it) ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND)
                 }
                 existing = currency
+                loadedRate = currency?.exchangeRateToDefault?.stripTrailingZeros()?.toPlainString().orEmpty()
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -54,7 +58,7 @@ class AddCurrencyViewModel @Inject constructor(
                         code = currency?.code.orEmpty(),
                         name = currency?.name.orEmpty(),
                         symbol = currency?.symbol.orEmpty(),
-                        rate = currency?.exchangeRateToDefault?.stripTrailingZeros()?.toPlainString().orEmpty(),
+                        rate = loadedRate,
                         isDefault = currency?.isDefault == true,
                         isOnlineRate = currency?.isManualRate == false
                     )
@@ -109,8 +113,10 @@ class AddCurrencyViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: DomainException) {
-                // The only one possible here: the code is taken
-                _uiState.update { it.copy(isSaving = false, codeError = e.toUiText()) }
+                // The code is taken, or, when editing, the currency was deleted
+                _uiState.update {
+                    if (it.isEditMode) it.copy(isSaving = false, message = e.toUiText()) else it.copy(isSaving = false, codeError = e.toUiText())
+                }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.currency_save_failed)) }
             }
@@ -119,14 +125,17 @@ class AddCurrencyViewModel @Inject constructor(
 
     private suspend fun write(state: AddCurrencyUiState, rate: BigDecimal) {
         val now = System.currentTimeMillis()
-        val currency = existing
-        if (currency != null) {
-            val rateChanged = rate.compareTo(currency.exchangeRateToDefault) != 0
+        val loaded = existing
+        if (loaded != null) {
+            // Read again: the daily update may have brought a newer rate since the form was opened
+            val currency = currencyRepository.getCurrencyByCode(loaded.code)
+                ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND)
+            val rateChanged = state.rate != loadedRate
             currencyRepository.updateCurrency(
                 currency.copy(
                     name = state.name.trim(),
                     symbol = state.symbol.trim(),
-                    exchangeRateToDefault = rate,
+                    exchangeRateToDefault = if (rateChanged) rate else currency.exchangeRateToDefault,
                     isManualRate = if (currency.isDefault) currency.isManualRate else !state.isOnlineRate,
                     updatedAt = now,
                     lastRateUpdate = if (rateChanged) now else currency.lastRateUpdate

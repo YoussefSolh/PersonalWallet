@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -91,6 +92,7 @@ fun LoginScreen(
         LoginActions(
             onSignInWithGoogle = {
                 try {
+                    AppLock.expectReturn()
                     googleSignInLauncher.launch(viewModel.googleSignInIntent())
                 } catch (e: Exception) {
                     // No Google Play services on this device, for example

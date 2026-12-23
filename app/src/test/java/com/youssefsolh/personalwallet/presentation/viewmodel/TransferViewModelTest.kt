@@ -340,7 +340,7 @@ class TransferViewModelTest {
         viewModel.onAmountChanged("1.2345")
         assertThat(viewModel.uiState.value.amountError).isNull()
         viewModel.save()
-        assertThat(viewModel.uiState.value.amountError).isEqualTo(UiText.Resource(R.string.error_amount_decimals))
+        assertThat(viewModel.uiState.value.amountError).isEqualTo(UiText.Resource(R.string.error_amount_decimals, listOf(2)))
     }
 
     @Test

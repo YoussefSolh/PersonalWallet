@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.compose.foundation.selection.selectableGroup
+import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -32,8 +34,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -193,28 +193,19 @@ private fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPic
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
+                .selectableGroup()
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ReportPeriod.entries.forEach { period ->
-                FilterChip(
+                ChoiceChip(
                     selected = state.period == period,
                     onClick = {
                         // Week, month and year jump to the current one; a custom range needs its dates first
                         if (period == ReportPeriod.CUSTOM) onPickRange() else actions.onPeriodSelected(period)
                     },
-                    label = { Text(stringResource(period.labelRes())) },
-                    leadingIcon = if (period == ReportPeriod.CUSTOM) {
-                        {
-                            Icon(
-                                imageVector = Icons.Default.DateRange,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize)
-                            )
-                        }
-                    } else {
-                        null
-                    }
+                    label = stringResource(period.labelRes()),
+                    icon = Icons.Default.DateRange.takeIf { period == ReportPeriod.CUSTOM }
                 )
             }
         }
@@ -334,7 +325,8 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?) {
             color = MaterialTheme.chartColors.expense,
             label = stringResource(R.string.reports_expenses),
             amount = formatMoney(report.totalExpense, symbol),
-            note = previous?.let { changeNote(report.totalExpense, it.expense) }
+            note = previous?.let { changeNote(report.totalExpense, it.expense) },
+            hollow = true
         )
         if (previous != null) {
             Text(
@@ -363,14 +355,14 @@ private fun changeNote(current: BigDecimal, before: BigDecimal): String? {
 
 /** A name with the dot of its chart colour, and its amount. The amount stays in the text colour. */
 @Composable
-private fun AmountRow(color: Color, label: String, amount: String, note: String? = null) {
+private fun AmountRow(color: Color, label: String, amount: String, note: String? = null, hollow: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LegendDot(color)
+        LegendDot(color, hollow = hollow)
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = label,
@@ -456,7 +448,7 @@ private fun TrendCard(report: Report) {
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LegendEntry(MaterialTheme.chartColors.income, stringResource(R.string.reports_income))
-                LegendEntry(MaterialTheme.chartColors.expense, stringResource(R.string.reports_expenses))
+                LegendEntry(MaterialTheme.chartColors.expense, stringResource(R.string.reports_expenses), hollow = true)
             }
             IncomeExpenseChart(
                 groups = groups,
@@ -486,9 +478,9 @@ private fun TrendCard(report: Report) {
 }
 
 @Composable
-private fun LegendEntry(color: Color, label: String) {
+private fun LegendEntry(color: Color, label: String, hollow: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        LegendDot(color)
+        LegendDot(color, hollow = hollow)
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = label,

@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.label
+import androidx.compose.foundation.selection.selectableGroup
+import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.TransactionRow
@@ -39,7 +43,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -146,6 +149,7 @@ fun WalletDetailScreen(
             putExtra(Intent.EXTRA_SUBJECT, shareSubject)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
+        AppLock.expectReturn()
         context.startActivity(Intent.createChooser(send, shareTitle))
     }
 
@@ -178,6 +182,8 @@ fun WalletDetailScreen(
     )
 }
 
+private const val LONG_NAME = 12
+
 private enum class WalletDialog { NONE, FILTER, EXPORT, DELETE_WALLET, TRANSACTION, DELETE_TRANSACTION }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -198,10 +204,13 @@ fun WalletDetailContent(
         snackbarHostState = snackbarHostState,
         onConsumed = actions.onMessageShown,
         actionLabel = deletion?.let { stringResource(R.string.action_undo) },
+        actionKey = deletion,
         onAction = { if (deletion != null) actions.onUndoDelete(deletion) }
     )
 
-    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(state.searchQuery.isNotEmpty()) }
+    // Only when the user has just opened it, not each time the screen comes back
+    var focusSearch by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf(WalletDialog.NONE) }
     var selectedTransactionId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -215,7 +224,13 @@ fun WalletDetailContent(
                 title = {
                     Text(
                         text = wallet?.name ?: stringResource(R.string.wallet_title_fallback),
-                        maxLines = 1,
+                        // Next to three buttons there is little room: a longer name gets two smaller lines
+                        style = if ((wallet?.name?.length ?: 0) > LONG_NAME) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        },
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 },
@@ -226,6 +241,7 @@ fun WalletDetailContent(
                             onClick = {
                                 if (searchOpen) actions.onSearchQueryChanged("")
                                 searchOpen = !searchOpen
+                                focusSearch = searchOpen
                             }
                         ) {
                             Icon(
@@ -320,6 +336,7 @@ fun WalletDetailContent(
                     SearchField(
                         query = state.searchQuery,
                         onQueryChanged = actions.onSearchQueryChanged,
+                        requestFocus = focusSearch,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
                     )
                 }
@@ -475,17 +492,18 @@ fun WalletDetailContent(
 private fun SearchField(
     query: String,
     onQueryChanged: (String) -> Unit,
+    requestFocus: Boolean,
     modifier: Modifier = Modifier
 ) {
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    LaunchedEffect(Unit) { if (requestFocus) focusRequester.requestFocus() }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChanged,
         modifier = modifier
             .fillMaxWidth()
             .focusRequester(focusRequester),
-        placeholder = { Text(stringResource(R.string.wallet_search_hint)) },
+        label = { Text(stringResource(R.string.wallet_search_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = query.takeIf { it.isNotEmpty() }?.let {
             {
@@ -596,16 +614,16 @@ private fun FilterDialog(
             ) {
                 SectionHeading(stringResource(R.string.wallet_filter_type))
                 ChipRow {
-                    FilterChip(
+                    ChoiceChip(
                         selected = state.filterType == null,
                         onClick = { actions.onFilterTypeChanged(null) },
-                        label = { Text(stringResource(R.string.filter_all)) }
+                        label = stringResource(R.string.filter_all)
                     )
                     TransactionType.entries.forEach { type ->
-                        FilterChip(
+                        ChoiceChip(
                             selected = state.filterType == type,
                             onClick = { actions.onFilterTypeChanged(type) },
-                            label = { Text(stringResource(type.labelRes())) }
+                            label = stringResource(type.labelRes())
                         )
                     }
                 }
@@ -613,26 +631,26 @@ private fun FilterDialog(
                 SectionHeading(stringResource(R.string.wallet_filter_period))
                 ChipRow {
                     TransactionPeriod.entries.forEach { period ->
-                        FilterChip(
+                        ChoiceChip(
                             selected = state.period == period,
                             onClick = { actions.onPeriodChanged(period) },
-                            label = { Text(stringResource(period.labelRes())) }
+                            label = period.label()
                         )
                     }
                 }
 
                 SectionHeading(stringResource(R.string.wallet_filter_category))
                 ChipRow {
-                    FilterChip(
+                    ChoiceChip(
                         selected = state.categoryFilterId == null,
                         onClick = { actions.onCategoryFilterChanged(null) },
-                        label = { Text(stringResource(R.string.filter_all)) }
+                        label = stringResource(R.string.filter_all)
                     )
                     state.categories.forEach { category ->
-                        FilterChip(
+                        ChoiceChip(
                             selected = state.categoryFilterId == category.id,
                             onClick = { actions.onCategoryFilterChanged(category.id) },
-                            label = { Text(category.displayName()) }
+                            label = category.displayName()
                         )
                     }
                 }
@@ -653,7 +671,7 @@ private fun FilterDialog(
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {
     Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        modifier = Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         content()

@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import androidx.lifecycle.SavedStateHandle
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,7 +48,9 @@ class EditRecurringViewModel @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
-    private val addDueTransactionsUseCase: AddDueTransactionsUseCase
+    private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
+    private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditRecurringUiState())
@@ -62,6 +66,21 @@ class EditRecurringViewModel @Inject constructor(
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = ruleId != null) }
+        savedState.keepForm {
+            _uiState.value.takeUnless { it.isLoading || it.isDone }?.let {
+                mapOf(
+                    "type" to it.type.name,
+                    "amount" to it.amount,
+                    "description" to it.description,
+                    "category" to it.categoryId,
+                    "wallet" to it.walletId,
+                    "destination" to it.destinationId,
+                    "frequency" to it.frequency.name,
+                    "date" to it.nextDate.toString(),
+                    "paused" to it.isPaused.toString()
+                )
+            }
+        }
 
         viewModelScope.launch {
             resultOf {
@@ -70,7 +89,7 @@ class EditRecurringViewModel @Inject constructor(
                     recurringRepository.getById(it) ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 }
                 stored = rule
-                _uiState.update { it.copy(wallets = wallets, isLoading = false).filledFrom(rule, wallets) }
+                _uiState.update { it.copy(wallets = wallets, isLoading = false).filledFrom(rule, wallets).restored() }
                 selectedType.value = _uiState.value.type
             }.onFailure { e ->
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.transaction_load_failed)) }
@@ -85,6 +104,21 @@ class EditRecurringViewModel @Inject constructor(
                 }
             }.collect { categories -> _uiState.update { it.copy(categories = categories) } }
         }
+    }
+
+    private fun EditRecurringUiState.restored(): EditRecurringUiState {
+        val form = savedState.keptForm() ?: return this
+        return copy(
+            type = form["type"]?.let { TransactionType.valueOf(it) } ?: type,
+            amount = form["amount"].orEmpty(),
+            description = form["description"].orEmpty(),
+            categoryId = form["category"],
+            walletId = form["wallet"],
+            destinationId = form["destination"],
+            frequency = form["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
+            nextDate = form["date"]?.toLongOrNull() ?: nextDate,
+            isPaused = form["paused"].toBoolean()
+        )
     }
 
     private fun EditRecurringUiState.filledFrom(rule: RecurringTransaction?, wallets: List<Wallet>): EditRecurringUiState {
@@ -131,7 +165,9 @@ class EditRecurringViewModel @Inject constructor(
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
-    fun save() {
+    fun save() = save(backlogConfirmed = false)
+
+    private fun save(backlogConfirmed: Boolean) {
         val state = _uiState.value
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isLoading || state.isSaving || state.isDone) return
@@ -153,9 +189,22 @@ class EditRecurringViewModel @Inject constructor(
             return
         }
 
-        _uiState.value = checked.copy(isSaving = true)
         val now = System.currentTimeMillis()
         val existing = stored
+        val keepSchedule = existing != null &&
+            existing.frequency == state.frequency && existing.nextDate == state.nextDate
+        val dueNow = if (keepSchedule || state.isPaused) {
+            0
+        } else {
+            Recurrence.firstIndexAfter(now, state.nextDate, state.frequency, from = 0)
+        }
+        // One that is due today is what people expect; a date years ago may be a slip in the calendar
+        if (dueNow > 1 && !backlogConfirmed) {
+            _uiState.value = checked.copy(backlog = dueNow)
+            return
+        }
+
+        _uiState.value = checked.copy(isSaving = true, backlog = null)
         val outOf = state.type != TransactionType.INCOME
         val rule = RecurringTransaction(
             id = existing?.id ?: UUID.randomUUID().toString(),
@@ -171,29 +220,21 @@ class EditRecurringViewModel @Inject constructor(
             createdAt = existing?.createdAt ?: now,
             updatedAt = now
         )
-        val sameSchedule = existing != null && existing.frequency == rule.frequency && existing.nextDate == state.nextDate
         write(R.string.recurring_save_failed) {
-            when {
-                existing == null -> recurringRepository.insert(rule)
-
-                // Keep counting from the first date, so the 31st stays the 31st. Dates that
-                // went by while the rule was paused are left out rather than caught up on
-                sameSchedule -> recurringRepository.update(
-                    rule.copy(
-                        startDate = existing!!.startDate,
-                        nextIndex = if (existing.isPaused && !rule.isPaused) {
-                            Recurrence.firstIndexAfter(now, existing.startDate, existing.frequency, existing.nextIndex)
-                        } else {
-                            existing.nextIndex
-                        }
-                    )
-                )
-
-                else -> recurringRepository.update(rule)
+            if (existing == null) {
+                saveRecurringTransactionUseCase.create(rule).getOrThrow()
+            } else {
+                saveRecurringTransactionUseCase.update(rule, keepSchedule, now).getOrThrow()
             }
             // One that is due today is added right away. If that fails it is tried at the next start
             addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding due transactions failed", it) }
         }
+    }
+
+    /** The answer to whether the dates that have passed already should be added too. */
+    fun onBacklogAnswered(add: Boolean) {
+        _uiState.update { it.copy(backlog = null) }
+        if (add) save(backlogConfirmed = true)
     }
 
     fun delete() {
@@ -237,6 +278,8 @@ data class EditRecurringUiState(
     val categoryError: UiText? = null,
     val walletError: UiText? = null,
     val destinationError: UiText? = null,
+    /** Set while asking whether to add the transactions of dates that have passed: how many there are. */
+    val backlog: Int? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     /** Saved or deleted: the screen should close. */

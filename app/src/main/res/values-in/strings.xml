@@ -39,7 +39,7 @@
     <string name="error_debt_settled_delete">Utang ini sudah lunas. Hapus pelunasannya terlebih dahulu.</string>
     <string name="error_debt_settled_edit">Utang ini sudah lunas. Hapus pelunasannya sebelum mengubah jumlah, jenis, atau dompet.</string>
     <string name="error_settlement_edit">Transfer ini melunasi utang. Untuk mengubah jumlah, jenis, atau dompet, hapus transfer ini dan lunasi lagi utangnya.</string>
-    <string name="error_currency_in_use">Mata uang ini digunakan oleh sebuah dompet dan tidak dapat dihapus.</string>
+    <string name="error_currency_in_use">Mata uang ini masih digunakan oleh dompet, anggaran, atau utang, jadi tidak dapat dihapus.</string>
     <string name="error_currency_not_deletable">Mata uang ini tidak dapat dihapus.</string>
     <string name="error_currency_no_rate">Mata uang ini tidak memiliki kurs.</string>
     <string name="error_not_signed_in">Anda belum login.</string>
@@ -149,14 +149,15 @@
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Masukkan jumlah.</string>
     <string name="error_amount_invalid">Masukkan angka yang valid.</string>
-    <string name="error_amount_decimals">Gunakan maksimal 2 angka desimal.</string>
-    <string name="error_amount_ambiguous">Tulis ribuan tanpa pemisah, misalnya 1500.</string>
+    <string name="error_amount_decimals">Gunakan maksimal %1$d angka desimal.</string>
+    <string name="cd_amount_change_sign">Beralih antara plus dan minus</string>
+    <string name="error_amount_ambiguous">Tulis ribuan tanpa pemisah, misalnya %1$d.</string>
     <string name="error_amount_not_positive">Masukkan jumlah yang lebih besar dari nol.</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">Semua waktu</string>
     <string name="period_this_month">Bulan ini</string>
-    <string name="period_last_30_days">30 hari terakhir</string>
+    <string name="period_last_30_days">%1$d hari terakhir</string>
     <string name="period_this_year">Tahun ini</string>
 
     <!-- Add or edit a wallet -->
@@ -171,7 +172,7 @@
     <string name="wallet_currency_locked_hint">Tidak dapat diubah karena dompet ini memiliki transaksi.</string>
     <string name="add_wallet_submit">Buat dompet</string>
     <string name="error_wallet_name_required">Masukkan nama dompet.</string>
-    <string name="error_wallet_name_short">Gunakan minimal 2 karakter.</string>
+    <string name="error_wallet_name_short">Gunakan minimal %1$d karakter.</string>
     <string name="error_currency_required">Pilih mata uang.</string>
     <string name="wallet_save_failed">Tidak dapat menyimpan dompet.</string>
     <string name="wallet_load_failed">Tidak dapat memuat dompet ini.</string>
@@ -197,7 +198,7 @@
     <string name="wallet_no_results_message">Coba kata pencarian lain atau ubah filter.</string>
     <string name="wallet_clear_filters">Hapus pencarian dan filter</string>
     <string name="wallet_delete_title">Hapus dompet?</string>
-    <string name="wallet_delete_message">“%1$s” beserta pemasukan dan pengeluarannya akan dihapus. Transfer dari dan ke dompet lain tetap disimpan agar saldonya tetap benar.</string>
+    <string name="wallet_delete_message">“%1$s” beserta pemasukan dan pengeluarannya akan dihapus. Transfer dari dan ke dompet lain tetap disimpan agar saldo dompet lain tetap benar.</string>
     <string name="wallet_delete_failed">Tidak dapat menghapus dompet.</string>
     <string name="wallet_deleted_name">Dompet terhapus</string>
     <string name="wallet_filter_title">Filter transaksi</string>
@@ -358,7 +359,7 @@
     <string name="restore_failed">Tidak dapat memulihkan cadangan. Data Anda di perangkat ini tidak diubah.</string>
     <string name="restore_confirm">Pulihkan</string>
     <string name="restore_confirm_title">Pulihkan cadangan ini?</string>
-    <string name="restore_confirm_message">Dompet, transaksi, dan kategori Anda di perangkat ini akan diganti dengan cadangan dari %1$s. Anda dapat mengurungkannya selama 7 hari.</string>
+    <string name="restore_confirm_message">Dompet, transaksi, utang, anggaran, transaksi berulang, dan kategori Anda di perangkat ini akan diganti dengan cadangan dari %1$s. Anda dapat mengurungkannya selama %2$d hari.</string>
     <string name="restore_offer_title">Pulihkan cadangan Anda?</string>
     <string name="restore_offer_message">Google Drive Anda memiliki cadangan dari %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -412,12 +413,13 @@
     <string name="sign_out_failed">Tidak dapat logout. Coba lagi.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Cadangan disimpan di folder aplikasi pribadi di Google Drive Anda. Hanya %1$d cadangan terbaru yang dipertahankan.</string>
+    <string name="backup_message">Cadangan disimpan di folder aplikasi pribadi di Google Drive Anda. Hanya %1$d cadangan terbaru dari perangkat ini yang dipertahankan.</string>
     <string name="backup_now">Cadangkan sekarang</string>
     <string name="backup_progress">Membuat cadangan…</string>
     <string name="backup_created">Cadangan dibuat</string>
     <string name="backup_failed">Tidak dapat membuat cadangan.</string>
     <string name="backup_list_title">Cadangan Anda</string>
+    <string name="cd_backup_restore">Pulihkan cadangan dari %1$s</string>
     <string name="backup_list_empty">Belum ada cadangan.</string>
     <string name="backup_list_failed">Tidak dapat memuat cadangan Anda.</string>
     <string name="cd_backup_delete">Hapus cadangan dari %1$s</string>
@@ -433,6 +435,7 @@
     <string name="backup_permission_action">Izinkan akses</string>
     <string name="backup_auto_title">Pencadangan otomatis</string>
     <string name="backup_auto_off">Nonaktif</string>
+    <string name="backup_auto_held">Pencadangan otomatis dijeda karena data di perangkat ini tidak dapat dibaca. Pencadangan berjalan lagi setelah Anda memulihkan cadangan atau membuatnya sendiri.</string>
     <string name="backup_auto_daily">Setiap hari</string>
     <string name="backup_auto_weekly">Setiap minggu</string>
     <string name="backup_auto_wifi">Hanya melalui Wi-Fi</string>
@@ -445,7 +448,7 @@
     <string name="backup_file_save_failed">Tidak dapat menyimpan file cadangan.</string>
     <string name="backup_file_read_failed">Tidak dapat membaca file ini.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">File ini dari %1$s. Dompet: %2$d. Transaksi: %3$d. Isinya akan mengganti dompet, transaksi, dan kategori Anda di perangkat ini. Anda dapat mengurungkannya selama 7 hari.</string>
+    <string name="restore_file_confirm_message">File ini dari %1$s. Dompet: %2$d. Transaksi: %3$d. Isinya akan mengganti dompet, transaksi, utang, anggaran, transaksi berulang, dan kategori Anda di perangkat ini. Anda dapat mengurungkannya selama %4$d hari.</string>
     <string name="restore_undo_title">Urungkan pemulihan terakhir?</string>
     <string name="restore_undo_message">Pada %1$s, pemulihan mengganti data di perangkat ini. Data yang diganti disimpan selama %2$d hari.</string>
     <string name="restore_undo_action">Urungkan pemulihan</string>
@@ -455,7 +458,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Hapus semua data saya?</string>
-    <string name="delete_data_message">Semua dompet, transaksi, dan kategori buatan Anda di perangkat ini akan dihapus secara permanen, dan Anda akan logout.</string>
+    <string name="delete_data_message">Semua dompet, transaksi, utang, anggaran, transaksi berulang, dan kategori buatan Anda di perangkat ini akan dihapus secara permanen, dan Anda akan logout.</string>
     <string name="delete_data_drive">Hapus juga cadangan saya di Google Drive</string>
     <string name="delete_data_word">HAPUS</string>
     <string name="delete_data_type_word">Ketik %1$s untuk mengonfirmasi</string>
@@ -513,7 +516,7 @@
     <string name="currency_default">Mata uang utama</string>
     <string name="currency_no_rate">Kurs belum diatur</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Opsi lainnya untuk %1$s</string>
@@ -523,7 +526,7 @@
     <string name="currency_default_changed">%1$s sekarang menjadi mata uang utama</string>
     <string name="currency_default_failed">Tidak dapat mengubah mata uang utama.</string>
     <string name="currency_delete_title">Hapus %1$s?</string>
-    <string name="currency_delete_message">Mata uang yang digunakan oleh dompet tidak dapat dihapus.</string>
+    <string name="currency_delete_message">Jika dompet, anggaran, atau utang menggunakan mata uang ini, mata uang ini tidak dapat dihapus.</string>
     <string name="currency_deleted">%1$s dihapus</string>
     <string name="currency_delete_failed">Tidak dapat menghapus mata uang.</string>
     <string name="currency_add_title">Tambah mata uang</string>
@@ -534,7 +537,7 @@
     <string name="currency_name_hint">Contoh: Pound Inggris</string>
     <string name="currency_symbol_label">Simbol</string>
     <string name="currency_symbol_hint">Contoh: £</string>
-    <string name="currency_rate_label">Kurs untuk 1 %1$s</string>
+    <string name="currency_rate_label">Kurs untuk %2$d %1$s</string>
     <string name="currency_rate_hint">Berapa banyak mata uang ini yang Anda dapatkan untuk satu unit mata uang utama Anda.</string>
     <string name="currency_default_rate_hint">Ini adalah mata uang utama Anda. Kurs mata uang lain ditetapkan terhadap mata uang ini.</string>
     <string name="rates_auto_title">Perbarui kurs setiap hari</string>
@@ -608,6 +611,7 @@
     <string name="debt_payment_delete_failed">Tidak dapat menghapus pembayaran.</string>
     <string name="error_person_required">Masukkan nama.</string>
     <string name="error_debt_not_found">Utang ini sudah tidak ada.</string>
+    <string name="error_debt_not_open">Utang ini sudah dilunasi atau dihapus.</string>
     <string name="error_payment_too_large">Jumlah ini melebihi sisa utang.</string>
     <string name="error_wallet_currency_differs">Pilih dompet dengan mata uang yang sama dengan utang ini.</string>
     <string name="error_transaction_belongs_to_debt">Transaksi ini bagian dari utang. Ubah di Utang.</string>
@@ -632,6 +636,9 @@
     <string name="recurring_empty_message">Tambahkan sewa, gaji, atau langganan satu kali saja. Aplikasi mencatatnya untuk setiap tanggal yang sudah tiba, saat Anda membuka aplikasi berikutnya.</string>
     <string name="recurring_load_failed">Tidak dapat memuat transaksi berulang Anda.</string>
     <string name="recurring_add">Tambah transaksi berulang</string>
+    <string name="recurring_backlog_title">Tambahkan transaksi yang sudah lewat?</string>
+    <string name="recurring_backlog_message">Tanggal yang Anda pilih sudah lewat. Jumlah transaksi yang langsung ditambahkan untuk tanggal-tanggal sejak itu: %1$d.</string>
+    <string name="recurring_backlog_confirm">Tambahkan</string>
     <string name="recurring_edit">Edit transaksi berulang</string>
     <string name="recurring_submit">Buat</string>
     <string name="recurring_description_hint">Contoh: Sewa</string>
@@ -659,7 +666,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Di perangkat Anda</string>
-    <string name="privacy_device_text">Dompet, transaksi, anggaran, dan kategori Anda disimpan di perangkat ini, dalam database terenkripsi. Jika Anda login dengan Google, aplikasi juga menyimpan ID akun, nama, alamat email, dan foto profil Anda untuk membedakan akun dan menampilkan siapa yang sedang login.</string>
+    <string name="privacy_device_text">Dompet, transaksi, anggaran, kategori, dan utang Anda, termasuk nama yang Anda tulis di dalamnya, disimpan di perangkat ini, dalam database terenkripsi. Data yang diganti oleh pemulihan dihapus setelah satu minggu. Widget di layar utama menampilkan total saldo Anda, kecuali jika kunci aplikasi aktif. Jika Anda login dengan Google, aplikasi juga menyimpan ID akun, nama, alamat email, dan foto profil Anda untuk membedakan akun dan menampilkan siapa yang sedang login.</string>
     <string name="privacy_drive_title">Cadangan Google Drive</string>
     <string name="privacy_drive_text">Cadangan disimpan di folder aplikasi tersembunyi di Google Drive Anda sendiri, saat Anda membuatnya atau jika Anda mengaktifkan pencadangan otomatis. Aplikasi tidak dapat melihat file Anda yang lain di sana, dan tidak ada orang lain yang dapat melihat cadangan Anda.</string>
     <string name="privacy_files_title">File ekspor dan cadangan</string>

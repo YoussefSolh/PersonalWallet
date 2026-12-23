@@ -75,4 +75,13 @@ class ChartScaleTest {
         assertThat(ChartScale.fraction(BigDecimal("-3"), BigDecimal("1000"))).isEqualTo(0f)
         assertThat(ChartScale.fraction(BigDecimal("5"), BigDecimal.ZERO)).isEqualTo(0f)
     }
+
+    @Test
+    fun `Chinese counts in ten thousands and hundred millions`() {
+        fun magnitude(value: String) = ChartScale.magnitudeFor(BigDecimal(value), inTenThousands = true)
+        assertThat(magnitude("9999")).isEqualTo(ChartScale.Magnitude.ONES)
+        assertThat(magnitude("10000")).isEqualTo(ChartScale.Magnitude.TEN_THOUSANDS)
+        assertThat(magnitude("99999999")).isEqualTo(ChartScale.Magnitude.TEN_THOUSANDS)
+        assertThat(magnitude("100000000")).isEqualTo(ChartScale.Magnitude.HUNDRED_MILLIONS)
+    }
 }

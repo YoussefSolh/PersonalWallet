@@ -44,10 +44,4 @@ class WalletRepositoryImpl @Inject constructor(
         walletDao.deleteWallet(id, currentUserProvider.getCurrentUserId())
     }
 
-    override suspend fun getWalletBalance(id: String): Flow<BigDecimal> {
-        val userId = currentUserProvider.getCurrentUserId()
-        return walletDao.getWalletBalance(id, userId).map { balanceString ->
-            BigDecimal(balanceString)
-        }
-    }
 }

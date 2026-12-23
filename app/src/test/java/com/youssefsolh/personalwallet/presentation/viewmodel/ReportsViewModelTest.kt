@@ -50,7 +50,7 @@ class ReportsViewModelTest {
         coEvery { getReport(any(), any(), any(), any()) } answers {
             Result.success(report(start = firstArg(), end = secondArg()))
         }
-        viewModel = ReportsViewModel(getReport, getComparison)
+        viewModel = ReportsViewModel(getReport, getComparison, ChoreSignal())
         viewModel.now = { now }
     }
 

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -40,7 +41,8 @@ import javax.inject.Inject
 class TransferViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TransferUiState())
@@ -52,7 +54,33 @@ class TransferViewModel @Inject constructor(
     fun start(fromWalletId: String?) {
         if (started) return
         started = true
-        _uiState.update { it.copy(fromWalletId = fromWalletId) }
+        val form = savedState.keptForm()
+        _uiState.update {
+            if (form == null) {
+                it.copy(fromWalletId = fromWalletId)
+            } else {
+                it.copy(
+                    fromWalletId = form["from"],
+                    toWalletId = form["to"],
+                    amount = form["amount"].orEmpty(),
+                    receivedInput = form["received"],
+                    description = form["description"].orEmpty(),
+                    isDebt = form["debt"].toBoolean()
+                )
+            }
+        }
+        savedState.keepForm {
+            _uiState.value.takeUnless { it.isSaved }?.let {
+                mapOf(
+                    "from" to it.fromWalletId,
+                    "to" to it.toWalletId,
+                    "amount" to it.amount,
+                    "received" to it.receivedInput,
+                    "description" to it.description,
+                    "debt" to it.isDebt.toString()
+                )
+            }
+        }
         viewModelScope.launch {
             flow {
                 emitAll(
@@ -221,7 +249,7 @@ data class TransferUiState(
             val sent = parsedAmount ?: return null
             val fromCurrency = currencies.find { it.code == fromWallet?.currency } ?: return null
             val toCurrency = currencies.find { it.code == toWallet?.currency } ?: return null
-            if (fromCurrency.exchangeRateToDefault.signum() <= 0) return null
+            if (fromCurrency.exchangeRateToDefault.signum() <= 0 || toCurrency.exchangeRateToDefault.signum() <= 0) return null
             return toCurrency.fromDefault(fromCurrency.toDefault(sent)).setScale(2, RoundingMode.HALF_UP)
         }
 

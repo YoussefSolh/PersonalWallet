@@ -74,7 +74,7 @@ class ErrorMessagesTest {
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.INVALID).toUiText())
             .isEqualTo(UiText.Resource(R.string.error_amount_invalid))
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.TOO_MANY_DECIMALS).toUiText())
-            .isEqualTo(UiText.Resource(R.string.error_amount_decimals))
+            .isEqualTo(UiText.Resource(R.string.error_amount_decimals, listOf(2)))
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.NOT_POSITIVE).toUiText())
             .isEqualTo(UiText.Resource(R.string.error_amount_not_positive))
     }

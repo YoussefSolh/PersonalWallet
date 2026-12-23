@@ -147,4 +147,13 @@ class BackupFormatTest {
         assertThat(newer.error).isEqualTo(DomainError.BACKUP_FROM_NEWER_VERSION)
         assertThat(BackupFormat.decodeFile("\uFEFF" + BackupFormat.encode(backup))).isEqualTo(backup)
     }
+
+    @Test
+    fun `an unreadable file is not quoted in the error, which ends up in the log`() {
+        val error = assertThrows(DomainException::class.java) {
+            BackupFormat.decode("""{"wallets": [{"name": "Secret savings"}], "transactions": 1}""")
+        }
+        assertThat(generateSequence<Throwable>(error) { it.cause }.joinToString { it.message.orEmpty() })
+            .doesNotContain("Secret")
+    }
 }

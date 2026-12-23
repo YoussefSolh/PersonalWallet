@@ -25,6 +25,8 @@ class UserDataRepositoryImpl @Inject constructor(
     override suspend fun hasRecords(userId: String): Boolean =
         countWallets(listOf(userId)) > 0 || personDebtDao.countDebts(userId) > 0
 
+    override suspend fun ownersStartingWith(prefix: String): List<String> = personDebtDao.ownersStartingWith(prefix)
+
     override suspend fun moveData(fromUserIds: List<String>, toUserId: String) {
         walletDao.reassignUser(fromUserIds, toUserId)
         transactionDao.reassignUser(fromUserIds, toUserId)

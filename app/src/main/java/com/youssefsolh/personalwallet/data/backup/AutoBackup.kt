@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.backup
 
+import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
 import android.content.Context
 import android.util.Log
 import androidx.work.Constraints
@@ -68,12 +69,13 @@ class AutoBackupScheduler @Inject constructor(@ApplicationContext private val co
 object AutoBackupRule {
     fun isDue(
         settings: AutoBackupSettings,
+        isHeld: Boolean,
         isGoogleUser: Boolean,
         walletCount: Int,
         lastBackup: Long?,
         now: Long
     ): Boolean {
-        if (settings.interval == AutoBackupInterval.OFF || !isGoogleUser) return false
+        if (settings.interval == AutoBackupInterval.OFF || !isGoogleUser || isHeld) return false
         // Only the newest few backups are kept. An empty app must not push out the good ones
         if (walletCount == 0) return false
         // The system may run the work a little early; a backup made by hand counts as well
@@ -99,17 +101,18 @@ class AutoBackupWorker(context: Context, parameters: WorkerParameters) : Corouti
         val preferences = app.userPreferences()
         val user = app.authRepository().restoreSession()
         val due = AutoBackupRule.isDue(
-            settings = preferences.autoBackup.first(),
+            settings = user?.let { preferences.autoBackup(it.id).first() } ?: AutoBackupSettings(),
+            isHeld = DatabaseRecovery.isAutoBackupHeld(applicationContext),
             isGoogleUser = user != null && !user.isGuest,
             walletCount = user?.let { app.userDataRepository().countWallets(listOf(it.id)) } ?: 0,
             lastBackup = app.backupRepository().getLastBackupTimestamp(),
             now = System.currentTimeMillis()
         )
-        if (!due) return Result.success()
+        if (!due || user == null) return Result.success()
 
         return app.backupDataUseCase()().fold(
             onSuccess = {
-                preferences.setAutoBackupFailed(false)
+                preferences.setAutoBackupFailed(user.id, false)
                 Result.success()
             },
             onFailure = { e ->
@@ -118,7 +121,7 @@ class AutoBackupWorker(context: Context, parameters: WorkerParameters) : Corouti
                     Result.retry()
                 } else {
                     // Shown on the backup screen. The next scheduled run tries again anyway
-                    preferences.setAutoBackupFailed(true)
+                    preferences.setAutoBackupFailed(user.id, true)
                     Result.failure()
                 }
             }

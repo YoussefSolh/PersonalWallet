@@ -39,7 +39,7 @@
     <string name="error_debt_settled_delete">Этот долг погашен. Сначала удалите его погашение.</string>
     <string name="error_debt_settled_edit">Этот долг погашен. Удалите погашение, прежде чем менять сумму, тип или кошельки.</string>
     <string name="error_settlement_edit">Этот перевод погашает долг. Чтобы изменить сумму, тип или кошельки, удалите его и погасите долг заново.</string>
-    <string name="error_currency_in_use">Эту валюту использует кошелёк, поэтому её нельзя удалить.</string>
+    <string name="error_currency_in_use">Эту валюту ещё использует кошелёк, бюджет или долг, поэтому её нельзя удалить.</string>
     <string name="error_currency_not_deletable">Эту валюту нельзя удалить.</string>
     <string name="error_currency_no_rate">У этой валюты нет курса.</string>
     <string name="error_not_signed_in">Вы не вошли в аккаунт.</string>
@@ -149,14 +149,15 @@
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Введите сумму.</string>
     <string name="error_amount_invalid">Введите правильное число.</string>
-    <string name="error_amount_decimals">Не больше 2 знаков после запятой.</string>
-    <string name="error_amount_ambiguous">Пишите тысячи без разделителя, например 1500.</string>
+    <string name="error_amount_decimals">Не больше %1$d знаков после запятой.</string>
+    <string name="cd_amount_change_sign">Сменить знак: плюс или минус</string>
+    <string name="error_amount_ambiguous">Пишите тысячи без разделителя, например %1$d.</string>
     <string name="error_amount_not_positive">Введите сумму больше нуля.</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">Всё время</string>
     <string name="period_this_month">Этот месяц</string>
-    <string name="period_last_30_days">Последние 30 дней</string>
+    <string name="period_last_30_days">Последние %1$d дней</string>
     <string name="period_this_year">Этот год</string>
 
     <!-- Add or edit a wallet -->
@@ -171,7 +172,7 @@
     <string name="wallet_currency_locked_hint">Нельзя изменить: в этом кошельке есть операции.</string>
     <string name="add_wallet_submit">Создать кошелёк</string>
     <string name="error_wallet_name_required">Введите название кошелька.</string>
-    <string name="error_wallet_name_short">Не меньше 2 символов.</string>
+    <string name="error_wallet_name_short">Не меньше %1$d символов.</string>
     <string name="error_currency_required">Выберите валюту.</string>
     <string name="wallet_save_failed">Не удалось сохранить кошелёк.</string>
     <string name="wallet_load_failed">Не удалось загрузить этот кошелёк.</string>
@@ -281,7 +282,7 @@
     <string name="reports_period_custom">Период</string>
     <string name="cd_reports_previous">Предыдущий период</string>
     <string name="cd_reports_next">Следующий период</string>
-    <string name="reports_net">Итого</string>
+    <string name="reports_net">Разница</string>
     <string name="reports_income">Доходы</string>
     <string name="reports_expenses">Расходы</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -370,7 +371,7 @@
     <string name="restore_failed">Не удалось восстановить копию. Данные на этом устройстве не изменились.</string>
     <string name="restore_confirm">Восстановить</string>
     <string name="restore_confirm_title">Восстановить эту копию?</string>
-    <string name="restore_confirm_message">Кошельки, операции и категории на этом устройстве будут заменены копией от %1$s. Это можно отменить в течение 7 дней.</string>
+    <string name="restore_confirm_message">Кошельки, операции, долги, бюджеты, регулярные операции и категории на этом устройстве будут заменены копией от %1$s. Это можно отменить в течение %2$d дней.</string>
     <string name="restore_offer_title">Восстановить вашу копию?</string>
     <string name="restore_offer_message">На вашем Google Диске есть копия от %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -427,12 +428,13 @@
     <string name="sign_out_failed">Не удалось выйти. Попробуйте ещё раз.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Копии сохраняются в закрытой папке приложения на вашем Google Диске. Хранятся последние копии: %1$d.</string>
+    <string name="backup_message">Копии сохраняются в закрытой папке приложения на вашем Google Диске. Сколько последних копий с этого устройства хранится: %1$d.</string>
     <string name="backup_now">Создать копию</string>
     <string name="backup_progress">Создание копии…</string>
     <string name="backup_created">Копия создана</string>
     <string name="backup_failed">Не удалось создать копию.</string>
     <string name="backup_list_title">Ваши копии</string>
+    <string name="cd_backup_restore">Восстановить копию от %1$s</string>
     <string name="backup_list_empty">Копий пока нет.</string>
     <string name="backup_list_failed">Не удалось загрузить список копий.</string>
     <string name="cd_backup_delete">Удалить копию от %1$s</string>
@@ -448,6 +450,7 @@
     <string name="backup_permission_action">Разрешить доступ</string>
     <string name="backup_auto_title">Автоматическое копирование</string>
     <string name="backup_auto_off">Выключено</string>
+    <string name="backup_auto_held">Автоматическое копирование приостановлено, потому что данные на этом устройстве не удалось прочитать. Оно возобновится, когда вы восстановите копию или создадите её сами.</string>
     <string name="backup_auto_daily">Каждый день</string>
     <string name="backup_auto_weekly">Каждую неделю</string>
     <string name="backup_auto_wifi">Только по Wi-Fi</string>
@@ -460,17 +463,17 @@
     <string name="backup_file_save_failed">Не удалось сохранить файл с копией.</string>
     <string name="backup_file_read_failed">Не удалось прочитать этот файл.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">Файл от %1$s. Кошельков: %2$d. Операций: %3$d. Он заменит кошельки, операции и категории на этом устройстве. Это можно отменить в течение 7 дней.</string>
-    <string name="restore_undo_title">Отменить последнее восстановление?</string>
-    <string name="restore_undo_message">%1$s восстановленная копия заменила данные на этом устройстве. Сколько дней хранятся прежние данные: %2$d.</string>
-    <string name="restore_undo_action">Отменить восстановление</string>
+    <string name="restore_file_confirm_message">Файл от %1$s. Кошельков: %2$d. Операций: %3$d. Он заменит кошельки, операции, долги, бюджеты, регулярные операции и категории на этом устройстве. Это можно отменить в течение %4$d дней.</string>
+    <string name="restore_undo_title">Вернуть данные, которые были до восстановления?</string>
+    <string name="restore_undo_message">При восстановлении %1$s данные на этом устройстве были заменены. Сколько дней хранятся прежние данные: %2$d.</string>
+    <string name="restore_undo_action">Вернуть прежние данные</string>
     <string name="restore_undo_confirm">Вернутся данные, которые были до восстановления. Всё, что вы добавили после него, будет потеряно.</string>
     <string name="restore_undone">Прежние данные вернулись</string>
-    <string name="restore_undo_failed">Не удалось отменить восстановление. Ничего не изменилось.</string>
+    <string name="restore_undo_failed">Не удалось вернуть прежние данные. Ничего не изменилось.</string>
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Удалить все мои данные?</string>
-    <string name="delete_data_message">Все кошельки, операции и ваши категории на этом устройстве будут удалены навсегда, и вы выйдете из аккаунта.</string>
+    <string name="delete_data_message">Все кошельки, операции, долги, бюджеты, регулярные операции и ваши категории на этом устройстве будут удалены навсегда, и вы выйдете из аккаунта.</string>
     <string name="delete_data_drive">Удалить и мои копии на Google Диске</string>
     <string name="delete_data_word">УДАЛИТЬ</string>
     <string name="delete_data_type_word">Введите %1$s для подтверждения</string>
@@ -528,17 +531,17 @@
     <string name="currency_default">Основная валюта</string>
     <string name="currency_no_rate">Курс не задан</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s; %2$s</string>
-    <string name="cd_currency_more">Ещё для %1$s</string>
+    <string name="cd_currency_more">Другие действия: %1$s</string>
     <string name="currency_make_default">Сделать основной</string>
     <string name="currency_make_default_title">Сделать %1$s основной валютой?</string>
     <string name="currency_make_default_message">Итоги и отчёты будут в %1$s. Курсы пересчитаются, так что суммы будут переводиться так же, как раньше.</string>
     <string name="currency_default_changed">Теперь основная валюта — %1$s</string>
     <string name="currency_default_failed">Не удалось сменить основную валюту.</string>
     <string name="currency_delete_title">Удалить %1$s?</string>
-    <string name="currency_delete_message">Валюту, которую использует кошелёк, удалить нельзя.</string>
+    <string name="currency_delete_message">Если эту валюту использует кошелёк, бюджет или долг, удалить её нельзя.</string>
     <string name="currency_deleted">Валюта %1$s удалена</string>
     <string name="currency_delete_failed">Не удалось удалить валюту.</string>
     <string name="currency_add_title">Новая валюта</string>
@@ -549,7 +552,7 @@
     <string name="currency_name_hint">Например: Фунт стерлингов</string>
     <string name="currency_symbol_label">Символ</string>
     <string name="currency_symbol_hint">Например: £</string>
-    <string name="currency_rate_label">Курс за 1 %1$s</string>
+    <string name="currency_rate_label">Курс за %2$d %1$s</string>
     <string name="currency_rate_hint">Сколько этой валюты дают за единицу вашей основной валюты.</string>
     <string name="currency_default_rate_hint">Это ваша основная валюта. Курсы остальных задаются относительно неё.</string>
     <string name="rates_auto_title">Обновлять курсы каждый день</string>
@@ -601,8 +604,8 @@
     <string name="debt_add">Добавить долг</string>
     <string name="debt_edit">Изменить долг</string>
     <string name="debt_submit">Добавить долг</string>
-    <string name="debt_direction_lent">Я дал(а)</string>
-    <string name="debt_direction_borrowed">Я взял(а)</string>
+    <string name="debt_direction_lent">Дано в долг</string>
+    <string name="debt_direction_borrowed">Взято в долг</string>
     <string name="debt_person_label">Человек</string>
     <string name="debt_description_hint">Например: Билеты на концерт</string>
     <string name="debt_no_wallet">Без кошелька</string>
@@ -626,6 +629,7 @@
     <string name="debt_payment_delete_failed">Не удалось удалить платёж.</string>
     <string name="error_person_required">Введите имя.</string>
     <string name="error_debt_not_found">Этого долга больше нет.</string>
+    <string name="error_debt_not_open">Этот долг уже погашен или удалён.</string>
     <string name="error_payment_too_large">Это больше, чем осталось вернуть.</string>
     <string name="error_wallet_currency_differs">Выберите кошелёк в валюте долга.</string>
     <string name="error_transaction_belongs_to_debt">Эта операция относится к долгу. Измените её в разделе «Долги».</string>
@@ -650,6 +654,9 @@
     <string name="recurring_empty_message">Добавьте аренду, зарплату или подписку один раз. Приложение запишет их за каждую дату, когда вы его откроете.</string>
     <string name="recurring_load_failed">Не удалось загрузить регулярные операции.</string>
     <string name="recurring_add">Добавить регулярную</string>
+    <string name="recurring_backlog_title">Добавить прошлые операции?</string>
+    <string name="recurring_backlog_message">Выбранная дата уже прошла. Сколько операций будет добавлено сразу за прошедшие даты: %1$d.</string>
+    <string name="recurring_backlog_confirm">Добавить</string>
     <string name="recurring_edit">Изменить регулярную</string>
     <string name="recurring_submit">Создать</string>
     <string name="recurring_description_hint">Например: Аренда</string>
@@ -677,7 +684,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">На вашем устройстве</string>
-    <string name="privacy_device_text">Кошельки, операции, бюджеты и категории хранятся на этом устройстве в зашифрованной базе данных. Если вы входите через Google, приложение хранит также идентификатор аккаунта, имя, адрес почты и фото профиля, чтобы различать аккаунты и показывать, кто вошёл.</string>
+    <string name="privacy_device_text">Кошельки, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Данные, которые заменила восстановленная копия, удаляются через неделю. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. Если вы входите через Google, приложение хранит также идентификатор аккаунта, имя, адрес почты и фото профиля, чтобы различать аккаунты и показывать, кто вошёл.</string>
     <string name="privacy_drive_title">Копии на Google Диске</string>
     <string name="privacy_drive_text">Копии попадают в скрытую папку приложения на вашем Google Диске, когда вы создаёте их сами или включаете автоматическое копирование. Других ваших файлов приложение там не видит, а ваши копии не видит никто другой.</string>
     <string name="privacy_files_title">Экспорт и файлы с копиями</string>

@@ -77,13 +77,21 @@ fun AddTransactionScreen(
     walletId: String,
     transactionId: String? = null,
     onNavigateBack: () -> Unit,
-    onNavigateToAddCategory: () -> Unit,
+    onNavigateToAddCategory: (TransactionType) -> Unit,
+    newCategoryId: String? = null,
+    onNewCategoryUsed: () -> Unit = {},
     viewModel: AddTransactionViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
     LaunchedEffect(walletId, transactionId) { viewModel.start(walletId, transactionId) }
+    LaunchedEffect(newCategoryId) {
+        if (newCategoryId != null) {
+            viewModel.onCategoryCreated(newCategoryId)
+            onNewCategoryUsed()
+        }
+    }
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) currentOnNavigateBack()
     }
@@ -107,7 +115,7 @@ fun AddTransactionScreen(
         state = shown,
         actions = actions,
         onNavigateBack = onNavigateBack,
-        onNavigateToAddCategory = onNavigateToAddCategory
+        onNavigateToAddCategory = { onNavigateToAddCategory(shown.type) }
     )
 }
 

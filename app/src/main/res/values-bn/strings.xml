@@ -39,7 +39,7 @@
     <string name="error_debt_settled_delete">এই ধার মেটানো হয়ে গেছে। আগে ধার মেটানোর লেনদেনটি মুছুন।</string>
     <string name="error_debt_settled_edit">এই ধার মেটানো হয়ে গেছে। পরিমাণ, ধরন বা ওয়ালেট বদলানোর আগে ধার মেটানোর লেনদেনটি মুছুন।</string>
     <string name="error_settlement_edit">এই ট্রান্সফার দিয়ে একটি ধার মেটানো হয়েছে। পরিমাণ, ধরন বা ওয়ালেট না বদলে এটি মুছে ধারটি আবার মেটান।</string>
-    <string name="error_currency_in_use">একটি ওয়ালেটে এই মুদ্রা ব্যবহার হচ্ছে, তাই এটি মোছা যাবে না।</string>
+    <string name="error_currency_in_use">কোনো ওয়ালেট, বাজেট বা ধারে এখনও এই মুদ্রা ব্যবহার হচ্ছে, তাই এটি মোছা যাবে না।</string>
     <string name="error_currency_not_deletable">এই মুদ্রা মোছা যাবে না।</string>
     <string name="error_currency_no_rate">এই মুদ্রার কোনো বিনিময় হার নেই।</string>
     <string name="error_not_signed_in">আপনি সাইন ইন করা নেই।</string>
@@ -149,14 +149,15 @@
     <!-- Messages under an amount field -->
     <string name="error_amount_required">পরিমাণ লিখুন।</string>
     <string name="error_amount_invalid">সঠিক সংখ্যা লিখুন।</string>
-    <string name="error_amount_decimals">দশমিকের পরে সর্বোচ্চ ২টি ঘর ব্যবহার করুন।</string>
-    <string name="error_amount_ambiguous">হাজারের সংখ্যা কমা বা অন্য চিহ্ন ছাড়া লিখুন, যেমন ১৫০০।</string>
+    <string name="error_amount_decimals">দশমিকের পরে সর্বোচ্চ %1$dটি ঘর ব্যবহার করুন।</string>
+    <string name="cd_amount_change_sign">যোগ ও বিয়োগ চিহ্ন বদলান</string>
+    <string name="error_amount_ambiguous">হাজারের সংখ্যা কমা বা অন্য চিহ্ন ছাড়া লিখুন, যেমন %1$d।</string>
     <string name="error_amount_not_positive">শূন্যের চেয়ে বেশি পরিমাণ লিখুন।</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">সব সময়</string>
     <string name="period_this_month">এই মাস</string>
-    <string name="period_last_30_days">গত ৩০ দিন</string>
+    <string name="period_last_30_days">গত %1$d দিন</string>
     <string name="period_this_year">এই বছর</string>
 
     <!-- Add or edit a wallet -->
@@ -171,7 +172,7 @@
     <string name="wallet_currency_locked_hint">এই ওয়ালেটে লেনদেন আছে, তাই বদলানো যাবে না।</string>
     <string name="add_wallet_submit">ওয়ালেট তৈরি করুন</string>
     <string name="error_wallet_name_required">ওয়ালেটের নাম লিখুন।</string>
-    <string name="error_wallet_name_short">অন্তত ২টি অক্ষর ব্যবহার করুন।</string>
+    <string name="error_wallet_name_short">অন্তত %1$dটি অক্ষর ব্যবহার করুন।</string>
     <string name="error_currency_required">একটি মুদ্রা বেছে নিন।</string>
     <string name="wallet_save_failed">ওয়ালেটটি সেভ করা যায়নি।</string>
     <string name="wallet_load_failed">এই ওয়ালেটটি লোড করা যায়নি।</string>
@@ -362,7 +363,7 @@
     <string name="restore_failed">ব্যাকআপ পুনরুদ্ধার করা যায়নি। এই ডিভাইসে আপনার ডেটা বদলানো হয়নি।</string>
     <string name="restore_confirm">পুনরুদ্ধার করুন</string>
     <string name="restore_confirm_title">এই ব্যাকআপ পুনরুদ্ধার করবেন?</string>
-    <string name="restore_confirm_message">এই ডিভাইসে থাকা আপনার ওয়ালেট, লেনদেন ও ক্যাটাগরির জায়গায় %1$s-এর ব্যাকআপ বসবে। ৭ দিন পর্যন্ত আগের ডেটা ফিরিয়ে আনতে পারবেন।</string>
+    <string name="restore_confirm_message">এই ডিভাইসে থাকা আপনার ওয়ালেট, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন ও ক্যাটাগরির জায়গায় %1$s-এর ব্যাকআপ বসবে। %2$d দিন পর্যন্ত আগের ডেটা ফিরিয়ে আনতে পারবেন।</string>
     <string name="restore_offer_title">আপনার ব্যাকআপ পুনরুদ্ধার করবেন?</string>
     <string name="restore_offer_message">আপনার Google Drive-এ %1$s-এর একটি ব্যাকআপ আছে।</string>
     <plurals name="restore_offer_replaces">
@@ -417,12 +418,13 @@
     <string name="sign_out_failed">সাইন আউট করা যায়নি। আবার চেষ্টা করুন।</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">ব্যাকআপ আপনার Google Drive-এ অ্যাপের একটি ব্যক্তিগত ফোল্ডারে সেভ হয়। সবচেয়ে নতুন %1$dটি রাখা হয়।</string>
+    <string name="backup_message">ব্যাকআপ আপনার Google Drive-এ অ্যাপের একটি ব্যক্তিগত ফোল্ডারে সেভ হয়। এই ডিভাইসের সবচেয়ে নতুন %1$dটি রাখা হয়।</string>
     <string name="backup_now">এখনই ব্যাকআপ নিন</string>
     <string name="backup_progress">ব্যাকআপ তৈরি হচ্ছে…</string>
     <string name="backup_created">ব্যাকআপ তৈরি হয়েছে</string>
     <string name="backup_failed">ব্যাকআপ তৈরি করা যায়নি।</string>
     <string name="backup_list_title">আপনার ব্যাকআপ</string>
+    <string name="cd_backup_restore">%1$s-এর ব্যাকআপ পুনরুদ্ধার করুন</string>
     <string name="backup_list_empty">এখনও কোনো ব্যাকআপ নেই।</string>
     <string name="backup_list_failed">আপনার ব্যাকআপগুলো লোড করা যায়নি।</string>
     <string name="cd_backup_delete">%1$s-এর ব্যাকআপ মুছুন</string>
@@ -438,6 +440,7 @@
     <string name="backup_permission_action">অনুমতি দিন</string>
     <string name="backup_auto_title">স্বয়ংক্রিয় ব্যাকআপ</string>
     <string name="backup_auto_off">বন্ধ</string>
+    <string name="backup_auto_held">এই ডিভাইসের ডেটা পড়া যায়নি বলে স্বয়ংক্রিয় ব্যাকআপ থেমে আছে। আপনি কোনো ব্যাকআপ পুনরুদ্ধার করলে বা নিজে একটি নিলে তা আবার শুরু হবে।</string>
     <string name="backup_auto_daily">প্রতিদিন</string>
     <string name="backup_auto_weekly">প্রতি সপ্তাহে</string>
     <string name="backup_auto_wifi">শুধু Wi-Fi-তে</string>
@@ -450,17 +453,17 @@
     <string name="backup_file_save_failed">ব্যাকআপ ফাইলটি সেভ করা যায়নি।</string>
     <string name="backup_file_read_failed">এই ফাইলটি পড়া যায়নি।</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">ফাইলটি %1$s-এর। ওয়ালেট: %2$d। লেনদেন: %3$d। এই ডিভাইসে থাকা আপনার ওয়ালেট, লেনদেন ও ক্যাটাগরির জায়গায় এই ফাইলের ডেটা বসবে। ৭ দিন পর্যন্ত আগের ডেটা ফিরিয়ে আনতে পারবেন।</string>
-    <string name="restore_undo_title">শেষ পুনরুদ্ধার বাতিল করবেন?</string>
+    <string name="restore_file_confirm_message">ফাইলটি %1$s-এর। ওয়ালেট: %2$d। লেনদেন: %3$d। এই ডিভাইসে থাকা আপনার ওয়ালেট, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন ও ক্যাটাগরির জায়গায় এই ফাইলের ডেটা বসবে। %4$d দিন পর্যন্ত আগের ডেটা ফিরিয়ে আনতে পারবেন।</string>
+    <string name="restore_undo_title">শেষ পুনরুদ্ধারের আগের ডেটা ফিরিয়ে আনবেন?</string>
     <string name="restore_undo_message">%1$s-এ একটি পুনরুদ্ধারের ফলে এই ডিভাইসের ডেটা বদলে গেছে। আগের ডেটা %2$d দিন রাখা হয়।</string>
-    <string name="restore_undo_action">পুনরুদ্ধার বাতিল করুন</string>
+    <string name="restore_undo_action">আগের ডেটা ফিরিয়ে আনুন</string>
     <string name="restore_undo_confirm">এতে পুনরুদ্ধারের আগের ডেটা ফিরে আসবে। এরপর যা কিছু যোগ করেছেন, সব হারিয়ে যাবে।</string>
     <string name="restore_undone">আপনার আগের ডেটা ফিরে এসেছে</string>
-    <string name="restore_undo_failed">পুনরুদ্ধার বাতিল করা যায়নি। কিছুই বদলানো হয়নি।</string>
+    <string name="restore_undo_failed">আগের ডেটা ফিরিয়ে আনা যায়নি। কিছুই বদলানো হয়নি।</string>
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">আমার সব ডেটা মুছবেন?</string>
-    <string name="delete_data_message">এই ডিভাইসে থাকা আপনার সব ওয়ালেট, লেনদেন ও নিজের তৈরি ক্যাটাগরি স্থায়ীভাবে মুছে যাবে এবং আপনাকে সাইন আউট করা হবে।</string>
+    <string name="delete_data_message">এই ডিভাইসে থাকা আপনার সব ওয়ালেট, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন ও নিজের তৈরি ক্যাটাগরি স্থায়ীভাবে মুছে যাবে এবং আপনাকে সাইন আউট করা হবে।</string>
     <string name="delete_data_drive">আমার Google Drive ব্যাকআপগুলোও মুছুন</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">নিশ্চিত করতে %1$s লিখুন</string>
@@ -518,7 +521,7 @@
     <string name="currency_default">ডিফল্ট মুদ্রা</string>
     <string name="currency_no_rate">বিনিময় হার সেট করা নেই</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">১ %1$s = %2$s %3$s</string>
+    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">%1$s-এর আরও বিকল্প</string>
@@ -528,7 +531,7 @@
     <string name="currency_default_changed">%1$s এখন ডিফল্ট মুদ্রা</string>
     <string name="currency_default_failed">ডিফল্ট মুদ্রা বদলানো যায়নি।</string>
     <string name="currency_delete_title">%1$s মুছবেন?</string>
-    <string name="currency_delete_message">কোনো ওয়ালেটে ব্যবহার হচ্ছে এমন মুদ্রা মোছা যায় না।</string>
+    <string name="currency_delete_message">কোনো ওয়ালেট, বাজেট বা ধারে এই মুদ্রা ব্যবহার হলে এটি মোছা যায় না।</string>
     <string name="currency_deleted">%1$s মোছা হয়েছে</string>
     <string name="currency_delete_failed">মুদ্রাটি মোছা যায়নি।</string>
     <string name="currency_add_title">মুদ্রা যোগ করুন</string>
@@ -539,7 +542,7 @@
     <string name="currency_name_hint">যেমন: ব্রিটিশ পাউন্ড</string>
     <string name="currency_symbol_label">প্রতীক</string>
     <string name="currency_symbol_hint">যেমন: £</string>
-    <string name="currency_rate_label">১ %1$s-এর বিনিময় হার</string>
+    <string name="currency_rate_label">%2$d %1$s-এর বিনিময় হার</string>
     <string name="currency_rate_hint">আপনার ডিফল্ট মুদ্রার এক এককে এই মুদ্রা কতটা পাওয়া যায়।</string>
     <string name="currency_default_rate_hint">এটি আপনার ডিফল্ট মুদ্রা। অন্য মুদ্রার হার এর তুলনায় ঠিক করা হয়।</string>
     <string name="rates_auto_title">প্রতিদিন বিনিময় হার আপডেট করুন</string>
@@ -614,6 +617,7 @@
     <string name="debt_payment_delete_failed">পরিশোধটি মোছা যায়নি।</string>
     <string name="error_person_required">নাম লিখুন।</string>
     <string name="error_debt_not_found">এই ধারটি আর নেই।</string>
+    <string name="error_debt_not_open">এই ধারটি আগেই শোধ বা মুছে ফেলা হয়েছে।</string>
     <string name="error_payment_too_large">ধারের যতটা বাকি আছে, এটি তার চেয়ে বেশি।</string>
     <string name="error_wallet_currency_differs">ধারটি যে মুদ্রায়, সেই মুদ্রার ওয়ালেট বেছে নিন।</string>
     <string name="error_transaction_belongs_to_debt">এটি একটি ধারের অংশ। ‘ধার-দেনা’ থেকে এটি বদলান।</string>
@@ -638,6 +642,9 @@
     <string name="recurring_empty_message">ভাড়া, বেতন বা সাবস্ক্রিপশন একবার যোগ করুন। প্রতিটি নির্ধারিত তারিখের লেনদেন অ্যাপটি রেকর্ড করবে, যখন আপনি এরপর অ্যাপ খুলবেন।</string>
     <string name="recurring_load_failed">আপনার নিয়মিত লেনদেনগুলো লোড করা যায়নি।</string>
     <string name="recurring_add">নিয়মিত লেনদেন যোগ করুন</string>
+    <string name="recurring_backlog_title">আগের লেনদেন যোগ করবেন?</string>
+    <string name="recurring_backlog_message">আপনার বেছে নেওয়া তারিখটি পেরিয়ে গেছে। তখন থেকে এখন পর্যন্ত তারিখগুলোর জন্য এখনই যোগ হবে এমন লেনদেন: %1$d।</string>
+    <string name="recurring_backlog_confirm">যোগ করুন</string>
     <string name="recurring_edit">নিয়মিত লেনদেন এডিট করুন</string>
     <string name="recurring_submit">তৈরি করুন</string>
     <string name="recurring_description_hint">যেমন: বাড়ি ভাড়া</string>
@@ -665,7 +672,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">আপনার ডিভাইসে</string>
-    <string name="privacy_device_text">আপনার ওয়ালেট, লেনদেন, বাজেট ও ক্যাটাগরি এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। Google দিয়ে সাইন ইন করলে অ্যাপটি আপনার অ্যাকাউন্ট আইডি, নাম, ইমেল ঠিকানা ও প্রোফাইল ছবিও রাখে, যাতে অ্যাকাউন্টগুলো আলাদা করা যায় এবং কে সাইন ইন করেছেন তা দেখানো যায়।</string>
+    <string name="privacy_device_text">আপনার ওয়ালেট, লেনদেন, বাজেট, ক্যাটাগরি ও ধার-দেনা, সেগুলোতে লেখা নামসহ, এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। পুনরুদ্ধারের সময় বদলে যাওয়া আগের ডেটা এক সপ্তাহ পরে মুছে যায়। অ্যাপ লক চালু না থাকলে হোম স্ক্রিনের উইজেট আপনার মোট ব্যালেন্স দেখায়। Google দিয়ে সাইন ইন করলে অ্যাপটি আপনার অ্যাকাউন্ট আইডি, নাম, ইমেল ঠিকানা ও প্রোফাইল ছবিও রাখে, যাতে অ্যাকাউন্টগুলো আলাদা করা যায় এবং কে সাইন ইন করেছেন তা দেখানো যায়।</string>
     <string name="privacy_drive_title">Google Drive ব্যাকআপ</string>
     <string name="privacy_drive_text">আপনি ব্যাকআপ নিলে বা স্বয়ংক্রিয় ব্যাকআপ চালু করলে তা আপনার নিজের Google Drive-এ অ্যাপের একটি লুকানো ফোল্ডারে যায়। অ্যাপটি সেখানে আপনার অন্য ফাইল দেখতে পারে না, আর অন্য কেউ আপনার ব্যাকআপ দেখতে পারেন না।</string>
     <string name="privacy_files_title">এক্সপোর্ট ও ব্যাকআপ ফাইল</string>

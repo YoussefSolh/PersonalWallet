@@ -98,4 +98,25 @@ class AllTransactionsViewModelTest {
         advanceUntilIdle()
         assertThat(state.loadError).isNull()
     }
+
+    @Test
+    fun `a long history is read in steps`() = runTest(testDispatcher) {
+        val history = (1..450).map { transaction("t$it", TransactionType.INCOME, null, "bank") }
+        coEvery { transactionRepository.search(any(), any(), any(), any()) } answers { flowOf(history.take(arg<Int>(3))) }
+        viewModel
+        advanceUntilIdle()
+        assertThat(state.rows).hasSize(200)
+
+        // Reaching the end of the list is reported more than once
+        viewModel.loadMore()
+        viewModel.loadMore()
+        advanceUntilIdle()
+        assertThat(state.rows).hasSize(400)
+        assertThat(state.hasMore).isTrue()
+
+        viewModel.loadMore()
+        advanceUntilIdle()
+        assertThat(state.rows).hasSize(450)
+        assertThat(state.hasMore).isFalse()
+    }
 }

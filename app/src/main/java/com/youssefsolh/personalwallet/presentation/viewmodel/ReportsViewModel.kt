@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import kotlinx.coroutines.flow.drop
 import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import androidx.lifecycle.ViewModel
@@ -32,7 +33,8 @@ enum class ReportPeriod(val unit: ReportGranularity?) {
 @HiltViewModel
 class ReportsViewModel @Inject constructor(
     private val getReport: GetReportUseCase,
-    private val getComparison: GetReportComparisonUseCase
+    private val getComparison: GetReportComparisonUseCase,
+    choreSignal: ChoreSignal
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReportsUiState())
@@ -42,6 +44,10 @@ class ReportsViewModel @Inject constructor(
     internal var now: () -> Long = System::currentTimeMillis
 
     private var loadJob: Job? = null
+
+    init {
+        viewModelScope.launch { choreSignal.finished.drop(1).collect { refresh() } }
+    }
 
     /**
      * Reads the report for the period on screen again: this month when the screen opens

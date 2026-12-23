@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.UserPreferences
@@ -75,5 +77,23 @@ class CurrencyViewModelTest {
 
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_network))
         coVerify(exactly = 0) { userPreferences.setRatesUpdatedAt(any()) }
+    }
+
+    @Test
+    fun `choosing the default and deleting say how it went`() = runTest(testDispatcher) {
+        coEvery { setDefault("EUR") } returns Result.success(Unit)
+        viewModel.setDefault("EUR")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.currency_default_changed, listOf("EUR")))
+
+        coEvery { currencyRepository.deleteCurrency("GBP") } returns Result.success(Unit)
+        viewModel.delete("GBP")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.currency_deleted, listOf("GBP")))
+
+        coEvery { currencyRepository.deleteCurrency("EUR") } returns Result.failure(DomainException(DomainError.CURRENCY_IN_USE))
+        viewModel.delete("EUR")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_currency_in_use))
     }
 }

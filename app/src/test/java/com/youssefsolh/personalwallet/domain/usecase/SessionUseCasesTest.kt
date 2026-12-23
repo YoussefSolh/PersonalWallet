@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -25,6 +26,7 @@ class SessionUseCasesTest {
     private val authRepository: AuthRepository = mockk()
     private val userDataRepository: UserDataRepository = mockk(relaxed = true)
     private val backupRepository: BackupRepository = mockk()
+    private val deviceDataCleaner: DeviceDataCleaner = mockk(relaxed = true)
     private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val transactionRunner = object : TransactionRunner {
         override suspend fun <T> runInTransaction(block: suspend () -> T): T = block()
@@ -37,7 +39,7 @@ class SessionUseCasesTest {
     private val claim = ClaimGuestDataUseCase(authRepository, userDataRepository, transactionRunner)
     private val signOut = SignOutUseCase(authRepository, userPreferences)
     private val deleteAll =
-        DeleteAllUserDataUseCase(authRepository, userDataRepository, backupRepository, signOut, transactionRunner)
+        DeleteAllUserDataUseCase(authRepository, userDataRepository, backupRepository, deviceDataCleaner, signOut, transactionRunner)
 
     private val guestIds = listOf("guest_1", ClaimGuestDataUseCase.ORPHANED_DATA_USER_ID)
 
@@ -88,6 +90,7 @@ class SessionUseCasesTest {
             backupRepository.deleteAllDriveBackups()
             userDataRepository.deleteAllData("google-1")
             backupRepository.discardReplacedData()
+            deviceDataCleaner.forget("google-1")
             authRepository.signOut()
         }
     }

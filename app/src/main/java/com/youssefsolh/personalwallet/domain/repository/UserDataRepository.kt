@@ -8,6 +8,9 @@ interface UserDataRepository {
     /** Whether the user has anything a restore would replace: a wallet, or a debt with a person. */
     suspend fun hasRecords(userId: String): Boolean
 
+    /** The owners of data whose id starts with [prefix]. */
+    suspend fun ownersStartingWith(prefix: String): List<String>
+
     /** Moves every row owned by [fromUserIds] to [toUserId]. Call inside a transaction. */
     suspend fun moveData(fromUserIds: List<String>, toUserId: String)
 

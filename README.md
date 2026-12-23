@@ -60,7 +60,7 @@ Version 0.1.0, in development. The plan, current state and open questions are in
 
 ## Build
 
-Requirements: JDK 17 and the Android SDK (Android Studio Ladybug or later works).
+Requirements: JDK 17 and the Android SDK (Android Studio Narwhal 3 Feature Drop, 2025.1.3, or later).
 
 ```bash
 ./gradlew assembleDebug            # debug APK
@@ -111,8 +111,9 @@ baseline and the screenshots are up to date. On emulators with the oldest suppor
 (API 24) and with API 34 it runs the instrumented tests, and then uses the minified release
 build for a moment (`scripts/smoke_release.py`).
 
-`.github/workflows/release.yml` runs on a `v*` tag: it builds a signed AAB and APK and
-attaches them to a draft GitHub release. It needs the `RELEASE_KEYSTORE_BASE64`,
+`.github/workflows/release.yml` runs on a `v*` tag, which has to match
+`versionName`: it builds a signed AAB and APK and attaches them to a draft GitHub release.
+Started by hand from the Actions tab, it only builds them and keeps them with the run. It needs the `RELEASE_KEYSTORE_BASE64`,
 `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` secrets.
 
 ## Database

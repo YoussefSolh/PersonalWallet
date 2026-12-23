@@ -92,12 +92,12 @@ fun categoryDisplayName(categoryId: String?, storedName: String?): String {
 @Composable
 fun Category.displayName(): String = categoryDisplayName(id, name)
 
-@StringRes
-fun TransactionPeriod.labelRes(): Int = when (this) {
-    TransactionPeriod.ALL -> R.string.period_all
-    TransactionPeriod.THIS_MONTH -> R.string.period_this_month
-    TransactionPeriod.LAST_30_DAYS -> R.string.period_last_30_days
-    TransactionPeriod.THIS_YEAR -> R.string.period_this_year
+@Composable
+fun TransactionPeriod.label(): String = when (this) {
+    TransactionPeriod.ALL -> stringResource(R.string.period_all)
+    TransactionPeriod.THIS_MONTH -> stringResource(R.string.period_this_month)
+    TransactionPeriod.LAST_30_DAYS -> stringResource(R.string.period_last_30_days, 30)
+    TransactionPeriod.THIS_YEAR -> stringResource(R.string.period_this_year)
 }
 
 /** "Transfer to Savings" or "Transfer from Savings", from the side of the wallet the row is in. */
@@ -148,5 +148,9 @@ fun transactionSubtitle(row: TransactionWithCategory): String {
     } else {
         null
     }
-    return listOfNotNull(kind, debtStatus, formatDate(transaction.timestamp)).joinToString(" · ")
+    return listOfNotNull(kind, debtStatus, formatDate(transaction.timestamp).replace(' ', NO_BREAK_SPACE))
+        .joinToString(" · ")
 }
+
+/** Keeps a date on one line where the text around it wraps. */
+private const val NO_BREAK_SPACE = '\u00A0'

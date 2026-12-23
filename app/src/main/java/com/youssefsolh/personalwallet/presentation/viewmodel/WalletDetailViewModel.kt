@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.flow.first
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
@@ -55,7 +56,8 @@ class WalletDetailViewModel @Inject constructor(
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val undoDeleteTransactionUseCase: UndoDeleteTransactionUseCase,
     private val deleteWalletUseCase: DeleteWalletUseCase,
-    private val csvExporter: CsvExporter
+    private val csvExporter: CsvExporter,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WalletDetailUiState())
@@ -71,7 +73,28 @@ class WalletDetailViewModel @Inject constructor(
     private var deletingWallet = false
 
     init {
+        restoreFilters()
+        savedState.keepForm {
+            mapOf(
+                "query" to searchQuery.value,
+                "type" to filters.value.type?.name,
+                "category" to filters.value.categoryId,
+                "period" to filters.value.period.name
+            )
+        }
         observeWallet()
+    }
+
+    private fun restoreFilters() {
+        val kept = savedState.keptForm() ?: return
+        onSearchQueryChanged(kept["query"].orEmpty())
+        setFilters(
+            TransactionFilters(
+                type = kept["type"]?.let { TransactionType.valueOf(it) },
+                categoryId = kept["category"],
+                period = kept["period"]?.let { TransactionPeriod.valueOf(it) } ?: TransactionPeriod.ALL
+            )
+        )
     }
 
     /** Starts showing the wallet. Calling it again with the same id changes nothing. */
@@ -255,7 +278,12 @@ class WalletDetailViewModel @Inject constructor(
         }
         _uiState.update { it.copy(isExporting = true) }
         viewModelScope.launch {
-            val rows = if (state.hasMore) allRows(wallet) ?: state.transactions else state.transactions
+            val rows = if (state.hasMore) allRows(wallet) else state.transactions
+            if (rows == null) {
+                // Better no file than one that silently lacks the older half
+                _uiState.update { it.copy(isExporting = false, message = uiText(R.string.export_failed)) }
+                return@launch
+            }
             csvExporter.export(rows, wallet.name, wallet.currency, detailed).fold(
                 onSuccess = { uri -> _uiState.update { it.copy(isExporting = false, exportedFile = uri) } },
                 onFailure = {

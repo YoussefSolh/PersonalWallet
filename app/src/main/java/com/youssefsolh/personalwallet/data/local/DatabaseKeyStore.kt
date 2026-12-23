@@ -19,6 +19,7 @@ import java.security.SecureRandom
 object DatabaseKeyStore {
     private const val TAG = "DatabaseKeyStore"
     const val PREFS_NAME = "encrypted_db_prefs"
+    private const val UNREADABLE_MARK = ".unreadable-"
     private const val KEY_PASSPHRASE = "db_passphrase"
     private const val ATTEMPTS = 4
     private const val RETRY_DELAY_MS = 150L
@@ -63,11 +64,15 @@ object DatabaseKeyStore {
     private fun moveAside(context: Context) {
         val file = File(File(context.applicationInfo.dataDir, "shared_prefs"), "$PREFS_NAME.xml")
         if (file.exists()) {
-            val copy = File(context.noBackupFilesDir, "$PREFS_NAME.unreadable-${System.currentTimeMillis()}.xml")
+            val copy = File(context.noBackupFilesDir, "$PREFS_NAME$UNREADABLE_MARK${System.currentTimeMillis()}.xml")
             runCatching { file.copyTo(copy) }.onFailure { Log.w(TAG, "Could not keep a copy of ${file.name}", it) }
         }
         // Not just the file: this also drops the copy held in memory
         context.deleteSharedPreferences(PREFS_NAME)
+    }
+
+    fun deleteUnreadableCopies(context: Context) {
+        context.noBackupFilesDir.listFiles { file -> UNREADABLE_MARK in file.name }?.forEach { it.delete() }
     }
 
     private fun openPrefs(context: Context): SharedPreferences {

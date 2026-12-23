@@ -171,7 +171,7 @@ fun AddCurrencyContent(state: AddCurrencyUiState, actions: AddCurrencyActions, o
                     OutlinedTextField(
                         value = state.rate,
                         onValueChange = actions.onRateChanged,
-                        label = { Text(stringResource(R.string.currency_rate_label, state.defaultCode)) },
+                        label = { Text(stringResource(R.string.currency_rate_label, state.defaultCode, 1)) },
                         singleLine = true,
                         isError = state.rateError != null,
                         supportingText = supportingLine(state.rateError, ratePreview(state)),
@@ -208,7 +208,7 @@ private fun ratePreview(state: AddCurrencyUiState): String {
     val inverse = BigDecimal.ONE.divide(rate, Currency.RATE_PRECISION)
     return stringResource(
         R.string.currency_rate_preview,
-        stringResource(R.string.currency_rate_value, state.defaultCode, formatRate(rate), state.code),
-        stringResource(R.string.currency_rate_value, state.code, formatRate(inverse), state.defaultCode)
+        stringResource(R.string.currency_rate_value, state.defaultCode, formatRate(rate), state.code, 1),
+        stringResource(R.string.currency_rate_value, state.code, formatRate(inverse), state.defaultCode, 1)
     )
 }

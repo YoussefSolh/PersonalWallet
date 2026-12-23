@@ -156,7 +156,7 @@ class AddWalletViewModelTest {
         viewModel.onNameChanged("A")
         viewModel.save()
 
-        assertThat(viewModel.uiState.value.nameError).isEqualTo(UiText.Resource(R.string.error_wallet_name_short))
+        assertThat(viewModel.uiState.value.nameError).isEqualTo(UiText.Resource(R.string.error_wallet_name_short, listOf(2)))
     }
 
     @Test
@@ -285,5 +285,20 @@ class AddWalletViewModelTest {
 
         assertThat(viewModel.uiState.value.name).isEqualTo("Typed by the user")
         coVerify(exactly = 1) { getWalletByIdUseCase("w1") }
+    }
+
+    @Test
+    fun `renaming a wallet leaves its balance alone`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+        coEvery { editWalletUseCase(any(), any(), any(), any()) } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+
+        viewModel.onNameChanged("Main bank")
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", null, "EUR") }
     }
 }

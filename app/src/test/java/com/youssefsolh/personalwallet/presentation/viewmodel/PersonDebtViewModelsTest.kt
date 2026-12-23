@@ -220,4 +220,18 @@ class PersonDebtViewModelsTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.loadError).isEqualTo(UiText.Resource(R.string.error_debt_not_found))
     }
+
+    @Test
+    fun `a payment can be deleted`() = runTest(testDispatcher) {
+        coEvery { useCase.deletePayment("sam", "p") } returns Result.success(Unit)
+        debts.value = listOf(debt("sam", paid = "10.00"))
+        val viewModel = payingViewModel()
+        viewModel.start("sam")
+        advanceUntilIdle()
+        viewModel.deletePayment("p")
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { useCase.deletePayment("sam", "p") }
+        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+    }
 }

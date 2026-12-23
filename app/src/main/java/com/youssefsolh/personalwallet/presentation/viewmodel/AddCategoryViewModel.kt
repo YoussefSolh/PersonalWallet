@@ -38,10 +38,13 @@ class AddCategoryViewModel @Inject constructor(
     private var existing: Category? = null
 
     /** Loads the form for a new category, or for [categoryId] when editing. Safe to call again. */
-    fun start(categoryId: String?) {
+    fun start(categoryId: String?, initialType: TransactionType? = null) {
         if (started) return
         started = true
-        if (categoryId == null) return
+        if (categoryId == null) {
+            if (initialType != null) _uiState.update { it.copy(type = initialType) }
+            return
+        }
 
         _uiState.update { it.copy(isEditMode = true, isLoading = true) }
         viewModelScope.launch {
@@ -99,9 +102,11 @@ class AddCategoryViewModel @Inject constructor(
                         category.copy(name = name, icon = state.icon, color = state.color, updatedAt = now)
                     )
                 } else {
+                    val id = UUID.randomUUID().toString()
+                    _uiState.update { it.copy(createdId = id) }
                     createCategoryUseCase(
                         Category(
-                            id = UUID.randomUUID().toString(),
+                            id = id,
                             name = name,
                             icon = state.icon,
                             color = state.color,
@@ -132,6 +137,8 @@ data class AddCategoryUiState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
+    /** The id a new category gets; it exists once [isSaved]. */
+    val createdId: String? = null,
     /** The category to edit could not be loaded; the form is not shown. */
     val loadError: UiText? = null,
     val message: UiText? = null

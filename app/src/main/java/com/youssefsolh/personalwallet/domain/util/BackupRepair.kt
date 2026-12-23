@@ -25,7 +25,8 @@ fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupD
             val fromCurrency = currenciesByCode[from]
             val toCurrency = currenciesByCode[to]
             val credited = if (from == to || toCurrency == null ||
-                fromCurrency == null || fromCurrency.exchangeRateToDefault.signum() <= 0
+                fromCurrency == null || fromCurrency.exchangeRateToDefault.signum() <= 0 ||
+                toCurrency.exchangeRateToDefault.signum() <= 0
             ) {
                 transaction.amount
             } else {

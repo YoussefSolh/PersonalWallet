@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.BuildConfig
@@ -44,8 +47,11 @@ class SettingsViewModel @Inject constructor(
             userPreferences.themeMode.collect { mode -> _uiState.update { it.copy(themeMode = mode) } }
         }
         viewModelScope.launch {
-            userPreferences.autoBackup.collect { settings ->
-                _uiState.update { it.copy(autoBackupFailed = settings.lastFailed) }
+            authRepository.getCurrentUser().map { it?.id }.distinctUntilChanged().collectLatest { userId ->
+                if (userId == null) return@collectLatest
+                userPreferences.autoBackup(userId).collect { settings ->
+                    _uiState.update { it.copy(autoBackupFailed = settings.lastFailed) }
+                }
             }
         }
         viewModelScope.launch {

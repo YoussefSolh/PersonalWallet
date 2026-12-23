@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
@@ -83,6 +84,9 @@ import java.util.TimeZone
  * the build if that folder has any. To accept a change, replace the reference image
  * with the new picture: CI attaches them to the failed run as "screenshots".
  */
+/** Every pixel counts. By default a hundredth of the image may differ, which is a whole line of text. */
+internal val EXACT = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0f))
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-normal-long-notround-any-xhdpi-keyshidden-nonav")
@@ -320,7 +324,7 @@ class ScreenshotTest {
         )
         for ((suffix, night) in listOf("light" to "notnight", "dark" to "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            captureRoboImage(filePath = "$SCREENSHOT_DIR/widget_$suffix.png") {
+            captureRoboImage(filePath = "$SCREENSHOT_DIR/widget_$suffix.png", roborazziOptions = EXACT) {
                 Column(
                     modifier = Modifier
                         .background(Color(0xFF7A8FA6))
@@ -343,7 +347,7 @@ class ScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         val themes = listOf("light" to ThemeMode.LIGHT, "dark" to ThemeMode.DARK)
         for ((suffix, themeMode) in themes) {
-            captureRoboImage(filePath = "$SCREENSHOT_DIR/${name}_$suffix.png") {
+            captureRoboImage(filePath = "$SCREENSHOT_DIR/${name}_$suffix.png", roborazziOptions = EXACT) {
                 PersonalWalletTheme(themeMode = themeMode, dynamicColor = false) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),

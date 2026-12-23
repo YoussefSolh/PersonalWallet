@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -194,7 +195,12 @@ private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean
             } else {
                 OutlinedButton(onClick = onUpdate) { Text(stringResource(R.string.rates_update_now)) }
             }
-            TextButton(onClick = { uriHandler.openUri(OpenExchangeRateSource.WEBSITE) }) {
+            TextButton(
+                onClick = {
+                    AppLock.expectReturn()
+                    uriHandler.openUri(OpenExchangeRateSource.WEBSITE)
+                }
+            ) {
                 Text(stringResource(R.string.rates_credit))
             }
         }
@@ -233,7 +239,8 @@ private fun CurrencyRow(
                             R.string.currency_rate_value,
                             defaultCode,
                             formatRate(currency.exchangeRateToDefault),
-                            currency.code
+                            currency.code,
+                            1
                         )
                     },
                     style = MaterialTheme.typography.bodyMedium,

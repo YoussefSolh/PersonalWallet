@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
@@ -45,7 +47,8 @@ class EditRecurringViewModelTest {
     private val getCategories: GetCategoriesUseCase = mockk()
     private val getWallets: GetAllWalletsUseCase = mockk()
     private val addDue: AddDueTransactionsUseCase = mockk()
-    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, addDue) }
+    private val save = SaveRecurringTransactionUseCase(repository, InMemoryWalletStore().runner)
+    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue) }
     private val state get() = viewModel.uiState.value
 
     private val bank = Wallet(id = "bank", name = "Bank", balance = BigDecimal("1000"))
@@ -163,6 +166,30 @@ class EditRecurringViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { repository.delete("r1") }
+        assertThat(state.isDone).isTrue()
+    }
+
+    @Test
+    fun `a first date long ago asks before it adds everything since`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("500")
+        viewModel.onCategorySelected(rentCategory)
+        viewModel.onDatePicked(PickerDates.toPickerMillis(start))
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.backlog).isEqualTo(2)
+        coVerify(exactly = 0) { repository.insert(any()) }
+
+        viewModel.onBacklogAnswered(add = false)
+        advanceUntilIdle()
+        assertThat(state.backlog).isNull()
+        coVerify(exactly = 0) { repository.insert(any()) }
+
+        viewModel.save()
+        viewModel.onBacklogAnswered(add = true)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.insert(any()) }
         assertThat(state.isDone).isTrue()
     }
 }

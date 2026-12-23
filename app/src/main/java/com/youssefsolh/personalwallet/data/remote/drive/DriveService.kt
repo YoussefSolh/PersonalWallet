@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
+import com.youssefsolh.personalwallet.domain.util.BackupNames
 import android.content.Context
 import android.util.Log
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
@@ -51,7 +52,8 @@ class DriveService @Inject constructor(
             .build()
     }
 
-    suspend fun uploadBackup(accountName: String, backupData: BackupData): Result<String> = withContext(Dispatchers.IO) {
+    /** [device] marks the file, so that another phone of the same person does not count it as its own. */
+    suspend fun uploadBackup(accountName: String, backupData: BackupData, device: String): Result<String> = withContext(Dispatchers.IO) {
         try {
             Log.d(TAG, "Starting backup upload for account: $accountName")
 
@@ -64,7 +66,7 @@ class DriveService @Inject constructor(
             val jsonContent = BackupFormat.encode(backupData)
             Log.d(TAG, "Backup data serialized, size: ${jsonContent.length} bytes")
 
-            val fileName = "wallet_backup_${System.currentTimeMillis()}.json"
+            val fileName = BackupNames.create(System.currentTimeMillis(), device)
             Log.d(TAG, "Creating file with name: $fileName")
 
             val fileMetadata = File()

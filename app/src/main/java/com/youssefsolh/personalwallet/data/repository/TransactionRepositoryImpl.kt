@@ -41,16 +41,18 @@ class TransactionRepositoryImpl @Inject constructor(
         limit: Int?
     ): Flow<List<Transaction>> {
         val userId = currentUserProvider.getCurrentUserId()
-        return transactionDao.getTransactionsByWalletFiltered(
-            userId = userId,
-            walletId = walletId,
-            type = type?.name,
-            categoryId = categoryId,
-            startDate = startDate,
-            endDate = endDate,
-            searchQuery = searchQuery,
-            limit = limit ?: TransactionDao.NO_LIMIT
-        ).toDomain()
+        return searching(searchQuery, limit) { pattern, rows ->
+            transactionDao.getTransactionsByWalletFiltered(
+                userId = userId,
+                walletId = walletId,
+                type = type?.name,
+                categoryId = categoryId,
+                startDate = startDate,
+                endDate = endDate,
+                searchPattern = pattern,
+                limit = rows
+            )
+        }
     }
 
     override suspend fun search(
@@ -58,13 +60,40 @@ class TransactionRepositoryImpl @Inject constructor(
         startDate: Long?,
         searchQuery: String?,
         limit: Int?
-    ): Flow<List<Transaction>> = transactionDao.search(
-        userId = currentUserProvider.getCurrentUserId(),
-        type = type?.name,
-        startDate = startDate,
-        searchQuery = searchQuery,
-        limit = limit ?: TransactionDao.NO_LIMIT
-    ).toDomain()
+    ): Flow<List<Transaction>> {
+        val userId = currentUserProvider.getCurrentUserId()
+        return searching(searchQuery, limit) { pattern, rows ->
+            transactionDao.search(
+                userId = userId,
+                type = type?.name,
+                startDate = startDate,
+                searchPattern = pattern,
+                limit = rows
+            )
+        }
+    }
+
+    /**
+     * Runs a query that can look for text. The database ignores upper and lower case only
+     * for the letters A to Z, so for text with others ("кофе", "épicerie") it returns
+     * everything and the matching is done here.
+     */
+    private fun searching(
+        text: String?,
+        limit: Int?,
+        query: (pattern: String?, limit: Int) -> Flow<List<TransactionEntity>>
+    ): Flow<List<Transaction>> {
+        val rows = limit ?: TransactionDao.NO_LIMIT
+        if (text == null || text.all { it.code < 128 }) {
+            return query(text?.let { likePattern(it) }, rows).toDomain()
+        }
+        return query(null, TransactionDao.NO_LIMIT).map { all ->
+            all.filter { it.description.contains(text, ignoreCase = true) }.take(limit ?: Int.MAX_VALUE)
+        }.toDomain()
+    }
+
+    /** % and _ stand for other characters in a LIKE pattern; here they are meant as they are. */
+    private fun likePattern(text: String): String = "%" + text.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
 
     override suspend fun hasTransactions(walletId: String): Boolean =
         transactionDao.hasTransactions(currentUserProvider.getCurrentUserId(), walletId)

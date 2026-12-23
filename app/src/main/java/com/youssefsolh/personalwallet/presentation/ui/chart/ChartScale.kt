@@ -11,7 +11,9 @@ object ChartScale {
     enum class Magnitude(val divisor: BigDecimal) {
         ONES(BigDecimal.ONE),
         THOUSANDS(BigDecimal(1_000)),
+        TEN_THOUSANDS(BigDecimal(10_000)),
         MILLIONS(BigDecimal(1_000_000)),
+        HUNDRED_MILLIONS(BigDecimal(100_000_000)),
         BILLIONS(BigDecimal(1_000_000_000))
     }
 
@@ -33,9 +35,15 @@ object ChartScale {
         return (0..steps).map { step.multiply(BigDecimal(it)).stripTrailingZeros() }
     }
 
-    /** The size to count in for an axis whose largest value is [largest]: plain numbers below ten thousand. */
-    fun magnitudeFor(largest: BigDecimal): Magnitude = when {
+    /**
+     * The size to count in for an axis whose largest value is [largest]: plain numbers below
+     * ten thousand. Chinese has words for ten thousand and a hundred million, not for a
+     * thousand times a thousand: that is what [inTenThousands] is for.
+     */
+    fun magnitudeFor(largest: BigDecimal, inTenThousands: Boolean = false): Magnitude = when {
         largest < COMPACT_FROM -> Magnitude.ONES
+        inTenThousands ->
+            if (largest < Magnitude.HUNDRED_MILLIONS.divisor) Magnitude.TEN_THOUSANDS else Magnitude.HUNDRED_MILLIONS
         largest < Magnitude.MILLIONS.divisor -> Magnitude.THOUSANDS
         largest < Magnitude.BILLIONS.divisor -> Magnitude.MILLIONS
         else -> Magnitude.BILLIONS

@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.di
 
+import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
+import com.youssefsolh.personalwallet.data.local.DeviceDataCleanerImpl
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
@@ -81,4 +83,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindPersonDebtRepository(impl: PersonDebtRepositoryImpl): PersonDebtRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDeviceDataCleaner(impl: DeviceDataCleanerImpl): DeviceDataCleaner
 }

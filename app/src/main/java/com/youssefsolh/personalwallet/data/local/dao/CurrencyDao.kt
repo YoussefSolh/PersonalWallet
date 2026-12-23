@@ -27,6 +27,11 @@ interface CurrencyDao {
     @Query("DELETE FROM currencies WHERE code = :code AND is_system_currency = 0 AND is_default = 0")
     suspend fun deleteCurrency(code: String): Int
 
-    @Query("SELECT COUNT(*) FROM wallets WHERE currency = :code AND isDeleted = 0")
-    suspend fun countWalletsUsingCurrency(code: String): Int
+    /** Wallets, budgets and debts with people that are in this currency. */
+    @Query("""
+        SELECT (SELECT COUNT(*) FROM wallets WHERE currency = :code AND isDeleted = 0)
+            + (SELECT COUNT(*) FROM budgets WHERE currency = :code)
+            + (SELECT COUNT(*) FROM person_debts WHERE currency = :code)
+    """)
+    suspend fun countUsesOfCurrency(code: String): Int
 }

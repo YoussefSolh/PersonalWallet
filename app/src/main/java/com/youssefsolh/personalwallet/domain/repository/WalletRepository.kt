@@ -10,5 +10,4 @@ interface WalletRepository {
     suspend fun insertWallet(wallet: Wallet)
     suspend fun updateWallet(wallet: Wallet)
     suspend fun deleteWallet(id: String)
-    suspend fun getWalletBalance(id: String): Flow<BigDecimal>
 }

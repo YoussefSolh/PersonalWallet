@@ -33,9 +33,6 @@ interface WalletDao {
     """)
     suspend fun getWalletById(id: String, userId: String): WalletWithCurrencySymbol?
 
-    @Query("SELECT balance FROM wallets WHERE id = :id AND userId = :userId AND isDeleted = 0")
-    fun getWalletBalance(id: String, userId: String): Flow<String>
-
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertWallet(wallet: WalletEntity)
 

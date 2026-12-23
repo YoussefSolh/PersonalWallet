@@ -3,7 +3,6 @@
     <string name="app_name">Personal Wallet</string>
 
     <!-- Google Sign-In: OAuth web client id from the Google Cloud project -->
-    <string name="default_web_client_id" translatable="false">372990766518-vjkq2qoa1lttvlm4eorjkbvtg12htibi.apps.googleusercontent.com</string>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
@@ -42,7 +41,7 @@
     <string name="error_debt_settled_delete">This debt has been settled. Delete its settlement first.</string>
     <string name="error_debt_settled_edit">This debt has been settled. Delete its settlement before changing the amount, type or wallets.</string>
     <string name="error_settlement_edit">This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets.</string>
-    <string name="error_currency_in_use">This currency is used by a wallet and can\'t be deleted.</string>
+    <string name="error_currency_in_use">This currency is still used by a wallet, a budget or a debt, so it can\'t be deleted.</string>
     <string name="error_currency_not_deletable">This currency can\'t be deleted.</string>
     <string name="error_currency_no_rate">This currency has no exchange rate.</string>
     <string name="error_not_signed_in">You\'re not signed in.</string>
@@ -88,7 +87,7 @@
     <string name="category_debt_repaid_by_me">Debt you paid back</string>
 
     <!-- Built-in categories. Custom categories keep the name the user typed. -->
-    <string name="category_unknown">Uncategorised</string>
+    <string name="category_unknown">Uncategorized</string>
     <string name="category_transfer">Transfer</string>
     <string name="category_settlement">Debt settlement</string>
     <string name="category_adjustment">Balance adjustment</string>
@@ -97,44 +96,44 @@
     <string name="category_income_investment">Investment</string>
     <string name="category_income_gift">Gift</string>
     <string name="category_income_bonus">Bonus</string>
-    <string name="category_income_rental">Rental Income</string>
+    <string name="category_income_rental">Rental income</string>
     <string name="category_income_refund">Refund</string>
-    <string name="category_income_other">Other Income</string>
-    <string name="category_expense_rent">Rent/Mortgage</string>
-    <string name="category_expense_food">Food &amp; Dining</string>
+    <string name="category_income_other">Other income</string>
+    <string name="category_expense_rent">Rent/mortgage</string>
+    <string name="category_expense_food">Food &amp; dining</string>
     <string name="category_expense_groceries">Groceries</string>
     <string name="category_expense_transport">Transportation</string>
     <string name="category_expense_utilities">Utilities</string>
     <string name="category_expense_entertainment">Entertainment</string>
     <string name="category_expense_shopping">Shopping</string>
-    <string name="category_expense_health">Health &amp; Medical</string>
+    <string name="category_expense_health">Health &amp; medical</string>
     <string name="category_expense_education">Education</string>
     <string name="category_expense_travel">Travel</string>
     <string name="category_expense_bills">Bills</string>
-    <string name="category_expense_fitness">Fitness &amp; Sports</string>
+    <string name="category_expense_fitness">Fitness &amp; sports</string>
     <string name="category_expense_pets">Pets</string>
-    <string name="category_expense_home">Home &amp; Garden</string>
+    <string name="category_expense_home">Home &amp; garden</string>
     <string name="category_expense_subscriptions">Subscriptions</string>
     <string name="category_expense_insurance">Insurance</string>
-    <string name="category_expense_personal_care">Personal Care</string>
+    <string name="category_expense_personal_care">Personal care</string>
     <string name="category_expense_clothing">Clothing</string>
-    <string name="category_expense_fuel">Gas &amp; Fuel</string>
-    <string name="category_expense_internet">Internet &amp; Phone</string>
-    <string name="category_expense_coffee">Coffee &amp; Snacks</string>
-    <string name="category_expense_gifts">Gifts Given</string>
-    <string name="category_expense_charity">Charity &amp; Donations</string>
-    <string name="category_expense_car_maintenance">Car Maintenance</string>
-    <string name="category_expense_restaurants">Restaurants &amp; Bars</string>
-    <string name="category_expense_loans">Loans &amp; Debt</string>
+    <string name="category_expense_fuel">Gas &amp; fuel</string>
+    <string name="category_expense_internet">Internet &amp; phone</string>
+    <string name="category_expense_coffee">Coffee &amp; snacks</string>
+    <string name="category_expense_gifts">Gifts given</string>
+    <string name="category_expense_charity">Charity &amp; donations</string>
+    <string name="category_expense_car_maintenance">Car maintenance</string>
+    <string name="category_expense_restaurants">Restaurants &amp; bars</string>
+    <string name="category_expense_loans">Loans &amp; debt</string>
     <string name="category_expense_savings">Savings</string>
-    <string name="category_expense_children">Children &amp; Childcare</string>
-    <string name="category_expense_business">Business Expenses</string>
-    <string name="category_expense_parking">Parking &amp; Tolls</string>
-    <string name="category_expense_laundry">Laundry &amp; Cleaning</string>
-    <string name="category_expense_books">Books &amp; Media</string>
-    <string name="category_expense_furniture">Furniture &amp; Appliances</string>
+    <string name="category_expense_children">Children &amp; childcare</string>
+    <string name="category_expense_business">Business expenses</string>
+    <string name="category_expense_parking">Parking &amp; tolls</string>
+    <string name="category_expense_laundry">Laundry &amp; cleaning</string>
+    <string name="category_expense_books">Books &amp; media</string>
+    <string name="category_expense_furniture">Furniture &amp; appliances</string>
     <string name="category_expense_taxes">Taxes</string>
-    <string name="category_expense_other">Other Expense</string>
+    <string name="category_expense_other">Other expense</string>
 
     <!-- Words used on several screens -->
     <string name="action_search">Search</string>
@@ -152,14 +151,15 @@
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Enter an amount.</string>
     <string name="error_amount_invalid">Enter a valid number.</string>
-    <string name="error_amount_decimals">Use at most 2 decimal places.</string>
-    <string name="error_amount_ambiguous">Write thousands without a separator, like 1500.</string>
+    <string name="error_amount_decimals">Use at most %1$d decimal places.</string>
+    <string name="cd_amount_change_sign">Switch between plus and minus</string>
+    <string name="error_amount_ambiguous">Write thousands without a separator, like %1$d.</string>
     <string name="error_amount_not_positive">Enter an amount greater than zero.</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">All time</string>
     <string name="period_this_month">This month</string>
-    <string name="period_last_30_days">Last 30 days</string>
+    <string name="period_last_30_days">Last %1$d days</string>
     <string name="period_this_year">This year</string>
 
     <!-- Add or edit a wallet -->
@@ -174,7 +174,7 @@
     <string name="wallet_currency_locked_hint">Can\'t be changed because this wallet has transactions.</string>
     <string name="add_wallet_submit">Create wallet</string>
     <string name="error_wallet_name_required">Enter a wallet name.</string>
-    <string name="error_wallet_name_short">Use at least 2 characters.</string>
+    <string name="error_wallet_name_short">Use at least %1$d characters.</string>
     <string name="error_currency_required">Choose a currency.</string>
     <string name="wallet_save_failed">Couldn\'t save the wallet.</string>
     <string name="wallet_load_failed">Couldn\'t load this wallet.</string>
@@ -316,6 +316,9 @@
     <string name="chart_axis_thousands">%1$sK</string>
     <string name="chart_axis_millions">%1$sM</string>
     <string name="chart_axis_billions">%1$sB</string>
+    <!-- Chinese counts in ten thousands. Only used where chart_counts_in_ten_thousands is true -->
+    <string name="chart_axis_ten_thousands" translatable="false">%1$s万</string>
+    <string name="chart_axis_hundred_millions" translatable="false">%1$s亿</string>
 
 
     <!-- Debts -->
@@ -367,7 +370,7 @@
     <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
     <string name="restore_confirm">Restore</string>
     <string name="restore_confirm_title">Restore this backup?</string>
-    <string name="restore_confirm_message">Your wallets, transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for 7 days.</string>
+    <string name="restore_confirm_message">Your wallets, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
     <string name="restore_offer_title">Restore your backup?</string>
     <string name="restore_offer_message">Your Google Drive has a backup from %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -434,12 +437,13 @@
     <string name="sign_out_failed">Couldn\'t sign out. Please try again.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Backups are saved to a private app folder in your Google Drive. The newest %1$d are kept.</string>
+    <string name="backup_message">Backups are saved to a private app folder in your Google Drive. The newest %1$d from this device are kept.</string>
     <string name="backup_now">Back up now</string>
     <string name="backup_progress">Creating backup…</string>
     <string name="backup_created">Backup created</string>
     <string name="backup_failed">Couldn\'t create the backup.</string>
     <string name="backup_list_title">Your backups</string>
+    <string name="cd_backup_restore">Restore backup from %1$s</string>
     <string name="backup_list_empty">No backups yet.</string>
     <string name="backup_list_failed">Couldn\'t load your backups.</string>
     <string name="cd_backup_delete">Delete backup from %1$s</string>
@@ -455,6 +459,7 @@
     <string name="backup_permission_action">Allow access</string>
     <string name="backup_auto_title">Automatic backup</string>
     <string name="backup_auto_off">Off</string>
+    <string name="backup_auto_held">Automatic backups are paused, because the data on this device couldn\'t be read. They start again once you restore a backup or make one yourself.</string>
     <string name="backup_auto_daily">Every day</string>
     <string name="backup_auto_weekly">Every week</string>
     <string name="backup_auto_wifi">Only on Wi-Fi</string>
@@ -467,7 +472,7 @@
     <string name="backup_file_save_failed">Couldn\'t save the backup file.</string>
     <string name="backup_file_read_failed">Couldn\'t read this file.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, transactions and categories on this device. You can undo this for 7 days.</string>
+    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
     <string name="restore_undo_title">Undo the last restore?</string>
     <string name="restore_undo_message">On %1$s a restore replaced the data on this device. The replaced data is kept for %2$d days.</string>
     <string name="restore_undo_action">Undo restore</string>
@@ -477,7 +482,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Delete all my data?</string>
-    <string name="delete_data_message">All your wallets, transactions and own categories on this device are deleted for good, and you are signed out.</string>
+    <string name="delete_data_message">All your wallets, transactions, debts, budgets, recurring transactions and own categories on this device are deleted for good, and you are signed out.</string>
     <string name="delete_data_drive">Also delete my Google Drive backups</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">Type %1$s to confirm</string>
@@ -535,7 +540,7 @@
     <string name="currency_default">Default currency</string>
     <string name="currency_no_rate">No exchange rate set</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">More options for %1$s</string>
@@ -545,7 +550,7 @@
     <string name="currency_default_changed">%1$s is now the default currency</string>
     <string name="currency_default_failed">Couldn\'t change the default currency.</string>
     <string name="currency_delete_title">Delete %1$s?</string>
-    <string name="currency_delete_message">A currency that a wallet uses can\'t be deleted.</string>
+    <string name="currency_delete_message">If a wallet, a budget or a debt uses this currency, it can\'t be deleted.</string>
     <string name="currency_deleted">%1$s deleted</string>
     <string name="currency_delete_failed">Couldn\'t delete the currency.</string>
     <string name="currency_add_title">Add currency</string>
@@ -556,7 +561,7 @@
     <string name="currency_name_hint">For example: British Pound</string>
     <string name="currency_symbol_label">Symbol</string>
     <string name="currency_symbol_hint">For example: £</string>
-    <string name="currency_rate_label">Exchange rate for 1 %1$s</string>
+    <string name="currency_rate_label">Exchange rate for %2$d %1$s</string>
     <string name="currency_rate_hint">How much of this currency you get for one unit of your default currency.</string>
     <string name="currency_default_rate_hint">This is your default currency. Other currencies\' rates are set against it.</string>
     <string name="rates_auto_title">Update rates every day</string>
@@ -617,7 +622,7 @@
     <string name="debt_due_remove">Remove due date</string>
     <string name="debt_save_failed">Couldn\'t save the debt.</string>
     <string name="debt_delete_title">Delete this debt?</string>
-    <string name="debt_delete_message">The debt and its payments are removed, and the wallets they went through go back to what they were without it. A debt that was paid back can simply stay.</string>
+    <string name="debt_delete_message">The debt and its payments are removed, and the balances of the wallets they went through are set back as if the debt never existed. A debt that has been paid back can simply stay.</string>
     <string name="debt_delete_failed">Couldn\'t delete the debt.</string>
     <string name="debt_payments_title">Payments</string>
     <string name="debt_payments_empty">Nothing paid back yet.</string>
@@ -625,13 +630,14 @@
     <string name="debt_payment_no_wallet">%1$s · No wallet</string>
     <string name="debt_payment_saved">Payment recorded</string>
     <string name="debt_payment_failed">Couldn\'t record the payment.</string>
-    <string name="cd_debt_payment_delete">Delete payment of %1$s from %2$s</string>
+    <string name="cd_debt_payment_delete">Delete payment of %1$s made on %2$s</string>
     <string name="debt_payment_delete_title">Delete this payment?</string>
     <string name="debt_payment_delete_message">The debt goes up again, and the wallet balance is corrected.</string>
     <string name="debt_payment_deleted">Payment deleted</string>
     <string name="debt_payment_delete_failed">Couldn\'t delete the payment.</string>
     <string name="error_person_required">Enter a name.</string>
     <string name="error_debt_not_found">This debt no longer exists.</string>
+    <string name="error_debt_not_open">This debt has already been settled or deleted.</string>
     <string name="error_payment_too_large">This is more than what is left of the debt.</string>
     <string name="error_wallet_currency_differs">Choose a wallet in the currency of the debt.</string>
     <string name="error_transaction_belongs_to_debt">This belongs to a debt. Change it in Debts.</string>
@@ -656,6 +662,9 @@
     <string name="recurring_empty_message">Add rent, a salary or a subscription once. The app records it on every due date, the next time you open it.</string>
     <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
     <string name="recurring_add">Add recurring</string>
+    <string name="recurring_backlog_title">Add past transactions?</string>
+    <string name="recurring_backlog_message">The date you chose is in the past. Transactions that are added right away for the dates since then: %1$d.</string>
+    <string name="recurring_backlog_confirm">Add them</string>
     <string name="recurring_edit">Edit recurring</string>
     <string name="recurring_submit">Create</string>
     <string name="recurring_description_hint">For example: Rent</string>
@@ -685,7 +694,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
-    <string name="privacy_device_text">Your wallets, transactions, budgets and categories are kept on this device, in an encrypted database. If you sign in with Google, the app also keeps your account id, name, email address and profile photo, to tell accounts apart and to show who is signed in.</string>
+    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. Data that a restore replaced is deleted after a week. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name, email address and profile photo, to tell accounts apart and to show who is signed in.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
     <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there, and nobody else can see your backups.</string>
     <string name="privacy_files_title">Exports and backup files</string>
@@ -695,5 +704,5 @@
     <string name="privacy_nothing_title">Nothing else</string>
     <string name="privacy_nothing_text">There is no advertising, no tracking and no crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose so, your Google Drive backups. Uninstalling the app removes everything on the device.</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything on the device.</string>
 </resources>

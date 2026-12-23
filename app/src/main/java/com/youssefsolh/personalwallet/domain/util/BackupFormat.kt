@@ -23,22 +23,22 @@ object BackupFormat {
 
     fun encode(backup: BackupData): String = json.encodeToString(backup)
 
-    /**
-     * Reads a file the user picked, which may be anything. Something that is not a backup
-     * is a [DomainError.NOT_A_BACKUP_FILE]; one from a newer app keeps its own error.
-     */
-    fun decodeFile(text: String): BackupData = try {
-        // Files saved by some editors start with a byte order mark
-        decode(text.removePrefix("\uFEFF"))
-    } catch (e: IllegalArgumentException) {
-        throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a backup file", e)
-    }
+    /** Reads a file the user picked, which may be anything. Files saved by some editors start with a byte order mark. */
+    fun decodeFile(text: String): BackupData = decode(text.removePrefix("\uFEFF"))
 
-    /** Checks the version before reading the rest, which a newer format may lay out differently. */
-    fun decode(text: String): BackupData {
+    /**
+     * Checks the version before reading the rest, which a newer format may lay out differently.
+     *
+     * Something that is not a backup is a [DomainError.NOT_A_BACKUP_FILE]. The original error
+     * is left out on purpose: it quotes the text, which is the user's own data, and it would
+     * end up in the log.
+     */
+    fun decode(text: String): BackupData = try {
         val content = json.parseToJsonElement(text)
         content.jsonObject["version"]?.let { requireReadable(it.jsonPrimitive.content) }
-        return json.decodeFromJsonElement(content)
+        json.decodeFromJsonElement(content)
+    } catch (e: IllegalArgumentException) {
+        throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a backup: ${e.javaClass.simpleName}")
     }
 
     fun requireReadable(version: String) {

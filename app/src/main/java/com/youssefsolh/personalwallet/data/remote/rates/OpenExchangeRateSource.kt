@@ -25,6 +25,8 @@ class OpenExchangeRateSource @Inject constructor() : ExchangeRateSource {
         resultOf {
             val connection = URL(ENDPOINT).openConnection() as HttpURLConnection
             try {
+                // Instead of the phone's model and Android version, which are sent by default
+                connection.setRequestProperty("User-Agent", "PersonalWallet")
                 connection.connectTimeout = TIMEOUT_MILLIS
                 connection.readTimeout = TIMEOUT_MILLIS
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) {

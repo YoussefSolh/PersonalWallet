@@ -182,7 +182,6 @@ dependencies {
 
     // Google Drive
     implementation(libs.google.drive)
-    implementation(libs.google.auth)
     implementation(libs.google.api.client)
     implementation(libs.google.api.client.android)
 

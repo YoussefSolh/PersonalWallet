@@ -39,7 +39,6 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun restoreSession(): User? = restoreMutex.withLock {
         _currentUser.value?.let { return it }
         if (restored) return null
-        restored = true
 
         val mode = userPreferences.getSessionMode()
         val account = authService.getCurrentGoogleAccount()
@@ -50,6 +49,8 @@ class AuthRepositoryImpl @Inject constructor(
             else -> null
         }
         _currentUser.value = user
+        // Only now: after a failed read the next caller has to try again, not be told "signed out"
+        restored = true
         user
     }
 
@@ -123,7 +124,7 @@ class AuthRepositoryImpl @Inject constructor(
     private suspend fun guestUser() = User(
         id = userPreferences.getOrCreateGuestUserId(),
         email = "",
-        displayName = "Guest",
+        displayName = null,
         photoUrl = null,
         isGuest = true
     )

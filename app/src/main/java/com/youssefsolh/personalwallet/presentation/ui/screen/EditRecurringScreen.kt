@@ -81,6 +81,7 @@ class EditRecurringActions(
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onPausedChanged: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
+    val onBacklogAnswered: (add: Boolean) -> Unit = {},
     val onDelete: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -112,6 +113,7 @@ fun EditRecurringScreen(
             onDatePicked = viewModel::onDatePicked,
             onPausedChanged = viewModel::onPausedChanged,
             onSave = viewModel::save,
+            onBacklogAnswered = viewModel::onBacklogAnswered,
             onDelete = viewModel::delete,
             onMessageShown = viewModel::clearMessage
         )
@@ -262,6 +264,15 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
     }
     if (choosingDate) {
         DayPickerDialog(initial = state.nextDate, onPicked = actions.onDatePicked, onDismiss = { choosingDate = false })
+    }
+    state.backlog?.let { count ->
+        ConfirmDialog(
+            title = stringResource(R.string.recurring_backlog_title),
+            message = stringResource(R.string.recurring_backlog_message, count),
+            confirmLabel = stringResource(R.string.recurring_backlog_confirm),
+            onConfirm = { actions.onBacklogAnswered(true) },
+            onDismiss = { actions.onBacklogAnswered(false) }
+        )
     }
     if (confirmingDelete) {
         ConfirmDialog(

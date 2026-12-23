@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -34,7 +35,8 @@ class AddWalletViewModel @Inject constructor(
     private val createWalletUseCase: CreateWalletUseCase,
     private val getWalletByIdUseCase: GetWalletByIdUseCase,
     private val editWalletUseCase: EditWalletUseCase,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddWalletUiState())
@@ -42,6 +44,9 @@ class AddWalletViewModel @Inject constructor(
 
     private var started = false
     private var walletId: String? = null
+
+    /** The balance as it was put into the form, to tell whether the user changed it. */
+    private var loadedBalance: String? = null
 
     /** Loads the form for a new wallet, or for [walletId] when editing. Safe to call again. */
     fun start(walletId: String?) {
@@ -55,7 +60,32 @@ class AddWalletViewModel @Inject constructor(
                 .catch { emit(emptyList()) }
                 .collect { currencies -> _uiState.update { it.copy(currencies = currencies) } }
         }
-        if (walletId == null) preselectDefaultCurrency() else loadWallet(walletId)
+        if (walletId == null) {
+            restoreForm()
+            preselectDefaultCurrency()
+        } else {
+            loadWallet(walletId)
+        }
+        savedState.keepForm {
+            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
+                mapOf(
+                    "name" to it.name,
+                    "balance" to it.balance.takeIf { text -> text != loadedBalance },
+                    "currency" to it.currencyCode
+                )
+            }
+        }
+    }
+
+    private fun restoreForm() {
+        val form = savedState.keptForm() ?: return
+        _uiState.update {
+            it.copy(
+                name = form["name"].orEmpty(),
+                balance = form["balance"] ?: it.balance,
+                currencyCode = form["currency"] ?: it.currencyCode
+            )
+        }
     }
 
     private fun preselectDefaultCurrency() {
@@ -77,15 +107,18 @@ class AddWalletViewModel @Inject constructor(
             try {
                 val wallet = getWalletByIdUseCase(id) ?: throw DomainException(DomainError.WALLET_NOT_FOUND)
                 val locked = editWalletUseCase.hasTransactions(id)
+                val balance = wallet.balance.setScale(2, RoundingMode.HALF_UP).toPlainString()
+                loadedBalance = balance
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         name = wallet.name,
-                        balance = wallet.balance.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+                        balance = balance,
                         currencyCode = wallet.currency,
                         currencyLocked = locked
                     )
                 }
+                restoreForm()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -112,7 +145,7 @@ class AddWalletViewModel @Inject constructor(
         val name = state.name.trim()
         val nameError = when {
             name.isEmpty() -> uiText(R.string.error_wallet_name_required)
-            name.length < MIN_NAME_LENGTH -> uiText(R.string.error_wallet_name_short)
+            name.length < MIN_NAME_LENGTH -> uiText(R.string.error_wallet_name_short, MIN_NAME_LENGTH)
             else -> null
         }
         // A new wallet may start empty. Negative balances are allowed (credit cards, overdrafts).
@@ -133,7 +166,9 @@ class AddWalletViewModel @Inject constructor(
         viewModelScope.launch {
             val id = walletId
             val result = if (id != null) {
-                editWalletUseCase(id, name, parsedBalance.value, currencyCode)
+                // Something may have been booked while the form was open. A balance the user did
+                // not touch must not be "corrected" back to what the form still says
+                editWalletUseCase(id, name, parsedBalance.value.takeIf { state.balance != loadedBalance }, currencyCode)
             } else {
                 try {
                     createWalletUseCase(name = name, initialBalance = parsedBalance.value, currency = currencyCode)

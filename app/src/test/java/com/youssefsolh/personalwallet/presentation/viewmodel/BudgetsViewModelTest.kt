@@ -40,7 +40,8 @@ class BudgetsViewModelTest {
     private val getStatus: GetBudgetStatusUseCase = mockk()
     private val getCategories: GetCategoriesUseCase = mockk()
     private val budgetRepository: BudgetRepository = mockk(relaxed = true)
-    private val viewModel by lazy { BudgetsViewModel(getStatus, getCategories, budgetRepository) }
+    private val chores = ChoreSignal()
+    private val viewModel by lazy { BudgetsViewModel(getStatus, getCategories, budgetRepository, chores) }
     private val state get() = viewModel.uiState.value
 
     private val food = Category(id = "food", name = "Food", icon = "🍎", color = "#000000", type = TransactionType.EXPENSE)

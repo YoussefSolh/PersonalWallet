@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.ui.chart
 
+import androidx.compose.ui.res.booleanResource
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -55,6 +59,8 @@ private val MaxBarWidth = 16.dp
 private val MinBarHeight = 2.dp
 private val BarGap = 2.dp
 private val BarCorner = 4.dp
+private val BarOutline = 1.5.dp
+private const val HOLLOW_ALPHA = 0.3f
 private val AxisGap = 8.dp
 private val LabelGap = 6.dp
 private val LabelSpacing = 6.dp
@@ -86,7 +92,7 @@ fun IncomeExpenseChart(
     val largest = groups.maxOfOrNull { maxOf(it.income, it.expense) } ?: BigDecimal.ZERO
     val ticks = remember(largest) { ChartScale.ticks(largest) }
     val top = ticks.last()
-    val magnitude = ChartScale.magnitudeFor(top)
+    val magnitude = ChartScale.magnitudeFor(top, booleanResource(R.bool.chart_counts_in_ten_thousands))
     val tickLabels = ticks.map { axisLabel(it, magnitude) }
     val tickLayouts = remember(tickLabels, labelStyle, textMeasurer) {
         tickLabels.map { textMeasurer.measure(it, labelStyle) }
@@ -156,7 +162,7 @@ fun IncomeExpenseChart(
             val incomeLeft = if (rtl) pairLeft + barWidth + gap else pairLeft
             val expenseLeft = if (rtl) pairLeft else pairLeft + barWidth + gap
             drawBar(incomeLeft, barWidth, ChartScale.fraction(group.income, top), plotBottom, plotHeight, barColors.income)
-            drawBar(expenseLeft, barWidth, ChartScale.fraction(group.expense, top), plotBottom, plotHeight, barColors.expense)
+            drawBar(expenseLeft, barWidth, ChartScale.fraction(group.expense, top), plotBottom, plotHeight, barColors.expense, hollow = true)
         }
 
         // Drawn after the bars, so they stand on the line
@@ -183,7 +189,8 @@ private fun DrawScope.drawBar(
     fraction: Float,
     baseline: Float,
     plotHeight: Float,
-    color: Color
+    color: Color,
+    hollow: Boolean = false
 ) {
     if (fraction <= 0f) return
     // A small amount keeps a sliver, so "a little" does not look like "nothing"
@@ -199,7 +206,16 @@ private fun DrawScope.drawBar(
             )
         )
     }
-    drawPath(path = bar, color = color)
+    if (!hollow) {
+        drawPath(path = bar, color = color)
+        return
+    }
+    // Outlined, so that the two kinds of bars can be told apart without their colours
+    drawPath(path = bar, color = color, alpha = HOLLOW_ALPHA)
+    clipPath(bar) {
+        // Half of the line falls outside of the bar and is cut off
+        drawPath(path = bar, color = color, style = Stroke(width = BarOutline.toPx() * 2))
+    }
 }
 
 /**
@@ -224,17 +240,20 @@ private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): Strin
     return when (magnitude) {
         ChartScale.Magnitude.ONES -> number
         ChartScale.Magnitude.THOUSANDS -> stringResource(R.string.chart_axis_thousands, number)
+        ChartScale.Magnitude.TEN_THOUSANDS -> stringResource(R.string.chart_axis_ten_thousands, number)
         ChartScale.Magnitude.MILLIONS -> stringResource(R.string.chart_axis_millions, number)
+        ChartScale.Magnitude.HUNDRED_MILLIONS -> stringResource(R.string.chart_axis_hundred_millions, number)
         ChartScale.Magnitude.BILLIONS -> stringResource(R.string.chart_axis_billions, number)
     }
 }
 
-/** The dot that ties a name in a legend to the bars of its colour. */
+/** The dot that ties a name in a legend to the bars of its colour. [hollow] for the outlined ones. */
 @Composable
-fun LegendDot(color: Color, modifier: Modifier = Modifier) {
+fun LegendDot(color: Color, modifier: Modifier = Modifier, hollow: Boolean = false) {
     Box(
         modifier = modifier
             .size(10.dp)
-            .background(color = color, shape = CircleShape)
+            .background(color = if (hollow) color.copy(alpha = HOLLOW_ALPHA) else color, shape = CircleShape)
+            .border(width = BarOutline, color = color, shape = CircleShape)
     )
 }

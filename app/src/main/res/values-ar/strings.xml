@@ -39,7 +39,7 @@
     <string name="error_debt_settled_delete">تمت تسوية هذا الدين. احذف التسوية أولًا.</string>
     <string name="error_debt_settled_edit">تمت تسوية هذا الدين. احذف التسوية قبل تغيير المبلغ أو النوع أو المحافظ.</string>
     <string name="error_settlement_edit">هذا التحويل يسوّي دينًا. احذفه وسوِّ الدين من جديد بدلًا من تغيير المبلغ أو النوع أو المحافظ.</string>
-    <string name="error_currency_in_use">هذه العملة مستخدمة في محفظة ولا يمكن حذفها.</string>
+    <string name="error_currency_in_use">ما زالت هذه العملة مستخدمة في محفظة أو ميزانية أو دين، لذلك لا يمكن حذفها.</string>
     <string name="error_currency_not_deletable">لا يمكن حذف هذه العملة.</string>
     <string name="error_currency_no_rate">لا يوجد سعر صرف لهذه العملة.</string>
     <string name="error_not_signed_in">لم تسجّل الدخول.</string>
@@ -149,14 +149,15 @@
     <!-- Messages under an amount field -->
     <string name="error_amount_required">أدخل مبلغًا.</string>
     <string name="error_amount_invalid">أدخل رقمًا صحيحًا.</string>
-    <string name="error_amount_decimals">استخدم منزلتين عشريتين على الأكثر.</string>
-    <string name="error_amount_ambiguous">اكتب الآلاف بلا فاصلة، مثل ١٥٠٠.</string>
+    <string name="error_amount_decimals">الحد الأقصى لعدد المنازل العشرية: %1$d.</string>
+    <string name="cd_amount_change_sign">التبديل بين الموجب والسالب</string>
+    <string name="error_amount_ambiguous">اكتب الآلاف بلا فاصلة، مثل %1$d.</string>
     <string name="error_amount_not_positive">أدخل مبلغًا أكبر من صفر.</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">كل الأوقات</string>
     <string name="period_this_month">هذا الشهر</string>
-    <string name="period_last_30_days">آخر ٣٠ يومًا</string>
+    <string name="period_last_30_days">آخر %1$d يومًا</string>
     <string name="period_this_year">هذه السنة</string>
 
     <!-- Add or edit a wallet -->
@@ -171,7 +172,7 @@
     <string name="wallet_currency_locked_hint">لا يمكن تغييرها لأن هذه المحفظة تحتوي على معاملات.</string>
     <string name="add_wallet_submit">إنشاء المحفظة</string>
     <string name="error_wallet_name_required">أدخل اسم المحفظة.</string>
-    <string name="error_wallet_name_short">استخدم حرفين على الأقل.</string>
+    <string name="error_wallet_name_short">الحد الأدنى لعدد الأحرف: %1$d.</string>
     <string name="error_currency_required">اختر عملة.</string>
     <string name="wallet_save_failed">تعذّر حفظ المحفظة.</string>
     <string name="wallet_load_failed">تعذّر تحميل هذه المحفظة.</string>
@@ -378,7 +379,7 @@
     <string name="restore_failed">تعذّرت استعادة النسخة الاحتياطية. لم تتغيّر بياناتك على هذا الجهاز.</string>
     <string name="restore_confirm">استعادة</string>
     <string name="restore_confirm_title">استعادة هذه النسخة الاحتياطية؟</string>
-    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال ٧ أيام.</string>
+    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
     <string name="restore_offer_title">استعادة نسختك الاحتياطية؟</string>
     <string name="restore_offer_message">توجد على Google Drive الخاص بك نسخة احتياطية بتاريخ %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -437,12 +438,13 @@
     <string name="sign_out_failed">تعذّر تسجيل الخروج. حاول مرة أخرى.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">تُحفظ النسخ الاحتياطية في مجلد خاص بالتطبيق على Google Drive الخاص بك. يُحتفظ بأحدث %1$d نسخ.</string>
+    <string name="backup_message">تُحفظ النسخ الاحتياطية في مجلد خاص بالتطبيق على Google Drive الخاص بك. يُحتفظ بأحدث النسخ من هذا الجهاز، وعددها %1$d.</string>
     <string name="backup_now">نسخ احتياطي الآن</string>
     <string name="backup_progress">جارٍ إنشاء النسخة الاحتياطية…</string>
     <string name="backup_created">أُنشئت النسخة الاحتياطية</string>
     <string name="backup_failed">تعذّر إنشاء النسخة الاحتياطية.</string>
     <string name="backup_list_title">نسخك الاحتياطية</string>
+    <string name="cd_backup_restore">استعادة النسخة الاحتياطية بتاريخ %1$s</string>
     <string name="backup_list_empty">لا توجد نسخ احتياطية بعد.</string>
     <string name="backup_list_failed">تعذّر تحميل نسخك الاحتياطية.</string>
     <string name="cd_backup_delete">حذف النسخة الاحتياطية بتاريخ %1$s</string>
@@ -458,6 +460,7 @@
     <string name="backup_permission_action">السماح بالوصول</string>
     <string name="backup_auto_title">النسخ الاحتياطي التلقائي</string>
     <string name="backup_auto_off">متوقف</string>
+    <string name="backup_auto_held">النسخ التلقائي متوقف مؤقتًا، لأن البيانات على هذا الجهاز تعذّرت قراءتها. يُستأنف بعد أن تستعيد نسخة احتياطية أو تنشئ واحدة بنفسك.</string>
     <string name="backup_auto_daily">كل يوم</string>
     <string name="backup_auto_weekly">كل أسبوع</string>
     <string name="backup_auto_wifi">عبر Wi-Fi فقط</string>
@@ -470,7 +473,7 @@
     <string name="backup_file_save_failed">تعذّر حفظ ملف النسخة الاحتياطية.</string>
     <string name="backup_file_read_failed">تعذّرت قراءة هذا الملف.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال ٧ أيام.</string>
+    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
     <string name="restore_undo_title">التراجع عن آخر استعادة؟</string>
     <string name="restore_undo_message">في %1$s حلّت نسخة مستعادة محل البيانات على هذا الجهاز. يُحتفظ بالبيانات السابقة لمدة %2$d أيام.</string>
     <string name="restore_undo_action">التراجع عن الاستعادة</string>
@@ -480,7 +483,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">حذف كل بياناتي؟</string>
-    <string name="delete_data_message">ستُحذف نهائيًا كل محافظك ومعاملاتك وفئاتك الخاصة على هذا الجهاز، وسيُسجَّل خروجك.</string>
+    <string name="delete_data_message">ستُحذف نهائيًا كل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك الخاصة على هذا الجهاز، وسيُسجَّل خروجك.</string>
     <string name="delete_data_drive">حذف نسخي الاحتياطية على Google Drive أيضًا</string>
     <string name="delete_data_word">حذف</string>
     <string name="delete_data_type_word">اكتب «%1$s» للتأكيد</string>
@@ -503,8 +506,8 @@
     <string name="category_name_label">اسم الفئة</string>
     <string name="category_name_hint">مثال: الهوايات</string>
     <string name="category_type_locked_hint">لا يمكن تغيير النوع، لأن معاملات قد تستخدم هذه الفئة بالفعل.</string>
-    <string name="category_icon_label">الرمز</string>
-    <string name="category_icon_choose">اختر رمزًا</string>
+    <string name="category_icon_label">الأيقونة</string>
+    <string name="category_icon_choose">اختر أيقونة</string>
     <string name="category_color_label">اللون</string>
     <string name="category_color_choose">اختر لونًا</string>
     <string name="category_submit">إنشاء الفئة</string>
@@ -538,7 +541,7 @@
     <string name="currency_default">العملة الافتراضية</string>
     <string name="currency_no_rate">لم يُحدَّد سعر صرف</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">⁦١ %1$s = %2$s %3$s⁩</string>
+    <string name="currency_rate_value">⁦%4$d %1$s = %2$s %3$s⁩</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s، %2$s</string>
     <string name="cd_currency_more">خيارات أخرى لعملة %1$s</string>
@@ -548,7 +551,7 @@
     <string name="currency_default_changed">أصبحت %1$s العملة الافتراضية</string>
     <string name="currency_default_failed">تعذّر تغيير العملة الافتراضية.</string>
     <string name="currency_delete_title">حذف %1$s؟</string>
-    <string name="currency_delete_message">لا يمكن حذف عملة تستخدمها محفظة.</string>
+    <string name="currency_delete_message">إذا كانت محفظة أو ميزانية أو دين يستخدم هذه العملة، فلا يمكن حذفها.</string>
     <string name="currency_deleted">حُذفت %1$s</string>
     <string name="currency_delete_failed">تعذّر حذف العملة.</string>
     <string name="currency_add_title">إضافة عملة</string>
@@ -559,7 +562,7 @@
     <string name="currency_name_hint">مثال: الجنيه الإسترليني</string>
     <string name="currency_symbol_label">العلامة</string>
     <string name="currency_symbol_hint">مثال: £</string>
-    <string name="currency_rate_label">سعر الصرف مقابل ١ %1$s</string>
+    <string name="currency_rate_label">سعر الصرف مقابل %2$d %1$s</string>
     <string name="currency_rate_hint">كم تساوي وحدة واحدة من عملتك الافتراضية بهذه العملة.</string>
     <string name="currency_default_rate_hint">هذه عملتك الافتراضية. تُحدَّد أسعار العملات الأخرى مقابلها.</string>
     <string name="rates_auto_title">تحديث الأسعار كل يوم</string>
@@ -638,6 +641,7 @@
     <string name="debt_payment_delete_failed">تعذّر حذف الدفعة.</string>
     <string name="error_person_required">أدخل اسمًا.</string>
     <string name="error_debt_not_found">هذا الدين لم يعد موجودًا.</string>
+    <string name="error_debt_not_open">سُوّي هذا الدين أو حُذف من قبل.</string>
     <string name="error_payment_too_large">هذا أكثر مما تبقّى من الدين.</string>
     <string name="error_wallet_currency_differs">اختر محفظة بعملة الدين.</string>
     <string name="error_transaction_belongs_to_debt">هذه المعاملة تابعة لدين. غيّرها من صفحة الديون.</string>
@@ -661,8 +665,11 @@
     <string name="recurring_empty_title">لا شيء يتكرر بعد</string>
     <string name="recurring_empty_message">أضف الإيجار أو الراتب أو اشتراكًا مرة واحدة. يسجّله التطبيق في كل موعد عند فتحه في المرة التالية.</string>
     <string name="recurring_load_failed">تعذّر تحميل معاملاتك المتكررة.</string>
-    <string name="recurring_add">إضافة متكررة</string>
-    <string name="recurring_edit">تعديل المتكررة</string>
+    <string name="recurring_add">إضافة معاملة متكررة</string>
+    <string name="recurring_backlog_title">إضافة المعاملات السابقة؟</string>
+    <string name="recurring_backlog_message">التاريخ الذي اخترته في الماضي. عدد المعاملات التي ستُضاف فورًا عن المواعيد منذ ذلك الحين: %1$d.</string>
+    <string name="recurring_backlog_confirm">إضافتها</string>
+    <string name="recurring_edit">تعديل المعاملة المتكررة</string>
     <string name="recurring_submit">إنشاء</string>
     <string name="recurring_description_hint">مثال: الإيجار</string>
     <string name="recurring_frequency_label">التكرار</string>
@@ -689,7 +696,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">على جهازك</string>
-    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك على هذا الجهاز في قاعدة بيانات مشفّرة. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني وصورتك الشخصية، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>
+    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتُحذف بعد أسبوع البيانات التي حلّت محلها نسخة مستعادة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني وصورتك الشخصية، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>
     <string name="privacy_drive_title">النسخ الاحتياطية على Google Drive</string>
     <string name="privacy_drive_text">تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. لا يرى التطبيق ملفاتك الأخرى هناك، ولا يرى أحد غيرك نسخك الاحتياطية.</string>
     <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>

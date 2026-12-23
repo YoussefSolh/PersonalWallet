@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -54,7 +55,8 @@ class AddTransactionViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
-    private val updateTransactionUseCase: UpdateTransactionUseCase
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddTransactionUiState())
@@ -89,8 +91,39 @@ class AddTransactionViewModel @Inject constructor(
                 .catch { e -> _uiState.update { it.copy(loadError = e.toUiText(R.string.transaction_load_failed)) } }
                 .collect { wallets -> _uiState.update { it.copy(allWallets = wallets) } }
         }
-        if (transactionId != null) loadTransaction(transactionId)
+        if (transactionId != null) loadTransaction(transactionId) else restoreForm()
+        savedState.keepForm {
+            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
+                mapOf(
+                    "type" to it.type.name,
+                    "amount" to it.amount,
+                    "description" to it.description,
+                    "category" to it.categoryId,
+                    "destination" to it.destinationWalletId,
+                    "timestamp" to it.timestamp.toString()
+                )
+            }
+        }
     }
+
+    private fun restoreForm() {
+        val form = savedState.keptForm() ?: return
+        val type = form["type"]?.let { TransactionType.valueOf(it) } ?: return
+        selectedType.value = type
+        _uiState.update {
+            it.copy(
+                type = type,
+                amount = form["amount"].orEmpty(),
+                description = form["description"].orEmpty(),
+                categoryId = form["category"],
+                destinationWalletId = form["destination"],
+                timestamp = form["timestamp"]?.toLongOrNull() ?: it.timestamp
+            )
+        }
+    }
+
+    /** A category made from this form, for the type it has. */
+    fun onCategoryCreated(categoryId: String) = _uiState.update { it.copy(categoryId = categoryId, categoryError = null) }
 
     /** The categories the user can pick for [type]. Transfers have none. */
     private fun categoriesFor(type: TransactionType): Flow<List<Category>> =
@@ -128,6 +161,7 @@ class AddTransactionViewModel @Inject constructor(
                         isDebt = transaction.isDebt
                     )
                 }
+                restoreForm()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

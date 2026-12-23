@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet.data.local
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import java.io.File
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import android.content.Context
@@ -43,7 +48,12 @@ class UserPreferences @Inject constructor(
     private val context: Context
 ) : BackupTimeStore {
     companion object {
-        private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+        private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+            name = "user_preferences",
+            // An unreadable file would otherwise fail every start of the app. The settings are
+            // lost, the data is not: the guest id is kept a second time, see readGuestIdCopy
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+        )
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val RESTORE_PROMPTED_EMAIL_KEY = stringPreferencesKey("restore_prompted_email")
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
@@ -51,11 +61,12 @@ class UserPreferences @Inject constructor(
         private fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
         private fun restoreTimeKey(userId: String) = longPreferencesKey("restore_time_$userId")
         private val MOVE_DATA_ANSWERED_KEY = stringSetPreferencesKey("move_data_answered")
-        private val AUTO_BACKUP_INTERVAL_KEY = stringPreferencesKey("auto_backup_interval")
-        private val AUTO_BACKUP_WIFI_KEY = booleanPreferencesKey("auto_backup_wifi_only")
-        private val AUTO_BACKUP_FAILED_KEY = booleanPreferencesKey("auto_backup_failed")
+        private fun autoBackupIntervalKey(userId: String) = stringPreferencesKey("auto_backup_interval_$userId")
+        private fun autoBackupWifiKey(userId: String) = booleanPreferencesKey("auto_backup_wifi_only_$userId")
+        private fun autoBackupFailedKey(userId: String) = booleanPreferencesKey("auto_backup_failed_$userId")
         private val AUTO_RATES_KEY = booleanPreferencesKey("auto_exchange_rates")
         private val RATES_UPDATED_KEY = longPreferencesKey("exchange_rates_updated_at")
+        private val RATES_TRIED_KEY = longPreferencesKey("exchange_rates_tried_at")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
@@ -91,28 +102,56 @@ class UserPreferences @Inject constructor(
     val ratesUpdatedAt: Flow<Long?> = context.dataStore.data.map { it[RATES_UPDATED_KEY] }
 
     suspend fun setRatesUpdatedAt(time: Long) {
-        context.dataStore.edit { it[RATES_UPDATED_KEY] = time }
-    }
-
-    val autoBackup: Flow<AutoBackupSettings> = context.dataStore.data.map { preferences ->
-        val stored = preferences[AUTO_BACKUP_INTERVAL_KEY]
-        AutoBackupSettings(
-            interval = AutoBackupInterval.entries.firstOrNull { it.name == stored } ?: AutoBackupInterval.OFF,
-            wifiOnly = preferences[AUTO_BACKUP_WIFI_KEY] ?: true,
-            lastFailed = preferences[AUTO_BACKUP_FAILED_KEY] ?: false
-        )
-    }
-
-    suspend fun setAutoBackup(settings: AutoBackupSettings) {
         context.dataStore.edit {
-            it[AUTO_BACKUP_INTERVAL_KEY] = settings.interval.name
-            it[AUTO_BACKUP_WIFI_KEY] = settings.wifiOnly
-            it[AUTO_BACKUP_FAILED_KEY] = settings.lastFailed
+            it[RATES_UPDATED_KEY] = time
+            it[RATES_TRIED_KEY] = time
         }
     }
 
-    suspend fun setAutoBackupFailed(failed: Boolean) {
-        context.dataStore.edit { it[AUTO_BACKUP_FAILED_KEY] = failed }
+    /** When the daily update last ran, whether or not the service had the rates. */
+    val ratesTriedAt: Flow<Long?> = context.dataStore.data.map { it[RATES_TRIED_KEY] }
+
+    suspend fun setRatesTriedAt(time: Long) {
+        context.dataStore.edit { it[RATES_TRIED_KEY] = time }
+    }
+
+    /** Automatic backups go to the Drive of one account, so each account has its own setting. */
+    fun autoBackup(userId: String): Flow<AutoBackupSettings> = context.dataStore.data.map { preferences ->
+        val stored = preferences[autoBackupIntervalKey(userId)]
+        AutoBackupSettings(
+            interval = AutoBackupInterval.entries.firstOrNull { it.name == stored } ?: AutoBackupInterval.OFF,
+            wifiOnly = preferences[autoBackupWifiKey(userId)] ?: true,
+            lastFailed = preferences[autoBackupFailedKey(userId)] ?: false
+        )
+    }
+
+    suspend fun setAutoBackup(userId: String, settings: AutoBackupSettings) {
+        context.dataStore.edit {
+            it[autoBackupIntervalKey(userId)] = settings.interval.name
+            it[autoBackupWifiKey(userId)] = settings.wifiOnly
+            it[autoBackupFailedKey(userId)] = settings.lastFailed
+        }
+    }
+
+    suspend fun setAutoBackupFailed(userId: String, failed: Boolean) {
+        context.dataStore.edit { it[autoBackupFailedKey(userId)] = failed }
+    }
+
+    /** See [DatabaseRecovery.isAutoBackupHeld]. */
+    fun isAutoBackupHeld(): Boolean = DatabaseRecovery.isAutoBackupHeld(context)
+
+    override suspend fun releaseAutoBackup() = DatabaseRecovery.releaseAutoBackup(context)
+
+    /** Removes everything that is stored under the user's id. */
+    suspend fun forget(userId: String) {
+        context.dataStore.edit {
+            it.remove(lastBackupTimeKey(userId))
+            it.remove(restoreTimeKey(userId))
+            it.remove(autoBackupIntervalKey(userId))
+            it.remove(autoBackupWifiKey(userId))
+            it.remove(autoBackupFailedKey(userId))
+            it[MOVE_DATA_ANSWERED_KEY] = it[MOVE_DATA_ANSWERED_KEY].orEmpty() - userId
+        }
     }
 
     /** Whether the account was already asked if it wants this device's guest wallets. */
@@ -125,7 +164,30 @@ class UserPreferences @Inject constructor(
 
     /** Returns this device's guest id, creating and storing one on first use. */
     suspend fun getOrCreateGuestUserId(): String = guestIdMutex.withLock {
-        getGuestUserId() ?: "guest_${UUID.randomUUID()}".also { setGuestUserId(it) }
+        val stored = getGuestUserId()
+        val id = stored ?: readGuestIdCopy() ?: "guest_${UUID.randomUUID()}"
+        if (stored == null) setGuestUserId(id)
+        if (!guestIdCopied) {
+            writeGuestIdCopy(id)
+            guestIdCopied = true
+        }
+        id
+    }
+
+    /**
+     * A guest's wallets belong to this id. It is kept in a file of its own as well, so that
+     * they are not lost to view when the settings file is damaged.
+     */
+    private val guestIdFile = File(context.noBackupFilesDir, "guest_id")
+    private var guestIdCopied = false
+
+    private suspend fun readGuestIdCopy(): String? = withContext(Dispatchers.IO) {
+        runCatching { guestIdFile.readText().trim().takeIf { it.startsWith("guest_") } }.getOrNull()
+    }
+
+    private suspend fun writeGuestIdCopy(id: String) = withContext(Dispatchers.IO) {
+        runCatching { if (readGuestIdCopy() != id) guestIdFile.writeText(id) }
+        Unit
     }
 
     /** Time of the account's last successful Drive backup, or null. */

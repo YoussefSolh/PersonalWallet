@@ -48,9 +48,9 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * App lock: fingerprint, face, or the device PIN/pattern/password.
  *
- * Unlocking lasts for the life of the process. Leaving the app for longer than
- * [RELOCK_AFTER_MS] locks it again; the grace period covers the Google sign-in screen,
- * the share sheet and the device credential screen itself.
+ * Leaving the app locks it again. Only when the app itself opened something else, such as
+ * the Google sign-in screen, the share sheet or a file picker, there is time to come back:
+ * [RELOCK_AFTER_MS], asked for with [expectReturn].
  */
 object AppLock {
     private const val AUTHENTICATORS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
@@ -64,6 +64,10 @@ object AppLock {
     private val _unlocked = MutableStateFlow(false)
     val unlocked: StateFlow<Boolean> = _unlocked.asStateFlow()
     private var leftAt = 0L
+    private var returnExpected = false
+
+    /** The time since the phone was started, so tests can set it. */
+    internal var clock: () -> Long = SystemClock::elapsedRealtime
 
     fun isAvailable(context: Context): Boolean =
         BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS
@@ -73,14 +77,20 @@ object AppLock {
     }
 
     fun onAppHidden() {
-        leftAt = SystemClock.elapsedRealtime()
+        leftAt = clock()
     }
 
     fun onAppShown() {
-        if (leftAt != 0L && SystemClock.elapsedRealtime() - leftAt > RELOCK_AFTER_MS) {
+        if (leftAt != 0L && (!returnExpected || clock() - leftAt > RELOCK_AFTER_MS)) {
             _unlocked.value = false
         }
         leftAt = 0L
+        returnExpected = false
+    }
+
+    /** Call this right before the app opens a screen of another app that leads back here. */
+    fun expectReturn() {
+        returnExpected = true
     }
 
     /**
@@ -93,15 +103,19 @@ object AppLock {
         onSuccess: () -> Unit,
         onError: (String) -> Unit = {}
     ) {
+        // On older Android versions the PIN is asked for on a screen of its own
+        expectReturn()
         val prompt = BiometricPrompt(
             activity,
             ContextCompat.getMainExecutor(activity),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    returnExpected = false
                     onSuccess()
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    returnExpected = false
                     if (errorCode !in CLOSED_BY_USER) onError(errString.toString())
                 }
             }

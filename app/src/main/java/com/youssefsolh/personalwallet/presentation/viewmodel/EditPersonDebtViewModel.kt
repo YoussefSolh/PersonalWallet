@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -38,7 +39,8 @@ class EditPersonDebtViewModel @Inject constructor(
     private val debtRepository: PersonDebtRepository,
     private val currencyRepository: CurrencyRepository,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
-    private val personDebtUseCase: PersonDebtUseCase
+    private val personDebtUseCase: PersonDebtUseCase,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditPersonDebtUiState())
@@ -52,6 +54,20 @@ class EditPersonDebtViewModel @Inject constructor(
         if (started) return
         started = true
         this.debtId = debtId
+        savedState.keepForm {
+            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
+                mapOf(
+                    "direction" to it.direction.name,
+                    "person" to it.person,
+                    "amount" to it.amount,
+                    "wallet" to it.walletId,
+                    "currency" to it.currencyCode,
+                    "description" to it.description,
+                    "date" to it.date.toString(),
+                    "due" to it.dueDate?.toString()
+                )
+            }
+        }
         viewModelScope.launch {
             resultOf {
                 if (debtId != null) {
@@ -81,9 +97,26 @@ class EditPersonDebtViewModel @Inject constructor(
                         )
                     }
                 }
+                restoreForm()
             }.onFailure { e ->
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.debts_load_failed)) }
             }
+        }
+    }
+
+    private fun restoreForm() {
+        val form = savedState.keptForm() ?: return
+        _uiState.update {
+            it.copy(
+                direction = form["direction"]?.let { name -> DebtDirection.valueOf(name) } ?: it.direction,
+                person = form["person"].orEmpty(),
+                amount = form["amount"].orEmpty(),
+                walletId = form["wallet"],
+                currencyCode = form["currency"],
+                description = form["description"].orEmpty(),
+                date = form["date"]?.toLongOrNull() ?: it.date,
+                dueDate = form["due"]?.toLongOrNull()
+            )
         }
     }
 

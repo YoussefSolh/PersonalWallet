@@ -1,5 +1,16 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +29,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -77,7 +87,12 @@ fun AllTransactionsContent(
     onLoadMore: () -> Unit,
     onRetry: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    var message by remember { mutableStateOf<UiText?>(null) }
+    SnackbarMessageEffect(message, snackbarHostState, onConsumed = { message = null })
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.transactions_title)) },
@@ -96,7 +111,7 @@ fun AllTransactionsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                placeholder = { Text(stringResource(R.string.wallet_search_hint)) },
+                label = { Text(stringResource(R.string.wallet_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = if (state.query.isEmpty()) {
                     null
@@ -113,19 +128,20 @@ fun AllTransactionsContent(
             Row(
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState())
+                    .selectableGroup()
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                ChoiceChip(
                     selected = state.type == null,
                     onClick = { onTypeSelected(null) },
-                    label = { Text(stringResource(R.string.filter_all)) }
+                    label = stringResource(R.string.filter_all)
                 )
                 TransactionType.entries.forEach { type ->
-                    FilterChip(
+                    ChoiceChip(
                         selected = state.type == type,
                         onClick = { onTypeSelected(type) },
-                        label = { Text(stringResource(type.labelRes())) }
+                        label = stringResource(type.labelRes())
                     )
                 }
             }
@@ -157,7 +173,14 @@ fun AllTransactionsContent(
                         TransactionRow(
                             row = row.item,
                             walletName = row.walletName ?: stringResource(R.string.wallet_deleted_name),
-                            onClick = { onOpenTransaction(row.item.currentWalletId, row.item.transaction.id) }
+                            onClick = {
+                                val transaction = row.item.transaction
+                                if (transaction.categoryId in SystemCategories.personDebtIds) {
+                                    message = uiText(R.string.error_transaction_belongs_to_debt)
+                                } else {
+                                    onOpenTransaction(row.item.currentWalletId, transaction.id)
+                                }
+                            }
                         )
                     }
                     if (state.hasMore) {

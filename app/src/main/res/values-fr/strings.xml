@@ -39,7 +39,7 @@
     <string name="error_debt_settled_delete">Cette dette a été réglée. Supprimez d\'abord son règlement.</string>
     <string name="error_debt_settled_edit">Cette dette a été réglée. Supprimez son règlement avant de modifier le montant, le type ou les portefeuilles.</string>
     <string name="error_settlement_edit">Ce transfert règle une dette. Au lieu de modifier le montant, le type ou les portefeuilles, supprimez-le et réglez de nouveau la dette.</string>
-    <string name="error_currency_in_use">Cette devise est utilisée par un portefeuille et ne peut pas être supprimée.</string>
+    <string name="error_currency_in_use">Cette devise est encore utilisée par un portefeuille, un budget ou une dette et ne peut pas être supprimée.</string>
     <string name="error_currency_not_deletable">Cette devise ne peut pas être supprimée.</string>
     <string name="error_currency_no_rate">Cette devise n\'a pas de taux de change.</string>
     <string name="error_not_signed_in">Vous n\'êtes pas connecté.</string>
@@ -149,14 +149,15 @@
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Saisissez un montant.</string>
     <string name="error_amount_invalid">Saisissez un nombre valide.</string>
-    <string name="error_amount_decimals">Utilisez au maximum 2 décimales.</string>
-    <string name="error_amount_ambiguous">Écrivez les milliers sans séparateur, par exemple 1500.</string>
+    <string name="error_amount_decimals">Utilisez au maximum %1$d décimales.</string>
+    <string name="cd_amount_change_sign">Basculer entre plus et moins</string>
+    <string name="error_amount_ambiguous">Écrivez les milliers sans séparateur, par exemple %1$d.</string>
     <string name="error_amount_not_positive">Saisissez un montant supérieur à zéro.</string>
 
     <!-- Periods for filtering a list of transactions -->
     <string name="period_all">Toute la période</string>
     <string name="period_this_month">Ce mois-ci</string>
-    <string name="period_last_30_days">30 derniers jours</string>
+    <string name="period_last_30_days">%1$d derniers jours</string>
     <string name="period_this_year">Cette année</string>
 
     <!-- Add or edit a wallet -->
@@ -171,7 +172,7 @@
     <string name="wallet_currency_locked_hint">Non modifiable, car ce portefeuille contient des transactions.</string>
     <string name="add_wallet_submit">Créer le portefeuille</string>
     <string name="error_wallet_name_required">Saisissez un nom de portefeuille.</string>
-    <string name="error_wallet_name_short">Utilisez au moins 2 caractères.</string>
+    <string name="error_wallet_name_short">Utilisez au moins %1$d caractères.</string>
     <string name="error_currency_required">Choisissez une devise.</string>
     <string name="wallet_save_failed">Impossible d\'enregistrer le portefeuille.</string>
     <string name="wallet_load_failed">Impossible de charger ce portefeuille.</string>
@@ -355,7 +356,7 @@
         <item quantity="other">Cet appareil contient %1$d portefeuilles créés sans connexion. Les déplacer vers %2$s, avec leurs transactions et vos propres catégories ? Si vous les gardez séparés, ils restent disponibles en mode invité.</item>
     </plurals>
     <string name="move_data_confirm">Déplacer</string>
-    <string name="move_data_keep">Garder séparé</string>
+    <string name="move_data_keep">Garder à part</string>
     <string name="move_data_progress">Déplacement…</string>
     <string name="move_data_failed">Impossible de déplacer les portefeuilles. Rien n\'a été modifié.</string>
 
@@ -366,7 +367,7 @@
     <string name="restore_failed">Impossible de restaurer la sauvegarde. Vos données sur cet appareil n\'ont pas été modifiées.</string>
     <string name="restore_confirm">Restaurer</string>
     <string name="restore_confirm_title">Restaurer cette sauvegarde ?</string>
-    <string name="restore_confirm_message">Vos portefeuilles, transactions et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant 7 jours.</string>
+    <string name="restore_confirm_message">Vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant %2$d jours.</string>
     <string name="restore_offer_title">Restaurer votre sauvegarde ?</string>
     <string name="restore_offer_message">Votre Google Drive contient une sauvegarde du %1$s.</string>
     <plurals name="restore_offer_replaces">
@@ -422,12 +423,13 @@
     <string name="sign_out_failed">Impossible de se déconnecter. Veuillez réessayer.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Les sauvegardes sont enregistrées dans un dossier privé de l\'application sur votre Google Drive. Les %1$d plus récentes sont conservées.</string>
+    <string name="backup_message">Les sauvegardes sont enregistrées dans un dossier privé de l\'application sur votre Google Drive. Les %1$d plus récentes de cet appareil sont conservées.</string>
     <string name="backup_now">Sauvegarder maintenant</string>
     <string name="backup_progress">Création de la sauvegarde…</string>
     <string name="backup_created">Sauvegarde créée</string>
     <string name="backup_failed">Impossible de créer la sauvegarde.</string>
     <string name="backup_list_title">Vos sauvegardes</string>
+    <string name="cd_backup_restore">Restaurer la sauvegarde du %1$s</string>
     <string name="backup_list_empty">Aucune sauvegarde.</string>
     <string name="backup_list_failed">Impossible de charger vos sauvegardes.</string>
     <string name="cd_backup_delete">Supprimer la sauvegarde du %1$s</string>
@@ -443,6 +445,7 @@
     <string name="backup_permission_action">Autoriser l\'accès</string>
     <string name="backup_auto_title">Sauvegarde automatique</string>
     <string name="backup_auto_off">Désactivée</string>
+    <string name="backup_auto_held">Les sauvegardes automatiques sont suspendues, car les données de cet appareil n\'ont pas pu être lues. Elles reprendront quand vous aurez restauré une sauvegarde ou en aurez créé une vous-même.</string>
     <string name="backup_auto_daily">Tous les jours</string>
     <string name="backup_auto_weekly">Toutes les semaines</string>
     <string name="backup_auto_wifi">Uniquement en Wi-Fi</string>
@@ -455,17 +458,17 @@
     <string name="backup_file_save_failed">Impossible d\'enregistrer le fichier de sauvegarde.</string>
     <string name="backup_file_read_failed">Impossible de lire ce fichier.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, transactions et catégories sur cet appareil. Vous pouvez annuler cette action pendant 7 jours.</string>
-    <string name="restore_undo_title">Annuler la dernière restauration ?</string>
+    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
+    <string name="restore_undo_title">Rétablir les données d\'avant la dernière restauration ?</string>
     <string name="restore_undo_message">Le %1$s, une restauration a remplacé les données de cet appareil. Les données remplacées sont conservées pendant %2$d jours.</string>
-    <string name="restore_undo_action">Annuler la restauration</string>
+    <string name="restore_undo_action">Rétablir les données</string>
     <string name="restore_undo_confirm">Les données d\'avant la restauration seront rétablies. Tout ce que vous avez ajouté depuis sera perdu.</string>
     <string name="restore_undone">Vos données précédentes sont rétablies</string>
-    <string name="restore_undo_failed">Impossible d\'annuler la restauration. Rien n\'a été modifié.</string>
+    <string name="restore_undo_failed">Impossible de rétablir les données. Rien n\'a été modifié.</string>
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Supprimer toutes mes données ?</string>
-    <string name="delete_data_message">Tous vos portefeuilles, transactions et catégories personnelles sur cet appareil seront définitivement supprimés, et vous serez déconnecté.</string>
+    <string name="delete_data_message">Tous vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories personnelles sur cet appareil seront définitivement supprimés, et vous serez déconnecté.</string>
     <string name="delete_data_drive">Supprimer aussi mes sauvegardes Google Drive</string>
     <string name="delete_data_word">SUPPRIMER</string>
     <string name="delete_data_type_word">Saisissez %1$s pour confirmer</string>
@@ -523,7 +526,7 @@
     <string name="currency_default">Devise par défaut</string>
     <string name="currency_no_rate">Aucun taux de change défini</string>
     <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">1 %1$s = %2$s %3$s</string>
+    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Plus d\'options pour %1$s</string>
@@ -533,7 +536,7 @@
     <string name="currency_default_changed">%1$s est désormais la devise par défaut</string>
     <string name="currency_default_failed">Impossible de changer la devise par défaut.</string>
     <string name="currency_delete_title">Supprimer %1$s ?</string>
-    <string name="currency_delete_message">Une devise utilisée par un portefeuille ne peut pas être supprimée.</string>
+    <string name="currency_delete_message">Si un portefeuille, un budget ou une dette utilise cette devise, elle ne peut pas être supprimée.</string>
     <string name="currency_deleted">Devise %1$s supprimée</string>
     <string name="currency_delete_failed">Impossible de supprimer la devise.</string>
     <string name="currency_add_title">Ajouter une devise</string>
@@ -544,7 +547,7 @@
     <string name="currency_name_hint">Par exemple : Livre sterling</string>
     <string name="currency_symbol_label">Symbole</string>
     <string name="currency_symbol_hint">Par exemple : £</string>
-    <string name="currency_rate_label">Taux de change pour 1 %1$s</string>
+    <string name="currency_rate_label">Taux de change pour %2$d %1$s</string>
     <string name="currency_rate_hint">Combien d\'unités de cette devise vous obtenez pour une unité de votre devise par défaut.</string>
     <string name="currency_default_rate_hint">C\'est votre devise par défaut. Les taux des autres devises sont définis par rapport à elle.</string>
     <string name="rates_auto_title">Actualiser les taux chaque jour</string>
@@ -620,6 +623,7 @@
     <string name="debt_payment_delete_failed">Impossible de supprimer le paiement.</string>
     <string name="error_person_required">Saisissez un nom.</string>
     <string name="error_debt_not_found">Cette dette n\'existe plus.</string>
+    <string name="error_debt_not_open">Cette dette a déjà été réglée ou supprimée.</string>
     <string name="error_payment_too_large">Ce montant dépasse ce qu\'il reste à rembourser.</string>
     <string name="error_wallet_currency_differs">Choisissez un portefeuille dans la devise de la dette.</string>
     <string name="error_transaction_belongs_to_debt">Cette transaction est liée à une dette. Modifiez-la dans Dettes.</string>
@@ -641,9 +645,12 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">Transactions récurrentes</string>
     <string name="recurring_empty_title">Aucune transaction récurrente</string>
-    <string name="recurring_empty_message">Ajoutez une seule fois un loyer, un salaire ou un abonnement. L\'application l\'enregistre à chaque échéance, dès que vous l\'ouvrez ensuite.</string>
+    <string name="recurring_empty_message">Ajoutez une seule fois un loyer, un salaire ou un abonnement. L\'application l\'ajoute à chaque échéance, à sa prochaine ouverture.</string>
     <string name="recurring_load_failed">Impossible de charger vos transactions récurrentes.</string>
     <string name="recurring_add">Ajouter une récurrence</string>
+    <string name="recurring_backlog_title">Ajouter les transactions passées ?</string>
+    <string name="recurring_backlog_message">La date choisie est passée. Transactions ajoutées immédiatement pour les échéances écoulées depuis : %1$d.</string>
+    <string name="recurring_backlog_confirm">Les ajouter</string>
     <string name="recurring_edit">Modifier la récurrence</string>
     <string name="recurring_submit">Créer</string>
     <string name="recurring_description_hint">Par exemple : Loyer</string>
@@ -666,12 +673,12 @@
 
     <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
     <string name="widget_description">Votre solde total. Le montant est masqué quand le verrouillage de l\'application est activé.</string>
-    <string name="widget_locked">Masqué : verrouillage activé</string>
+    <string name="widget_locked">Masqué : verrouillage activé</string>
     <string name="widget_open_app">Touchez pour ouvrir l\'application</string>
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>
-    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets et catégories sont conservés sur cet appareil, dans une base de données chiffrée. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom, votre adresse e-mail et votre photo de profil, pour distinguer les comptes et indiquer qui est connecté.</string>
+    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Les données remplacées par une restauration sont supprimées après une semaine. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom, votre adresse e-mail et votre photo de profil, pour distinguer les comptes et indiquer qui est connecté.</string>
     <string name="privacy_drive_title">Sauvegardes Google Drive</string>
     <string name="privacy_drive_text">Les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent, et personne d\'autre ne peut voir vos sauvegardes.</string>
     <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>

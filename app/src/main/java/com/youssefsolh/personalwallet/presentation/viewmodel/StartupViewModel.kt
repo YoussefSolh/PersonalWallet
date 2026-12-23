@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.data.util.CsvExporter
+import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.data.local.UserPreferences
@@ -46,7 +51,11 @@ class StartupViewModel @Inject constructor(
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
     private val backupRepository: BackupRepository,
     private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val autoBackupScheduler: AutoBackupScheduler,
+    private val csvExporter: CsvExporter,
+    private val choreSignal: ChoreSignal,
+    private val balanceWidgetUpdater: BalanceWidgetUpdater
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -59,7 +68,10 @@ class StartupViewModel @Inject constructor(
         viewModelScope.launch {
             state.first { it is StartupState.Ready }
             combine(authRepository.getCurrentUser(), shown) { user, count -> user?.id to count }
-                .collectLatest { (userId, _) -> if (userId != null) runChores() }
+                .collectLatest { (userId, _) ->
+                    scheduleAutoBackup(userId)
+                    if (userId != null) runChores()
+                }
         }
         viewModelScope.launch {
             _state.value = try {
@@ -76,24 +88,61 @@ class StartupViewModel @Inject constructor(
         }
     }
 
+    private var backupScheduledFor: String? = null
+
+    /** Each account decides for itself about automatic backups, and nobody signed in means none. */
+    private suspend fun scheduleAutoBackup(userId: String?) {
+        if (userId != null && userId == backupScheduledFor) return
+        resultOf {
+            autoBackupScheduler.apply(userId?.let { userPreferences.autoBackup(it).first() } ?: AutoBackupSettings())
+            backupScheduledFor = userId
+        }.onFailure { Log.w(TAG, "Scheduling automatic backups failed", it) }
+    }
+
     /**
-     * Small chores for whoever is signed in, each time the app comes to the front and
-     * right after signing in: adding recurring transactions that are due, dropping
-     * data that a restore replaced long ago, and, if the user wants it, the daily rates. A failure is logged and tried again next time.
+     * Small chores for whoever is signed in, each time the app comes to the front and right
+     * after signing in: adding recurring transactions that are due, clearing away data and
+     * files that are no longer needed, and, if the user wants it, the daily rates. A failure
+     * is logged and tried again next time.
      */
     private suspend fun runChores() {
         val now = System.currentTimeMillis()
-        addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
+        val added = addDueTransactionsUseCase(now)
+            .onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
+        // A failure may come after some were added
+        if (added.getOrDefault(1) > 0) announceChanges()
+
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
+        resultOf { csvExporter.deleteOld() }
+            .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
         // Last, because it can take as long as the network does
-        resultOf {
-            if (RateUpdateRule.isDue(userPreferences.autoRates.first(), userPreferences.ratesUpdatedAt.first(), now)) {
-                updateExchangeRatesUseCase(now).getOrThrow()
-                userPreferences.setRatesUpdatedAt(now)
-            }
-        }.onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
+        resultOf { updateRates(now) }
+            .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
     }
+
+    private suspend fun updateRates(now: Long) {
+        if (!RateUpdateRule.isDue(userPreferences.autoRates.first(), userPreferences.ratesTriedAt.first(), now)) return
+        try {
+            updateExchangeRatesUseCase(now).getOrThrow()
+            userPreferences.setRatesUpdatedAt(now)
+            announceChanges()
+        } catch (e: DomainException) {
+            // The service has no rate for the default currency. Asking again today changes nothing
+            userPreferences.setRatesTriedAt(now)
+            throw e
+        }
+    }
+
+    private fun announceChanges() {
+        choreSignal.onFinished()
+        balanceWidgetUpdater.updateSoon()
+    }
+
+    private var isFirstShow = true
+
+    /** True the first time it is asked in the life of the app's process. */
+    fun takeFirstShow(): Boolean = isFirstShow.also { isFirstShow = false }
 
     fun onAppShown() {
         shown.update { it + 1 }

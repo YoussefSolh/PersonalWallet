@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -14,8 +16,14 @@ class SettleDebtUseCase @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val transactionRunner: TransactionRunner
 ) {
-    suspend operator fun invoke(debtTransaction: Transaction): Result<Unit> = resultOf {
+    suspend operator fun invoke(debt: Transaction): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
+            // What is stored counts, not what the screen last saw: a second tap must not move
+            // the money back twice, and a deleted debt must not move any
+            val debtTransaction = transactionRepository.getTransactionById(debt.id)
+                ?.takeIf { it.isDebt && !it.debtSettled }
+                ?: throw DomainException(DomainError.DEBT_NOT_OPEN, "This debt was settled or deleted")
+
             // Create reverse transfer to settle the debt. Swapping the legs of the
             // original transfer returns exactly what was moved in each currency.
             val settlementTransaction = Transaction(

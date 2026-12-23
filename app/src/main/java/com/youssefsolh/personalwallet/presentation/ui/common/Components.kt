@@ -25,8 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,7 +41,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
-import kotlinx.coroutines.launch
 
 /** Centered spinner for a screen or list that is still loading. */
 @Composable
@@ -197,9 +194,12 @@ fun parseColorOrNull(hex: String?): Color? = try {
 }
 
 /**
- * Shows [message] in a snackbar once. The message is marked as consumed before it is
- * shown, so coming back to the screen does not show it a second time. With an
- * [actionLabel] the snackbar has a button, such as "Undo", that calls [onAction].
+ * Shows [message] in a snackbar. It counts as shown, and [onConsumed] is called, only once
+ * the snackbar has gone: when the phone is turned or the app is locked meanwhile, it comes
+ * back, together with its button. A newer message takes its place at once.
+ *
+ * With an [actionLabel] the snackbar has a button, such as "Undo", that calls [onAction].
+ * [actionKey] is what the button acts on; it tells two messages with the same text apart.
  */
 @Composable
 fun SnackbarMessageEffect(
@@ -207,25 +207,19 @@ fun SnackbarMessageEffect(
     snackbarHostState: SnackbarHostState,
     onConsumed: () -> Unit,
     actionLabel: String? = null,
+    actionKey: Any? = null,
     onAction: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val currentOnConsumed by rememberUpdatedState(onConsumed)
-    LaunchedEffect(message) {
-        if (message != null) {
-            val text = message.asString(context)
-            currentOnConsumed()
-            scope.launch {
-                val result = snackbarHostState.showSnackbar(
-                    message = text,
-                    actionLabel = actionLabel,
-                    // With something to tap it stays longer than a plain message, but not for ever
-                    duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short
-                )
-                // Deliberately the action that came with this message, not a later one
-                if (result == SnackbarResult.ActionPerformed) onAction()
-            }
-        }
+    LaunchedEffect(message, actionKey) {
+        if (message == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = message.asString(context),
+            actionLabel = actionLabel,
+            // With something to tap it stays longer than a plain message, but not for ever
+            duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short
+        )
+        if (result == SnackbarResult.ActionPerformed) onAction()
+        onConsumed()
     }
 }

@@ -83,7 +83,7 @@ class AddCurrencyViewModelTest {
         viewModel.save()
         advanceUntilIdle()
 
-        assertThat(state.rateError).isEqualTo(UiText.Resource(R.string.error_amount_ambiguous))
+        assertThat(state.rateError).isEqualTo(UiText.Resource(R.string.error_amount_ambiguous, listOf(1500)))
         assertThat(state.rateValue).isNull()
     }
 
@@ -154,5 +154,22 @@ class AddCurrencyViewModelTest {
         advanceUntilIdle()
 
         coVerify { currencyRepository.updateCurrency(match { it.isManualRate }) }
+    }
+
+    @Test
+    fun `a rate that arrived while the form was open is kept`() = runTest(testDispatcher) {
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        val updated = currencyRepository.getCurrencyByCode("EUR")!!.copy(exchangeRateToDefault = BigDecimal("0.81"), lastRateUpdate = 9L)
+        coEvery { currencyRepository.getCurrencyByCode("EUR") } returns updated
+        viewModel.onNameChanged("Euros")
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify {
+            currencyRepository.updateCurrency(
+                match { it.name == "Euros" && it.exchangeRateToDefault == BigDecimal("0.81") && it.lastRateUpdate == 9L }
+            )
+        }
     }
 }

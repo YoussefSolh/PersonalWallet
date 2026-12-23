@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
@@ -14,7 +16,8 @@ import javax.inject.Singleton
 
 @Singleton
 class CurrencyRepositoryImpl @Inject constructor(
-    private val currencyDao: CurrencyDao
+    private val currencyDao: CurrencyDao,
+    private val transactionRunner: TransactionRunner
 ) : CurrencyRepository {
 
     override fun getAllCurrencies(): Flow<List<Currency>> {
@@ -43,16 +46,14 @@ class CurrencyRepositoryImpl @Inject constructor(
         currencyDao.updateCurrency(currency.toEntity())
     }
 
-    override suspend fun deleteCurrency(code: String): Result<Unit> {
-        if (currencyDao.countWalletsUsingCurrency(code) > 0) {
-            return Result.failure(
-                DomainException(DomainError.CURRENCY_IN_USE, "$code is used by a wallet and cannot be deleted")
-            )
-        }
-        return if (currencyDao.deleteCurrency(code) > 0) {
-            Result.success(Unit)
-        } else {
-            Result.failure(DomainException(DomainError.CURRENCY_CANNOT_BE_DELETED, "$code cannot be deleted"))
+    override suspend fun deleteCurrency(code: String): Result<Unit> = resultOf {
+        transactionRunner.runInTransaction {
+            if (currencyDao.countUsesOfCurrency(code) > 0) {
+                throw DomainException(DomainError.CURRENCY_IN_USE, "$code is still used and cannot be deleted")
+            }
+            if (currencyDao.deleteCurrency(code) == 0) {
+                throw DomainException(DomainError.CURRENCY_CANNOT_BE_DELETED, "$code cannot be deleted")
+            }
         }
     }
 }

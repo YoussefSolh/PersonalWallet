@@ -20,7 +20,8 @@ import javax.inject.Inject
  * - The currency can only change while the wallet has no transactions, because
  *   existing amounts would otherwise be read in the wrong currency.
  * - A new balance is never written directly. The difference is recorded as a
- *   balance adjustment income or expense, so the history still adds up.
+ *   balance adjustment income or expense, so the history still adds up. Null leaves
+ *   the balance alone.
  */
 class EditWalletUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
@@ -31,7 +32,7 @@ class EditWalletUseCase @Inject constructor(
     suspend operator fun invoke(
         walletId: String,
         name: String,
-        balance: BigDecimal,
+        balance: BigDecimal?,
         currency: String
     ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
@@ -49,7 +50,7 @@ class EditWalletUseCase @Inject constructor(
                 stored.copy(name = name, currency = currency, updatedAt = System.currentTimeMillis())
             )
 
-            val difference = balance - stored.balance
+            val difference = if (balance != null) balance - stored.balance else BigDecimal.ZERO
             if (difference.signum() != 0) {
                 val isIncrease = difference.signum() > 0
                 addTransactionUseCase(

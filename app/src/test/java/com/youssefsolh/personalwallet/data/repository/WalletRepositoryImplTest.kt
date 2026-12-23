@@ -178,22 +178,6 @@ class WalletRepositoryImplTest {
     }
 
     @Test
-    fun `getWalletBalance should return flow of BigDecimal`() = runTest {
-        // Given
-        coEvery { walletDao.getWalletBalance("wallet1", USER_ID) } returns flowOf("1500.50")
-
-        // When
-        repository.getWalletBalance("wallet1").test {
-            val balance = awaitItem()
-
-            // Then
-            assertThat(balance).isEqualTo(BigDecimal("1500.50"))
-
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
     fun `getAllWallets should map multiple entities correctly`() = runTest {
         // Given
         val entities = listOf(
@@ -278,35 +262,4 @@ class WalletRepositoryImplTest {
         }
     }
 
-    @Test
-    fun `getWalletBalance should handle zero balance`() = runTest {
-        // Given
-        coEvery { walletDao.getWalletBalance("wallet1", USER_ID) } returns flowOf("0")
-
-        // When
-        repository.getWalletBalance("wallet1").test {
-            val balance = awaitItem()
-
-            // Then
-            assertThat(balance).isEqualTo(BigDecimal.ZERO)
-
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `getWalletBalance should handle negative balance`() = runTest {
-        // Given
-        coEvery { walletDao.getWalletBalance("wallet1", USER_ID) } returns flowOf("-50.25")
-
-        // When
-        repository.getWalletBalance("wallet1").test {
-            val balance = awaitItem()
-
-            // Then
-            assertThat(balance).isEqualTo(BigDecimal("-50.25"))
-
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
 }

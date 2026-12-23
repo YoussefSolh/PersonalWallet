@@ -68,8 +68,8 @@ class BackupViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { backupRepository.observeLastBackupTimestamp() } returns flowOf(null)
         every { backupRepository.observeUndoableRestore() } returns flowOf(null)
-        every { userPreferences.autoBackup } returns autoBackup
-        coEvery { userPreferences.setAutoBackup(any()) } answers { autoBackup.value = firstArg() }
+        every { userPreferences.autoBackup("u") } returns autoBackup
+        coEvery { userPreferences.setAutoBackup("u", any()) } answers { autoBackup.value = secondArg() }
         signIn(guest = false)
         coEvery { backupRepository.listDriveBackups() } returns Result.success(listOf(older, newer))
     }
@@ -172,5 +172,27 @@ class BackupViewModelTest {
         val expected = AutoBackupSettings(AutoBackupInterval.WEEKLY, wifiOnly = true, lastFailed = false)
         assertThat(state.autoBackup).isEqualTo(expected)
         verify { scheduler.apply(expected) }
+    }
+
+    @Test
+    fun `restoring from Drive, undoing it and deleting a backup`() = runTest(testDispatcher) {
+        coEvery { restoreDataUseCase("new") } returns Result.success(Unit)
+        coEvery { backupRepository.undoRestore() } returns Result.success(Unit)
+        coEvery { backupRepository.deleteDriveBackup("old") } returns Result.success(Unit)
+        viewModel
+        advanceUntilIdle()
+
+        viewModel.restoreFromDrive("new")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.restore_done))
+
+        viewModel.undoRestore()
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.restore_undone))
+
+        viewModel.deleteDriveBackup("old")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_deleted))
+        assertThat(state.backups).containsExactly(newer)
     }
 }

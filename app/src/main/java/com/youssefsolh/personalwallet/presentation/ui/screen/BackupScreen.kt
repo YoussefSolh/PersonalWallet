@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import android.app.Activity
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -109,16 +112,22 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
             onRestore = viewModel::restoreFromDrive,
             onDelete = viewModel::deleteDriveBackup,
             onReload = viewModel::loadDriveBackups,
-            onAllowAccess = { state.permissionRequest?.let { allowAccess.launch(it) } },
+            onAllowAccess = { state.permissionRequest?.let { leaving { allowAccess.launch(it) } } },
             onIntervalSelected = viewModel::setAutoBackupInterval,
             onWifiOnlyChanged = viewModel::setAutoBackupWifiOnly,
-            onSaveToFile = { saveFile.launch(backupFileName(System.currentTimeMillis())) },
-            onOpenFile = { openFile.launch(arrayOf("*/*")) },
+            onSaveToFile = { leaving { saveFile.launch(backupFileName(System.currentTimeMillis())) } },
+            onOpenFile = { leaving { openFile.launch(arrayOf("*/*")) } },
             onPickedFileAnswered = viewModel::onPickedFileAnswered,
             onUndoRestore = viewModel::undoRestore,
             onMessageShown = viewModel::clearMessage
         )
     )
+}
+
+/** Opens a screen of the system that comes back with an answer, without locking the app meanwhile. */
+private fun leaving(open: () -> Unit) {
+    AppLock.expectReturn()
+    open()
 }
 
 /** The same in every language, so the files sort by date. */
@@ -203,7 +212,8 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
                 R.string.restore_file_confirm_message,
                 formatDateTime(file.timestamp),
                 file.walletCount,
-                file.transactionCount
+                file.transactionCount,
+                BackupRepository.KEEP_REPLACED_DATA_DAYS
             ),
             confirmLabel = stringResource(R.string.restore_confirm),
             destructive = true,
@@ -253,15 +263,18 @@ private fun DriveCard(state: BackupUiState, actions: BackupActions) {
             Text(stringResource(R.string.backup_now))
         }
         HorizontalDivider()
-        AutoBackupChoice(state.autoBackup, actions)
+        AutoBackupChoice(state.autoBackup, state.isAutoBackupHeld, actions)
         HorizontalDivider()
         DriveBackupList(state, actions)
     }
 }
 
 @Composable
-private fun AutoBackupChoice(settings: AutoBackupSettings, actions: BackupActions) {
-    Text(text = stringResource(R.string.backup_auto_title), style = MaterialTheme.typography.titleSmall)
+private fun AutoBackupChoice(settings: AutoBackupSettings, isHeld: Boolean, actions: BackupActions) {
+    SectionHeading(stringResource(R.string.backup_auto_title))
+    if (isHeld && settings.interval != AutoBackupInterval.OFF) {
+        Text(stringResource(R.string.backup_auto_held), color = MaterialTheme.colorScheme.error)
+    }
     if (settings.lastFailed) {
         Text(stringResource(R.string.backup_auto_failed), color = MaterialTheme.colorScheme.error)
     }
@@ -311,26 +324,26 @@ private fun DriveBackupList(state: BackupUiState, actions: BackupActions) {
     var restoringId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Text(text = stringResource(R.string.backup_list_title), style = MaterialTheme.typography.titleSmall)
+    SectionHeading(stringResource(R.string.backup_list_title))
+    state.backups.forEach { backup ->
+        BackupRow(
+            backup = backup,
+            enabled = state.job == null,
+            onRestore = { restoringId = backup.id },
+            onDelete = { deletingId = backup.id }
+        )
+    }
     when {
-        state.backups.isNotEmpty() -> state.backups.forEach { backup ->
-            BackupRow(
-                backup = backup,
-                enabled = state.job == null,
-                onRestore = { restoringId = backup.id },
-                onDelete = { deletingId = backup.id }
-            )
-        }
+        state.isLoadingBackups -> if (state.backups.isEmpty()) ProgressRow(stringResource(R.string.state_loading))
 
-        state.isLoadingBackups -> ProgressRow(stringResource(R.string.state_loading))
-
+        // Also below a list from before, which may be out of date now
         state.backupsError != null -> {
             // The permission message above already says what is wrong
             if (state.permissionRequest == null) InlineError(state.backupsError)
             TextButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
         }
 
-        else -> Text(
+        state.backups.isEmpty() -> Text(
             text = stringResource(R.string.backup_list_empty),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -339,7 +352,7 @@ private fun DriveBackupList(state: BackupUiState, actions: BackupActions) {
     state.backups.firstOrNull { it.id == restoringId }?.let { backup ->
         ConfirmDialog(
             title = stringResource(R.string.restore_confirm_title),
-            message = stringResource(R.string.restore_confirm_message, formatDateTime(backup.timestamp)),
+            message = stringResource(R.string.restore_confirm_message, formatDateTime(backup.timestamp), BackupRepository.KEEP_REPLACED_DATA_DAYS),
             confirmLabel = stringResource(R.string.restore_confirm),
             destructive = true,
             onConfirm = {
@@ -376,7 +389,13 @@ private fun BackupRow(backup: DriveBackupInfo, enabled: Boolean, onRestore: () -
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        TextButton(onClick = onRestore, enabled = enabled) { Text(stringResource(R.string.restore_confirm)) }
+        val restoreDescription = stringResource(R.string.cd_backup_restore, date)
+        TextButton(
+            onClick = onRestore,
+            enabled = enabled,
+            // Every row has this button: say which backup it restores
+            modifier = Modifier.semantics { contentDescription = restoreDescription }
+        ) { Text(stringResource(R.string.restore_confirm)) }
         IconButton(onClick = onDelete, enabled = enabled) {
             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_backup_delete, date))
         }

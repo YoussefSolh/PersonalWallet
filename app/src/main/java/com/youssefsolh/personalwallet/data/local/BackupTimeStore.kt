@@ -12,4 +12,7 @@ interface BackupTimeStore {
     /** When a restore replaced data that is still kept, or null. */
     fun restoreTime(userId: String): Flow<Long?>
     suspend fun setRestoreTime(userId: String, time: Long?)
+
+    /** Lets automatic backups run again after [DatabaseRecovery] had stopped them. */
+    suspend fun releaseAutoBackup()
 }

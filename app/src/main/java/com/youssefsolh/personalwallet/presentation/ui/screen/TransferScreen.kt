@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -171,13 +172,11 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions, modif
             onValueChange = actions.onAmountChanged,
             label = stringResource(R.string.transaction_amount_label),
             currencySymbol = from?.currencySymbol.orEmpty(),
-            error = state.amountError,
-            hint = if (state.overdraws && from != null) {
-                stringResource(R.string.transfer_overdraw_warning, formatMoney(from.balance, from.currencySymbol))
-            } else {
-                null
-            }
+            error = state.amountError
         )
+        if (state.overdraws && from != null) {
+            WarningText(stringResource(R.string.transfer_overdraw_warning, formatMoney(from.balance, from.currencySymbol)))
+        }
 
         // Between currencies: what arrived, which the user can correct when the real rate differed
         if (state.isCrossCurrency && to != null) {

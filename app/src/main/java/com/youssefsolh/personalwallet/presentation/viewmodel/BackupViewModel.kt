@@ -57,12 +57,12 @@ class BackupViewModel @Inject constructor(
             backupRepository.observeUndoableRestore().collect { time -> _uiState.update { it.copy(undoableRestore = time) } }
         }
         viewModelScope.launch {
-            userPreferences.autoBackup.collect { settings -> _uiState.update { it.copy(autoBackup = settings) } }
-        }
-        viewModelScope.launch {
             val user = authRepository.getCurrentUser().first()
-            _uiState.update { it.copy(isGuest = user?.isGuest ?: true) }
+            _uiState.update { it.copy(isGuest = user?.isGuest ?: true, isAutoBackupHeld = userPreferences.isAutoBackupHeld()) }
             loadDriveBackups()
+            if (user != null) {
+                userPreferences.autoBackup(user.id).collect { settings -> _uiState.update { it.copy(autoBackup = settings) } }
+            }
         }
     }
 
@@ -93,7 +93,7 @@ class BackupViewModel @Inject constructor(
 
     fun backUpToDrive() = run(BackupJob.BACKING_UP, R.string.backup_failed) {
         backupDataUseCase().map {
-            userPreferences.setAutoBackupFailed(false)
+            authRepository.getCurrentUser().first()?.let { userPreferences.setAutoBackupFailed(it.id, false) }
             loadDriveBackups()
             uiText(R.string.backup_created)
         }
@@ -151,8 +151,9 @@ class BackupViewModel @Inject constructor(
 
     private fun changeAutoBackup(change: (AutoBackupSettings) -> AutoBackupSettings) {
         viewModelScope.launch {
-            val settings = change(userPreferences.autoBackup.first())
-            userPreferences.setAutoBackup(settings)
+            val userId = authRepository.getCurrentUser().first()?.id ?: return@launch
+            val settings = change(userPreferences.autoBackup(userId).first())
+            userPreferences.setAutoBackup(userId, settings)
             autoBackupScheduler.apply(settings)
         }
     }
@@ -168,7 +169,11 @@ class BackupViewModel @Inject constructor(
         _uiState.update { it.copy(job = job, message = null) }
         viewModelScope.launch {
             work().fold(
-                onSuccess = { message -> _uiState.update { it.copy(job = null, message = message) } },
+                onSuccess = { message ->
+                    _uiState.update {
+                        it.copy(job = null, message = message, isAutoBackupHeld = userPreferences.isAutoBackupHeld())
+                    }
+                },
                 onFailure = { e ->
                     Log.w(TAG, "$job failed", e)
                     _uiState.update {
@@ -205,6 +210,8 @@ data class BackupUiState(
     /** When a restore replaced data that can still be put back. */
     val undoableRestore: Long? = null,
     val autoBackup: AutoBackupSettings = AutoBackupSettings(),
+    /** Automatic backups wait, because data was lost on this device; see DatabaseRecovery. */
+    val isAutoBackupHeld: Boolean = false,
     /** The backups on Google Drive, newest first. */
     val backups: List<DriveBackupInfo> = emptyList(),
     val isLoadingBackups: Boolean = false,

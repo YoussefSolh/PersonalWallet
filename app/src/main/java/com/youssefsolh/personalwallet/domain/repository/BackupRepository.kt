@@ -23,7 +23,7 @@ interface BackupRepository {
     /** Deletes the data replaced by the last restore, so it can no longer be put back. */
     suspend fun discardReplacedData()
 
-    /** Deletes data replaced by a restore once it is too old to be brought back. */
+    /** Deletes data that restores replaced, of any account, once it is too old to be brought back. */
     suspend fun deleteExpiredReplacedData(now: Long)
     suspend fun getLastBackupTimestamp(): Long?
     fun observeLastBackupTimestamp(): Flow<Long?>

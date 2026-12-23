@@ -23,34 +23,16 @@ class AuthService @Inject constructor(
     }
 
     /**
-     * Google Sign-In Client configured for authentication
-     *
-     * Configuration:
-     * - requestIdToken: Required for backend authentication (from strings.xml)
-     * - requestEmail: To get user's email address
-     * - requestProfile: To get user's name and profile picture
+     * Asks for the name, the email address and the photo, and for the app's own folder in
+     * Google Drive. There is no server, so no token for one is asked for.
      */
     val googleSignInClient: GoogleSignInClient by lazy {
-        try {
-            val webClientId = context.getString(com.youssefsolh.personalwallet.R.string.default_web_client_id)
-
-            // Check if the web client ID is still the placeholder
-            if (webClientId == "YOUR_WEB_CLIENT_ID_HERE") {
-                Log.w(TAG, "Google Sign-In not configured: Web Client ID is still placeholder")
-            }
-
-            val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(webClientId)
-                .requestEmail()
-                .requestProfile()
-                .requestScopes(Scope(DriveScopes.DRIVE_APPDATA))
-                .build()
-
-            GoogleSignIn.getClient(context, gso)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error creating GoogleSignInClient", e)
-            throw e
-        }
+        val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .requestProfile()
+            .requestScopes(Scope(DriveScopes.DRIVE_APPDATA))
+            .build()
+        GoogleSignIn.getClient(context, options)
     }
 
     /**
@@ -75,7 +57,7 @@ class AuthService @Inject constructor(
         return User(
             id = account.id ?: account.email?.hashCode()?.toString() ?: "",
             email = account.email ?: "",
-            displayName = account.displayName ?: "Google User",
+            displayName = account.displayName,
             photoUrl = account.photoUrl?.toString(),
             isGuest = false
         )
@@ -93,28 +75,5 @@ class AuthService @Inject constructor(
             Log.e(TAG, "Error signing out", e)
             throw e
         }
-    }
-
-    /**
-     * Revoke access to the app
-     * This will disconnect the app from the user's Google account
-     */
-    suspend fun revokeAccess() {
-        try {
-            googleSignInClient.revokeAccess().await()
-            Log.d(TAG, "Access revoked successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error revoking access", e)
-            throw e
-        }
-    }
-
-    /**
-     * Check if Google Sign-In is properly configured
-     * @return true if configured, false if using placeholder
-     */
-    fun isGoogleSignInConfigured(): Boolean {
-        val webClientId = context.getString(com.youssefsolh.personalwallet.R.string.default_web_client_id)
-        return webClientId != "YOUR_WEB_CLIENT_ID_HERE"
     }
 }

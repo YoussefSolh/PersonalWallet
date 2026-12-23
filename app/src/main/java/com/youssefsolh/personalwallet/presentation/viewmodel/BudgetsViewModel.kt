@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import kotlinx.coroutines.flow.drop
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,13 +34,18 @@ import javax.inject.Inject
 class BudgetsViewModel @Inject constructor(
     private val getBudgetStatus: GetBudgetStatusUseCase,
     private val getCategories: GetCategoriesUseCase,
-    private val budgetRepository: BudgetRepository
+    private val budgetRepository: BudgetRepository,
+    choreSignal: ChoreSignal
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BudgetsUiState())
     val uiState: StateFlow<BudgetsUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
+
+    init {
+        viewModelScope.launch { choreSignal.finished.drop(1).collect { refresh() } }
+    }
 
     /** Reads everything again. The screen calls it each time it comes to the front. */
     fun refresh() {

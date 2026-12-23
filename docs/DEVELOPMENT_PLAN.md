@@ -384,6 +384,13 @@ them is not what you want.
 - **Languages.** The app follows the device unless a language is chosen in Settings. Portuguese is
   Brazilian and Chinese is simplified. Names the user typed, and the names of the two built-in
   currencies, are not translated. The translations need a native speaker's review (O12).
+- **App lock.** Leaving the app locks it at once. Only the screens the app itself opens (sign-in,
+  sharing, a file picker) leave 30 seconds to come back.
+- **Backups of several phones.** Each phone clears away only its own old backups on Drive.
+- **After lost data.** When the database could not be read and a new one was started, automatic
+  backups wait until a backup is restored or made by hand.
+- **Recurring transactions from the past.** A first date that makes more than one transaction due
+  asks before it adds them.
 - **CSV export** uses English headers and ISO dates in every language, so files stay
   readable by other programs.
 
@@ -453,14 +460,34 @@ The follow-ups from that review are done as well: undo for restores and deletes,
 permission from the backup screen, indices, long lists read in steps, backup files, the
 comparison with the period before, pinned actions, and cancellation in use cases.
 
+### Review of the finished app
+
+Four reviewers read the whole app: money and data, screens and state, wording and
+accessibility, security and release. The more serious findings, all fixed:
+
+- A debt between wallets could be settled twice, and saving a recurring transaction could add one again.
+- Changing a wallet's name could undo a transaction that was booked while the form was open.
+- A second tap on Back while a screen was closing could leave the app blank.
+- A currency could be deleted while a budget or a debt used it.
+- Android's device backup brought a Google sign-in back without its data.
+- Backups of a new or repaired phone could push out the good ones of another.
+- "Delete all my data" left exported files and set-aside databases behind.
+- Data that a restore replaced could stay longer than 7 days.
+
+The smaller ones are fixed too: search for %, _ and letters beyond A to Z, forms that forgot
+what was typed when Android closed the app, the undo message that vanished on rotation, a
+minus for keyboards without one, marks besides colour in charts and chips, and wording in all
+ten languages. The repositories are now tested on a real database, and screenshots are
+compared pixel by pixel.
+
 ### Security pass (4.9)
 
 | Checked | Result |
 |---|---|
-| Exported components | Of the app's own, only `MainActivity`. WorkManager adds a service and a receiver that only the system may call. The `FileProvider` is not exported and shares only the export folder in the cache. |
-| Android device backup | The database, its key and, since this pass, all settings are left out. |
+| Exported components | Of the app's own, only `MainActivity`. Libraries add a few more (WorkManager, Google sign-in, profile installer), each limited by a permission. The `FileProvider` is not exported and shares only the export folder in the cache. |
+| Android device backup | Off, and so is the transfer to a new phone. Settings without their data only did harm. |
 | Logs | Release builds have no debug logs, which name the account. What is left names no accounts, amounts or descriptions. |
-| Files | CSV exports live in the private cache and are deleted after a day. Backup files are written only where the user says. |
+| Files | CSV exports live in the private cache and are deleted after a day, or with all data. Backup files are written only where the user says. |
 | Screens | Screenshots and the recent-apps preview are blocked while app lock is on. |
 | Workflows | The CI workflow has no secrets and may only read the repository. The release workflow needs four secrets and creates the release with GitHub's own tool. |
 | Still open | `security-crypto`, which protects the database key, is no longer developed (A11). Replacing it needs a tested way to carry existing keys over. Legacy Google Sign-In (A12) should move to Credential Manager. Both need testing on a real phone with a real account. |

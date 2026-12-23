@@ -127,7 +127,7 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
     }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
-        captureRoboImage(filePath = "src/test/screenshots/${name}_${language.tag}.png") {
+        captureRoboImage(filePath = "src/test/screenshots/${name}_${language.tag}.png", roborazziOptions = EXACT) {
             PersonalWalletTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     content()

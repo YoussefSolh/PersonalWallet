@@ -121,4 +121,17 @@ class BudgetAndComparisonUseCaseTest {
     fun `without anything before there is no comparison`() = runTest {
         assertThat(compare(march1, march15, unit = null, now = march15 + day).getOrThrow()).isNull()
     }
+
+    @Test
+    fun `converted amounts add up to the total shown`() = runTest {
+        store.addCurrency("XYZ", "2")
+        store.addWallet("xyz", "0", "XYZ")
+        // 0.67 XYZ are 0.335 USD
+        for (id in listOf("a", "b", "c")) spend(id, "0.67", id, march1, wallet = "xyz")
+
+        val rows = amounts.load(march1, march15).rows
+
+        val perCategory = rows.groupBy { it.transaction.categoryId }.values.map { ReportAmounts.sum(it) }
+        assertThat(perCategory.reduce { a, b -> a + b }).isEqualTo(ReportAmounts.sum(rows))
+    }
 }

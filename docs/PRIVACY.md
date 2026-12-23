@@ -14,17 +14,21 @@ transactions, transfers and debts. This policy explains what the app does with y
 - **Your Google account details** (only if you sign in with Google): your account id, email
   address, name and profile photo. The app uses them to keep your records separate from
   other accounts on the same device and to show who is signed in.
-- **App settings**: theme, app lock on or off, automatic backup choices, the time of your
-  last backup, and a random id for guest mode.
+- **App settings**: theme, language, app lock on or off, automatic backup choices, daily
+  exchange rates on or off, when rates, backups and restores last happened, and a random id
+  for this installation, under which guest data is kept.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
-  the same encrypted database for 7 days so that you can undo the restore. Then they are deleted.
+  the same encrypted database for 7 days so that you can undo the restore. Then they are deleted, the
+  next time the app is opened.
 
 ## What leaves your device
 
 - **Google Drive backups.** If you sign in with Google and back up, the app uploads a copy
   of your financial records to the hidden app folder of **your own** Google Drive
   (the `drive.appdata` scope). The app cannot see any other files in your Drive, and
-  the developer cannot see your backups. The newest five backups are kept. Automatic
+  the developer cannot see your backups. The newest five backups of each
+  device are kept; their file names hold a short code made from the random id, which tells
+  your devices apart. Automatic
   backups are off until you turn them on.
 - **Google Sign-In.** Signing in goes through Google Play services under Google's own
   privacy policy.
@@ -40,7 +44,8 @@ SDKs and does not sell or share your data.
 ## Exports and backup files
 
 When you export transactions to CSV, the file is created on your device and shared only
-with the app you choose in the share sheet. A backup file is written only to the place you
+with the app you choose in the share sheet. The copy inside the app is deleted after a day,
+the next time the app is opened. A backup file is written only to the place you
 choose. Neither is encrypted, so keep them somewhere safe.
 
 ## Home-screen widget
@@ -50,13 +55,14 @@ the unlocked phone. While app lock is on the widget shows no amount.
 
 ## Device backups
 
-Android's own device backup does not include the encrypted database or its key, because
-they cannot be read on another device. Use the in-app Google Drive backup instead.
+The app takes no part in Android's own device backup or in the transfer to a new phone. The
+encrypted database could not be read there. Use the in-app Google Drive backup instead.
 
 ## Deleting your data
 
-- **Settings > Delete all my data** permanently removes your wallets, transactions and
-  custom categories from the device and, if you tick the option, your Google Drive backups.
+- **Settings > Delete all my data** permanently removes your wallets, transactions, debts,
+  budgets, recurring transactions and custom categories from the device, with exported files
+  and the settings kept for your account, and, if you tick the option, your Google Drive backups.
 - Individual backups can be deleted in **Settings > Backup and restore**.
 - Uninstalling the app removes everything stored on the device.
 - You can also remove the app's Drive data from Google Drive settings

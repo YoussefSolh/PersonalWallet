@@ -128,6 +128,7 @@ fun AddWalletContent(
                     ),
                     currencySymbol = state.selectedCurrency?.symbol.orEmpty(),
                     error = state.balanceError,
+                    allowNegative = true,
                     hint = if (state.isEditMode) stringResource(R.string.wallet_balance_adjust_hint) else null,
                     imeAction = ImeAction.Done
                 )

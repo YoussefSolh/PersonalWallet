@@ -436,4 +436,37 @@ class TransactionBalanceUseCasesTest {
 
     private fun <T> List<T>.randomOrNull(random: java.util.Random): T? =
         if (isEmpty()) null else this[random.nextInt(size)]
+
+    @Test
+    fun `settling a debt twice moves the money back once`() = runTest {
+        add(tx("debt", TransactionType.TRANSFER, "30", from = "usd", to = "usd2", isDebt = true)).getOrThrow()
+        val seenByTheScreen = store.transactions.getValue("debt")
+
+        settle(seenByTheScreen).getOrThrow()
+        assertEquals(true, settle(seenByTheScreen).isFailure)
+
+        assertBalance("100", "usd")
+        assertBalance("0", "usd2")
+        assertEquals(2, store.transactions.size)
+    }
+
+    @Test
+    fun `a debt that was deleted meanwhile can not be settled`() = runTest {
+        add(tx("debt", TransactionType.TRANSFER, "30", from = "usd", to = "usd2", isDebt = true)).getOrThrow()
+        val seenByTheScreen = store.transactions.getValue("debt")
+        delete(seenByTheScreen).getOrThrow()
+
+        assertEquals(true, settle(seenByTheScreen).isFailure)
+
+        assertBalance("100", "usd")
+        assertBalance("0", "usd2")
+    }
+
+    @Test
+    fun `without a usable rate a transfer arrives as it was sent, not as nothing`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "0.00", "XYZ")
+        add(tx("t", TransactionType.TRANSFER, "10", from = "usd", to = "xyz")).getOrThrow()
+        assertBalance("10", "xyz")
+    }
 }

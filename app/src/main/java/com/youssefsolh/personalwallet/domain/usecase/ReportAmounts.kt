@@ -55,7 +55,8 @@ class ReportAmounts @Inject constructor(
                     t.amount
                 } else {
                     converted = true
-                    currency.toDefault(t.amount)
+                    // To the cent, so that categories, steps and totals add up to each other
+                    currency.toDefault(t.amount).setScale(2, RoundingMode.HALF_UP)
                 }
                 Row(t, amount)
             }

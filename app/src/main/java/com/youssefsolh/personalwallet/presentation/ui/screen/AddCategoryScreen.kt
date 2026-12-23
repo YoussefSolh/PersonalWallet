@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -84,15 +86,20 @@ class AddCategoryActions(
 @Composable
 fun AddCategoryScreen(
     categoryId: String? = null,
+    initialType: TransactionType? = null,
+    onCreated: (categoryId: String, type: TransactionType) -> Unit = { _, _ -> },
     onNavigateBack: () -> Unit,
     viewModel: AddCategoryViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
-    LaunchedEffect(categoryId) { viewModel.start(categoryId) }
+    LaunchedEffect(categoryId) { viewModel.start(categoryId, initialType) }
     LaunchedEffect(state.isSaved) {
-        if (state.isSaved) currentOnNavigateBack()
+        if (state.isSaved) {
+            state.createdId?.let { onCreated(it, state.type) }
+            currentOnNavigateBack()
+        }
     }
 
     val actions = remember(viewModel) {
@@ -164,13 +171,16 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
                     imeAction = ImeAction.Done
                 )
                 Column {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         listOf(TransactionType.EXPENSE, TransactionType.INCOME).forEach { type ->
-                            FilterChip(
+                            ChoiceChip(
                                 selected = state.type == type,
                                 onClick = { actions.onTypeChanged(type) },
                                 enabled = !state.isEditMode || state.type == type,
-                                label = { Text(stringResource(type.labelRes())) }
+                                label = stringResource(type.labelRes())
                             )
                         }
                     }
@@ -227,7 +237,8 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = emoji, style = MaterialTheme.typography.headlineSmall)
+                        // Sized like the box around it, so that a large font setting does not cut it off
+                        Text(text = emoji, fontSize = with(LocalDensity.current) { 24.dp.toSp() })
                     }
                 }
             }

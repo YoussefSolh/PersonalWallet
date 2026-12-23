@@ -21,7 +21,7 @@ interface TransactionDao {
         AND (:categoryId IS NULL OR categoryId = :categoryId)
         AND (:startDate IS NULL OR timestamp >= :startDate)
         AND (:endDate IS NULL OR timestamp <= :endDate)
-        AND (:searchQuery IS NULL OR description LIKE '%' || :searchQuery || '%')
+        AND (:searchPattern IS NULL OR description LIKE :searchPattern ESCAPE '\')
         ORDER BY timestamp DESC
         LIMIT :limit
     """)
@@ -32,7 +32,7 @@ interface TransactionDao {
         categoryId: String? = null,
         startDate: Long? = null,
         endDate: Long? = null,
-        searchQuery: String? = null,
+        searchPattern: String? = null,
         limit: Int = NO_LIMIT
     ): Flow<List<TransactionEntity>>
 
@@ -41,7 +41,7 @@ interface TransactionDao {
         WHERE userId = :userId AND isDeleted = 0
         AND (:type IS NULL OR type = :type)
         AND (:startDate IS NULL OR timestamp >= :startDate)
-        AND (:searchQuery IS NULL OR description LIKE '%' || :searchQuery || '%')
+        AND (:searchPattern IS NULL OR description LIKE :searchPattern ESCAPE '\')
         ORDER BY timestamp DESC
         LIMIT :limit
     """)
@@ -49,7 +49,7 @@ interface TransactionDao {
         userId: String,
         type: String?,
         startDate: Long?,
-        searchQuery: String?,
+        searchPattern: String?,
         limit: Int
     ): Flow<List<TransactionEntity>>
 

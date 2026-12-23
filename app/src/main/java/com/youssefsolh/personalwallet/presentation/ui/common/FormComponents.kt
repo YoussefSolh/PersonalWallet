@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.BorderStroke
@@ -56,7 +61,7 @@ internal fun supportingLine(error: UiText?, hint: String?): (@Composable () -> U
     return { Text(text) }
 }
 
-/** A money field: number keyboard, the currency symbol in front, and an error or hint underneath. */
+/** A money field: number keyboard, with [allowNegative] a button for the sign, the currency symbol in front, and an error or hint underneath. */
 @Composable
 fun AmountField(
     value: String,
@@ -67,8 +72,10 @@ fun AmountField(
     error: UiText? = null,
     hint: String? = null,
     enabled: Boolean = true,
+    allowNegative: Boolean = false,
     imeAction: ImeAction = ImeAction.Next
 ) {
+    val changeSign = stringResource(R.string.cd_amount_change_sign)
     val placeholder = remember { formatMoney(BigDecimal.ZERO, "") }
     OutlinedTextField(
         value = value,
@@ -80,10 +87,27 @@ fun AmountField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         prefix = currencySymbol.takeIf { it.isNotEmpty() }?.let { symbol -> { Text(symbol) } },
         placeholder = { Text(placeholder) },
+        // Not every number keyboard has a minus
+        trailingIcon = if (allowNegative) {
+            {
+                IconButton(
+                    onClick = { onValueChange(if (isNegative(value)) value.trim().drop(1) else "-" + value.trim()) },
+                    enabled = enabled,
+                    modifier = Modifier.semantics { contentDescription = changeSign }
+                ) {
+                    Text("±", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
+                }
+            }
+        } else {
+            null
+        },
         isError = error != null,
         supportingText = supportingLine(error, hint)
     )
 }
+
+/** With the hyphen from a keyboard or a typographic minus sign. */
+private fun isNegative(amount: String): Boolean = amount.trim().firstOrNull() in setOf('-', '\u2212')
 
 /** A one-line text field with an error or hint underneath. */
 @Composable
@@ -311,5 +335,26 @@ fun SwitchRow(
             )
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Something allowed but worth a second look, such as a transfer of more than a wallet holds. */
+@Composable
+fun WarningText(text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            // It appears while typing, below the field: read it out then
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Warning,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.error
+        )
+        Text(text = text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
 }

@@ -35,6 +35,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.UNDO_NOT_POSSIBLE -> R.string.error_undo_not_possible
     DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_no_online_rate
     DomainError.DEBT_NOT_FOUND -> R.string.error_debt_not_found
+    DomainError.DEBT_NOT_OPEN -> R.string.error_debt_not_open
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
     DomainError.WALLET_CURRENCY_DIFFERS -> R.string.error_wallet_currency_differs
     DomainError.TRANSACTION_BELONGS_TO_DEBT -> R.string.error_transaction_belongs_to_debt
@@ -77,13 +78,16 @@ private fun Throwable.isConnectionProblem(): Boolean =
     this is UnknownHostException || this is SocketException ||
         this is SocketTimeoutException || this is SSLException
 
-@StringRes
-fun MoneyParser.Reason.messageRes(): Int = when (this) {
-    MoneyParser.Reason.REQUIRED -> R.string.error_amount_required
-    MoneyParser.Reason.INVALID -> R.string.error_amount_invalid
-    MoneyParser.Reason.TOO_MANY_DECIMALS -> R.string.error_amount_decimals
-    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> R.string.error_amount_ambiguous
-    MoneyParser.Reason.NOT_POSITIVE -> R.string.error_amount_not_positive
+fun MoneyParser.Reason.message(): UiText = when (this) {
+    MoneyParser.Reason.REQUIRED -> uiText(R.string.error_amount_required)
+    MoneyParser.Reason.INVALID -> uiText(R.string.error_amount_invalid)
+    MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(R.string.error_amount_decimals, MAX_DECIMALS)
+    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> uiText(R.string.error_amount_ambiguous, EXAMPLE_THOUSANDS)
+    MoneyParser.Reason.NOT_POSITIVE -> uiText(R.string.error_amount_not_positive)
 }
 
-fun MoneyParser.Result.Error.toUiText(): UiText = UiText.Resource(reason.messageRes())
+// Numbers are filled in, so that they are written in the digits of the language
+private const val MAX_DECIMALS = 2
+private const val EXAMPLE_THOUSANDS = 1500
+
+fun MoneyParser.Result.Error.toUiText(): UiText = reason.message()

@@ -429,4 +429,22 @@ class WalletDetailViewModelTest {
         assertThat(viewModel.uiState.value.transactions).hasSize(450)
         assertThat(viewModel.uiState.value.hasMore).isFalse()
     }
+
+    @Test
+    fun `an export that can not read everything writes no file`() = runTest {
+        val history = (1..450).map { lunch.copy(id = "t$it") }
+        coEvery {
+            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
+        } answers {
+            val limit = arg<Int?>(6) ?: throw IllegalStateException("out of memory")
+            flowOf(history.take(limit))
+        }
+        load()
+
+        viewModel.exportCsv(detailed = false)
+        idle()
+
+        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.export_failed))
+        coVerify(exactly = 0) { csvExporter.export(any(), any(), any(), any()) }
+    }
 }

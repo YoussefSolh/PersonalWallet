@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
                                     showRecoveryNotice = DatabaseRecovery.pendingNotice(this@MainActivity) != null
                                 }
                                 appStateHolder.SaveableStateProvider("app") {
-                                    WalletApp(startSignedIn = state.signedIn)
+                                    WalletApp(startSignedIn = state.signedIn, isFirstShow = startupViewModel::takeFirstShow)
                                 }
                             }
                         }
@@ -138,7 +138,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        AppLock.onAppHidden()
+        // Not when the activity is only being rebuilt, for a rotation or another language
+        if (!isChangingConfigurations) AppLock.onAppHidden()
         balanceWidgetUpdater.updateSoon()
     }
 }

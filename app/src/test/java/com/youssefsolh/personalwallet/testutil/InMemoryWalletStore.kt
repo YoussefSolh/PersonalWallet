@@ -82,7 +82,6 @@ class InMemoryWalletStore {
         override suspend fun deleteWallet(id: String) {
             wallets[id]?.let { wallets[id] = it.copy(isDeleted = true) }
         }
-        override suspend fun getWalletBalance(id: String): Flow<BigDecimal> = flowOf(balanceOf(id))
     }
 
     val transactionRepository = object : TransactionRepository {
