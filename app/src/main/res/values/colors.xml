@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown for a moment while the app starts, before the first screen is drawn.
+         Matches the background colour of the app's own theme. -->
+    <color name="window_background">#F6FBF3</color>
+</resources>

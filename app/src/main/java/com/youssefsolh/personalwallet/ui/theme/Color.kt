@@ -1,23 +1,38 @@
 package com.youssefsolh.personalwallet.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// Finance-themed colors
-// Dark theme colors
+// Brand colours. The "40" tones are for the light theme and the "80" tones for the
+// dark one; each keeps at least 4.5:1 contrast with the text drawn on it.
+val Green40 = Color(0xFF006D3B)
+val Teal40 = Color(0xFF006A63)
+val Blue40 = Color(0xFF0369A1)
+
 val Green80 = Color(0xFF7FD4A8)
 val Teal80 = Color(0xFF78D5D7)
 val Blue80 = Color(0xFF9DD9F3)
 
-// Light theme colors - Professional finance colors
-val Green40 = Color(0xFF0F9D58)  // Success/Income green
-val Teal40 = Color(0xFF0D9488)   // Primary teal
-val Blue40 = Color(0xFF0369A1)   // Accent blue
+/**
+ * Colours that carry meaning for money and so must not follow the wallpaper: money in
+ * is green, money out is red, a transfer between wallets is blue. Each is readable as
+ * text on the theme's surfaces.
+ */
+@Immutable
+data class MoneyColors(
+    val income: Color,
+    val expense: Color,
+    val transfer: Color
+)
 
-// Legacy colors (keeping for backward compatibility)
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val LightMoneyColors = MoneyColors(
+    income = Color(0xFF006D3B),
+    expense = Color(0xFFBA1A1A),
+    transfer = Color(0xFF0369A1)
+)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val DarkMoneyColors = MoneyColors(
+    income = Color(0xFF7FD4A8),
+    expense = Color(0xFFFFB4AB),
+    transfer = Color(0xFF9DD9F3)
+)
