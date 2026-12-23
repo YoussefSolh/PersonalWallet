@@ -15,6 +15,7 @@ import time
 import xml.etree.ElementTree as ElementTree
 
 PACKAGE = "com.youssefsolh.personalwallet"
+APP_NAME = "Personal Wallet"
 TIMEOUT = 60
 
 
@@ -39,6 +40,28 @@ def labels():
     return [node.get(key) for node in nodes() for key in ("text", "content-desc") if node.get(key)]
 
 
+def close_system_dialog():
+    """Closes a dialog about another app that crashed or hangs, which covers this one.
+
+    The old emulator images have apps of their own that do this. When the dialog is about
+    this app, it is exactly what the test is looking for.
+    """
+    on_screen = nodes()
+    texts = [node.get("text") or "" for node in on_screen]
+    problem = next((t for t in texts if re.search(r"has stopped|keeps stopping|isn't responding", t)), None)
+    if problem is None:
+        return
+    if APP_NAME in problem:
+        raise RuntimeError(problem)
+    print(f"Closing a dialog about another app: {problem}")
+    for node in on_screen:
+        if (node.get("text") or "").lower() in ("close app", "close", "ok"):
+            left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+            return
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+
+
 def find(label):
     """Waits for an element whose text or description is, or starts with, the label."""
     deadline = time.time() + TIMEOUT
@@ -49,9 +72,7 @@ def find(label):
                 left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
                 if right > left and bottom > top:
                     return (left + right) // 2, (top + bottom) // 2
-        # A slow emulator may offer to close something that is busy
-        if any("isn't responding" in text for text in labels()):
-            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        close_system_dialog()
         time.sleep(1)
     raise RuntimeError(f"'{label}' did not appear. On screen: {labels()}")
 
@@ -65,6 +86,7 @@ def tap_first_field():
                 left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
                 adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
                 return
+        close_system_dialog()
         time.sleep(1)
     raise RuntimeError(f"No text field appeared. On screen: {labels()}")
 
