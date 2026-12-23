@@ -27,6 +27,11 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # By default only the default branch saves the cache, and main has no Gradle build
+          # yet. Without a cache every run downloads every library, and Maven Central
+          # sometimes refuses that with "429 Too Many Requests".
+          cache-read-only: false
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -118,6 +123,11 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # By default only the default branch saves the cache, and main has no Gradle build
+          # yet. Without a cache every run downloads every library, and Maven Central
+          # sometimes refuses that with "429 Too Many Requests".
+          cache-read-only: false
 
       - name: Enable KVM
         run: |
