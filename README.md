@@ -21,17 +21,23 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
 - **Debts**: a transfer can be marked as a debt and settled later. Deleting a settlement
   reopens its debt; a settled debt can't be deleted before its settlement.
 - **Currencies**: add your own with manual rates, and change the default currency
-  (all rates are re-based so cross rates don't move).
-- **Reports**: income, expenses and spending by category, converted to the default
-  currency at current rates.
+  (all rates are re-based so cross rates don't move). A rate is shown in both directions
+  while you type it.
+- **Reports** for a week, month, year or any date range: income against expenses as a
+  chart or a table, and spending ranked by category, converted to the default currency at
+  current rates.
 - **Accounts**: guest mode, or Google sign-in. On first Google sign-in the app offers to
-  move guest data to the account. The session is remembered across restarts.
+  move guest data to the account, and to restore a backup if that can't replace anything
+  without saying so. The session is remembered across restarts.
 - **Backups** to Google Drive (`drive.appdata` scope): the newest 5 are kept, each can be
   restored (after confirmation) or deleted. Backups include currencies.
 - **Privacy and security**: encrypted database (key in the Android Keystore), optional
   app lock with fingerprint, face or device PIN, screenshots blocked while the lock is on,
   CSV export via the share sheet, and "Delete all my data" in Settings.
   See [docs/PRIVACY.md](docs/PRIVACY.md).
+
+- **Accessibility**: labels and headings for screen readers, 48dp touch targets, amounts
+  never told apart by color alone, light and dark themes, any orientation.
 
 ## Status
 
@@ -44,10 +50,17 @@ Requirements: JDK 17 and the Android SDK (Android Studio Ladybug or later works)
 
 ```bash
 ./gradlew assembleDebug            # debug APK
-./gradlew testDebugUnitTest        # JVM unit tests
+./gradlew testDebugUnitTest        # JVM unit tests and screenshots
 ./gradlew lintDebug                # lint against app/lint-baseline.xml
-./gradlew connectedDebugAndroidTest  # Room migration tests on a device or emulator
+./gradlew connectedDebugAndroidTest  # migrations and the main flow, on a device or emulator
+python3 scripts/check_hardcoded_text.py  # UI text belongs in res/values/strings.xml
 ```
+
+The unit tests draw the main screens in light and dark and compare them with the images in
+`app/src/test/screenshots`. When you change a screen on purpose, take the new image from
+the `screenshots` artifact of the CI run (or `app/build/outputs/roborazzi`), check it, and
+copy `NAME_actual.png` over `NAME.png`. The images are recorded on CI's Linux machines;
+another system may draw text slightly differently.
 
 Google sign-in needs an OAuth client in Google Cloud with this app's package name and the
 SHA-1 of the signing key (debug and release are different keys).
@@ -69,10 +82,11 @@ Without them, `assembleRelease` falls back to the debug key (useful for CI check
 
 ## CI
 
-`.github/workflows/android-ci.yml` runs on every push and pull request:
-debug build, unit tests, lint, minified release build, instrumented test compile, a check
-that Room schemas and the lint baseline are committed, and the instrumented tests on an
-API 34 emulator.
+`.github/workflows/android-ci.yml` runs on pull requests, and on pushes to `main` and
+`dev/**`: a check for UI text outside the string resources, debug build, unit tests, lint,
+minified release build, instrumented test compile, checks that Room schemas, the lint
+baseline and the screenshots are up to date, and the instrumented tests on an API 34
+emulator.
 
 `.github/workflows/release.yml` runs on a `v*` tag: it builds a signed AAB and APK and
 attaches them to a draft GitHub release. It needs the `RELEASE_KEYSTORE_BASE64`,
@@ -92,6 +106,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   domain/        models, repository interfaces, use cases, MoneyParser
   presentation/  Compose screens, view models, navigation, app lock
   di/            Hilt modules
+scripts/         checks that CI runs
 docs/            development plan, privacy policy, archived reports
 ```
 

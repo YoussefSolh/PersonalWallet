@@ -16,6 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check for text outside the string resources
+        run: |
+          python3 scripts/check_hardcoded_text.py --self-test
+          python3 scripts/check_hardcoded_text.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

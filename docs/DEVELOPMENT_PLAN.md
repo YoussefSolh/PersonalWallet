@@ -15,7 +15,7 @@ Effort: **S** is up to a day, **M** is 2 to 4 days, **L** is 1 to 2 weeks, for o
 | Area | State | Where |
 |---|---|---|
 | Wallets | Create, edit, list, per-wallet detail. Dashboard total converts each wallet to the default currency. | `AddWalletScreen`, `DashboardScreen`, `WalletListViewModel` |
-| Transactions | Add, edit, soft-delete for income, expense and transfer. Balance changes are atomic with the row change. | `AddTransactionScreenEnhanced`, `Add/Update/DeleteTransactionUseCase`, `WalletBalanceUpdater`, `RoomTransactionRunner` |
+| Transactions | Add, edit, soft-delete for income, expense and transfer. Balance changes are atomic with the row change. | `AddTransactionScreen`, `Add/Update/DeleteTransactionUseCase`, `WalletBalanceUpdater`, `RoomTransactionRunner` |
 | Cross-currency transfers | The credited amount is stored in `destination_amount`, so edit and delete reverse exactly what was credited. | `WalletBalanceUpdater`, `MIGRATION_6_7` |
 | Search and filter | Description search (debounced) and type filter per wallet. | `WalletDetailViewModel`, `TransactionDao.getTransactionsByWalletFiltered` |
 | Categories | 43 default categories shared under `userId = 'default'`, custom categories per user, create, edit, soft-delete. | `DefaultCategories`, `CategoryListScreen`, `AddCategoryScreen` |
@@ -341,6 +341,31 @@ Work on this branch went ahead using the defaults below. Each one is the safer o
 | Q12 | Aim for a public Play listing. Steps that need the owner's accounts are listed in section 7 and not done. | 4.x |
 | Q13 | Owner to confirm. | 4.2 |
 
+Smaller decisions made during Phase 3 and the review that followed it. Say so if any of
+them is not what you want.
+
+- **Home and tabs.** Home, Reports, Debts and Settings are tabs. The portrait lock is gone.
+- **Charts.** Spending by category is a ranked list of bars, not a donut: thirty categories
+  can't be told apart by color. The period chart has at most 14 steps. Category totals
+  and the chart convert at today's rates.
+- **Amounts.** "1,500" and "1.500" are refused, because they mean different things in
+  different countries. A transfer that overdraws a wallet shows a warning but is allowed.
+- **Transfers.** Editing only the amount keeps the rate the transfer was made at. The
+  description is optional, except for a debt.
+- **Restore.** After sign-in a restore is offered only if the account had no wallets on the
+  device. If the wallets came from guest mode a moment ago, the offer says they would be
+  replaced. Settings always offers it, with a warning.
+- **Guest data.** Someone who is already signed in and has ownerless wallets on the device is
+  asked about them once, on Home.
+- **Signing out** always ends the session on the device, even if Google can't be reached.
+- **Categories.** The type of a category can't be changed after it is created. A deleted
+  category keeps its name in history and in backups.
+- **Currencies.** A currency with no usable rate is left unconverted in totals.
+- **Encryption key.** If the key can't be read, it is tried again, and the unreadable file is
+  kept before a new one is made.
+- **CSV export** uses English headers and ISO dates in every language, so files stay
+  readable by other programs.
+
 ---
 
 ## 6. Next two weeks
@@ -376,6 +401,7 @@ These need your accounts, keys or device. Nothing here was attempted on the bran
 | O7 | Create the Play Console listing: icon, screenshots, descriptions, content rating, Data safety form (answers follow `docs/PRIVACY.md`). | Play requirement. | 4.8, 4.5 |
 | O8 | Review `docs/PRIVACY.md`, add a contact email, and host it at a public URL. | Play needs a privacy policy URL. | 4.5 |
 | O9 | Merge: open the PR from `claude/focused-babbage-olncfo` into `dev/v0.1` when you're happy. | Nothing is merged on your behalf (Q10). | 0.9 |
+| O11 | With TalkBack on, and again with the largest font size: sign in, create a wallet, add an expense, transfer, back up. | The labels are in the code, but nobody has listened to them on a device. | 3.6 |
 | O10 | Choose a license. | README says "not yet chosen". | none |
 
 ## 8. Progress on this branch
@@ -389,5 +415,25 @@ Nothing has been tried on a physical device.
 | 0 | 0.3 schemas (4 to 8 committed; 4 to 6 rebuilt from the migrations), 0.4 instrumented setup, 0.5 migration tests (5→8, 6→7, 7→8, open with Room), 0.6 emulator job, 0.7 lint and minified release in CI, 0.10 README and archive | 0.1, 0.2, 0.8, 0.9 need the owner (section 7). The old `CreateWalletFlowTest` was removed: it drove the real app and could not pass on CI. A new UI test should use fakes. |
 | 1 | 1.1 to 1.16 | The two-user instrumented test from the acceptance list is not written yet; the unit tests cover the identity logic. A Double-ban lint rule is not added. |
 | 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.9 and 2.10 dead code | 2.8 debts with counterparties (Q1 open). 2.5 all-wallets transaction list not built. 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
-| 3 | 3.2 snackbars on Settings and wallet detail, 3.3 Reports and Debts on the dashboard | 3.1 string resources, 3.4 charts, 3.5 to 3.7 not started. |
+| 3 | 3.1 all text in string resources, checked by CI; dates and amounts in the device's format. 3.2 one place turns errors into messages; exception text is never shown. 3.3 bottom navigation. 3.4 charts and custom date range. 3.5 loading, empty and error states. 3.6 labels, headings, touch targets, landscape. 3.7 typed routes. Screenshot tests in light and dark; one emulator test of the main flow | Decimal places per currency (Q8 default). The TalkBack pass and font scale 200% need a person with a device (section 7, O11). |
 | 4 | 4.3 SQLCipher keep rules and release `Log.d`/`Log.v` stripping, 4.4 version from `BuildConfig` and `VERSION_CODE`, 4.5 draft privacy policy, 4.6 no SDK (Q9), 4.7 release workflow | 4.1, 4.2, 4.8 need the owner. 4.9 security pass and 4.10 upgrade test on a device not done. |
+
+### Review after Phase 3
+
+A second review of the whole app found 21 problems. Fixed: silent replacement of data by a
+restore after sign-in, ambiguous amounts, double saves, lost screens after unlocking, missing
+received amounts and id clashes in old backups, rate rounding, transfers from deleted
+wallets, key-store resets, last-backup time shared between accounts, sign-out that came back,
+silent lock errors, and missing tests for signing in and out.
+
+Left for later, in the order I would do them:
+
+1. A safety copy of the local data before a restore, so a restore can be undone.
+2. Undo for a deleted transaction.
+3. Asking for Drive permission again from the backup screen, instead of signing out and in.
+4. Database indices on the transaction table, and loading long lists in pages.
+5. Saving a backup to a file, for people who don't use Google.
+6. Comparing a report with the period before it.
+7. Pinning GitHub Actions to commit hashes.
+8. Older use cases catch every exception, including cancellation; harmless today, worth
+   tidying.

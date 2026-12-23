@@ -321,17 +321,6 @@
     </issue>
 
     <issue
-        id="LockedOrientationActivity"
-        message="Expecting `android:screenOrientation=&quot;unspecified&quot;` or `&quot;fullSensor&quot;` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices"
-        errorLine1="            android:screenOrientation=&quot;portrait&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="30"
-            column="13"/>
-    </issue>
-
-    <issue
         id="NewerVersionAvailable"
         message="A newer version of net.zetetic:sqlcipher-android than 4.6.1 is available: 4.22.0"
         errorLine1="    implementation(&quot;net.zetetic:sqlcipher-android:4.6.1@aar&quot;)"
@@ -625,17 +614,6 @@
     </issue>
 
     <issue
-        id="DiscouragedApi"
-        message="Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios."
-        errorLine1="            android:screenOrientation=&quot;portrait&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="30"
-            column="13"/>
-    </issue>
-
-    <issue
         id="TrustAllX509TrustManager"
         message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
         <location
@@ -658,17 +636,6 @@
             file="build.gradle.kts"
             line="143"
             column="5"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableLongStateOf` instead of `mutableStateOf`"
-        errorLine1="    var selectedDate by remember { mutableStateOf(System.currentTimeMillis()) }"
-        errorLine2="                                   ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/youssefsolh/personalwallet/presentation/ui/screen/AddTransactionScreenEnhanced.kt"
-            line="53"
-            column="36"/>
     </issue>
 
     <issue
@@ -724,28 +691,6 @@
             file="src/main/java/com/youssefsolh/personalwallet/presentation/ui/screen/AddCategoryScreen.kt"
             line="249"
             column="39"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toColorInt` instead?"
-        errorLine1="                                    color = Color(android.graphics.Color.parseColor(selectedCategory!!.color))"
-        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/youssefsolh/personalwallet/presentation/ui/screen/AddTransactionScreenEnhanced.kt"
-            line="293"
-            column="51"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toColorInt` instead?"
-        errorLine1="                color = Color(android.graphics.Color.parseColor(category.color))"
-        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/youssefsolh/personalwallet/presentation/ui/screen/AddTransactionScreenEnhanced.kt"
-            line="523"
-            column="31"/>
     </issue>
 
     <issue
