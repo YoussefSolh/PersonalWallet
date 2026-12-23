@@ -28,6 +28,11 @@ transactions, transfers and debts. This policy explains what the app does with y
 - **Google Sign-In.** Signing in goes through Google Play services under Google's own
   privacy policy.
 
+- **Exchange rates.** If you turn on daily updates or tap "Update now", the app downloads a
+  public list of rates from exchangerate-api.com. The request is the same for everyone and
+  contains nothing about you, your currencies or your records. As with any website, the
+  service can see your internet address. This is off until you use it.
+
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.
 

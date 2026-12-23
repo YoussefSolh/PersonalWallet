@@ -51,6 +51,7 @@ private val SECTIONS = listOf(
     R.string.privacy_device_title to R.string.privacy_device_text,
     R.string.privacy_drive_title to R.string.privacy_drive_text,
     R.string.privacy_files_title to R.string.privacy_files_text,
+    R.string.privacy_rates_title to R.string.privacy_rates_text,
     R.string.privacy_nothing_title to R.string.privacy_nothing_text,
     R.string.privacy_delete_title to R.string.privacy_delete_text
 )

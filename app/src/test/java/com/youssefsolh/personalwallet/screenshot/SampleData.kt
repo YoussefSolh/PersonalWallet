@@ -407,8 +407,10 @@ object SampleData {
             usd,
             eur,
             Currency(code = "LBP", name = "Lebanese Pound", symbol = "ل.ل", exchangeRateToDefault = BigDecimal("89500")),
-            Currency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.30712345"))
+            Currency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.30712345"), isManualRate = true)
         ),
+        autoRates = true,
+        ratesUpdatedAt = NOW,
         isLoading = false
     )
 

@@ -540,6 +540,21 @@
     <string name="currency_rate_label">Exchange rate for 1 %1$s</string>
     <string name="currency_rate_hint">How much of this currency you get for one unit of your default currency.</string>
     <string name="currency_default_rate_hint">This is your default currency. Other currencies\' rates are set against it.</string>
+    <string name="rates_auto_title">Update rates every day</string>
+    <string name="rates_auto_message">When you open the app. Rates you set yourself are never changed.</string>
+    <string name="rates_last_update">Last update: %1$s</string>
+    <string name="rates_update_now">Update now</string>
+    <string name="rates_updating">Updating rates…</string>
+    <!-- The credit the rates service requires, word for word -->
+    <string name="rates_credit" translatable="false">Rates By Exchange Rate API</string>
+    <string name="rates_updated">Exchange rates updated</string>
+    <string name="rates_updated_except">Updated. There are no online rates for: %1$s</string>
+    <string name="rates_nothing_to_update">Nothing to update. You set all the rates yourself.</string>
+    <string name="rates_update_failed">Couldn\'t update the exchange rates. The old ones are still used.</string>
+    <string name="error_no_online_rate">There are no online rates for your default currency.</string>
+    <string name="currency_online_label">Online rate</string>
+    <string name="currency_online_on">Replaced when rates are updated</string>
+    <string name="currency_online_off">Your own rate. It is never changed.</string>
     <string name="currency_submit">Add currency</string>
     <string name="error_currency_code">Enter a three-letter code, like GBP.</string>
     <string name="error_currency_name_required">Enter a name.</string>
@@ -601,6 +616,8 @@
     <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there, and nobody else can see your backups.</string>
     <string name="privacy_files_title">Exports and backup files</string>
     <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. These files are not encrypted, so keep them somewhere safe.</string>
+    <string name="privacy_rates_title">Exchange rates</string>
+    <string name="privacy_rates_text">If you update exchange rates online, the app asks exchangerate-api.com for its public list of rates. The request is the same for everyone and holds nothing about you or your currencies. As with any website, the service can see your internet address.</string>
     <string name="privacy_nothing_title">Nothing else</string>
     <string name="privacy_nothing_text">There is no advertising, no tracking and no crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>

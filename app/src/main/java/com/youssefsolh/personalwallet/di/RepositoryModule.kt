@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.di
 
+import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
+import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
@@ -69,4 +71,8 @@ abstract class RepositoryModule {
     abstract fun bindRecurringTransactionRepository(
         impl: RecurringTransactionRepositoryImpl
     ): RecurringTransactionRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindExchangeRateSource(impl: OpenExchangeRateSource): ExchangeRateSource
 }

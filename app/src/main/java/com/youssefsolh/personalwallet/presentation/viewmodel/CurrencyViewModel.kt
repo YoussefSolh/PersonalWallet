@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.data.local.UserPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -23,7 +25,9 @@ import javax.inject.Inject
 @HiltViewModel
 class CurrencyViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
-    private val setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase
+    private val setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase,
+    private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CurrencyUiState())
@@ -33,6 +37,12 @@ class CurrencyViewModel @Inject constructor(
 
     init {
         watchCurrencies()
+        viewModelScope.launch {
+            userPreferences.autoRates.collect { enabled -> _uiState.update { it.copy(autoRates = enabled) } }
+        }
+        viewModelScope.launch {
+            userPreferences.ratesUpdatedAt.collect { time -> _uiState.update { it.copy(ratesUpdatedAt = time) } }
+        }
     }
 
     /** Starts over after the currencies could not be loaded. */
@@ -63,6 +73,33 @@ class CurrencyViewModel @Inject constructor(
         }
     }
 
+    /** Turning it on also updates right away, so that the switch visibly does something. */
+    fun setAutoRates(enabled: Boolean) {
+        viewModelScope.launch { userPreferences.setAutoRates(enabled) }
+        if (enabled) updateRates()
+    }
+
+    fun updateRates() {
+        if (_uiState.value.isUpdatingRates) return
+        _uiState.update { it.copy(isUpdatingRates = true) }
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val message = updateExchangeRatesUseCase(now).fold(
+                onSuccess = { outcome ->
+                    userPreferences.setRatesUpdatedAt(now)
+                    when {
+                        outcome.unknown.isNotEmpty() ->
+                            uiText(R.string.rates_updated_except, outcome.unknown.joinToString(", "))
+                        outcome.updated == 0 -> uiText(R.string.rates_nothing_to_update)
+                        else -> uiText(R.string.rates_updated)
+                    }
+                },
+                onFailure = { e -> e.toUiText(R.string.rates_update_failed) }
+            )
+            _uiState.update { it.copy(isUpdatingRates = false, message = message) }
+        }
+    }
+
     fun delete(code: String) {
         viewModelScope.launch {
             val message = currencyRepository.deleteCurrency(code).fold(
@@ -88,6 +125,10 @@ class CurrencyViewModel @Inject constructor(
 
 data class CurrencyUiState(
     val currencies: List<Currency> = emptyList(),
+    /** Rates are updated from the internet every day. */
+    val autoRates: Boolean = false,
+    val ratesUpdatedAt: Long? = null,
+    val isUpdatingRates: Boolean = false,
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
     val message: UiText? = null

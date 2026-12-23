@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -52,6 +53,7 @@ class AddCurrencyActions(
     val onNameChanged: (String) -> Unit = {},
     val onSymbolChanged: (String) -> Unit = {},
     val onRateChanged: (String) -> Unit = {},
+    val onOnlineRateChanged: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -77,6 +79,7 @@ fun AddCurrencyScreen(
             onNameChanged = viewModel::onNameChanged,
             onSymbolChanged = viewModel::onSymbolChanged,
             onRateChanged = viewModel::onRateChanged,
+            onOnlineRateChanged = viewModel::onOnlineRateChanged,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
@@ -177,6 +180,14 @@ fun AddCurrencyContent(state: AddCurrencyUiState, actions: AddCurrencyActions, o
                             imeAction = ImeAction.Done
                         ),
                         modifier = Modifier.fillMaxWidth()
+                    )
+                    SwitchRow(
+                        title = stringResource(R.string.currency_online_label),
+                        subtitle = stringResource(
+                            if (state.isOnlineRate) R.string.currency_online_on else R.string.currency_online_off
+                        ),
+                        checked = state.isOnlineRate,
+                        onCheckedChange = actions.onOnlineRateChanged
                     )
                 }
                 SubmitButton(

@@ -1,5 +1,13 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.ui.platform.LocalUriHandler
+import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,6 +71,8 @@ fun ManageCurrenciesScreen(
         onEdit = onNavigateToEditCurrency,
         onMakeDefault = viewModel::setDefault,
         onDelete = viewModel::delete,
+        onAutoRatesChanged = viewModel::setAutoRates,
+        onUpdateRates = viewModel::updateRates,
         onRetry = viewModel::retry,
         onMessageShown = viewModel::clearMessage
     )
@@ -78,6 +88,8 @@ fun ManageCurrenciesContent(
     onEdit: (code: String) -> Unit,
     onMakeDefault: (code: String) -> Unit,
     onDelete: (code: String) -> Unit,
+    onAutoRatesChanged: (Boolean) -> Unit,
+    onUpdateRates: () -> Unit,
     onRetry: () -> Unit,
     onMessageShown: () -> Unit
 ) {
@@ -115,6 +127,9 @@ fun ManageCurrenciesContent(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                item(key = "rates") {
+                    OnlineRatesCard(state, onAutoRatesChanged, onUpdateRates)
+                }
                 items(state.currencies, key = { it.code }) { currency ->
                     CurrencyRow(
                         currency = currency,
@@ -152,6 +167,37 @@ fun ManageCurrenciesContent(
             },
             onDismiss = { deletingCode = null }
         )
+    }
+}
+
+/** Updating rates from the internet, with the credit the rates service asks for. */
+@Composable
+private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean) -> Unit, onUpdate: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SwitchRow(
+                title = stringResource(R.string.rates_auto_title),
+                subtitle = stringResource(R.string.rates_auto_message),
+                checked = state.autoRates,
+                onCheckedChange = onAutoRatesChanged
+            )
+            state.ratesUpdatedAt?.let { time ->
+                Text(
+                    text = stringResource(R.string.rates_last_update, formatDateTime(time)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (state.isUpdatingRates) {
+                ProgressRow(stringResource(R.string.rates_updating))
+            } else {
+                OutlinedButton(onClick = onUpdate) { Text(stringResource(R.string.rates_update_now)) }
+            }
+            TextButton(onClick = { uriHandler.openUri(OpenExchangeRateSource.WEBSITE) }) {
+                Text(stringResource(R.string.rates_credit))
+            }
+        }
     }
 }
 
@@ -193,6 +239,13 @@ private fun CurrencyRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (!currency.isDefault && !currency.isManualRate) {
+                    Text(
+                        text = stringResource(R.string.currency_online_label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             if (!currency.isDefault) {
                 CurrencyMenu(currency = currency, onMakeDefault = onMakeDefault, onDelete = onDelete)

@@ -254,6 +254,8 @@ class ScreenshotTest {
             onEdit = {},
             onMakeDefault = {},
             onDelete = {},
+            onAutoRatesChanged = {},
+            onUpdateRates = {},
             onRetry = {},
             onMessageShown = {}
         )

@@ -55,7 +55,8 @@ class AddCurrencyViewModel @Inject constructor(
                         name = currency?.name.orEmpty(),
                         symbol = currency?.symbol.orEmpty(),
                         rate = currency?.exchangeRateToDefault?.stripTrailingZeros()?.toPlainString().orEmpty(),
-                        isDefault = currency?.isDefault == true
+                        isDefault = currency?.isDefault == true,
+                        isOnlineRate = currency?.isManualRate == false
                     )
                 }
             } catch (e: CancellationException) {
@@ -74,7 +75,10 @@ class AddCurrencyViewModel @Inject constructor(
 
     fun onSymbolChanged(symbol: String) = _uiState.update { it.copy(symbol = symbol, symbolError = null) }
 
-    fun onRateChanged(rate: String) = _uiState.update { it.copy(rate = rate, rateError = null) }
+    /** Typing a rate makes it the user's own, which the next update must not replace. */
+    fun onRateChanged(rate: String) = _uiState.update { it.copy(rate = rate, rateError = null, isOnlineRate = false) }
+
+    fun onOnlineRateChanged(online: Boolean) = _uiState.update { it.copy(isOnlineRate = online) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -123,7 +127,7 @@ class AddCurrencyViewModel @Inject constructor(
                     name = state.name.trim(),
                     symbol = state.symbol.trim(),
                     exchangeRateToDefault = rate,
-                    isManualRate = currency.isManualRate || rateChanged,
+                    isManualRate = if (currency.isDefault) currency.isManualRate else !state.isOnlineRate,
                     updatedAt = now,
                     lastRateUpdate = if (rateChanged) now else currency.lastRateUpdate
                 )
@@ -138,7 +142,7 @@ class AddCurrencyViewModel @Inject constructor(
                     name = state.name.trim(),
                     symbol = state.symbol.trim(),
                     exchangeRateToDefault = rate,
-                    isManualRate = true,
+                    isManualRate = !state.isOnlineRate,
                     createdAt = now,
                     updatedAt = now,
                     lastRateUpdate = now
@@ -169,6 +173,8 @@ data class AddCurrencyUiState(
     val symbol: String = "",
     /** The rate as typed: how many units of this currency one unit of the default currency buys. */
     val rate: String = "",
+    /** The rate is updated from the internet; false when it is the user's own. */
+    val isOnlineRate: Boolean = false,
     val codeError: UiText? = null,
     val nameError: UiText? = null,
     val symbolError: UiText? = null,

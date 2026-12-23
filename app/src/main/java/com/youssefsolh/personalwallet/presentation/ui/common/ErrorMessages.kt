@@ -33,6 +33,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.NOT_A_BACKUP_FILE -> R.string.error_not_a_backup_file
     DomainError.NOTHING_TO_UNDO -> R.string.error_nothing_to_undo
     DomainError.UNDO_NOT_POSSIBLE -> R.string.error_undo_not_possible
+    DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_no_online_rate
 }
 
 /**

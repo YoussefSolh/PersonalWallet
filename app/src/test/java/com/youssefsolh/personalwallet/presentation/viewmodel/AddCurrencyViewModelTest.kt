@@ -142,4 +142,17 @@ class AddCurrencyViewModelTest {
 
         coVerify { currencyRepository.updateCurrency(match { it.exchangeRateToDefault.compareTo(BigDecimal.ONE) == 0 }) }
     }
+
+    @Test
+    fun `typing a rate makes it the user's own`() = runTest(testDispatcher) {
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        assertThat(state.isOnlineRate).isTrue()
+        viewModel.onRateChanged("0.95")
+        assertThat(state.isOnlineRate).isFalse()
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify { currencyRepository.updateCurrency(match { it.isManualRate }) }
+    }
 }

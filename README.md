@@ -27,6 +27,8 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
 - **Currencies**: add your own with manual rates, and change the default currency
   (all rates are re-based so cross rates don't move). A rate is shown in both directions
   while you type it.
+  Rates can be updated online, once a day or on request (off by default, no account needed);
+  rates you set yourself are never changed.
 - **Reports** for a week, month, year or any date range: income against expenses as a
   chart or a table, and spending ranked by category, converted to the default currency at
   current rates, and compared with the period before.

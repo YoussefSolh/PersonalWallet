@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
+import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.data.local.UserPreferences
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
@@ -41,7 +44,9 @@ class StartupViewModel @Inject constructor(
     private val database: Lazy<WalletDatabase>,
     private val authRepository: AuthRepository,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
-    private val backupRepository: BackupRepository
+    private val backupRepository: BackupRepository,
+    private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -73,14 +78,21 @@ class StartupViewModel @Inject constructor(
 
     /**
      * Small chores for whoever is signed in, each time the app comes to the front and
-     * right after signing in: adding recurring transactions that are due, and dropping
-     * data that a restore replaced long ago. A failure is logged and tried again next time.
+     * right after signing in: adding recurring transactions that are due, dropping
+     * data that a restore replaced long ago, and, if the user wants it, the daily rates. A failure is logged and tried again next time.
      */
     private suspend fun runChores() {
         val now = System.currentTimeMillis()
         addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
+        // Last, because it can take as long as the network does
+        resultOf {
+            if (RateUpdateRule.isDue(userPreferences.autoRates.first(), userPreferences.ratesUpdatedAt.first(), now)) {
+                updateExchangeRatesUseCase(now).getOrThrow()
+                userPreferences.setRatesUpdatedAt(now)
+            }
+        }.onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
     }
 
     fun onAppShown() {

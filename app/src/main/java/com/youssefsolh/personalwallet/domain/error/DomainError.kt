@@ -23,7 +23,8 @@ enum class DomainError {
     BACKUP_FROM_NEWER_VERSION,
     NOT_A_BACKUP_FILE,
     NOTHING_TO_UNDO,
-    UNDO_NOT_POSSIBLE
+    UNDO_NOT_POSSIBLE,
+    DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE
 }
 
 class DomainException(

@@ -54,6 +54,8 @@ class UserPreferences @Inject constructor(
         private val AUTO_BACKUP_INTERVAL_KEY = stringPreferencesKey("auto_backup_interval")
         private val AUTO_BACKUP_WIFI_KEY = booleanPreferencesKey("auto_backup_wifi_only")
         private val AUTO_BACKUP_FAILED_KEY = booleanPreferencesKey("auto_backup_failed")
+        private val AUTO_RATES_KEY = booleanPreferencesKey("auto_exchange_rates")
+        private val RATES_UPDATED_KEY = longPreferencesKey("exchange_rates_updated_at")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
@@ -77,6 +79,19 @@ class UserPreferences @Inject constructor(
 
     suspend fun setSessionMode(mode: String) {
         context.dataStore.edit { it[SESSION_MODE_KEY] = mode }
+    }
+
+    /** Whether exchange rates are updated from the internet every day. Off until the user turns it on. */
+    val autoRates: Flow<Boolean> = context.dataStore.data.map { it[AUTO_RATES_KEY] ?: false }
+
+    suspend fun setAutoRates(enabled: Boolean) {
+        context.dataStore.edit { it[AUTO_RATES_KEY] = enabled }
+    }
+
+    val ratesUpdatedAt: Flow<Long?> = context.dataStore.data.map { it[RATES_UPDATED_KEY] }
+
+    suspend fun setRatesUpdatedAt(time: Long) {
+        context.dataStore.edit { it[RATES_UPDATED_KEY] = time }
     }
 
     val autoBackup: Flow<AutoBackupSettings> = context.dataStore.data.map { preferences ->
