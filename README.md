@@ -4,7 +4,7 @@ An Android app for tracking personal money across several wallets and currencies
 Data stays on the device in an encrypted database; signed-in users can back up to the
 private app folder of their own Google Drive.
 
-Kotlin · Jetpack Compose (Material 3) · Hilt · Room + SQLCipher · DataStore ·
+Kotlin · Jetpack Compose (Material 3) · Hilt · Room + SQLCipher · DataStore · WorkManager ·
 Google Sign-In · Drive API · minSdk 24, compileSdk 36.
 
 ## Features
@@ -15,7 +15,11 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
   own income and expenses and keeps transfers to other wallets.
 - **Transactions**: income, expense and transfer, with categories, search and filters
   (type, period, category). Each row records the currency, the default currency, the
-  rate and the converted amount at the time it was written.
+  rate and the converted amount at the time it was written. A deleted transaction can be
+  brought back. One list shows the transactions of all wallets.
+- **Recurring transactions**: rent, a salary or a subscription is added by itself on each due
+  date, the next time the app is opened. A rule can be paused.
+- **Budgets**: a monthly limit per category, with what is spent and what is left.
 - **Transfers between currencies** convert at the stored rate; the amount actually
   received can be overridden. Edits and deletes reverse exactly what was credited.
 - **Debts**: a transfer can be marked as a debt and settled later. Deleting a settlement
@@ -25,12 +29,14 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
   while you type it.
 - **Reports** for a week, month, year or any date range: income against expenses as a
   chart or a table, and spending ranked by category, converted to the default currency at
-  current rates.
+  current rates, and compared with the period before.
 - **Accounts**: guest mode, or Google sign-in. On first Google sign-in the app offers to
   move guest data to the account, and to restore a backup if that can't replace anything
   without saying so. The session is remembered across restarts.
 - **Backups** to Google Drive (`drive.appdata` scope): the newest 5 are kept, each can be
-  restored (after confirmation) or deleted. Backups include currencies.
+  restored (after confirmation) or deleted. They can be made automatically every day or
+  week. A backup can also be saved to, and restored from, a file. What a restore replaced is
+  kept for 7 days, so a restore can be undone.
 - **Privacy and security**: encrypted database (key in the Android Keystore), optional
   app lock with fingerprint, face or device PIN, screenshots blocked while the lock is on,
   CSV export via the share sheet, and "Delete all my data" in Settings.
@@ -85,8 +91,9 @@ Without them, `assembleRelease` falls back to the debug key (useful for CI check
 `.github/workflows/android-ci.yml` runs on pull requests, and on pushes to `main` and
 `dev/**`: a check for UI text outside the string resources, debug build, unit tests, lint,
 minified release build, instrumented test compile, checks that Room schemas, the lint
-baseline and the screenshots are up to date, and the instrumented tests on an API 34
-emulator.
+baseline and the screenshots are up to date. On emulators with the oldest supported Android
+(API 24) and with API 34 it runs the instrumented tests, and then uses the minified release
+build for a moment (`scripts/smoke_release.py`).
 
 `.github/workflows/release.yml` runs on a `v*` tag: it builds a signed AAB and APK and
 attaches them to a draft GitHub release. It needs the `RELEASE_KEYSTORE_BASE64`,

@@ -1,5 +1,12 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
 import androidx.compose.foundation.layout.Box
@@ -169,7 +176,7 @@ class ScreenshotTest {
 
     /** Tall enough to show every setting. */
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1400dp")
     fun settings() = capture("settings") {
         TabScreen(TopLevelTab.SETTINGS) {
             SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
@@ -181,6 +188,39 @@ class ScreenshotTest {
     @Config(qualifiers = "+h1700dp")
     fun backup() = capture("backup") {
         BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
+    }
+
+    @Test
+    fun budgets() = capture("budgets") {
+        BudgetsContent(state = SampleData.budgets, actions = BudgetsActions(), onNavigateBack = {})
+    }
+
+    @Test
+    fun recurring() = capture("recurring") {
+        RecurringListContent(state = SampleData.recurring, onNavigateBack = {}, onAdd = {}, onEdit = {}, onRetry = {})
+    }
+
+    @Test
+    fun editRecurring() = capture("edit_recurring") {
+        EditRecurringContent(state = SampleData.editRecurring, actions = EditRecurringActions(), onNavigateBack = {})
+    }
+
+    @Test
+    fun allTransactions() = capture("all_transactions") {
+        AllTransactionsContent(
+            state = SampleData.allTransactions,
+            onNavigateBack = {},
+            onOpenTransaction = { _, _ -> },
+            onQueryChanged = {},
+            onTypeSelected = {},
+            onLoadMore = {},
+            onRetry = {}
+        )
+    }
+
+    @Test
+    fun privacy() = capture("privacy") {
+        PrivacyScreen(onNavigateBack = {})
     }
 
     @Test

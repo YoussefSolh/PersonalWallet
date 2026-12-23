@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -42,6 +46,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.LoginScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferScreen
@@ -171,7 +176,8 @@ private fun WalletNavHost(
         composable<DashboardRoute> {
             DashboardScreen(
                 onOpenWallet = { walletId -> navController.navigate(WalletDetailRoute(walletId)) },
-                onAddWallet = { navController.navigate(AddWalletRoute) }
+                onAddWallet = { navController.navigate(AddWalletRoute) },
+                onOpenTransactions = { navController.navigate(AllTransactionsRoute) }
             )
         }
 
@@ -187,6 +193,9 @@ private fun WalletNavHost(
             SettingsScreen(
                 onNavigateToCategories = { navController.navigate(CategoriesRoute) },
                 onNavigateToCurrencies = { navController.navigate(CurrenciesRoute) },
+                onNavigateToBudgets = { navController.navigate(BudgetsRoute) },
+                onNavigateToRecurring = { navController.navigate(RecurringRoute) },
+                onNavigateToPrivacy = { navController.navigate(PrivacyRoute) },
                 onNavigateToBackup = { navController.navigate(BackupRoute) },
                 onSignedOut = {
                     navController.navigate(LoginRoute) {
@@ -203,6 +212,39 @@ private fun WalletNavHost(
 
         composable<BackupRoute> {
             BackupScreen(onNavigateBack = back)
+        }
+
+        composable<AllTransactionsRoute> {
+            AllTransactionsScreen(
+                onNavigateBack = back,
+                onOpenTransaction = { walletId, transactionId ->
+                    navController.navigate(EditTransactionRoute(walletId, transactionId))
+                }
+            )
+        }
+
+        composable<BudgetsRoute> {
+            BudgetsScreen(onNavigateBack = back)
+        }
+
+        composable<RecurringRoute> {
+            RecurringListScreen(
+                onNavigateBack = back,
+                onAdd = { navController.navigate(AddRecurringRoute) },
+                onEdit = { ruleId -> navController.navigate(EditRecurringRoute(ruleId)) }
+            )
+        }
+
+        composable<AddRecurringRoute> {
+            EditRecurringScreen(onNavigateBack = back)
+        }
+
+        composable<EditRecurringRoute> { entry ->
+            EditRecurringScreen(onNavigateBack = back, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
+        }
+
+        composable<PrivacyRoute> {
+            PrivacyScreen(onNavigateBack = back)
         }
 
         composable<WalletDetailRoute> { entry ->

@@ -321,6 +321,10 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 - **Q12. Target for 1.0:** personal use and sideloading, or a public Play listing? If the first, Phase 4 shrinks to signing, R8 and versioning.
 - **Q13. Is the OAuth client id in `strings.xml` (`372990766518-...`) on a Google Cloud project you still control,** with the debug SHA-1 registered? CI and other machines sign debug builds with a different key, so Google sign-in only works on builds from your machine today.
 
+- **Q14. May the app fetch exchange rates from the internet,** and from which provider? Today it contacts nobody but Google, and the privacy policy says so.
+- **Q15. Should there be a home-screen widget?** It would show amounts without unlocking the app.
+- **Q16. Which languages should the app speak?** All text is ready to be translated. For Arabic the layout also has to be checked from right to left.
+
 ### 5.3 Assumptions used while the questions are open
 
 Work on this branch went ahead using the defaults below. Each one is the safer or smaller option. If your answer is different, the item listed is what has to change.
@@ -363,6 +367,15 @@ them is not what you want.
 - **Currencies.** A currency with no usable rate is left unconverted in totals.
 - **Encryption key.** If the key can't be read, it is tried again, and the unreadable file is
   kept before a new one is made.
+- **Automatic backups** are off until turned on, use Wi-Fi only unless changed, and never run
+  for an app without wallets, so they can't push out good backups.
+- **Backup files** are not encrypted. The screen says so.
+- **Undoing a restore** is possible for 7 days. The replaced data stays in the encrypted database.
+- **Recurring transactions** are added when the app is opened, not in the background, at the
+  exchange rate of that moment. A rule whose wallet was deleted is paused. Dates that pass
+  during a pause are skipped.
+- **Budgets** are per category and calendar month. A budget keeps the currency it was set in.
+- **Reports** compare a period that is still going on with the same part of the one before.
 - **CSV export** uses English headers and ISO dates in every language, so files stay
   readable by other programs.
 
@@ -416,7 +429,8 @@ Nothing has been tried on a physical device.
 | 1 | 1.1 to 1.16 | The two-user instrumented test from the acceptance list is not written yet; the unit tests cover the identity logic. A Double-ban lint rule is not added. |
 | 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.9 and 2.10 dead code | 2.8 debts with counterparties (Q1 open). 2.5 all-wallets transaction list not built. 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
 | 3 | 3.1 all text in string resources, checked by CI; dates and amounts in the device's format. 3.2 one place turns errors into messages; exception text is never shown. 3.3 bottom navigation. 3.4 charts and custom date range. 3.5 loading, empty and error states. 3.6 labels, headings, touch targets, landscape. 3.7 typed routes. Screenshot tests in light and dark; one emulator test of the main flow | Decimal places per currency (Q8 default). The TalkBack pass and font scale 200% need a person with a device (section 7, O11). |
-| 4 | 4.3 SQLCipher keep rules and release `Log.d`/`Log.v` stripping, 4.4 version from `BuildConfig` and `VERSION_CODE`, 4.5 draft privacy policy, 4.6 no SDK (Q9), 4.7 release workflow | 4.1, 4.2, 4.8 need the owner. 4.9 security pass and 4.10 upgrade test on a device not done. |
+| 4 | 4.3 shrinker rules reduced to what the libraries do not cover, and the minified app is used on an emulator in CI (guest sign-in, a wallet, a restart). 4.4 version from `BuildConfig` and `VERSION_CODE`. 4.5 draft privacy policy and a short version inside the app. 4.6 no SDK (Q9). 4.7 release workflow. 4.9 security pass, see below. Actions are pinned to commits; Dependabot is set up | 4.1, 4.2, 4.8 need the owner. 4.10 needs the owner's phone. Google sign-in and Drive in a minified build can't be tested in CI. |
+| 5 | Scheduled backup, backup files (save and restore), budgets, recurring transactions, all-wallet transaction list, comparison with the period before | Exchange rates from a provider: which one, and is it fine that the app then talks to another server (Q14). Import from other apps' CSV files: which format. Home-screen widget: shows balances outside the app lock, so it needs a decision (Q15). Languages: which ones (Q16). Opening balance as a transaction and multi-device sync: not started. |
 
 ### Review after Phase 3
 
@@ -426,14 +440,18 @@ received amounts and id clashes in old backups, rate rounding, transfers from de
 wallets, key-store resets, last-backup time shared between accounts, sign-out that came back,
 silent lock errors, and missing tests for signing in and out.
 
-Left for later, in the order I would do them:
+The follow-ups from that review are done as well: undo for restores and deletes, Drive
+permission from the backup screen, indices, long lists read in steps, backup files, the
+comparison with the period before, pinned actions, and cancellation in use cases.
 
-1. A safety copy of the local data before a restore, so a restore can be undone.
-2. Undo for a deleted transaction.
-3. Asking for Drive permission again from the backup screen, instead of signing out and in.
-4. Database indices on the transaction table, and loading long lists in pages.
-5. Saving a backup to a file, for people who don't use Google.
-6. Comparing a report with the period before it.
-7. Pinning GitHub Actions to commit hashes.
-8. Older use cases catch every exception, including cancellation; harmless today, worth
-   tidying.
+### Security pass (4.9)
+
+| Checked | Result |
+|---|---|
+| Exported components | Of the app's own, only `MainActivity`. WorkManager adds a service and a receiver that only the system may call. The `FileProvider` is not exported and shares only the export folder in the cache. |
+| Android device backup | The database, its key and, since this pass, all settings are left out. |
+| Logs | Release builds have no debug logs, which name the account. What is left names no accounts, amounts or descriptions. |
+| Files | CSV exports live in the private cache and are deleted after a day. Backup files are written only where the user says. |
+| Screens | Screenshots and the recent-apps preview are blocked while app lock is on. |
+| Workflows | The CI workflow has no secrets and may only read the repository. The release workflow needs four secrets and creates the release with GitHub's own tool. |
+| Still open | `security-crypto`, which protects the database key, is no longer developed (A11). Replacing it needs a tested way to carry existing keys over. Legacy Google Sign-In (A12) should move to Credential Manager. Both need testing on a real phone with a real account. |

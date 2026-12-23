@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
+import com.youssefsolh.personalwallet.presentation.ui.common.TransactionRow
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import android.content.Intent
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -79,7 +80,6 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -92,12 +92,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionKind
-import com.youssefsolh.personalwallet.presentation.ui.common.transactionSubtitle
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransactionPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailViewModel
-import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 /** What the wallet screen can ask for, beyond going to another screen. */
 class WalletDetailActions(
@@ -523,52 +521,6 @@ private fun BalanceCard(wallet: Wallet) {
                 fontWeight = FontWeight.Bold
             )
             Text(text = wallet.currency, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-/** The colour of an amount: blue for a transfer, otherwise green for money in and red for money out. */
-@Composable
-private fun amountColor(row: TransactionWithCategory) = when {
-    row.transaction.type == TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer
-    row.isIncoming -> MaterialTheme.moneyColors.income
-    else -> MaterialTheme.moneyColors.expense
-}
-
-@Composable
-private fun TransactionRow(row: TransactionWithCategory, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CategoryAvatar(icon = row.category?.icon ?: "💰", colorHex = row.category?.color, size = 40.dp)
-            Column(modifier = Modifier.weight(1f)) {
-                // Two lines each: on one line a long description pushes the date out of sight
-                Text(
-                    text = transactionTitle(row),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = transactionSubtitle(row),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Text(
-                text = row.displayAmount,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = amountColor(row)
-            )
         }
     }
 }

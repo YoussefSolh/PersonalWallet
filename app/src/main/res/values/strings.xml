@@ -133,6 +133,7 @@
     <!-- Words used on several screens -->
     <string name="action_search">Search</string>
     <string name="action_filter">Filter</string>
+    <string name="action_save">Save</string>
     <string name="action_save_changes">Save changes</string>
     <string name="state_saving">Saving</string>
     <string name="filter_all">All</string>
@@ -373,6 +374,9 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_account">Account</string>
+    <string name="settings_section_money">Money</string>
+    <string name="settings_budgets_hint">Set a monthly limit for a category</string>
+    <string name="settings_recurring_hint">Rent, salary and other things that repeat</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_section_about">About</string>
@@ -403,6 +407,8 @@
     <string name="settings_backup_none">No backup yet</string>
     <string name="settings_delete_data">Delete all my data</string>
     <string name="settings_delete_data_hint">Remove your wallets and transactions for good</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_hint">What the app does with your data</string>
     <string name="settings_version">Version %1$s (%2$d)</string>
     <string name="sign_out_title">Sign out?</string>
     <string name="sign_out_message">Your data stays on this device and comes back when you sign in again.</string>
@@ -542,4 +548,61 @@
     <string name="error_rate_not_positive">Enter a rate greater than zero.</string>
     <string name="currency_save_failed">Couldn\'t save the currency.</string>
     <string name="currency_load_failed">Couldn\'t load this currency.</string>
+
+    <!-- All transactions -->
+    <string name="transactions_title">All transactions</string>
+    <string name="transactions_empty_message">Income, expenses and transfers from all your wallets will show up here.</string>
+    <string name="transactions_load_failed">Couldn\'t load your transactions.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_title">Budgets</string>
+    <string name="budgets_empty_title">No budgets yet</string>
+    <string name="budgets_empty_message">Set a monthly limit for a category to see how much of it is left.</string>
+    <string name="budgets_load_failed">Couldn\'t load your budgets.</string>
+    <string name="budget_add">Add budget</string>
+    <string name="budget_edit">Edit budget</string>
+    <string name="budget_amount_label">Limit per month</string>
+    <string name="budget_spent_of">%1$s of %2$s spent</string>
+    <string name="budget_left">%1$s left</string>
+    <string name="budget_over">%1$s over the limit</string>
+    <string name="budget_save_failed">Couldn\'t save the budget.</string>
+    <string name="budget_delete_failed">Couldn\'t delete the budget.</string>
+
+    <!-- Recurring transactions -->
+    <string name="recurring_title">Recurring transactions</string>
+    <string name="recurring_empty_title">Nothing repeats yet</string>
+    <string name="recurring_empty_message">Add rent, a salary or a subscription once. The app records it on every due date, the next time you open it.</string>
+    <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
+    <string name="recurring_add">Add recurring</string>
+    <string name="recurring_edit">Edit recurring</string>
+    <string name="recurring_submit">Create</string>
+    <string name="recurring_description_hint">For example: Rent</string>
+    <string name="recurring_frequency_label">Repeats</string>
+    <string name="recurring_first_label">First date</string>
+    <string name="recurring_next_label">Next date</string>
+    <string name="recurring_next">Next: %1$s</string>
+    <string name="recurring_paused">Paused</string>
+    <string name="recurring_pause">Pause</string>
+    <string name="recurring_delete_title">Stop repeating this?</string>
+    <string name="recurring_delete_message">Transactions that were already added stay.</string>
+    <string name="recurring_save_failed">Couldn\'t save the recurring transaction.</string>
+    <string name="recurring_delete_failed">Couldn\'t delete the recurring transaction.</string>
+    <string name="error_wallet_required">Choose a wallet.</string>
+    <string name="frequency_daily">Every day</string>
+    <string name="frequency_weekly">Every week</string>
+    <string name="frequency_two_weeks">Every two weeks</string>
+    <string name="frequency_monthly">Every month</string>
+    <string name="frequency_yearly">Every year</string>
+
+    <!-- Privacy. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_device_title">On your device</string>
+    <string name="privacy_device_text">Your wallets, transactions, budgets and categories are kept on this device, in an encrypted database. If you sign in with Google, the app also keeps your account id, name, email address and profile photo, to tell accounts apart and to show who is signed in.</string>
+    <string name="privacy_drive_title">Google Drive backups</string>
+    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there, and nobody else can see your backups.</string>
+    <string name="privacy_files_title">Exports and backup files</string>
+    <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. These files are not encrypted, so keep them somewhere safe.</string>
+    <string name="privacy_nothing_title">Nothing else</string>
+    <string name="privacy_nothing_text">There is no advertising, no tracking and no crash reporting. Your data is not sold or shared.</string>
+    <string name="privacy_delete_title">Deleting your data</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose so, your Google Drive backups. Uninstalling the app removes everything on the device.</string>
 </resources>

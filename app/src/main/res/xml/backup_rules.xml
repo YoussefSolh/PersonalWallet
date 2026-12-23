@@ -9,4 +9,6 @@
     <exclude domain="sharedpref" path="encrypted_db_prefs.xml" />
     <exclude domain="sharedpref" path="db_recovery.xml" />
     <exclude domain="database" path="." />
+    <!-- Settings belong to the data that is not there: the session, backup times, a restore that could be undone -->
+    <exclude domain="file" path="datastore/" />
 </full-backup-content>

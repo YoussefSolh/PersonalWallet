@@ -54,6 +54,24 @@ data class EditCategoryRoute(val categoryId: String)
 data object BackupRoute
 
 @Serializable
+data object PrivacyRoute
+
+@Serializable
+data object AllTransactionsRoute
+
+@Serializable
+data object BudgetsRoute
+
+@Serializable
+data object RecurringRoute
+
+@Serializable
+data object AddRecurringRoute
+
+@Serializable
+data class EditRecurringRoute(val ruleId: String)
+
+@Serializable
 data object CurrenciesRoute
 
 @Serializable

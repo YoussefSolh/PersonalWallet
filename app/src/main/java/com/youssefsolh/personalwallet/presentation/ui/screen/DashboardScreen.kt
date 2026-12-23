@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.WalletListViewModel
 fun DashboardScreen(
     onOpenWallet: (String) -> Unit,
     onAddWallet: () -> Unit,
+    onOpenTransactions: () -> Unit,
     viewModel: WalletListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,6 +59,7 @@ fun DashboardScreen(
         onOpenWallet = onOpenWallet,
         onAddWallet = onAddWallet,
         onRetry = viewModel::refresh,
+        onOpenTransactions = onOpenTransactions,
         onMoveDataAnswered = viewModel::onMoveDataAnswered
     )
 }
@@ -69,6 +72,7 @@ fun DashboardContent(
     onOpenWallet: (String) -> Unit,
     onAddWallet: () -> Unit,
     onRetry: () -> Unit,
+    onOpenTransactions: () -> Unit = {},
     onMoveDataAnswered: (move: Boolean) -> Unit = {}
 ) {
     state.moveDataQuestion?.let { question ->
@@ -124,6 +128,11 @@ fun DashboardContent(
                 } else {
                     items(state.wallets, key = { it.id }) { wallet ->
                         WalletRow(wallet = wallet, onClick = { onOpenWallet(wallet.id) })
+                    }
+                    item(key = "transactions") {
+                        TextButton(onClick = onOpenTransactions, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.transactions_title))
+                        }
                     }
                 }
             }

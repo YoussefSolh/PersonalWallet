@@ -63,7 +63,10 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 class SettingsActions(
     val onOpenCategories: () -> Unit = {},
     val onOpenCurrencies: () -> Unit = {},
+    val onOpenBudgets: () -> Unit = {},
+    val onOpenRecurring: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
+    val onOpenPrivacy: () -> Unit = {},
     val onThemeSelected: (ThemeMode) -> Unit = {},
     val onAppLockToggled: (enable: Boolean) -> Unit = {},
     val onSignOut: () -> Unit = {},
@@ -77,7 +80,10 @@ private enum class SettingsDialog { THEME, SIGN_OUT, DELETE_DATA }
 fun SettingsScreen(
     onNavigateToCategories: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
+    onNavigateToBudgets: () -> Unit,
+    onNavigateToRecurring: () -> Unit,
     onNavigateToBackup: () -> Unit,
+    onNavigateToPrivacy: () -> Unit,
     onSignedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -104,7 +110,10 @@ fun SettingsScreen(
         actions = SettingsActions(
             onOpenCategories = onNavigateToCategories,
             onOpenCurrencies = onNavigateToCurrencies,
+            onOpenBudgets = onNavigateToBudgets,
+            onOpenRecurring = onNavigateToRecurring,
             onOpenBackup = onNavigateToBackup,
+            onOpenPrivacy = onNavigateToPrivacy,
             onThemeSelected = viewModel::setThemeMode,
             onAppLockToggled = { enable ->
                 // Turning it off needs the device lock as well, so nobody else can do it
@@ -166,6 +175,30 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
             )
 
             HorizontalDivider()
+            SettingsSection(stringResource(R.string.settings_section_money))
+            SettingsRow(
+                title = stringResource(R.string.budgets_title),
+                subtitle = stringResource(R.string.settings_budgets_hint),
+                onClick = actions.onOpenBudgets
+            )
+            SettingsRow(
+                title = stringResource(R.string.recurring_title),
+                subtitle = stringResource(R.string.settings_recurring_hint),
+                onClick = actions.onOpenRecurring
+            )
+            SettingsRow(
+                title = stringResource(R.string.settings_categories),
+                subtitle = stringResource(R.string.settings_categories_hint),
+                onClick = actions.onOpenCategories
+            )
+            SettingsRow(
+                title = stringResource(R.string.settings_currencies),
+                subtitle = state.defaultCurrency?.let { stringResource(R.string.settings_currencies_default, it) }
+                    ?: stringResource(R.string.settings_currencies_hint),
+                onClick = actions.onOpenCurrencies
+            )
+
+            HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_app))
             SettingsRow(
                 title = stringResource(R.string.settings_theme),
@@ -184,17 +217,6 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
                 checked = state.appLockEnabled,
                 enabled = lockAvailable,
                 onCheckedChange = actions.onAppLockToggled
-            )
-            SettingsRow(
-                title = stringResource(R.string.settings_categories),
-                subtitle = stringResource(R.string.settings_categories_hint),
-                onClick = actions.onOpenCategories
-            )
-            SettingsRow(
-                title = stringResource(R.string.settings_currencies),
-                subtitle = state.defaultCurrency?.let { stringResource(R.string.settings_currencies_default, it) }
-                    ?: stringResource(R.string.settings_currencies_hint),
-                onClick = actions.onOpenCurrencies
             )
 
             HorizontalDivider()
@@ -218,6 +240,11 @@ fun SettingsContent(state: SettingsUiState, lockAvailable: Boolean, actions: Set
 
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_about))
+            SettingsRow(
+                title = stringResource(R.string.settings_privacy),
+                subtitle = stringResource(R.string.settings_privacy_hint),
+                onClick = actions.onOpenPrivacy
+            )
             SettingsRow(
                 title = stringResource(R.string.app_name),
                 subtitle = stringResource(R.string.settings_version, state.versionName, state.versionCode)

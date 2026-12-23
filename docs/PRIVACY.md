@@ -1,37 +1,41 @@
 # Personal Wallet privacy policy
 
-_Draft for the owner to review before publishing. Last updated: 22 December 2026._
+_Draft for the owner to review before publishing. Last updated: 23 December 2026._
 
 Personal Wallet is a personal finance app for Android. It keeps track of your wallets,
 transactions, transfers and debts. This policy explains what the app does with your data.
 
 ## What the app stores
 
-- **Your financial records**: wallets, balances, transactions, categories, currencies and
-  exchange rates you enter. They are stored only on your device, in a database encrypted
+- **Your financial records**: wallets, balances, transactions, categories, budgets,
+  recurring transactions, currencies and exchange rates you enter. They are stored only on your device, in a database encrypted
   with a key held in the Android Keystore.
 - **Your Google account details** (only if you sign in with Google): your account id, email
   address, name and profile photo. The app uses them to keep your records separate from
   other accounts on the same device and to show who is signed in.
-- **App settings**: theme, app lock on or off, the time of your last backup, and a random
-  id for guest mode.
+- **App settings**: theme, app lock on or off, automatic backup choices, the time of your
+  last backup, and a random id for guest mode.
+- **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
+  the same encrypted database for 7 days so that you can undo the restore. Then they are deleted.
 
 ## What leaves your device
 
 - **Google Drive backups.** If you sign in with Google and back up, the app uploads a copy
   of your financial records to the hidden app folder of **your own** Google Drive
   (the `drive.appdata` scope). The app cannot see any other files in your Drive, and
-  the developer cannot see your backups. The newest five backups are kept.
+  the developer cannot see your backups. The newest five backups are kept. Automatic
+  backups are off until you turn them on.
 - **Google Sign-In.** Signing in goes through Google Play services under Google's own
   privacy policy.
 
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.
 
-## Exports
+## Exports and backup files
 
 When you export transactions to CSV, the file is created on your device and shared only
-with the app you choose in the share sheet.
+with the app you choose in the share sheet. A backup file is written only to the place you
+choose. Neither is encrypted, so keep them somewhere safe.
 
 ## Device backups
 
@@ -42,7 +46,7 @@ they cannot be read on another device. Use the in-app Google Drive backup instea
 
 - **Settings > Delete all my data** permanently removes your wallets, transactions and
   custom categories from the device and, if you tick the option, your Google Drive backups.
-- Individual backups can be deleted in **Settings > Backup & restore**.
+- Individual backups can be deleted in **Settings > Backup and restore**.
 - Uninstalling the app removes everything stored on the device.
 - You can also remove the app's Drive data from Google Drive settings
   (Settings > Manage apps > Personal Wallet > Delete hidden app data), and revoke the app's
