@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
 import com.youssefsolh.personalwallet.data.local.LastBackupTimeStore
@@ -39,6 +41,8 @@ class BackupRepositoryImpl @Inject constructor(
         private const val TAG = "BackupRepository"
     }
 
+    private fun notSignedIn() = DomainException(DomainError.GOOGLE_ACCOUNT_REQUIRED, "User not signed in")
+
     /** Drive is reached through the Google account signed in on the device. */
     private fun getCurrentUserEmail(): String? =
         authService.getCurrentGoogleAccount()?.email?.takeIf { it.isNotBlank() }
@@ -66,7 +70,12 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun uploadBackupToDrive(backupData: BackupData): Result<String> {
         val email = getCurrentUserEmail()
-            ?: return Result.failure(Exception("User not signed in. Please sign in with a Google account to use backup."))
+            ?: return Result.failure(
+                DomainException(
+                    DomainError.GOOGLE_ACCOUNT_REQUIRED,
+                    "User not signed in. Please sign in with a Google account to use backup."
+                )
+            )
 
         return driveService.uploadBackup(email, backupData).onSuccess {
             lastBackupTimeStore.setLastBackupTime(System.currentTimeMillis())
@@ -88,14 +97,15 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     override suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData> {
-        val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
+        val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
         return driveService.downloadBackup(email, fileId)
     }
 
     override suspend fun restoreBackup(backupData: BackupData): Result<Unit> {
         return try {
             if (BackupData.majorVersion(backupData.version) > BackupData.majorVersion(BackupData.CURRENT_VERSION)) {
-                throw IllegalStateException(
+                throw DomainException(
+                    DomainError.BACKUP_FROM_NEWER_VERSION,
                     "This backup was made by a newer version of the app. Update the app to restore it."
                 )
             }
@@ -164,17 +174,17 @@ class BackupRepositoryImpl @Inject constructor(
     override fun observeLastBackupTimestamp(): Flow<Long?> = lastBackupTimeStore.lastBackupTime()
 
     override suspend fun listDriveBackups(): Result<List<DriveBackupInfo>> {
-        val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
+        val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
         return driveService.listBackups(email)
     }
 
     override suspend fun deleteDriveBackup(fileId: String): Result<Unit> {
-        val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
+        val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
         return driveService.deleteBackup(email, fileId)
     }
 
     override suspend fun deleteAllDriveBackups(): Result<Unit> {
-        val email = getCurrentUserEmail() ?: return Result.failure(Exception("User not signed in"))
+        val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
         return driveService.listBackups(email).mapCatching { backups ->
             backups.forEach { driveService.deleteBackup(email, it.id).getOrThrow() }
         }

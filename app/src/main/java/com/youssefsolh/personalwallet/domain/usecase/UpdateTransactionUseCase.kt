@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
@@ -16,7 +18,10 @@ class UpdateTransactionUseCase @Inject constructor(
             transactionRunner.runInTransaction {
                 // Reverse what is actually stored, not what the UI last saw
                 val stored = transactionRepository.getTransactionById(oldTransaction.id)
-                    ?: throw IllegalStateException("Transaction ${oldTransaction.id} not found")
+                    ?: throw DomainException(
+                        DomainError.TRANSACTION_NOT_FOUND,
+                        "Transaction ${oldTransaction.id} not found"
+                    )
 
                 val legsUnchanged = stored.type == newTransaction.type &&
                     stored.amount.compareTo(newTransaction.amount) == 0 &&
@@ -24,12 +29,14 @@ class UpdateTransactionUseCase @Inject constructor(
                     stored.toWalletId == newTransaction.toWalletId
 
                 if (!legsUnchanged && stored.isDebt && stored.debtSettled) {
-                    throw IllegalStateException(
+                    throw DomainException(
+                        DomainError.DEBT_SETTLED_CANNOT_EDIT,
                         "This debt has been settled. Delete its settlement before changing the amount, type or wallets."
                     )
                 }
                 if (!legsUnchanged && transactionRepository.findDebtSettledBy(stored.id) != null) {
-                    throw IllegalStateException(
+                    throw DomainException(
+                        DomainError.SETTLEMENT_CANNOT_EDIT,
                         "This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets."
                     )
                 }

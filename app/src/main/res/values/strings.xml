@@ -2,8 +2,126 @@
 <resources>
     <string name="app_name">Personal Wallet</string>
 
-    <!-- Google Sign-In Configuration -->
-    <!-- To enable Google Sign-In, create a project in Google Cloud Console and add your web client ID here -->
-    <!-- For now, this is a placeholder - the app will work in Guest mode -->
+    <!-- Google Sign-In: OAuth web client id from the Google Cloud project -->
     <string name="default_web_client_id" translatable="false">372990766518-vjkq2qoa1lttvlm4eorjkbvtg12htibi.apps.googleusercontent.com</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_debts">Debts</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Actions used on more than one screen -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_more">More options</string>
+
+    <!-- Loading, empty and error states -->
+    <string name="state_loading">Loading</string>
+    <string name="state_error_title">Something went wrong</string>
+
+    <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_network">No internet connection. Check your connection and try again.</string>
+    <string name="error_drive_permission">Google Drive needs your permission. Sign out, sign in with Google again and allow access.</string>
+    <string name="error_drive">Google Drive didn\'t respond as expected. Try again in a moment.</string>
+    <string name="error_wallet_not_found">This wallet no longer exists.</string>
+    <string name="error_transaction_not_found">This transaction no longer exists.</string>
+    <string name="error_category_not_found">This category no longer exists.</string>
+    <string name="error_currency_not_found">This currency no longer exists.</string>
+    <string name="error_currency_exists">A currency with this code already exists.</string>
+    <string name="error_wallet_currency_locked">The currency can\'t be changed because this wallet already has transactions.</string>
+    <string name="error_debt_settled_delete">This debt has been settled. Delete its settlement first.</string>
+    <string name="error_debt_settled_edit">This debt has been settled. Delete its settlement before changing the amount, type or wallets.</string>
+    <string name="error_settlement_edit">This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets.</string>
+    <string name="error_currency_in_use">This currency is used by a wallet and can\'t be deleted.</string>
+    <string name="error_currency_not_deletable">This currency can\'t be deleted.</string>
+    <string name="error_currency_no_rate">This currency has no exchange rate.</string>
+    <string name="error_not_signed_in">You\'re not signed in.</string>
+    <string name="error_google_account_required">Sign in with a Google account to use this.</string>
+    <string name="error_sign_in_incomplete">Google sign-in didn\'t finish. Please try again.</string>
+    <string name="error_backup_newer_version">This backup was made by a newer version of the app. Update the app to restore it.</string>
+
+    <!-- Transaction types -->
+    <string name="type_income">Income</string>
+    <string name="type_expense">Expense</string>
+    <string name="type_transfer">Transfer</string>
+
+    <!-- Startup and app lock -->
+    <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
+    <string name="startup_failed_message">Close the app and open it again. If this keeps happening, your data is still on this device; restoring a Google Drive backup after reinstalling brings it back.</string>
+    <string name="recovery_title">Wallet data couldn\'t be unlocked</string>
+    <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
+    <string name="lock_title">Personal Wallet is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock Personal Wallet</string>
+
+    <!-- Home -->
+    <string name="dashboard_welcome">Welcome, %1$s</string>
+    <string name="dashboard_guest_name">Guest</string>
+    <string name="dashboard_total_balance">Total balance</string>
+    <string name="dashboard_total_balance_in">In %1$s at current rates</string>
+    <string name="dashboard_wallets">Wallets</string>
+    <string name="dashboard_add_wallet">Add wallet</string>
+    <string name="dashboard_empty_title">No wallets yet</string>
+    <string name="dashboard_empty_message">Create your first wallet to start tracking your money.</string>
+    <string name="dashboard_load_failed">Your wallets couldn\'t be loaded.</string>
+    <string name="wallet_row_description">%1$s, %2$s, balance %3$s</string>
+
+    <!-- Built-in categories. Custom categories keep the name the user typed. -->
+    <string name="category_unknown">Uncategorised</string>
+    <string name="category_transfer">Transfer</string>
+    <string name="category_settlement">Debt settlement</string>
+    <string name="category_adjustment">Balance adjustment</string>
+    <string name="category_income_salary">Salary</string>
+    <string name="category_income_freelance">Freelance</string>
+    <string name="category_income_investment">Investment</string>
+    <string name="category_income_gift">Gift</string>
+    <string name="category_income_bonus">Bonus</string>
+    <string name="category_income_rental">Rental Income</string>
+    <string name="category_income_refund">Refund</string>
+    <string name="category_income_other">Other Income</string>
+    <string name="category_expense_rent">Rent/Mortgage</string>
+    <string name="category_expense_food">Food &amp; Dining</string>
+    <string name="category_expense_groceries">Groceries</string>
+    <string name="category_expense_transport">Transportation</string>
+    <string name="category_expense_utilities">Utilities</string>
+    <string name="category_expense_entertainment">Entertainment</string>
+    <string name="category_expense_shopping">Shopping</string>
+    <string name="category_expense_health">Health &amp; Medical</string>
+    <string name="category_expense_education">Education</string>
+    <string name="category_expense_travel">Travel</string>
+    <string name="category_expense_bills">Bills</string>
+    <string name="category_expense_fitness">Fitness &amp; Sports</string>
+    <string name="category_expense_pets">Pets</string>
+    <string name="category_expense_home">Home &amp; Garden</string>
+    <string name="category_expense_subscriptions">Subscriptions</string>
+    <string name="category_expense_insurance">Insurance</string>
+    <string name="category_expense_personal_care">Personal Care</string>
+    <string name="category_expense_clothing">Clothing</string>
+    <string name="category_expense_fuel">Gas &amp; Fuel</string>
+    <string name="category_expense_internet">Internet &amp; Phone</string>
+    <string name="category_expense_coffee">Coffee &amp; Snacks</string>
+    <string name="category_expense_gifts">Gifts Given</string>
+    <string name="category_expense_charity">Charity &amp; Donations</string>
+    <string name="category_expense_car_maintenance">Car Maintenance</string>
+    <string name="category_expense_restaurants">Restaurants &amp; Bars</string>
+    <string name="category_expense_loans">Loans &amp; Debt</string>
+    <string name="category_expense_savings">Savings</string>
+    <string name="category_expense_children">Children &amp; Childcare</string>
+    <string name="category_expense_business">Business Expenses</string>
+    <string name="category_expense_parking">Parking &amp; Tolls</string>
+    <string name="category_expense_laundry">Laundry &amp; Cleaning</string>
+    <string name="category_expense_books">Books &amp; Media</string>
+    <string name="category_expense_furniture">Furniture &amp; Appliances</string>
+    <string name="category_expense_taxes">Taxes</string>
+    <string name="category_expense_other">Other Expense</string>
 </resources>

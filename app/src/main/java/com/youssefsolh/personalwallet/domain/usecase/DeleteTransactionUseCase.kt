@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -19,7 +21,8 @@ class DeleteTransactionUseCase @Inject constructor(
                     ?: return@runInTransaction
 
                 if (stored.isDebt && stored.debtSettled) {
-                    throw IllegalStateException(
+                    throw DomainException(
+                        DomainError.DEBT_SETTLED_CANNOT_DELETE,
                         "This debt has been settled. Delete its settlement first."
                     )
                 }

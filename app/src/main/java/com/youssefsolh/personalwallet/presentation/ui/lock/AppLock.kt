@@ -23,9 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.youssefsolh.personalwallet.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,21 +96,29 @@ object AppLock {
 }
 
 @Composable
-fun LockScreen(activity: FragmentActivity) {
+fun LockScreen(activity: FragmentActivity, modifier: Modifier = Modifier) {
+    val promptTitle = stringResource(R.string.lock_prompt_title)
     val unlock = {
-        AppLock.authenticate(activity, "Unlock Personal Wallet", onSuccess = AppLock::markUnlocked)
+        AppLock.authenticate(activity, promptTitle, onSuccess = AppLock::markUnlocked)
     }
     LaunchedEffect(Unit) { unlock() }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(16.dp))
-        Text("Personal Wallet is locked", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.lock_title),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
+        )
         Spacer(Modifier.height(24.dp))
-        Button(onClick = unlock) { Text("Unlock") }
+        Button(onClick = unlock) { Text(stringResource(R.string.lock_unlock)) }
     }
 }

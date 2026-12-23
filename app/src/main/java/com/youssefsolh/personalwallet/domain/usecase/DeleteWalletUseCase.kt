@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
@@ -20,7 +22,7 @@ class DeleteWalletUseCase @Inject constructor(
     suspend operator fun invoke(walletId: String): Result<Unit> = runCatching {
         transactionRunner.runInTransaction {
             walletRepository.getWalletById(walletId)
-                ?: throw IllegalStateException("This wallet no longer exists")
+                ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
             transactionRepository.deleteIncomeAndExpensesForWallet(walletId)
             walletRepository.deleteWallet(walletId)
         }

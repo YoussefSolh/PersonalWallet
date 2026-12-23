@@ -75,6 +75,17 @@ android {
             isReturnDefaultValues = true
             all {
                 it.jvmArgs("-Xmx2048m")
+
+                // Screenshot tests (app/src/test/screenshots). They compare by default, which
+                // never fails a test: new or changed images are written to build/outputs/roborazzi.
+                //   -Proborazzi.test.record=true   overwrite the reference images
+                //   -Proborazzi.test.verify=true   fail the test when an image differs
+                val screenshotMode = listOf("record", "verify", "compare")
+                    .firstOrNull { mode -> providers.gradleProperty("roborazzi.test.$mode").orNull == "true" }
+                    ?: "compare"
+                it.systemProperty("roborazzi.test.$screenshotMode", "true")
+                // Draw with the real Android renderer, so shadows look as they do on a device
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             }
         }
     }
@@ -190,6 +201,15 @@ dependencies {
     testImplementation("com.google.truth:truth:1.1.5")
     testImplementation("io.mockk:mockk:1.13.8")
     testImplementation("io.mockk:mockk-android:1.13.8")
+
+    // Screenshot tests: the screens are drawn on the JVM and compared with reference images
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.espresso.core)
+    testImplementation(libs.androidx.ui.test.junit4)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation("androidx.test:runner:1.6.2")

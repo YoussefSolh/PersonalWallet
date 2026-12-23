@@ -3,11 +3,14 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -174,10 +177,53 @@ class WalletListViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
+        // The exception's own text is never shown; the screen gets a fixed message
         val state = viewModel.uiState.value
-        assertThat(state.error).isEqualTo(errorMessage)
+        assertThat(state.error).isEqualTo(UiText.Resource(R.string.dashboard_load_failed))
         assertThat(state.isLoading).isFalse()
         assertThat(state.wallets).isEmpty()
+    }
+
+    @Test
+    fun `refresh after an error loads the wallets`() = runTest {
+        // Given the first load fails and the second one works
+        val wallet = Wallet(
+            id = "1",
+            name = "Wallet 1",
+            balance = BigDecimal("1000"),
+            currency = "USD",
+            createdAt = 0L,
+            updatedAt = 0L
+        )
+        coEvery { getAllWalletsUseCase() } throws Exception("Database error") andThen flowOf(listOf(wallet))
+
+        viewModel = WalletListViewModel(getAllWalletsUseCase, authRepository, currencyRepository)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(viewModel.uiState.value.error).isNotNull()
+
+        // When
+        viewModel.refresh()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value
+        assertThat(state.error).isNull()
+        assertThat(state.isLoading).isFalse()
+        assertThat(state.wallets).containsExactly(wallet)
+    }
+
+    @Test
+    fun `signed-in user is kept when the wallets reload`() = runTest {
+        val user = User(id = "u1", email = "a@example.com", displayName = "A", photoUrl = null)
+        every { authRepository.getCurrentUser() } returns flowOf(user)
+        coEvery { getAllWalletsUseCase() } returns flowOf(emptyList())
+
+        viewModel = WalletListViewModel(getAllWalletsUseCase, authRepository, currencyRepository)
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.refresh()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.currentUser).isEqualTo(user)
     }
 
     @Test

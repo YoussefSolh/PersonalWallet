@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -43,12 +45,14 @@ class CurrencyRepositoryImpl @Inject constructor(
 
     override suspend fun deleteCurrency(code: String): Result<Unit> {
         if (currencyDao.countWalletsUsingCurrency(code) > 0) {
-            return Result.failure(IllegalStateException("$code is used by a wallet and cannot be deleted"))
+            return Result.failure(
+                DomainException(DomainError.CURRENCY_IN_USE, "$code is used by a wallet and cannot be deleted")
+            )
         }
         return if (currencyDao.deleteCurrency(code) > 0) {
             Result.success(Unit)
         } else {
-            Result.failure(IllegalStateException("$code cannot be deleted"))
+            Result.failure(DomainException(DomainError.CURRENCY_CANNOT_BE_DELETED, "$code cannot be deleted"))
         }
     }
 }

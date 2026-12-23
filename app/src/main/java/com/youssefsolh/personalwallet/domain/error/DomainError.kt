@@ -1,0 +1,30 @@
+package com.youssefsolh.personalwallet.domain.error
+
+/**
+ * Failures the app can explain to the user. The screens turn each one into a message
+ * from the string resources; the exception text itself is only for logs.
+ */
+enum class DomainError {
+    WALLET_NOT_FOUND,
+    TRANSACTION_NOT_FOUND,
+    CATEGORY_NOT_FOUND,
+    CURRENCY_NOT_FOUND,
+    CURRENCY_ALREADY_EXISTS,
+    WALLET_CURRENCY_LOCKED,
+    DEBT_SETTLED_CANNOT_DELETE,
+    DEBT_SETTLED_CANNOT_EDIT,
+    SETTLEMENT_CANNOT_EDIT,
+    CURRENCY_IN_USE,
+    CURRENCY_CANNOT_BE_DELETED,
+    CURRENCY_HAS_NO_RATE,
+    NOT_SIGNED_IN,
+    GOOGLE_ACCOUNT_REQUIRED,
+    SIGN_IN_INCOMPLETE,
+    BACKUP_FROM_NEWER_VERSION
+}
+
+class DomainException(
+    val error: DomainError,
+    message: String? = null,
+    cause: Throwable? = null
+) : Exception(message ?: error.name, cause)

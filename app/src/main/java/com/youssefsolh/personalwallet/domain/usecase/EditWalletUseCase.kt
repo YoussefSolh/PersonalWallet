@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -34,10 +36,11 @@ class EditWalletUseCase @Inject constructor(
     ): Result<Unit> = runCatching {
         transactionRunner.runInTransaction {
             val stored = walletRepository.getWalletById(walletId)
-                ?: throw IllegalStateException("This wallet no longer exists")
+                ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
 
             if (stored.currency != currency && hasTransactions(walletId)) {
-                throw IllegalStateException(
+                throw DomainException(
+                    DomainError.WALLET_CURRENCY_LOCKED,
                     "The currency can't be changed because this wallet already has transactions."
                 )
             }

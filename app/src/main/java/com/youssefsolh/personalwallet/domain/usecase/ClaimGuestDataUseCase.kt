@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
@@ -31,8 +33,13 @@ class ClaimGuestDataUseCase @Inject constructor(
 
     suspend operator fun invoke(): Result<Unit> = runCatching {
         val user = authRepository.getCurrentUser().first()
-            ?: throw IllegalStateException("Not signed in")
-        require(!user.isGuest) { "Guest data can only be moved to a Google account" }
+            ?: throw DomainException(DomainError.NOT_SIGNED_IN, "Not signed in")
+        if (user.isGuest) {
+            throw DomainException(
+                DomainError.GOOGLE_ACCOUNT_REQUIRED,
+                "Guest data can only be moved to a Google account"
+            )
+        }
         transactionRunner.runInTransaction {
             userDataRepository.moveData(sourceIds(), user.id)
         }

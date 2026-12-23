@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
@@ -52,10 +54,15 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun completeGoogleSignIn(): Result<User> {
         return try {
             val account = authService.getCurrentGoogleAccount()
-                ?: return Result.failure(IllegalStateException("Google sign-in did not return an account. Please try again."))
+                ?: return Result.failure(
+                    DomainException(
+                        DomainError.SIGN_IN_INCOMPLETE,
+                        "Google sign-in did not return an account. Please try again."
+                    )
+                )
             val user = authService.accountToUser(account)
             if (user.id.isBlank()) {
-                return Result.failure(IllegalStateException("Google account has no id"))
+                return Result.failure(DomainException(DomainError.SIGN_IN_INCOMPLETE, "Google account has no id"))
             }
             userPreferences.setSessionMode(UserPreferences.SESSION_GOOGLE)
             _currentUser.value = user

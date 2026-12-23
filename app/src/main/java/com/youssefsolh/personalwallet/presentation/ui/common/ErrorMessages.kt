@@ -1,0 +1,58 @@
+package com.youssefsolh.personalwallet.presentation.ui.common
+
+import androidx.annotation.StringRes
+import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAuthIOException
+import com.google.api.client.http.HttpResponseException
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import java.io.IOException
+
+@StringRes
+fun DomainError.messageRes(): Int = when (this) {
+    DomainError.WALLET_NOT_FOUND -> R.string.error_wallet_not_found
+    DomainError.TRANSACTION_NOT_FOUND -> R.string.error_transaction_not_found
+    DomainError.CATEGORY_NOT_FOUND -> R.string.error_category_not_found
+    DomainError.CURRENCY_NOT_FOUND -> R.string.error_currency_not_found
+    DomainError.CURRENCY_ALREADY_EXISTS -> R.string.error_currency_exists
+    DomainError.WALLET_CURRENCY_LOCKED -> R.string.error_wallet_currency_locked
+    DomainError.DEBT_SETTLED_CANNOT_DELETE -> R.string.error_debt_settled_delete
+    DomainError.DEBT_SETTLED_CANNOT_EDIT -> R.string.error_debt_settled_edit
+    DomainError.SETTLEMENT_CANNOT_EDIT -> R.string.error_settlement_edit
+    DomainError.CURRENCY_IN_USE -> R.string.error_currency_in_use
+    DomainError.CURRENCY_CANNOT_BE_DELETED -> R.string.error_currency_not_deletable
+    DomainError.CURRENCY_HAS_NO_RATE -> R.string.error_currency_no_rate
+    DomainError.NOT_SIGNED_IN -> R.string.error_not_signed_in
+    DomainError.GOOGLE_ACCOUNT_REQUIRED -> R.string.error_google_account_required
+    DomainError.SIGN_IN_INCOMPLETE -> R.string.error_sign_in_incomplete
+    DomainError.BACKUP_FROM_NEWER_VERSION -> R.string.error_backup_newer_version
+}
+
+/**
+ * The one place a failure becomes text for the user. Exception messages are never
+ * shown: a known [DomainError] gets its own sentence, Google Drive and network
+ * problems get theirs, and anything else gets [fallback], which should say what the
+ * user was trying to do ("Couldn't save the transaction").
+ */
+fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiText {
+    // Failures are often wrapped on the way up, so look at the causes too
+    val chain = generateSequence(this) { it.cause }.take(8).toList()
+
+    chain.filterIsInstance<DomainException>().firstOrNull()?.let {
+        return UiText.Resource(it.error.messageRes())
+    }
+    for (error in chain) {
+        when (error) {
+            is GoogleAuthIOException -> return UiText.Resource(R.string.error_drive_permission)
+            is HttpResponseException -> return UiText.Resource(
+                if (error.statusCode == 401 || error.statusCode == 403) {
+                    R.string.error_drive_permission
+                } else {
+                    R.string.error_drive
+                }
+            )
+        }
+    }
+    if (chain.any { it is IOException }) return UiText.Resource(R.string.error_network)
+    return UiText.Resource(fallback)
+}

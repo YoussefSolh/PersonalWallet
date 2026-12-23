@@ -1,0 +1,109 @@
+package com.youssefsolh.personalwallet.screenshot
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
+import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
+import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
+import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Draws the main screens with fixed sample data, in the light and in the dark theme,
+ * and compares each picture with its reference image in app/src/test/screenshots.
+ *
+ * The screens are drawn on the JVM by Robolectric, so no device is needed. What the
+ * comparison does is chosen in app/build.gradle.kts: by default a new or changed
+ * picture is written to app/build/outputs/roborazzi (as name_actual.png, with
+ * name_compare.png showing the difference) and the test still passes; CI then fails
+ * the build if that folder has any. To accept a change, replace the reference image
+ * with the new picture: CI attaches them to the failed run as "screenshots".
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h800dp-normal-long-notround-any-xhdpi-keyshidden-nonav")
+class ScreenshotTest {
+
+    private val previousTimeZone = TimeZone.getDefault()
+    private val previousLocale = Locale.getDefault()
+
+    @Before
+    fun fixRegionAndTimeZone() {
+        // The same amounts and dates on every machine
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+        Locale.setDefault(Locale.US)
+    }
+
+    @After
+    fun restoreRegionAndTimeZone() {
+        TimeZone.setDefault(previousTimeZone)
+        Locale.setDefault(previousLocale)
+    }
+
+    @Test
+    fun dashboard() = capture("dashboard") {
+        TabScreen(TopLevelTab.HOME) {
+            DashboardContent(
+                state = SampleData.dashboard,
+                onOpenWallet = {},
+                onAddWallet = {},
+                onRetry = {}
+            )
+        }
+    }
+
+    @Test
+    fun dashboardEmpty() = capture("dashboard_empty") {
+        TabScreen(TopLevelTab.HOME) {
+            DashboardContent(
+                state = SampleData.dashboardEmpty,
+                onOpenWallet = {},
+                onAddWallet = {},
+                onRetry = {}
+            )
+        }
+    }
+
+    /** One of the four tab screens, inside the app's frame with the bottom bar. */
+    @Composable
+    private fun TabScreen(tab: TopLevelTab, content: @Composable () -> Unit) {
+        WalletAppScaffold(currentTab = tab, onTabSelected = {}) { modifier ->
+            Box(modifier = modifier) { content() }
+        }
+    }
+
+    private fun capture(name: String, content: @Composable () -> Unit) {
+        val themes = listOf("light" to ThemeMode.LIGHT, "dark" to ThemeMode.DARK)
+        for ((suffix, themeMode) in themes) {
+            captureRoboImage(filePath = "$SCREENSHOT_DIR/${name}_$suffix.png") {
+                PersonalWalletTheme(themeMode = themeMode, dynamicColor = false) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        content()
+                    }
+                }
+            }
+        }
+    }
+
+    private companion object {
+        /** Relative to the app module, which is where Gradle runs the tests. */
+        const val SCREENSHOT_DIR = "src/test/screenshots"
+    }
+}

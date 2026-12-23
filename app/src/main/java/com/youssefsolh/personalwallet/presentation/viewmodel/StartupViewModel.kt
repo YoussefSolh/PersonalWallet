@@ -17,8 +17,12 @@ import javax.inject.Inject
 
 sealed interface StartupState {
     data object Loading : StartupState
-    data class Ready(val startDestination: String) : StartupState
-    data class Failed(val message: String) : StartupState
+
+    /** The database is open. [signedIn] decides whether the app starts on Home or on the sign-in screen. */
+    data class Ready(val signedIn: Boolean) : StartupState
+
+    /** The database could not be opened. The reason is logged; the screen shows a fixed explanation. */
+    data object Failed : StartupState
 }
 
 /**
@@ -42,10 +46,10 @@ class StartupViewModel @Inject constructor(
                     database.get()
                 }
                 val user = authRepository.restoreSession()
-                StartupState.Ready(if (user != null) "dashboard" else "login")
+                StartupState.Ready(signedIn = user != null)
             } catch (e: Exception) {
                 Log.e("StartupViewModel", "Startup failed", e)
-                StartupState.Failed(e.message ?: e.javaClass.simpleName)
+                StartupState.Failed
             }
         }
     }

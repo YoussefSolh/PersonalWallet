@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import kotlinx.coroutines.flow.first
@@ -22,10 +24,12 @@ class SetDefaultCurrencyUseCase @Inject constructor(
     suspend operator fun invoke(code: String): Result<Unit> = runCatching {
         transactionRunner.runInTransaction {
             val newDefault = currencyRepository.getCurrencyByCode(code)
-                ?: throw IllegalArgumentException("Unknown currency $code")
+                ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND, "Unknown currency $code")
             if (newDefault.isDefault) return@runInTransaction
             val factor = newDefault.exchangeRateToDefault
-            require(factor > BigDecimal.ZERO) { "$code has no exchange rate" }
+            if (factor <= BigDecimal.ZERO) {
+                throw DomainException(DomainError.CURRENCY_HAS_NO_RATE, "$code has no exchange rate")
+            }
 
             val now = System.currentTimeMillis()
             currencyRepository.getAllCurrencies().first().forEach { currency ->

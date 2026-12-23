@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [ main, "dev/**", "claude/**" ]
+    branches: [ main, "dev/**" ]
   pull_request:
 
 concurrency:
@@ -26,21 +26,28 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      # Each step below runs even when an earlier one failed, so that one push reports
+      # everything that is wrong with it.
       - name: Unit tests
+        if: ${{ !cancelled() }}
         run: ./gradlew testDebugUnitTest --stacktrace
 
       - name: Lint
+        if: ${{ !cancelled() }}
         run: |
           if [ ! -f app/lint-baseline.xml ]; then ./gradlew lintDebug || true; fi
           ./gradlew lintDebug
 
       - name: Release build (minified)
+        if: ${{ !cancelled() }}
         run: ./gradlew assembleRelease --stacktrace
 
       - name: Compile instrumented tests
+        if: ${{ !cancelled() }}
         run: ./gradlew assembleDebugAndroidTest --stacktrace
 
       - name: Check generated files are committed
+        if: ${{ !cancelled() }}
         run: |
           changed=$(git status --porcelain -- app/schemas app/lint-baseline.xml)
           if [ -n "$changed" ]; then
@@ -53,6 +60,36 @@ jobs:
             echo "----- END GENERATED FILES -----"
             exit 1
           fi
+
+      # The unit tests draw the main screens and compare them with the reference images
+      # in app/src/test/screenshots. A new or changed screen leaves NAME_actual.png in
+      # app/build/outputs/roborazzi. To accept it, copy it over the reference image
+      # (app/src/test/screenshots/NAME.png) and commit. The pictures are attached to the
+      # run as the "screenshots" artifact, and printed below for when it can't be downloaded.
+      - name: Check screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          cd app/build/outputs/roborazzi 2>/dev/null || { echo "No screenshots were taken."; exit 0; }
+          changed=(*_actual.png)
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo "Screenshots match the reference images."
+            exit 0
+          fi
+          echo "::error::${#changed[@]} screenshot(s) are new or differ from app/src/test/screenshots. See the 'screenshots' artifact."
+          printf '%s\n' "${changed[@]}"
+          echo "----- BEGIN SCREENSHOTS (tar, base64) -----"
+          tar cf - "${changed[@]}" | base64 -w 120
+          echo "----- END SCREENSHOTS -----"
+          exit 1
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/build/outputs/roborazzi/
+          if-no-files-found: ignore
 
       - name: Upload reports
         if: always()
