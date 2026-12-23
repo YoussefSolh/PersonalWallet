@@ -67,7 +67,7 @@ class AuthViewModelTest {
     @Before
     fun setup() {
         coEvery { authRepository.completeGoogleSignIn() } returns Result.success(alex)
-        coEvery { claimGuestDataUseCase.countAccountWallets() } returns 0
+        coEvery { claimGuestDataUseCase.accountHasRecords() } returns false
         coEvery { claimGuestDataUseCase.countClaimableWallets() } returns 0
         coEvery { claimGuestDataUseCase() } returns Result.success(Unit)
         coEvery { userPreferences.hasBeenPromptedForRestore(any()) } returns false
@@ -84,7 +84,7 @@ class AuthViewModelTest {
 
     @Test
     fun `an account with wallets on this device goes straight on, so nothing is replaced`() = runTest(testDispatcher) {
-        coEvery { claimGuestDataUseCase.countAccountWallets() } returns 3
+        coEvery { claimGuestDataUseCase.accountHasRecords() } returns true
 
         viewModel.onGoogleSignInSucceeded()
         advanceUntilIdle()
@@ -95,7 +95,7 @@ class AuthViewModelTest {
 
     @Test
     fun `a restore is not offered when the wallets could not be counted`() = runTest(testDispatcher) {
-        coEvery { claimGuestDataUseCase.countAccountWallets() } throws IllegalStateException("database")
+        coEvery { claimGuestDataUseCase.accountHasRecords() } throws IllegalStateException("database")
 
         viewModel.onGoogleSignInSucceeded()
         advanceUntilIdle()

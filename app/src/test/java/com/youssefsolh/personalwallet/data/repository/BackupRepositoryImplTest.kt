@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import kotlinx.coroutines.flow.first
 import io.mockk.coVerifyOrder
 import com.youssefsolh.personalwallet.domain.error.DomainException
@@ -54,6 +55,7 @@ class BackupRepositoryImplTest {
     private val categoryDao: CategoryDao = mockk(relaxed = true)
     private val budgetDao: BudgetDao = mockk(relaxed = true)
     private val recurringTransactionDao: RecurringTransactionDao = mockk(relaxed = true)
+    private val personDebtDao: PersonDebtDao = mockk(relaxed = true)
     private val driveService: DriveService = mockk()
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
@@ -146,6 +148,8 @@ class BackupRepositoryImplTest {
         every { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
         every { budgetDao.getBudgets(any()) } returns flowOf(emptyList())
         every { recurringTransactionDao.getAll(any()) } returns flowOf(emptyList())
+        every { personDebtDao.getDebts(any()) } returns flowOf(emptyList())
+        every { personDebtDao.getPayments(any()) } returns flowOf(emptyList())
         coEvery { walletDao.countWalletsForUsers(any()) } returns 0
         repository = BackupRepositoryImpl(
             walletDao,
@@ -154,7 +158,8 @@ class BackupRepositoryImplTest {
             currencyDao,
             budgetDao,
             recurringTransactionDao,
-            UserDataRepositoryImpl(walletDao, transactionDao, categoryDao, budgetDao, recurringTransactionDao),
+            personDebtDao,
+            UserDataRepositoryImpl(walletDao, transactionDao, categoryDao, budgetDao, recurringTransactionDao, personDebtDao),
             driveService,
             authService,
             currentUserProvider,

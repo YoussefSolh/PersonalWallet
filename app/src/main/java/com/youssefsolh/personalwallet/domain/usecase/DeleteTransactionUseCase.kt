@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -20,8 +21,11 @@ class DeleteTransactionUseCase @Inject constructor(
     private val balanceUpdater: WalletBalanceUpdater,
     private val transactionRunner: TransactionRunner
 ) {
-    /** Returns what was deleted, or null when it already was. */
-    suspend operator fun invoke(transaction: Transaction): Result<DeletedTransaction?> = resultOf {
+    /**
+     * Returns what was deleted, or null when it already was. [fromDebt] is for a debt with a
+     * person, which deletes its own transactions; nobody else may.
+     */
+    suspend operator fun invoke(transaction: Transaction, fromDebt: Boolean = false): Result<DeletedTransaction?> = resultOf {
         transactionRunner.runInTransaction {
             // Reverse what is actually stored. Deleted rows are not returned, so a
             // repeated delete is a no-op instead of reversing the balance twice.
@@ -33,6 +37,10 @@ class DeleteTransactionUseCase @Inject constructor(
                     DomainError.DEBT_SETTLED_CANNOT_DELETE,
                     "This debt has been settled. Delete its settlement first."
                 )
+            }
+
+            if (stored.categoryId in SystemCategories.personDebtIds && !fromDebt) {
+                throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
             }
 
             balanceUpdater.reverse(stored)

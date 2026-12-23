@@ -47,10 +47,10 @@ class AuthViewModel @Inject constructor(
     private var user: User? = null
 
     /**
-     * Whether the account had wallets on this device before anything was moved to it.
+     * Whether the account had data on this device before anything was moved to it.
      * A restore would replace them, so it is not offered then; Settings still offers it.
      */
-    private var accountHadWallets = false
+    private var accountHadRecords = false
 
     fun googleSignInIntent(): Intent = authService.googleSignInClient.signInIntent
 
@@ -78,9 +78,9 @@ class AuthViewModel @Inject constructor(
             authRepository.completeGoogleSignIn().fold(
                 onSuccess = { signedIn ->
                     user = signedIn
-                    // When the count is unknown, assume there is something to lose
-                    accountHadWallets = (countOrNull { claimGuestDataUseCase.countAccountWallets() } ?: 1) > 0
-                    val claimable = countOrNull { claimGuestDataUseCase.countClaimableWallets() } ?: 0
+                    // When that is unknown, assume there is something to lose
+                    accountHadRecords = orNull { claimGuestDataUseCase.accountHasRecords() } ?: true
+                    val claimable = orNull { claimGuestDataUseCase.countClaimableWallets() } ?: 0
                     if (claimable > 0) {
                         show(SignInStep.AskToMove(walletCount = claimable, email = signedIn.email))
                     } else {
@@ -115,7 +115,7 @@ class AuthViewModel @Inject constructor(
     /** Offers the newest Drive backup, unless there is a reason not to ask. */
     private suspend fun lookForBackups(movedWallets: Int) {
         val email = user?.email.orEmpty()
-        if (email.isBlank() || accountHadWallets || userPreferences.hasBeenPromptedForRestore(email)) {
+        if (email.isBlank() || accountHadRecords || userPreferences.hasBeenPromptedForRestore(email)) {
             show(SignInStep.Done)
             return
         }
@@ -184,12 +184,12 @@ class AuthViewModel @Inject constructor(
 
     private fun show(step: SignInStep) = _uiState.update { it.copy(step = step) }
 
-    private suspend fun countOrNull(count: suspend () -> Int): Int? = try {
-        count()
+    private suspend fun <T : Any> orNull(read: suspend () -> T): T? = try {
+        read()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Log.w(TAG, "Counting wallets failed", e)
+        Log.w(TAG, "Looking for existing data failed", e)
         null
     }
 

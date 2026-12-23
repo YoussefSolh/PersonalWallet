@@ -1,5 +1,11 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.compose.material3.CardDefaults
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
+import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -61,22 +67,39 @@ class DebtListActions(
 )
 
 @Composable
-fun DebtListScreen(viewModel: DebtViewModel = hiltViewModel()) {
+fun DebtListScreen(
+    onAddDebt: () -> Unit,
+    onOpenDebt: (debtId: String) -> Unit,
+    viewModel: DebtViewModel = hiltViewModel(),
+    peopleViewModel: PersonDebtsViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val actions = remember(viewModel) {
+    val people by peopleViewModel.uiState.collectAsStateWithLifecycle()
+    val actions = remember(viewModel, peopleViewModel) {
         DebtListActions(
             onSettle = viewModel::settle,
-            onRetry = viewModel::retry,
+            onRetry = {
+                viewModel.retry()
+                peopleViewModel.retry()
+            },
             onMessageShown = viewModel::clearMessage
         )
     }
-    DebtListContent(state = state, actions = actions)
+    DebtListContent(state = state, people = people, actions = actions, onAddDebt = onAddDebt, onOpenDebt = onOpenDebt)
 }
 
 /** The debts screen, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DebtListContent(state: DebtUiState, actions: DebtListActions) {
+fun DebtListContent(
+    state: DebtUiState,
+    people: PersonDebtsUiState,
+    actions: DebtListActions,
+    onAddDebt: () -> Unit,
+    onOpenDebt: (debtId: String) -> Unit
+) {
+    val loadError = state.loadError ?: people.loadError
+    var showSettled by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
 
@@ -87,18 +110,19 @@ fun DebtListContent(state: DebtUiState, actions: DebtListActions) {
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.debts_title)) })
         },
+        floatingActionButton = { AddButton(label = stringResource(R.string.debt_add), onClick = onAddDebt) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         when {
-            state.isLoading -> LoadingState(Modifier.padding(padding))
+            loadError == null && (state.isLoading || people.isLoading) -> LoadingState(Modifier.padding(padding))
 
-            state.loadError != null -> ErrorState(
-                message = state.loadError.asString(),
+            loadError != null -> ErrorState(
+                message = loadError.asString(),
                 modifier = Modifier.padding(padding),
                 onRetry = actions.onRetry
             )
 
-            state.debts.isEmpty() -> EmptyState(
+            state.debts.isEmpty() && people.open.isEmpty() && people.settled.isEmpty() -> EmptyState(
                 icon = Icons.Default.Handshake,
                 title = stringResource(R.string.debts_empty_title),
                 message = stringResource(R.string.debts_empty_message),
@@ -109,13 +133,22 @@ fun DebtListContent(state: DebtUiState, actions: DebtListActions) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                item(key = "count") {
-                    SectionHeading(
-                        pluralStringResource(R.plurals.debts_open_count, state.debts.size, state.debts.size)
-                    )
+                if (people.open.isNotEmpty()) {
+                    item(key = "totals") { DebtTotals(people) }
+                    items(people.open, key = { it.item.debt.id }) { row ->
+                        PersonDebtCard(row, onClick = { onOpenDebt(row.item.debt.id) })
+                    }
+                }
+                if (state.debts.isNotEmpty()) {
+                    item(key = "count") {
+                        SectionHeading(
+                            text = pluralStringResource(R.plurals.debts_open_count, state.debts.size, state.debts.size),
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
                 }
                 items(state.debts, key = { it.debt.id }) { row ->
                     DebtCard(
@@ -124,6 +157,26 @@ fun DebtListContent(state: DebtUiState, actions: DebtListActions) {
                         settleEnabled = state.settlingId == null,
                         onSettle = { confirmingId = row.debt.id }
                     )
+                }
+                if (people.settled.isNotEmpty()) {
+                    item(key = "settled") {
+                        TextButton(onClick = { showSettled = !showSettled }, modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                if (showSettled) {
+                                    stringResource(R.string.debts_hide_settled)
+                                } else {
+                                    pluralStringResource(
+                                        R.plurals.debts_show_settled, people.settled.size, people.settled.size
+                                    )
+                                }
+                            )
+                        }
+                    }
+                    if (showSettled) {
+                        items(people.settled, key = { it.item.debt.id }) { row ->
+                            PersonDebtCard(row, onClick = { onOpenDebt(row.item.debt.id) })
+                        }
+                    }
                 }
             }
         }
@@ -140,6 +193,87 @@ fun DebtListContent(state: DebtUiState, actions: DebtListActions) {
             },
             onDismiss = { confirmingId = null }
         )
+    }
+}
+
+/** Both sides next to each other, in the default currency. */
+@Composable
+private fun DebtTotals(people: PersonDebtsUiState) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            listOf(
+                R.string.debts_total_owed_to_you to people.owedToUser,
+                R.string.debts_total_you_owe to people.owedByUser
+            ).forEach { (label, amount) ->
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics(mergeDescendants = true) { }
+                ) {
+                    Text(text = stringResource(label), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = formatMoney(amount, people.totalsSymbol),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonDebtCard(row: PersonDebtRow, onClick: () -> Unit) {
+    val debt = row.item.debt
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = debt.person,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (debt.description.isNotEmpty()) {
+                    Text(
+                        text = debt.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                DueText(row)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = formatMoney(if (row.item.isSettled) debt.amount else row.item.remaining, row.currencySymbol),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(
+                        when {
+                            row.item.isSettled -> R.string.debt_settled
+                            debt.direction == DebtDirection.LENT -> R.string.debt_owes_you
+                            else -> R.string.debt_you_owe
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

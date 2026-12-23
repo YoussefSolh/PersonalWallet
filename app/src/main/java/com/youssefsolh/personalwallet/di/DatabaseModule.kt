@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.di
 
+import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import android.content.Context
@@ -72,4 +73,7 @@ object DatabaseModule {
     @Provides
     fun provideRecurringTransactionDao(database: WalletDatabase): RecurringTransactionDao =
         database.recurringTransactionDao()
+
+    @Provides
+    fun providePersonDebtDao(database: WalletDatabase): PersonDebtDao = database.personDebtDao()
 }

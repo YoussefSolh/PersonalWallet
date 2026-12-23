@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -24,6 +25,9 @@ class UpdateTransactionUseCase @Inject constructor(
                     "Transaction ${oldTransaction.id} not found"
                 )
 
+            if (stored.categoryId in SystemCategories.personDebtIds) {
+                throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
+            }
             val walletsUnchanged = stored.type == newTransaction.type &&
                 stored.fromWalletId == newTransaction.fromWalletId &&
                 stored.toWalletId == newTransaction.toWalletId

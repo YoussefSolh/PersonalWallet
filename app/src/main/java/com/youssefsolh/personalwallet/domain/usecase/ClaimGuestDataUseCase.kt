@@ -32,10 +32,10 @@ class ClaimGuestDataUseCase @Inject constructor(
         return userDataRepository.countWallets(sourceIds())
     }
 
-    /** Wallets the current user already has on this device, whether Google account or guest. */
-    suspend fun countAccountWallets(): Int {
-        val user = authRepository.getCurrentUser().first() ?: return 0
-        return userDataRepository.countWallets(listOf(user.id))
+    /** Whether the current user already has data of their own on this device. */
+    suspend fun accountHasRecords(): Boolean {
+        val user = authRepository.getCurrentUser().first() ?: return false
+        return userDataRepository.hasRecords(user.id)
     }
 
     suspend operator fun invoke(): Result<Unit> = resultOf {

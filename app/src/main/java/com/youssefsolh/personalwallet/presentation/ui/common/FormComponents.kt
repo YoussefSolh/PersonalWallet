@@ -215,7 +215,10 @@ fun SubmitButton(
     }
 }
 
-/** Chooses one of the user's wallets. Each option shows the wallet's balance. */
+/**
+ * Chooses one of the user's wallets. Each option shows the wallet's balance. With a
+ * [noneLabel], no wallet at all is a choice too.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletDropdown(
@@ -225,7 +228,9 @@ fun WalletDropdown(
     onSelected: (Wallet) -> Unit,
     modifier: Modifier = Modifier,
     error: UiText? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    noneLabel: String? = null,
+    onNoneSelected: () -> Unit = {}
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     ExposedDropdownMenuBox(
@@ -234,7 +239,7 @@ fun WalletDropdown(
         modifier = modifier
     ) {
         OutlinedTextField(
-            value = selected?.name ?: stringResource(R.string.wallet_select),
+            value = selected?.name ?: noneLabel ?: stringResource(R.string.wallet_select),
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
@@ -248,6 +253,15 @@ fun WalletDropdown(
                 .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled)
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (noneLabel != null) {
+                DropdownMenuItem(
+                    text = { Text(noneLabel) },
+                    onClick = {
+                        onNoneSelected()
+                        expanded = false
+                    }
+                )
+            }
             wallets.forEach { wallet ->
                 DropdownMenuItem(
                     text = {

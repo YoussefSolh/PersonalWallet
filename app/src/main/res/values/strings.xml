@@ -81,6 +81,12 @@
     <string name="dashboard_load_failed">Your wallets couldn\'t be loaded.</string>
     <string name="wallet_row_description">%1$s, %2$s, balance %3$s</string>
 
+    <!-- Categories of transactions that belong to a debt with a person -->
+    <string name="category_debt_lent">Money lent</string>
+    <string name="category_debt_borrowed">Money borrowed</string>
+    <string name="category_debt_repaid_to_me">Debt paid back to you</string>
+    <string name="category_debt_repaid_by_me">Debt you paid back</string>
+
     <!-- Built-in categories. Custom categories keep the name the user typed. -->
     <string name="category_unknown">Uncategorised</string>
     <string name="category_transfer">Transfer</string>
@@ -315,8 +321,8 @@
     <!-- Debts -->
     <string name="debts_title">Debts</string>
     <plurals name="debts_open_count">
-        <item quantity="one">%1$d open debt</item>
-        <item quantity="other">%1$d open debts</item>
+        <item quantity="one">%1$d debt between your wallets</item>
+        <item quantity="other">%1$d debts between your wallets</item>
     </plurals>
     <string name="debts_untitled">Debt</string>
     <string name="debts_route">From %1$s to %2$s</string>
@@ -329,7 +335,7 @@
     <string name="debts_settle_failed">Couldn\'t settle the debt.</string>
     <string name="debts_load_failed">Couldn\'t load your debts.</string>
     <string name="debts_empty_title">No open debts</string>
-    <string name="debts_empty_message">A transfer you mark as a debt stays here until it is settled.</string>
+    <string name="debts_empty_message">Add money you lent or borrowed. A transfer you mark as a debt between your own wallets shows up here too.</string>
 
     <!-- Sign in -->
     <string name="login_message">Keep track of your wallets, spending and debts.</string>
@@ -568,6 +574,54 @@
     <string name="transactions_title">All transactions</string>
     <string name="transactions_empty_message">Income, expenses and transfers from all your wallets will show up here.</string>
     <string name="transactions_load_failed">Couldn\'t load your transactions.</string>
+
+    <!-- Debts with people -->
+    <string name="debts_total_owed_to_you">Owed to you</string>
+    <string name="debts_total_you_owe">You owe</string>
+    <plurals name="debts_show_settled">
+        <item quantity="one">Show %1$d settled debt</item>
+        <item quantity="other">Show %1$d settled debts</item>
+    </plurals>
+    <string name="debts_hide_settled">Hide settled debts</string>
+    <string name="debt_owes_you">Owes you</string>
+    <string name="debt_you_owe">You owe</string>
+    <string name="debt_settled">Settled</string>
+    <string name="debt_due_on">Due %1$s</string>
+    <string name="debt_overdue">Overdue since %1$s</string>
+    <string name="debt_lent_on">Lent on %1$s</string>
+    <string name="debt_borrowed_on">Borrowed on %1$s</string>
+    <string name="debt_paid_of">%1$s of %2$s paid back</string>
+    <string name="debt_add">Add debt</string>
+    <string name="debt_edit">Edit debt</string>
+    <string name="debt_submit">Add debt</string>
+    <string name="debt_direction_lent">I lent</string>
+    <string name="debt_direction_borrowed">I borrowed</string>
+    <string name="debt_person_label">Person</string>
+    <string name="debt_description_hint">For example: Concert tickets</string>
+    <string name="debt_no_wallet">No wallet</string>
+    <string name="debt_due_label">Due date (optional)</string>
+    <string name="debt_due_none">No due date</string>
+    <string name="debt_due_remove">Remove due date</string>
+    <string name="debt_save_failed">Couldn\'t save the debt.</string>
+    <string name="debt_delete_title">Delete this debt?</string>
+    <string name="debt_delete_message">The debt and its payments are removed, and the wallets they went through go back to what they were without it. A debt that was paid back can simply stay.</string>
+    <string name="debt_delete_failed">Couldn\'t delete the debt.</string>
+    <string name="debt_payments_title">Payments</string>
+    <string name="debt_payments_empty">Nothing paid back yet.</string>
+    <string name="debt_payment_add">Record payment</string>
+    <string name="debt_payment_no_wallet">%1$s · No wallet</string>
+    <string name="debt_payment_saved">Payment recorded</string>
+    <string name="debt_payment_failed">Couldn\'t record the payment.</string>
+    <string name="cd_debt_payment_delete">Delete payment of %1$s from %2$s</string>
+    <string name="debt_payment_delete_title">Delete this payment?</string>
+    <string name="debt_payment_delete_message">The debt goes up again, and the wallet balance is corrected.</string>
+    <string name="debt_payment_deleted">Payment deleted</string>
+    <string name="debt_payment_delete_failed">Couldn\'t delete the payment.</string>
+    <string name="error_person_required">Enter a name.</string>
+    <string name="error_debt_not_found">This debt no longer exists.</string>
+    <string name="error_payment_too_large">This is more than what is left of the debt.</string>
+    <string name="error_wallet_currency_differs">Choose a wallet in the currency of the debt.</string>
+    <string name="error_transaction_belongs_to_debt">This belongs to a debt. Change it in Debts.</string>
 
     <!-- Budgets -->
     <string name="budgets_title">Budgets</string>

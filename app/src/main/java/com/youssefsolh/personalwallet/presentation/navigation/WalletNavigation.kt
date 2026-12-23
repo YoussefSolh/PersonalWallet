@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
@@ -186,7 +188,10 @@ private fun WalletNavHost(
         }
 
         composable<DebtsRoute> {
-            DebtListScreen()
+            DebtListScreen(
+                onAddDebt = { navController.navigate(AddPersonDebtRoute) },
+                onOpenDebt = { debtId -> navController.navigate(PersonDebtRoute(debtId)) }
+            )
         }
 
         composable<SettingsRoute> {
@@ -241,6 +246,22 @@ private fun WalletNavHost(
 
         composable<EditRecurringRoute> { entry ->
             EditRecurringScreen(onNavigateBack = back, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
+        }
+
+        composable<AddPersonDebtRoute> {
+            EditPersonDebtScreen(onNavigateBack = back)
+        }
+
+        composable<PersonDebtRoute> { entry ->
+            PersonDebtScreen(
+                debtId = entry.toRoute<PersonDebtRoute>().debtId,
+                onNavigateBack = back,
+                onEdit = { debtId -> navController.navigate(EditPersonDebtRoute(debtId)) }
+            )
+        }
+
+        composable<EditPersonDebtRoute> { entry ->
+            EditPersonDebtScreen(onNavigateBack = back, debtId = entry.toRoute<EditPersonDebtRoute>().debtId)
         }
 
         composable<PrivacyRoute> {

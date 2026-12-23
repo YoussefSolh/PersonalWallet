@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.testutil
 
+import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -145,6 +149,24 @@ class InMemoryWalletStore {
         override suspend fun insert(rule: RecurringTransaction) { recurring[rule.id] = rule }
         override suspend fun update(rule: RecurringTransaction) { recurring[rule.id] = rule }
         override suspend fun delete(id: String) { recurring.remove(id) }
+    }
+
+    val personDebts = linkedMapOf<String, PersonDebt>()
+    val debtPayments = linkedMapOf<String, DebtPayment>()
+
+    val personDebtRepository = object : PersonDebtRepository {
+        private fun withPayments(debt: PersonDebt) =
+            PersonDebtWithPayments(debt, debtPayments.values.filter { it.debtId == debt.id })
+        override suspend fun getAll(): Flow<List<PersonDebtWithPayments>> = flowOf(personDebts.values.map { withPayments(it) })
+        override suspend fun getById(id: String): PersonDebtWithPayments? = personDebts[id]?.let { withPayments(it) }
+        override suspend fun insertDebt(debt: PersonDebt) { personDebts[debt.id] = debt }
+        override suspend fun updateDebt(debt: PersonDebt) { personDebts[debt.id] = debt }
+        override suspend fun deleteDebt(id: String) {
+            personDebts.remove(id)
+            debtPayments.values.removeAll { it.debtId == id }
+        }
+        override suspend fun insertPayment(payment: DebtPayment) { debtPayments[payment.id] = payment }
+        override suspend fun deletePayment(id: String) { debtPayments.remove(id) }
     }
 
     val currencyRepository = object : CurrencyRepository {

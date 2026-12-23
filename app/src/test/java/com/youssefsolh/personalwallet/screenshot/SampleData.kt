@@ -1,5 +1,13 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.presentation.viewmodel.EditPersonDebtUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
@@ -520,6 +528,66 @@ object SampleData {
 
     val allTransactions = AllTransactionsUiState(
         rows = walletDetail.transactions.map { AllTransactionsRow(item = it, walletName = walletDetail.wallet?.name) },
+        isLoading = false
+    )
+
+    private fun personDebt(
+        person: String,
+        direction: DebtDirection,
+        amount: String,
+        paid: String? = null,
+        description: String = "",
+        dueDate: Long? = null
+    ) = PersonDebtRow(
+        item = PersonDebtWithPayments(
+            debt = PersonDebt(
+                id = person,
+                person = person,
+                direction = direction,
+                amount = BigDecimal(amount),
+                currency = "USD",
+                description = description,
+                date = NOW - 30 * DAY,
+                dueDate = dueDate,
+                transactionId = "t-$person"
+            ),
+            payments = listOfNotNull(
+                paid?.let {
+                    DebtPayment(id = "p-$person", debtId = person, amount = BigDecimal(it), date = NOW - 5 * DAY, transactionId = "t")
+                }
+            )
+        ),
+        currencySymbol = "$",
+        isOverdue = dueDate != null && dueDate < NOW
+    )
+
+    private val samsDebt = personDebt(
+        "Sam", DebtDirection.LENT, "120.00", paid = "45.00", description = "Concert tickets", dueDate = NOW - 2 * DAY
+    )
+
+    val personDebts = PersonDebtsUiState(
+        open = listOf(
+            samsDebt,
+            personDebt("Maya", DebtDirection.BORROWED, "300.00", dueDate = NOW + 20 * DAY),
+            personDebt("Omar", DebtDirection.LENT, "15.50", description = "Lunch")
+        ),
+        settled = listOf(personDebt("Lena", DebtDirection.LENT, "40.00", paid = "40.00")),
+        owedToUser = BigDecimal("90.50"),
+        owedByUser = BigDecimal("300.00"),
+        totalsSymbol = "$",
+        isLoading = false
+    )
+
+    val personDebt = PersonDebtUiState(row = samsDebt, wallets = dashboard.wallets, isLoading = false)
+
+    val editPersonDebt = EditPersonDebtUiState(
+        person = "Sam",
+        amount = "120.00",
+        wallets = dashboard.wallets,
+        walletId = dashboard.wallets.first().id,
+        description = "Concert tickets",
+        date = NOW,
+        dueDate = NOW + 20 * DAY,
         isLoading = false
     )
 }

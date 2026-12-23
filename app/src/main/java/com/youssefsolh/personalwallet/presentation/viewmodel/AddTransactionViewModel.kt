@@ -105,6 +105,9 @@ class AddTransactionViewModel @Inject constructor(
             try {
                 val transaction = getTransactionByIdUseCase(transactionId)
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
+                if (transaction.categoryId in SystemCategories.personDebtIds) {
+                    throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT)
+                }
                 stored = transaction
                 val source = when (transaction.type) {
                     TransactionType.INCOME -> transaction.toWalletId

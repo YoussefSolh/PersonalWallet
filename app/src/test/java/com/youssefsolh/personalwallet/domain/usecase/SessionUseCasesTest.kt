@@ -53,10 +53,10 @@ class SessionUseCasesTest {
     @Test
     fun `guest wallets and the account's own are counted apart`() = runTest {
         coEvery { userDataRepository.countWallets(guestIds) } returns 2
-        coEvery { userDataRepository.countWallets(listOf("google-1")) } returns 5
+        coEvery { userDataRepository.hasRecords("google-1") } returns true
 
         assertThat(claim.countClaimableWallets()).isEqualTo(2)
-        assertThat(claim.countAccountWallets()).isEqualTo(5)
+        assertThat(claim.accountHasRecords()).isTrue()
     }
 
     @Test

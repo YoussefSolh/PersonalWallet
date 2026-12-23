@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.Budget
@@ -66,7 +69,7 @@ class BackupFormatTest {
 
     @Test
     fun `a newer format is refused for its version, whatever it looks like inside`() {
-        val error = assertThrows(DomainException::class.java) { BackupFormat.decode("""{"version": "3", "accounts": {}}""") }
+        val error = assertThrows(DomainException::class.java) { BackupFormat.decode("""{"version": "99", "accounts": {}}""") }
         assertThat(error.error).isEqualTo(DomainError.BACKUP_FROM_NEWER_VERSION)
     }
 
@@ -114,7 +117,14 @@ class BackupFormatTest {
         )
         val full = backup.copy(
             budgets = listOf(Budget(id = "b", categoryId = "tea", amount = BigDecimal("20.00"), currency = "USD")),
-            recurring = listOf(rule)
+            recurring = listOf(rule),
+            personDebts = listOf(
+                PersonDebt(
+                    id = "d", person = "Sam", direction = DebtDirection.LENT, amount = BigDecimal("9.00"), currency = "USD",
+                    date = 1L, transactionId = backup.transactions.first().id
+                )
+            ),
+            debtPayments = listOf(DebtPayment(id = "p", debtId = "d", amount = BigDecimal("4.00"), date = 2L))
         )
         assertThat(BackupFormat.decode(BackupFormat.encode(full))).isEqualTo(full)
 
@@ -122,6 +132,8 @@ class BackupFormatTest {
         val fresh = full.withFreshIds { "new${next++}" }
         assertThat(fresh.budgets.single().categoryId).isEqualTo(fresh.categories.first().id)
         assertThat(fresh.recurring.single().categoryId).isEqualTo(fresh.categories.first().id)
+        assertThat(fresh.personDebts.single().transactionId).isEqualTo(fresh.transactions.first().id)
+        assertThat(fresh.debtPayments.single().debtId).isEqualTo(fresh.personDebts.single().id)
         assertThat(fresh.recurring.single().fromWalletId).isEqualTo(fresh.wallets.first().id)
     }
 
@@ -131,7 +143,7 @@ class BackupFormatTest {
             val error = assertThrows(DomainException::class.java) { BackupFormat.decodeFile(text) }
             assertThat(error.error).isEqualTo(DomainError.NOT_A_BACKUP_FILE)
         }
-        val newer = assertThrows(DomainException::class.java) { BackupFormat.decodeFile("""{"version": "3"}""") }
+        val newer = assertThrows(DomainException::class.java) { BackupFormat.decodeFile("""{"version": "99"}""") }
         assertThat(newer.error).isEqualTo(DomainError.BACKUP_FROM_NEWER_VERSION)
         assertThat(BackupFormat.decodeFile("\uFEFF" + BackupFormat.encode(backup))).isEqualTo(backup)
     }

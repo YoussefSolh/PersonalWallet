@@ -22,8 +22,10 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
 - **Budgets**: a monthly limit per category, with what is spent and what is left.
 - **Transfers between currencies** convert at the stored rate; the amount actually
   received can be overridden. Edits and deletes reverse exactly what was credited.
-- **Debts**: a transfer can be marked as a debt and settled later. Deleting a settlement
-  reopens its debt; a settled debt can't be deleted before its settlement.
+- **Debts with people**: money you lent or borrowed, with part payments, a due date and
+  totals of who owes whom. It can go through a wallet, and is never counted as income or
+  spending. A **transfer between your own wallets** can be marked as a debt too, and settled
+  later; a settled debt can't be deleted before its settlement.
 - **Currencies**: add your own with manual rates, and change the default currency
   (all rates are re-based so cross rates don't move). A rate is shown in both directions
   while you type it.

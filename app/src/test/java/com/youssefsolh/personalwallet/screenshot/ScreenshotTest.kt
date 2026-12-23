@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringActions
@@ -159,11 +163,29 @@ class ScreenshotTest {
         }
     }
 
+    /** Tall enough to show the debts with people and those between wallets. */
     @Test
+    @Config(qualifiers = "+h1300dp")
     fun debts() = capture("debts") {
         TabScreen(TopLevelTab.DEBTS) {
-            DebtListContent(state = SampleData.debts, actions = DebtListActions())
+            DebtListContent(
+                state = SampleData.debts,
+                people = SampleData.personDebts,
+                actions = DebtListActions(),
+                onAddDebt = {},
+                onOpenDebt = {}
+            )
         }
+    }
+
+    @Test
+    fun personDebt() = capture("person_debt") {
+        PersonDebtContent(state = SampleData.personDebt, actions = PersonDebtActions(), onNavigateBack = {}, onEdit = {})
+    }
+
+    @Test
+    fun editPersonDebt() = capture("edit_person_debt") {
+        EditPersonDebtContent(state = SampleData.editPersonDebt, actions = EditPersonDebtActions(), onNavigateBack = {})
     }
 
     @Test

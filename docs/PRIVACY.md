@@ -7,8 +7,9 @@ transactions, transfers and debts. This policy explains what the app does with y
 
 ## What the app stores
 
-- **Your financial records**: wallets, balances, transactions, categories, budgets,
-  recurring transactions, currencies and exchange rates you enter. They are stored only on your device, in a database encrypted
+- **Your financial records**: wallets, balances, transactions, debts, categories, budgets,
+  recurring transactions, currencies and exchange rates you enter. A debt holds the name you type for the other person; the app does
+  not read your contacts. They are stored only on your device, in a database encrypted
   with a key held in the Android Keystore.
 - **Your Google account details** (only if you sign in with Google): your account id, email
   address, name and profile photo. The app uses them to keep your records separate from

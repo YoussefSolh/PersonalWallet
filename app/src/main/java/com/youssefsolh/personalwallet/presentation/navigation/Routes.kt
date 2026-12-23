@@ -54,6 +54,15 @@ data class EditCategoryRoute(val categoryId: String)
 data object BackupRoute
 
 @Serializable
+data object AddPersonDebtRoute
+
+@Serializable
+data class PersonDebtRoute(val debtId: String)
+
+@Serializable
+data class EditPersonDebtRoute(val debtId: String)
+
+@Serializable
 data object PrivacyRoute
 
 @Serializable

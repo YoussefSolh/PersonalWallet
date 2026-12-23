@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.data.local
 
+import com.youssefsolh.personalwallet.data.local.entity.DebtPaymentEntity
+import com.youssefsolh.personalwallet.data.local.entity.PersonDebtEntity
+import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.entity.RecurringTransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.BudgetEntity
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -32,7 +35,9 @@ import kotlinx.coroutines.launch
         CategoryEntity::class,
         CurrencyEntity::class,
         BudgetEntity::class,
-        RecurringTransactionEntity::class
+        RecurringTransactionEntity::class,
+        PersonDebtEntity::class,
+        DebtPaymentEntity::class
     ],
     version = WalletDatabase.VERSION,
     exportSchema = true
@@ -44,11 +49,12 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun currencyDao(): CurrencyDao
     abstract fun budgetDao(): BudgetDao
     abstract fun recurringTransactionDao(): RecurringTransactionDao
+    abstract fun personDebtDao(): PersonDebtDao
 
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
-        const val VERSION = 9
+        const val VERSION = 10
 
         fun buildDatabase(
             context: Context,
@@ -120,8 +126,49 @@ abstract class WalletDatabase : RoomDatabase() {
                         }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                 .build()
+        }
+
+        /** Adds debts with people, their payments, and the categories of their transactions. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `person_debts` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `person` TEXT NOT NULL,
+                        `direction` TEXT NOT NULL, `amount` TEXT NOT NULL, `currency` TEXT NOT NULL,
+                        `description` TEXT NOT NULL, `date` INTEGER NOT NULL, `dueDate` INTEGER,
+                        `transactionId` TEXT, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_person_debts_userId` ON `person_debts` (`userId`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `debt_payments` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `debtId` TEXT NOT NULL,
+                        `amount` TEXT NOT NULL, `date` INTEGER NOT NULL, `transactionId` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_userId` ON `debt_payments` (`userId`)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_debtId` ON `debt_payments` (`debtId`)")
+                val timestamp = System.currentTimeMillis()
+                SystemCategories.all().filter { it.id in SystemCategories.personDebtIds }.forEach { category ->
+                    database.execSQL(
+                        """
+                        INSERT OR IGNORE INTO categories
+                        (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
+                        VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
+                        """,
+                        arrayOf(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
+                    )
+                }
+            }
         }
 
         /**

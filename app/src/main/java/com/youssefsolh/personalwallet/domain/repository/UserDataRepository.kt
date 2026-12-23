@@ -5,6 +5,9 @@ interface UserDataRepository {
     /** Number of active wallets owned by any of [userIds]. */
     suspend fun countWallets(userIds: List<String>): Int
 
+    /** Whether the user has anything a restore would replace: a wallet, or a debt with a person. */
+    suspend fun hasRecords(userId: String): Boolean
+
     /** Moves every row owned by [fromUserIds] to [toUserId]. Call inside a transaction. */
     suspend fun moveData(fromUserIds: List<String>, toUserId: String)
 

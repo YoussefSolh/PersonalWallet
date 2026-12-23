@@ -44,6 +44,7 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
     val walletIds = wallets.associate { it.id to newId() }
     val transactionIds = transactions.associate { it.id to newId() }
     val categoryIds = categories.filterNot { it.isDefault }.associate { it.id to newId() }
+    val debtIds = personDebts.associate { it.id to newId() }
     return copy(
         wallets = wallets.map { it.copy(id = walletIds.getValue(it.id)) },
         categories = categories.map { it.copy(id = categoryIds[it.id] ?: it.id) },
@@ -54,6 +55,19 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
                 fromWalletId = transaction.fromWalletId?.let { walletIds[it] ?: it },
                 toWalletId = transaction.toWalletId?.let { walletIds[it] ?: it },
                 relatedTransactionId = transaction.relatedTransactionId?.let { transactionIds[it] ?: it }
+            )
+        },
+        personDebts = personDebts.map { debt ->
+            debt.copy(
+                id = debtIds.getValue(debt.id),
+                transactionId = debt.transactionId?.let { transactionIds[it] ?: it }
+            )
+        },
+        debtPayments = debtPayments.map { payment ->
+            payment.copy(
+                id = newId(),
+                debtId = debtIds[payment.debtId] ?: payment.debtId,
+                transactionId = payment.transactionId?.let { transactionIds[it] ?: it }
             )
         },
         budgets = budgets.map { it.copy(id = newId(), categoryId = categoryIds[it.categoryId] ?: it.categoryId) },

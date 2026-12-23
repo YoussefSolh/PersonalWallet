@@ -326,7 +326,7 @@ class WalletDatabaseMigrationTest {
      */
     @Test
     @Throws(IOException::class)
-    fun testMigration5To9_chainMatchesCurrentSchema() {
+    fun testMigration5To10_chainMatchesCurrentSchema() {
         helper.createDatabase(TEST_DB, 5).apply {
             insertWallet(this, "w1", "USD")
             insertWallet(this, "w2", "USD")
@@ -342,9 +342,9 @@ class WalletDatabaseMigrationTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 9, true,
-            WalletDatabase.MIGRATION_5_6, WalletDatabase.MIGRATION_6_7,
-            WalletDatabase.MIGRATION_7_8, WalletDatabase.MIGRATION_8_9
+            TEST_DB, 10, true,
+            WalletDatabase.MIGRATION_5_6, WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8,
+            WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10
         )
 
         assertEquals("4.00", queryString(db, "SELECT destination_amount FROM transactions WHERE id = 't2'"))
@@ -432,10 +432,32 @@ class WalletDatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
+    fun testMigration9To10_addsDebtsWithPeopleAndTheirCategories() {
+        helper.createDatabase(TEST_DB, 9).apply {
+            insertWallet(this, "w1", "USD")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 10, true, WalletDatabase.MIGRATION_9_10)
+
+        assertEquals("1", queryString(db, "SELECT COUNT(*) FROM wallets"))
+        assertEquals("0", queryString(db, "SELECT COUNT(*) FROM person_debts"))
+        assertEquals("0", queryString(db, "SELECT COUNT(*) FROM debt_payments"))
+        SystemCategories.personDebtIds.forEach { id ->
+            assertEquals("default", queryString(db, "SELECT userId FROM categories WHERE id = ?", id))
+        }
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
     fun testMigratedDatabaseOpensWithRoom() {
         helper.createDatabase(TEST_DB, 6).close()
-        val migrations = arrayOf(WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8, WalletDatabase.MIGRATION_8_9)
-        helper.runMigrationsAndValidate(TEST_DB, 9, true, *migrations).close()
+        val migrations = arrayOf(
+            WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8,
+            WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10
+        )
+        helper.runMigrationsAndValidate(TEST_DB, 10, true, *migrations).close()
 
         // Room validates the final schema against the entities when it opens the file
         val database = Room.databaseBuilder(context, WalletDatabase::class.java, TEST_DB)

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -42,6 +43,7 @@ class BackupRepositoryImpl @Inject constructor(
     private val currencyDao: CurrencyDao,
     private val budgetDao: BudgetDao,
     private val recurringTransactionDao: RecurringTransactionDao,
+    private val personDebtDao: PersonDebtDao,
     private val userDataRepository: UserDataRepository,
     private val driveService: DriveService,
     private val authService: AuthService,
@@ -75,7 +77,9 @@ class BackupRepositoryImpl @Inject constructor(
                 categories = categories,
                 currencies = currencies,
                 budgets = budgetDao.getBudgets(userId).first().map { it.toDomain() },
-                recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() }
+                recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() },
+                personDebts = personDebtDao.getDebts(userId).first().map { it.toDomain() },
+                debtPayments = personDebtDao.getPayments(userId).first().map { it.toDomain() }
             )
         }
     }
@@ -145,7 +149,7 @@ class BackupRepositoryImpl @Inject constructor(
         var keptReplacedData = false
         transactionRunner.runInTransaction {
             addMissingCurrencies(backupData.currencies)
-            keptReplacedData = userDataRepository.countWallets(listOf(userId)) > 0
+            keptReplacedData = userDataRepository.hasRecords(userId)
             val incoming = if (keptReplacedData) backupData.withFreshIds() else backupData
             val backup = incoming.withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
 
@@ -154,7 +158,7 @@ class BackupRepositoryImpl @Inject constructor(
             if (keptReplacedData) {
                 userDataRepository.moveData(listOf(userId), replacedId)
             } else {
-                // No wallets, so nothing worth keeping: at most some categories
+                // Nothing worth keeping: at most some categories
                 userDataRepository.deleteAllData(userId)
             }
 
@@ -166,6 +170,8 @@ class BackupRepositoryImpl @Inject constructor(
             backup.categories.filterNot { it.isDefault }.forEach { categoryDao.insertCategory(it.toEntity(userId)) }
             backup.budgets.forEach { budgetDao.insertBudget(it.toEntity(userId)) }
             backup.recurring.forEach { recurringTransactionDao.insert(it.toEntity(userId)) }
+            backup.personDebts.forEach { personDebtDao.insertDebt(it.toEntity(userId)) }
+            backup.debtPayments.forEach { personDebtDao.insertPayment(it.toEntity(userId)) }
         }
         backupTimeStore.setRestoreTime(userId, System.currentTimeMillis().takeIf { keptReplacedData })
     }
@@ -180,7 +186,7 @@ class BackupRepositoryImpl @Inject constructor(
         val userId = currentUserProvider.getCurrentUserId()
         val replacedId = replacedDataId(userId)
         transactionRunner.runInTransaction {
-            if (userDataRepository.countWallets(listOf(replacedId)) == 0) {
+            if (!userDataRepository.hasRecords(replacedId)) {
                 throw DomainException(DomainError.NOTHING_TO_UNDO, "No replaced data is kept")
             }
             userDataRepository.deleteAllData(userId)

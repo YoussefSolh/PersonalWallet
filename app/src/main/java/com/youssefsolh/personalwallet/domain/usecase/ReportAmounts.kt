@@ -15,7 +15,8 @@ import javax.inject.Inject
  * Loads the income and expense rows of a period with each amount converted to the
  * default currency at **current** rates, added up in BigDecimal.
  *
- * Balance adjustments are left out: they correct a balance, they are not income or spending.
+ * Balance adjustments and debts with people are left out: they change a balance, but nothing
+ * is earned or spent.
  */
 class ReportAmounts @Inject constructor(
     private val transactionRepository: TransactionRepository,
@@ -40,7 +41,7 @@ class ReportAmounts @Inject constructor(
         var converted = false
         val rows = transactionRepository.getIncomeAndExpensesBetween(startDate, endDate)
             .filter { it.type == TransactionType.INCOME || it.type == TransactionType.EXPENSE }
-            .filterNot { it.categoryId == SystemCategories.ADJUSTMENT_INCOME || it.categoryId == SystemCategories.ADJUSTMENT_EXPENSE }
+            .filterNot { it.categoryId in SystemCategories.notInReports }
             .map { t ->
                 val walletId = if (t.type == TransactionType.INCOME) t.toWalletId else t.fromWalletId
                 // A deleted wallet is not in the list; fall back to the currency recorded on the row

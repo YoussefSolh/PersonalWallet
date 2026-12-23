@@ -331,7 +331,7 @@ Work on this branch went ahead using the defaults below. Each one is the safer o
 
 | Q | Default used | Affects |
 |---|---|---|
-| Q1 | A debt stays what the code already does: a transfer between two of your own wallets, flagged as a debt. There is no counterparty model. | 2.8 not done |
+| Q1 | Answered: debts also cover other people. They are records of their own, with part payments. The flagged transfer between two of your own wallets stays as it was. | 2.8 |
 | Q2 | The default currency **can** be changed. Every rate is re-based in one transaction. Reports and the dashboard convert at **current** rates from each transaction's own currency. The stored `amount_in_default_currency` is a record of the value at the time the transaction was written. | 1.9, 2.3 |
 | Q3 | On Google sign-in, if the device has guest data (or rows left as `ORPHANED_DATA` by migration 1→2), the app asks whether to move it to the account. Nothing moves without a yes. | 1.2, 2.9 |
 | Q4 | Currencies and rates are per device. Backups include currencies. A restore adds the ones that are missing and never overwrites a local rate. | 1.11 |
@@ -374,6 +374,9 @@ them is not what you want.
 - **Recurring transactions** are added when the app is opened, not in the background, at the
   exchange rate of that moment. A rule whose wallet was deleted is paused. Dates that pass
   during a pause are skipped.
+- **Debts with people.** The amount, wallet and date can't be changed after saving; delete the debt and
+  add it again. Payments are in the debt's currency and go through a wallet in that currency, or none.
+  Their transactions can only be changed from the debt. There are no reminders.
 - **Budgets** are per category and calendar month. A budget keeps the currency it was set in.
 - **Reports** compare a period that is still going on with the same part of the one before.
 - **CSV export** uses English headers and ISO dates in every language, so files stay
@@ -408,7 +411,7 @@ These need your accounts, keys or device. Nothing here was attempted on the bran
 | O1 | Back up to Drive from the build you use today. | Safety net before installing anything new over real data. | 0.8 |
 | O2 | Diff the eight rebuilt currency files against your local originals; say which version wins. | They were rebuilt because the originals were never pushed. | 0.1, Q11 |
 | O3 | Build the branch on your machine and install it over your real data. Check balances, a cross-currency transfer, a debt and its settlement. | A CI-built APK has a different signing key and can't update the installed app. Migrations 6→7 and 7→8 run on first open. | 0.8, 4.10 |
-| O4 | Answer the questions in 5.2, or confirm the defaults in 5.3. | Q1 (debt model) gates 2.8. | 5.2 |
+| O4 | Answer the questions in 5.2, or confirm the defaults in 5.3. | Q1 and Q14 are answered. | 5.2 |
 | O5 | Create an upload keystore, keep it outside the repo, and add the four release secrets to GitHub (`RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`). | `release.yml` refuses to build without them. | 4.1, 4.7 |
 | O6 | In Google Cloud, add the SHA-1 of the upload key and (after the first Play upload) of the Play app-signing key to the Android OAuth client. Publish the OAuth consent screen. | Without both, Google sign-in fails in release builds with status 10. | 4.2 |
 | O7 | Create the Play Console listing: icon, screenshots, descriptions, content rating, Data safety form (answers follow `docs/PRIVACY.md`). | Play requirement. | 4.8, 4.5 |
@@ -427,7 +430,7 @@ Nothing has been tried on a physical device.
 |---|---|---|
 | 0 | 0.3 schemas (4 to 8 committed; 4 to 6 rebuilt from the migrations), 0.4 instrumented setup, 0.5 migration tests (5→8, 6→7, 7→8, open with Room), 0.6 emulator job, 0.7 lint and minified release in CI, 0.10 README and archive | 0.1, 0.2, 0.8, 0.9 need the owner (section 7). The old `CreateWalletFlowTest` was removed: it drove the real app and could not pass on CI. A new UI test should use fakes. |
 | 1 | 1.1 to 1.16 | The two-user instrumented test from the acceptance list is not written yet; the unit tests cover the identity logic. A Double-ban lint rule is not added. |
-| 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.9 and 2.10 dead code | 2.8 debts with counterparties (Q1 open). 2.5 all-wallets transaction list not built. 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
+| 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.8 debts with people, 2.9 and 2.10 dead code | 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
 | 3 | 3.1 all text in string resources, checked by CI; dates and amounts in the device's format. 3.2 one place turns errors into messages; exception text is never shown. 3.3 bottom navigation. 3.4 charts and custom date range. 3.5 loading, empty and error states. 3.6 labels, headings, touch targets, landscape. 3.7 typed routes. Screenshot tests in light and dark; one emulator test of the main flow | Decimal places per currency (Q8 default). The TalkBack pass and font scale 200% need a person with a device (section 7, O11). |
 | 4 | 4.3 shrinker rules reduced to what the libraries do not cover, and the minified app is used on an emulator in CI (guest sign-in, a wallet, a restart). 4.4 version from `BuildConfig` and `VERSION_CODE`. 4.5 draft privacy policy and a short version inside the app. 4.6 no SDK (Q9). 4.7 release workflow. 4.9 security pass, see below. Actions are pinned to commits; Dependabot is set up | 4.1, 4.2, 4.8 need the owner. 4.10 needs the owner's phone. Google sign-in and Drive in a minified build can't be tested in CI. |
 | 5 | Scheduled backup, backup files (save and restore), budgets, recurring transactions, all-wallet transaction list, comparison with the period before, online exchange rates | Import from other apps' CSV files: which format. Home-screen widget: shows balances outside the app lock, so it needs a decision (Q15). Languages: which ones (Q16). Opening balance as a transaction and multi-device sync: not started. |

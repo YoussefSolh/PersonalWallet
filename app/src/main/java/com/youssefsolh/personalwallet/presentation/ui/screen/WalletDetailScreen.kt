@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.TransactionRow
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
@@ -534,6 +535,7 @@ private fun TransactionDialog(
     onDismiss: () -> Unit
 ) {
     val transaction = row.transaction
+    val belongsToDebt = transaction.categoryId in SystemCategories.personDebtIds
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = transactionTitle(row), maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -559,15 +561,18 @@ private fun TransactionDialog(
                     text = formatDateTime(transaction.timestamp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (belongsToDebt) Text(stringResource(R.string.error_transaction_belongs_to_debt))
             }
         },
         confirmButton = {
-            TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
+            if (!belongsToDebt) TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onDelete) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                if (!belongsToDebt) {
+                    TextButton(onClick = onDelete) {
+                        Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    }
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
             }
