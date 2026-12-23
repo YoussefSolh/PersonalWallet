@@ -93,4 +93,17 @@ class AddDueTransactionsUseCaseTest {
         assertThat(store.transactions).isEmpty()
         assertThat(store.recurring.getValue("rent").nextIndex).isEqualTo(0)
     }
+
+    @Test
+    fun `a rule that fails does not hold up the others`() = runTest {
+        store.addWallet("cash", "50.00")
+        store.recurring["coffee"] = rent.copy(id = "coffee", fromWalletId = "cash", amount = BigDecimal("5.00"))
+        // The first update is the rent's
+        store.failNextWalletUpdate = true
+
+        assertThat(addDue(start).isFailure).isTrue()
+
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("1000"))
+        assertThat(store.balanceOf("cash")).isEquivalentAccordingToCompareTo(BigDecimal("45"))
+    }
 }

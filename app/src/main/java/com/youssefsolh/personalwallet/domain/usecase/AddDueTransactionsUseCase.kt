@@ -23,12 +23,18 @@ class AddDueTransactionsUseCase @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val transactionRunner: TransactionRunner
 ) {
-    /** Returns how many transactions were added. */
+    /**
+     * Returns how many transactions were added, or the first failure. A rule that fails
+     * does not keep the others from being dealt with.
+     */
     suspend operator fun invoke(now: Long): Result<Int> = resultOf {
         var added = 0
+        var failure: Throwable? = null
         for (rule in recurringRepository.getAll().first()) {
-            while (added < MAX_PER_RUN && addNext(rule.id, now)) added++
+            resultOf { while (added < MAX_PER_RUN && addNext(rule.id, now)) added++ }
+                .onFailure { failure = failure ?: it }
         }
+        failure?.let { throw it }
         added
     }
 
