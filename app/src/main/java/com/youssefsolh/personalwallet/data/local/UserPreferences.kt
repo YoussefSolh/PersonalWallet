@@ -46,7 +46,7 @@ class UserPreferences @Inject constructor(
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
         private val ORPHANED_DATA_MIGRATED_KEY = booleanPreferencesKey("orphaned_data_migrated")
         private val SESSION_MODE_KEY = stringPreferencesKey("session_mode")
-        private val LAST_BACKUP_TIME_KEY = longPreferencesKey("last_backup_time")
+        private fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
@@ -76,11 +76,13 @@ class UserPreferences @Inject constructor(
         getGuestUserId() ?: "guest_${UUID.randomUUID()}".also { setGuestUserId(it) }
     }
 
-    /** Time of the last successful Drive backup, or null. */
-    override fun lastBackupTime(): Flow<Long?> = context.dataStore.data.map { it[LAST_BACKUP_TIME_KEY] }
+    /** Time of the account's last successful Drive backup, or null. */
+    override fun lastBackupTime(userId: String): Flow<Long?> = context.dataStore.data.map { it[lastBackupTimeKey(userId)] }
 
-    override suspend fun setLastBackupTime(time: Long) {
-        context.dataStore.edit { it[LAST_BACKUP_TIME_KEY] = time }
+    override suspend fun setLastBackupTime(userId: String, time: Long?) {
+        context.dataStore.edit { preferences ->
+            if (time == null) preferences.remove(lastBackupTimeKey(userId)) else preferences[lastBackupTimeKey(userId)] = time
+        }
     }
 
     /**

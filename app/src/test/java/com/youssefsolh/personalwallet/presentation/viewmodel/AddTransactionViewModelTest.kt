@@ -149,6 +149,22 @@ class AddTransactionViewModelTest {
     }
 
     @Test
+    fun `a second tap on save after it worked does not save again`() = runTest {
+        startNew()
+        viewModel.onAmountChanged("12.50")
+        viewModel.onCategorySelected(food)
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+
+        // The screen is closing, but the button can still be hit
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { addTransactionUseCase(any()) }
+    }
+
+    @Test
     fun `an expense is saved against the source wallet`() = runTest {
         startNew()
         viewModel.onAmountChanged("12,5")

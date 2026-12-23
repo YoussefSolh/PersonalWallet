@@ -78,7 +78,7 @@ class WalletDetailViewModelTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         coEvery { walletRepository.getAllWallets() } returns wallets
-        coEvery { categoryRepository.getAllCategories() } returns flowOf(listOf(food, transferCategory))
+        coEvery { categoryRepository.getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food, transferCategory))
         coEvery {
             transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any())
         } returns transactions

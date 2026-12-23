@@ -145,7 +145,7 @@ fun AddWalletContent(
                 SubmitButton(
                     text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.add_wallet_submit),
                     onClick = onSave,
-                    busy = state.isSaving
+                    busy = state.isSaving || state.isSaved
                 )
             }
         }

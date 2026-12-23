@@ -69,6 +69,24 @@ class AddWalletViewModelTest {
     }
 
     @Test
+    fun `a second tap on save after it worked does not create a second wallet`() = runTest {
+        coEvery { createWalletUseCase("Cash", BigDecimal("5.00"), "USD") } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Cash")
+        viewModel.onBalanceChanged("5")
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+
+        // The screen is closing, but the button can still be hit
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { createWalletUseCase(any(), any(), any()) }
+    }
+
+    @Test
     fun `create passes the exact amount`() = runTest {
         coEvery { createWalletUseCase("Cash", BigDecimal("0.10"), "USD") } returns Unit
         viewModel.start(null)

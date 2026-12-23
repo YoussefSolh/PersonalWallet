@@ -240,7 +240,7 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions, modif
         SubmitButton(
             text = stringResource(R.string.transfer_submit),
             onClick = actions.onSave,
-            busy = state.isSaving
+            busy = state.isSaving || state.isSaved
         )
     }
 }

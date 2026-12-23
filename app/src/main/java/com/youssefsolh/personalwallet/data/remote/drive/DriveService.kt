@@ -11,11 +11,10 @@ import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,12 +25,6 @@ class DriveService @Inject constructor(
 ) {
     companion object {
         private const val TAG = "DriveService"
-    }
-
-    private val json = Json {
-        prettyPrint = true
-        // Backups made by newer app versions may carry fields this version does not know
-        ignoreUnknownKeys = true
     }
 
     private fun getDriveService(accountName: String): Drive {
@@ -68,7 +61,7 @@ class DriveService @Inject constructor(
             }
 
             val drive = getDriveService(accountName)
-            val jsonContent = json.encodeToString(backupData)
+            val jsonContent = BackupFormat.encode(backupData)
             Log.d(TAG, "Backup data serialized, size: ${jsonContent.length} bytes")
 
             val fileName = "wallet_backup_${System.currentTimeMillis()}.json"
@@ -94,7 +87,7 @@ class DriveService @Inject constructor(
             Result.success(file.id)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to upload backup", e)
-            Result.failure(Exception("Failed to upload backup: ${e.message}", e))
+            Result.failure(e)
         }
     }
 
@@ -108,7 +101,7 @@ class DriveService @Inject constructor(
 
             val jsonContent = outputStream.toString("UTF-8")
             Log.d(TAG, "Downloaded backup data, size: ${jsonContent.length} bytes")
-            val backupData = json.decodeFromString<BackupData>(jsonContent)
+            val backupData = BackupFormat.decode(jsonContent)
 
             Log.d(TAG, "Backup download successful")
             Result.success(backupData)

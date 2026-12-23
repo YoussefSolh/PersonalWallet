@@ -104,6 +104,22 @@ class TransferViewModelTest {
     }
 
     @Test
+    fun `a second tap on save after it worked does not transfer again`() = runTest {
+        start()
+        viewModel.onToWalletSelected(cash)
+        viewModel.onAmountChanged("25")
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+
+        // The screen is closing, but the button can still be hit
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { addTransactionUseCase(any()) }
+    }
+
+    @Test
     fun `a transfer within one currency is saved without a separate received amount`() = runTest {
         start()
         viewModel.onToWalletSelected(cash)

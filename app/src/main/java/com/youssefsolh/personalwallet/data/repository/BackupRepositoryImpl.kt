@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.repository
 
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import android.database.sqlite.SQLiteConstraintException
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
 import com.youssefsolh.personalwallet.data.local.LastBackupTimeStore
@@ -18,9 +19,14 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
+import com.youssefsolh.personalwallet.domain.util.withFreshIds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
-import java.math.RoundingMode
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,7 +58,7 @@ class BackupRepositoryImpl @Inject constructor(
             val userId = currentUserProvider.getCurrentUserId()
             val wallets = walletDao.getAllWalletsSync(userId).map { it.toDomain() }
             val transactions = transactionDao.getAllTransactions(userId).first().map { it.toDomain() }
-            val categories = categoryDao.getAllCategories(userId).first().map { it.toDomain() }
+            val categories = categoryDao.getAllCategoriesIncludingDeleted(userId).first().map { it.toDomain() }
             val currencies = currencyDao.getAllCurrencies().first().map { it.toDomain() }
 
             Result.success(
@@ -78,7 +84,7 @@ class BackupRepositoryImpl @Inject constructor(
             )
 
         return driveService.uploadBackup(email, backupData).onSuccess {
-            lastBackupTimeStore.setLastBackupTime(System.currentTimeMillis())
+            lastBackupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), System.currentTimeMillis())
             pruneOldBackups(email)
         }
     }
@@ -103,61 +109,67 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun restoreBackup(backupData: BackupData): Result<Unit> {
         return try {
-            if (BackupData.majorVersion(backupData.version) > BackupData.majorVersion(BackupData.CURRENT_VERSION)) {
-                throw DomainException(
-                    DomainError.BACKUP_FROM_NEWER_VERSION,
-                    "This backup was made by a newer version of the app. Update the app to restore it."
-                )
-            }
+            BackupFormat.requireReadable(backupData.version)
             val userId = currentUserProvider.getCurrentUserId()
-
-            // All-or-nothing: a failure part way through leaves the existing data intact
-            transactionRunner.runInTransaction {
-                addMissingCurrencies(backupData.currencies)
-
-                // Clear only the current user's data; other accounts on this device are untouched
-                walletDao.deleteAllWalletsForUser(userId)
-                transactionDao.deleteAllTransactionsForUser(userId)
-                categoryDao.deleteAllCategoriesForUser(userId)
-
-                backupData.wallets.forEach { wallet ->
-                    walletDao.insertWallet(wallet.toEntity(userId))
-                }
-
-                backupData.transactions.forEach { transaction ->
-                    transactionDao.insertTransaction(transaction.toEntity(userId))
-                }
-
-                // Default categories are shared rows (userId = 'default') that already exist;
-                // re-inserting them under this user would take them away from everyone else.
-                backupData.categories.filterNot { it.isDefault }.forEach { category ->
-                    categoryDao.insertCategory(category.toEntity(userId))
-                }
+            try {
+                replaceUserData(userId, backupData)
+            } catch (e: SQLiteConstraintException) {
+                // Another account on this device (often the guest) holds the same rows, and
+                // ids are unique across accounts. Nothing was changed; use new ids instead
+                Log.w(TAG, "Backup ids are taken; restoring under new ones", e)
+                replaceUserData(userId, backupData.withFreshIds())
             }
-
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    /** All-or-nothing: a failure part way through leaves the existing data intact. */
+    private suspend fun replaceUserData(userId: String, backupData: BackupData) {
+        transactionRunner.runInTransaction {
+            addMissingCurrencies(backupData.currencies)
+            val backup = backupData.withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
+
+            // Clear only the current user's data; other accounts on this device are untouched
+            walletDao.deleteAllWalletsForUser(userId)
+            transactionDao.deleteAllTransactionsForUser(userId)
+            categoryDao.deleteAllCategoriesForUser(userId)
+
+            backup.wallets.forEach { walletDao.insertWallet(it.toEntity(userId)) }
+            backup.transactions.forEach { transactionDao.insertTransaction(it.toEntity(userId)) }
+
+            // Default categories are shared rows (userId = 'default') that already exist;
+            // re-inserting them under this user would take them away from everyone else.
+            backup.categories.filterNot { it.isDefault }.forEach { categoryDao.insertCategory(it.toEntity(userId)) }
         }
     }
 
     /**
      * Currencies are per device. A restore adds the ones this device lacks and never
      * changes a local rate. Rates in the backup are relative to the backup's default
-     * currency, so they are re-based on this device's default when the backup has it.
+     * currency, so they are re-based on this device's default through a currency that
+     * both have: the device's default if possible, any other if not.
      */
     private suspend fun addMissingCurrencies(backupCurrencies: List<Currency>) {
         if (backupCurrencies.isEmpty()) return
-        val localDefault = currencyDao.getDefaultCurrencySync()?.toDomain()
-        val localDefaultInBackup = localDefault?.let { d -> backupCurrencies.find { it.code == d.code } }
+        val localDefaultCode = currencyDao.getDefaultCurrencySync()?.code
+        val shared = backupCurrencies
+            .filter { it.exchangeRateToDefault.signum() > 0 }
+            .sortedByDescending { it.code == localDefaultCode }
+            .firstNotNullOfOrNull { inBackup ->
+                currencyDao.getCurrencyByCode(inBackup.code)?.toDomain()
+                    ?.takeIf { it.exchangeRateToDefault.signum() > 0 }
+                    ?.let { local -> local.exchangeRateToDefault to inBackup.exchangeRateToDefault }
+            }
 
         backupCurrencies.forEach { currency ->
             if (currencyDao.getCurrencyByCode(currency.code) != null) return@forEach
-            val rate = if (localDefaultInBackup != null && localDefaultInBackup.exchangeRateToDefault.signum() > 0) {
-                currency.exchangeRateToDefault.divide(localDefaultInBackup.exchangeRateToDefault, 10, RoundingMode.HALF_UP)
-            } else {
-                currency.exchangeRateToDefault
-            }
+            val rate = shared?.let { (localRate, backupRate) ->
+                currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
+            } ?: currency.exchangeRateToDefault
             currencyDao.insertCurrency(
                 currency.copy(
                     exchangeRateToDefault = rate.stripTrailingZeros(),
@@ -169,9 +181,11 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getLastBackupTimestamp(): Long? = lastBackupTimeStore.lastBackupTime().first()
+    override suspend fun getLastBackupTimestamp(): Long? = observeLastBackupTimestamp().first()
 
-    override fun observeLastBackupTimestamp(): Flow<Long?> = lastBackupTimeStore.lastBackupTime()
+    override fun observeLastBackupTimestamp(): Flow<Long?> = flow {
+        emitAll(lastBackupTimeStore.lastBackupTime(currentUserProvider.getCurrentUserId()))
+    }
 
     override suspend fun listDriveBackups(): Result<List<DriveBackupInfo>> {
         val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
@@ -187,6 +201,7 @@ class BackupRepositoryImpl @Inject constructor(
         val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
         return driveService.listBackups(email).mapCatching { backups ->
             backups.forEach { driveService.deleteBackup(email, it.id).getOrThrow() }
+            lastBackupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), null)
         }
     }
 }

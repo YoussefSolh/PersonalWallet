@@ -106,7 +106,8 @@ class AddWalletViewModel @Inject constructor(
     /** Checks the form and saves it. Problems are reported next to the field they belong to. */
     fun save() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading) return
+        // Once saved the screen is on its way out; a tap that still lands must not save again
+        if (state.isSaving || state.isSaved || state.isLoading) return
 
         val name = state.name.trim()
         val nameError = when {

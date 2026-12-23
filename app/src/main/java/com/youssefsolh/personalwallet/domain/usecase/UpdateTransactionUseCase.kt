@@ -3,9 +3,10 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import java.math.BigDecimal
+import java.math.RoundingMode
 import javax.inject.Inject
 
 class UpdateTransactionUseCase @Inject constructor(
@@ -23,10 +24,10 @@ class UpdateTransactionUseCase @Inject constructor(
                         "Transaction ${oldTransaction.id} not found"
                     )
 
-                val legsUnchanged = stored.type == newTransaction.type &&
-                    stored.amount.compareTo(newTransaction.amount) == 0 &&
+                val walletsUnchanged = stored.type == newTransaction.type &&
                     stored.fromWalletId == newTransaction.fromWalletId &&
                     stored.toWalletId == newTransaction.toWalletId
+                val legsUnchanged = walletsUnchanged && stored.amount.compareTo(newTransaction.amount) == 0
 
                 if (!legsUnchanged && stored.isDebt && stored.debtSettled) {
                     throw DomainException(
@@ -43,25 +44,29 @@ class UpdateTransactionUseCase @Inject constructor(
 
                 balanceUpdater.reverse(stored)
 
-                val prepared = if (legsUnchanged) {
-                    // Keep the conversion and currency data recorded when the row was written
-                    newTransaction.copy(
-                        destinationAmount = stored.destinationAmount,
-                        originalCurrency = stored.originalCurrency,
-                        defaultCurrency = stored.defaultCurrency,
-                        exchangeRate = stored.exchangeRate,
-                        amountInDefaultCurrency = stored.amountInDefaultCurrency
-                    ).let {
-                        // Rows written before destinationAmount existed still need one
-                        if (it.type == TransactionType.TRANSFER && it.destinationAmount == null) {
-                            balanceUpdater.withDestinationAmount(it)
-                        } else {
-                            it
-                        }
+                val prepared = if (walletsUnchanged && stored.amount.signum() > 0) {
+                    // Keep the rate the row was recorded at, which may be the bank's rather
+                    // than ours, and scale the converted amounts with the new amount
+                    fun rescale(recorded: BigDecimal): BigDecimal = if (legsUnchanged) {
+                        recorded
+                    } else {
+                        recorded.multiply(newTransaction.amount).divide(stored.amount, 2, RoundingMode.HALF_UP)
                     }
+                    balanceUpdater.withDestinationAmount(
+                        newTransaction.copy(
+                            // Null on rows written before it existed, which still need one
+                            destinationAmount = stored.destinationAmount?.let(::rescale),
+                            originalCurrency = stored.originalCurrency,
+                            defaultCurrency = stored.defaultCurrency,
+                            exchangeRate = stored.exchangeRate,
+                            amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency)
+                        )
+                    )
                 } else {
-                    // Amount or wallets changed: convert again at current rates
-                    balanceUpdater.prepare(newTransaction.copy(destinationAmount = null))
+                    // Other wallets, other currencies: convert again at current rates
+                    balanceUpdater.prepare(
+                        newTransaction.copy(destinationAmount = null, originalCurrency = stored.originalCurrency)
+                    )
                 }
 
                 val updated = prepared.copy(updatedAt = System.currentTimeMillis())

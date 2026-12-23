@@ -30,7 +30,7 @@ class GetReportUseCase @Inject constructor(
     ): Result<Report> {
         return try {
             val period = reportAmounts.load(startDate, endDate)
-            val categories = categoryRepository.getAllCategories().first().associateBy { it.id }
+            val categories = categoryRepository.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
             val income = period.rows.filter { it.transaction.type == TransactionType.INCOME }
             val expenses = period.rows.filter { it.transaction.type == TransactionType.EXPENSE }
             val totalExpense = ReportAmounts.sum(expenses)

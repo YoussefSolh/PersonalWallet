@@ -2,11 +2,11 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /**
@@ -36,7 +36,7 @@ class SetDefaultCurrencyUseCase @Inject constructor(
                 val rate = if (currency.code == code) {
                     BigDecimal.ONE
                 } else {
-                    currency.exchangeRateToDefault.divide(factor, 10, RoundingMode.HALF_UP).stripTrailingZeros()
+                    currency.exchangeRateToDefault.divide(factor, Currency.RATE_PRECISION).stripTrailingZeros()
                 }
                 currencyRepository.updateCurrency(
                     currency.copy(

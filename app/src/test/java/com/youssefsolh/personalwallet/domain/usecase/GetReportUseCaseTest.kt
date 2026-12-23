@@ -38,7 +38,7 @@ class GetReportUseCaseTest {
         store.addWallet("eur", "0", "EUR")
         val amounts = ReportAmounts(store.transactionRepository, store.walletRepository, store.currencyRepository)
         getReport = GetReportUseCase(amounts, categoryRepository)
-        coEvery { categoryRepository.getAllCategories() } returns flowOf(listOf(food, rent))
+        coEvery { categoryRepository.getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food, rent))
     }
 
     private fun put(id: String, type: TransactionType, amount: String, wallet: String, category: String, time: Long = 100) {
@@ -210,7 +210,7 @@ class GetReportUseCaseTest {
 
     @Test
     fun `failure is reported`() = runTest {
-        coEvery { categoryRepository.getAllCategories() } throws IllegalStateException("db")
+        coEvery { categoryRepository.getAllCategoriesIncludingDeleted() } throws IllegalStateException("db")
         put("e", TransactionType.EXPENSE, "1", "usd", "food")
 
         assertThat(getReport(0, 1000, utc, Calendar.MONDAY).isFailure).isTrue()

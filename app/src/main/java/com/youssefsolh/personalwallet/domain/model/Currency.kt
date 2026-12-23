@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.domain.model
 
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
+import java.math.MathContext
 import java.math.RoundingMode
 
 /**
@@ -30,4 +31,12 @@ data class Currency(
     /** Converts [amount] expressed in the default currency into this currency. */
     fun fromDefault(amount: BigDecimal): BigDecimal =
         amount.multiply(exchangeRateToDefault)
+
+    companion object {
+        /**
+         * For calculating rates. Counts significant digits, not decimals, so a small rate
+         * (one LBP in USD is 0.0000111...) keeps as much precision as a large one.
+         */
+        val RATE_PRECISION: MathContext = MathContext(20, RoundingMode.HALF_UP)
+    }
 }

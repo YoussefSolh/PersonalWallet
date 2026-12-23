@@ -99,7 +99,8 @@ class TransferViewModel @Inject constructor(
     /** Checks the form and makes the transfer. Problems are reported next to the field they belong to. */
     fun save() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading) return
+        // Once saved the screen is on its way out; a tap that still lands must not save again
+        if (state.isSaving || state.isSaved || state.isLoading) return
 
         val from = state.fromWallet
         val to = state.toWallet

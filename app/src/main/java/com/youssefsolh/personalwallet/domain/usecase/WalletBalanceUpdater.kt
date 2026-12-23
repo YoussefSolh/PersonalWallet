@@ -29,12 +29,14 @@ class WalletBalanceUpdater @Inject constructor(
         }
         val fromWallet = transaction.fromWalletId?.let { walletRepository.getWalletById(it) }
         val toWallet = transaction.toWalletId?.let { walletRepository.getWalletById(it) }
-        if (fromWallet == null || toWallet == null || fromWallet.currency == toWallet.currency) {
+        // The source wallet may have been deleted since; the row remembers its currency
+        val fromCode = fromWallet?.currency ?: transaction.originalCurrency
+        if (toWallet == null || fromCode == toWallet.currency) {
             return transaction.copy(destinationAmount = transaction.amount)
         }
-        val fromCurrency = currencyRepository.getCurrencyByCode(fromWallet.currency)
+        val fromCurrency = currencyRepository.getCurrencyByCode(fromCode)
         val toCurrency = currencyRepository.getCurrencyByCode(toWallet.currency)
-        val converted = if (fromCurrency != null && toCurrency != null) {
+        val converted = if (fromCurrency != null && toCurrency != null && fromCurrency.exchangeRateToDefault.signum() > 0) {
             toCurrency.fromDefault(fromCurrency.toDefault(transaction.amount))
                 .setScale(2, RoundingMode.HALF_UP)
         } else {

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import android.database.sqlite.SQLiteConstraintException
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
@@ -49,8 +50,8 @@ class BackupRepositoryImplTest {
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
     private val lastBackupTimeStore = object : LastBackupTimeStore {
-        override fun lastBackupTime() = lastBackupTime
-        override suspend fun setLastBackupTime(time: Long) { lastBackupTime.value = time }
+        override fun lastBackupTime(userId: String) = lastBackupTime
+        override suspend fun setLastBackupTime(userId: String, time: Long?) { lastBackupTime.value = time }
     }
     private val authService: AuthService = mockk()
     private val currentUserProvider: CurrentUserProvider = mockk()
@@ -151,7 +152,7 @@ class BackupRepositoryImplTest {
     fun `createBackup collects the current user's data`() = runTest {
         coEvery { walletDao.getAllWalletsSync(USER_ID) } returns listOf(walletRow)
         every { transactionDao.getAllTransactions(USER_ID) } returns flowOf(listOf(transactionEntity))
-        every { categoryDao.getAllCategories(USER_ID) } returns flowOf(listOf(customCategoryEntity))
+        every { categoryDao.getAllCategoriesIncludingDeleted(USER_ID) } returns flowOf(listOf(customCategoryEntity))
 
         val result = repository.createBackup()
 
@@ -206,7 +207,7 @@ class BackupRepositoryImplTest {
     fun `createBackup includes currencies`() = runTest {
         coEvery { walletDao.getAllWalletsSync(USER_ID) } returns emptyList()
         every { transactionDao.getAllTransactions(USER_ID) } returns flowOf(emptyList())
-        every { categoryDao.getAllCategories(USER_ID) } returns flowOf(emptyList())
+        every { categoryDao.getAllCategoriesIncludingDeleted(USER_ID) } returns flowOf(emptyList())
         every { currencyDao.getAllCurrencies() } returns flowOf(
             listOf(CurrencyEntity(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = "0.9"))
         )
@@ -335,6 +336,47 @@ class BackupRepositoryImplTest {
 
         assertThat(result.isFailure).isTrue()
         assertThat(transactionCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `restore uses new ids when another account on the device has the old ones`() = runTest {
+        val wallets = mutableListOf<WalletEntity>()
+        val transactions = mutableListOf<TransactionEntity>()
+        coEvery { walletDao.insertWallet(capture(wallets)) } answers {
+            if (firstArg<WalletEntity>().id == "wallet1") throw SQLiteConstraintException("UNIQUE constraint failed: wallets.id")
+        }
+        coEvery { transactionDao.insertTransaction(capture(transactions)) } returns Unit
+
+        repository.restoreBackup(backupData).getOrThrow()
+
+        assertThat(transactionCount).isEqualTo(2)
+        assertThat(wallets.last().id).isNotEqualTo("wallet1")
+        assertThat(transactions.single().fromWalletId).isEqualTo(wallets.last().id)
+    }
+
+    @Test
+    fun `restore re-bases through any shared currency when the backup lacks the local default`() = runTest {
+        // This device: 1 GBP = 1.25 USD. The backup: 1 USD = 0.8 EUR
+        val usd = CurrencyEntity(code = "USD", name = "US Dollar", symbol = "$", exchangeRateToDefault = "1.25")
+        coEvery { currencyDao.getDefaultCurrencySync() } returns
+            CurrencyEntity(code = "GBP", name = "Pound", symbol = "£", exchangeRateToDefault = "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode("USD") } returns usd
+        coEvery { currencyDao.getCurrencyByCode("EUR") } returns null
+        val inserted = slot<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+
+        repository.restoreBackup(
+            BackupData(
+                wallets = emptyList(), transactions = emptyList(), categories = emptyList(),
+                currencies = listOf(
+                    Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
+                    Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.8"))
+                )
+            )
+        ).getOrThrow()
+
+        // 1 GBP = 1.25 USD = 1 EUR
+        assertThat(BigDecimal(inserted.captured.exchangeRateToDefault)).isEquivalentAccordingToCompareTo(BigDecimal.ONE)
     }
 
     @Test

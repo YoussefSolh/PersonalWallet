@@ -258,7 +258,7 @@ fun AddTransactionContent(
                         if (state.isEditMode) R.string.action_save_changes else R.string.add_transaction_submit
                     ),
                     onClick = actions.onSave,
-                    busy = state.isSaving
+                    busy = state.isSaving || state.isSaved
                 )
             }
         }

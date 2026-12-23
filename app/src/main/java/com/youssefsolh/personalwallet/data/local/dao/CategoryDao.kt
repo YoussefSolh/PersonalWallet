@@ -9,6 +9,10 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND isDeleted = 0 ORDER BY isDefault DESC, name ASC")
     fun getAllCategories(userId: String): Flow<List<CategoryEntity>>
 
+    /** For naming the category of past transactions, whose category may have been deleted since. */
+    @Query("SELECT * FROM categories WHERE userId = :userId OR userId = 'default' ORDER BY isDefault DESC, name ASC")
+    fun getAllCategoriesIncludingDeleted(userId: String): Flow<List<CategoryEntity>>
+
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND type = :type AND isDeleted = 0 ORDER BY isDefault DESC, name ASC")
     fun getCategoriesByType(userId: String, type: String): Flow<List<CategoryEntity>>
 

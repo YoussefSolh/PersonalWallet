@@ -119,14 +119,49 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
-    fun `changing a cross-currency transfer amount reconverts at current rate`() = runTest {
+    fun `changing a cross-currency transfer amount keeps the rate it was made at`() = runTest {
         val transfer = tx("t", TransactionType.TRANSFER, "100", from = "usd", to = "eur")
         add(transfer).getOrThrow()
+        store.addCurrency("EUR", "0.50")
 
         update(transfer, transfer.copy(amount = BigDecimal("50"))).getOrThrow()
 
         assertBalance("50", "usd")
         assertBalance("46.00", "eur")
+    }
+
+    @Test
+    fun `changing the amount keeps the rate the user entered`() = runTest {
+        val transfer = tx("t", TransactionType.TRANSFER, "100", from = "usd", to = "eur")
+            .copy(destinationAmount = BigDecimal("90.00"))
+        add(transfer).getOrThrow()
+
+        update(transfer, transfer.copy(amount = BigDecimal("50"))).getOrThrow()
+
+        assertBalance("45.00", "eur")
+    }
+
+    @Test
+    fun `changing the amount after the source wallet was deleted still converts`() = runTest {
+        val transfer = tx("t", TransactionType.TRANSFER, "100", from = "usd", to = "eur")
+        add(transfer).getOrThrow()
+        store.walletRepository.deleteWallet("usd")
+
+        update(transfer, transfer.copy(amount = BigDecimal("110"))).getOrThrow()
+
+        assertBalance("101.20", "eur")
+    }
+
+    @Test
+    fun `changing the destination after the source wallet was deleted still converts`() = runTest {
+        val transfer = tx("t", TransactionType.TRANSFER, "50", from = "eur", to = "usd")
+        add(transfer).getOrThrow()
+        store.walletRepository.deleteWallet("eur")
+
+        update(transfer, transfer.copy(toWalletId = "usd2")).getOrThrow()
+
+        assertBalance("100", "usd")
+        assertBalance("54.35", "usd2")
     }
 
     @Test

@@ -18,9 +18,9 @@ class CategoryRepositoryImpl @Inject constructor(
     private val currentUserProvider: CurrentUserProvider
 ) : CategoryRepository {
 
-    override suspend fun getAllCategories(): Flow<List<Category>> {
+    override suspend fun getAllCategoriesIncludingDeleted(): Flow<List<Category>> {
         val userId = currentUserProvider.getCurrentUserId()
-        return categoryDao.getAllCategories(userId).map { entities ->
+        return categoryDao.getAllCategoriesIncludingDeleted(userId).map { entities ->
             entities.map { it.toDomain() }
         }
     }

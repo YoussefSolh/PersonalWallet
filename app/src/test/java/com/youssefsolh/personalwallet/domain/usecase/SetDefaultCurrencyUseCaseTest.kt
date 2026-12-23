@@ -34,6 +34,22 @@ class SetDefaultCurrencyUseCaseTest {
     }
 
     @Test
+    fun `switching to a currency with small units and back changes nothing`() = runTest {
+        val store = InMemoryWalletStore()
+        store.addCurrency("USD", "1", isDefault = true)
+        store.addCurrency("LBP", "89500")
+        val setDefault = SetDefaultCurrencyUseCase(store.currencyRepository, store.runner)
+
+        setDefault("LBP").getOrThrow()
+        val hundredDollars = store.currencies.getValue("USD").toDefault(BigDecimal("100"))
+        assertEquals(BigDecimal("8950000.00"), hundredDollars.setScale(2, java.math.RoundingMode.HALF_UP))
+
+        setDefault("USD").getOrThrow()
+        val rate = store.currencies.getValue("LBP").exchangeRateToDefault
+        assertEquals(BigDecimal("89500.0000000000"), rate.setScale(10, java.math.RoundingMode.HALF_UP))
+    }
+
+    @Test
     fun `unknown currency fails and changes nothing`() = runTest {
         val store = InMemoryWalletStore()
         store.addCurrency("USD", "1", isDefault = true)

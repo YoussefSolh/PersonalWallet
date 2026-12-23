@@ -74,6 +74,7 @@ fun MoneyParser.Reason.messageRes(): Int = when (this) {
     MoneyParser.Reason.REQUIRED -> R.string.error_amount_required
     MoneyParser.Reason.INVALID -> R.string.error_amount_invalid
     MoneyParser.Reason.TOO_MANY_DECIMALS -> R.string.error_amount_decimals
+    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> R.string.error_amount_ambiguous
     MoneyParser.Reason.NOT_POSITIVE -> R.string.error_amount_not_positive
 }
 

@@ -141,6 +141,7 @@
     <string name="error_amount_required">Enter an amount.</string>
     <string name="error_amount_invalid">Enter a valid number.</string>
     <string name="error_amount_decimals">Use at most 2 decimal places.</string>
+    <string name="error_amount_ambiguous">Write thousands without a separator, like 1500.</string>
     <string name="error_amount_not_positive">Enter an amount greater than zero.</string>
 
     <!-- Periods for filtering a list of transactions -->

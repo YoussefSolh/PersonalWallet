@@ -103,7 +103,7 @@ class WalletDetailViewModel @Inject constructor(
                     startDate = request.filters.period.startMillis(System.currentTimeMillis()),
                     searchQuery = request.query.ifEmpty { null }
                 ),
-                categoryRepository.getAllCategories(),
+                categoryRepository.getAllCategoriesIncludingDeleted(),
                 walletRepository.getAllWallets()
             ) { transactions, categories, wallets ->
                 Loaded.Data(request.walletId, transactions, categories, wallets)
@@ -152,7 +152,9 @@ class WalletDetailViewModel @Inject constructor(
                     it.copy(
                         wallet = wallet,
                         transactions = rows,
-                        categories = loaded.categories.filterNot { category -> category.id in SystemCategories.ids },
+                        categories = loaded.categories.filterNot { category ->
+                            category.isDeleted || category.id in SystemCategories.ids
+                        },
                         isLoading = false,
                         error = null
                     )
