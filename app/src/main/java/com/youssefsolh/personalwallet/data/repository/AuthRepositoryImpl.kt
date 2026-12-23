@@ -7,12 +7,14 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -43,7 +45,7 @@ class AuthRepositoryImpl @Inject constructor(
         val account = authService.getCurrentGoogleAccount()
         val user = when {
             // Older installs did not store a mode; a cached Google account means they were signed in.
-            account != null && mode != UserPreferences.SESSION_GUEST -> authService.accountToUser(account)
+            account != null && (mode == null || mode == UserPreferences.SESSION_GOOGLE) -> authService.accountToUser(account)
             mode == UserPreferences.SESSION_GUEST -> guestUser()
             else -> null
         }
@@ -87,19 +89,29 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Ends the session on this device. That always works, so it is a success even when
+     * Google could not be told; the stored mode keeps the cached Google account from
+     * being signed in again at the next start.
+     */
     override suspend fun signOut(): Result<Unit> {
         val wasGuest = _currentUser.value?.isGuest ?: true
-        return try {
+        try {
+            userPreferences.setSessionMode(UserPreferences.SESSION_SIGNED_OUT)
+        } catch (e: IOException) {
+            Log.e(TAG, "Signing out could not be saved", e)
+            return Result.failure(e)
+        }
+        try {
             if (!wasGuest) authService.signOut()
-            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Error during sign out", e)
-            Result.failure(e)
+            Log.w(TAG, "Google sign-out failed; signed out on this device only", e)
         } finally {
-            // Clear local state even if Google sign-out failed
-            userPreferences.setSessionMode(null)
             _currentUser.value = null
         }
+        return Result.success(Unit)
     }
 
     override suspend fun getDeviceGuestId(): String = userPreferences.getOrCreateGuestUserId()

@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -37,6 +39,16 @@ fun formatCount(count: Int, locale: Locale = formatLocale()): String =
 /** A plain number with the locale's digits and grouping, without trailing zeros: "2.5", "1,000". */
 fun formatNumber(value: BigDecimal, locale: Locale = formatLocale()): String =
     NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 4 }.format(value)
+
+/**
+ * An exchange rate with the locale's digits. Six significant digits are plenty to read,
+ * and unlike a fixed number of decimals they also work for very small rates.
+ */
+fun formatRate(rate: BigDecimal, locale: Locale = formatLocale()): String {
+    val wholeDigits = rate.precision() - rate.scale()
+    val rounded = rate.round(MathContext(maxOf(6, wholeDigits), RoundingMode.HALF_UP))
+    return NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 12 }.format(rounded)
+}
 
 /**
  * A stretch of days the way the device's language writes it, such as "Mar 9 – 15, 2026".

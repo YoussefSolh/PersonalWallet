@@ -1,25 +1,54 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatRate
+import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManageCurrenciesScreen(
     onNavigateBack: () -> Unit,
@@ -27,136 +56,179 @@ fun ManageCurrenciesScreen(
     onNavigateToEditCurrency: (String) -> Unit,
     viewModel: CurrencyViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var currencyToDelete by remember { mutableStateOf<Currency?>(null) }
-    var currencyToMakeDefault by remember { mutableStateOf<com.youssefsolh.personalwallet.domain.model.Currency?>(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ManageCurrenciesContent(
+        state = state,
+        onNavigateBack = onNavigateBack,
+        onAdd = onNavigateToAddCurrency,
+        onEdit = onNavigateToEditCurrency,
+        onMakeDefault = viewModel::setDefault,
+        onDelete = viewModel::delete,
+        onRetry = viewModel::retry,
+        onMessageShown = viewModel::clearMessage
+    )
+}
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.clearError()
-        }
-    }
+/** The currencies, drawn from state alone so it can be previewed and screenshot-tested. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ManageCurrenciesContent(
+    state: CurrencyUiState,
+    onNavigateBack: () -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (code: String) -> Unit,
+    onMakeDefault: (code: String) -> Unit,
+    onDelete: (code: String) -> Unit,
+    onRetry: () -> Unit,
+    onMessageShown: () -> Unit
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
+    var newDefaultCode by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingCode by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Currencies") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
-                }
+                title = { Text(stringResource(R.string.settings_currencies)) },
+                navigationIcon = { BackButton(onNavigateBack) }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNavigateToAddCurrency) {
-                Icon(Icons.Default.Add, "Add Currency")
-            }
+            ExtendedFloatingActionButton(
+                onClick = onAdd,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.currency_add_title)) }
+            )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        if (uiState.isLoading) {
-            Box(
+        when {
+            state.isLoading -> LoadingState(Modifier.padding(padding))
+
+            state.loadError != null -> ErrorState(
+                message = state.loadError.asString(),
+                modifier = Modifier.padding(padding),
+                onRetry = onRetry
+            )
+
+            else -> LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp),
+                // Room at the bottom so the last currency is not hidden behind the button
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(uiState.currencies, key = { it.code }) { currency ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onNavigateToEditCurrency(currency.code) }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "${currency.code} (${currency.symbol})",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = currency.name,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                val defaultCode = uiState.defaultCurrency?.code ?: "USD"
-                                Text(
-                                    text = if (currency.isDefault) "Default currency"
-                                    else "1 $defaultCode = ${currency.exchangeRateToDefault.stripTrailingZeros().toPlainString()} ${currency.code}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (!currency.isDefault) {
-                                TextButton(onClick = { currencyToMakeDefault = currency }) {
-                                    Text("Make default")
-                                }
-                            }
-                            if (!currency.isDefault && !currency.isSystemCurrency) {
-                                IconButton(onClick = { currencyToDelete = currency }) {
-                                    Icon(Icons.Default.Delete, "Delete")
-                                }
-                            }
-                        }
-                    }
+                items(state.currencies, key = { it.code }) { currency ->
+                    CurrencyRow(
+                        currency = currency,
+                        defaultCode = state.defaultCurrency?.code,
+                        onEdit = { onEdit(currency.code) },
+                        onMakeDefault = { newDefaultCode = currency.code },
+                        onDelete = { deletingCode = currency.code }
+                    )
                 }
             }
         }
     }
 
-    currencyToMakeDefault?.let { currency ->
-        AlertDialog(
-            onDismissRequest = { currencyToMakeDefault = null },
-            title = { Text("Make ${currency.code} the default?") },
-            text = {
-                Text(
-                    "Totals and reports will be shown in ${currency.code}. Every exchange rate is recalculated " +
-                        "against ${currency.code}, so conversions between currencies stay the same."
-                )
+    newDefaultCode?.let { code ->
+        ConfirmDialog(
+            title = stringResource(R.string.currency_make_default_title, code),
+            message = stringResource(R.string.currency_make_default_message, code),
+            confirmLabel = stringResource(R.string.currency_make_default),
+            onConfirm = {
+                newDefaultCode = null
+                onMakeDefault(code)
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.setDefaultCurrency(currency.code)
-                    currencyToMakeDefault = null
-                }) { Text("Make default") }
-            },
-            dismissButton = {
-                TextButton(onClick = { currencyToMakeDefault = null }) { Text("Cancel") }
-            }
+            onDismiss = { newDefaultCode = null }
         )
     }
-
-    currencyToDelete?.let { currency ->
-        AlertDialog(
-            onDismissRequest = { currencyToDelete = null },
-            title = { Text("Delete Currency") },
-            text = { Text("Delete ${currency.code}? Currencies used by a wallet cannot be deleted.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteCurrency(currency.code)
-                    currencyToDelete = null
-                }) { Text("Delete") }
+    deletingCode?.let { code ->
+        ConfirmDialog(
+            title = stringResource(R.string.currency_delete_title, code),
+            message = stringResource(R.string.currency_delete_message),
+            confirmLabel = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = {
+                deletingCode = null
+                onDelete(code)
             },
-            dismissButton = {
-                TextButton(onClick = { currencyToDelete = null }) { Text("Cancel") }
-            }
+            onDismiss = { deletingCode = null }
         )
+    }
+}
+
+@Composable
+private fun CurrencyRow(
+    currency: Currency,
+    defaultCode: String?,
+    onEdit: () -> Unit,
+    onMakeDefault: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.currency_option, currency.code, currency.symbol, currency.name),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Text(
+                    text = when {
+                        currency.isDefault -> stringResource(R.string.currency_default)
+                        currency.exchangeRateToDefault.signum() <= 0 || defaultCode == null ->
+                            stringResource(R.string.currency_no_rate)
+                        else -> stringResource(
+                            R.string.currency_rate_value,
+                            defaultCode,
+                            formatRate(currency.exchangeRateToDefault),
+                            currency.code
+                        )
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (!currency.isDefault) {
+                CurrencyMenu(currency = currency, onMakeDefault = onMakeDefault, onDelete = onDelete)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrencyMenu(currency: Currency, onMakeDefault: () -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) {
+        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_currency_more, currency.code))
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.currency_make_default)) },
+                onClick = {
+                    open = false
+                    onMakeDefault()
+                }
+            )
+            // The built-in currencies stay
+            if (!currency.isSystemCurrency) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_delete)) },
+                    onClick = {
+                        open = false
+                        onDelete()
+                    }
+                )
+            }
+        }
     }
 }

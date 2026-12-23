@@ -21,6 +21,12 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletListUiState
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Calendar
@@ -362,5 +368,47 @@ object SampleData {
         currencySymbol = currency.symbol,
         createdAt = NOW,
         updatedAt = NOW
+    )
+
+    private val categories = listOf(
+        Category(id = "c-hobbies", name = "Hobbies", icon = "🎨", color = "#009688", type = TransactionType.EXPENSE, isCustom = true),
+        Category(id = "expense_groceries", name = "Groceries", icon = "🛒", color = "#43A047", type = TransactionType.EXPENSE, isDefault = true),
+        Category(id = "expense_travel", name = "Travel", icon = "✈️", color = "#00ACC1", type = TransactionType.EXPENSE, isDefault = true),
+        Category(id = "c-market", name = "Market stall", icon = "🛍️", color = "#FFC107", type = TransactionType.INCOME, isCustom = true),
+        Category(id = "income_salary", name = "Salary", icon = "💼", color = "#2E7D32", type = TransactionType.INCOME, isDefault = true)
+    )
+
+    val categoryList = CategoryListUiState(
+        expense = categories.filter { it.type == TransactionType.EXPENSE },
+        income = categories.filter { it.type == TransactionType.INCOME },
+        isLoading = false
+    )
+
+    val currencyList = CurrencyUiState(
+        currencies = listOf(
+            usd,
+            eur,
+            Currency(code = "LBP", name = "Lebanese Pound", symbol = "ل.ل", exchangeRateToDefault = BigDecimal("89500")),
+            Currency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.30712345"))
+        ),
+        isLoading = false
+    )
+
+    val addCurrency = AddCurrencyUiState(
+        defaultCode = "USD",
+        code = "GBP",
+        name = "British Pound",
+        rate = "0.79",
+        symbolError = UiText.Resource(R.string.error_currency_symbol_required),
+        isLoading = false
+    )
+
+    val settings = SettingsUiState(
+        lastBackupTimestamp = NOW,
+        defaultCurrency = "USD",
+        isGuest = false,
+        accountEmail = user.email,
+        versionName = "1.0",
+        versionCode = 1
     )
 }

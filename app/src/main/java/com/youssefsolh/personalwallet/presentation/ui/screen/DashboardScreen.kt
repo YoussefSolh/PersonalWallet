@@ -40,6 +40,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.MoveDataDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -57,7 +58,8 @@ fun DashboardScreen(
         state = uiState,
         onOpenWallet = onOpenWallet,
         onAddWallet = onAddWallet,
-        onRetry = viewModel::refresh
+        onRetry = viewModel::refresh,
+        onMoveDataAnswered = viewModel::onMoveDataAnswered
     )
 }
 
@@ -68,8 +70,20 @@ fun DashboardContent(
     state: WalletListUiState,
     onOpenWallet: (String) -> Unit,
     onAddWallet: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onMoveDataAnswered: (move: Boolean) -> Unit = {}
 ) {
+    state.moveDataQuestion?.let { question ->
+        MoveDataDialog(
+            walletCount = question.walletCount,
+            email = question.email,
+            isMoving = question.isMoving,
+            error = question.error,
+            onMove = { onMoveDataAnswered(true) },
+            onKeepSeparate = { onMoveDataAnswered(false) }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.app_name)) })

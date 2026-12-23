@@ -7,20 +7,34 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.LoginActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.LoginContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import org.junit.After
 import org.junit.Before
@@ -141,6 +155,64 @@ class ScreenshotTest {
         TabScreen(TopLevelTab.DEBTS) {
             DebtListContent(state = SampleData.debts, actions = DebtListActions())
         }
+    }
+
+    @Test
+    fun login() = capture("login") {
+        LoginContent(
+            state = AuthUiState(error = UiText.Resource(R.string.error_network)),
+            actions = LoginActions()
+        )
+    }
+
+    /** Tall enough to show every setting. */
+    @Test
+    @Config(qualifiers = "+h1100dp")
+    fun settings() = capture("settings") {
+        TabScreen(TopLevelTab.SETTINGS) {
+            SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
+        }
+    }
+
+    @Test
+    fun categories() = capture("categories") {
+        CategoryListContent(
+            state = SampleData.categoryList,
+            onNavigateBack = {},
+            onAdd = {},
+            onEdit = {},
+            onDelete = {},
+            onRetry = {},
+            onMessageShown = {}
+        )
+    }
+
+    @Test
+    fun addCategory() = capture("add_category") {
+        AddCategoryContent(
+            state = AddCategoryUiState(name = "Hobbies", icon = "🎨", color = "#009688"),
+            actions = AddCategoryActions(),
+            onNavigateBack = {}
+        )
+    }
+
+    @Test
+    fun currencies() = capture("currencies") {
+        ManageCurrenciesContent(
+            state = SampleData.currencyList,
+            onNavigateBack = {},
+            onAdd = {},
+            onEdit = {},
+            onMakeDefault = {},
+            onDelete = {},
+            onRetry = {},
+            onMessageShown = {}
+        )
+    }
+
+    @Test
+    fun addCurrency() = capture("add_currency") {
+        AddCurrencyContent(state = SampleData.addCurrency, actions = AddCurrencyActions(), onNavigateBack = {})
     }
 
     /** One of the four tab screens, inside the app's frame with the bottom bar. */

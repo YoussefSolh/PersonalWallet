@@ -1,97 +1,54 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
-import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
-import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import javax.inject.Inject
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
+import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListViewModel
 
-@HiltViewModel
-class CategoryListViewModel @Inject constructor(
-    private val getCategoriesUseCase: GetCategoriesUseCase,
-    private val deleteCategoryUseCase: DeleteCategoryUseCase
-) : ViewModel() {
-
-    private val _uiState = MutableStateFlow(CategoryListUiState())
-    val uiState: StateFlow<CategoryListUiState> = _uiState.asStateFlow()
-
-    init {
-        loadCategories()
-    }
-
-    private fun loadCategories() {
-        viewModelScope.launch {
-            try {
-                // Combine both flows
-                kotlinx.coroutines.flow.combine(
-                    getCategoriesUseCase(TransactionType.INCOME),
-                    getCategoriesUseCase(TransactionType.EXPENSE)
-                ) { incomeCategories, expenseCategories ->
-                    incomeCategories + expenseCategories
-                }.collect { allCategories ->
-                    _uiState.value = _uiState.value.copy(
-                        categories = allCategories,
-                        isLoading = false
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = e.message
-                )
-            }
-        }
-    }
-
-    fun deleteCategory(categoryId: String) {
-        viewModelScope.launch {
-            deleteCategoryUseCase(categoryId).fold(
-                onSuccess = {
-                    // Category will be automatically removed from the list
-                    // since we're observing the Flow from getCategoriesUseCase
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        errorMessage = error.message
-                    )
-                }
-            )
-        }
-    }
-}
-
-data class CategoryListUiState(
-    val categories: List<Category> = emptyList(),
-    val isLoading: Boolean = true,
-    val errorMessage: String? = null
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryListScreen(
     onNavigateBack: () -> Unit,
@@ -99,194 +56,126 @@ fun CategoryListScreen(
     onNavigateToEditCategory: (String) -> Unit,
     viewModel: CategoryListViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var categoryToDelete by remember { mutableStateOf<Category?>(null) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CategoryListContent(
+        state = state,
+        onNavigateBack = onNavigateBack,
+        onAdd = onNavigateToAddCategory,
+        onEdit = onNavigateToEditCategory,
+        onDelete = viewModel::delete,
+        onRetry = viewModel::retry,
+        onMessageShown = viewModel::clearMessage
+    )
+}
+
+/** The categories, drawn from state alone so it can be previewed and screenshot-tested. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryListContent(
+    state: CategoryListUiState,
+    onNavigateBack: () -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (categoryId: String) -> Unit,
+    onDelete: (categoryId: String) -> Unit,
+    onRetry: () -> Unit,
+    onMessageShown: () -> Unit
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
+    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Categories") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
-                }
+                title = { Text(stringResource(R.string.settings_categories)) },
+                navigationIcon = { BackButton(onNavigateBack) }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNavigateToAddCategory) {
-                Icon(Icons.Default.Add, "Add Category")
-            }
-        }
+            ExtendedFloatingActionButton(
+                onClick = onAdd,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.category_add_title)) }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        if (uiState.isLoading) {
-            Box(
+        when {
+            state.isLoading -> LoadingState(Modifier.padding(padding))
+
+            state.loadError != null -> ErrorState(
+                message = state.loadError.asString(),
+                modifier = Modifier.padding(padding),
+                onRetry = onRetry
+            )
+
+            else -> LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentAlignment = Alignment.Center
+                // Room at the bottom so the last category is not hidden behind the button
+                contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
             ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Income Categories
-                item {
-                    Text(
-                        text = "Income Categories",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
-                }
-
-                items(uiState.categories.filter { it.type == TransactionType.INCOME }) { category ->
-                    CategoryItem(
-                        category = category,
-                        onEdit = if (!category.isDefault) {
-                            { onNavigateToEditCategory(category.id) }
-                        } else null,
-                        onDelete = if (!category.isDefault) {
-                            { categoryToDelete = category }
-                        } else null
-                    )
-                }
-
-                // Expense Categories
-                item {
-                    Text(
-                        text = "Expense Categories",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-                    )
-                }
-
-                items(uiState.categories.filter { it.type == TransactionType.EXPENSE }) { category ->
-                    CategoryItem(
-                        category = category,
-                        onEdit = if (!category.isDefault) {
-                            { onNavigateToEditCategory(category.id) }
-                        } else null,
-                        onDelete = if (!category.isDefault) {
-                            { categoryToDelete = category }
-                        } else null
-                    )
-                }
+                categorySection(R.string.categories_expense, state.expense, onEdit) { deletingId = it }
+                categorySection(R.string.categories_income, state.income, onEdit) { deletingId = it }
             }
         }
     }
 
-    // Delete confirmation dialog
-    categoryToDelete?.let { category ->
-        AlertDialog(
-            onDismissRequest = { categoryToDelete = null },
-            title = { Text("Delete Category") },
-            text = { Text("Are you sure you want to delete \"${category.name}\"?") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteCategory(category.id)
-                        categoryToDelete = null
-                    }
-                ) {
-                    Text("Delete")
-                }
+    (state.expense + state.income).firstOrNull { it.id == deletingId }?.let { category ->
+        ConfirmDialog(
+            title = stringResource(R.string.category_delete_title),
+            message = stringResource(R.string.category_delete_message, category.displayName()),
+            confirmLabel = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = {
+                deletingId = null
+                onDelete(category.id)
             },
-            dismissButton = {
-                TextButton(onClick = { categoryToDelete = null }) {
-                    Text("Cancel")
-                }
-            }
+            onDismiss = { deletingId = null }
         )
     }
 }
 
-@Composable
-fun CategoryItem(
-    category: Category,
-    onEdit: (() -> Unit)? = null,
-    onDelete: (() -> Unit)? = null
+/** The user's own categories come first, because those are the ones that can be changed. */
+private fun LazyListScope.categorySection(
+    titleRes: Int,
+    categories: List<Category>,
+    onEdit: (String) -> Unit,
+    onDelete: (String) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    if (categories.isEmpty()) return
+    item(key = "title_$titleRes") {
+        SectionHeading(text = stringResource(titleRes), modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+    }
+    items(categories.sortedBy { it.isDefault }, key = { it.id }) { category ->
+        CategoryRow(category = category, onEdit = { onEdit(category.id) }, onDelete = { onDelete(category.id) })
+    }
+}
+
+@Composable
+private fun CategoryRow(category: Category, onEdit: () -> Unit, onDelete: () -> Unit) {
+    val name = category.displayName()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        CategoryAvatar(icon = category.icon, colorHex = category.color, size = 40.dp)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                // Emoji icon with colored background
-                Surface(
-                    modifier = Modifier.size(56.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    color = Color(android.graphics.Color.parseColor(category.color))
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = category.icon,
-                            fontSize = 28.sp,
-                            modifier = Modifier.padding(4.dp)
-                        )
-                    }
-                }
-
-                Column {
-                    Text(
-                        text = category.name,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (category.isDefault) "Default Category" else "Custom Category",
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
+                .weight(1f)
+                .padding(horizontal = 16.dp)
+        )
+        if (!category.isDefault) {
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_category_edit, name))
             }
-
-            // Show edit and delete buttons only for custom categories
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (onEdit != null) {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit category",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                if (onDelete != null) {
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Delete category",
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_category_delete, name))
             }
         }
     }

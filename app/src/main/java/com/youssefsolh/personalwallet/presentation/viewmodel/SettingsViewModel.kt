@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.BuildConfig
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
@@ -13,11 +14,14 @@ import com.youssefsolh.personalwallet.domain.usecase.BackupDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RestoreDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SignOutUseCase
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -39,26 +43,29 @@ class SettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             backupRepository.observeLastBackupTimestamp().collect { timestamp ->
-                _uiState.value = _uiState.value.copy(lastBackupTimestamp = timestamp)
+                _uiState.update { it.copy(lastBackupTimestamp = timestamp) }
             }
         }
         viewModelScope.launch {
-            userPreferences.themeMode.collect { _uiState.value = _uiState.value.copy(themeMode = it) }
+            userPreferences.themeMode.collect { mode -> _uiState.update { it.copy(themeMode = mode) } }
         }
         viewModelScope.launch {
-            userPreferences.appLockEnabled.collect { _uiState.value = _uiState.value.copy(appLockEnabled = it) }
+            userPreferences.appLockEnabled.collect { enabled -> _uiState.update { it.copy(appLockEnabled = enabled) } }
         }
         viewModelScope.launch {
             currencyRepository.getDefaultCurrency().collect { currency ->
-                _uiState.value = _uiState.value.copy(defaultCurrency = currency?.code ?: "")
+                _uiState.update { it.copy(defaultCurrency = currency?.code) }
             }
         }
         viewModelScope.launch {
-            val user = runCatching { authRepository.getCurrentUser().first() ?: authRepository.restoreSession() }.getOrNull()
-            _uiState.value = _uiState.value.copy(
-                isGuest = user?.isGuest ?: true,
-                accountEmail = user?.takeIf { !it.isGuest }?.email
-            )
+            authRepository.getCurrentUser().collect { user ->
+                // Null only while signing out; keep showing the account until the screen closes
+                if (user != null) {
+                    _uiState.update {
+                        it.copy(isGuest = user.isGuest, accountEmail = if (user.isGuest) null else user.email)
+                    }
+                }
+            }
         }
     }
 
@@ -71,118 +78,134 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { userPreferences.setAppLockEnabled(enabled) }
     }
 
+    /** [message] is the system's own explanation of why its unlock prompt failed. */
+    fun onLockPromptFailed(message: String) {
+        _uiState.update { it.copy(message = UiText.Plain(message)) }
+    }
+
     fun createBackup() {
+        if (_uiState.value.isBusyWithBackups) return
+        _uiState.update { it.copy(isBackingUp = true, message = null) }
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isBackingUp = true, errorMessage = null)
             backupDataUseCase().fold(
                 onSuccess = {
-                    _uiState.value = _uiState.value.copy(isBackingUp = false, successMessage = "Backup created")
+                    _uiState.update { it.copy(isBackingUp = false, message = uiText(R.string.backup_created)) }
                     loadAvailableBackups()
                 },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isBackingUp = false,
-                        errorMessage = error.message ?: "Backup failed"
-                    )
+                onFailure = { e ->
+                    _uiState.update { it.copy(isBackingUp = false, message = e.toUiText(R.string.backup_failed)) }
                 }
             )
         }
     }
 
     fun loadAvailableBackups() {
-        if (_uiState.value.isGuest) return
+        val state = _uiState.value
+        if (state.isGuest || state.isLoadingBackups) return
+        _uiState.update { it.copy(isLoadingBackups = true, backupsError = null) }
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoadingBackups = true, errorMessage = null)
             backupRepository.listDriveBackups().fold(
                 onSuccess = { backups ->
-                    _uiState.value = _uiState.value.copy(isLoadingBackups = false, availableBackups = backups)
+                    _uiState.update {
+                        it.copy(
+                            isLoadingBackups = false,
+                            availableBackups = backups.sortedByDescending { backup -> backup.timestamp }
+                        )
+                    }
                 },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoadingBackups = false,
-                        errorMessage = error.message ?: "Failed to load backups"
-                    )
+                onFailure = { e ->
+                    _uiState.update {
+                        it.copy(isLoadingBackups = false, backupsError = e.toUiText(R.string.backup_list_failed))
+                    }
                 }
             )
         }
     }
 
     fun restoreBackup(fileId: String) {
+        if (_uiState.value.isBusyWithBackups) return
+        _uiState.update { it.copy(isRestoring = true, message = null) }
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isRestoring = true, errorMessage = null)
-            restoreDataUseCase(fileId).fold(
-                onSuccess = {
-                    _uiState.value = _uiState.value.copy(isRestoring = false, successMessage = "Data restored")
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isRestoring = false,
-                        errorMessage = error.message ?: "Restore failed"
-                    )
-                }
+            val message = restoreDataUseCase(fileId).fold(
+                onSuccess = { uiText(R.string.restore_done) },
+                onFailure = { e -> e.toUiText(R.string.restore_failed) }
             )
+            _uiState.update { it.copy(isRestoring = false, message = message) }
         }
     }
 
     fun deleteBackup(fileId: String) {
+        if (_uiState.value.isBusyWithBackups) return
+        _uiState.update { it.copy(isDeletingBackup = true, message = null) }
         viewModelScope.launch {
             backupRepository.deleteDriveBackup(fileId).fold(
                 onSuccess = {
-                    _uiState.value = _uiState.value.copy(
-                        availableBackups = _uiState.value.availableBackups?.filterNot { it.id == fileId },
-                        successMessage = "Backup deleted"
-                    )
+                    _uiState.update { state ->
+                        state.copy(
+                            isDeletingBackup = false,
+                            availableBackups = state.availableBackups.filterNot { it.id == fileId },
+                            message = uiText(R.string.backup_deleted)
+                        )
+                    }
                 },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(errorMessage = error.message ?: "Couldn't delete the backup")
+                onFailure = { e ->
+                    _uiState.update {
+                        it.copy(isDeletingBackup = false, message = e.toUiText(R.string.backup_delete_failed))
+                    }
                 }
             )
         }
     }
 
-    fun signOut(onSuccess: () -> Unit) {
+    fun signOut() {
+        if (_uiState.value.isSignedOut) return
         viewModelScope.launch {
-            signOutUseCase().onSuccess { onSuccess() }
+            signOutUseCase().fold(
+                onSuccess = { _uiState.update { it.copy(isSignedOut = true) } },
+                onFailure = { e -> _uiState.update { it.copy(message = e.toUiText(R.string.sign_out_failed)) } }
+            )
         }
     }
 
-    fun deleteAllData(alsoDeleteDriveBackups: Boolean, onDeleted: () -> Unit) {
+    fun deleteAllData(alsoDeleteDriveBackups: Boolean) {
+        val state = _uiState.value
+        if (state.isDeletingData || state.isSignedOut) return
+        _uiState.update { it.copy(isDeletingData = true, message = null) }
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isDeletingData = true, errorMessage = null)
             deleteAllUserDataUseCase(alsoDeleteDriveBackups).fold(
-                onSuccess = {
-                    _uiState.value = _uiState.value.copy(isDeletingData = false)
-                    onDeleted()
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isDeletingData = false,
-                        errorMessage = error.message ?: "Couldn't delete your data"
-                    )
+                onSuccess = { _uiState.update { it.copy(isDeletingData = false, isSignedOut = true) } },
+                onFailure = { e ->
+                    _uiState.update { it.copy(isDeletingData = false, message = e.toUiText(R.string.delete_data_failed)) }
                 }
             )
         }
     }
 
-    fun clearMessages() {
-        _uiState.value = _uiState.value.copy(successMessage = null, errorMessage = null)
-    }
+    fun clearMessage() = _uiState.update { it.copy(message = null) }
 }
 
 data class SettingsUiState(
     val lastBackupTimestamp: Long? = null,
     val isBackingUp: Boolean = false,
     val isRestoring: Boolean = false,
+    val isDeletingBackup: Boolean = false,
     val isLoadingBackups: Boolean = false,
     val isDeletingData: Boolean = false,
-    val availableBackups: List<DriveBackupInfo>? = null,
+    /** The backups on Google Drive, newest first. */
+    val availableBackups: List<DriveBackupInfo> = emptyList(),
+    /** Why the backups could not be listed. */
+    val backupsError: UiText? = null,
     val appLockEnabled: Boolean = false,
-    val defaultCurrency: String = "",
+    val defaultCurrency: String? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val isGuest: Boolean = true,
     val accountEmail: String? = null,
     val versionName: String = BuildConfig.VERSION_NAME,
     val versionCode: Int = BuildConfig.VERSION_CODE,
-    val successMessage: String? = null,
-    val errorMessage: String? = null
-)
+    /** The session has ended and the screen should close. */
+    val isSignedOut: Boolean = false,
+    val message: UiText? = null
+) {
+    /** One backup job at a time: restoring while a backup is being made would mix the two. */
+    val isBusyWithBackups: Boolean get() = isBackingUp || isRestoring || isDeletingBackup
+}

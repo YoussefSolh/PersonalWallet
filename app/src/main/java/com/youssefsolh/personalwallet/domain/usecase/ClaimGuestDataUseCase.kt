@@ -31,6 +31,12 @@ class ClaimGuestDataUseCase @Inject constructor(
         return userDataRepository.countWallets(sourceIds())
     }
 
+    /** Wallets the current user already has on this device, whether Google account or guest. */
+    suspend fun countAccountWallets(): Int {
+        val user = authRepository.getCurrentUser().first() ?: return 0
+        return userDataRepository.countWallets(listOf(user.id))
+    }
+
     suspend operator fun invoke(): Result<Unit> = runCatching {
         val user = authRepository.getCurrentUser().first()
             ?: throw DomainException(DomainError.NOT_SIGNED_IN, "Not signed in")

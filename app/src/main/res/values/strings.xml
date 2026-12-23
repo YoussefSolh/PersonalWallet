@@ -15,7 +15,6 @@
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_ok">OK</string>
-    <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
     <string name="action_edit">Edit</string>
     <string name="action_close">Close</string>
@@ -62,6 +61,8 @@
     <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
     <string name="lock_title">Personal Wallet is locked</string>
     <string name="lock_unlock">Unlock</string>
+    <string name="lock_unavailable">App lock uses this device\'s screen lock, and none is set up any more. Set up a PIN, pattern, password or fingerprint to open the app.</string>
+    <string name="lock_open_settings">Open security settings</string>
     <string name="lock_prompt_title">Unlock Personal Wallet</string>
 
     <!-- Home -->
@@ -317,4 +318,191 @@
     <string name="debts_load_failed">Couldn\'t load your debts.</string>
     <string name="debts_empty_title">No open debts</string>
     <string name="debts_empty_message">A transfer you mark as a debt stays here until it is settled.</string>
+
+    <!-- Sign in -->
+    <string name="login_message">Keep track of your wallets, spending and debts.</string>
+    <string name="login_google">Sign in with Google</string>
+    <string name="login_guest">Continue as guest</string>
+    <string name="login_guest_hint">Your data always stays on this device. Signing in adds backups to your own Google Drive.</string>
+    <string name="login_signing_in">Signing in…</string>
+    <string name="login_looking_for_backups">Looking for backups…</string>
+    <string name="login_error_google">Couldn\'t sign in with Google. Try again, or continue as guest.</string>
+    <string name="login_error_not_configured">Google sign-in isn\'t set up for this version of the app. You can continue as guest.</string>
+    <string name="login_error_no_google">Google sign-in isn\'t available on this device. You can continue as guest.</string>
+    <string name="login_error_guest">Couldn\'t start as guest. Please try again.</string>
+
+    <!-- Moving wallets made without an account to the signed-in account -->
+    <string name="move_data_title">Move wallets to your account?</string>
+    <plurals name="move_data_message">
+        <item quantity="one">This device has %1$d wallet created without signing in. Move it, with its transactions and your own categories, to %2$s? If you keep it separate, it stays available in guest mode.</item>
+        <item quantity="other">This device has %1$d wallets created without signing in. Move them, with their transactions and your own categories, to %2$s? If you keep them separate, they stay available in guest mode.</item>
+    </plurals>
+    <string name="move_data_confirm">Move</string>
+    <string name="move_data_keep">Keep separate</string>
+    <string name="move_data_progress">Moving…</string>
+    <string name="move_data_failed">Couldn\'t move the wallets. Nothing was changed.</string>
+
+    <!-- Restoring a backup -->
+    <string name="restore_title">Restoring backup</string>
+    <string name="restore_progress">Restoring your data…</string>
+    <string name="restore_done">Backup restored</string>
+    <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
+    <string name="restore_confirm">Restore</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_message">Your wallets, transactions and categories on this device will be replaced with the backup from %1$s. Anything added since then will be lost.</string>
+    <string name="restore_offer_title">Restore your backup?</string>
+    <string name="restore_offer_message">Your Google Drive has a backup from %1$s.</string>
+    <plurals name="restore_offer_replaces">
+        <item quantity="one">Restoring it replaces the %1$d wallet you just moved to your account.</item>
+        <item quantity="other">Restoring it replaces the %1$d wallets you just moved to your account.</item>
+    </plurals>
+    <string name="restore_offer_decline">Not now</string>
+    <string name="restore_offer_keep">Keep current data</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_account">Account</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_guest">Guest</string>
+    <string name="settings_google_account">Google account</string>
+    <string name="settings_guest_hint">Your data stays on this device and is not backed up.</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_sign_out_hint">Your data stays on this device.</string>
+    <string name="settings_sign_out_guest_hint">Leave guest mode. Your data stays on this device.</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Same as device</string>
+    <string name="settings_lock">App lock</string>
+    <string name="settings_lock_on">Asks for your fingerprint, face or device PIN</string>
+    <string name="settings_lock_off">Off</string>
+    <string name="settings_lock_unavailable">Set up a screen lock on this device to use this</string>
+    <string name="settings_lock_turn_on">Turn on app lock</string>
+    <string name="settings_lock_turn_off">Turn off app lock</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_categories_hint">Add and change your own categories</string>
+    <string name="settings_currencies">Currencies</string>
+    <string name="settings_currencies_default">Default: %1$s. Exchange rates</string>
+    <string name="settings_currencies_hint">Default currency and exchange rates</string>
+    <string name="settings_backup">Backup and restore</string>
+    <string name="settings_backup_guest">Sign in with Google to back up to your Drive</string>
+    <string name="settings_backup_last">Last backup: %1$s</string>
+    <string name="settings_backup_none">No backup yet</string>
+    <string name="settings_delete_data">Delete all my data</string>
+    <string name="settings_delete_data_hint">Remove your wallets and transactions for good</string>
+    <string name="settings_version">Version %1$s (%2$d)</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_message">Your data stays on this device and comes back when you sign in again.</string>
+    <string name="sign_out_failed">Couldn\'t sign out. Please try again.</string>
+
+    <!-- Backups on Google Drive -->
+    <string name="backup_message">Backups are saved to a private app folder in your Google Drive. The newest %1$d are kept.</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_progress">Creating backup…</string>
+    <string name="backup_created">Backup created</string>
+    <string name="backup_failed">Couldn\'t create the backup.</string>
+    <string name="backup_list_title">Your backups</string>
+    <string name="backup_list_empty">No backups yet.</string>
+    <string name="backup_list_failed">Couldn\'t load your backups.</string>
+    <string name="cd_backup_delete">Delete backup from %1$s</string>
+    <string name="backup_delete_title">Delete this backup?</string>
+    <string name="backup_delete_message">The backup from %1$s will be removed from your Google Drive.</string>
+    <string name="backup_delete_progress">Deleting backup…</string>
+    <string name="backup_deleted">Backup deleted</string>
+    <string name="backup_delete_failed">Couldn\'t delete the backup.</string>
+
+    <!-- Deleting all data. The word is typed by the user to confirm. -->
+    <string name="delete_data_title">Delete all my data?</string>
+    <string name="delete_data_message">All your wallets, transactions and own categories on this device are deleted for good, and you are signed out.</string>
+    <string name="delete_data_drive">Also delete my Google Drive backups</string>
+    <string name="delete_data_word">DELETE</string>
+    <string name="delete_data_type_word">Type %1$s to confirm</string>
+    <string name="delete_data_confirm">Delete everything</string>
+    <string name="delete_data_progress">Deleting…</string>
+    <string name="delete_data_failed">Couldn\'t delete your data.</string>
+
+    <!-- Categories -->
+    <string name="categories_expense">Expense categories</string>
+    <string name="categories_income">Income categories</string>
+    <string name="categories_load_failed">Couldn\'t load your categories.</string>
+    <string name="cd_category_edit">Edit %1$s</string>
+    <string name="cd_category_delete">Delete %1$s</string>
+    <string name="category_delete_title">Delete category?</string>
+    <string name="category_delete_message">“%1$s” can no longer be chosen. Transactions that use it keep it.</string>
+    <string name="category_deleted">Category deleted</string>
+    <string name="category_delete_failed">Couldn\'t delete the category.</string>
+    <string name="category_add_title">Add category</string>
+    <string name="category_edit_title">Edit category</string>
+    <string name="category_name_label">Category name</string>
+    <string name="category_name_hint">For example: Hobbies</string>
+    <string name="category_type_locked_hint">The type can\'t be changed, because transactions may already use this category.</string>
+    <string name="category_icon_label">Icon</string>
+    <string name="category_icon_choose">Choose an icon</string>
+    <string name="category_color_label">Color</string>
+    <string name="category_color_choose">Choose a color</string>
+    <string name="category_submit">Create category</string>
+    <string name="error_category_name_required">Enter a category name.</string>
+    <string name="category_save_failed">Couldn\'t save the category.</string>
+    <string name="category_load_failed">Couldn\'t load this category.</string>
+    <string name="color_red">Red</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_deep_purple">Deep purple</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_light_blue">Light blue</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_green">Green</string>
+    <string name="color_light_green">Light green</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_deep_orange">Deep orange</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_gray">Gray</string>
+    <string name="color_blue_gray">Blue gray</string>
+    <string name="color_black">Black</string>
+    <string name="color_custom">Custom</string>
+
+    <!-- Currencies -->
+    <string name="currencies_load_failed">Couldn\'t load your currencies.</string>
+    <string name="currency_default">Default currency</string>
+    <string name="currency_no_rate">No exchange rate set</string>
+    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
+    <string name="currency_rate_value">1 %1$s = %2$s %3$s</string>
+    <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
+    <string name="currency_rate_preview">%1$s, %2$s</string>
+    <string name="cd_currency_more">More options for %1$s</string>
+    <string name="currency_make_default">Make default</string>
+    <string name="currency_make_default_title">Make %1$s the default?</string>
+    <string name="currency_make_default_message">Totals and reports will be shown in %1$s. Exchange rates are recalculated to match, so amounts still convert the same way.</string>
+    <string name="currency_default_changed">%1$s is now the default currency</string>
+    <string name="currency_default_failed">Couldn\'t change the default currency.</string>
+    <string name="currency_delete_title">Delete %1$s?</string>
+    <string name="currency_delete_message">A currency that a wallet uses can\'t be deleted.</string>
+    <string name="currency_deleted">%1$s deleted</string>
+    <string name="currency_delete_failed">Couldn\'t delete the currency.</string>
+    <string name="currency_add_title">Add currency</string>
+    <string name="currency_edit_title">Edit currency</string>
+    <string name="currency_code_label">Code</string>
+    <string name="currency_code_hint">Three letters, like GBP</string>
+    <string name="currency_name_label">Name</string>
+    <string name="currency_name_hint">For example: British Pound</string>
+    <string name="currency_symbol_label">Symbol</string>
+    <string name="currency_symbol_hint">For example: £</string>
+    <string name="currency_rate_label">Exchange rate for 1 %1$s</string>
+    <string name="currency_rate_hint">How much of this currency you get for one unit of your default currency.</string>
+    <string name="currency_default_rate_hint">This is your default currency. Other currencies\' rates are set against it.</string>
+    <string name="currency_submit">Add currency</string>
+    <string name="error_currency_code">Enter a three-letter code, like GBP.</string>
+    <string name="error_currency_name_required">Enter a name.</string>
+    <string name="error_currency_symbol_required">Enter a symbol.</string>
+    <string name="error_rate_required">Enter an exchange rate.</string>
+    <string name="error_rate_not_positive">Enter a rate greater than zero.</string>
+    <string name="currency_save_failed">Couldn\'t save the currency.</string>
+    <string name="currency_load_failed">Couldn\'t load this currency.</string>
 </resources>

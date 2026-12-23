@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -44,13 +45,16 @@ class UserPreferences @Inject constructor(
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val RESTORE_PROMPTED_EMAIL_KEY = stringPreferencesKey("restore_prompted_email")
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
-        private val ORPHANED_DATA_MIGRATED_KEY = booleanPreferencesKey("orphaned_data_migrated")
         private val SESSION_MODE_KEY = stringPreferencesKey("session_mode")
         private fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
+        private val MOVE_DATA_ANSWERED_KEY = stringSetPreferencesKey("move_data_answered")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
         const val SESSION_GUEST = "guest"
+
+        /** Signed out on purpose. Different from nothing stored, which older installs have while signed in. */
+        const val SESSION_SIGNED_OUT = "signed_out"
     }
 
     private val guestIdMutex = Mutex()
@@ -62,13 +66,19 @@ class UserPreferences @Inject constructor(
         context.dataStore.edit { it[APP_LOCK_KEY] = enabled }
     }
 
-    /** "google", "guest", or null when nobody is signed in. */
+    /** One of the SESSION_ constants, or null when the app was never signed in to since this was added. */
     suspend fun getSessionMode(): String? = context.dataStore.data.first()[SESSION_MODE_KEY]
 
-    suspend fun setSessionMode(mode: String?) {
-        context.dataStore.edit { preferences ->
-            if (mode == null) preferences.remove(SESSION_MODE_KEY) else preferences[SESSION_MODE_KEY] = mode
-        }
+    suspend fun setSessionMode(mode: String) {
+        context.dataStore.edit { it[SESSION_MODE_KEY] = mode }
+    }
+
+    /** Whether the account was already asked if it wants this device's guest wallets. */
+    suspend fun hasAnsweredMoveData(userId: String): Boolean =
+        userId in context.dataStore.data.first()[MOVE_DATA_ANSWERED_KEY].orEmpty()
+
+    suspend fun markMoveDataAnswered(userId: String) {
+        context.dataStore.edit { it[MOVE_DATA_ANSWERED_KEY] = it[MOVE_DATA_ANSWERED_KEY].orEmpty() + userId }
     }
 
     /** Returns this device's guest id, creating and storing one on first use. */
@@ -142,32 +152,6 @@ class UserPreferences @Inject constructor(
     suspend fun setGuestUserId(guestId: String) {
         context.dataStore.edit { preferences ->
             preferences[GUEST_USER_ID_KEY] = guestId
-        }
-    }
-
-    /**
-     * Clear the guest user ID
-     */
-    suspend fun clearGuestUserId() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(GUEST_USER_ID_KEY)
-        }
-    }
-
-    /**
-     * Check if orphaned data has been migrated
-     */
-    suspend fun isOrphanedDataMigrated(): Boolean {
-        val preferences = context.dataStore.data.first()
-        return preferences[ORPHANED_DATA_MIGRATED_KEY] ?: false
-    }
-
-    /**
-     * Mark orphaned data as migrated
-     */
-    suspend fun setOrphanedDataMigrated(migrated: Boolean) {
-        context.dataStore.edit { preferences ->
-            preferences[ORPHANED_DATA_MIGRATED_KEY] = migrated
         }
     }
 }

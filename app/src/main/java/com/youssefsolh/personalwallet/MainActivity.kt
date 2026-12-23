@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +72,8 @@ class MainActivity : FragmentActivity() {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
             }
+            // Remembers which screen was open, and what was typed there, while the lock screen is shown
+            val appStateHolder = rememberSaveableStateHolder()
             var showRecoveryNotice by remember { mutableStateOf(false) }
 
             PersonalWalletTheme(themeMode = themeMode) {
@@ -98,7 +101,9 @@ class MainActivity : FragmentActivity() {
                                 LaunchedEffect(Unit) {
                                     showRecoveryNotice = DatabaseRecovery.pendingNotice(this@MainActivity) != null
                                 }
-                                WalletApp(startSignedIn = state.signedIn)
+                                appStateHolder.SaveableStateProvider("app") {
+                                    WalletApp(startSignedIn = state.signedIn)
+                                }
                             }
                         }
                     }

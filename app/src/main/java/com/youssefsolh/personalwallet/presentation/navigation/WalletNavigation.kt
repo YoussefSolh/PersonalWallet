@@ -184,12 +184,9 @@ private fun WalletNavHost(
 
         composable<SettingsRoute> {
             SettingsScreen(
-                onNavigateBack = back,
                 onNavigateToCategories = { navController.navigate(CategoriesRoute) },
                 onNavigateToCurrencies = { navController.navigate(CurrenciesRoute) },
-                onNavigateToDebts = { navController.openTab(TopLevelTab.DEBTS) },
-                onNavigateToReports = { navController.openTab(TopLevelTab.REPORTS) },
-                onSignOut = {
+                onSignedOut = {
                     navController.navigate(LoginRoute) {
                         // Leave nothing of the signed-in session on the back stack
                         popUpTo(navController.graph.id) { inclusive = true }
