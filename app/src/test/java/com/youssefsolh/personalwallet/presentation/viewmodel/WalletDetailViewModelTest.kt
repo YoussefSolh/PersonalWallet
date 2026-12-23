@@ -273,7 +273,7 @@ class WalletDetailViewModelTest {
     @Test
     fun `clearing the search and filters shows everything again`() = runTest {
         load()
-        viewModel.onSearchQueryChanged("lunch", any())
+        viewModel.onSearchQueryChanged("lunch")
         viewModel.onFilterTypeChanged(TransactionType.INCOME)
         idle()
 
