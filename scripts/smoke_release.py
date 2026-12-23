@@ -17,10 +17,11 @@ import xml.etree.ElementTree as ElementTree
 PACKAGE = "com.youssefsolh.personalwallet"
 APP_NAME = "Personal Wallet"
 TIMEOUT = 60
+TRANSFER_TRIES = 3
 
 
 def adb(*arguments, check=True, timeout=180):
-    result = subprocess.run(["adb", *arguments], capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(["adb", *arguments], capture_output=True, text=True, errors="replace", timeout=timeout)
     if check and result.returncode != 0:
         raise RuntimeError(f"adb {' '.join(arguments)} failed: {result.stdout}{result.stderr}")
     return result.stdout
@@ -97,19 +98,28 @@ def tap(label):
 
 
 def install(apk):
-    """Copies the app over and then installs it, as Gradle does.
+    """Copies an app to the emulator and installs it there.
 
-    adb would send it straight to the installer, and on Android 7 that sometimes hangs
-    before the phone has seen anything of it. Copying can stall too, so it gets a second
-    try. An app that the phone refuses is not tried again: that is a failure of the app.
+    On Android 7 the connection to the emulator now and then freezes in the middle of a
+    large transfer, whether adb or Gradle sends it, and the phone never sees the app. So
+    the transfer gets three tries, each on a fresh connection. An app that did arrive and
+    that the phone refuses gets no second try: that is a failure of the app.
     """
-    try:
-        adb("install", "--no-streaming", apk, timeout=90)
-    except subprocess.TimeoutExpired:
-        print("The transfer to the emulator stalled. Trying once more.")
-        adb("reconnect", check=False)
-        adb("wait-for-device")
-        adb("install", "--no-streaming", "-r", apk)
+    remote = "/data/local/tmp/app-to-install.apk"
+    for attempt in range(1, TRANSFER_TRIES + 1):
+        try:
+            adb("push", apk, remote, timeout=60)
+            break
+        except subprocess.TimeoutExpired:
+            print(f"Copying {apk} stalled (try {attempt} of {TRANSFER_TRIES})", flush=True)
+            if attempt == TRANSFER_TRIES:
+                raise
+            adb("reconnect", check=False, timeout=30)
+            adb("wait-for-device", timeout=60)
+    result = adb("shell", "pm", "install", "-r", "-t", remote, check=False)
+    adb("shell", "rm", "-f", remote, check=False)
+    if "Success" not in result:
+        raise RuntimeError(f"{apk} was not installed: {result.strip()}")
 
 
 def start():

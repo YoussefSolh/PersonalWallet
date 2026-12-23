@@ -160,7 +160,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
-            ./gradlew connectedDebugAndroidTest --stacktrace
+            python3 scripts/instrumented_tests.py
             python3 scripts/smoke_release.py app/build/outputs/apk/release/app-release.apk
 
       - name: Upload instrumented test reports
