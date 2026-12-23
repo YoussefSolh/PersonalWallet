@@ -10,7 +10,13 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import org.junit.After
 import org.junit.Before
@@ -76,6 +82,38 @@ class ScreenshotTest {
                 onRetry = {}
             )
         }
+    }
+
+    @Test
+    fun walletDetail() = capture("wallet_detail") {
+        WalletDetailContent(
+            state = SampleData.walletDetail,
+            actions = WalletDetailActions(),
+            onNavigateBack = {},
+            onAddTransaction = {},
+            onTransfer = {},
+            onEditWallet = {},
+            onEditTransaction = {}
+        )
+    }
+
+    @Test
+    fun addTransaction() = capture("add_transaction") {
+        AddTransactionContent(
+            state = SampleData.addTransaction,
+            actions = AddTransactionActions(),
+            onNavigateBack = {},
+            onNavigateToAddCategory = {}
+        )
+    }
+
+    @Test
+    fun transfer() = capture("transfer") {
+        TransferContent(
+            state = SampleData.transfer,
+            actions = TransferActions(),
+            onNavigateBack = {}
+        )
     }
 
     /** One of the four tab screens, inside the app's frame with the bottom bar. */

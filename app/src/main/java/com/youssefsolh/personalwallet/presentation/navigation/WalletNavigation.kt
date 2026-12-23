@@ -34,7 +34,7 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreenEnhanced
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
@@ -227,7 +227,7 @@ private fun WalletNavHost(
 
         composable<AddTransactionRoute> { entry ->
             val route: AddTransactionRoute = entry.toRoute()
-            AddTransactionScreenEnhanced(
+            AddTransactionScreen(
                 walletId = route.walletId,
                 onNavigateBack = back,
                 onNavigateToAddCategory = { navController.navigate(AddCategoryRoute) }
@@ -236,7 +236,7 @@ private fun WalletNavHost(
 
         composable<EditTransactionRoute> { entry ->
             val route: EditTransactionRoute = entry.toRoute()
-            AddTransactionScreenEnhanced(
+            AddTransactionScreen(
                 walletId = route.walletId,
                 transactionId = route.transactionId,
                 onNavigateBack = back,

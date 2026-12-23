@@ -1,213 +1,152 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletViewModel
-import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Creates a wallet, or edits [walletId] when one is given. */
 @Composable
 fun AddWalletScreen(
     walletId: String? = null,
     onNavigateBack: () -> Unit,
-    viewModel: AddWalletViewModel = hiltViewModel(),
-    currencyViewModel: CurrencyViewModel = hiltViewModel()
+    viewModel: AddWalletViewModel = hiltViewModel()
 ) {
-    val isEditMode = walletId != null
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
-    var name by remember { mutableStateOf("") }
-    var nameError by remember { mutableStateOf<String?>(null) }
-    var initialBalance by remember { mutableStateOf("") }
-    var balanceError by remember { mutableStateOf<String?>(null) }
-    var selectedCurrency by remember { mutableStateOf<Currency?>(null) }
-    var currencyError by remember { mutableStateOf<String?>(null) }
-
-    val uiState by viewModel.uiState.collectAsState()
-    val currencyUiState by currencyViewModel.uiState.collectAsStateWithLifecycle()
-
-    // Load wallet data if editing
-    LaunchedEffect(walletId) {
-        walletId?.let {
-            viewModel.loadWallet(it)
-        }
+    LaunchedEffect(walletId) { viewModel.start(walletId) }
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) currentOnNavigateBack()
     }
 
-    // Set default currency when currencies are loaded (only if not editing)
-    LaunchedEffect(currencyUiState.defaultCurrency) {
-        if (!isEditMode && selectedCurrency == null) {
-            currencyUiState.defaultCurrency?.let {
-                selectedCurrency = it
-            }
-        }
-    }
+    // Until start() has run the state does not know it is an edit; show the right title from the first frame
+    val shown = if (walletId != null && !state.isEditMode) state.copy(isEditMode = true, isLoading = true) else state
+    AddWalletContent(
+        state = shown,
+        onNavigateBack = onNavigateBack,
+        onNameChanged = viewModel::onNameChanged,
+        onBalanceChanged = viewModel::onBalanceChanged,
+        onCurrencySelected = viewModel::onCurrencySelected,
+        onSave = viewModel::save,
+        onMessageShown = viewModel::clearMessage
+    )
+}
 
-    // Populate form with wallet data when loaded
-    LaunchedEffect(uiState.wallet, currencyUiState.currencies) {
-        uiState.wallet?.let { wallet ->
-            name = wallet.name
-            initialBalance = wallet.balance.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
-            // Find the currency object from the code
-            selectedCurrency = currencyUiState.currencies.find { it.code == wallet.currency }
-        }
-    }
-
-    LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) {
-            onNavigateBack()
-        }
-    }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddWalletContent(
+    state: AddWalletUiState,
+    onNavigateBack: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onBalanceChanged: (String) -> Unit,
+    onCurrencySelected: (Currency) -> Unit,
+    onSave: () -> Unit,
+    onMessageShown: () -> Unit
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditMode) "Edit Wallet" else "Add Wallet") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    name = it
-                    nameError = null
+                title = {
+                    Text(stringResource(if (state.isEditMode) R.string.edit_wallet_title else R.string.add_wallet_title))
                 },
-                label = { Text("Wallet Name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = nameError != null,
-                supportingText = nameError?.let { { Text(it) } },
-                placeholder = { Text("e.g., Cash, Bank Account") }
+                navigationIcon = { BackButton(onNavigateBack) }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        when {
+            state.loadError != null -> ErrorState(
+                message = state.loadError.asString(),
+                modifier = Modifier.padding(padding)
             )
 
-            OutlinedTextField(
-                value = initialBalance,
-                onValueChange = {
-                    initialBalance = it
-                    balanceError = null
-                },
-                label = { Text(if (isEditMode) "Current Balance" else "Initial Balance") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                singleLine = true,
-                prefix = { selectedCurrency?.symbol?.let { Text(it) } },
-                isError = balanceError != null,
-                supportingText = {
-                    when {
-                        balanceError != null -> Text(balanceError!!)
-                        isEditMode -> Text("A change is recorded as a balance adjustment transaction")
-                    }
-                },
-                placeholder = { Text("0.00") }
-            )
+            state.isLoading -> LoadingState(Modifier.padding(padding))
 
-            CurrencyDropdown(
-                selectedCurrency = selectedCurrency,
-                currencies = currencyUiState.currencies,
-                onCurrencySelected = {
-                    selectedCurrency = it
-                    currencyError = null
-                },
-                label = "Currency",
-                modifier = Modifier.fillMaxWidth(),
-                isError = currencyError != null,
-                supportingText = currencyError
-                    ?: if (uiState.currencyLocked) "Can't change: this wallet has transactions" else null,
-                enabled = !uiState.currencyLocked
-            )
-
-            if (uiState.error != null) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = uiState.error ?: "",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-            }
-
-            Button(
-                onClick = {
-                    // Validate all fields
-                    var hasError = false
-
-                    if (name.isBlank()) {
-                        nameError = "Wallet name is required"
-                        hasError = true
-                    } else if (name.length < 2) {
-                        nameError = "Wallet name must be at least 2 characters"
-                        hasError = true
-                    }
-
-                    // Negative balances are allowed (credit cards, overdrafts)
-                    val parsedBalance = MoneyParser.parse(initialBalance, allowZero = true, allowNegative = true)
-                    if (parsedBalance is MoneyParser.Result.Error) {
-                        balanceError = parsedBalance.message
-                        hasError = true
-                    }
-
-                    if (selectedCurrency == null) {
-                        currencyError = "Please select a currency"
-                        hasError = true
-                    }
-
-                    if (!hasError) {
-                        val currencyCode = selectedCurrency?.code ?: "USD"
-                        if (isEditMode && walletId != null) {
-                            viewModel.updateWallet(
-                                id = walletId,
-                                name = name.trim(),
-                                balance = (parsedBalance as MoneyParser.Result.Ok).value,
-                                currency = currencyCode
-                            )
-                        } else {
-                            viewModel.createWallet(
-                                name = name.trim(),
-                                initialBalance = (parsedBalance as MoneyParser.Result.Ok).value,
-                                currency = currencyCode
-                            )
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isLoading
+            else -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text(if (isEditMode) "Update Wallet" else "Create Wallet")
-                }
+                FormTextField(
+                    value = state.name,
+                    onValueChange = onNameChanged,
+                    label = stringResource(R.string.wallet_name_label),
+                    placeholder = stringResource(R.string.wallet_name_hint),
+                    error = state.nameError
+                )
+                AmountField(
+                    value = state.balance,
+                    onValueChange = onBalanceChanged,
+                    label = stringResource(
+                        if (state.isEditMode) R.string.wallet_current_balance_label else R.string.wallet_starting_balance_label
+                    ),
+                    currencySymbol = state.selectedCurrency?.symbol.orEmpty(),
+                    error = state.balanceError,
+                    hint = if (state.isEditMode) stringResource(R.string.wallet_balance_adjust_hint) else null,
+                    imeAction = ImeAction.Done
+                )
+                CurrencyDropdown(
+                    selectedCurrency = state.selectedCurrency,
+                    currencies = state.currencies,
+                    onCurrencySelected = onCurrencySelected,
+                    label = stringResource(R.string.wallet_currency_label),
+                    modifier = Modifier.fillMaxWidth(),
+                    error = state.currencyError,
+                    hint = if (state.currencyLocked) stringResource(R.string.wallet_currency_locked_hint) else null,
+                    enabled = !state.currencyLocked
+                )
+                Spacer(Modifier.height(8.dp))
+                SubmitButton(
+                    text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.add_wallet_submit),
+                    onClick = onSave,
+                    busy = state.isSaving
+                )
             }
         }
     }

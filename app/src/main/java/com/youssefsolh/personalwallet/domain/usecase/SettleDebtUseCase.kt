@@ -23,7 +23,8 @@ class SettleDebtUseCase @Inject constructor(
                     amount = debtTransaction.destinationAmount ?: debtTransaction.amount,
                     destinationAmount = debtTransaction.amount,
                     type = TransactionType.TRANSFER,
-                    description = "Debt Settlement: ${debtTransaction.description}",
+                    // The category marks it as a settlement; the screens add the wording
+                    description = debtTransaction.description,
                     categoryId = SystemCategories.SETTLEMENT,
                     fromWalletId = debtTransaction.toWalletId,
                     toWalletId = debtTransaction.fromWalletId,

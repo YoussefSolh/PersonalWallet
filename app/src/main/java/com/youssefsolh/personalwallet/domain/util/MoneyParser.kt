@@ -14,8 +14,11 @@ object MoneyParser {
 
     sealed class Result {
         data class Ok(val value: BigDecimal) : Result()
-        data class Error(val message: String) : Result()
+        data class Error(val reason: Reason) : Result()
     }
+
+    /** Why the text is not an acceptable amount. The screens turn this into a message. */
+    enum class Reason { REQUIRED, INVALID, TOO_MANY_DECIMALS, NOT_POSITIVE }
 
     fun parse(
         input: String,
@@ -23,7 +26,7 @@ object MoneyParser {
         allowNegative: Boolean = false
     ): Result {
         var text = input.trim().replace(" ", "").replace("\u00A0", "")
-        if (text.isEmpty()) return Result.Error("Amount is required")
+        if (text.isEmpty()) return Result.Error(Reason.REQUIRED)
 
         var negative = false
         if (text.startsWith("-")) {
@@ -31,7 +34,7 @@ object MoneyParser {
             text = text.substring(1)
         }
         if (text.isEmpty() || !text.all { it.isDigit() || it == '.' || it == ',' }) {
-            return Result.Error("Please enter a valid number")
+            return Result.Error(Reason.INVALID)
         }
 
         val lastDot = text.lastIndexOf('.')
@@ -42,26 +45,26 @@ object MoneyParser {
         } else {
             val intPart = text.substring(0, decimalIndex)
             val fracPart = text.substring(decimalIndex + 1)
-            if (fracPart.contains('.') || fracPart.contains(',')) return Result.Error("Please enter a valid number")
+            if (fracPart.contains('.') || fracPart.contains(',')) return Result.Error(Reason.INVALID)
             val separator = text[decimalIndex]
             // Grouping characters must be the other separator
-            if (intPart.contains(separator)) return Result.Error("Please enter a valid number")
+            if (intPart.contains(separator)) return Result.Error(Reason.INVALID)
             intPart.replace(",", "").replace(".", "") + "." + fracPart
         }
-        if (normalized == ".") return Result.Error("Please enter a valid number")
+        if (normalized == ".") return Result.Error(Reason.INVALID)
 
         val value = try {
             BigDecimal(if (normalized.startsWith(".")) "0$normalized" else normalized)
         } catch (e: NumberFormatException) {
-            return Result.Error("Please enter a valid number")
+            return Result.Error(Reason.INVALID)
         }
         if (value.scale() > MAX_SCALE && value.stripTrailingZeros().scale() > MAX_SCALE) {
-            return Result.Error("Use at most $MAX_SCALE decimal places")
+            return Result.Error(Reason.TOO_MANY_DECIMALS)
         }
         val signed = if (negative) value.negate() else value
         return when {
-            signed.signum() < 0 && !allowNegative -> Result.Error("Amount must be greater than zero")
-            signed.signum() == 0 && !allowZero -> Result.Error("Amount must be greater than zero")
+            signed.signum() < 0 && !allowNegative -> Result.Error(Reason.NOT_POSITIVE)
+            signed.signum() == 0 && !allowZero -> Result.Error(Reason.NOT_POSITIVE)
             else -> Result.Ok(signed.setScale(MAX_SCALE))
         }
     }

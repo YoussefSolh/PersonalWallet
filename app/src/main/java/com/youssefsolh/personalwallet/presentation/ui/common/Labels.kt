@@ -7,6 +7,9 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.viewmodel.TransactionPeriod
 
 @StringRes
 fun TransactionType.labelRes(): Int = when (this) {
@@ -84,3 +87,62 @@ fun categoryDisplayName(categoryId: String?, storedName: String?): String {
 
 @Composable
 fun Category.displayName(): String = categoryDisplayName(id, name)
+
+@StringRes
+fun TransactionPeriod.labelRes(): Int = when (this) {
+    TransactionPeriod.ALL -> R.string.period_all
+    TransactionPeriod.THIS_MONTH -> R.string.period_this_month
+    TransactionPeriod.LAST_30_DAYS -> R.string.period_last_30_days
+    TransactionPeriod.THIS_YEAR -> R.string.period_this_year
+}
+
+/** "Transfer to Savings" or "Transfer from Savings", from the side of the wallet the row is in. */
+@Composable
+fun transferLabel(row: TransactionWithCategory): String {
+    val otherWallet = row.otherWalletName ?: stringResource(R.string.wallet_deleted_name)
+    return stringResource(
+        if (row.isIncoming) R.string.transaction_transfer_from else R.string.transaction_transfer_to,
+        otherWallet
+    )
+}
+
+/** What kind of transaction a row is: its category, or the direction of a transfer. */
+@Composable
+fun transactionKind(row: TransactionWithCategory): String =
+    if (row.transaction.type == TransactionType.TRANSFER && row.transaction.categoryId != SystemCategories.SETTLEMENT) {
+        transferLabel(row)
+    } else {
+        categoryDisplayName(row.transaction.categoryId, row.category?.name)
+    }
+
+/**
+ * The main line for a transaction in a list: what the user wrote, or what kind of
+ * transaction it is when they wrote nothing.
+ */
+@Composable
+fun transactionTitle(row: TransactionWithCategory): String {
+    val description = row.transaction.userDescription
+    return when {
+        description.isEmpty() -> transactionKind(row)
+        row.transaction.categoryId == SystemCategories.SETTLEMENT ->
+            stringResource(R.string.transaction_settlement_of, description)
+        else -> description
+    }
+}
+
+/** The second line: the kind (unless the title already says it), a debt's status, and the date. */
+@Composable
+fun transactionSubtitle(row: TransactionWithCategory): String {
+    val transaction = row.transaction
+    val kind = if (transaction.userDescription.isNotEmpty() && transaction.categoryId != SystemCategories.SETTLEMENT) {
+        transactionKind(row)
+    } else {
+        null
+    }
+    val debtStatus = if (transaction.isDebt) {
+        stringResource(if (transaction.debtSettled) R.string.transaction_debt_settled else R.string.transaction_debt_open)
+    } else {
+        null
+    }
+    return listOfNotNull(kind, debtStatus, formatDate(transaction.timestamp)).joinToString(" · ")
+}

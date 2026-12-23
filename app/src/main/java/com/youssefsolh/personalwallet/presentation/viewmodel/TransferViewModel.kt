@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -10,16 +11,31 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
+/**
+ * Moves money between two of the user's wallets, optionally as a debt to settle later.
+ *
+ * Between wallets in different currencies the amount received follows the saved rates
+ * until the user types what actually arrived.
+ */
 @HiltViewModel
 class TransferViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
@@ -30,198 +46,125 @@ class TransferViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TransferUiState())
     val uiState: StateFlow<TransferUiState> = _uiState.asStateFlow()
 
-    init {
-        loadData()
-    }
+    private var started = false
 
-    private fun loadData() {
+    /** Starts loading, with [fromWalletId] chosen as the source when one is given. Safe to call again. */
+    fun start(fromWalletId: String?) {
+        if (started) return
+        started = true
+        _uiState.update { it.copy(fromWalletId = fromWalletId) }
         viewModelScope.launch {
-            combine(
-                getAllWalletsUseCase(),
-                currencyRepository.getAllCurrencies()
-            ) { wallets, currencies ->
-                Pair(wallets, currencies)
-            }.collect { (wallets, currencies) ->
-                _uiState.value = _uiState.value.copy(
-                    wallets = wallets,
-                    currencies = currencies
+            flow {
+                emitAll(
+                    combine(getAllWalletsUseCase(), currencyRepository.getAllCurrencies()) { wallets, currencies ->
+                        wallets to currencies
+                    }
                 )
-                // Recalculate converted amount when currencies are loaded
-                calculateConvertedAmount()
             }
-        }
-    }
-
-    /**
-     * Calculate the converted amount for the destination wallet based on exchange rates.
-     */
-    private fun calculateConvertedAmount() {
-        val state = _uiState.value
-        val fromWallet = state.fromWallet
-        val toWallet = state.toWallet
-        val amount = com.youssefsolh.personalwallet.domain.util.MoneyParser.parseOrNull(state.amount)
-
-        if (fromWallet == null || toWallet == null || amount == null || amount <= BigDecimal.ZERO) {
-            _uiState.value = state.copy(convertedAmount = null)
-            return
-        }
-
-        // If same currency, no conversion needed
-        if (fromWallet.currency == toWallet.currency) {
-            _uiState.value = state.copy(convertedAmount = null)
-            return
-        }
-
-        // Find currencies
-        val fromCurrency = state.currencies.find { it.code == fromWallet.currency }
-        val toCurrency = state.currencies.find { it.code == toWallet.currency }
-
-        if (fromCurrency == null || toCurrency == null) {
-            _uiState.value = state.copy(convertedAmount = null)
-            return
-        }
-
-        // Convert: amount in fromCurrency -> default currency -> toCurrency
-        // Step 1: Convert from source to default currency
-        val amountInDefault = amount.divide(
-            fromCurrency.exchangeRateToDefault,
-            10,
-            BigDecimal.ROUND_HALF_UP
-        )
-
-        // Step 2: Convert from default currency to destination
-        val convertedAmount = amountInDefault.multiply(toCurrency.exchangeRateToDefault)
-            .setScale(2, BigDecimal.ROUND_HALF_UP)
-
-        _uiState.value = state.copy(
-            convertedAmount = convertedAmount,
-            // Follow the rate until the user types their own figure
-            destinationAmount = if (state.destinationEdited) state.destinationAmount else convertedAmount.toPlainString()
-        )
-    }
-
-    fun onFromWalletSelected(wallet: Wallet) {
-        _uiState.value = _uiState.value.copy(
-            fromWallet = wallet,
-            destinationEdited = false,
-            errorMessage = null
-        )
-        calculateConvertedAmount()
-    }
-
-    fun onToWalletSelected(wallet: Wallet) {
-        _uiState.value = _uiState.value.copy(
-            toWallet = wallet,
-            destinationEdited = false,
-            errorMessage = null
-        )
-        calculateConvertedAmount()
-    }
-
-    fun onAmountChanged(amount: String) {
-        _uiState.value = _uiState.value.copy(
-            amount = amount,
-            errorMessage = null
-        )
-        calculateConvertedAmount()
-    }
-
-    /** The amount the destination actually received, when the bank's rate differs from the stored one. */
-    fun onDestinationAmountChanged(text: String) {
-        _uiState.value = _uiState.value.copy(
-            destinationAmount = text,
-            destinationEdited = true,
-            errorMessage = null
-        )
-    }
-
-    fun onDescriptionChanged(description: String) {
-        _uiState.value = _uiState.value.copy(
-            description = description,
-            errorMessage = null
-        )
-    }
-
-    fun onDebtToggled(isDebt: Boolean) {
-        _uiState.value = _uiState.value.copy(isDebt = isDebt)
-    }
-
-    fun onTransfer(onSuccess: () -> Unit) {
-        val state = _uiState.value
-
-        // Validation
-        if (state.fromWallet == null) {
-            _uiState.value = state.copy(errorMessage = "Please select source wallet")
-            return
-        }
-
-        if (state.toWallet == null) {
-            _uiState.value = state.copy(errorMessage = "Please select destination wallet")
-            return
-        }
-
-        if (state.fromWallet.id == state.toWallet.id) {
-            _uiState.value = state.copy(errorMessage = "Source and destination must be different")
-            return
-        }
-
-        val amount = when (val parsed = com.youssefsolh.personalwallet.domain.util.MoneyParser.parse(state.amount)) {
-            is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Ok -> parsed.value
-            is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Error -> {
-                _uiState.value = state.copy(errorMessage = parsed.message)
-                return
-            }
-        }
-
-        // Only cross-currency transfers carry a separate received amount
-        var destinationAmount: BigDecimal? = null
-        if (state.fromWallet.currency != state.toWallet.currency && state.destinationAmount.isNotBlank()) {
-            destinationAmount = when (val parsed = com.youssefsolh.personalwallet.domain.util.MoneyParser.parse(state.destinationAmount)) {
-                is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Ok -> parsed.value
-                is com.youssefsolh.personalwallet.domain.util.MoneyParser.Result.Error -> {
-                    _uiState.value = state.copy(errorMessage = "Amount received: ${parsed.message}")
-                    return
+                .catch { e -> _uiState.update { it.copy(isLoading = false, loadError = e.toUiText()) } }
+                .collect { (wallets, currencies) ->
+                    _uiState.update { it.copy(wallets = wallets, currencies = currencies, isLoading = false) }
                 }
-            }
         }
+    }
 
-        if (amount > state.fromWallet.balance && !state.isDebt) {
-            _uiState.value = state.copy(errorMessage = "Insufficient balance")
-            return
+    fun onFromWalletSelected(wallet: Wallet) = _uiState.update {
+        // Choosing the destination as the source swaps the two
+        val destination = if (wallet.id == it.toWalletId) it.fromWalletId else it.toWalletId
+        it.copy(
+            fromWalletId = wallet.id,
+            toWalletId = destination,
+            receivedInput = null,
+            fromError = null,
+            receivedError = null
+        )
+    }
+
+    fun onToWalletSelected(wallet: Wallet) = _uiState.update {
+        it.copy(toWalletId = wallet.id, receivedInput = null, toError = null, receivedError = null)
+    }
+
+    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+
+    /** What actually arrived in the destination wallet, when it differs from the saved rate. */
+    fun onReceivedChanged(text: String) = _uiState.update { it.copy(receivedInput = text, receivedError = null) }
+
+    fun onDescriptionChanged(description: String) =
+        _uiState.update { it.copy(description = description, descriptionError = null) }
+
+    fun onDebtToggled(isDebt: Boolean) = _uiState.update { it.copy(isDebt = isDebt, descriptionError = null) }
+
+    fun clearMessage() = _uiState.update { it.copy(message = null) }
+
+    /** Checks the form and makes the transfer. Problems are reported next to the field they belong to. */
+    fun save() {
+        val state = _uiState.value
+        if (state.isSaving || state.isLoading) return
+
+        val from = state.fromWallet
+        val to = state.toWallet
+        val amount = MoneyParser.parse(state.amount)
+        val amountError = (amount as? MoneyParser.Result.Error)?.toUiText()
+        val received = if (state.isCrossCurrency) MoneyParser.parse(state.received) else null
+        val receivedError = when {
+            received !is MoneyParser.Result.Error -> null
+            // Nothing to convert yet; the amount's own error says what is missing
+            state.receivedInput == null && amountError != null -> null
+            else -> received.toUiText()
         }
+        val description = state.description.trim()
+        // A debt is found again by its description, so it needs one
+        val descriptionError = if (state.isDebt && description.isEmpty()) uiText(R.string.error_description_required) else null
+        val fromError = if (from == null) uiText(R.string.error_source_required) else null
+        val toError = if (to == null) uiText(R.string.error_destination_required) else null
 
-        if (state.description.isBlank()) {
-            _uiState.value = state.copy(errorMessage = "Please enter description")
-            return
-        }
-
-        _uiState.value = state.copy(isLoading = true, errorMessage = null)
-
-        viewModelScope.launch {
-            val transaction = Transaction(
-                id = UUID.randomUUID().toString(),
-                amount = amount,
-                type = TransactionType.TRANSFER,
-                description = state.description,
-                categoryId = SystemCategories.TRANSFER,
-                fromWalletId = state.fromWallet.id,
-                toWalletId = state.toWallet.id,
-                isDebt = state.isDebt,
-                debtSettled = false,
-                destinationAmount = destinationAmount
-            )
-
-            val result = addTransactionUseCase(transaction)
-
-            if (result.isSuccess) {
-                _uiState.value = TransferUiState()
-                onSuccess()
-            } else {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = result.exceptionOrNull()?.message ?: "Transfer failed"
+        val hasError = fromError != null || toError != null || amountError != null ||
+            receivedError != null || descriptionError != null
+        if (hasError || from == null || to == null || amount !is MoneyParser.Result.Ok) {
+            _uiState.update {
+                it.copy(
+                    fromError = fromError,
+                    toError = toError,
+                    amountError = amountError,
+                    receivedError = receivedError,
+                    descriptionError = descriptionError
                 )
             }
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                isSaving = true,
+                fromError = null,
+                toError = null,
+                amountError = null,
+                receivedError = null,
+                descriptionError = null
+            )
+        }
+        viewModelScope.launch {
+            val result = addTransactionUseCase(
+                Transaction(
+                    id = UUID.randomUUID().toString(),
+                    amount = amount.value,
+                    type = TransactionType.TRANSFER,
+                    description = description,
+                    categoryId = SystemCategories.TRANSFER,
+                    fromWalletId = from.id,
+                    toWalletId = to.id,
+                    isDebt = state.isDebt,
+                    debtSettled = false,
+                    // Only a transfer between currencies carries its own received amount
+                    destinationAmount = (received as? MoneyParser.Result.Ok)?.value
+                )
+            )
+            result.fold(
+                onSuccess = { _uiState.update { it.copy(isSaving = false, isSaved = true) } },
+                onFailure = { e ->
+                    _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.transfer_failed)) }
+                }
+            )
         }
     }
 }
@@ -229,15 +172,66 @@ class TransferViewModel @Inject constructor(
 data class TransferUiState(
     val wallets: List<Wallet> = emptyList(),
     val currencies: List<Currency> = emptyList(),
-    val fromWallet: Wallet? = null,
-    val toWallet: Wallet? = null,
+    val fromWalletId: String? = null,
+    val toWalletId: String? = null,
+    /** The amount as typed, in the source wallet's currency. */
     val amount: String = "",
+    /** What the user typed as the amount received; null while it follows the saved rate. */
+    val receivedInput: String? = null,
     val description: String = "",
     val isDebt: Boolean = false,
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null,
-    val convertedAmount: BigDecimal? = null,
-    /** Text of the "amount received" field; follows [convertedAmount] until edited. */
-    val destinationAmount: String = "",
-    val destinationEdited: Boolean = false
-)
+    val fromError: UiText? = null,
+    val toError: UiText? = null,
+    val amountError: UiText? = null,
+    val receivedError: UiText? = null,
+    val descriptionError: UiText? = null,
+    /** The wallets have not arrived yet. */
+    val isLoading: Boolean = true,
+    val isSaving: Boolean = false,
+    val isSaved: Boolean = false,
+    /** The wallets could not be loaded; the form is not shown. */
+    val loadError: UiText? = null,
+    /** One-off message for a snackbar, e.g. a refused transfer. */
+    val message: UiText? = null
+) {
+    val fromWallet: Wallet? get() = wallets.find { it.id == fromWalletId }
+    val toWallet: Wallet? get() = wallets.find { it.id == toWalletId && it.id != fromWalletId }
+
+    /** Every wallet except the source. */
+    val destinationChoices: List<Wallet> get() = wallets.filter { it.id != fromWalletId }
+
+    val isCrossCurrency: Boolean
+        get() {
+            val from = fromWallet ?: return false
+            val to = toWallet ?: return false
+            return from.currency != to.currency
+        }
+
+    /** The amount typed, when it is a valid one. */
+    val parsedAmount: BigDecimal? get() = MoneyParser.parseOrNull(amount)
+
+    /**
+     * What the destination receives at the saved rates. Null within one currency, while
+     * there is no valid amount, or when a rate is missing.
+     */
+    val convertedAmount: BigDecimal?
+        get() {
+            if (!isCrossCurrency) return null
+            val sent = parsedAmount ?: return null
+            val fromCurrency = currencies.find { it.code == fromWallet?.currency } ?: return null
+            val toCurrency = currencies.find { it.code == toWallet?.currency } ?: return null
+            if (fromCurrency.exchangeRateToDefault.signum() <= 0) return null
+            return toCurrency.fromDefault(fromCurrency.toDefault(sent)).setScale(2, RoundingMode.HALF_UP)
+        }
+
+    /** The text of the "amount received" field. */
+    val received: String get() = receivedInput ?: convertedAmount?.toPlainString().orEmpty()
+
+    /** The transfer takes more than the source wallet holds. Allowed, but worth pointing out. */
+    val overdraws: Boolean
+        get() {
+            val sent = parsedAmount ?: return false
+            val from = fromWallet ?: return false
+            return sent > from.balance
+        }
+}

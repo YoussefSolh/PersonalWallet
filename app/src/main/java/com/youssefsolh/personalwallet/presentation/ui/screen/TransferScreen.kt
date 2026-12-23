@@ -1,265 +1,246 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
+import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
+import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** What the transfer form can ask for. */
+class TransferActions(
+    val onFromSelected: (Wallet) -> Unit = {},
+    val onToSelected: (Wallet) -> Unit = {},
+    val onAmountChanged: (String) -> Unit = {},
+    val onReceivedChanged: (String) -> Unit = {},
+    val onDescriptionChanged: (String) -> Unit = {},
+    val onDebtToggled: (Boolean) -> Unit = {},
+    val onSave: () -> Unit = {},
+    val onMessageShown: () -> Unit = {}
+)
+
+/** Moves money between two wallets; [fromWalletId] is chosen as the source when given. */
 @Composable
 fun TransferScreen(
     fromWalletId: String? = null,
     onNavigateBack: () -> Unit,
     viewModel: TransferViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    var showFromWalletDropdown by remember { mutableStateOf(false) }
-    var showToWalletDropdown by remember { mutableStateOf(false) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
-    // Pre-select fromWallet if provided
-    LaunchedEffect(fromWalletId, uiState.wallets) {
-        if (fromWalletId != null && uiState.fromWallet == null) {
-            uiState.wallets.find { it.id == fromWalletId }?.let {
-                viewModel.onFromWalletSelected(it)
-            }
-        }
+    LaunchedEffect(fromWalletId) { viewModel.start(fromWalletId) }
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) currentOnNavigateBack()
     }
 
-    // Helper function to get currency symbol
-    fun getCurrencySymbol(currencyCode: String): String {
-        return uiState.currencies.find { it.code == currencyCode }?.symbol ?: currencyCode
+    val actions = remember(viewModel) {
+        TransferActions(
+            onFromSelected = viewModel::onFromWalletSelected,
+            onToSelected = viewModel::onToWalletSelected,
+            onAmountChanged = viewModel::onAmountChanged,
+            onReceivedChanged = viewModel::onReceivedChanged,
+            onDescriptionChanged = viewModel::onDescriptionChanged,
+            onDebtToggled = viewModel::onDebtToggled,
+            onSave = viewModel::save,
+            onMessageShown = viewModel::clearMessage
+        )
     }
+    TransferContent(state = state, actions = actions, onNavigateBack = onNavigateBack)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransferContent(
+    state: TransferUiState,
+    actions: TransferActions,
+    onNavigateBack: () -> Unit
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Transfer Money") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
-                }
+                title = { Text(stringResource(R.string.transfer_title)) },
+                navigationIcon = { BackButton(onNavigateBack) }
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // From Wallet Selector
-            Text(
-                text = "From Wallet",
-                style = MaterialTheme.typography.titleMedium
+        when {
+            state.loadError != null -> ErrorState(
+                message = state.loadError.asString(),
+                modifier = Modifier.padding(padding)
             )
 
-            ExposedDropdownMenuBox(
-                expanded = showFromWalletDropdown,
-                onExpandedChange = { showFromWalletDropdown = it }
-            ) {
-                OutlinedTextField(
-                    value = uiState.fromWallet?.name ?: "Select wallet",
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(),
-                    trailingIcon = {
-                        Icon(Icons.Default.ArrowDropDown, null)
-                    },
-                    colors = OutlinedTextFieldDefaults.colors()
-                )
+            state.isLoading -> LoadingState(Modifier.padding(padding))
 
-                ExposedDropdownMenu(
-                    expanded = showFromWalletDropdown,
-                    onDismissRequest = { showFromWalletDropdown = false }
-                ) {
-                    uiState.wallets.forEach { wallet ->
-                        DropdownMenuItem(
-                            text = {
-                                Column {
-                                    Text(wallet.name)
-                                    Text(
-                                        text = "${getCurrencySymbol(wallet.currency)}${wallet.balance}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            },
-                            onClick = {
-                                viewModel.onFromWalletSelected(wallet)
-                                showFromWalletDropdown = false
-                            }
-                        )
-                    }
-                }
-            }
-
-            // To Wallet Selector
-            Text(
-                text = "To Wallet",
-                style = MaterialTheme.typography.titleMedium
+            state.wallets.size < 2 -> EmptyState(
+                icon = Icons.Default.SwapHoriz,
+                title = stringResource(R.string.transfer_need_two_wallets_title),
+                message = stringResource(R.string.transfer_need_two_wallets_message),
+                modifier = Modifier.padding(padding)
             )
 
-            ExposedDropdownMenuBox(
-                expanded = showToWalletDropdown,
-                onExpandedChange = { showToWalletDropdown = it }
-            ) {
-                OutlinedTextField(
-                    value = uiState.toWallet?.name ?: "Select wallet",
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(),
-                    trailingIcon = {
-                        Icon(Icons.Default.ArrowDropDown, null)
-                    },
-                    colors = OutlinedTextFieldDefaults.colors()
-                )
-
-                ExposedDropdownMenu(
-                    expanded = showToWalletDropdown,
-                    onDismissRequest = { showToWalletDropdown = false }
-                ) {
-                    uiState.wallets
-                        .filter { it.id != uiState.fromWallet?.id }
-                        .forEach { wallet ->
-                            DropdownMenuItem(
-                                text = {
-                                    Column {
-                                        Text(wallet.name)
-                                        Text(
-                                            text = "${getCurrencySymbol(wallet.currency)}${wallet.balance}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    viewModel.onToWalletSelected(wallet)
-                                    showToWalletDropdown = false
-                                }
-                            )
-                        }
-                }
-            }
-
-            // Amount Input
-            OutlinedTextField(
-                value = uiState.amount,
-                onValueChange = viewModel::onAmountChanged,
-                label = { Text("Amount") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                prefix = {
-                    Text(uiState.fromWallet?.currency?.let { getCurrencySymbol(it) } ?: "")
-                },
-                singleLine = true
+            else -> TransferForm(
+                state = state,
+                actions = actions,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
             )
-
-            // Cross-currency: show the amount received, editable when the real rate differed
-            if (uiState.convertedAmount != null && uiState.toWallet != null) {
-                OutlinedTextField(
-                    value = uiState.destinationAmount,
-                    onValueChange = viewModel::onDestinationAmountChanged,
-                    label = { Text("Amount received") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    prefix = { Text(getCurrencySymbol(uiState.toWallet!!.currency)) },
-                    supportingText = {
-                        Text(
-                            if (uiState.destinationEdited) {
-                                "At the stored rate: ${getCurrencySymbol(uiState.toWallet!!.currency)}${uiState.convertedAmount}"
-                            } else {
-                                "Converted at the stored rate. Change it if your bank gave a different amount."
-                            }
-                        )
-                    },
-                    singleLine = true
-                )
-            }
-
-            // Description Input
-            OutlinedTextField(
-                value = uiState.description,
-                onValueChange = viewModel::onDescriptionChanged,
-                label = { Text("Description") },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
-                maxLines = 4
-            )
-
-            // Debt Toggle
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Mark as Debt",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = "Track this transfer as a debt to be settled later",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = uiState.isDebt,
-                    onCheckedChange = viewModel::onDebtToggled
-                )
-            }
-
-            // Error Message
-            if (uiState.errorMessage != null) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = uiState.errorMessage!!,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            // Transfer Button
-            Button(
-                onClick = { viewModel.onTransfer(onNavigateBack) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isLoading
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text("Transfer")
-                }
-            }
         }
+    }
+}
+
+@Composable
+private fun TransferForm(state: TransferUiState, actions: TransferActions, modifier: Modifier = Modifier) {
+    val from = state.fromWallet
+    val to = state.toWallet
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        WalletDropdown(
+            label = stringResource(R.string.transfer_from_label),
+            selected = from,
+            wallets = state.wallets,
+            onSelected = actions.onFromSelected,
+            modifier = Modifier.fillMaxWidth(),
+            error = state.fromError
+        )
+        WalletDropdown(
+            label = stringResource(R.string.transfer_to_label),
+            selected = to,
+            wallets = state.destinationChoices,
+            onSelected = actions.onToSelected,
+            modifier = Modifier.fillMaxWidth(),
+            error = state.toError
+        )
+
+        AmountField(
+            value = state.amount,
+            onValueChange = actions.onAmountChanged,
+            label = stringResource(R.string.transaction_amount_label),
+            currencySymbol = from?.currencySymbol.orEmpty(),
+            error = state.amountError,
+            hint = if (state.overdraws && from != null) {
+                stringResource(R.string.transfer_overdraw_warning, formatMoney(from.balance, from.currencySymbol))
+            } else {
+                null
+            }
+        )
+
+        // Between currencies: what arrived, which the user can correct when the real rate differed
+        if (state.isCrossCurrency && to != null) {
+            val converted = state.convertedAmount
+            AmountField(
+                value = state.received,
+                onValueChange = actions.onReceivedChanged,
+                label = stringResource(R.string.transfer_received_label),
+                currencySymbol = to.currencySymbol,
+                error = state.receivedError,
+                hint = when {
+                    converted == null -> stringResource(R.string.transfer_received_no_rate)
+                    state.receivedInput != null ->
+                        stringResource(R.string.transfer_received_rate, formatMoney(converted, to.currencySymbol))
+                    else -> stringResource(R.string.transfer_received_hint)
+                }
+            )
+        }
+
+        FormTextField(
+            value = state.description,
+            onValueChange = actions.onDescriptionChanged,
+            label = stringResource(
+                if (state.isDebt) {
+                    R.string.transaction_description_label
+                } else {
+                    R.string.transaction_description_optional_label
+                }
+            ),
+            placeholder = stringResource(R.string.transfer_description_hint),
+            error = state.descriptionError,
+            imeAction = ImeAction.Done
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(value = state.isDebt, role = Role.Switch, onValueChange = actions.onDebtToggled)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.transfer_debt_title),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Text(
+                    text = stringResource(R.string.transfer_debt_message),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            // The whole row is the switch for screen readers and taps
+            Switch(checked = state.isDebt, onCheckedChange = null)
+        }
+
+        Spacer(Modifier.height(8.dp))
+        SubmitButton(
+            text = stringResource(R.string.transfer_submit),
+            onClick = actions.onSave,
+            busy = state.isSaving
+        )
     }
 }

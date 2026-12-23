@@ -24,3 +24,7 @@ fun formatDateTime(millis: Long, locale: Locale = formatLocale()): String =
 /** [fraction] is 0..1; shown with at most one decimal place, e.g. "42.5%". */
 fun formatPercent(fraction: Double, locale: Locale = formatLocale()): String =
     NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 1 }.format(fraction)
+
+/** A whole number with the locale's digits and grouping, e.g. "1,250". */
+fun formatCount(count: Int, locale: Locale = formatLocale()): String =
+    NumberFormat.getIntegerInstance(locale).format(count)

@@ -1,172 +1,214 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
-import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import javax.inject.Inject
 
+/**
+ * One wallet with its transactions, which can be searched and filtered.
+ *
+ * The wallet, its transactions and the categories are all observed, so the balance and
+ * the list follow every change (a new transaction, an edit, a delete) without a reload.
+ */
 @HiltViewModel
 class WalletDetailViewModel @Inject constructor(
     private val walletRepository: WalletRepository,
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
-    private val deleteWalletUseCase: com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase,
+    private val deleteWalletUseCase: DeleteWalletUseCase,
     private val csvExporter: CsvExporter
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WalletDetailUiState())
     val uiState: StateFlow<WalletDetailUiState> = _uiState.asStateFlow()
 
-    private val _searchQuery = MutableStateFlow("")
-    private val _filters = MutableStateFlow(TransactionFilters())
-    private val walletIdFlow = MutableStateFlow<String?>(null)
-    private val reloadTick = MutableStateFlow(0)
+    private val walletId = MutableStateFlow<String?>(null)
+    private val searchQuery = MutableStateFlow("")
+    private val filters = MutableStateFlow(TransactionFilters())
+    private val reload = MutableStateFlow(0)
+
+    /** True while this screen deletes its own wallet, so the wallet disappearing is not reported as an error. */
+    private var deletingWallet = false
 
     init {
-        observeTransactions()
-        viewModelScope.launch {
-            runCatching {
-                categoryRepository.getAllCategories().collect { categories ->
-                    _uiState.value = _uiState.value.copy(
-                        categories = categories.filterNot {
-                            it.id in com.youssefsolh.personalwallet.domain.model.SystemCategories.ids
-                        }
-                    )
-                }
-            }
-        }
+        observeWallet()
+    }
+
+    /** Starts showing the wallet. Calling it again with the same id changes nothing. */
+    fun loadWallet(id: String) {
+        walletId.value = id
     }
 
     /**
-     * One collector for the list. A new search, filter or wallet cancels the previous
-     * query (flatMapLatest) instead of starting another collector next to it.
+     * One collector for everything on the screen. A new search, filter or wallet cancels
+     * the previous query (flatMapLatest) instead of starting another one next to it.
      */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    private fun observeTransactions() {
+    private fun observeWallet() {
         viewModelScope.launch {
             combine(
-                walletIdFlow.filterNotNull(),
-                _searchQuery.debounce(300),
-                _filters,
-                reloadTick
-            ) { id, query, filters, _ -> Triple(id, query, filters) }
-                .flatMapLatest { (id, query, filters) ->
-                    flow {
-                        emitAll(
-                            transactionRepository.getTransactionsByWalletFiltered(
-                                walletId = id,
-                                type = filters.type,
-                                categoryId = filters.categoryId,
-                                startDate = filters.period.startMillis(System.currentTimeMillis()),
-                                searchQuery = query.ifBlank { null }
-                            ).map { id to it }
-                        )
-                    }.catch { e ->
-                        _uiState.value = _uiState.value.copy(isLoading = false, error = e.message)
+                walletId.filterNotNull(),
+                // Typing waits for a pause; the first load and clearing the search do not
+                searchQuery.debounce { query -> if (query.isEmpty()) 0L else SEARCH_DEBOUNCE_MILLIS },
+                filters,
+                reload
+            ) { id, query, activeFilters, _ -> Request(id, query.trim(), activeFilters) }
+                .flatMapLatest { request -> load(request) }
+                .collect { loaded -> show(loaded) }
+        }
+    }
+
+    private fun load(request: Request): Flow<Loaded> = flow<Loaded> {
+        emitAll(
+            combine(
+                transactionRepository.getTransactionsByWalletFiltered(
+                    walletId = request.walletId,
+                    type = request.filters.type,
+                    categoryId = request.filters.categoryId,
+                    startDate = request.filters.period.startMillis(System.currentTimeMillis()),
+                    searchQuery = request.query.ifEmpty { null }
+                ),
+                categoryRepository.getAllCategories(),
+                walletRepository.getAllWallets()
+            ) { transactions, categories, wallets ->
+                Loaded.Data(request.walletId, transactions, categories, wallets)
+            }
+        )
+    }.catch { e -> emit(Loaded.Failed(e)) }
+
+    private fun show(loaded: Loaded) {
+        when (loaded) {
+            is Loaded.Failed -> _uiState.update {
+                it.copy(isLoading = false, error = loaded.cause.toUiText(R.string.wallet_load_failed))
+            }
+
+            is Loaded.Data -> {
+                val wallet = loaded.wallets.firstOrNull { it.id == loaded.walletId }
+                if (wallet == null) {
+                    if (!deletingWallet) {
+                        _uiState.update {
+                            it.copy(
+                                wallet = null,
+                                transactions = emptyList(),
+                                isLoading = false,
+                                error = uiText(R.string.error_wallet_not_found)
+                            )
+                        }
                     }
+                    return
                 }
-                .collect { (id, transactions) ->
-                    // The list re-emits after every change, so the balance shown stays current
-                    val wallet = walletRepository.getWalletById(id) ?: _uiState.value.wallet
-                    val symbol = wallet?.currencySymbol ?: ""
-                    val rows = transactions.map { transaction ->
-                        TransactionWithCategory(
-                            transaction = transaction,
-                            category = categoryRepository.getCategoryById(transaction.categoryId),
-                            currentWalletId = id,
-                            currencySymbol = symbol
-                        )
+                val categoriesById = loaded.categories.associateBy { it.id }
+                val walletNames = loaded.wallets.associate { it.id to it.name }
+                val rows = loaded.transactions.map { transaction ->
+                    val otherWalletId = when {
+                        transaction.type != TransactionType.TRANSFER -> null
+                        transaction.toWalletId == wallet.id -> transaction.fromWalletId
+                        else -> transaction.toWalletId
                     }
-                    _uiState.value = _uiState.value.copy(
-                        wallet = wallet,
-                        transactionsWithCategories = rows,
-                        isLoading = false
+                    TransactionWithCategory(
+                        transaction = transaction,
+                        category = categoriesById[transaction.categoryId],
+                        currentWalletId = wallet.id,
+                        currencySymbol = wallet.currencySymbol,
+                        otherWalletName = otherWalletId?.let { walletNames[it] }
                     )
                 }
+                _uiState.update {
+                    it.copy(
+                        wallet = wallet,
+                        transactions = rows,
+                        categories = loaded.categories.filterNot { category -> category.id in SystemCategories.ids },
+                        isLoading = false,
+                        error = null
+                    )
+                }
+            }
         }
     }
 
     fun onSearchQueryChanged(query: String) {
-        _searchQuery.value = query
-        _uiState.value = _uiState.value.copy(searchQuery = query)
+        searchQuery.value = query
+        _uiState.update { it.copy(searchQuery = query) }
     }
 
-    fun onFilterTypeChanged(type: TransactionType?) {
-        _filters.value = _filters.value.copy(type = type)
-        _uiState.value = _uiState.value.copy(filterType = type)
+    fun onFilterTypeChanged(type: TransactionType?) = setFilters(filters.value.copy(type = type))
+
+    fun onCategoryFilterChanged(categoryId: String?) = setFilters(filters.value.copy(categoryId = categoryId))
+
+    fun onPeriodChanged(period: TransactionPeriod) = setFilters(filters.value.copy(period = period))
+
+    fun clearFilters() = setFilters(TransactionFilters())
+
+    fun clearSearchAndFilters() {
+        onSearchQueryChanged("")
+        clearFilters()
     }
 
-    fun onCategoryFilterChanged(categoryId: String?) {
-        _filters.value = _filters.value.copy(categoryId = categoryId)
-        _uiState.value = _uiState.value.copy(categoryFilterId = categoryId)
-    }
-
-    fun onPeriodChanged(period: TransactionPeriod) {
-        _filters.value = _filters.value.copy(period = period)
-        _uiState.value = _uiState.value.copy(period = period)
-    }
-
-    fun clearFilters() {
-        _filters.value = TransactionFilters()
-        _uiState.value = _uiState.value.copy(
-            filterType = null,
-            categoryFilterId = null,
-            period = TransactionPeriod.ALL
-        )
-    }
-
-    fun loadWallet(walletId: String) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            try {
-                val wallet = walletRepository.getWalletById(walletId)
-                if (wallet != null) {
-                    _uiState.value = _uiState.value.copy(wallet = wallet)
-                    walletIdFlow.value = walletId
-                    reloadTick.value++
-                } else {
-                    _uiState.value = _uiState.value.copy(isLoading = false, error = "Wallet not found")
-                }
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message)
-            }
+    private fun setFilters(newFilters: TransactionFilters) {
+        filters.value = newFilters
+        _uiState.update {
+            it.copy(
+                filterType = newFilters.type,
+                categoryFilterId = newFilters.categoryId,
+                period = newFilters.period
+            )
         }
     }
 
-    /** Deletes the wallet being viewed; [onDeleted] runs once it is gone. */
-    fun deleteWallet(onDeleted: () -> Unit) {
-        val id = walletIdFlow.value ?: return
+    /** Runs the query again, after a failed load. */
+    fun refresh() {
+        _uiState.update { it.copy(isLoading = true, error = null) }
+        reload.update { it + 1 }
+    }
+
+    /** Deletes the wallet being viewed. [WalletDetailUiState.walletDeleted] turns true once it is gone. */
+    fun deleteWallet() {
+        val id = walletId.value ?: return
+        if (deletingWallet) return
+        deletingWallet = true
         viewModelScope.launch {
             deleteWalletUseCase(id).fold(
-                onSuccess = { onDeleted() },
+                onSuccess = { _uiState.update { it.copy(walletDeleted = true) } },
                 onFailure = { e ->
-                    _uiState.value = _uiState.value.copy(message = e.message ?: "Couldn't delete the wallet")
+                    deletingWallet = false
+                    _uiState.update { it.copy(message = e.toUiText(R.string.wallet_delete_failed)) }
+                    // Pick up whatever state the wallet is in now
+                    reload.update { it + 1 }
                 }
             )
         }
@@ -174,105 +216,59 @@ class WalletDetailViewModel @Inject constructor(
 
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
-            deleteTransactionUseCase(transaction).onSuccess {
-                // Reload wallet to get updated balance
-                uiState.value.wallet?.let { loadWallet(it.id) }
-            }.onFailure { error ->
-                // A refused delete is a message, not a screen-wide error
-                _uiState.value = _uiState.value.copy(
-                    message = error.message ?: "Failed to delete transaction"
-                )
-            }
-        }
-    }
-
-    fun refresh() {
-        uiState.value.wallet?.let { wallet ->
-            loadWallet(wallet.id)
-        }
-    }
-
-    fun exportToCsv(detailed: Boolean = false): Intent? {
-        return try {
-            val transactions = _uiState.value.transactionsWithCategories
-            val walletName = _uiState.value.wallet?.name
-
-            if (transactions.isEmpty()) {
-                _uiState.value = _uiState.value.copy(
-                    error = "No transactions to export"
-                )
-                return null
-            }
-
-            val result = if (detailed) {
-                csvExporter.exportTransactionsToDetailedCsv(transactions, walletName, _uiState.value.wallet?.currency)
-            } else {
-                csvExporter.exportTransactionsToCsv(transactions, walletName)
-            }
-
-            result.fold(
-                onSuccess = { uri ->
-                    _uiState.value = _uiState.value.copy(
-                        exportSuccess = "CSV exported successfully"
-                    )
-                    csvExporter.createShareIntent(uri)
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        error = "Export failed: ${error.message}"
-                    )
-                    null
+            // The list and the balance update themselves once the row is gone
+            deleteTransactionUseCase(transaction).fold(
+                onSuccess = { _uiState.update { it.copy(message = uiText(R.string.transaction_deleted)) } },
+                onFailure = { e ->
+                    _uiState.update { it.copy(message = e.toUiText(R.string.transaction_delete_failed)) }
                 }
             )
-        } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(
-                error = "Export failed: ${e.message}"
+        }
+    }
+
+    /**
+     * Writes the transactions currently shown to a CSV file. The file's address appears in
+     * [WalletDetailUiState.exportedFile] for the screen to share.
+     */
+    fun exportCsv(detailed: Boolean) {
+        val state = _uiState.value
+        val wallet = state.wallet ?: return
+        if (state.isExporting) return
+        if (state.transactions.isEmpty()) {
+            _uiState.update { it.copy(message = uiText(R.string.export_nothing)) }
+            return
+        }
+        _uiState.update { it.copy(isExporting = true) }
+        viewModelScope.launch {
+            csvExporter.export(state.transactions, wallet.name, wallet.currency, detailed).fold(
+                onSuccess = { uri -> _uiState.update { it.copy(isExporting = false, exportedFile = uri) } },
+                onFailure = {
+                    _uiState.update { it.copy(isExporting = false, message = uiText(R.string.export_failed)) }
+                }
             )
-            null
         }
     }
 
-    fun clearExportSuccess() {
-        _uiState.value = _uiState.value.copy(exportSuccess = null)
+    fun onExportShared() = _uiState.update { it.copy(exportedFile = null) }
+
+    fun clearMessage() = _uiState.update { it.copy(message = null) }
+
+    private data class Request(val walletId: String, val query: String, val filters: TransactionFilters)
+
+    private sealed interface Loaded {
+        data class Data(
+            val walletId: String,
+            val transactions: List<Transaction>,
+            val categories: List<Category>,
+            val wallets: List<Wallet>
+        ) : Loaded
+
+        data class Failed(val cause: Throwable) : Loaded
     }
 
-    fun clearMessage() {
-        _uiState.value = _uiState.value.copy(message = null)
+    private companion object {
+        const val SEARCH_DEBOUNCE_MILLIS = 300L
     }
-
-    fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
-    }
-}
-
-data class TransactionWithCategory(
-    val transaction: Transaction,
-    val category: Category?,
-    val currentWalletId: String,
-    /** Symbol of the wallet being viewed; every amount below is in its currency. */
-    val currencySymbol: String = ""
-) {
-    /** True when money comes into the wallet being viewed. */
-    val isIncoming: Boolean
-        get() = when (transaction.type) {
-            TransactionType.INCOME -> true
-            TransactionType.EXPENSE -> false
-            TransactionType.TRANSFER -> transaction.toWalletId == currentWalletId
-        }
-
-    /** Amount in the viewed wallet's currency: an incoming transfer shows what was credited. */
-    val amountInWallet: java.math.BigDecimal
-        get() = if (transaction.type == TransactionType.TRANSFER && isIncoming) {
-            transaction.destinationAmount ?: transaction.amount
-        } else {
-            transaction.amount
-        }
-
-    val displayAmount: String
-        get() = (if (isIncoming) "+" else "-") + Wallet.formatAmountWithCurrency(amountInWallet, currencySymbol)
-
-    val displayColor: Boolean
-        get() = isIncoming
 }
 
 data class TransactionFilters(
@@ -281,41 +277,54 @@ data class TransactionFilters(
     val period: TransactionPeriod = TransactionPeriod.ALL
 )
 
-enum class TransactionPeriod(val label: String) {
-    ALL("All time"),
-    THIS_MONTH("This month"),
-    LAST_30_DAYS("Last 30 days"),
-    THIS_YEAR("This year");
+enum class TransactionPeriod {
+    ALL,
+    THIS_MONTH,
+    LAST_30_DAYS,
+    THIS_YEAR;
 
     /** Start of the period in device local time, or null for no lower bound. */
     fun startMillis(now: Long): Long? {
-        val calendar = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        val calendar = Calendar.getInstance().apply { timeInMillis = now }
         fun startOfDay() = calendar.apply {
-            set(java.util.Calendar.HOUR_OF_DAY, 0)
-            set(java.util.Calendar.MINUTE, 0)
-            set(java.util.Calendar.SECOND, 0)
-            set(java.util.Calendar.MILLISECOND, 0)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
         return when (this) {
             ALL -> null
-            THIS_MONTH -> startOfDay().apply { set(java.util.Calendar.DAY_OF_MONTH, 1) }.timeInMillis
-            LAST_30_DAYS -> startOfDay().apply { add(java.util.Calendar.DAY_OF_YEAR, -29) }.timeInMillis
-            THIS_YEAR -> startOfDay().apply { set(java.util.Calendar.DAY_OF_YEAR, 1) }.timeInMillis
+            THIS_MONTH -> startOfDay().apply { set(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
+            LAST_30_DAYS -> startOfDay().apply { add(Calendar.DAY_OF_YEAR, -29) }.timeInMillis
+            THIS_YEAR -> startOfDay().apply { set(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
         }
     }
 }
 
 data class WalletDetailUiState(
     val wallet: Wallet? = null,
-    val transactionsWithCategories: List<TransactionWithCategory> = emptyList(),
+    /** The wallet's transactions that match the search and filters, newest first. */
+    val transactions: List<TransactionWithCategory> = emptyList(),
     val searchQuery: String = "",
     val filterType: TransactionType? = null,
     val categoryFilterId: String? = null,
     val period: TransactionPeriod = TransactionPeriod.ALL,
+    /** The categories that can be filtered on. */
     val categories: List<Category> = emptyList(),
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val exportSuccess: String? = null,
+    val isLoading: Boolean = true,
+    /** The wallet could not be loaded or no longer exists; shown instead of the list. */
+    val error: UiText? = null,
     /** One-off message for a snackbar, e.g. a refused delete. */
-    val message: String? = null
-)
+    val message: UiText? = null,
+    val isExporting: Boolean = false,
+    /** A CSV file that is ready to be shared. */
+    val exportedFile: Uri? = null,
+    /** The wallet was deleted from this screen, which should now close. */
+    val walletDeleted: Boolean = false
+) {
+    val activeFilterCount: Int
+        get() = listOf(filterType != null, categoryFilterId != null, period != TransactionPeriod.ALL).count { it }
+
+    /** True when the search or a filter may be hiding transactions. */
+    val isNarrowed: Boolean get() = activeFilterCount > 0 || searchQuery.isNotBlank()
+}

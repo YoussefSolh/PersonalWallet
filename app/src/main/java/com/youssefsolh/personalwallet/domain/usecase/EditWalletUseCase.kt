@@ -20,7 +20,7 @@ import javax.inject.Inject
  * - The currency can only change while the wallet has no transactions, because
  *   existing amounts would otherwise be read in the wrong currency.
  * - A new balance is never written directly. The difference is recorded as a
- *   "Balance adjustment" income or expense, so the history still adds up.
+ *   balance adjustment income or expense, so the history still adds up.
  */
 class EditWalletUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
@@ -57,7 +57,8 @@ class EditWalletUseCase @Inject constructor(
                         id = UUID.randomUUID().toString(),
                         amount = difference.abs(),
                         type = if (isIncrease) TransactionType.INCOME else TransactionType.EXPENSE,
-                        description = "Balance adjustment",
+                        // The category says what this is; the screens name it in the device's language
+                        description = "",
                         categoryId = if (isIncrease) SystemCategories.ADJUSTMENT_INCOME else SystemCategories.ADJUSTMENT_EXPENSE,
                         fromWalletId = if (isIncrease) null else walletId,
                         toWalletId = if (isIncrease) walletId else null

@@ -30,3 +30,19 @@ data class Transaction(
     // Stored so edits and deletes reverse exactly what was credited.
     val destinationAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
 )
+
+/**
+ * What the user wrote about this transaction.
+ *
+ * Older versions stored text of their own in the description: "Debt Settlement: " in
+ * front of a settlement's description, and "Balance adjustment" on adjustments. That
+ * text is taken out here, so the screens can add their own wording in the device's
+ * language.
+ */
+val Transaction.userDescription: String
+    get() = when (categoryId) {
+        SystemCategories.SETTLEMENT -> description.removePrefix("Debt Settlement: ")
+        SystemCategories.ADJUSTMENT_INCOME, SystemCategories.ADJUSTMENT_EXPENSE ->
+            if (description == "Balance adjustment") "" else description
+        else -> description
+    }.trim()

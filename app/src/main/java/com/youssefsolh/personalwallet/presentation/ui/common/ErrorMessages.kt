@@ -6,7 +6,11 @@ import com.google.api.client.http.HttpResponseException
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
-import java.io.IOException
+import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 @StringRes
 fun DomainError.messageRes(): Int = when (this) {
@@ -30,7 +34,7 @@ fun DomainError.messageRes(): Int = when (this) {
 
 /**
  * The one place a failure becomes text for the user. Exception messages are never
- * shown: a known [DomainError] gets its own sentence, Google Drive and network
+ * shown: a known [DomainError] gets its own sentence, Google Drive and connection
  * problems get theirs, and anything else gets [fallback], which should say what the
  * user was trying to do ("Couldn't save the transaction").
  */
@@ -53,6 +57,24 @@ fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiTex
             )
         }
     }
-    if (chain.any { it is IOException }) return UiText.Resource(R.string.error_network)
+    if (chain.any { it.isConnectionProblem() }) return UiText.Resource(R.string.error_network)
     return UiText.Resource(fallback)
 }
+
+/**
+ * The connection itself failed. Other I/O errors (a file that cannot be written, a full
+ * disk) are not the network's fault and get the caller's own message.
+ */
+private fun Throwable.isConnectionProblem(): Boolean =
+    this is UnknownHostException || this is SocketException ||
+        this is SocketTimeoutException || this is SSLException
+
+@StringRes
+fun MoneyParser.Reason.messageRes(): Int = when (this) {
+    MoneyParser.Reason.REQUIRED -> R.string.error_amount_required
+    MoneyParser.Reason.INVALID -> R.string.error_amount_invalid
+    MoneyParser.Reason.TOO_MANY_DECIMALS -> R.string.error_amount_decimals
+    MoneyParser.Reason.NOT_POSITIVE -> R.string.error_amount_not_positive
+}
+
+fun MoneyParser.Result.Error.toUiText(): UiText = UiText.Resource(reason.messageRes())
