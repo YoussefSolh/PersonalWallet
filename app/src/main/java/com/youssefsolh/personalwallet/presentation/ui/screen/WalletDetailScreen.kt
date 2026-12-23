@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -36,7 +35,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +75,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -287,11 +286,7 @@ fun WalletDetailContent(
         },
         floatingActionButton = {
             if (wallet != null) {
-                ExtendedFloatingActionButton(
-                    onClick = onAddTransaction,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.wallet_add_transaction)) }
-                )
+                AddButton(label = stringResource(R.string.wallet_add_transaction), onClick = onAddTransaction)
             }
         }
     ) { padding ->

@@ -40,7 +40,9 @@ class MainFlowTest {
 
     private fun text(@StringRes id: Int): String = rule.activity.getString(id)
 
-    private fun button(@StringRes id: Int): SemanticsMatcher = hasText(text(id)) and hasClickAction()
+    /** A button by the name a screen reader gives it: its text, or its icon's description. */
+    private fun button(@StringRes id: Int): SemanticsMatcher =
+        (hasText(text(id)) or hasContentDescription(text(id))) and hasClickAction()
 
     private fun field(@StringRes id: Int): SemanticsMatcher = hasText(text(id)) and hasSetTextAction()
 

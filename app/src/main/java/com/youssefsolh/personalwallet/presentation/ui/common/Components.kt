@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -135,6 +137,19 @@ fun BackButton(onClick: () -> Unit) {
             contentDescription = stringResource(R.string.action_back)
         )
     }
+}
+
+/**
+ * The floating button that adds something to a list. Material hides the text of this kind
+ * of button from screen readers and reads out the icon's description, so the icon has the label.
+ */
+@Composable
+fun AddButton(label: String, onClick: () -> Unit) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        icon = { Icon(Icons.Default.Add, contentDescription = label) },
+        text = { Text(label) }
+    )
 }
 
 /** A section title that screen readers announce as a heading. */
