@@ -180,7 +180,8 @@ fun TransactionRow(row: TransactionWithCategory, onClick: () -> Unit, walletName
                     text = listOfNotNull(walletName, transactionSubtitle(row)).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    // The date comes last and must not be cut off
+                    maxLines = if (walletName != null) 3 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
