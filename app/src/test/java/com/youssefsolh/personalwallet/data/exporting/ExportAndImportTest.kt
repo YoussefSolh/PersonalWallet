@@ -38,6 +38,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import com.youssefsolh.personalwallet.testutil.FakeKeyVault
+import com.youssefsolh.personalwallet.testutil.startFileProvider
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -68,7 +69,10 @@ class ExportAndImportTest {
     private var count = 0
 
     @Before
-    fun setUp() = runBlocking { old.fill() }
+    fun setUp() {
+        startFileProvider(context)
+        runBlocking { old.fill() }
+    }
 
     @After
     fun tearDown() {

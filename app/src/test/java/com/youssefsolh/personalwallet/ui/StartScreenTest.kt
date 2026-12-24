@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.ui
 
+import android.os.Handler
 import android.os.Looper
 import android.view.View
 import androidx.activity.ComponentActivity
@@ -7,13 +8,21 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.android.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -50,9 +59,20 @@ class StartScreenTest {
         ShadowChoreographer.setFrameDelay(FRAME)
     }
 
+    /**
+     * A clock and a recomposer of its own. Those that Compose keeps for the whole process still hang on
+     * the main thread of whichever test was the first to use them.
+     */
+    private val clock = BroadcastFrameClock()
+    private var frame = 0L
+    private val scope = CoroutineScope(Job() + clock + Handler(Looper.getMainLooper()).asCoroutineDispatcher())
+    private val recomposer = Recomposer(scope.coroutineContext).also { scope.launch { it.runRecomposeAndApplyChanges() } }
+
     @After
     fun close() {
         controller.close()
+        recomposer.cancel()
+        scope.cancel()
     }
 
     /** Like the app: a spinner while the data is opened, then a screen with a spinner of its own. */
@@ -64,7 +84,7 @@ class StartScreenTest {
             if (firstDrawn == null) firstDrawn = stage
             true
         }
-        activity.setContent {
+        activity.setContent(recomposer) {
             PersonalWalletTheme {
                 if (stage == Stage.OPENING) {
                     LoadingState()
@@ -83,7 +103,13 @@ class StartScreenTest {
         frames()
     }
 
-    private fun frames() = repeat(5) { shadowOf(Looper.getMainLooper()).idleFor(FRAME) }
+    private fun frames() = repeat(5) {
+        Snapshot.sendApplyNotifications()
+        shadowOf(Looper.getMainLooper()).idle()
+        frame += FRAME.toNanos()
+        clock.sendFrame(frame)
+        shadowOf(Looper.getMainLooper()).idleFor(FRAME)
+    }
 
     private fun goOn(next: Stage) {
         stage = next
@@ -120,7 +146,7 @@ class StartScreenTest {
     @Test
     fun `it stays while the look is not known yet`() {
         val activity = controller.create().get()
-        activity.setContent { PersonalWalletTheme(look = null) { Text("Home") } }
+        activity.setContent(recomposer) { PersonalWalletTheme(look = null) { Text("Home") } }
         controller.start().resume().visible()
         frames()
         assertThat(condition.shouldKeepOnScreen()).isTrue()

@@ -55,11 +55,16 @@ class TransferPairsTest {
         assertThat(pairs(*legs.toTypedArray())).isEqualTo((0 until 60 step 2).map { it to it + 1 })
     }
 
-    @Test(timeout = 10_000)
+    /** Counted, not timed: how long the same work takes depends on what else the computer does. Comparing each with each would be 5 billion. */
+    @Test
     fun `fifty thousand equal transfers do not take forever`() {
+        var looks = 0
+        val count = { check(++looks <= 50_000 * 1_000) { "Too much work" } }
         val legs = (0 until 50_000).flatMap { listOf(leg("-10", "A"), leg("10", "B")) }
-        assertThat(TransferPairs.find(legs)).hasSize(50_000)
+        assertThat(TransferPairs.find(legs, count)).hasSize(50_000)
+        looks = 0
         val impossible = (0 until 50_000).flatMap { listOf(leg("-10", "A"), leg("10", "A")) }
-        assertThat(TransferPairs.find(impossible)).isEmpty()
+        assertThat(TransferPairs.find(impossible, count)).isEmpty()
+        assertThat(looks).isGreaterThan(0)
     }
 }
