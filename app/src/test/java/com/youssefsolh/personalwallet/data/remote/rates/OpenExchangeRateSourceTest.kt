@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.remote.rates
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.testutil.LocalServer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -106,6 +107,18 @@ class OpenExchangeRateSourceTest {
         val job = launch(Dispatchers.Default) { source.latestRates() }
         asked.await()
         withTimeout(5_000) { job.cancelAndJoin() }
+    }
+
+    @Test
+    fun `the app asks this service and no other that it may point to`() {
+        LocalServer().use { other ->
+            other.answer(200, """{"result":"success","rates":{"USD":1,"EUR":0.92}}""")
+            val result = runBlocking {
+                source { it.send("HTTP/1.1 302 Found\r\nLocation: ${other.address}/latest\r\nConnection: close\r\n\r\n") }.latestRates()
+            }
+            assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+            assertThat(other.requests).isEmpty()
+        }
     }
 
     @Test

@@ -35,6 +35,16 @@ interface CategoryDao {
     @Query("UPDATE categories SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
     suspend fun deleteCategory(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
+    /** Of every owner: those that were deleted before [deletedBefore] and that nothing needs the name of any more. */
+    @Query("""
+        DELETE FROM categories WHERE isDeleted = 1 AND isDefault = 0 AND updatedAt < :deletedBefore
+        AND id NOT IN (SELECT categoryId FROM transactions)
+        AND id NOT IN (SELECT categoryId FROM recurring_transactions)
+        AND id NOT IN (SELECT categoryId FROM budgets)
+        AND id NOT IN (SELECT parentId FROM categories WHERE parentId IS NOT NULL)
+    """)
+    suspend fun deleteForGood(deletedBefore: Long): Int
+
     @Query("UPDATE categories SET parentId = NULL, updatedAt = :timestamp WHERE parentId = :parentId AND userId = :userId")
     suspend fun makeSubcategoriesMain(parentId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 

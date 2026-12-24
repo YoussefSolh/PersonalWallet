@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.importing
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.importing.ImportException
 import com.youssefsolh.personalwallet.domain.importing.ImportFailure
 import com.youssefsolh.personalwallet.domain.importing.ImportLimits
@@ -25,7 +26,7 @@ class ImportFiles @Inject constructor(@ApplicationContext private val context: C
 
     suspend fun read(uri: Uri): Result<PickedFile> = withContext(Dispatchers.IO) {
         resultOf {
-            val (name, size) = describe(uri)
+            val (name, size) = describe(uri.requirePicked())
             if (size > ImportLimits.MAX_BYTES) throw ImportException(ImportFailure.TOO_LARGE)
             val stream = context.contentResolver.openInputStream(uri) ?: throw IOException("No input stream")
             val bytes = stream.use { input ->

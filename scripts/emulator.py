@@ -22,9 +22,19 @@ def nodes():
     adb("shell", "uiautomator", "dump", "/sdcard/window.xml", check=False)
     text = adb("shell", "cat", "/sdcard/window.xml", check=False)
     try:
-        return list(ElementTree.fromstring(text[text.index("<"):]).iter("node"))
+        root = ElementTree.fromstring(text[text.index("<"):])
     except (ValueError, ElementTree.ParseError):
         return []
+    mark_buttons(root)
+    return list(root.iter("node"))
+
+
+def mark_buttons(node, inside=False):
+    """The text of a button is an element of its own, inside of the one that can be tapped."""
+    inside = inside or node.get("clickable") == "true"
+    node.set("button", "yes" if inside else "no")
+    for child in node:
+        mark_buttons(child, inside)
 
 
 def labels():
@@ -68,8 +78,8 @@ def close_system_dialog():
 
 def find(*wanted, anywhere=False):
     """What look_for waits for, if it is on the screen right now."""
-    # The last one: a button comes after a title with the same words
-    for node in reversed(nodes()):
+    # A button before a title with the same words, wherever that stands. Otherwise the last one
+    for node in sorted(reversed(nodes()), key=lambda node: node.get("button") != "yes"):
         if not is_visible(node):
             continue
         for label in wanted:
