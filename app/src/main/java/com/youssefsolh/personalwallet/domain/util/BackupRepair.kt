@@ -48,12 +48,6 @@ fun BackupData.withOpeningBalances(): BackupData {
     )
 }
 
-/** Fills in how many decimals each currency has, for backups made before that was stored. */
-fun BackupData.withCurrencyDecimals(): BackupData {
-    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_CURRENCY_DECIMALS) return this
-    return copy(currencies = currencies.map { it.copy(decimals = CurrencyDecimals.of(it.code)) })
-}
-
 /**
  * The same data under new ids, for when that of another owner on the device already holds rows
  * with the old ones. Built-in categories belong to nobody and keep theirs.
