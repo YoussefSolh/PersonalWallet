@@ -46,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalAutofillManager
@@ -72,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
+import com.youssefsolh.personalwallet.presentation.ui.common.formBarHeight
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.drop
@@ -141,6 +144,7 @@ fun BackupLockContent(state: BackupLockUiState, actions: BackupLockActions, onNa
 private fun NewPassword(state: BackupLockUiState, actions: BackupLockActions, messages: SnackbarHostState, onLeave: () -> Unit) {
     val password = rememberPassword("new")
     val again = rememberPassword("again")
+    val focusOnAgain = remember { FocusRequester() }
     var isShown by remember { mutableStateOf(false) }
     TypingEffect(password, again, onTyping = actions.onTyping)
     val isFirst = state.lock == BackupLockState.OFF
@@ -181,12 +185,14 @@ private fun NewPassword(state: BackupLockUiState, actions: BackupLockActions, me
                 stringResource(R.string.backup_password_hint_number)
             } else {
                 stringResource(R.string.backup_password_hint, PasswordRules.MIN_LENGTH)
-            }
+            },
+            onNext = { focusOnAgain.requestFocus() }
         )
         PasswordField(
             state = again,
             label = stringResource(R.string.backup_password_again),
             isShown = isShown,
+            modifier = Modifier.focusRequester(focusOnAgain),
             isNew = true,
             error = if (state.problem == PasswordProblem.NOT_THE_SAME) uiText(R.string.backup_password_different) else null,
             onDone = onSave
@@ -208,7 +214,8 @@ private fun PasswordThereIs(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.backup_password_title)) },
-                navigationIcon = { BackButton(onNavigateBack) }
+                navigationIcon = { BackButton(onNavigateBack) },
+                expandedHeight = formBarHeight()
             )
         },
         // Above the keyboard. The scaffold has made room for the navigation bar already

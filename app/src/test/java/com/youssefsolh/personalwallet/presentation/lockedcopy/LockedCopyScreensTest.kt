@@ -9,11 +9,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -28,9 +31,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
@@ -47,6 +53,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The fields for a password, with a keyboard in front of them. */
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class LockedCopyScreensTest {
@@ -106,6 +113,10 @@ class LockedCopyScreensTest {
         rule.onNodeWithText("Also lock new backups on this device with this password").performClick().assertIsOff()
         fields[0].performImeAction()
         assertThat(answers).containsExactly(password to true, password to false).inOrder()
+
+        // The key on a real keyboard
+        fields[0].performKeyInput { pressKey(Key.Enter) }
+        assertThat(answers).hasSize(3)
     }
 
     @Test
@@ -168,6 +179,16 @@ class LockedCopyScreensTest {
         rule.runOnIdle { assertThat(typing).isGreaterThan(0) }
         rule.onNodeWithText("Turn on the lock").performScrollTo().performClick()
         assertThat(chosen).containsExactly(password to "something else")
+    }
+
+    @Test
+    fun `on a real keyboard Enter goes on to the second field, and saves there`() {
+        showScreen()
+        fields[0].requestFocus().performKeyInput { pressKey(Key.Enter) }
+        fields[1].assertIsFocused()
+        assertThat(chosen).isEmpty()
+        fields[1].performKeyInput { pressKey(Key.Enter) }
+        assertThat(chosen).hasSize(1)
     }
 
     @Test

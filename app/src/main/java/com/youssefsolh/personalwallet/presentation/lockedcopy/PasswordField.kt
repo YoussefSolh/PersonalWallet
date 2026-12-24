@@ -55,8 +55,10 @@ internal fun PasswordField(
     error: UiText? = null,
     hint: String? = null,
     enabled: Boolean = true,
-    /** With it the keyboard's action key is Done, and calls this. */
-    onDone: (() -> Unit)? = null
+    /** What the keyboard's action key does in the last field. */
+    onDone: (() -> Unit)? = null,
+    /** What it does in another one. Without this it would go to the button that shows the password. */
+    onNext: (() -> Unit)? = null
 ) {
     val line = error?.asString() ?: hint
     val length = state.text.length
@@ -87,7 +89,7 @@ internal fun PasswordField(
             keyboardType = KeyboardType.Password,
             imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next
         ),
-        onKeyboardAction = onDone?.let { act -> KeyboardActionHandler { act() } }
+        onKeyboardAction = (onDone ?: onNext)?.let { act -> KeyboardActionHandler { act() } }
     )
 }
 
