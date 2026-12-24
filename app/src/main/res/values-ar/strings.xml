@@ -704,7 +704,7 @@
     <string name="privacy_rates_title">أسعار الصرف</string>
     <string name="privacy_rates_text">إذا حدّثت أسعار الصرف من الإنترنت، يطلب التطبيق من exchangerate-api.com قائمته العامة للأسعار. الطلب نفسه للجميع ولا يحتوي على أي شيء عنك أو عن عملاتك. وكأي موقع، تستطيع الخدمة رؤية عنوانك على الإنترنت.</string>
     <string name="privacy_nothing_title">لا شيء آخر</string>
-    <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال. لا تُباع بياناتك ولا تُشارَك.</string>
+    <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال تلقائية. لا تُباع بياناتك ولا تُشارَك.</string>
     <string name="privacy_delete_title">حذف بياناتك</string>
     <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل بياناتك من هذا الجهاز، ونسخك الاحتياطية على Google Drive إن اخترت ذلك. إلغاء تثبيت التطبيق يزيل كل ما على الجهاز.</string>
 </resources>

@@ -686,7 +686,7 @@
     <string name="privacy_rates_title">Tipos de cambio</string>
     <string name="privacy_rates_text">Si actualizas los tipos de cambio en línea, la app solicita a exchangerate-api.com su lista pública de tipos de cambio. La solicitud es igual para todos y no contiene nada sobre ti ni sobre tus monedas. Como ocurre con cualquier sitio web, el servicio puede ver tu dirección de internet.</string>
     <string name="privacy_nothing_title">Nada más</string>
-    <string name="privacy_nothing_text">No hay publicidad, ni rastreo, ni informes de fallos. Tus datos no se venden ni se comparten.</string>
+    <string name="privacy_nothing_text">No hay publicidad, ni rastreo, ni informes automáticos de fallos. Tus datos no se venden ni se comparten.</string>
     <string name="privacy_delete_title">Eliminar tus datos</string>
     <string name="privacy_delete_text">“Eliminar todos mis datos”, en Ajustes, elimina tus datos de este dispositivo y, si así lo eliges, tus copias de seguridad de Google Drive. Al desinstalar la app, se elimina todo lo que la app guarda en el dispositivo.</string>
 </resources>
