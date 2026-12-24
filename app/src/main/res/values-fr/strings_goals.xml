@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Objectifs d\'épargne</string>
-    <string name="goals_show_all">Tous les objectifs d\'épargne</string>
     <string name="goals_put_aside">Mis de côté</string>
     <string name="goals_empty_title">Aucun objectif d\'épargne</string>
     <string name="goals_empty_message">Mettez de l\'argent de côté pour des vacances, un nouveau téléphone ou un imprévu. Il compte toujours dans votre solde total, mais reste séparé de vos portefeuilles de tous les jours.</string>

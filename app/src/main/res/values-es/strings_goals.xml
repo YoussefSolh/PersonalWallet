@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Metas de ahorro</string>
-    <string name="goals_show_all">Todas las metas de ahorro</string>
     <string name="goals_put_aside">Apartado</string>
     <string name="goals_empty_title">Aún no hay metas de ahorro</string>
     <string name="goals_empty_message">Aparta dinero para unas vacaciones, un teléfono nuevo o un imprevisto. Sigue contando en tu saldo total, pero queda separado de tus billeteras de uso diario.</string>

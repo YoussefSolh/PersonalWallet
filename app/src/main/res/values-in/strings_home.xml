@@ -27,6 +27,10 @@
     <string name="home_latest">Transaksi terbaru</string>
     <string name="home_first_title">Catat pengeluaran pertama Anda</string>
     <string name="home_first_message">Cukup tulis jumlahnya dan untuk apa. Setelah beberapa hari, di sini Anda bisa melihat ke mana uang Anda pergi.</string>
+    <string name="home_first_balance">Masukkan uang yang Anda punya sekarang</string>
+    <string name="notice_below_zero_title">Saldo “%1$s” di bawah nol</string>
+    <string name="notice_below_zero_text">Jika sudah ada uang di dalamnya sebelum transaksi pertama Anda, masukkan berapa isinya sekarang.</string>
+    <string name="notice_below_zero_action">Masukkan saldo</string>
     <string name="cd_notice_close">Tutup pemberitahuan ini</string>
 
     <!-- Whether a wallet counts in the total balance -->

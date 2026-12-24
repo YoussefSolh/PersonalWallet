@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">সঞ্চয়ের লক্ষ্য</string>
-    <string name="goals_show_all">সঞ্চয়ের সব লক্ষ্য</string>
     <string name="goals_put_aside">জমানো টাকা</string>
     <string name="goals_empty_title">এখনও সঞ্চয়ের কোনো লক্ষ্য নেই</string>
     <string name="goals_empty_message">ছুটি, নতুন ফোন বা দুঃসময়ের জন্য টাকা জমান। এই টাকা আপনার মোট ব্যালেন্সে থাকে, তবে রোজকার ওয়ালেট থেকে আলাদা রাখা হয়।</string>

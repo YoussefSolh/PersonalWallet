@@ -575,7 +575,11 @@
     <string name="recurring_load_failed">No se pudieron cargar tus transacciones recurrentes.</string>
     <string name="recurring_add">Agregar transacción recurrente</string>
     <string name="recurring_backlog_title">¿Agregar transacciones pasadas?</string>
-    <string name="recurring_backlog_message">La fecha que elegiste ya pasó. Transacciones que se agregarán de inmediato por las fechas transcurridas: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">La fecha que elegiste ya pasó, así que se agrega %1$d transacción ahora mismo.</item>
+        <item quantity="many">La fecha que elegiste ya pasó, así que se agregan %1$d de transacciones ahora mismo, una por cada fecha desde entonces.</item>
+        <item quantity="other">La fecha que elegiste ya pasó, así que se agregan %1$d transacciones ahora mismo, una por cada fecha desde entonces.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Agregarlas</string>
     <string name="recurring_edit">Editar transacción recurrente</string>
     <string name="recurring_submit">Agregar</string>
