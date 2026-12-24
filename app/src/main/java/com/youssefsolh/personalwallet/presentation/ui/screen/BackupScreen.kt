@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -337,7 +336,7 @@ private fun FolderCard(state: BackupUiState, isOnlyOnThisPhone: Boolean, enabled
         if (folder == null) {
             Text(stringResource(R.string.backup_folder_message))
             if (!state.isLocked) Hint(stringResource(R.string.backup_folder_not_encrypted))
-            Button(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.backup_folder_choose))
             }
         } else {
@@ -363,7 +362,7 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boo
             Text(stringResource(R.string.backup_folder_choose_again))
         }
     }
-    Button(onClick = actions.onBackUpToFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = actions.onBackUpToFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.backup_now))
     }
     IntervalChoice(state.folder.settings.interval, actions.onFolderIntervalSelected)
@@ -397,7 +396,7 @@ private fun DriveCard(state: BackupUiState, enabled: Boolean, actions: BackupAct
         if (state.driveAccount == null) {
             if (state.drive.isAutomatic) Text(stringResource(R.string.drive_auto_stopped), color = MaterialTheme.colorScheme.error)
             Text(stringResource(R.string.drive_connect_message))
-            Button(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.drive_connect))
             }
         } else {
@@ -415,7 +414,7 @@ private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boole
         LastBackup(state.drive)
     }
     if (state.needsPermission) DrivePermission(enabled, onAllow = actions.onConnectDrive) else PlaceProblems(state.drive, state.isAutoBackupHeld)
-    Button(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.backup_now))
     }
     IntervalChoice(state.drive.settings.interval, actions.onDriveIntervalSelected)

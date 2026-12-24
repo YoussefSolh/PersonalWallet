@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.backup.folder
 import android.content.ContentResolver
 import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import com.youssefsolh.personalwallet.data.photos.isStorageFull
@@ -174,8 +175,13 @@ class DocumentFolder(
         }
 
         private fun <T> query(address: Uri, vararg columns: String, read: (Cursor) -> T): T {
-            val cursor = resolver.query(address, columns, null, null, null) ?: throw FileNotFoundException("No answer to a query")
-            return cursor.use(read)
+            // Since Android 8 folders are asked in this way. The older one is only translated into it
+            val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                resolver.query(address, columns, null, null)
+            } else {
+                resolver.query(address, columns, null, null, null)
+            }
+            return (cursor ?: throw FileNotFoundException("No answer to a query")).use(read)
         }
     }
 

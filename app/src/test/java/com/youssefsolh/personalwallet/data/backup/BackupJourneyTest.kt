@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.repository.CheckResult
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.testutil.FakeDocuments
 import com.youssefsolh.personalwallet.testutil.FakeDocuments.Step
 import com.youssefsolh.personalwallet.testutil.TestPhone
@@ -170,6 +171,49 @@ class BackupJourneyTest {
         assertThat(backups).hasSize(1)
         assertThat(photosThere).hasSize(3)
         assertThat(old.health().newest?.photosToCome).isEqualTo(0)
+    }
+
+    /** Its number of calls depends on how the app works, so the test goes on until none has failed. */
+    @Test
+    fun `whatever call of a night's run fails, the older backup stays, and the next night makes up for it`() = runBlocking {
+        for (authority in listOf(FakeDocuments.STORAGE, FakeDocuments.CLOUD)) {
+            var failing = 0
+            while (failsAt(failing, authority)) failing++
+            assertThat(failing).isAtLeast(10)
+        }
+    }
+
+    /** Returns false when the run has fewer calls. */
+    private suspend fun failsAt(number: Int, authority: String): Boolean {
+        val case = "$authority, call $number"
+        val documents = FakeDocuments.install(File(space.root, case), authority)
+        val phone = phone(case).apply {
+            begin()
+            enter("Lunch", pictures[0])
+            chooseFolder(documents.tree)
+            backUp()
+            now += DAY
+            enter("Shoes", pictures[1])
+        }
+        val before = documents.names
+        var calls = 0
+        documents.before = { if (calls++ == number) throw IllegalStateException("The app behind the folder has crashed") }
+        phone.backUp()
+        documents.before = {}
+        if (calls <= number) return false
+
+        suspend fun backups() = phone.folder.storage().let { storage -> phone.keeper.list(storage).getOrThrow().filter { it.isWhole }.map { storage.read(it) } }
+        assertWithMessage(case).that(documents.names).containsAtLeastElementsIn(before)
+        // Whatever counts as a backup can be read
+        backups().forEach { BackupFormat.decode(String(it)) }
+
+        phone.now += DAY
+        assertWithMessage(case).that(phone.backUp()).isEqualTo(Outcome.DONE)
+        assertWithMessage(case).that(BackupFormat.decode(String(backups().first())).transactions.map { it.description }).containsExactly("Lunch", "Shoes")
+        assertWithMessage(case).that(documents.childrenOf(documents.find("wallet-backup-photos")!!.id)).hasSize(2)
+        assertWithMessage(case).that(documents.names.filter { it.endsWith(".unfinished") }).isEmpty()
+        assertWithMessage(case).that(phone.health().warning).isNull()
+        return true
     }
 
     @Test
