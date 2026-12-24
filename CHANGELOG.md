@@ -15,6 +15,8 @@ What each version means for the people who use the app. The form follows
 - In reports a category opens up into its subcategories, and each number leads to its transactions.
 - A wallet can be left out of the total. Wallets without an exchange rate are named under it.
 - About once a month the app checks the balances and its data file, and says so if something is wrong.
+- Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
+  files of ten other apps, and shows everything before it is added. The last import can be undone.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
   as spent.
@@ -48,6 +50,10 @@ What each version means for the people who use the app. The form follows
 - A wallet whose currency has no exchange rate is left out of the total, and the app says so. It
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
+
+### Fixed
+
+- Settling a debt with a wallet that was deleted names the amount that really comes back.
 
 ## [0.1.2] - 2026-12-24
 

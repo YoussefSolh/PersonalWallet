@@ -48,7 +48,7 @@ class MainFlowTest {
 
     private fun field(@StringRes id: Int): SemanticsMatcher = hasText(text(id)) and hasSetTextAction()
 
-    private fun waitFor(matcher: SemanticsMatcher) = rule.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)
+    private fun waitFor(matcher: SemanticsMatcher) = rule.waitFor(matcher, TIMEOUT_MS)
 
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)

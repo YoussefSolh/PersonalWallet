@@ -34,6 +34,7 @@ the app behaves the way it does.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.
 - **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
   A restore can be undone for 7 days. Google is involved only if you use Drive.
+- **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
 - **Export** of transactions to CSV.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, and a button that deletes all your
   data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone, and when.

@@ -1,0 +1,6 @@
+(1)Type,(2)Date,(3)Item or Payee,(4)Amount,(5)Parent Category,(6)Category,(7)Account Type,(8)Account,(9)Notes,(10) Label,(11) Status,(12) Split
+e,7/9/2026,Electricity,63.64,Household,Power,Bank,Checking,,,R,
+i,7/8/2026 08:15 AM,Refund,41.46,Others,Refunds,Bank,Checking,,,C,
+t,7/12/2026 11:59PM,Reserve,-100.00,(Transfer),(Transfer),Bank,Checking,,,C,
+t,7/12/2026 11:59PM,Reserve,100.00,(Transfer),(Transfer),Bank,Savings,,,R,
+e,7/25/2026,Groceries,16.00,Food,Groceries,Bank,Checking,,,,
