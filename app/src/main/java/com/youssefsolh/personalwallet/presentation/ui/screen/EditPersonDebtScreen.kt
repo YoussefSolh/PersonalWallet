@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.people.NameSuggestions
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
@@ -62,6 +63,8 @@ class EditPersonDebtActions(
 fun EditPersonDebtScreen(
     onNavigateBack: () -> Unit,
     debtId: String? = null,
+    /** The name a new debt starts with. */
+    person: String? = null,
     onAddOwnCurrency: () -> Unit = {},
     /** A currency that was added on the way, to be chosen now. */
     newCurrencyCode: String? = null,
@@ -71,7 +74,7 @@ fun EditPersonDebtScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnNewCurrencyUsed by rememberUpdatedState(onNewCurrencyUsed)
-    LaunchedEffect(debtId) { viewModel.start(debtId) }
+    LaunchedEffect(debtId) { viewModel.start(debtId, person) }
     LaunchedEffect(newCurrencyCode) {
         if (newCurrencyCode != null) {
             viewModel.onCurrencyAdded(newCurrencyCode)
@@ -143,6 +146,7 @@ fun EditPersonDebtContent(
             label = stringResource(R.string.debt_person_label),
             error = state.personError
         )
+        NameSuggestions(known = state.knownPeople, typed = state.person, onChosen = actions.onPersonChanged)
         if (!state.isEditMode) MoneyFields(state, actions, onChooseCurrency)
         FormTextField(
             value = state.description,

@@ -130,7 +130,7 @@ fun PlanningContent(
                 title = R.string.debts_title,
                 part = state.debts,
                 start = R.string.planning_start_debt,
-                onStart = { onOpen(AddPersonDebtRoute) },
+                onStart = { onOpen(AddPersonDebtRoute()) },
                 onShowAll = { onOpen(DebtsRoute) }
             ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
 

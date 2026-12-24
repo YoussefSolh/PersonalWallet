@@ -92,6 +92,12 @@ class MoneyStyleTest {
         assertThat(samples.first().style().compose("84.30", '-', "ج.م")).isEqualTo("-\u2068ج.م\u2069\u00A084.30")
     }
 
+    /** A symbol that was copied from another app can come with marks around it that nobody sees. */
+    @Test
+    fun `a symbol with invisible marks is a symbol like others`() {
+        assertThat(samples.first().style().compose("5", null, "\u2068ج.م\u2069").readable()).isEqualTo("ج.م 5")
+    }
+
     @Test
     fun `an unfinished number is shown as far as it goes`() {
         val spain = samples.single { it.language == "es-ES" }.style()

@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,6 +41,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,12 +51,14 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.usecase.DeletedPayment
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
@@ -65,6 +67,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.viewmodel.PaymentForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtUiState
@@ -79,6 +82,7 @@ class PersonDebtActions(
     val onPaymentDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSavePayment: () -> Unit = {},
     val onDeletePayment: (paymentId: String) -> Unit = {},
+    val onRestorePayment: (DeletedPayment) -> Unit = {},
     val onDelete: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -88,9 +92,11 @@ fun PersonDebtScreen(
     debtId: String,
     onNavigateBack: () -> Unit,
     onEdit: (debtId: String) -> Unit,
+    onOpenPerson: (name: String) -> Unit,
     viewModel: PersonDebtViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val hasPaymentChanges by viewModel.hasPaymentChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     LaunchedEffect(debtId) { viewModel.start(debtId) }
     LaunchedEffect(state.isDeleted) {
@@ -106,6 +112,7 @@ fun PersonDebtScreen(
             onPaymentDatePicked = viewModel::onPaymentDatePicked,
             onSavePayment = viewModel::savePayment,
             onDeletePayment = viewModel::deletePayment,
+            onRestorePayment = viewModel::restorePayment,
             onDelete = viewModel::delete,
             onMessageShown = viewModel::clearMessage
         )
@@ -115,6 +122,8 @@ fun PersonDebtScreen(
         actions = actions,
         onNavigateBack = onNavigateBack,
         onEdit = { onEdit(debtId) },
+        onOpenPerson = onOpenPerson,
+        hasPaymentChanges = hasPaymentChanges,
         photos = { RecordPhotos(debtId) }
     )
 }
@@ -127,12 +136,21 @@ fun PersonDebtContent(
     actions: PersonDebtActions,
     onNavigateBack: () -> Unit,
     onEdit: () -> Unit,
+    onOpenPerson: (name: String) -> Unit = {},
+    /** Something on the form for a payment would be lost. */
+    hasPaymentChanges: Boolean = false,
     photos: (@Composable () -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+    SnackbarMessageEffect(
+        message = state.message,
+        snackbarHostState = snackbarHostState,
+        onConsumed = actions.onMessageShown,
+        actionLabel = state.undoable?.let { stringResource(R.string.action_undo) },
+        actionKey = state.undoable,
+        onAction = { state.undoable?.let(actions.onRestorePayment) }
+    )
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
-    var deletingPaymentId by rememberSaveable { mutableStateOf<String?>(null) }
     val row = state.row
 
     Scaffold(
@@ -173,6 +191,7 @@ fun PersonDebtContent(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .inTheMiddle()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -183,6 +202,14 @@ fun PersonDebtContent(
                         enabled = !state.isBusy,
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.debt_payment_add)) }
+                }
+                TextButton(onClick = { onOpenPerson(row.item.debt.person) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.person_all_debts, row.item.debt.person),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
                 }
                 if (photos != null) {
                     SectionHeading(stringResource(R.string.photos_title))
@@ -196,14 +223,20 @@ fun PersonDebtContent(
                     )
                 }
                 row.item.payments.forEach { payment ->
-                    PaymentRow(payment, row.unit, enabled = !state.isBusy) { deletingPaymentId = payment.id }
+                    PaymentRow(payment, row.unit, enabled = !state.isBusy) { actions.onDeletePayment(payment.id) }
                 }
             }
         }
     }
 
-    if (row != null) {
-        state.payment?.let { form -> PaymentDialog(form, row, state, actions) }
+    if (row != null && state.payment != null) {
+        FormDialog(
+            title = stringResource(R.string.debt_payment_add),
+            hasChanges = hasPaymentChanges,
+            isBusy = state.isBusy,
+            onSave = actions.onSavePayment,
+            onClose = actions.onClosePayment
+        ) { PaymentFields(state.payment, row, state.wallets, actions) }
     }
     if (confirmingDelete) {
         ConfirmDialog(
@@ -216,19 +249,6 @@ fun PersonDebtContent(
                 actions.onDelete()
             },
             onDismiss = { confirmingDelete = false }
-        )
-    }
-    deletingPaymentId?.let { id ->
-        ConfirmDialog(
-            title = stringResource(R.string.debt_payment_delete_title),
-            message = stringResource(R.string.debt_payment_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingPaymentId = null
-                actions.onDeletePayment(id)
-            },
-            onDismiss = { deletingPaymentId = null }
         )
     }
 }
@@ -319,51 +339,33 @@ private fun PaymentRow(payment: DebtPayment, unit: MoneyUnit, enabled: Boolean, 
     }
 }
 
+/** What a payment consists of. In a dialog on the page of the debt. */
 @Composable
-private fun PaymentDialog(form: PaymentForm, row: PersonDebtRow, state: PersonDebtUiState, actions: PersonDebtActions) {
+internal fun PaymentFields(form: PaymentForm, row: PersonDebtRow, wallets: List<Wallet>, actions: PersonDebtActions) {
     var choosingDate by rememberSaveable { mutableStateOf(false) }
     val lent = row.item.debt.direction == DebtDirection.LENT
-    AlertDialog(
-        onDismissRequest = { if (!state.isBusy) actions.onClosePayment() },
-        title = { Text(stringResource(R.string.debt_payment_add)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AmountField(
-                    value = form.amount,
-                    onValueChange = actions.onPaymentAmountChanged,
-                    label = stringResource(R.string.transaction_amount_label),
-                    unit = row.unit,
-                    error = form.amountError,
-                    imeAction = ImeAction.Done
-                )
-                WalletDropdown(
-                    label = stringResource(if (lent) R.string.transfer_to_label else R.string.transfer_from_label),
-                    selected = state.wallets.firstOrNull { it.id == form.walletId },
-                    wallets = state.wallets,
-                    onSelected = { actions.onPaymentWalletSelected(it) },
-                    noneLabel = stringResource(R.string.debt_no_wallet),
-                    onNoneSelected = { actions.onPaymentWalletSelected(null) }
-                )
-                PickerField(
-                    label = stringResource(R.string.transaction_date_label),
-                    value = formatDate(form.date),
-                    placeholder = "",
-                    onClick = { choosingDate = true },
-                    trailingIcon = Icons.Default.CalendarToday
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = actions.onSavePayment, enabled = !state.isBusy) { Text(stringResource(R.string.action_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = actions.onClosePayment, enabled = !state.isBusy) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
+    AmountField(
+        value = form.amount,
+        onValueChange = actions.onPaymentAmountChanged,
+        label = stringResource(R.string.transaction_amount_label),
+        unit = row.unit,
+        error = form.amountError,
+        imeAction = ImeAction.Done
+    )
+    WalletDropdown(
+        label = stringResource(if (lent) R.string.transfer_to_label else R.string.transfer_from_label),
+        selected = wallets.firstOrNull { it.id == form.walletId },
+        wallets = wallets,
+        onSelected = { actions.onPaymentWalletSelected(it) },
+        noneLabel = stringResource(R.string.debt_no_wallet),
+        onNoneSelected = { actions.onPaymentWalletSelected(null) }
+    )
+    PickerField(
+        label = stringResource(R.string.transaction_date_label),
+        value = formatDate(form.date),
+        placeholder = "",
+        onClick = { choosingDate = true },
+        trailingIcon = Icons.Default.CalendarToday
     )
     if (choosingDate) {
         DayPickerDialog(initial = form.date, onPicked = actions.onPaymentDatePicked, onDismiss = { choosingDate = false })
