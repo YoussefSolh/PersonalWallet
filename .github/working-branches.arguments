@@ -1,0 +1,12 @@
+testDebugUnitTest
+--tests
+*SymbolProbeTest*
+--tests
+*AmountFieldTest*
+--tests
+*FirstDayTest*
+--tests
+*FirstMonthTest*
+--tests
+*ChartScaleTest*
+--continue

@@ -188,7 +188,7 @@
     <string name="wallet_no_results_message">Coba kata pencarian lain atau ubah filter.</string>
     <string name="wallet_clear_filters">Hapus pencarian dan filter</string>
     <string name="wallet_delete_title">Hapus dompet?</string>
-    <string name="wallet_delete_message">“%1$s” beserta pemasukan dan pengeluarannya akan dihapus. Transfer dari dan ke dompet lain tetap disimpan agar saldo dompet lain tetap benar.</string>
+    <string name="wallet_delete_message">“%1$s” beserta pemasukan dan pengeluarannya akan dihapus secara permanen. Transfer dari dan ke dompet lain tetap disimpan agar saldo dompet lain tetap benar.</string>
     <string name="wallet_delete_failed">Tidak dapat menghapus dompet.</string>
     <string name="wallet_deleted_name">Dompet terhapus</string>
     <string name="wallet_filter_title">Filter transaksi</string>

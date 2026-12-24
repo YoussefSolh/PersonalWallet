@@ -190,7 +190,7 @@
     <string name="wallet_no_results_message">Tente outra busca ou mude os filtros.</string>
     <string name="wallet_clear_filters">Limpar busca e filtros</string>
     <string name="wallet_delete_title">Apagar carteira?</string>
-    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
+    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas para sempre. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
     <string name="wallet_delete_failed">Não foi possível apagar a carteira.</string>
     <string name="wallet_deleted_name">Carteira apagada</string>
     <string name="wallet_filter_title">Filtrar transações</string>

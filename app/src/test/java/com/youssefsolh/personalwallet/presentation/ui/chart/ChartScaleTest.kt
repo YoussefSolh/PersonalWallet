@@ -84,4 +84,15 @@ class ChartScaleTest {
         assertThat(magnitude("99999999")).isEqualTo(ChartScale.Magnitude.TEN_THOUSANDS)
         assertThat(magnitude("100000000")).isEqualTo(ChartScale.Magnitude.HUNDRED_MILLIONS)
     }
+
+    @Test
+    fun `Hindi and Bengali count in lakhs and crores`() {
+        fun magnitude(value: String) = ChartScale.magnitudeFor(BigDecimal(value), inLakhs = true)
+        assertThat(magnitude("9999")).isEqualTo(ChartScale.Magnitude.ONES)
+        assertThat(magnitude("99999")).isEqualTo(ChartScale.Magnitude.THOUSANDS)
+        assertThat(magnitude("100000")).isEqualTo(ChartScale.Magnitude.LAKHS)
+        assertThat(magnitude("9999999")).isEqualTo(ChartScale.Magnitude.LAKHS)
+        assertThat(magnitude("10000000")).isEqualTo(ChartScale.Magnitude.CRORES)
+        assertThat(ChartScale.inMagnitude(BigDecimal("1250000"), ChartScale.Magnitude.LAKHS)).isEqualTo(BigDecimal("12.5"))
+    }
 }
