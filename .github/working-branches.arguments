@@ -1,0 +1,5 @@
+testDebugUnitTest
+--tests
+*WidgetLayoutTest
+--tests
+*LookPicturesTest
