@@ -13,6 +13,12 @@ interface BackupLock {
     /** Whether new copies are locked with a password. */
     val isOn: Flow<Boolean>
 
+    /**
+     * Tells how backups are locked now from how they were at another time: a text that is another one after each change of
+     * the password, and null while there is none.
+     */
+    suspend fun mark(): String?
+
     /** Encrypts what is written, or returns [out] as it is while there is no password. Closing it closes [out]. */
     suspend fun seal(out: OutputStream): OutputStream
 

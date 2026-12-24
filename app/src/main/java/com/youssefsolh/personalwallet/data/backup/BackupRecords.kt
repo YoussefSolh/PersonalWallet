@@ -93,13 +93,6 @@ class BackupRecords @Inject constructor(private val settings: DataStore<Preferen
         settings.edit { if (count == 0) it.remove(photosKey(id)) else it[photosKey(id)] = count }
     }
 
-    /** The next backup is made everywhere, also when no data has changed: from now on it is locked in another way. */
-    suspend fun forgetContents() {
-        settings.edit { stored ->
-            stored.asMap().keys.filter { it.name.startsWith(CONTENT) }.forEach { stored.remove(it) }
-        }
-    }
-
     /** For a place that the user has changed for another. */
     suspend fun forget(id: String) {
         settings.edit { stored ->
@@ -160,11 +153,10 @@ class BackupRecords @Inject constructor(private val settings: DataStore<Preferen
         private val RESTORED_FROM = stringPreferencesKey("backup_restored_from")
         private val RESTORED_TIME = longPreferencesKey("backup_restored_time")
 
-        private const val CONTENT = "backup_content_"
         private val json = Json { ignoreUnknownKeys = true }
 
         private fun nameKey(id: String) = stringPreferencesKey("backup_name_$id")
-        private fun contentKey(id: String) = stringPreferencesKey(CONTENT + id)
+        private fun contentKey(id: String) = stringPreferencesKey("backup_content_$id")
         private fun doubtfulKey(id: String) = stringSetPreferencesKey("backup_doubtful_$id")
         private fun checkedKey(id: String) = longPreferencesKey("backup_checked_$id")
         private fun photosKey(id: String) = intPreferencesKey("backup_photos_to_come_$id")

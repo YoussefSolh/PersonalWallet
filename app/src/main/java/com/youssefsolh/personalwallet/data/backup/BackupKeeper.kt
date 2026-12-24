@@ -64,11 +64,13 @@ class BackupKeeper @Inject constructor(
     }
 
     private suspend fun save(storage: BackupStorage, id: String, backup: BackupData): Saved {
-        val isLocked = lock.isOn.first()
-        val content = contentOf(backup, isLocked)
+        // Before it is locked. If the password is changed in this very moment, the next run finds that this backup is out of date
+        val lockMark = lock.mark()
+        val content = contentOf(backup, lockMark)
         val newest = records.newest(id)
         val last = newest?.let { look(storage).getOrThrow().find { backup -> backup.name == it.name } }
-        if (last != null && last.isWhole && newest.content == content) {
+        // Nobody can say how old one from the future is, because the clock was wrong. So it does not do
+        if (last != null && last.isWhole && last.time <= now() + DAY_MILLIS && newest.content == content) {
             records.noteNothingToAdd(id, now())
             return Saved(last, isNew = false)
         }
@@ -77,7 +79,7 @@ class BackupKeeper @Inject constructor(
             ByteArrayOutputStream().also { out -> lock.seal(out).use { BackupFormat.write(backup, it) } }.toByteArray()
         }
         if (bytes.size > MAX_BYTES) throw DomainException(DomainError.BACKUP_TOO_LARGE, "More than $MAX_BYTES bytes")
-        val added = storage.add(bytes, backup.timestamp, isLocked)
+        val added = storage.add(bytes, backup.timestamp, isLocked = lockMark != null)
         // The place has said before that it had the whole backup, and that was not so. What it says now has to be seen
         val isProven = last == null || last.isWhole
         // Read from a damaged file, it may not have everything
@@ -90,9 +92,15 @@ class BackupKeeper @Inject constructor(
         return Saved(added, isNew = true)
     }
 
-    /** Tells a backup from one with other content, and from one that is not locked in the same way. */
-    private suspend fun contentOf(backup: BackupData, isLocked: Boolean): String =
-        withContext(Dispatchers.Default) { BackupFingerprint.of(backup) } + if (isLocked) LOCKED else ""
+    /** Tells a backup from one with other content, and from one that opens with another password or without any. */
+    private suspend fun contentOf(backup: BackupData, lockMark: String?): String =
+        withContext(Dispatchers.Default) { BackupFingerprint.of(backup) } + LOCKED_BY + lockMark.orEmpty()
+
+    /** Whether the newest backup of this phone in the place called [id] opens in the way that new ones do. */
+    suspend fun opensLikeNewOnes(id: String): Boolean {
+        val newest = records.newest(id) ?: return true
+        return newest.content.substringAfter(LOCKED_BY, missingDelimiterValue = "") == lock.mark().orEmpty()
+    }
 
     /**
      * All backups in [storage], the newest first. The app of a cloud service may go on calling a new file empty until it
@@ -114,7 +122,11 @@ class BackupKeeper @Inject constructor(
      * is remembered: the user may have deleted the newest, or it did not arrive after all.
      */
     suspend fun look(storage: BackupStorage): Result<List<StoredBackup>> = list(storage).onSuccess { backups ->
-        records.correctTime(storage.recordId(), backups.filter { it.isOwn && it.isWhole }.maxOfOrNull { it.time })
+        val id = storage.recordId()
+        val good = backups.filter { it.isOwn && it.isWhole }
+        // One with a later time than the last was made while the clock was wrong
+        val last = records.newest(id)?.name
+        records.correctTime(id, (good.find { it.name == last } ?: good.maxByOrNull { it.time })?.time)
     }
 
     /** Each phone clears away its own: one with little on it must not push out the other's. */
@@ -192,7 +204,7 @@ class BackupKeeper @Inject constructor(
         if (left.isEmpty() && there.all { it.name in needed }) return
         val newest = records.newest(id) ?: return
         // Something has changed since that was made, so it may need photos that the data does not need any more
-        if (newest.content != contentOf(backup, lock.isOn.first())) return
+        if (newest.content != contentOf(backup, lock.mark())) return
         val backups = storage.backups()
         val decision = UnneededPhotos.decide(
             there = there.mapTo(mutableSetOf()) { it.name },
@@ -208,7 +220,7 @@ class BackupKeeper @Inject constructor(
 
     private companion object {
         const val TAG = "BackupKeeper"
-        const val LOCKED = " locked"
+        const val LOCKED_BY = " "
         const val SENT_WITHIN_MILLIS = DAY_MILLIS / 2
 
         /** For what is sent and what is read, so that nothing is saved that could not be read again. */

@@ -207,10 +207,14 @@ object AutoBackupRule {
     private val EARLY = TimeUnit.HOURS.toMillis(6)
     private val LATE = TimeUnit.HOURS.toMillis(12)
 
-    /** [lastTime] is when the last backup was made, also one by hand, or when there was nothing to add to it. */
-    fun isDue(settings: AutoBackupSettings, isHeld: Boolean, lastTime: Long?, now: Long): Boolean {
+    /**
+     * [lastTime] is when the last backup was made, also one by hand, or when there was nothing to add to it. Without
+     * [opensLikeNewOnes] it opens with a password that the user has changed since. They may have forgotten that one, so
+     * the next backup does not wait for its day.
+     */
+    fun isDue(settings: AutoBackupSettings, isHeld: Boolean, lastTime: Long?, now: Long, opensLikeNewOnes: Boolean = true): Boolean {
         if (settings.interval == AutoBackupInterval.OFF || isHeld) return false
-        return lastTime == null || now - lastTime >= settings.interval.millis - EARLY || lastTime > now
+        return !opensLikeNewOnes || lastTime == null || now - lastTime >= settings.interval.millis - EARLY || lastTime > now
     }
 
     /** Whether the system has had its chance and has not let one run, or it did not work. */
@@ -242,7 +246,9 @@ class AutoBackupRun @Inject constructor(
     private suspend fun run(target: AutoBackupTarget, now: Long, isLastTry: Boolean, photosOnly: Boolean): Outcome {
         val settingsId = target.settingsId()
         val isHeld = preferences.isAutoBackupHeld()
-        val isDue = !photosOnly && AutoBackupRule.isDue(preferences.autoBackup(settingsId).first(), isHeld, records.lastTime(settingsId), now)
+        val settings = preferences.autoBackup(settingsId).first()
+        val isDue = !photosOnly &&
+            AutoBackupRule.isDue(settings, isHeld, records.lastTime(settingsId), now, opensLikeNewOnes = keeper.opensLikeNewOnes(settingsId))
         // The run before may have been stopped in the middle of the photos
         val goesOn = !isHeld && records.times(settingsId).first().photosToCome > 0
         if (!isDue && !goesOn && !photosOnly) return Outcome.NOT_DUE

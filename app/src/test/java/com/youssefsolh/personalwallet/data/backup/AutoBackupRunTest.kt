@@ -82,6 +82,7 @@ class AutoBackupRunTest {
             records.notePhotosToCome(id, 0)
             Result.success(Unit)
         }
+        coEvery { keeper.opensLikeNewOnes(any()) } returns true
         every { preferences.isAutoBackupHeld() } returns false
         every { preferences.autoBackup(any()) } answers {
             val id = firstArg<String>()
