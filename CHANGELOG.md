@@ -20,6 +20,10 @@ What each version means for the people who use the app. The form follows
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
 
+### Fixed
+
+- Settling a debt with a wallet that was deleted names the amount that really comes back.
+
 ## [0.1.2] - 2026-12-24
 
 ### Fixed
