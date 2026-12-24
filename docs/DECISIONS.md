@@ -80,7 +80,8 @@ fine, but it should be made on purpose.
   the app is still empty.
 - **Backup files can be read by anyone who has them.** The app says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
-  that it can be undone.
+  that it can be undone. Several restores are undone one after the other, the last one first, so
+  the way back to one's own data stays open after trying two wrong copies.
 - **Google Drive is only a place for copies.** The app asks for permission when "Connect Google
   Drive" is tapped and never before, for its own hidden folder and nothing else, and remembers
   only the address of the account. Its requests are its own (`DriveClient`), without Google's

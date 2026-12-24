@@ -9,6 +9,8 @@ import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Budget
@@ -60,11 +62,12 @@ class RoomDataTest {
     private val owner: DataOwner = mockk()
     private val runner = RoomTransactionRunner(database, owner)
     private val times = object : BackupTimeStore {
-        val restoredAt = MutableStateFlow<Long?>(null)
+        private val restoredAtOf = mutableMapOf<String, MutableStateFlow<Long?>>()
+        val restoredAt get() = restoreTime("alex")
         override fun lastBackupTime(userId: String) = MutableStateFlow<Long?>(null)
         override suspend fun setLastBackupTime(userId: String, time: Long?) = Unit
-        override fun restoreTime(userId: String) = restoredAt
-        override suspend fun setRestoreTime(userId: String, time: Long?) { restoredAt.value = time }
+        override fun restoreTime(userId: String) = restoredAtOf.getOrPut(userId) { MutableStateFlow(null) }
+        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime(userId).value = time }
         override suspend fun releaseAutoBackup() = Unit
     }
 
@@ -168,6 +171,77 @@ class RoomDataTest {
         assertThat(undone.personDebts).isEqualTo(before.personDebts)
         assertThat(undone.debtPayments).isEqualTo(before.debtPayments)
         assertThat(times.restoredAt.value).isNull()
+    }
+
+    private fun copyWith(wallet: String) = BackupData(
+        wallets = listOf(Wallet(id = "x", name = wallet, balance = BigDecimal.ONE, currency = "USD", openingBalance = BigDecimal.ONE)),
+        transactions = emptyList(),
+        categories = emptyList()
+    )
+
+    private suspend fun walletNames() = wallets.getAllWallets().first().map { it.name }
+
+    @Test
+    fun `several restores are undone one after the other, back to what was there at first`() = runBlocking {
+        transactions.insertTransaction(expense("t", "Lunch", 1L))
+        budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "USD"))
+        val before = backups.createBackup().getOrThrow()
+
+        backups.restoreBackup(copyWith("The wrong copy")).getOrThrow()
+        backups.restoreBackup(copyWith("Another wrong copy")).getOrThrow()
+        assertThat(walletNames()).containsExactly("Another wrong copy")
+
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("The wrong copy")
+        assertThat(times.restoredAt.value).isNotNull()
+
+        backups.undoRestore().getOrThrow()
+        assertThat(backups.createBackup().getOrThrow().copy(timestamp = before.timestamp)).isEqualTo(before)
+        assertThat(times.restoredAt.value).isNull()
+        assertThat((backups.undoRestore().exceptionOrNull() as DomainException).error).isEqualTo(DomainError.NOTHING_TO_UNDO)
+        assertThat(walletNames()).containsExactly("Pocket")
+        Unit
+    }
+
+    @Test
+    fun `a restore into an app that was emptied by hand can bring back what the one before has replaced`() = runBlocking {
+        backups.restoreBackup(copyWith("The wrong copy")).getOrThrow()
+        val restoredAt = times.restoredAt.value
+        wallets.deleteWallet(wallets.getAllWallets().first().single().id)
+        backups.restoreBackup(copyWith("The right copy")).getOrThrow()
+
+        assertThat(times.restoredAt.value).isEqualTo(restoredAt)
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("Pocket")
+        Unit
+    }
+
+    @Test
+    fun `what several restores have replaced goes after a week each`() = runBlocking {
+        val day = 24L * 60 * 60 * 1000
+        backups.restoreBackup(copyWith("First")).getOrThrow()
+        times.setRestoreTime("alex", 100 * day)
+        backups.restoreBackup(copyWith("Second")).getOrThrow()
+        times.setRestoreTime("alex", 105 * day)
+
+        // Of the two only the first one is older than a week
+        backups.deleteExpiredReplacedData(now = 108 * day)
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("First")
+        assertThat(times.restoredAt.value).isNull()
+        assertThat(userData.lastChanges().keys).containsExactly("alex")
+
+        // The clock was wrong for the last one. What is older stays with it, or nobody could get at it
+        times.setRestoreTime("alex", null)
+        backups.restoreBackup(copyWith("Third")).getOrThrow()
+        times.setRestoreTime("alex", 200 * day)
+        backups.restoreBackup(copyWith("Fourth")).getOrThrow()
+        times.setRestoreTime("alex", 10 * day)
+        backups.deleteExpiredReplacedData(now = 201 * day)
+        backups.undoRestore().getOrThrow()
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("First")
+        Unit
     }
 
     @Test

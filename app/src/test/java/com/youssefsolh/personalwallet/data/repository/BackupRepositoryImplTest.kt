@@ -68,12 +68,13 @@ class BackupRepositoryImplTest {
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
     private var autoBackupReleased = false
-    private val restoreTime = MutableStateFlow<Long?>(null)
+    private val restoreTimes = mutableMapOf<String, MutableStateFlow<Long?>>()
+    private val restoreTime get() = backupTimeStore.restoreTime(USER_ID)
     private val backupTimeStore = object : BackupTimeStore {
         override fun lastBackupTime(userId: String) = lastBackupTime
         override suspend fun setLastBackupTime(userId: String, time: Long?) { lastBackupTime.value = time }
-        override fun restoreTime(userId: String) = restoreTime
-        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime.value = time }
+        override fun restoreTime(userId: String) = restoreTimes.getOrPut(userId) { MutableStateFlow(null) }
+        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime(userId).value = time }
         override suspend fun releaseAutoBackup() { autoBackupReleased = true }
     }
     private val google: GoogleAuthorization = mockk()
