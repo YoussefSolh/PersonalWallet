@@ -14,7 +14,23 @@ import java.io.RandomAccessFile
  */
 fun fakeSqlCipher(secret: ByteArray) = SupportSQLiteOpenHelper.Factory { configuration ->
     val file = configuration.context.getDatabasePath(configuration.name!!)
-    LockedDatabase(FrameworkSQLiteOpenHelperFactory().create(configuration), file, secret.contentHashCode())
+    val gentle = SupportSQLiteOpenHelper.Configuration.builder(configuration.context)
+        .name(configuration.name)
+        .callback(LeavesDamagedFiles(configuration.callback))
+        .build()
+    LockedDatabase(FrameworkSQLiteOpenHelperFactory().create(gentle), file, secret.contentHashCode())
+}
+
+/** Android's own SQLite deletes a database when it finds that its file is damaged. SQLCipher does not. */
+private class LeavesDamagedFiles(
+    private val callback: SupportSQLiteOpenHelper.Callback
+) : SupportSQLiteOpenHelper.Callback(callback.version) {
+    override fun onConfigure(db: SupportSQLiteDatabase) = callback.onConfigure(db)
+    override fun onCreate(db: SupportSQLiteDatabase) = callback.onCreate(db)
+    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = callback.onUpgrade(db, oldVersion, newVersion)
+    override fun onDowngrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = callback.onDowngrade(db, oldVersion, newVersion)
+    override fun onOpen(db: SupportSQLiteDatabase) = callback.onOpen(db)
+    override fun onCorruption(db: SupportSQLiteDatabase) = Unit
 }
 
 private class LockedDatabase(

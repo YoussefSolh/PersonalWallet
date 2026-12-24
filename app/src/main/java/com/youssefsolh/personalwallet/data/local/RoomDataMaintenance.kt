@@ -30,15 +30,20 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
 
     private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {
         try {
-            val report = database.openHelper.writableDatabase.query("PRAGMA quick_check")
-                .use { if (it.moveToFirst()) it.getString(0) else null }
-            report.equals("ok", ignoreCase = true)
+            // Once SQLCipher has read a damaged page, it neither reads nor writes anything until the app is
+            // started again, so nobody could make a copy any more. Its own check looks at the file without
+            // that, and has a line for every damaged page. Where there is no SQLCipher, it has none.
+            val damagedPage = firstLine("PRAGMA cipher_integrity_check")
+            damagedPage == null && firstLine("PRAGMA quick_check").equals("ok", ignoreCase = true)
         } catch (e: SQLiteDatabaseCorruptException) {
             // Too damaged to even be looked through
             Log.e(TAG, "Checking the database file failed", e)
             false
         }
     }
+
+    private fun firstLine(question: String): String? =
+        database.openHelper.writableDatabase.query(question).use { if (it.moveToFirst()) it.getString(0) else null }
 
     private companion object {
         const val TAG = "DataMaintenance"
