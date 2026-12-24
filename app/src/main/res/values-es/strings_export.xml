@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_export">Exportar todo</string>
     <string name="settings_export_hint">En tablas que abre cualquier hoja de cálculo</string>
-    <string name="export_all_intro">Todos tus datos en un solo archivo, en tablas que abre cualquier hoja de cálculo. Para ti, para tus impuestos, para tu pareja o para otra aplicación.</string>
+    <string name="export_all_intro">Todos tus datos en un solo archivo, en tablas que abre cualquier hoja de cálculo. Para ti, para tus impuestos, para tu pareja o para otra app.</string>
     <string name="export_period_title">¿Qué transacciones?</string>
     <string name="export_period_last_year">Año pasado</string>
     <string name="export_period_own">Entre dos fechas</string>
@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">Moneda de la otra billetera</string>
     <string name="export_column_in_default">Importe en la moneda predeterminada</string>
     <string name="export_column_default_currency">Moneda predeterminada</string>
-    <string name="export_column_id">ID de la transacción</string>
+    <string name="export_column_id">Código de la transacción</string>
     <string name="export_column_goal">Meta de ahorro</string>
     <string name="export_column_balance_start">Saldo al inicio del período</string>
     <string name="export_column_balance_end">Saldo al final del período</string>

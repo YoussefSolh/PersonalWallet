@@ -207,7 +207,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Ekspor transaksi</string>
-    <string name="export_message">Membuat tabel (file CSV) berisi transaksi yang ditampilkan, yang dapat dibuka di aplikasi spreadsheet. Versi terperinci menambahkan waktu, mata uang, dan kode untuk setiap transaksi.</string>
+    <string name="export_message">Membuat tabel (file CSV) berisi transaksi yang ditampilkan, yang dapat dibuka di aplikasi spreadsheet. Versi terperinci menambahkan waktu, dompet lain pada transfer, jumlah dalam mata uang utama Anda, dan kode untuk setiap transaksi.</string>
     <string name="export_basic">Ringkas</string>
     <string name="export_detailed">Terperinci</string>
     <string name="export_nothing">Tidak ada transaksi untuk diekspor.</string>

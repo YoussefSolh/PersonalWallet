@@ -207,7 +207,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">导出交易</string>
-    <string name="export_message">将当前显示的交易导出为表格（CSV 文件），可用电子表格应用打开。详细版还包含时间、货币和每笔交易的代码。</string>
+    <string name="export_message">将当前显示的交易导出为表格（CSV 文件），可用电子表格应用打开。详细版还包含时间、转账的另一个钱包、按默认货币计算的金额和每笔交易的代码。</string>
     <string name="export_basic">基本版</string>
     <string name="export_detailed">详细版</string>
     <string name="export_nothing">没有可导出的交易。</string>

@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">Mata uang dompet lain</string>
     <string name="export_column_in_default">Jumlah dalam mata uang utama</string>
     <string name="export_column_default_currency">Mata uang utama</string>
-    <string name="export_column_id">ID transaksi</string>
+    <string name="export_column_id">Kode transaksi</string>
     <string name="export_column_goal">Target tabungan</string>
     <string name="export_column_balance_start">Saldo di awal periode</string>
     <string name="export_column_balance_end">Saldo di akhir periode</string>

@@ -209,7 +209,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Exportar transacciones</string>
-    <string name="export_message">Crea una tabla (un archivo CSV) con las transacciones que se muestran, que puedes abrir en una hoja de cálculo. La versión detallada agrega la hora, la moneda y un código para cada transacción.</string>
+    <string name="export_message">Crea una tabla (un archivo CSV) con las transacciones que se muestran, que puedes abrir en una hoja de cálculo. La versión detallada agrega la hora, la otra billetera de las transferencias, el importe en tu moneda predeterminada y un código para cada transacción.</string>
     <string name="export_basic">Básica</string>
     <string name="export_detailed">Detallada</string>
     <string name="export_nothing">No hay transacciones para exportar.</string>

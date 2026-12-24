@@ -17,7 +17,7 @@ What each version means for the people who use the app. The form follows
 - About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
   files of ten other apps, and shows everything before it is added. The last import can be undone.
-- "Export everything" puts your data into one file, as tables that every spreadsheet opens:
+- "Export everything" puts your data into one file, as tables that every spreadsheet app opens:
   transactions, wallets, savings goals, budgets, recurring transactions, debts with their payments,
   categories and currencies. You choose the time and the wallets, and whether photos come along.
 - An expense takes an amount, a tap on a category and Done. The form opens with today's date, the

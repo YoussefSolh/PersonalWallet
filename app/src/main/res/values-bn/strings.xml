@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">লেনদেন এক্সপোর্ট করুন</string>
-    <string name="export_message">এখানে দেখানো লেনদেনগুলোর একটি টেবিল (CSV ফাইল) তৈরি হবে, যা স্প্রেডশিট অ্যাপে খোলা যায়। বিস্তারিত ভার্সনে সময়, মুদ্রা ও প্রতিটি লেনদেনের একটি কোডও থাকে।</string>
+    <string name="export_message">এখানে দেখানো লেনদেনগুলোর একটি টেবিল (CSV ফাইল) তৈরি হবে, যা স্প্রেডশিট অ্যাপে খোলা যায়। বিস্তারিত ভার্সনে সময়, ট্রান্সফারের অন্য ওয়ালেট, ডিফল্ট মুদ্রায় পরিমাণ ও প্রতিটি লেনদেনের একটি কোডও থাকে।</string>
     <string name="export_basic">সাধারণ</string>
     <string name="export_detailed">বিস্তারিত</string>
     <string name="export_nothing">এক্সপোর্ট করার মতো কোনো লেনদেন নেই।</string>

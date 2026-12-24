@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">عملة المحفظة الأخرى</string>
     <string name="export_column_in_default">المبلغ بالعملة الافتراضية</string>
     <string name="export_column_default_currency">العملة الافتراضية</string>
-    <string name="export_column_id">معرّف المعاملة</string>
+    <string name="export_column_id">رمز المعاملة</string>
     <string name="export_column_goal">هدف الادخار</string>
     <string name="export_column_balance_start">الرصيد في بداية الفترة</string>
     <string name="export_column_balance_end">الرصيد في نهاية الفترة</string>

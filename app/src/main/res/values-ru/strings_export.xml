@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">Валюта другого кошелька</string>
     <string name="export_column_in_default">Сумма в основной валюте</string>
     <string name="export_column_default_currency">Основная валюта</string>
-    <string name="export_column_id">Идентификатор операции</string>
+    <string name="export_column_id">Код операции</string>
     <string name="export_column_goal">Цель накоплений</string>
     <string name="export_column_balance_start">Баланс на начало периода</string>
     <string name="export_column_balance_end">Баланс на конец периода</string>

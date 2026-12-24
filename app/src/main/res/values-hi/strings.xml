@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">लेन-देन एक्सपोर्ट करें</string>
-    <string name="export_message">दिख रहे लेन-देन की एक तालिका (CSV फ़ाइल) बनती है, जिसे स्प्रेडशीट ऐप में खोला जा सकता है। विस्तृत फ़ाइल में समय, करेंसी और हर लेन-देन का एक कोड भी होता है।</string>
+    <string name="export_message">दिख रहे लेन-देन की एक तालिका (CSV फ़ाइल) बनती है, जिसे स्प्रेडशीट ऐप में खोला जा सकता है। विस्तृत फ़ाइल में समय, ट्रांसफ़र का दूसरा वॉलेट, डिफ़ॉल्ट करेंसी में रकम और हर लेन-देन का एक कोड भी होता है।</string>
     <string name="export_basic">सामान्य</string>
     <string name="export_detailed">विस्तृत</string>
     <string name="export_nothing">एक्सपोर्ट करने के लिए कोई लेन-देन नहीं है।</string>

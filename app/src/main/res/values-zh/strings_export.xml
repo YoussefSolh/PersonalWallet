@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_export">导出全部数据</string>
-    <string name="settings_export_hint">生成任何电子表格软件都能打开的表格</string>
-    <string name="export_all_intro">把你的所有数据放进一个文件，其中的表格可以用任何电子表格软件打开。可以自己留用，也可以交给税务部门、伴侣或其他应用。</string>
+    <string name="settings_export_hint">生成任何电子表格应用都能打开的表格</string>
+    <string name="export_all_intro">把你的所有数据放进一个文件，其中的表格可以用任何电子表格应用打开。可以自己留用，也可以交给税务部门、伴侣或其他应用。</string>
     <string name="export_period_title">哪些交易？</string>
     <string name="export_period_last_year">去年</string>
     <string name="export_period_own">自选日期</string>
@@ -14,7 +14,7 @@
     <string name="export_wallets_note">这样文件就只涉及你选择的内容。预算是针对所有钱包一起计算的，因此不包含在内。</string>
     <string name="export_photos_title">包含照片</string>
     <string name="export_photos_message">照片会成为普通图片，拿到文件的任何人都能看到。</string>
-    <string name="export_readable">拿到此文件的任何人都能看到内容。为了让任何电子表格软件都能打开，文件没有密码。</string>
+    <string name="export_readable">拿到此文件的任何人都能看到内容。为了让任何电子表格应用都能打开，文件没有密码。</string>
     <string name="export_create">生成文件</string>
     <string name="export_working">正在生成文件</string>
     <string name="export_working_hint">如果取消，不会留下任何内容。</string>
@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">另一个钱包的货币</string>
     <string name="export_column_in_default">默认货币金额</string>
     <string name="export_column_default_currency">默认货币</string>
-    <string name="export_column_id">交易 ID</string>
+    <string name="export_column_id">交易代码</string>
     <string name="export_column_goal">储蓄目标</string>
     <string name="export_column_balance_start">期初余额</string>
     <string name="export_column_balance_end">期末余额</string>
@@ -61,7 +61,7 @@
     <string name="export_readme_all">交易：全部</string>
     <string name="export_readme_period">交易：%1$s 至 %2$s</string>
     <string name="export_readme_wallets">仅涉及：%1$s。预算是针对所有钱包一起计算的，因此这里没有。</string>
-    <string name="export_readme_open">以 .csv 结尾的文件是表格，任何电子表格软件都能打开。如果软件询问：各列用“%1$s”分隔，小数前是“%2$s”，文本编码为 UTF-8。</string>
+    <string name="export_readme_open">以 .csv 结尾的文件是表格，任何电子表格应用都能打开。如果它询问：各列用“%1$s”分隔，小数前是“%2$s”，文本编码为 UTF-8。</string>
     <string name="export_readme_transactions">每笔交易一行，从最早的开始。减号表示钱从该钱包转出或花掉。</string>
     <string name="export_readme_transfers">转账也只占一行，其中还有另一个钱包及其金额。</string>
     <string name="export_readme_kinds">“%1$s”和“%2$s”既不是收入也不是支出，因此不在应用的报表中。</string>

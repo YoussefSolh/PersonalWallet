@@ -32,49 +32,49 @@ internal object OwnTables {
     val formats: List<KnownFormat> = listOf(
         table(
             "date, time, type, wallet, amount, currency, category, subcategory, description, other wallet, amount in other wallet, " +
-                "currency of other wallet, transaction id",
+                "currency of other wallet, transaction code",
             debt = "Debt"
         ),
         table(
-            "日期, 时间, 类型, 钱包, 金额, 货币, 分类, 子分类, 说明, 另一个钱包, 另一个钱包的金额, 另一个钱包的货币, 交易 id",
+            "日期, 时间, 类型, 钱包, 金额, 货币, 分类, 子分类, 说明, 另一个钱包, 另一个钱包的金额, 另一个钱包的货币, 交易代码",
             debt = "债务"
         ),
         table(
-            "तारीख, समय, प्रकार, वॉलेट, रकम, करेंसी, कैटेगरी, सब-कैटेगरी, विवरण, दूसरा वॉलेट, दूसरे वॉलेट में रकम, दूसरे वॉलेट की करेंसी, लेन-देन की id",
+            "तारीख, समय, प्रकार, वॉलेट, रकम, करेंसी, कैटेगरी, सब-कैटेगरी, विवरण, दूसरा वॉलेट, दूसरे वॉलेट में रकम, दूसरे वॉलेट की करेंसी, लेन-देन का कोड",
             debt = "उधार"
         ),
         table(
             "fecha, hora, tipo, billetera, importe, moneda, categoría, subcategoría, descripción, otra billetera, importe en la otra billetera, " +
-                "moneda de la otra billetera, id de la transacción",
+                "moneda de la otra billetera, código de la transacción",
             debt = "Deuda"
         ),
         table(
             "التاريخ, الوقت, النوع, المحفظة, المبلغ, العملة, الفئة, الفئة الفرعية, الوصف, المحفظة الأخرى, المبلغ في المحفظة الأخرى, " +
-                "عملة المحفظة الأخرى, معرّف المعاملة",
+                "عملة المحفظة الأخرى, رمز المعاملة",
             debt = "دين"
         ),
         table(
             "date, heure, type, portefeuille, montant, devise, catégorie, sous-catégorie, description, autre portefeuille, " +
-                "montant dans l'autre portefeuille, devise de l'autre portefeuille, identifiant de la transaction",
+                "montant dans l'autre portefeuille, devise de l'autre portefeuille, code de la transaction",
             debt = "Dette"
         ),
         table(
-            "তারিখ, সময়, ধরন, ওয়ালেট, পরিমাণ, মুদ্রা, ক্যাটাগরি, সাব-ক্যাটাগরি, বিবরণ, অন্য ওয়ালেট, অন্য ওয়ালেটে পরিমাণ, অন্য ওয়ালেটের মুদ্রা, লেনদেনের আইডি",
+            "তারিখ, সময়, ধরন, ওয়ালেট, পরিমাণ, মুদ্রা, ক্যাটাগরি, সাব-ক্যাটাগরি, বিবরণ, অন্য ওয়ালেট, অন্য ওয়ালেটে পরিমাণ, অন্য ওয়ালেটের মুদ্রা, লেনদেনের কোড",
             debt = "ধার"
         ),
         table(
             "data, hora, tipo, carteira, valor, moeda, categoria, subcategoria, descrição, outra carteira, valor na outra carteira, " +
-                "moeda da outra carteira, id da transação",
+                "moeda da outra carteira, código da transação",
             debt = "Dívida"
         ),
         table(
             "дата, время, тип, кошелёк, сумма, валюта, категория, подкатегория, описание, другой кошелёк, сумма в другом кошельке, " +
-                "валюта другого кошелька, идентификатор операции",
+                "валюта другого кошелька, код операции",
             debt = "Долг"
         ),
         table(
             "tanggal, jam, jenis, dompet, jumlah, mata uang, kategori, subkategori, keterangan, dompet lain, jumlah di dompet lain, " +
-                "mata uang dompet lain, id transaksi",
+                "mata uang dompet lain, kode transaksi",
             debt = "Utang"
         )
     )

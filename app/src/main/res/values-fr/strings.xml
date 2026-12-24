@@ -209,7 +209,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Exporter les transactions</string>
-    <string name="export_message">Crée un tableau (un fichier CSV) des transactions affichées, que vous pouvez ouvrir dans un tableur. La version détaillée ajoute l\'heure, la devise et un code pour chaque transaction.</string>
+    <string name="export_message">Crée un tableau (un fichier CSV) des transactions affichées, que vous pouvez ouvrir dans un tableur. La version détaillée ajoute l\'heure, l\'autre portefeuille des transferts, le montant dans votre devise par défaut et un code pour chaque transaction.</string>
     <string name="export_basic">Simple</string>
     <string name="export_detailed">Détaillée</string>
     <string name="export_nothing">Il n\'y a aucune transaction à exporter.</string>

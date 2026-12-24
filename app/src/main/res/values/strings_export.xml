@@ -3,10 +3,10 @@
 <resources>
     <!-- The row in Settings, and the title of the screen -->
     <string name="settings_export">Export everything</string>
-    <string name="settings_export_hint">As tables that every spreadsheet opens</string>
+    <string name="settings_export_hint">As tables that every spreadsheet app opens</string>
 
     <!-- Choosing what goes into the file -->
-    <string name="export_all_intro">All your data in one file, as tables that every spreadsheet opens. For yourself, your tax office, a partner or another app.</string>
+    <string name="export_all_intro">All your data in one file, as tables that every spreadsheet app opens. For yourself, your tax office, a partner or another app.</string>
     <string name="export_period_title">Which transactions?</string>
     <string name="export_period_last_year">Last year</string>
     <string name="export_period_own">Between two dates</string>
@@ -19,7 +19,7 @@
     <string name="export_wallets_note">The file is then only about the ones you chose. Budgets count for all wallets together, so they are not in it.</string>
     <string name="export_photos_title">With photos</string>
     <string name="export_photos_message">They are then normal pictures, and anyone who gets the file can look at them.</string>
-    <string name="export_readable">Anyone who gets this file can read it. It has no password, so that every spreadsheet can open it.</string>
+    <string name="export_readable">Anyone who gets this file can read it. It has no password, so that every spreadsheet app can open it.</string>
     <string name="export_create">Create file</string>
 
     <!-- While the file is made, and when it is there -->
@@ -51,7 +51,7 @@
     <string name="export_column_other_currency">Currency of other wallet</string>
     <string name="export_column_in_default">Amount in default currency</string>
     <string name="export_column_default_currency">Default currency</string>
-    <string name="export_column_id">Transaction ID</string>
+    <string name="export_column_id">Transaction code</string>
 
     <!-- Above the columns of the other tables -->
     <string name="export_column_goal">Savings goal</string>
@@ -86,7 +86,7 @@
     <!-- %1$s: names of wallets -->
     <string name="export_readme_wallets">Only about: %1$s. Budgets count for all wallets together, so they are not here.</string>
     <!-- %1$s: a comma or a semicolon, %2$s: a point or a comma -->
-    <string name="export_readme_open">The files that end in .csv are tables. Every spreadsheet can open them. If it asks: “%1$s” separates the columns, “%2$s” comes before the decimals, and the text is UTF-8.</string>
+    <string name="export_readme_open">The files that end in .csv are tables. Every spreadsheet app can open them. If it asks: “%1$s” separates the columns, “%2$s” comes before the decimals, and the text is UTF-8.</string>
     <string name="export_readme_transactions">One line for each transaction, the oldest first. A minus means that the money left the wallet.</string>
     <string name="export_readme_transfers">A transfer is one line, too. It also has the other wallet and the amount there.</string>
     <!-- %1$s and %2$s: kinds of transactions, “Balance adjustment” and “Debt” -->

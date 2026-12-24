@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">Devise de l\'autre portefeuille</string>
     <string name="export_column_in_default">Montant dans la devise par défaut</string>
     <string name="export_column_default_currency">Devise par défaut</string>
-    <string name="export_column_id">Identifiant de la transaction</string>
+    <string name="export_column_id">Code de la transaction</string>
     <string name="export_column_goal">Objectif d\'épargne</string>
     <string name="export_column_balance_start">Solde au début de la période</string>
     <string name="export_column_balance_end">Solde à la fin de la période</string>

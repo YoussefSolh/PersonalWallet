@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Export transactions</string>
-    <string name="export_message">Makes a table (a CSV file) of the transactions shown, which you can open in a spreadsheet app. The detailed version also has the time, the currency and a code for each transaction.</string>
+    <string name="export_message">Makes a table (a CSV file) of the transactions shown, which you can open in a spreadsheet app. The detailed version also has the time, the other wallet of a transfer, the amount in your default currency and a code for each transaction.</string>
     <string name="export_basic">Basic</string>
     <string name="export_detailed">Detailed</string>
     <string name="export_nothing">There are no transactions to export.</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_export">Exportar tudo</string>
     <string name="settings_export_hint">Em tabelas que abrem em qualquer programa de planilhas</string>
-    <string name="export_all_intro">Todos os seus dados em um só arquivo, em tabelas que abrem em qualquer programa de planilhas. Para você, para o imposto de renda, para quem divide as contas com você ou para outro aplicativo.</string>
+    <string name="export_all_intro">Todos os seus dados em um só arquivo, em tabelas que abrem em qualquer programa de planilhas. Para você, para o imposto de renda, para quem divide as contas com você ou para outro app.</string>
     <string name="export_period_title">Quais transações?</string>
     <string name="export_period_last_year">Ano passado</string>
     <string name="export_period_own">Entre duas datas</string>
@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">Moeda da outra carteira</string>
     <string name="export_column_in_default">Valor na moeda padrão</string>
     <string name="export_column_default_currency">Moeda padrão</string>
-    <string name="export_column_id">ID da transação</string>
+    <string name="export_column_id">Código da transação</string>
     <string name="export_column_goal">Meta de poupança</string>
     <string name="export_column_balance_start">Saldo no início do período</string>
     <string name="export_column_balance_end">Saldo no fim do período</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_export">সবকিছু এক্সপোর্ট করুন</string>
-    <string name="settings_export_hint">এমন টেবিলে, যা সব স্প্রেডশিটে খোলে</string>
-    <string name="export_all_intro">আপনার সব ডেটা একটি ফাইলে, এমন টেবিলে যা সব স্প্রেডশিটে খোলে। আপনার নিজের জন্য, কর অফিসের জন্য, জীবনসঙ্গীর জন্য বা অন্য কোনো অ্যাপের জন্য।</string>
+    <string name="settings_export_hint">এমন টেবিলে, যা সব স্প্রেডশিট অ্যাপে খোলে</string>
+    <string name="export_all_intro">আপনার সব ডেটা একটি ফাইলে, এমন টেবিলে যা সব স্প্রেডশিট অ্যাপে খোলে। আপনার নিজের জন্য, কর অফিসের জন্য, জীবনসঙ্গীর জন্য বা অন্য কোনো অ্যাপের জন্য।</string>
     <string name="export_period_title">কোন লেনদেনগুলো?</string>
     <string name="export_period_last_year">গত বছর</string>
     <string name="export_period_own">দুই তারিখের মধ্যে</string>
@@ -14,7 +14,7 @@
     <string name="export_wallets_note">তখন ফাইলটি শুধু আপনার বেছে নেওয়াগুলো নিয়ে হবে। বাজেট সব ওয়ালেট মিলিয়ে হিসাব হয়, তাই তা ফাইলে থাকবে না।</string>
     <string name="export_photos_title">ছবিসহ</string>
     <string name="export_photos_message">তখন সেগুলো সাধারণ ছবি, আর ফাইলটি যিনি পাবেন তিনিই দেখতে পারবেন।</string>
-    <string name="export_readable">এই ফাইলটি যিনি পাবেন তিনিই পড়তে পারবেন। সব স্প্রেডশিটে যাতে খোলে, তাই এতে কোনো পাসওয়ার্ড নেই।</string>
+    <string name="export_readable">এই ফাইলটি যিনি পাবেন তিনিই পড়তে পারবেন। সব স্প্রেডশিট অ্যাপে যাতে খোলে, তাই এতে কোনো পাসওয়ার্ড নেই।</string>
     <string name="export_create">ফাইল তৈরি করুন</string>
     <string name="export_working">ফাইল তৈরি হচ্ছে</string>
     <string name="export_working_hint">বাতিল করলে এর কিছুই থাকবে না।</string>
@@ -39,7 +39,7 @@
     <string name="export_column_other_currency">অন্য ওয়ালেটের মুদ্রা</string>
     <string name="export_column_in_default">ডিফল্ট মুদ্রায় পরিমাণ</string>
     <string name="export_column_default_currency">ডিফল্ট মুদ্রা</string>
-    <string name="export_column_id">লেনদেনের আইডি</string>
+    <string name="export_column_id">লেনদেনের কোড</string>
     <string name="export_column_goal">সঞ্চয়ের লক্ষ্য</string>
     <string name="export_column_balance_start">সময়কালের শুরুতে ব্যালেন্স</string>
     <string name="export_column_balance_end">সময়কালের শেষে ব্যালেন্স</string>
@@ -61,7 +61,7 @@
     <string name="export_readme_all">লেনদেন: সব</string>
     <string name="export_readme_period">লেনদেন: %1$s থেকে %2$s</string>
     <string name="export_readme_wallets">শুধু এগুলো নিয়ে: %1$s। বাজেট সব ওয়ালেট মিলিয়ে হিসাব হয়, তাই তা এখানে নেই।</string>
-    <string name="export_readme_open">যেসব ফাইলের নামের শেষে .csv আছে, সেগুলো টেবিল। সব স্প্রেডশিটে এগুলো খোলে। জানতে চাইলে: কলামের মাঝে আছে “%1$s”, দশমিকের আগে আছে “%2$s”, আর লেখা UTF-8-এ।</string>
+    <string name="export_readme_open">যেসব ফাইলের নামের শেষে .csv আছে, সেগুলো টেবিল। সব স্প্রেডশিট অ্যাপে এগুলো খোলে। জানতে চাইলে: কলামের মাঝে আছে “%1$s”, দশমিকের আগে আছে “%2$s”, আর লেখা UTF-8-এ।</string>
     <string name="export_readme_transactions">প্রতিটি লেনদেনের জন্য একটি লাইন, সবচেয়ে পুরোনোটি আগে। বিয়োগ চিহ্ন মানে টাকা ওয়ালেট থেকে বেরিয়ে গেছে।</string>
     <string name="export_readme_transfers">ট্রান্সফারও একটি লাইন। তাতে অন্য ওয়ালেট ও সেখানকার পরিমাণও থাকে।</string>
     <string name="export_readme_kinds">“%1$s” ও “%2$s” আয়ও নয়, খরচও নয়, তাই অ্যাপের রিপোর্টে এগুলো থাকে না।</string>

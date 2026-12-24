@@ -212,7 +212,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">تصدير المعاملات</string>
-    <string name="export_message">يُنشئ جدولًا (ملف CSV) بالمعاملات المعروضة يمكنك فتحه في برنامج جداول. النسخة المفصّلة تضيف الوقت والعملة ورمزًا لكل معاملة.</string>
+    <string name="export_message">يُنشئ جدولًا (ملف CSV) بالمعاملات المعروضة يمكنك فتحه في برنامج جداول. النسخة المفصّلة تضيف الوقت والمحفظة الأخرى في التحويلات والمبلغ بالعملة الافتراضية ورمزًا لكل معاملة.</string>
     <string name="export_basic">أساسي</string>
     <string name="export_detailed">مفصّل</string>
     <string name="export_nothing">لا توجد معاملات لتصديرها.</string>
