@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
@@ -51,7 +52,7 @@ class WalletsAndGoalsTest {
     @Test
     fun `a transfer offers goals after the everyday wallets, but not finished ones`() = runTest(testDispatcher) {
         data.goals.finish("Done", null).getOrThrow()
-        val viewModel = TransferViewModel(mockk(), getWallets, store.currencyRepository)
+        val viewModel = TransferViewModel(mockk(), getWallets, store.currencyRepository, SavedEntries())
         viewModel.start("cash")
         advanceUntilIdle()
 
@@ -65,7 +66,7 @@ class WalletsAndGoalsTest {
         val getCategories: GetCategoriesUseCase = mockk()
         coEvery { getCategories(any()) } returns flowOf(emptyList())
         val viewModel = EditRecurringViewModel(
-            store.recurringRepository, getCategories, getWallets, data.saveRecurring, data.addDue, FakeReminderStore()
+            store.recurringRepository, getCategories, getWallets, data.saveRecurring, data.addDue, FakeReminderStore(), SavedEntries()
         )
         viewModel.start(null)
         advanceUntilIdle()
@@ -96,7 +97,7 @@ class WalletsAndGoalsTest {
         )
         data.goals.finish("Done", null).getOrThrow()
         val viewModel = EditRecurringViewModel(
-            store.recurringRepository, mockk(), getWallets, data.saveRecurring, data.addDue, FakeReminderStore()
+            store.recurringRepository, mockk(), getWallets, data.saveRecurring, data.addDue, FakeReminderStore(), SavedEntries()
         )
         viewModel.start("r")
         advanceUntilIdle()

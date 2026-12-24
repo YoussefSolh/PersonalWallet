@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -69,6 +70,7 @@ import com.youssefsolh.personalwallet.data.photos.SharedPhotoProvider
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 
 /** What there is to see of a photo right now. */
@@ -112,6 +114,7 @@ internal fun RecordPhotos(viewModel: RecordPhotosViewModel, modifier: Modifier, 
     val currentOnHasPhotosChanged by rememberUpdatedState(onHasPhotosChanged)
     LaunchedEffect(hasPhotos) { currentOnHasPhotosChanged(hasPhotos) }
     val context = LocalContext.current
+    val view = LocalView.current
     val shareTitle = stringResource(R.string.photos_share)
     LifecycleStartEffect(viewModel) {
         viewModel.onShown()
@@ -131,7 +134,10 @@ internal fun RecordPhotos(viewModel: RecordPhotosViewModel, modifier: Modifier, 
             },
             onChoosePhoto = { leave { picker.launch(PickVisualMediaRequest(ImageOnly)) } },
             onShare = { photo -> leave { context.startActivity(shareRequest(context, photo, shareTitle)) } },
-            onDelete = viewModel::delete,
+            onDelete = { photo ->
+                view.confirmTick()
+                viewModel.delete(photo)
+            },
             onUndoDelete = viewModel::undoDelete
         )
     }

@@ -119,8 +119,8 @@ class RecurringListViewModel @Inject constructor(
     fun undoSkip() {
         val skipped = _uiState.value.skipped ?: return
         viewModelScope.launch {
-            answerBill.undoSkip(skipped.ruleId, skipped.index, now())
-                .onFailure { e -> _uiState.update { it.copy(message = e.toUiText(R.string.bill_skip_failed), skipped = null) } }
+            val isUndone = answerBill.undoSkip(skipped.ruleId, skipped.index, now()).getOrDefault(false)
+            if (!isUndone) _uiState.update { it.copy(message = uiText(R.string.undo_failed), skipped = null) }
         }
     }
 

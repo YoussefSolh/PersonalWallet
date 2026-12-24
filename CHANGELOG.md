@@ -63,6 +63,12 @@ What each version means for the people who use the app. The form follows
   in each version, and a way to write to the maker of the app.
 - If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
   itself.
+- The app asks before it throws away what you have typed, and still has it when Android has closed
+  the app in the meantime.
+- A light tick when something was saved or deleted, unless your phone's vibration is off.
+- Made for every size of screen: a tablet, an unfolded phone, half of a split screen, and a phone
+  held sideways, where the button that saves stays above the keyboard.
+- With a keyboard, Enter goes on to the next field, Esc goes back, and a ring shows where you are.
 - The licenses of all open-source software in the app.
 - "Wallpaper colors" in the settings, for Android 12 and later: the app and its widget take their
   colors from your wallpaper.
@@ -70,8 +76,10 @@ What each version means for the people who use the app. The form follows
 ### Changed
 
 - Lists of transactions have one block for each day, with the day's total, and look the same everywhere.
-- A transaction opens with a tap and offers to edit, repeat or delete it. Deleting doesn't ask first
-  any more; it can be undone.
+- A transaction opens with a tap and offers to edit, repeat or delete it.
+- Deleting a transaction, a category, a currency, a budget or a recurring transaction doesn't ask
+  first any more; it can be undone. So can a bill that was added or skipped, and a transfer.
+- The back gesture shows where it leads.
 - Settings are behind the gear on Home. Budgets, recurring transactions and debts are in the new
   Planning tab. When the phone is turned, the tabs are at the side.
 - Debts with people are kept apart from transfers between your own wallets, and the list has one line

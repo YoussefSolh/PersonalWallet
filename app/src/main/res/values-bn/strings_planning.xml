@@ -39,8 +39,6 @@
     <string name="budget_carried_less">আগে বেশি খরচ হওয়ায় %1$s কম</string>
     <string name="budget_load_failed">এই বাজেটটি লোড করা যায়নি।</string>
     <string name="budget_not_found">এই বাজেটটি আর নেই।</string>
-    <string name="budget_delete_title">এই বাজেটটি মুছবেন?</string>
-    <string name="budget_delete_message">আপনার লেনদেনগুলো থেকে যাবে।</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
     <string name="bills_title">বিল ও নিয়মিত লেনদেন</string>

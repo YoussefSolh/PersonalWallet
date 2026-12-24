@@ -60,6 +60,10 @@ class CategoryRepositoryImpl @Inject constructor(
         categoryDao.deleteCategory(id, owner.id())
     }
 
+    override suspend fun restoreCategory(id: String) {
+        categoryDao.restoreCategory(id, owner.id())
+    }
+
     override suspend fun makeSubcategoriesMain(parentId: String) {
         categoryDao.makeSubcategoriesMain(parentId, owner.id())
     }

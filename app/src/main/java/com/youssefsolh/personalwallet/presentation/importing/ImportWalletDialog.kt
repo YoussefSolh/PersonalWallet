@@ -31,6 +31,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
+import com.youssefsolh.personalwallet.presentation.ui.common.DiscardDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -55,21 +56,22 @@ internal fun WalletDialog(
 ) {
     val unit = currencies.unitOf(plan.file.currency)
     val before = plan.choice
-    var answer by rememberSaveable {
-        mutableStateOf(
-            when (before) {
-                is WalletChoice.Create -> NEW
-                is WalletChoice.Existing -> before.walletId
-                WalletChoice.LeaveOut -> LEAVE_OUT
-                null -> null
-            }
-        )
+    val firstAnswer = when (before) {
+        is WalletChoice.Create -> NEW
+        is WalletChoice.Existing -> before.walletId
+        WalletChoice.LeaveOut -> LEAVE_OUT
+        null -> null
     }
+    var answer by rememberSaveable { mutableStateOf(firstAnswer) }
     val new = before as? WalletChoice.Create ?: plan.asNew
     var name by rememberSaveable { mutableStateOf(new.name) }
-    var balance by rememberSaveable { mutableStateOf(new.balanceToday?.let { MoneyFormatter.plain(it, unit.decimals) }.orEmpty()) }
+    val firstBalance = new.balanceToday?.let { MoneyFormatter.plain(it, unit.decimals) }.orEmpty()
+    var balance by rememberSaveable { mutableStateOf(firstBalance) }
     // Null as long as the user has not said it about the wallet they chose, so that the app suggests it
-    var keepsBalance by rememberSaveable { mutableStateOf((before as? WalletChoice.Existing)?.keepsBalance) }
+    val firstKeepsBalance = (before as? WalletChoice.Existing)?.keepsBalance
+    var keepsBalance by rememberSaveable { mutableStateOf(firstKeepsBalance) }
+    val hasChanges = answer != firstAnswer || name != new.name || balance != firstBalance || keepsBalance != firstKeepsBalance
+    var isAsking by rememberSaveable { mutableStateOf(false) }
     val tried by produceState(if (before is WalletChoice.Existing) plan else null, answer) {
         value = plan.candidates.firstOrNull { it.id == answer }?.let { if (it.id == plan.wallet?.id) plan else onTry(it) }
     }
@@ -93,7 +95,7 @@ internal fun WalletDialog(
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (hasChanges) isAsking = true else onDismiss() },
         title = { Text(plan.file.name.ifEmpty { stringResource(R.string.import_wallet_which) }) },
         text = {
             // What more there is to say about an answer comes right below it
@@ -151,6 +153,7 @@ internal fun WalletDialog(
         confirmButton = { TextButton(onClick = ::confirm, enabled = answer != null) { Text(stringResource(R.string.action_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
+    if (isAsking) DiscardDialog(onDiscard = onDismiss, onKeep = { isAsking = false })
 }
 
 /** An empty field is an answer too: null, so that the balance is what the transactions add up to. */

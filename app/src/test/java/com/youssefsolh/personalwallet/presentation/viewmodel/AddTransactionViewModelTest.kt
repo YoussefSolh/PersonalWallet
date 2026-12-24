@@ -33,6 +33,7 @@ import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -551,13 +552,13 @@ class AddTransactionViewModelTest {
         assertThat(state.type).isEqualTo(TransactionType.EXPENSE)
         assertThat(state.sourceWallet).isEqualTo(savings)
         assertThat(state.recordId).isNotEmpty()
-        assertThat(state.isUntouched).isTrue()
+        assertThat(viewModel.hasChanges.first()).isFalse()
 
         // A photo is something to lose, even when nothing has been typed
         viewModel.onHasPhotosChanged(true)
-        assertThat(state.isUntouched).isFalse()
+        assertThat(viewModel.hasChanges.first()).isTrue()
         viewModel.onHasPhotosChanged(false)
-        assertThat(state.isUntouched).isTrue()
+        assertThat(viewModel.hasChanges.first()).isFalse()
     }
 
     @Test

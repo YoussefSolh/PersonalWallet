@@ -1,11 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.home
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -41,6 +39,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PAGE_WIDTH
+import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 
@@ -180,26 +180,13 @@ private fun NothingFound(onClear: () -> Unit) {
     )
 }
 
-/**
- * A list that can be scrolled anywhere on the screen, with lines that never get so long that the
- * eye loses the way from a name to its amount.
- */
+/** A list of transactions. The bottom padding keeps the last line clear of the button. */
 @Composable
-fun MoneyList(state: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val side = ((maxWidth - MAX_LINE_WIDTH) / 2).coerceAtLeast(0.dp)
-        LazyColumn(
-            state = state,
-            modifier = Modifier.fillMaxSize(),
-            // The bottom padding keeps the last line clear of the button
-            contentPadding = PaddingValues(start = side, end = side, bottom = 96.dp),
-            content = content
-        )
-    }
-}
+fun MoneyList(state: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) =
+    PageList(state = state, contentPadding = PaddingValues(bottom = 96.dp), content = content)
 
 /** For the lines of lists and cards about money. */
-val MAX_LINE_WIDTH = 640.dp
+val MAX_LINE_WIDTH = PAGE_WIDTH
 
 /** Goes back to the top when something else is searched for, but not when the same screen is only built again. */
 @Composable
