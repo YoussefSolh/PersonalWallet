@@ -31,6 +31,8 @@ import javax.inject.Inject
 
 /** What Home and the page behind it show. */
 data class LeftOverview(
+    /** The number of the day, see [LocalDays]. */
+    val today: Long = 0L,
     /** Null as long as nobody knows when pay day is. */
     val left: LeftUntilPayDay? = null,
     /** How pay day is found: as the user has said, or by the day their month starts on. Null when neither is known. */
@@ -131,6 +133,7 @@ class ObserveLeftUseCase @Inject constructor(
         val categories = records.categories.associateBy { it.id }
         val wallets = records.wallets.associateBy { it.id }
         return LeftOverview(
+            today = LocalDays.number(now),
             left = nextPayDay?.let(calculator::until),
             payDay = payDay,
             incomes = calculator.incomes.filter(PayDays::canBePay)

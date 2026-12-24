@@ -76,6 +76,7 @@ class LeftCalculator(private val finances: Finances) {
         return LeftUntilPayDay(
             today = today,
             payDay = payDay,
+            currency = default?.code.orEmpty(),
             unit = default?.unit ?: MoneyUnit(symbol = ""),
             wallets = known.mapNotNull { (wallet, amount) ->
                 amount?.let { CountedWallet(wallet, it, hasLaterEntries = wallet.id in laterChanges) }
@@ -92,7 +93,8 @@ class LeftCalculator(private val finances: Finances) {
                 plannedUntil = ::plannedSpending,
                 later = laterSpending()
             ).all(),
-            expected = planned(Direction.IN, until = lastDay),
+            // While the pay is due it is one of them
+            expected = planned(Direction.IN, until = maxOf(lastDay, today)),
             withoutRate = WithoutRate(unknown.map { (wallet, _) -> wallet }, plannedWithoutRate, finances.budgetsWithoutRate)
         )
     }
