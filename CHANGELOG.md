@@ -10,6 +10,8 @@ What each version means for the people who use the app. The form follows
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
+- "Wallpaper colors" in the settings, for Android 12 and later: the app and its widget take their
+  colors from your wallpaper.
 
 ### Changed
 
@@ -19,6 +21,12 @@ What each version means for the people who use the app. The form follows
 - A wallet whose currency has no exchange rate is left out of the total, and the app says so. It
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
+- A look of its own: a new icon, one green, and a card with your balance that is the same in the
+  app and in the widget. The colors no longer come from the wallpaper unless you ask for it.
+- Expenses are orange instead of red. Together with the green of income, people who can't tell red
+  from green see the difference, too.
+- The app opens with one start screen and then shows your data, without spinners in between.
+- Amounts line up under each other in Arabic, too.
 
 ## [0.1.1] - 2026-12-24
 
