@@ -70,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -207,6 +208,7 @@ fun BackupContent(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .inTheMiddle()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

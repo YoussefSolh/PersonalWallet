@@ -22,6 +22,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,11 +41,27 @@ class AddCurrencyViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val addCurrency: AddCurrencyUseCase,
     private val getOnlineRate: GetOnlineRateUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddCurrencyUiState())
     val uiState: StateFlow<AddCurrencyUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isChoosing || it.isSaved }?.let {
+            mapOf(
+                "code" to it.code,
+                "own" to it.isOwn.toString(),
+                "name" to it.name,
+                "symbol" to it.symbol,
+                "decimals" to it.decimals.toString(),
+                "rate" to it.rate.text,
+                "fetched" to it.rate.fetchedAt?.toString(),
+                "online" to it.isUpdatedOnline.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private var started = false
 
@@ -59,35 +76,20 @@ class AddCurrencyViewModel @Inject constructor(
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = code != null) }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isChoosing || it.isSaved }?.let {
-                mapOf(
-                    "code" to it.code,
-                    "own" to it.isOwn.toString(),
-                    "name" to it.name,
-                    "symbol" to it.symbol,
-                    "decimals" to it.decimals.toString(),
-                    // Only one the user entered; otherwise the stored rate counts, which may be newer
-                    "rate" to it.rate.text.takeIf { text -> text != loadedRate.text },
-                    "fetched" to it.rate.fetchedAt?.toString(),
-                    "online" to it.isUpdatedOnline.toString()
-                )
-            }
-        }
 
         viewModelScope.launch {
             resultOf { currencyRepository.getAllCurrencies().first() }.fold(
                 onSuccess = { currencies ->
                     _uiState.update { it.copy(inApp = currencies, isLoading = false) }
-                    val kept = savedState.keptForm()
+                    val last = form.last
                     // One of the user's own that was not saved yet cannot be looked up anywhere
-                    val opened = code ?: kept?.get("code")?.takeIf { !kept["own"].toBoolean() || currencies.any { c -> c.code == it } }
+                    val opened = code ?: last?.get("code")?.takeIf { !last["own"].toBoolean() || currencies.any { c -> c.code == it } }
                     when {
                         opened != null -> open(opened)
-                        isOwn || kept != null -> startOwn()
+                        isOwn || last != null -> startOwn()
                         else -> _uiState.update { it.copy(isChoosing = true) }
                     }
-                    if (kept != null) restore(kept)
+                    form.kept()?.let(::restore)
                 },
                 onFailure = { e ->
                     _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.currency_load_failed)) }
@@ -96,25 +98,22 @@ class AddCurrencyViewModel @Inject constructor(
         }
     }
 
-    private fun restore(form: Map<String, String?>) {
-        _uiState.update {
-            it.copy(
-                isChoosing = false,
-                code = form["code"].orEmpty(),
-                isOwn = form["own"].toBoolean(),
-                name = form["name"].orEmpty(),
-                symbol = form["symbol"].orEmpty(),
-                decimals = form["decimals"]?.toIntOrNull() ?: it.decimals,
-                rate = form["rate"]?.let { text -> RateInput(text, fetchedAt = form["fetched"]?.toLongOrNull()) } ?: it.rate,
-                isUpdatedOnline = form["online"].toBoolean()
-            )
-        }
+    private fun restore(kept: Map<String, String?>) = _uiState.update {
+        it.copy(
+            code = kept["code"].orEmpty(),
+            isOwn = kept["own"].toBoolean(),
+            name = kept["name"].orEmpty(),
+            symbol = kept["symbol"].orEmpty(),
+            decimals = kept["decimals"]?.toIntOrNull() ?: it.decimals,
+            rate = RateInput(kept["rate"].orEmpty(), fetchedAt = kept["fetched"]?.toLongOrNull()),
+            isUpdatedOnline = kept["online"].toBoolean()
+        )
     }
 
     /** One of the list was chosen. One that is in the app already is opened to be changed. */
     fun onCurrencyChosen(chosen: CatalogCurrency) = open(chosen.code)
 
-    private fun open(code: String) {
+    private fun open(code: String) = form.filledIn {
         val stored = _uiState.value.inApp.find { it.code == code }
         val known = CurrencyCatalog.find(code)
         if (stored != null) {
@@ -152,7 +151,7 @@ class AddCurrencyViewModel @Inject constructor(
     /** The form for a currency that is not in the list: points, an old currency, or gold. */
     fun startOwn() {
         loadedRate = RateInput()
-        _uiState.update { AddCurrencyUiState(inApp = it.inApp, isLoading = false, isOwn = true) }
+        form.filledIn { _uiState.update { AddCurrencyUiState(inApp = it.inApp, isLoading = false, isOwn = true) } }
     }
 
     /** Back from the form to the list it was opened from. */

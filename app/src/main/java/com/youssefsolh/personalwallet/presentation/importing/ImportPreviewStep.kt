@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -43,6 +42,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
@@ -63,7 +63,7 @@ internal fun PreviewStep(
     val plan = state.plan
     var openWallet by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    LazyColumn(
+    PageList(
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -297,7 +297,7 @@ internal fun CategoriesStep(state: PreviewUiState, actions: ImportActions, modif
     val plans = state.plan.categories
     var openCategory by rememberSaveable { mutableStateOf<String?>(null) }
 
-    LazyColumn(modifier = modifier, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    PageList(modifier = modifier, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(stringResource(R.string.import_categories_message), style = MaterialTheme.typography.bodyLarge) }
         for (isIncome in listOf(false, true)) {
             val part = plans.filter { it.use.isIncome == isIncome }

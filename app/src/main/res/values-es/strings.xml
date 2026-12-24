@@ -409,9 +409,6 @@
     <string name="categories_load_failed">No se pudieron cargar tus categorías.</string>
     <string name="cd_category_edit">Editar %1$s</string>
     <string name="cd_category_delete">Eliminar %1$s</string>
-    <string name="category_delete_title">¿Eliminar la categoría?</string>
-    <string name="category_delete_message">“%1$s” ya no se podrá elegir. Las transacciones que la usan la conservarán.</string>
-    <string name="category_deleted">Categoría eliminada</string>
     <string name="category_delete_failed">No se pudo eliminar la categoría.</string>
     <string name="category_add_title">Agregar categoría</string>
     <string name="category_edit_title">Editar categoría</string>
@@ -460,9 +457,6 @@
     <string name="currency_make_default_message">Los totales y los informes se mostrarán en %1$s. Los tipos de cambio se recalculan en consecuencia, así que los importes se seguirán convirtiendo igual.</string>
     <string name="currency_default_changed">%1$s ahora es la moneda predeterminada</string>
     <string name="currency_default_failed">No se pudo cambiar la moneda predeterminada.</string>
-    <string name="currency_delete_title">¿Eliminar %1$s?</string>
-    <string name="currency_delete_message">Si una billetera, una meta de ahorro, un presupuesto o una deuda usa esta moneda, no se puede eliminar.</string>
-    <string name="currency_deleted">Se eliminó %1$s</string>
     <string name="currency_delete_failed">No se pudo eliminar la moneda.</string>
     <string name="currency_add_title">Agregar moneda</string>
     <string name="currency_edit_title">Editar moneda</string>
@@ -577,8 +571,6 @@
     <string name="recurring_next">Próxima: %1$s</string>
     <string name="recurring_paused">En pausa</string>
     <string name="recurring_pause">Pausar</string>
-    <string name="recurring_delete_title">¿Eliminar esta transacción recurrente?</string>
-    <string name="recurring_delete_message">Deja de repetirse. Las transacciones que ya se agregaron se conservan.</string>
     <string name="recurring_save_failed">No se pudo guardar la transacción recurrente.</string>
     <string name="recurring_delete_failed">No se pudo eliminar la transacción recurrente.</string>
     <string name="error_wallet_required">Elige una billetera.</string>

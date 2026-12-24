@@ -235,6 +235,24 @@ class EntryFormTest {
         }
     }
 
+    /** What the keyboard leaves of a phone held sideways: the search field and what it finds are both there. */
+    @Test
+    @Config(qualifiers = "w640dp-h160dp-land")
+    fun `a category can be found on a phone held sideways`() {
+        var chosen: String? = null
+        rule.setContent {
+            CategoryPage(
+                DefaultCategories.getDefaultCategories().filter { it.type == TransactionType.EXPENSE }, selectedId = null, use = emptyMap(),
+                onSelected = { chosen = it.id }, onAddCategory = {}, onClose = {}
+            )
+        }
+        val name = text(R.string.category_expense_groceries)
+        rule.onNode(hasSetTextAction()).performTextInput(name.take(5))
+        rule.onNode(hasSetTextAction()).assertIsDisplayed()
+        button(R.string.category_expense_groceries).assertIsDisplayed().performClick()
+        assertThat(chosen).isEqualTo("expense_groceries")
+    }
+
     @Test
     fun `everything can be reached and tapped with text at twice its size`() {
         open(fontScale = 2f)

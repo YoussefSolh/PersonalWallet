@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-from emulator import PACKAGE, adb, install, prepare
+from emulator import PACKAGE, adb, install, prepare, print_log
 
 APKS = (
     "app/build/outputs/apk/debug/app-debug.apk",
@@ -63,6 +63,9 @@ def main():
             log.write(adb("logcat", "-d", check=False))
 
     print(output)
+    if "Process crashed" in output:
+        # The tests don't say why
+        print_log()
     with open(f"{REPORTS}/tests.txt", "w", encoding="utf-8") as report:
         report.write(output)
     for name in (PACKAGE, f"{PACKAGE}.test"):

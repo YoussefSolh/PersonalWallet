@@ -110,7 +110,8 @@ class ScreenshotTest {
         TransferContent(
             state = SampleData.transfer,
             actions = TransferActions(),
-            onNavigateBack = {}
+            onNavigateBack = {},
+            onAddWallet = {}
         )
     }
 

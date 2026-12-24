@@ -19,11 +19,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.CategoryChooser
+import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
 
 /** Expense, income or transfer. The choices go on in a second line when they do not fit into one. */
@@ -50,6 +53,8 @@ fun TypeSelector(selected: TransactionType, onSelected: (TransactionType) -> Uni
  * Chooses one of the categories in a dialog, or goes on to make a new one when [onAddCategory] is
  * given. With [use], how much each category is used by its id, the most used ones come first.
  * With a [noneLabel], no category at all is a choice too.
+ *
+ * Where there is little height it takes the whole window, so that something of the list is to be seen.
  */
 @Composable
 fun CategoryDialog(
@@ -63,6 +68,13 @@ fun CategoryDialog(
     noneLabel: String? = null,
     onNoneSelected: () -> Unit = {}
 ) {
+    val add: ((name: String) -> Unit)? = onAddCategory?.let { { _ -> it() } }
+    if (isWindowLow()) {
+        Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            CategoryPage(categories, selectedId, use, onSelected, add, onClose = onDismiss, title, noneLabel, onNoneSelected)
+        }
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -72,7 +84,7 @@ fun CategoryDialog(
                 selectedId = selectedId,
                 onSelected = onSelected,
                 use = use,
-                onAddCategory = onAddCategory?.let { add -> { _ -> add() } },
+                onAddCategory = add,
                 noneLabel = noneLabel,
                 onNoneSelected = onNoneSelected
             )
@@ -80,8 +92,8 @@ fun CategoryDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
-        dismissButton = onAddCategory?.let { add ->
-            { TextButton(onClick = add) { Text(stringResource(R.string.transaction_category_add)) } }
+        dismissButton = onAddCategory?.let {
+            { TextButton(onClick = it) { Text(stringResource(R.string.transaction_category_add)) } }
         }
     )
 }
@@ -100,6 +112,7 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
         initialDisplayMode = if (hasRoom) DisplayMode.Picker else DisplayMode.Input
     )
     DatePickerDialog(
+        modifier = Modifier.calendarFits(),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

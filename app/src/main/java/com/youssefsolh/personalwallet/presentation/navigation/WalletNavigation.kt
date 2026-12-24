@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -67,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.entry.openForm
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
+import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
@@ -74,6 +76,7 @@ import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
 import com.youssefsolh.personalwallet.presentation.people.people
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -81,6 +84,7 @@ import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
 import com.youssefsolh.personalwallet.presentation.start.startScreens
 import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
+import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
@@ -149,12 +153,36 @@ private fun NavHostController.showFirstStart() {
     clearBackStack<PlanningRoute>()
 }
 
-/** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
-private fun NavHostController.openRequested(route: Any) = when (route) {
-    TransactionsRoute -> openTab(TopLevelTab.TRANSACTIONS)
-    is AddTransactionRoute -> openForm(route)
-    else -> navigate(route) { launchSingleTop = true }
+/**
+ * Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests].
+ * What is open stays below it, because it may be a form with something in it.
+ */
+internal fun NavHostController.openRequested(route: Any) {
+    val top = currentBackStackEntry
+    when {
+        route is AddTransactionRoute -> openForm(route)
+
+        route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
+            openTab(TopLevelTab.TRANSACTIONS)
+
+        else -> {
+            // Going to the tab would close what is open, so there the list comes as a page of its own
+            val page = if (route == TransactionsRoute) TransactionListRoute(onlyInReports = false) else route
+            if (top?.shows(page) != true) navigate(page)
+        }
+    }
 }
+
+/** Whether this is that very page, and not only one of its kind: another bill gets a page of its own. */
+private fun NavBackStackEntry.shows(page: Any): Boolean = when (page) {
+    is BillRoute -> isAt(page)
+    is PersonDebtRoute -> isAt(page)
+    is TransactionListRoute -> isAt(page)
+    else -> destination.hasRoute(page::class)
+}
+
+private inline fun <reified T : Any> NavBackStackEntry.isAt(page: T): Boolean =
+    destination.hasRoute<T>() && toRoute<T>() == page
 
 /** The app: the navigation graph inside [WalletAppScaffold]. With [needsSetUp] it begins on the first screen. */
 @Composable
@@ -167,6 +195,8 @@ fun WalletApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val currentTab = TopLevelTab.entries.firstOrNull { currentDestination?.isTab(it) == true }
+
+    EscapeGoesBack()
 
     val savedEntry: SavedEntryViewModel = hiltViewModel()
     val messages = remember { SnackbarHostState() }
@@ -213,6 +243,13 @@ fun WalletApp(
     DisposableEffect(navController) {
         onDispose { navController.setLifecycleOwner(NoLifecycle) }
     }
+}
+
+/** On Home there is nothing to go back to, and no key press closes the app. */
+@Composable
+internal fun EscapeGoesBack() {
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    OnEscape { if (back?.hasEnabledCallbacks() == true) back.onBackPressed() }
 }
 
 private object NoLifecycle : LifecycleOwner {
@@ -408,7 +445,11 @@ private fun WalletNavHost(
 
         composable<TransferRoute> { entry ->
             val route: TransferRoute = entry.toRoute()
-            TransferScreen(fromWalletId = route.fromWalletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
+            TransferScreen(
+                fromWalletId = route.fromWalletId,
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } }
+            )
         }
 
         composable<CurrenciesRoute> { entry ->

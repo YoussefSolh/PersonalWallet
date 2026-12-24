@@ -28,10 +28,4 @@
     <string name="category_parent_none">Ни в какую, это основная категория</string>
     <string name="category_parent_locked_hint">У этой категории есть подкатегории, поэтому она не может входить в другую.</string>
     <string name="error_category_parent">Эта категория не может входить в выбранную. Выберите другую.</string>
-    <plurals name="category_delete_children">
-        <item quantity="one">%1$d подкатегория станет основной.</item>
-        <item quantity="few">%1$d подкатегории станут основными.</item>
-        <item quantity="many">%1$d подкатегорий станут основными.</item>
-        <item quantity="other">%1$d подкатегории станут основными.</item>
-    </plurals>
 </resources>

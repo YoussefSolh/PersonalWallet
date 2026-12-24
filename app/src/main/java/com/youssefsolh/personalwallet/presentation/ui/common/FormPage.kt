@@ -106,7 +106,7 @@ fun FormPage(
 
             isLoading -> LoadingState(Modifier.padding(padding))
 
-            insteadOfForm != null -> insteadOfForm(Modifier.padding(padding))
+            insteadOfForm != null -> insteadOfForm(Modifier.padding(padding).verticalScroll(rememberScrollState()))
 
             else -> CompositionLocalProvider(LocalFormProblems provides problems) {
                 Column(

@@ -23,14 +23,16 @@ import com.youssefsolh.personalwallet.R
 @Composable
 fun askBeforeLeaving(hasChanges: Boolean, onLeave: () -> Unit): () -> Unit {
     var isAsking by rememberSaveable { mutableStateOf(false) }
-    // The form is still there while it fades out, and must not ask a second time
-    var hasLeft by remember { mutableStateOf(false) }
+    // The form is still there while it fades out, and must not ask a second time. A screen that goes
+    // on with something else, such as the next file or currency, asks about that again
+    var hasLeft by remember(hasChanges) { mutableStateOf(false) }
     val hasToAsk = hasChanges && !hasLeft
 
     BackHandler(enabled = hasToAsk) { isAsking = true }
     if (isAsking && hasToAsk) {
         DiscardDialog(
             onDiscard = {
+                isAsking = false
                 hasLeft = true
                 onLeave()
             },

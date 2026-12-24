@@ -64,19 +64,24 @@ class FormMemoryTest {
         fun fill(vararg fields: Pair<String, String?>) = memory.filledIn { state.update { it.orEmpty() + fields } }
         fun type(vararg fields: Pair<String, String?>) = state.update { it.orEmpty() + fields }
         val hasChanges get() = runBlocking { memory.hasChanges.first() }
+        val isUntouched get() = runBlocking { memory.isUntouched.first() }
     }
 
     @Test
     fun `only what the user does is a change, and taking it back by hand is none`() {
         val form = Form(SavedStateHandle())
         assertThat(form.hasChanges).isFalse()
+        // It may still turn out to have something in it, from before Android closed the app
+        assertThat(form.isUntouched).isFalse()
         form.fill("name" to "", "currency" to null)
         assertThat(form.hasChanges).isFalse()
+        assertThat(form.isUntouched).isTrue()
 
         form.type("name" to "Holiday")
         // Read from the database a little later than the user began to type
         form.fill("currency" to "USD")
         assertThat(form.hasChanges).isTrue()
+        assertThat(form.isUntouched).isFalse()
         form.type("name" to "")
         assertThat(form.hasChanges).isFalse()
 
@@ -102,6 +107,23 @@ class FormMemoryTest {
         back.state.value = back.memory.kept()
         assertThat(back.hasChanges).isTrue()
         back.type("name" to "Rent")
+        assertThat(back.hasChanges).isFalse()
+    }
+
+    /** Such as the default currency. Once the user has chosen another one, it is not filled in again. */
+    @Test
+    fun `after a break it still counts what the app had looked up for the form`() {
+        val handle = SavedStateHandle()
+        Form(handle).apply {
+            fill("name" to "", "currency" to null)
+            fill("currency" to "USD")
+            type("currency" to "EUR")
+        }
+        val back = Form(handle.afterProcessDeath())
+        back.fill("name" to "", "currency" to null)
+        back.state.value = back.memory.kept()
+        assertThat(back.hasChanges).isTrue()
+        back.type("currency" to "USD")
         assertThat(back.hasChanges).isFalse()
     }
 
@@ -236,7 +258,7 @@ class FormMemoryTest {
             val getCategories: GetCategoriesUseCase = mockk()
             coEvery { getCategories(any()) } returns flowOf(listOf(food))
             fun open(handle: SavedStateHandle) =
-                EditBudgetViewModel(getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), mockk(), mockk(), handle)
+                EditBudgetViewModel(getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), mockk(), mockk(), SavedEntries(), handle)
                     .apply { start(null) }
 
             val before = SavedStateHandle()
