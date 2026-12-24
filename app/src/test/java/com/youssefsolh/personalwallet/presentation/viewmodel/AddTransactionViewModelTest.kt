@@ -5,17 +5,26 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetEntryHabitsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -23,6 +32,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -48,10 +58,16 @@ class AddTransactionViewModelTest {
     private val getAllWalletsUseCase: GetAllWalletsUseCase = mockk()
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase = mockk()
     private val updateTransactionUseCase: UpdateTransactionUseCase = mockk()
+    private val getCategoryByIdUseCase: GetCategoryByIdUseCase = mockk()
+    private val getEntryHabitsUseCase: GetEntryHabitsUseCase = mockk()
+    private val findDescriptionsUseCase: FindDescriptionsUseCase = mockk()
+    private val savedEntries = SavedEntries()
 
     private val everyday = Wallet(id = "w1", name = "Everyday", balance = BigDecimal("500.00"), currency = "USD", currencySymbol = "$")
     private val savings = Wallet(id = "w2", name = "Savings", balance = BigDecimal("900.00"), currency = "EUR", currencySymbol = "€")
+    private val holiday = Wallet(id = "goal", name = "Holiday", balance = BigDecimal("40.00"), currency = "USD", currencySymbol = "$", kind = WalletKind.SAVINGS)
     private val food = Category(id = "food", name = "Food", icon = "🍔", color = "#FF0000", type = TransactionType.EXPENSE)
+    private val leisure = Category(id = "leisure", name = "Leisure", icon = "🎲", color = "#FF00FF", type = TransactionType.EXPENSE)
     private val salary = Category(id = "salary", name = "Salary", icon = "💼", color = "#00FF00", type = TransactionType.INCOME)
 
     private val saved = slot<Transaction>()
@@ -63,17 +79,45 @@ class AddTransactionViewModelTest {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
         Dispatchers.setMain(testDispatcher)
         coEvery { getAllWalletsUseCase() } returns flowOf(listOf(everyday, savings))
-        coEvery { getCategoriesUseCase(TransactionType.EXPENSE) } returns flowOf(listOf(food))
+        coEvery { getCategoriesUseCase(TransactionType.EXPENSE) } returns flowOf(listOf(food, leisure))
         coEvery { getCategoriesUseCase(TransactionType.INCOME) } returns flowOf(listOf(salary))
         coEvery { addTransactionUseCase(capture(saved)) } returns Result.success(Unit)
+        coEvery { getTransactionByIdUseCase(any()) } returns null
+        coEvery { getCategoryByIdUseCase.evenIfDeleted(any()) } answers {
+            (listOf(food, leisure, salary) + SystemCategories.all()).find { it.id == firstArg<String>() }
+        }
+        usually()
         viewModel = AddTransactionViewModel(
             addTransactionUseCase,
             getCategoriesUseCase,
             getAllWalletsUseCase,
             getTransactionByIdUseCase,
-            updateTransactionUseCase
+            updateTransactionUseCase,
+            getCategoryByIdUseCase,
+            getEntryHabitsUseCase,
+            findDescriptionsUseCase,
+            savedEntries
         )
     }
+
+    /** What was written down before, the latest first. */
+    private fun usually(vararg entries: PastEntry) {
+        coEvery { getEntryHabitsUseCase(any()) } returns EntryHabits(entries.toList(), now = 100L)
+        coEvery { findDescriptionsUseCase(any(), any(), any()) } answers {
+            entries.filter { it.type == firstArg<TransactionType>() && it.description.startsWith(secondArg<String>(), ignoreCase = true) }
+        }
+    }
+
+    private fun past(
+        description: String,
+        amount: String = "3.50",
+        category: String = "food",
+        wallet: String = "w1",
+        type: TransactionType = TransactionType.EXPENSE,
+        at: Long = 1
+    ) = PastEntry(type, description, category, wallet, BigDecimal(amount), timestamp = at, createdAt = at)
+
+    private val state get() = viewModel.uiState.value
 
     @After
     fun tearDown() {
@@ -84,13 +128,19 @@ class AddTransactionViewModelTest {
     private fun idle() = testDispatcher.scheduler.advanceUntilIdle()
 
     private fun startNew() {
-        viewModel.start("w1", null)
+        viewModel.start(walletId = "w1")
         idle()
     }
 
-    private fun startEditing(transaction: Transaction, openedFrom: String = "w1") {
+    private fun startEditing(transaction: Transaction) {
         coEvery { getTransactionByIdUseCase(transaction.id) } returns transaction
-        viewModel.start(openedFrom, transaction.id)
+        viewModel.start(transactionId = transaction.id)
+        idle()
+    }
+
+    private fun startRepeating(transaction: Transaction) {
+        coEvery { getTransactionByIdUseCase(transaction.id) } returns transaction
+        viewModel.start(repeatId = transaction.id)
         idle()
     }
 
@@ -131,7 +181,7 @@ class AddTransactionViewModelTest {
         assertThat(state.type).isEqualTo(TransactionType.EXPENSE)
         assertThat(state.sourceWallet).isEqualTo(everyday)
         assertThat(state.otherWallets).containsExactly(savings)
-        assertThat(state.categories).containsExactly(food)
+        assertThat(state.categories).containsExactly(food, leisure)
         assertThat(state.selectedCategory).isNull()
     }
 
@@ -220,6 +270,7 @@ class AddTransactionViewModelTest {
 
     @Test
     fun `a transfer needs a destination and is saved with the transfer category`() = runTest {
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(everyday, savings, holiday))
         startNew()
         viewModel.onTypeSelected(TransactionType.TRANSFER)
         viewModel.onAmountChanged("40")
@@ -227,7 +278,6 @@ class AddTransactionViewModelTest {
         viewModel.save()
         assertThat(viewModel.uiState.value.destinationError)
             .isEqualTo(UiText.Resource(R.string.error_destination_required))
-        assertThat(viewModel.uiState.value.categoryError).isNull()
 
         viewModel.onDestinationSelected(savings)
         assertThat(viewModel.uiState.value.destinationError).isNull()
@@ -242,7 +292,7 @@ class AddTransactionViewModelTest {
     }
 
     @Test
-    fun `problems are reported per field and nothing is saved`() = runTest {
+    fun `problems are reported at their field and nothing is saved`() = runTest {
         startNew()
         viewModel.onAmountChanged("0")
 
@@ -251,7 +301,6 @@ class AddTransactionViewModelTest {
 
         val state = viewModel.uiState.value
         assertThat(state.amountError).isEqualTo(UiText.Resource(R.string.error_amount_not_positive))
-        assertThat(state.categoryError).isEqualTo(UiText.Resource(R.string.error_category_required))
         assertThat(state.isSaved).isFalse()
         assertThat(state.isSaving).isFalse()
         coVerify(exactly = 0) { addTransactionUseCase(any()) }
@@ -326,7 +375,7 @@ class AddTransactionViewModelTest {
         val edited = slot<Transaction>()
         coEvery { updateTransactionUseCase(transfer, capture(edited)) } returns Result.success(Unit)
 
-        startEditing(transfer, openedFrom = "w1")
+        startEditing(transfer)
 
         val state = viewModel.uiState.value
         assertThat(state.sourceWallet).isEqualTo(savings)
@@ -391,14 +440,16 @@ class AddTransactionViewModelTest {
         val edited = slot<Transaction>()
         coEvery { updateTransactionUseCase(adjustment, capture(edited)) } returns Result.success(Unit)
         startEditing(adjustment)
-        // The app's own categories are not in the list the user picks from
-        assertThat(viewModel.uiState.value.selectedCategory).isNull()
+        // The app's own categories can't be picked, but this one is shown as long as it is chosen
+        assertThat(state.categories.map { it.id }).doesNotContain(SystemCategories.ADJUSTMENT_EXPENSE)
+        assertThat(state.selectedCategory?.id).isEqualTo(SystemCategories.ADJUSTMENT_EXPENSE)
+        assertThat(state.quickCategories.last().id).isEqualTo(SystemCategories.ADJUSTMENT_EXPENSE)
+        assertThat(state.canBeRepeated).isFalse()
 
         viewModel.onAmountChanged("30")
         viewModel.save()
         idle()
 
-        assertThat(viewModel.uiState.value.categoryError).isNull()
         assertThat(edited.captured.categoryId).isEqualTo(SystemCategories.ADJUSTMENT_EXPENSE)
     }
 
@@ -426,9 +477,7 @@ class AddTransactionViewModelTest {
 
     @Test
     fun `a transaction that no longer exists shows an error instead of the form`() = runTest {
-        coEvery { getTransactionByIdUseCase("gone") } returns null
-
-        viewModel.start("w1", "gone")
+        viewModel.start(transactionId = "gone")
         idle()
 
         val state = viewModel.uiState.value
@@ -487,5 +536,340 @@ class AddTransactionViewModelTest {
         idle()
         assertThat(edited.captured.amount).isEqualTo(BigDecimal("12.505"))
         assertThat(edited.captured.description).isEqualTo("Dinner")
+    }
+
+    // Where a new entry begins
+
+    @Test
+    fun `opened from anywhere, the form is for an expense of the wallet used last`() = runTest {
+        usually(past("Coffee", wallet = "w2", at = 9), past("Coffee", wallet = "w1", at = 5))
+        viewModel.start()
+        idle()
+        assertThat(state.type).isEqualTo(TransactionType.EXPENSE)
+        assertThat(state.sourceWallet).isEqualTo(savings)
+        assertThat(state.recordId).isNotEmpty()
+        assertThat(state.isUntouched).isTrue()
+    }
+
+    @Test
+    fun `when the wallet used last is gone, it is the first one`() = runTest {
+        usually(past("Coffee", wallet = "gone"))
+        viewModel.start(type = TransactionType.INCOME)
+        idle()
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+        assertThat(state.type).isEqualTo(TransactionType.INCOME)
+        assertThat(state.categories).containsExactly(salary)
+    }
+
+    @Test
+    fun `without a wallet the form asks for one first, and goes on once there is one`() = runTest {
+        val wallets = MutableStateFlow(emptyList<Wallet>())
+        coEvery { getAllWalletsUseCase() } returns wallets
+        viewModel.start()
+        assertThat(state.needsWallet).isFalse()
+        idle()
+        assertThat(state.needsWallet).isTrue()
+
+        wallets.value = listOf(everyday)
+        idle()
+        assertThat(state.needsWallet).isFalse()
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+    }
+
+    @Test
+    fun `money only gets into savings, and out of them, by a transfer`() = runTest {
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(holiday, everyday))
+        viewModel.start()
+        idle()
+        assertThat(state.sourceWallets).containsExactly(everyday)
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+
+        viewModel.onTypeSelected(TransactionType.TRANSFER)
+        assertThat(state.sourceWallets).containsExactly(holiday, everyday)
+        viewModel.onWalletSelected(holiday)
+        assertThat(state.sourceWallet).isEqualTo(holiday)
+
+        viewModel.onTypeSelected(TransactionType.EXPENSE)
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+    }
+
+    @Test
+    fun `with two wallets a transfer goes to the other one, and choosing that one as the source turns it around`() = runTest {
+        startNew()
+        viewModel.onTypeSelected(TransactionType.TRANSFER)
+        assertThat(state.destinationWallet).isEqualTo(savings)
+
+        viewModel.onWalletSelected(savings)
+        assertThat(state.destinationWallet).isEqualTo(everyday)
+        viewModel.onAmountChanged("5")
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.fromWalletId).isEqualTo("w2")
+        assertThat(saved.captured.toWalletId).isEqualTo("w1")
+    }
+
+    @Test
+    fun `without a category an entry goes under Other`() = runTest {
+        startNew()
+        viewModel.onAmountChanged("5")
+        viewModel.save()
+        idle()
+        assertThat(state.isSaved).isTrue()
+        assertThat(saved.captured.categoryId).isEqualTo("expense_other")
+    }
+
+    @Test
+    fun `without a category income goes under Other income`() = runTest {
+        viewModel.start(type = TransactionType.INCOME)
+        idle()
+        viewModel.onAmountChanged("5")
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.categoryId).isEqualTo("income_other")
+    }
+
+    @Test
+    fun `the chosen category is always among the buttons`() = runTest {
+        val many = List(8) { food.copy(id = "c$it", name = "Category $it") }
+        coEvery { getCategoriesUseCase(TransactionType.EXPENSE) } returns flowOf(many)
+        startNew()
+        assertThat(state.quickCategories.map { it.id }).containsExactly("c0", "c1", "c2", "c3", "c4", "c5").inOrder()
+        viewModel.onCategorySelected(many[7])
+        assertThat(state.quickCategories.map { it.id }).containsExactly("c0", "c1", "c2", "c3", "c4", "c7").inOrder()
+    }
+
+    // Suggestions
+
+    private fun suggestion(description: String) = state.suggestions.first { it.entry.description == description }
+
+    @Test
+    fun `one tap on a suggestion fills in everything, and a tap on another one replaces it`() = runTest {
+        usually(past("Coffee", amount = "3.50", wallet = "w2"), past("Lunch", amount = "12", category = "deleted", wallet = "w1", at = 2))
+        viewModel.start()
+        idle()
+        assertThat(state.suggestions.map { it.entry.description }).containsExactly("Lunch", "Coffee")
+
+        viewModel.onSuggestionChosen(suggestion("Coffee"))
+        assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
+            .containsExactly("Coffee", "3.50", "food", "w2").inOrder()
+
+        // Still there, in case it was the wrong one. Its category is gone, and nothing is left of the first one
+        viewModel.onSuggestionChosen(suggestion("Lunch"))
+        assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
+            .containsExactly("Lunch", "12.00", null, "w1").inOrder()
+
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("12.00"))
+    }
+
+    @Test
+    fun `suggestions go away as soon as something is typed`() = runTest {
+        usually(past("Coffee"))
+        startNew()
+        assertThat(state.suggestions).hasSize(1)
+        viewModel.onAmountChanged("1")
+        assertThat(state.suggestions).isEmpty()
+        viewModel.onAmountChanged("")
+        assertThat(state.suggestions).hasSize(1)
+        viewModel.onDescriptionChanged("B")
+        assertThat(state.suggestions).isEmpty()
+    }
+
+    @Test
+    fun `a form opened from a wallet stays with it`() = runTest {
+        usually(past("Coffee", wallet = "w2", at = 9), past("Tea", wallet = "w1"))
+        startNew()
+        assertThat(state.suggestions.map { it.entry.description }).containsExactly("Tea")
+        viewModel.onSuggestionChosen(suggestion("Tea"))
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+    }
+
+    @Test
+    fun `transfers have no suggestions`() = runTest {
+        usually(past("Coffee"))
+        startNew()
+        viewModel.onTypeSelected(TransactionType.TRANSFER)
+        assertThat(state.suggestions).isEmpty()
+    }
+
+    private fun type(description: String) {
+        viewModel.onDescriptionChanged(description)
+        idle()
+    }
+
+    @Test
+    fun `an earlier description completes the one being typed, and fills in what is still open`() = runTest {
+        usually(past("Coffee", amount = "3.50", wallet = "w2"))
+        viewModel.start()
+        idle()
+        type("cof")
+        viewModel.onMatchChosen(state.matches.single())
+        idle()
+
+        assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
+            .containsExactly("Coffee", "3.50", "food", "w2").inOrder()
+        assertThat(state.matches).isEmpty()
+    }
+
+    @Test
+    fun `an earlier description leaves alone what the user has entered`() = runTest {
+        usually(past("Coffee", amount = "3.50", wallet = "w1"))
+        viewModel.start()
+        idle()
+        viewModel.onAmountChanged("4.20")
+        viewModel.onCategorySelected(leisure)
+        viewModel.onWalletSelected(savings)
+        type("cof")
+        viewModel.onMatchChosen(state.matches.single())
+
+        assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
+            .containsExactly("Coffee", "4.20", "leisure", "w2").inOrder()
+    }
+
+    @Test
+    fun `an amount is not taken over into another currency`() = runTest {
+        // Used in dollars, but the form was opened from the wallet in euros
+        usually(past("Coffee", amount = "3.50", wallet = "w1"))
+        viewModel.start(walletId = "w2")
+        idle()
+        type("cof")
+        viewModel.onMatchChosen(state.matches.single())
+        assertThat(state.description).isEqualTo("Coffee")
+        assertThat(state.amount).isEmpty()
+        assertThat(state.sourceWallet).isEqualTo(savings)
+    }
+
+    @Test
+    fun `completing the description of a stored entry changes nothing else`() = runTest {
+        usually(past("Lunch at work", amount = "9.00", category = "leisure", wallet = "w2"))
+        startEditing(stored())
+        assertThat(state.suggestions).isEmpty()
+        type("Lunch")
+        viewModel.onMatchChosen(state.matches.single())
+        assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
+            .containsExactly("Lunch at work", "12.50", "food", "w1").inOrder()
+    }
+
+    @Test
+    fun `when earlier entries can't be read the form works without them`() = runTest {
+        coEvery { getEntryHabitsUseCase(any()) } throws IllegalStateException("disk")
+        coEvery { findDescriptionsUseCase(any(), any(), any()) } throws IllegalStateException("disk")
+        viewModel.start()
+        idle()
+        type("cof")
+        assertThat(state.matches).isEmpty()
+        assertThat(state.loadError).isNull()
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+        assertThat(state.quickCategories).containsExactly(food, leisure)
+    }
+
+    // Repeating
+
+    @Test
+    fun `repeating starts with a copy dated today, under an id of its own`() = runTest {
+        val before = System.currentTimeMillis()
+        startRepeating(stored(description = "Lunch"))
+        assertThat(state.isEditMode).isFalse()
+        assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
+            .containsExactly("Lunch", "12.50", "food", "w1").inOrder()
+        assertThat(state.timestamp).isAtLeast(before)
+
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.id).isNotEqualTo("tx1")
+        assertThat(saved.captured.id).isEqualTo(state.recordId)
+        assertThat(saved.captured.timestamp).isAtLeast(before)
+        assertThat(saved.captured.relatedTransactionId).isNull()
+        coVerify(exactly = 0) { updateTransactionUseCase(any(), any()) }
+    }
+
+    @Test
+    fun `a repeated transfer is converted anew and is not a debt`() = runTest {
+        startRepeating(
+            stored(type = TransactionType.TRANSFER, from = "w2", to = "w1", categoryId = SystemCategories.TRANSFER, isDebt = true)
+        )
+        assertThat(state.sourceWallet).isEqualTo(savings)
+        assertThat(state.destinationWallet).isEqualTo(everyday)
+
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.type).isEqualTo(TransactionType.TRANSFER)
+        assertThat(saved.captured.destinationAmount).isNull()
+        assertThat(saved.captured.isDebt).isFalse()
+    }
+
+    @Test
+    fun `a copy is not filed under a category that was deleted, nor in a wallet that is gone`() = runTest {
+        coEvery { getCategoryByIdUseCase.evenIfDeleted("old") } returns food.copy(id = "old", isDeleted = true)
+        startRepeating(stored(categoryId = "old", from = "gone"))
+        assertThat(state.categoryId).isNull()
+        assertThat(state.sourceWallet).isEqualTo(everyday)
+    }
+
+    @Test
+    fun `repeating from the edit form takes over what is on the form and leaves the stored entry alone`() = runTest {
+        val before = System.currentTimeMillis()
+        startEditing(stored())
+        assertThat(state.canBeRepeated).isTrue()
+        viewModel.onAmountChanged("14")
+
+        viewModel.repeat()
+        idle()
+        assertThat(state.isEditMode).isFalse()
+        assertThat(state.recordId).isNotEqualTo("tx1")
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.entry_repeated))
+        assertThat(state.suggestions).isEmpty()
+
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("14.00"))
+        assertThat(saved.captured.description).isEqualTo("Lunch")
+        assertThat(saved.captured.timestamp).isAtLeast(before)
+        coVerify(exactly = 0) { updateTransactionUseCase(any(), any()) }
+    }
+
+    // After saving
+
+    @Test
+    fun `what was saved is announced with what it takes to undo it`() = runTest {
+        startNew()
+        viewModel.onAmountChanged("3.5")
+        viewModel.onCategorySelected(food)
+        viewModel.save()
+        idle()
+
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.entry).isEqualTo(SavedEntry(saved.captured))
+        assertThat(notice.text)
+            .isEqualTo(uiText(R.string.entry_saved, UiText.Plain("Food"), "$3.50", UiText.Plain("Everyday")))
+    }
+
+    @Test
+    fun `after an edit the earlier version is kept for undoing it`() = runTest {
+        val original = stored()
+        val afterwards = original.copy(amount = BigDecimal("20.00"), updatedAt = 77)
+        startEditing(original)
+        coEvery { updateTransactionUseCase(original, any()) } answers {
+            coEvery { getTransactionByIdUseCase("tx1") } returns afterwards
+            Result.success(Unit)
+        }
+        viewModel.onAmountChanged("20")
+        viewModel.save()
+        idle()
+        assertThat(savedEntries.notice.value!!.entry).isEqualTo(SavedEntry(afterwards, previous = original))
+    }
+
+    @Test
+    fun `an amount that was not touched is saved as it is stored`() = runTest {
+        // From a time when the currency had more decimals than the form offers
+        val original = stored().copy(amount = BigDecimal("12.505"))
+        val edited = slot<Transaction>()
+        coEvery { updateTransactionUseCase(original, capture(edited)) } returns Result.success(Unit)
+        startEditing(original)
+        viewModel.onDescriptionChanged("Dinner")
+        viewModel.save()
+        idle()
+        assertThat(edited.captured.amount).isEqualTo(BigDecimal("12.505"))
     }
 }

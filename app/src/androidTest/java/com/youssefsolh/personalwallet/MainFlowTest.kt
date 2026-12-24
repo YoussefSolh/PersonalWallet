@@ -78,10 +78,9 @@ class MainFlowTest {
         rule.activityRule.scenario.recreate()
         waitFor(field(R.string.transaction_amount_label) and hasText("25.5"))
 
-        rule.onNode(button(R.string.transaction_category_select)).performScrollTo().performClick()
-        // Near the top of the alphabetical list, so it is on screen without scrolling
-        tap(button(R.string.category_expense_bills))
-        rule.onNode(button(R.string.add_transaction_submit)).performScrollTo().performClick()
+        // One of the categories a new user finds as a button
+        rule.onNode(button(R.string.category_expense_bills)).performScrollTo().performClick()
+        tap(button(R.string.action_save))
 
         waitFor(hasText("74.50", substring = true))
         waitFor(hasText("25.50", substring = true))

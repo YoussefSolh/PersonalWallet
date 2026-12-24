@@ -60,9 +60,17 @@ fine, but it should be made on purpose.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
-- **The widget** shows no amount while app lock is on.
+- **The widget** shows no amount while app lock is on. Its "+" opens the form for an expense, after
+  unlocking. A very narrow widget has no "+".
 - **No crash-reporting, analytics or advertising library.**
 - **A deleted category** keeps its name in the history. A category's type is fixed.
+- **Subcategories** go one level deep. A category that has some can't belong to another one.
+  Deleting a main category makes its subcategories main ones.
+- **Without a category** a transaction goes under "Other". Writing it down matters more.
+- **Suggestions** come from what was written down before, and are worked out on the phone. What a
+  recurring transaction books is left out. It is told by its type, category and description,
+  because it is not marked.
+- **Undo** after saving puts back exactly what was stored before, rather than changing it again.
 - **Charts** use ranked bars and not a pie: thirty categories can't be told apart by colour.
 - **Reports** compare a period that is still running with the same part of the one before.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered

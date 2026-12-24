@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -215,6 +216,12 @@ fun parseColorOrNull(hex: String?): Color? = try {
 }
 
 /**
+ * Where the frame around all screens shows its messages, such as the one about an entry that was
+ * saved from a form that is no longer there. Null where there is no frame, as in a picture test.
+ */
+val LocalFrameMessages = staticCompositionLocalOf<SnackbarHostState?> { null }
+
+/**
  * Shows [message] in a snackbar. It counts as shown, and [onConsumed] is called, only once
  * the snackbar has gone: when the phone is turned or the app is locked meanwhile, it comes
  * back, together with its button. A newer message takes its place at once.
@@ -232,8 +239,11 @@ fun SnackbarMessageEffect(
     onAction: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val frame = LocalFrameMessages.current
     LaunchedEffect(message, actionKey) {
         if (message == null) return@LaunchedEffect
+        // Both are in the same place, and what the screen has to say is newer
+        if (snackbarHostState !== frame) frame?.currentSnackbarData?.dismiss()
         val result = snackbarHostState.showSnackbar(
             message = message.asString(context),
             actionLabel = actionLabel,

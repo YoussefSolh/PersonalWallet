@@ -33,7 +33,14 @@ data object AddWalletRoute
 data class EditWalletRoute(val walletId: String)
 
 @Serializable
-data class AddTransactionRoute(val walletId: String)
+data class AddTransactionRoute(
+    /** The wallet to start with; null for the one used last. */
+    val walletId: String? = null,
+    /** Name of the type to start with. */
+    val type: String? = null,
+    /** An entry to repeat: the form starts as a copy of it, dated today. */
+    val repeatId: String? = null
+)
 
 @Serializable
 data class EditTransactionRoute(val walletId: String, val transactionId: String)
@@ -47,7 +54,9 @@ data object CategoriesRoute
 @Serializable
 data class AddCategoryRoute(
     /** Name of the type to start with, when the category is for a transaction. */
-    val type: String? = null
+    val type: String? = null,
+    /** The name to start with: what was searched for and not found. */
+    val name: String? = null
 )
 
 @Serializable

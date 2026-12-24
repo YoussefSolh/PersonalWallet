@@ -1,0 +1,263 @@
+package com.youssefsolh.personalwallet.presentation.entry
+
+import android.content.Context
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.PastEntry
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+
+/** Using the form the way a person does, on a phone of ordinary size unless a test says otherwise. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w360dp-h800dp")
+class EntryFormTest {
+
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val now = System.currentTimeMillis()
+    private val coffee = PastEntry(
+        TransactionType.EXPENSE, "Coffee", "expense_coffee", "cash", BigDecimal("3.50"), timestamp = now, createdAt = now
+    )
+    private val lunch = Transaction(
+        id = "tx1", amount = BigDecimal("12.50"), type = TransactionType.EXPENSE, description = "Lunch", categoryId = "expense_food",
+        fromWalletId = "cash", toWalletId = null, timestamp = 1_000L
+    )
+    private val add: AddTransactionUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) }
+
+    private val viewModel = AddTransactionViewModel(
+        addTransactionUseCase = add,
+        getCategoriesUseCase = mockk {
+            coEvery { this@mockk(any()) } answers {
+                flowOf(DefaultCategories.getDefaultCategories().filter { it.type == firstArg<TransactionType>() })
+            }
+        },
+        getAllWalletsUseCase = mockk {
+            coEvery { this@mockk() } returns flowOf(listOf("cash", "bank").map { Wallet(id = it, name = it, balance = BigDecimal.TEN) })
+        },
+        getTransactionByIdUseCase = mockk { coEvery { this@mockk(any()) } returns lunch },
+        updateTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
+        getCategoryByIdUseCase = mockk {
+            coEvery { evenIfDeleted(any()) } answers { DefaultCategories.getDefaultCategories().find { it.id == firstArg<String>() } }
+        },
+        getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits(listOf(coffee), now) },
+        findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        savedEntries = SavedEntries()
+    )
+
+    private var closed = 0
+    private var wantedCategory: Pair<TransactionType, String>? = null
+    private var newCategory by mutableStateOf<String?>(null)
+
+    private fun text(@StringRes id: Int): String = context.getString(id)
+    private fun button(@StringRes id: Int) = rule.onNode((hasText(text(id)) or hasContentDescription(text(id))) and hasClickAction())
+    private fun field(@StringRes label: Int) = rule.onNode(hasText(text(label)) and hasSetTextAction())
+    private val amount get() = field(R.string.transaction_amount_label)
+
+    private fun open(transactionId: String? = null, restoration: StateRestorationTester? = null, fontScale: Float = 1f) {
+        val content = @Composable {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                AddTransactionScreen(
+                    onNavigateBack = { closed++ },
+                    onNavigateToAddCategory = { type, name -> wantedCategory = type to name },
+                    onNavigateToAddWallet = {},
+                    transactionId = transactionId,
+                    newCategoryId = newCategory,
+                    onNewCategoryUsed = { newCategory = null },
+                    viewModel = viewModel
+                )
+            }
+        }
+        if (restoration != null) restoration.setContent(content) else rule.setContent(content)
+        rule.waitForIdle()
+    }
+
+    private fun savedOne(): Transaction {
+        val saved = mutableListOf<Transaction>()
+        coVerify(exactly = 1) { add(capture(saved)) }
+        return saved.single()
+    }
+
+    @Test
+    fun `an amount, one tap on a category and the Done key are all it takes`() {
+        open()
+        amount.assertIsFocused().performTextInput("4.20")
+        button(R.string.category_expense_groceries).performClick().assertIsSelected()
+        amount.performImeAction()
+        rule.waitForIdle()
+
+        val saved = savedOne()
+        assertThat(saved.amount).isEqualTo(BigDecimal("4.20"))
+        assertThat(saved.categoryId).isEqualTo("expense_groceries")
+        assertThat(saved.fromWalletId).isEqualTo("cash")
+        assertThat(closed).isEqualTo(1)
+    }
+
+    @Test
+    fun `Done without an amount says what is missing and stays`() {
+        open()
+        amount.performImeAction()
+        rule.onNodeWithText(text(R.string.error_amount_required)).assertIsDisplayed()
+        assertThat(closed).isEqualTo(0)
+        coVerify(exactly = 0) { add(any()) }
+    }
+
+    @Test
+    fun `a suggestion and Save are two taps`() {
+        open()
+        rule.onNode(hasText("Coffee") and hasText("$3.50") and hasClickAction()).performClick()
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+        val saved = savedOne()
+        assertThat(listOf(saved.description, saved.amount, saved.categoryId))
+            .containsExactly("Coffee", BigDecimal("3.50"), "expense_coffee").inOrder()
+    }
+
+    @Test
+    fun `the page with all categories leads back to the form with the chosen one`() {
+        val screen = StateRestorationTester(rule)
+        open(restoration = screen)
+        amount.performTextInput("7")
+        button(R.string.entry_more_categories).performClick()
+
+        rule.onNodeWithText(text(R.string.category_most_used)).assertIsDisplayed()
+        // Taxes is one of those behind "All categories", but searching looks everywhere
+        field(R.string.category_search).performTextInput("tax")
+        screen.emulateSavedInstanceStateRestore()
+        button(R.string.category_expense_taxes).performClick()
+
+        button(R.string.category_expense_taxes).assertIsSelected()
+        amount.assert(hasText("7"))
+        assertThat(viewModel.uiState.value.categoryId).isEqualTo("expense_taxes")
+    }
+
+    @Test
+    fun `a category that is missing can be made, with the name that was searched for`() {
+        open()
+        button(R.string.entry_more_categories).performClick()
+        field(R.string.category_search).performTextInput("Climbing ")
+        rule.onNodeWithText(text(R.string.category_search_nothing)).assertIsDisplayed()
+        rule.onNode(hasText(text(R.string.transaction_category_add)) and hasClickAction()).performClick()
+        assertThat(wantedCategory).isEqualTo(TransactionType.EXPENSE to "Climbing")
+
+        // Back on the form, and the new one is chosen
+        newCategory = "c-climbing"
+        rule.waitForIdle()
+        assertThat(viewModel.uiState.value.categoryId).isEqualTo("c-climbing")
+        assertThat(newCategory).isNull()
+        amount.assertIsDisplayed()
+    }
+
+    @Test
+    fun `the type is changed in the title`() {
+        open()
+        rule.onNode(hasContentDescription(text(R.string.transaction_type_label)) and hasText(text(R.string.type_expense))).performClick()
+        rule.onNode(hasText(text(R.string.type_income)) and hasClickAction()).performClick()
+        rule.waitForIdle()
+        assertThat(viewModel.uiState.value.type).isEqualTo(TransactionType.INCOME)
+        button(R.string.category_income_salary).assertIsDisplayed()
+    }
+
+    @Test
+    fun `editing starts without the keyboard and can turn into a new entry`() {
+        open(transactionId = "tx1")
+        rule.onNodeWithText(text(R.string.edit_transaction_title)).assertIsDisplayed()
+        amount.assertIsNotFocused()
+        button(R.string.entry_repeat).performScrollTo().performClick()
+        rule.onNodeWithText(text(R.string.entry_repeated)).assertIsDisplayed()
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+        assertThat(savedOne().description).isEqualTo("Lunch")
+    }
+
+    /** What is left of a small phone above its keyboard: the amount, the categories and Save are all there. */
+    @Test
+    @Config(qualifiers = "w360dp-h340dp")
+    fun `nothing that is needed hides behind the keyboard of a small phone`() {
+        open()
+        amount.performTextInput("4")
+        rule.waitForIdle()
+        amount.assertIsDisplayed()
+        button(R.string.action_save).assertIsDisplayed()
+        for (name in listOf(R.string.category_expense_coffee, R.string.category_expense_groceries, R.string.category_expense_bills, R.string.entry_more_categories)) {
+            button(name).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `everything can be reached and tapped with text at twice its size`() {
+        open(fontScale = 2f)
+        amount.assertIsDisplayed()
+        button(R.string.action_save).assertIsDisplayed()
+        val buttons = listOf(R.string.wallet_title_fallback, R.string.transaction_date_label, R.string.category_expense_groceries, R.string.entry_more_categories)
+        for (name in buttons) button(name).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(32.dp).assertWidthIsAtLeast(48.dp)
+        field(R.string.transaction_description_optional_label).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a screen reader is told what the parts are`() {
+        open()
+        val states = SemanticsMatcher("has a role and a state") {
+            it.config.getOrNull(SemanticsProperties.Role) == Role.DropdownList && it.config.contains(SemanticsProperties.StateDescription)
+        }
+        for ((label, value) in listOf(
+            R.string.transaction_type_label to text(R.string.type_expense),
+            R.string.wallet_title_fallback to "cash",
+            R.string.transaction_date_label to text(R.string.entry_today)
+        )) {
+            val node = rule.onNode(hasContentDescription(text(label)) and states).fetchSemanticsNode()
+            assertThat(node.config[SemanticsProperties.StateDescription]).isEqualTo(value)
+        }
+        button(R.string.category_expense_groceries)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+    }
+}
