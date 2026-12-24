@@ -28,6 +28,7 @@ import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.presentation.help.CrashReportActivity
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -67,6 +68,8 @@ class MainActivity : AppCompatActivity() {
         // with the request is dropped here, before the navigation or a view model can look at it
         intent = Intent.makeMainActivity(componentName)
         super.onCreate(savedInstanceState)
+        // When the app crashed right after the last two starts, its report comes before everything else
+        if (CrashReportActivity.comesFirst(this)) return
         blockScreenshots(true)
         lifecycleScope.launch {
             userPreferences.appLockEnabled.collect { isOn ->

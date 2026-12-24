@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">ऐप अचानक बंद हो गया</string>
+    <string name="crash_notice_text">क्या आप रिपोर्ट भेजना चाहते हैं?</string>
+    <string name="crash_notice_action">रिपोर्ट देखें</string>
+
+    <string name="crash_report_title">समस्या बताएँ</string>
+    <string name="crash_report_text">इस रिपोर्ट से वजह ढूँढने में मदद मिलती है। इसमें ऐप और Android का वर्शन, फ़ोन का मॉडल, समय और ऐप के कोड में वह जगह होती है, जहाँ यह हुआ। इसमें आपके या आपके डेटा के बारे में कुछ नहीं होता, और यह तभी भेजी जाती है जब आप इसे भेजें।</string>
+    <string name="crash_report_whole">पूरी रिपोर्ट</string>
+    <string name="crash_send_mail">ईमेल से भेजें</string>
+    <string name="crash_share">रिपोर्ट शेयर करें</string>
+    <string name="crash_none">कोई रिपोर्ट नहीं है।</string>
+
+    <string name="crash_subject">%1$s: ऐप अचानक बंद हो गया</string>
+
+    <string name="crash_first_text">ऐप खोलने के तुरंत बाद ऐसा दो बार हुआ। आपका डेटा अब भी इसी डिवाइस पर है। ऐप अनइंस्टॉल न करें, क्योंकि इससे आपका डेटा डिलीट हो जाता है।</string>
+    <string name="crash_open_app">ऐप खोलें</string>
+
+    <string name="crash_send_report">रिपोर्ट भेजें</string>
+</resources>

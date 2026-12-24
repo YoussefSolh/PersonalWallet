@@ -45,6 +45,13 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- The report about a crash, for when the app does not get as far as its own screens -->
+        <activity
+            android:name=".presentation.help.CrashReportActivity"
+            android:exported="false"
+            android:label="@string/crash_report_title"
+            android:taskAffinity="" />
+
         <!-- Lets AppCompat remember the chosen language before Android 13, which has its own setting -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings > About, and the titles of the screens behind it -->
+    <string name="help_title">Help</string>
+    <string name="help_hint">Answers to common questions</string>
+    <string name="whats_new_title">What\'s new</string>
+    <string name="whats_new_hint">What changed in each version</string>
+    <string name="contact_title">Contact</string>
+    <string name="contact_hint">Ask a question or report a problem by email</string>
+    <string name="open_source_title">Open-source licenses</string>
+    <string name="open_source_hint">The software inside this app</string>
+
+    <!-- Help. %1$s and %2$s stand for the name of a button or a screen, as the app itself writes it.
+         The answers describe version 1.0: no account, backups to a folder, a file or Google Drive -->
+    <string name="help_backup_question">How do I keep my data safe?</string>
+    <string name="help_backup_answer">Your data is only on this device, so make backups. Under “%2$s” in %1$s, you can save one to a folder, to a file or to your own Google Drive. The app also makes backups by itself once you turn that on there. A backup on this same device doesn\'t help if the device is lost, so keep one somewhere else too.</string>
+    <string name="help_phone_question">How do I move to a new phone?</string>
+    <string name="help_phone_answer">Android doesn\'t bring this app\'s data along, so use a backup. On the old phone, open “%2$s” in %1$s and save a backup to a file or to your Google Drive. Install the app on the new phone and restore the backup there. Compare the balances on both phones before you delete anything on the old one.</string>
+    <string name="help_lock_question">What does app lock do, and what doesn\'t it do?</string>
+    <string name="help_lock_answer">With “%1$s” on, the app asks for your fingerprint, your face or the PIN of your device when you open it, and the home-screen widget shows no amount. That helps when someone else holds your unlocked device. It doesn\'t help against someone who knows your PIN, and it doesn\'t protect backups or exported files.</string>
+    <string name="help_currency_question">How do I add or change a currency, and where do the rates come from?</string>
+    <string name="help_currency_answer">Open “%2$s” in %1$s to add a currency or to choose the one for your totals. You enter exchange rates yourself, or the app gets them from exchangerate-api.com every day once you turn that on. Rates you entered yourself are never changed. A wallet that already has transactions keeps its currency.</string>
+    <string name="help_transfer_question">How do transfers and debts work?</string>
+    <string name="help_transfer_answer">A transfer moves money between two of your own wallets, so it counts neither as income nor as an expense. If the wallets have different currencies, you can enter the amount that really arrived. A debt is money you lent to someone or borrowed from someone. You record each payment, and the app shows how much is still open.</string>
+    <string name="help_export_question">How do I get everything out of the app?</string>
+    <string name="help_export_answer">“%1$s” in the menu of a wallet creates a file that you can open in a spreadsheet. A backup file holds everything at once, including budgets, debts and categories. Whoever can open these files can read them, so keep them somewhere safe.</string>
+    <string name="help_delete_question">How do I delete everything?</string>
+    <string name="help_delete_answer">Choose “%2$s” in %1$s and type the word the app asks for. This removes everything from this device and, if you like, your backups from Google Drive. Uninstalling the app also removes everything from this device, but not the backups and files you saved elsewhere. Only a backup can bring deleted data back.</string>
+    <string name="help_where_question">Where is my data, and who can see it?</string>
+    <string name="help_where_answer">Your data is on this device, in an encrypted database that other apps can\'t open. There is no account and no server, and whoever makes this app can\'t see your data. It leaves this device only with the backups you set up and with the files and reports you send yourself.</string>
+    <string name="help_more_title">Is your question not here?</string>
+    <string name="help_website">More help on the website</string>
+
+    <!-- A mail to the maker of the app. %1$s in the subject is the name of the app, the versions are numbers like 0.3.0 and 14 -->
+    <string name="contact_subject">Question about %1$s</string>
+    <string name="contact_versions">App version: %1$s\nAndroid version: %2$s</string>
+    <string name="contact_no_mail_title">No email app found</string>
+    <string name="contact_no_mail_message">You can write to this address from another device:</string>
+
+    <!-- What's new. One list for each version, the newest first. WhatsNew.kt says which versions there are -->
+    <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>Any currency of the world. Find it by name, code or country.</item>
+        <item>Savings goals: put money aside for something and see how much is still missing.</item>
+        <item>Budgets for a week, for two weeks or for all your spending. Your month can start on your pay day.</item>
+        <item>Reminders of bills and debts. The app can also ask you before it adds a bill.</item>
+        <item>Bring your history along from another app or from your bank. You see everything before it is added.</item>
+        <item>Help: answers to common questions, in Settings.</item>
+        <item>If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by itself.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>Wallets in any currency, with one total in yours.</item>
+        <item>Income, expenses and transfers with categories, search and filters.</item>
+        <item>Budgets, recurring transactions and reports.</item>
+        <item>Debts with other people, with part payments.</item>
+        <item>Backups to a file or to your own Google Drive.</item>
+        <item>App lock, a home-screen widget and ten languages.</item>
+    </string-array>
+
+    <!-- Once on Home, after an update -->
+    <string name="whats_new_notice_title">The app has been updated</string>
+    <string name="whats_new_notice_text">See what is new in this version.</string>
+    <string name="whats_new_notice_action">Show</string>
+
+    <!-- Open-source software. The names of the licenses and their texts are in English in every language -->
+    <string name="open_source_app_text">This app is free software. You may use, study, share and change it under the GNU General Public License, version 3. There is no warranty.</string>
+    <string name="open_source_read_license">Read the license</string>
+    <string name="open_source_code">Source code</string>
+    <string name="open_source_others">Software by others</string>
+    <string name="open_source_others_text">The app contains the following software. Tap an entry to read its license.</string>
+    <string name="open_source_inside">Part of %1$s</string>
+
+    <!-- The privacy screen links to the policy on the website -->
+    <string name="privacy_full_policy">Read the full privacy policy</string>
+</resources>

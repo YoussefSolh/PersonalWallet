@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">La app se cerró de forma inesperada</string>
+    <string name="crash_notice_text">¿Quieres enviar un informe?</string>
+    <string name="crash_notice_action">Ver informe</string>
+
+    <string name="crash_report_title">Informar de un problema</string>
+    <string name="crash_report_text">Este informe ayuda a encontrar la causa. Indica qué versión de la app y de Android tienes, qué teléfono, cuándo ocurrió y en qué parte del código de la app. No contiene nada sobre ti ni sobre tus datos, y solo se envía si lo envías tú.</string>
+    <string name="crash_report_whole">El informe completo</string>
+    <string name="crash_send_mail">Enviar por correo</string>
+    <string name="crash_share">Compartir informe</string>
+    <string name="crash_none">No hay ningún informe.</string>
+
+    <string name="crash_subject">%1$s se cerró de forma inesperada</string>
+
+    <string name="crash_first_text">Ocurrió dos veces justo después de abrirla. Tus datos siguen en este dispositivo. No desinstales la app, porque eso elimina tus datos.</string>
+    <string name="crash_open_app">Abrir la app</string>
+
+    <string name="crash_send_report">Enviar un informe</string>
+</resources>

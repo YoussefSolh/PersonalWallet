@@ -676,7 +676,7 @@
     <string name="privacy_rates_title">Taux de change</string>
     <string name="privacy_rates_text">Si vous actualisez les taux de change en ligne, l\'application demande à exchangerate-api.com sa liste publique de taux. La requête est la même pour tout le monde et ne contient rien sur vous ni sur vos devises. Comme tout site web, ce service peut voir votre adresse IP.</string>
     <string name="privacy_nothing_title">Rien d\'autre</string>
-    <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports de plantage. Vos données ne sont ni vendues ni partagées.</string>
+    <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports automatiques de plantage. Vos données ne sont ni vendues ni partagées.</string>
     <string name="privacy_delete_title">Suppression de vos données</string>
     <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime vos données de cet appareil et, si vous le choisissez, vos sauvegardes Google Drive. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes Google Drive et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
 </resources>

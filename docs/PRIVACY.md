@@ -21,6 +21,11 @@ transactions, transfers and debts. This policy explains what the app does with y
   for this installation, under which guest data is kept. After an import from a file: when it
   was, from which app, how many transactions it had, and which wallets, categories and
   currencies came with it, so that you can undo it.
+- **Notes about crashes**: when the app closes unexpectedly, it writes a short note with its
+  version, the version of Android, the phone model, the time, and the kind of the error and its
+  place in the code. There is nothing about you or your records in it. The newest five notes are
+  kept for 30 days. After that they are deleted the next time the app runs. "Delete all my data"
+  deletes them too.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened, whether or not anyone is signed in.
@@ -44,6 +49,9 @@ transactions, transfers and debts. This policy explains what the app does with y
   public list of rates from exchangerate-api.com. The request is the same for everyone and
   contains nothing about you, your currencies or your records. As with any website, the
   service can see your internet address. This is off until you use it.
+- **Reports about crashes.** After a crash the app asks whether you want to send such a note. You
+  see all of it before you decide, and it goes through your own mail app or the app you choose
+  in the share sheet. The app never sends it by itself.
 
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.

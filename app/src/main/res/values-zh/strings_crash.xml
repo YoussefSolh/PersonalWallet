@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">应用意外关闭</string>
+    <string name="crash_notice_text">要发送报告吗？</string>
+    <string name="crash_notice_action">查看报告</string>
+
+    <string name="crash_report_title">反馈问题</string>
+    <string name="crash_report_text">此报告有助于找出原因。其中包含应用版本、Android 版本、手机型号、发生时间以及在应用代码中的位置。报告中没有任何关于你或你的数据的内容，而且只有你发送时才会发出。</string>
+    <string name="crash_report_whole">完整报告</string>
+    <string name="crash_send_mail">通过电子邮件发送</string>
+    <string name="crash_share">分享报告</string>
+    <string name="crash_none">没有报告。</string>
+
+    <string name="crash_subject">%1$s意外关闭</string>
+
+    <string name="crash_first_text">应用刚打开就关闭，已经连续发生了两次。你的数据仍在此设备上。请不要卸载应用，否则数据会被删除。</string>
+    <string name="crash_open_app">打开应用</string>
+
+    <string name="crash_send_report">发送报告</string>
+</resources>

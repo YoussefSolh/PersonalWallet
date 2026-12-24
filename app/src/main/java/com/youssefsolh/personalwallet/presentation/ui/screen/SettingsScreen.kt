@@ -51,6 +51,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.help.HelpRoute
+import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
+import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
+import com.youssefsolh.personalwallet.presentation.help.rememberContact
 import com.youssefsolh.personalwallet.presentation.planning.MonthStartSetting
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
@@ -71,6 +75,10 @@ class SettingsActions(
     val onOpenBackup: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
+    /** To one of the screens behind About, by its route. */
+    val onOpenAbout: (route: Any) -> Unit = {},
+    /** Null as long as there is no address to write to. */
+    val onContact: (() -> Unit)? = null,
     val onThemeSelected: (ThemeMode) -> Unit = {},
     val onLanguageSelected: (AppLanguage?) -> Unit = {},
     val onAppLockToggled: (enable: Boolean) -> Unit = {},
@@ -90,6 +98,7 @@ fun SettingsScreen(
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToImport: () -> Unit,
+    onNavigateToAbout: (route: Any) -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onSignedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
@@ -125,6 +134,8 @@ fun SettingsScreen(
             onOpenBackup = onNavigateToBackup,
             onOpenImport = onNavigateToImport,
             onOpenPrivacy = onNavigateToPrivacy,
+            onOpenAbout = onNavigateToAbout,
+            onContact = rememberContact(),
             onThemeSelected = viewModel::setThemeMode,
             onLanguageSelected = { AppLanguage.choose(context, it) },
             onAppLockToggled = { enable ->
@@ -276,9 +287,31 @@ fun SettingsContent(
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_about))
             SettingsRow(
+                title = stringResource(R.string.help_title),
+                subtitle = stringResource(R.string.help_hint),
+                onClick = { actions.onOpenAbout(HelpRoute) }
+            )
+            SettingsRow(
+                title = stringResource(R.string.whats_new_title),
+                subtitle = stringResource(R.string.whats_new_hint),
+                onClick = { actions.onOpenAbout(WhatsNewRoute) }
+            )
+            if (actions.onContact != null) {
+                SettingsRow(
+                    title = stringResource(R.string.contact_title),
+                    subtitle = stringResource(R.string.contact_hint),
+                    onClick = actions.onContact
+                )
+            }
+            SettingsRow(
                 title = stringResource(R.string.settings_privacy),
                 subtitle = stringResource(R.string.settings_privacy_hint),
                 onClick = actions.onOpenPrivacy
+            )
+            SettingsRow(
+                title = stringResource(R.string.open_source_title),
+                subtitle = stringResource(R.string.open_source_hint),
+                onClick = { actions.onOpenAbout(OpenSourceRoute) }
             )
             SettingsRow(
                 title = stringResource(R.string.app_name),

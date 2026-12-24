@@ -664,7 +664,7 @@
     <string name="privacy_rates_title">Kurs</string>
     <string name="privacy_rates_text">Jika Anda memperbarui kurs secara online, aplikasi meminta daftar kurs publik dari exchangerate-api.com. Permintaannya sama untuk semua orang dan tidak memuat apa pun tentang Anda atau mata uang Anda. Seperti situs web lainnya, layanan tersebut dapat melihat alamat internet Anda.</string>
     <string name="privacy_nothing_title">Tidak ada yang lain</string>
-    <string name="privacy_nothing_text">Tidak ada iklan, pelacakan, atau pelaporan error. Data Anda tidak dijual atau dibagikan.</string>
+    <string name="privacy_nothing_text">Tidak ada iklan, pelacakan, atau pelaporan error otomatis. Data Anda tidak dijual atau dibagikan.</string>
     <string name="privacy_delete_title">Menghapus data Anda</string>
     <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus data Anda dari perangkat ini dan, jika Anda memilihnya, cadangan Google Drive Anda. Menghapus instalan aplikasi akan menghapus semua yang disimpan aplikasi di perangkat ini. Cadangan Google Drive dan file yang Anda simpan tidak ikut terhapus.</string>
 </resources>

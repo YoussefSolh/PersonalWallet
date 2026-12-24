@@ -31,6 +31,11 @@ What each version means for the people who use the app. The form follows
   amount if need be, or skip it. It can also have a last day.
 - Reminders of bills and debts, and a question in the evening if you want one. While app lock is
   on, they show no names and no amounts.
+- Help in the settings: answers to common questions, what is new in each version, and a way to write
+  to the maker of the app.
+- If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
+  itself.
+- The licenses of all open-source software in the app.
 
 ### Changed
 

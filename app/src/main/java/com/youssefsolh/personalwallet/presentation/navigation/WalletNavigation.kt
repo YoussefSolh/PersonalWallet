@@ -49,6 +49,7 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
 import com.youssefsolh.personalwallet.presentation.entry.entryScreens
 import com.youssefsolh.personalwallet.presentation.entry.openForm
 import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
@@ -282,6 +283,7 @@ private fun WalletNavHost(
                 onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
                 onNavigateToReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
+                onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
                 onSignedOut = navController::showSignIn
@@ -330,6 +332,8 @@ private fun WalletNavHost(
         composable<PrivacyRoute> { entry ->
             PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
+
+        helpScreens(navController)
 
         composable<WalletDetailRoute> { entry ->
             val route: WalletDetailRoute = entry.toRoute()

@@ -1,0 +1,73 @@
+package com.youssefsolh.personalwallet.presentation.help
+
+import androidx.annotation.ArrayRes
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.home.HomeNotice
+import com.youssefsolh.personalwallet.presentation.home.HomeNoticeSource
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import javax.inject.Inject
+
+/**
+ * What changed in each version, the newest first. A version that changes something people notice
+ * gets an entry on top, with its points in strings_help.xml in every language. After the update
+ * to it, Home points here once. A version that only mends something needs no entry.
+ */
+enum class WhatsNew(val version: String, @ArrayRes val points: Int) {
+    V0_3_0("0.3.0", R.array.whats_new_0_3_0),
+    V0_1_0("0.1.0", R.array.whats_new_0_1_0);
+
+    companion object {
+        val newest: WhatsNew get() = entries.first()
+    }
+}
+
+/** How the app got onto this phone. */
+fun interface Installation {
+    /** False as soon as the app has been updated. */
+    fun isFirst(): Boolean
+}
+
+/** Remembers which entry of [WhatsNew] was the newest when the user last knew all of them. */
+class WhatsNewMemory @Inject constructor(
+    private val settings: DataStore<Preferences>,
+    private val installation: Installation
+) {
+    /** On a new phone everything is new, so there is nothing to point out. */
+    val hasNews: Flow<Boolean> = settings.data
+        .onStart { if (installation.isFirst()) settings.edit { if (it[KNOWN] == null) it[KNOWN] = WhatsNew.newest.version } }
+        .map { it[KNOWN] != WhatsNew.newest.version }
+        .distinctUntilChanged()
+
+    suspend fun markSeen() {
+        settings.edit { it[KNOWN] = WhatsNew.newest.version }
+    }
+
+    private companion object {
+        val KNOWN = stringPreferencesKey("whats_new_known")
+    }
+}
+
+class WhatsNewNotice @Inject constructor(private val memory: WhatsNewMemory) : HomeNoticeSource {
+
+    override fun observe(): Flow<HomeNotice?> = memory.hasNews.map { hasNews -> if (hasNews) NOTICE else null }
+
+    override suspend fun onDismissed() = memory.markSeen()
+
+    private companion object {
+        val NOTICE = HomeNotice(
+            importance = HomeNotice.Importance.HINT,
+            title = uiText(R.string.whats_new_notice_title),
+            text = uiText(R.string.whats_new_notice_text),
+            actionLabel = uiText(R.string.whats_new_notice_action),
+            destination = WhatsNewRoute
+        )
+    }
+}

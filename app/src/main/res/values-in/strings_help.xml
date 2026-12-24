@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Bantuan</string>
+    <string name="help_hint">Jawaban atas pertanyaan umum</string>
+    <string name="whats_new_title">Yang baru</string>
+    <string name="whats_new_hint">Perubahan di setiap versi</string>
+    <string name="contact_title">Kontak</string>
+    <string name="contact_hint">Ajukan pertanyaan atau laporkan masalah lewat email</string>
+    <string name="open_source_title">Lisensi sumber terbuka</string>
+    <string name="open_source_hint">Perangkat lunak di dalam aplikasi ini</string>
+
+    <string name="help_backup_question">Bagaimana cara menjaga data saya tetap aman?</string>
+    <string name="help_backup_answer">Data Anda hanya ada di perangkat ini, jadi buatlah cadangan. Melalui “%2$s” di %1$s, Anda dapat menyimpannya ke folder, ke file, atau ke Google Drive Anda sendiri. Aplikasi juga membuat cadangan sendiri setelah Anda mengaktifkannya di sana. Cadangan yang hanya ada di perangkat ini tidak membantu jika perangkat hilang, jadi simpan juga satu di tempat lain.</string>
+    <string name="help_phone_question">Bagaimana cara pindah ke ponsel baru?</string>
+    <string name="help_phone_answer">Android tidak memindahkan data aplikasi ini, jadi gunakan cadangan. Di ponsel lama, buka “%2$s” di %1$s, lalu simpan cadangan ke file atau ke Google Drive Anda. Instal aplikasi di ponsel baru dan pulihkan cadangan di sana. Bandingkan saldo di kedua ponsel sebelum Anda menghapus apa pun di ponsel lama.</string>
+    <string name="help_lock_question">Apa yang dilakukan kunci aplikasi, dan apa yang tidak?</string>
+    <string name="help_lock_answer">Saat “%1$s” aktif, aplikasi meminta sidik jari, wajah, atau PIN perangkat Anda ketika dibuka, dan widget di layar utama tidak menampilkan jumlah. Ini membantu saat orang lain memegang perangkat Anda yang tidak terkunci. Kunci ini tidak membantu jika orang itu tahu PIN Anda, dan tidak melindungi cadangan atau file yang diekspor.</string>
+    <string name="help_currency_question">Bagaimana cara menambah atau mengubah mata uang, dan dari mana kursnya?</string>
+    <string name="help_currency_answer">Buka “%2$s” di %1$s untuk menambah mata uang atau memilih mata uang untuk total Anda. Anda memasukkan kurs sendiri, atau aplikasi mengambilnya setiap hari dari exchangerate-api.com setelah Anda mengaktifkannya. Kurs yang Anda masukkan sendiri tidak pernah diubah. Dompet yang sudah memiliki transaksi tetap memakai mata uangnya.</string>
+    <string name="help_transfer_question">Bagaimana cara kerja transfer dan utang?</string>
+    <string name="help_transfer_answer">Transfer memindahkan uang antara dua dompet Anda sendiri, jadi tidak dihitung sebagai pemasukan maupun pengeluaran. Jika mata uang kedua dompet berbeda, Anda dapat memasukkan jumlah yang benar-benar diterima. Utang adalah uang yang Anda pinjamkan kepada seseorang atau Anda pinjam dari seseorang. Anda mencatat setiap pembayaran, dan aplikasi menunjukkan berapa sisanya.</string>
+    <string name="help_export_question">Bagaimana cara mengeluarkan semua data dari aplikasi?</string>
+    <string name="help_export_answer">“%1$s” di menu dompet membuat file yang dapat dibuka di aplikasi spreadsheet. File cadangan berisi semuanya sekaligus, termasuk anggaran, utang, dan kategori. Siapa pun yang dapat membuka file ini bisa membacanya, jadi simpanlah di tempat yang aman.</string>
+    <string name="help_delete_question">Bagaimana cara menghapus semuanya?</string>
+    <string name="help_delete_answer">Pilih “%2$s” di %1$s dan ketik kata yang diminta aplikasi. Ini menghapus semuanya dari perangkat ini dan, jika Anda mau, cadangan Anda di Google Drive. Menghapus instalan aplikasi juga menghapus semuanya dari perangkat ini, tetapi tidak menghapus cadangan dan file yang Anda simpan di tempat lain. Data yang dihapus hanya bisa kembali dari cadangan.</string>
+    <string name="help_where_question">Di mana data saya, dan siapa yang dapat melihatnya?</string>
+    <string name="help_where_answer">Data Anda ada di perangkat ini, dalam database terenkripsi yang tidak dapat dibuka aplikasi lain. Tidak ada akun dan tidak ada server, dan pembuat aplikasi tidak dapat melihat data Anda. Data hanya keluar dari perangkat ini bersama cadangan yang Anda atur serta file dan laporan yang Anda kirim sendiri.</string>
+    <string name="help_more_title">Pertanyaan Anda tidak ada di sini?</string>
+    <string name="help_website">Bantuan lainnya di situs web</string>
+
+    <string name="contact_subject">Pertanyaan tentang %1$s</string>
+    <string name="contact_versions">Versi aplikasi: %1$s\nVersi Android: %2$s</string>
+    <string name="contact_no_mail_title">Aplikasi email tidak ditemukan</string>
+    <string name="contact_no_mail_message">Anda dapat menulis ke alamat ini dari perangkat lain:</string>
+
+    <string name="about_version">Versi %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>Semua mata uang di dunia. Cari menurut nama, kode, atau negara.</item>
+        <item>Target tabungan: sisihkan uang untuk sesuatu dan lihat berapa yang masih kurang.</item>
+        <item>Anggaran untuk satu minggu, dua minggu, atau semua pengeluaran. Bulan Anda dapat dimulai pada tanggal gajian.</item>
+        <item>Pengingat tagihan dan utang. Aplikasi juga dapat bertanya dulu sebelum menambahkan tagihan.</item>
+        <item>Bawa riwayat Anda dari aplikasi lain atau dari bank. Anda melihat semuanya sebelum ditambahkan.</item>
+        <item>Bantuan: jawaban atas pertanyaan umum, di Pengaturan.</item>
+        <item>Jika aplikasi tertutup secara tak terduga, Anda dapat mengirim laporan. Anda membacanya dulu, dan tidak ada yang dikirim secara otomatis.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>Dompet dalam mata uang apa pun, dengan satu total dalam mata uang Anda.</item>
+        <item>Pemasukan, pengeluaran, dan transfer dengan kategori, pencarian, dan filter.</item>
+        <item>Anggaran, transaksi berulang, dan laporan.</item>
+        <item>Utang dengan orang lain, dengan pembayaran sebagian.</item>
+        <item>Cadangan ke file atau ke Google Drive Anda sendiri.</item>
+        <item>Kunci aplikasi, widget di layar utama, dan sepuluh bahasa.</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">Aplikasi telah diperbarui</string>
+    <string name="whats_new_notice_text">Lihat yang baru di versi ini.</string>
+    <string name="whats_new_notice_action">Lihat</string>
+
+    <string name="open_source_app_text">Aplikasi ini adalah perangkat lunak bebas. Anda boleh menggunakan, mempelajari, membagikan, dan mengubahnya berdasarkan GNU General Public License versi 3. Tidak ada jaminan apa pun.</string>
+    <string name="open_source_read_license">Baca lisensi</string>
+    <string name="open_source_code">Kode sumber</string>
+    <string name="open_source_others">Perangkat lunak pihak lain</string>
+    <string name="open_source_others_text">Aplikasi ini berisi perangkat lunak berikut. Ketuk salah satu untuk membaca lisensinya.</string>
+    <string name="open_source_inside">Bagian dari %1$s</string>
+
+    <string name="privacy_full_policy">Baca kebijakan privasi lengkap</string>
+</resources>
