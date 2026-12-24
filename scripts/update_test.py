@@ -3,7 +3,8 @@
 
 Nobody may lose anything by updating. This enters a wallet in the older version, installs the
 new one over it and looks for the wallet and its balance. That covers the key of the database,
-every migration since then, and that the data still belongs to whoever opens the app.
+every migration since then, and that the data still belongs to whoever opens the app. The second
+start is with the key that the app makes of the old one after the first.
 
 Both apps must be signed with the same key, as all debug builds of one computer are.
 
@@ -11,11 +12,14 @@ Usage: python3 scripts/update_test.py OLD.apk NEW.apk
 """
 import subprocess
 import sys
+import time
 
 from emulator import adb, close_app, install, look_for, prepare, print_log, start, tap, tap_field, type_text
 
 WALLET = "Pocket"
 BALANCE = "12.50"
+# Seconds until the app has done what it leaves for after the start
+AFTER_THE_START = 15
 
 
 def enter_wallet():
@@ -50,7 +54,11 @@ def main(old_apk, new_apk):
         print("Entered a wallet in the old version. Installing the new one over it.", flush=True)
         install(new_apk)
         find_wallet_again()
-        print("The wallet and its balance are still there. The update works.")
+        print("The wallet and its balance are still there. Starting the app once more.", flush=True)
+        time.sleep(AFTER_THE_START)
+        close_app()
+        find_wallet_again()
+        print("They still are. The update works.")
         return 0
     except (RuntimeError, subprocess.TimeoutExpired) as error:
         print(f"::error::Update test failed: {error}")

@@ -1,12 +1,14 @@
 package com.youssefsolh.personalwallet.data.repository
 
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.dao.ReportEntryRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionAmountRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
@@ -85,7 +87,7 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.findDebtSettledBy(owner.id(), settlementTransactionId)?.toDomain()
     }
 
-    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> {
+    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<ReportEntry> {
         return transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
             .map { it.toDomain() }
     }
@@ -100,6 +102,16 @@ class TransactionRepositoryImpl @Inject constructor(
     /** Off the main thread, where the screens collect: a long history takes a while to convert. */
     private fun Flow<List<TransactionEntity>>.toDomain(): Flow<List<Transaction>> =
         map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
+
+    private fun ReportEntryRow.toDomain() = ReportEntry(
+        type = TransactionType.valueOf(type),
+        amount = BigDecimal(amount),
+        categoryId = categoryId,
+        fromWalletId = fromWalletId,
+        toWalletId = toWalletId,
+        timestamp = timestamp,
+        originalCurrency = originalCurrency
+    )
 
     private fun TransactionAmountRow.toDomain() = TransactionAmount(
         type = TransactionType.valueOf(type),

@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -47,11 +48,15 @@ object AppShortcuts {
     }
 }
 
+private const val AFTER_THE_START_MS = 3_000L
+
 /** Keeps the shortcuts up to date. They are there from the moment the app has been set up. */
 @Composable
 fun AppShortcutsEffect() {
     val context = LocalContext.current.applicationContext
     LaunchedEffect(Unit) {
+        // Nobody can see them while the app opens, and Android has enough to do with that
+        delay(AFTER_THE_START_MS)
         withContext(Dispatchers.IO) {
             try {
                 AppShortcuts.publish(context)

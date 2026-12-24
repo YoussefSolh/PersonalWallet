@@ -27,7 +27,7 @@ data class ImportCounts(
     val changed: Int
 )
 
-/** Importing files, and undoing it. */
+/** Importing files, and undoing it. Why some queries name their index is said in [TransactionDao]. */
 @Dao
 interface ImportDao {
     @Query("""
@@ -37,7 +37,8 @@ interface ImportDao {
     suspend fun getEntriesBetween(userId: String, start: Long, end: Long): List<SavedEntryRow>
 
     @Query("""
-        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description FROM transactions
+        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description
+        FROM transactions INDEXED BY index_transactions_importId
         WHERE userId = :userId AND isDeleted = 0 AND importId = :importId
     """)
     suspend fun getEntriesOf(userId: String, importId: String): List<SavedEntryRow>
@@ -49,11 +50,11 @@ interface ImportDao {
         SELECT COUNT(*) AS written,
             COUNT(CASE WHEN isDeleted = 0 THEN 1 END) AS existing,
             COUNT(CASE WHEN isDeleted = 0 AND updatedAt != createdAt THEN 1 END) AS changed
-        FROM transactions WHERE userId = :userId AND importId = :importId
+        FROM transactions INDEXED BY index_transactions_importId WHERE userId = :userId AND importId = :importId
     """)
     suspend fun countEntriesOf(userId: String, importId: String): ImportCounts
 
-    @Query("DELETE FROM transactions WHERE userId = :userId AND importId = :importId")
+    @Query("DELETE FROM transactions INDEXED BY index_transactions_importId WHERE userId = :userId AND importId = :importId")
     suspend fun deleteEntriesOf(userId: String, importId: String)
 
     /** Deleted ones count as well. */

@@ -49,6 +49,20 @@ class DatabaseKeyStore(
         return tryCopies(open)
     }
 
+    /**
+     * Puts the key that SQLCipher makes of a password in the place of that password, which spares every start from now
+     * on the work, see [PasswordKey]. Such passwords are from an older version of the app, and stay in its old key file.
+     * For after the start, because this once it takes longer than SQLCipher does. The files must stay where they are.
+     */
+    fun replacePassword() {
+        val keyFile = DatabaseKeyFile(files.key, vault)
+        val password = keyFile.read()
+        if (!PasswordKey.isPassword(password)) return
+        val key = PasswordKey.derive(password, files.database)
+            ?: throw DatabaseKeyException("The password does not lead to the key of the database", mayPass = false)
+        keyFile.replace(key)
+    }
+
     /** The keys that were set aside at [time] and can be read now. */
     fun readSetAside(time: Long): List<ByteArray> = listOfNotNull(
         readOrNull(files.keySetAside(time)) { DatabaseKeyFile(it, vault).read() },
@@ -89,11 +103,12 @@ class DatabaseKeyStore(
     /**
      * 32 random bytes, in SQLCipher's notation for a key that it uses as it is: x'<64 hex digits>'. Without the notation
      * they would count as a password, which SQLCipher works on for a good part of a second at every start. That protects
-     * a weak password and adds nothing to a random key. The secrets of older databases are such passwords.
+     * a weak password and adds nothing to a random key. The secrets of older databases are such passwords, until
+     * [replacePassword].
      */
     private fun newSecret(): ByteArray {
         val key = ByteArray(KEY_BYTES).also { SecureRandom().nextBytes(it) }
-        return "x'${key.toHex()}'".toByteArray(Charsets.US_ASCII)
+        return keyNotation(key)
     }
 
     /** From the next start on the key file is enough. If this fails, the old copy goes on being used. */

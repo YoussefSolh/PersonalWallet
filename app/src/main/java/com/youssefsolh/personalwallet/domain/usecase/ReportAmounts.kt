@@ -1,8 +1,8 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
-import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
@@ -24,7 +24,7 @@ class ReportAmounts @Inject constructor(
     private val walletRepository: WalletRepository,
     private val currencyRepository: CurrencyRepository
 ) {
-    data class Row(val transaction: Transaction, val amountInDefault: BigDecimal)
+    data class Row(val transaction: ReportEntry, val amountInDefault: BigDecimal)
 
     data class Period(
         val rows: List<Row>,
@@ -41,6 +41,7 @@ class ReportAmounts @Inject constructor(
             rows.fold(BigDecimal.ZERO.setScale(unit.decimals)) { acc, row -> acc + row.amountInDefault }
     }
 
+    /** Not for the main thread: there can be ten thousands of rows. */
     suspend fun load(startDate: Long, endDate: Long): Period {
         val walletCurrency = walletRepository.getAllWallets().first().associate { it.id to it.currency }
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }

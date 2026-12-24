@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 // Release signing is read from keystore.properties (not committed) or from environment
@@ -23,9 +24,25 @@ fun signingValue(key: String, env: String): String? =
 apply(from = "licenses.gradle.kts")
 androidComponents {
     onVariants { variant ->
-        val task = tasks.named("listOpenSource" + variant.name.replaceFirstChar { it.uppercase() })
+        val task = tasks.named("listOpenSource" + if (variant.debuggable) "Debug" else "Release")
         variant.sources.res?.addGeneratedSourceDirectory(task) { it.property("output") as DirectoryProperty }
     }
+}
+
+// The module baselineprofile measures two copies of the release build that its plugin makes, one of them
+// without the shrinker. They can fill themselves with the data of ten years. Neither is ever released
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType != "benchmarkRelease" && variant.buildType != "nonMinifiedRelease") return@onVariants
+        variant.sources.kotlin?.addStaticSourceDirectory("src/measured/java")
+        variant.sources.kotlin?.addStaticSourceDirectory("src/testShared/java")
+        variant.sources.manifests.addStaticManifestFile("src/measured/AndroidManifest.xml")
+    }
+}
+
+baselineProfile {
+    // What the app needs at its start lies together in the first dex file, see startup-prof.txt
+    dexLayoutOptimization = true
 }
 
 // Where users reach the maker of the app. Empty in gradle.properties until it is known
@@ -117,6 +134,10 @@ android {
         compose = true
         buildConfig = true
     }
+    androidResources {
+        // The languages of the app, as in locales_config.xml. The libraries speak about eighty more, which nobody sees
+        localeFilters += listOf("en", "ar", "zh", "fr", "hi", "in", "bn", "pt", "ru", "es")
+    }
     bundle {
         // Play would leave out the languages the phone is not set to, and with them most of
         // the choices in Settings
@@ -125,6 +146,9 @@ android {
     sourceSets {
         // Room schema JSON files, used by MigrationTestHelper
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
+        // The data of ten years, for all kinds of tests
+        getByName("test").kotlin.directories.add("src/testShared/java")
+        getByName("androidTest").kotlin.directories.add("src/testShared/java")
     }
     lint {
         baseline = file("lint-baseline.xml")
@@ -226,6 +250,10 @@ dependencies {
 
     // Automatic backups
     implementation(libs.androidx.work.runtime)
+
+    // Lets Android compile what the baseline profile lists, also when the app does not come from a store
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     // Testing
     testImplementation(libs.junit)

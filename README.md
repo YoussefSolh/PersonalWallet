@@ -100,7 +100,8 @@ What the code relies on:
 - **Texts** are in `app/src/main/res/values`, and in a `values-xx` folder for every other language;
   lint fails when one is missing. The translations were machine-made and still need a native
   speaker's review. A new language also needs a value in `AppLanguage`, its own name as
-  `language_xx` and a line in `res/xml/locales_config.xml`.
+  `language_xx`, a line in `res/xml/locales_config.xml` and one in `localeFilters` in
+  `app/build.gradle.kts`.
 
 Every pull request is checked by [Android CI](.github/workflows/android-ci.yml): the commands above,
 the images, the schemas, and the shrunk release version in use on emulators with Android 7, 14, 16

@@ -69,6 +69,9 @@ class BackupRepositoryImpl @Inject constructor(
         private const val TAG = "BackupRepository"
         private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 
+        /** So many transactions are written at a time. */
+        private const val CHUNK = 500
+
         /** What everything was in before the app knew currencies. */
         private const val FIRST_CURRENCY = "USD"
     }
@@ -185,7 +188,7 @@ class BackupRepositoryImpl @Inject constructor(
             }
 
             backup.wallets.forEach { walletDao.insertWallet(it.toEntity(userId)) }
-            backup.transactions.forEach { transactionDao.insertTransaction(it.toEntity(userId)) }
+            backup.transactions.chunked(CHUNK).forEach { some -> transactionDao.insertTransactions(some.map { it.toEntity(userId) }) }
 
             // Built-in categories belong to nobody (userId = 'default') and already exist
             backup.categories.filterNot { it.isDefault }.forEach { categoryDao.insertCategory(it.toEntity(userId)) }
@@ -218,8 +221,7 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun deleteExpiredReplacedData(now: Long) {
         // Of every owner: another account on this phone may have left some too
-        for (replacedId in userDataRepository.lastChanges().keys) {
-            if (!replacedId.startsWith(UserDataRepository.REPLACED_PREFIX)) continue
+        for (replacedId in userDataRepository.ownersOfReplacedData()) {
             val userId = replacedId.removePrefix(UserDataRepository.REPLACED_PREFIX)
             val restoredAt = backupTimeStore.restoreTime(userId).first()
             if (restoredAt != null && now - restoredAt < BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS) continue

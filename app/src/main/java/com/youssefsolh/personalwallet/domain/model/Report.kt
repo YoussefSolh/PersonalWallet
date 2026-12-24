@@ -34,6 +34,21 @@ data class Report(
     val isEmpty: Boolean get() = transactionCount == 0 && withoutRate.isEmpty()
 }
 
+/**
+ * What a report needs to know of an income or an expense. It is much less than the whole transaction, because a
+ * report of all time looks at every one there is.
+ */
+data class ReportEntry(
+    val type: TransactionType,
+    val amount: BigDecimal,
+    val categoryId: String,
+    val fromWalletId: String?,
+    val toWalletId: String?,
+    val timestamp: Long,
+    /** The currency of its wallet when it was written down. */
+    val originalCurrency: String
+)
+
 /** What came in and went out during a period, for comparing it with another one. */
 data class PeriodTotals(
     val income: BigDecimal,

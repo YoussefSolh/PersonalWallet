@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.ReminderTimes
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,7 +41,8 @@ class ReminderPlanner @Inject constructor(
     @ApplicationContext private val context: Context,
     private val store: ReminderStore,
     private val userPreferences: UserPreferences,
-    private val notifier: ReminderNotifier
+    private val notifier: ReminderNotifier,
+    private val firstContent: FirstContent
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var lockWatch: Job? = null
@@ -50,7 +52,10 @@ class ReminderPlanner @Inject constructor(
 
     /** The activity calls it when the app is shown. */
     fun onAppShown() {
-        scope.launch { plan() }
+        scope.launch {
+            firstContent.await()
+            plan()
+        }
         // What is shown when app lock is switched on may name people and amounts
         lockWatch = lockWatch ?: scope.launch {
             userPreferences.appLockEnabled.distinctUntilChanged().drop(1).collect { isOn -> if (isOn) notifier.removeAll() }
