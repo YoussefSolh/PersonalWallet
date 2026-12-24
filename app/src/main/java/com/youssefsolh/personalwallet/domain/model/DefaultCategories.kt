@@ -2,6 +2,24 @@ package com.youssefsolh.personalwallet.domain.model
 
 object DefaultCategories {
 
+    /**
+     * The built-in categories most people need, the most common first. A new user finds the first
+     * few as buttons on the form. The rest of the built-in ones wait under "All categories" until
+     * they are used for the first time.
+     */
+    val common: List<String> = listOf(
+        "expense_groceries", "expense_food", "expense_transport", "expense_shopping", "expense_bills",
+        "expense_health", "expense_entertainment", "expense_rent", "expense_clothing", "expense_home",
+        "expense_education", "expense_personal_care", "expense_travel", "expense_gifts", "expense_children",
+        "expense_other",
+        "income_salary", "income_freelance", "income_bonus", "income_gift", "income_refund", "income_rental",
+        "income_investment", "income_other"
+    )
+
+    /** Where an entry goes when no category was chosen. */
+    fun otherFor(type: TransactionType): String =
+        if (type == TransactionType.INCOME) "income_other" else "expense_other"
+
     fun getDefaultCategories(): List<Category> = listOf(
         // Income Categories - Using emojis for vibrant visual appeal
         Category(
