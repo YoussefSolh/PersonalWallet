@@ -35,6 +35,7 @@
 
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_3_0">
+        <item>Un inicio nuevo: lo que gastaste este mes, lo que vence pronto y todas las transacciones en su propia pestaña.</item>
         <item>Cualquier moneda del mundo. Búscala por nombre, código o país.</item>
         <item>Metas de ahorro: aparta dinero para algo y mira cuánto falta.</item>
         <item>Presupuestos para una semana, para dos semanas o para todos tus gastos. Tu mes puede empezar en tu día de pago.</item>
