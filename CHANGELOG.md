@@ -25,6 +25,13 @@ What each version means for the people who use the app. The form follows
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
 
+## [0.1.2] - 2026-12-24
+
+### Fixed
+
+- The update from the very first version also works when its database looks a little different from
+  the one in this repository.
+
 ## [0.1.1] - 2026-12-24
 
 A safer version for the phone that already has the app. It keeps all data.
@@ -64,5 +71,6 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.1.2]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2
 [0.1.0]: https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db
