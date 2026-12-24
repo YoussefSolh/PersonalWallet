@@ -42,7 +42,8 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         if (filter.text.isNotEmpty()) {
             val names = filter.textCategoryIds
             val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)
-            add("(description GLOB ?$orCategory)", patternFor(filter.text), *names.toTypedArray())
+            val orFee = if (filter.textNamesFees) " OR $IS_FEE" else ""
+            add("(description GLOB ?$orCategory$orFee)", patternFor(filter.text), *names.toTypedArray())
         }
         return SimpleSQLiteQuery(
             "SELECT $columns FROM transactions WHERE ${conditions.joinToString(" AND ")}$end",
@@ -63,6 +64,8 @@ internal class TransactionQuery(private val userId: String, private val filter: 
     }
 
     private companion object {
+        /** The same as [com.youssefsolh.personalwallet.domain.model.isTransferFee]. */
+        const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
         const val AMOUNT_COLUMNS =
             "type, amount, fromWalletId, toWalletId, original_currency, destination_amount"
     }

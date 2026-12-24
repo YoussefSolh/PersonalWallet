@@ -3,10 +3,12 @@ package com.youssefsolh.personalwallet.testutil
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 
 /** What a filter means, said another way than in the database's query, which is compared with it. */
 fun TransactionFilter.matches(transaction: Transaction): Boolean =
-    (text.isEmpty() || transaction.categoryId in textCategoryIds || transaction.description.contains(text, ignoreCase = true)) &&
+    (text.isEmpty() || transaction.categoryId in textCategoryIds || (textNamesFees && transaction.isTransferFee) ||
+        transaction.description.contains(text, ignoreCase = true)) &&
         (type == null || transaction.type == type) &&
         (walletId == null || transaction.fromWalletId == walletId || transaction.toWalletId == walletId) &&
         (categoryIds.isEmpty() || transaction.categoryId in categoryIds) &&

@@ -6,6 +6,8 @@ data class TransactionFilter(
     val text: String = "",
     /** Categories whose names contain [text] too: a list shows the name where nothing was written. */
     val textCategoryIds: Set<String> = emptySet(),
+    /** Whether [text] is also a part of what a list calls the fee of a transfer. */
+    val textNamesFees: Boolean = false,
     val type: TransactionType? = null,
     /** Everything that changed the balance of this wallet, transfers in both directions included. */
     val walletId: String? = null,

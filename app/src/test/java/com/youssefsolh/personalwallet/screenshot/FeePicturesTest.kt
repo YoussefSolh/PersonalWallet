@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.presentation.fee.FeeFactContent
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsContent
 import com.youssefsolh.personalwallet.presentation.home.TransactionRow
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import org.junit.Test
@@ -28,6 +30,24 @@ class FeePicturesTest : ScreenPictures() {
 
     @Test
     fun formInLargeText() = captureLargeText("fee_form") { Form() }
+
+    /** The form for all transactions, where a transfer is edited. */
+    @Composable
+    private fun Entry() = AddTransactionContent(
+        state = EntrySampleData.transfer.copy(fee = "1.50"),
+        actions = AddTransactionActions(),
+        onNavigateBack = {},
+        onNavigateToAddCategory = {}
+    )
+
+    @Test
+    fun entry() = capture("fee_entry") { Entry() }
+
+    @Test
+    fun entryInArabic() = captureArabic("fee_entry") { Entry() }
+
+    @Test
+    fun entryInLargeText() = captureLargeText("fee_entry") { Entry() }
 
     @Test
     fun list() = capture("fee_list") {

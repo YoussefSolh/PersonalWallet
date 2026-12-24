@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -58,9 +59,13 @@ fun budgetName(status: BudgetStatus): UiText =
 fun ruleName(rule: RecurringTransaction, category: Category?, toWallet: Wallet?): UiText =
     entryName(rule.description, rule.type, rule.categoryId, category, toWallet)
 
-/** The same for the transaction that a rule has added. */
+/** The same for a transaction. */
 fun entryName(transaction: Transaction, category: Category?, toWallet: Wallet?): UiText =
-    entryName(transaction.description, transaction.type, transaction.categoryId, category, toWallet)
+    if (transaction.isTransferFee && transaction.description.isBlank()) {
+        uiText(R.string.fee_title)
+    } else {
+        entryName(transaction.description, transaction.type, transaction.categoryId, category, toWallet)
+    }
 
 private fun entryName(
     description: String,

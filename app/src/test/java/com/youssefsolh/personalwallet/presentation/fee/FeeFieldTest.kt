@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import org.junit.Rule
@@ -87,5 +88,14 @@ class FeeFieldTest {
         assertThat(readFee("1.505", bank)).isInstanceOf(MoneyParser.Result.Error::class.java)
         assertThat(readFee("-1", bank)).isInstanceOf(MoneyParser.Result.Error::class.java)
         assertThat(readFee("1.5", bank.copy(kind = WalletKind.SAVINGS))).isEqualTo(MoneyParser.Result.Ok(BigDecimal.ZERO))
+    }
+
+    @Test
+    fun `one that nobody has touched stays what it is, also with more decimals than its currency has by now`() {
+        val stored = BigDecimal("1.505")
+        val shown = MoneyFormatter.plain(stored, bank.unit.decimals)
+        assertThat(readFee(shown, bank, stored)).isEqualTo(MoneyParser.Result.Ok(stored))
+        assertThat(readFee("2", bank, stored)).isEqualTo(MoneyParser.Result.Ok(BigDecimal("2.00")))
+        assertThat(readFee("", bank, stored)).isEqualTo(MoneyParser.Result.Ok(BigDecimal.ZERO))
     }
 }

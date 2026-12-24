@@ -60,6 +60,7 @@ import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
+import com.youssefsolh.personalwallet.presentation.fee.FeeField
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -85,6 +86,7 @@ class AddTransactionActions(
     val onCategorySelected: (Category) -> Unit = {},
     val onWalletSelected: (Wallet) -> Unit = {},
     val onDestinationSelected: (Wallet) -> Unit = {},
+    val onFeeChanged: (String) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSuggestionChosen: (EntrySuggestion) -> Unit = {},
     val onMatchChosen: (EntrySuggestion) -> Unit = {},
@@ -140,6 +142,7 @@ fun AddTransactionScreen(
             onCategorySelected = viewModel::onCategorySelected,
             onWalletSelected = viewModel::onWalletSelected,
             onDestinationSelected = viewModel::onDestinationSelected,
+            onFeeChanged = viewModel::onFeeChanged,
             onDatePicked = viewModel::onDatePicked,
             onSuggestionChosen = viewModel::onSuggestionChosen,
             onMatchChosen = viewModel::onMatchChosen,
@@ -356,6 +359,7 @@ private fun ColumnScope.EntryFields(
 
     if (isTransfer) {
         TransferWallets(state, actions, sides)
+        FeeField(state.fee, actions.onFeeChanged, wallet = state.sourceWallet, modifier = sides, error = state.feeError, onDone = actions.onSave)
     } else if (state.categories.isNotEmpty() && state.habits != null) {
         CategoryButtons(
             categories = remember(state.categories, state.habits, state.categoryId, state.storedCategory) { state.quickCategories },

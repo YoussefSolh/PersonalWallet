@@ -155,7 +155,7 @@ class TransactionSearch @Inject constructor(
 
     private suspend fun filterFor(query: Query): Flow<TransactionFilter> =
         combine(categoryRepository.getAllCategoriesIncludingDeleted(), getPeriods.observe()) { categories, periods ->
-            val filter = query.filters.toFilter(query.text.trim(), categories, categoryNames.inUse(), periods, now())
+            val filter = query.filters.toFilter(query.text.trim(), categories, categoryNames.inUse(), categoryNames.ofFees(), periods, now())
             if (ownWalletId == null) filter else filter.copy(walletId = ownWalletId)
         }.distinctUntilChanged()
 

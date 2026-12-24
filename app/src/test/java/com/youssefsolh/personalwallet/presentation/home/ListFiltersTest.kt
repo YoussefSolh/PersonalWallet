@@ -41,7 +41,7 @@ class ListFiltersTest {
     )
 
     private fun filter(filters: ListFilters, text: String = "", nameOf: (Category) -> String = { it.name }) =
-        filters.toFilter(text, listOf(food, cafes, rent), nameOf, Periods(1, zone), now)
+        filters.toFilter(text, listOf(food, cafes, rent), nameOf, "Transfer fee", Periods(1, zone), now)
 
     @Test
     fun `all time has no bounds`() {
@@ -96,6 +96,13 @@ class ListFiltersTest {
         assertThat(found.textCategoryIds).containsExactly("food")
         assertThat(found.text).isEqualTo("ESS")
         assertThat(filter(ListFilters()).textCategoryIds).isEmpty()
+    }
+
+    @Test
+    fun `and the fees of transfers by what a list calls them`() {
+        assertThat(filter(ListFilters(), text = "FEE").textNamesFees).isTrue()
+        assertThat(filter(ListFilters(), text = "feet").textNamesFees).isFalse()
+        assertThat(filter(ListFilters()).textNamesFees).isFalse()
     }
 
     @Test

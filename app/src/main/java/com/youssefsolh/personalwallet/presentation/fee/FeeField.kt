@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
@@ -75,10 +76,13 @@ fun FeeField(
 /** Whether a transfer out of this wallet can have a fee. */
 internal val Wallet?.paysFees: Boolean get() = this != null && !isGoal
 
-/** Reads the field of a transfer out of [wallet]. An empty one means that it cost nothing. */
-internal fun readFee(text: String, wallet: Wallet?): MoneyParser.Result =
-    if (wallet == null || !wallet.paysFees || text.isBlank()) {
-        MoneyParser.Result.Ok(BigDecimal.ZERO)
-    } else {
-        MoneyParser.parsePlain(text, wallet.unit.decimals, allowZero = true)
-    }
+/**
+ * Reads the field of a transfer out of [wallet]. An empty one means that it cost nothing. As long as
+ * it holds the [stored] fee, which is in the currency of [wallet], that is the answer, also if the
+ * currency has fewer decimals by now.
+ */
+internal fun readFee(text: String, wallet: Wallet?, stored: BigDecimal? = null): MoneyParser.Result = when {
+    wallet == null || !wallet.paysFees || text.isBlank() -> MoneyParser.Result.Ok(BigDecimal.ZERO)
+    stored != null && text == MoneyFormatter.plain(stored, wallet.unit.decimals) -> MoneyParser.Result.Ok(stored)
+    else -> MoneyParser.parsePlain(text, wallet.unit.decimals, allowZero = true)
+}
