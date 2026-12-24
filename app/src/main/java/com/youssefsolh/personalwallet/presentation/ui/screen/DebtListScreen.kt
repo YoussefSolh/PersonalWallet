@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -218,13 +219,18 @@ private fun DebtTotals(people: PersonDebtsUiState) {
                 ) {
                     Text(text = stringResource(label), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = formatMoney(amount, people.totalsSymbol),
+                        text = formatMoney(amount, people.totalsUnit),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
         }
+        WithoutRateNote(
+            names = people.withoutRate,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     }
 }
 
@@ -257,7 +263,7 @@ private fun PersonDebtCard(row: PersonDebtRow, onClick: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = formatMoney(if (row.item.isSettled) debt.amount else row.item.remaining, row.currencySymbol),
+                    text = formatMoney(if (row.item.isSettled) debt.amount else row.item.remaining, row.unit),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -321,7 +327,7 @@ private fun DebtCard(row: DebtRow, settleEnabled: Boolean, onSettle: () -> Unit)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = formatMoney(debt.amount, row.fromWallet?.currencySymbol.orEmpty()),
+                        text = formatMoney(debt.amount, row.sentUnit),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -330,7 +336,7 @@ private fun DebtCard(row: DebtRow, settleEnabled: Boolean, onSettle: () -> Unit)
                         Text(
                             text = stringResource(
                                 R.string.debts_received,
-                                formatMoney(row.amountToReturn, row.toWallet?.currencySymbol.orEmpty())
+                                formatMoney(row.amountToReturn, row.returnUnit)
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -362,7 +368,7 @@ private fun SettleDialog(row: DebtRow, onConfirm: () -> Unit, onDismiss: () -> U
             Text(
                 stringResource(
                     R.string.debts_settle_message,
-                    formatMoney(row.amountToReturn, row.toWallet?.currencySymbol.orEmpty()),
+                    formatMoney(row.amountToReturn, row.returnUnit),
                     row.toWallet?.name ?: deletedWallet,
                     row.fromWallet?.name ?: deletedWallet
                 )

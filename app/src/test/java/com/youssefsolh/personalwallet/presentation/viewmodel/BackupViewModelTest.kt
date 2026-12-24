@@ -79,7 +79,7 @@ class BackupViewModelTest {
 
     private fun signIn(guest: Boolean) {
         every { authRepository.getCurrentUser() } returns
-            flowOf(User(id = "u", email = "alex@example.com", displayName = "Alex", photoUrl = null, isGuest = guest))
+            flowOf(User(id = "u", email = "alex@example.com", displayName = "Alex", isGuest = guest))
     }
 
     @Test

@@ -17,8 +17,12 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -31,12 +35,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -136,6 +140,7 @@ class AddTransactionViewModel @Inject constructor(
     private fun loadTransaction(transactionId: String) {
         viewModelScope.launch {
             try {
+                val wallets = getAllWalletsUseCase().first()
                 val transaction = getTransactionByIdUseCase(transactionId)
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 if (transaction.categoryId in SystemCategories.personDebtIds) {
@@ -151,8 +156,9 @@ class AddTransactionViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        allWallets = wallets,
                         type = transaction.type,
-                        amount = transaction.amount.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+                        amount = MoneyFormatter.plain(transaction.amount, decimalsOf(wallets.find { it.id == source })),
                         description = transaction.userDescription,
                         categoryId = if (isTransfer) null else transaction.categoryId,
                         destinationWalletId = if (isTransfer) transaction.toWalletId else null,
@@ -170,6 +176,8 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
+    private fun decimalsOf(wallet: Wallet?): Int = wallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+
     fun onTypeSelected(type: TransactionType) {
         if (type == _uiState.value.type) return
         selectedType.value = type
@@ -179,10 +187,15 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
-    fun onDescriptionChanged(description: String) =
-        _uiState.update { it.copy(description = description, descriptionError = null) }
+    fun onDescriptionChanged(description: String) = _uiState.update {
+        it.copy(
+            description = description.cutTo(Limits.DESCRIPTION_LENGTH),
+            descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+        )
+    }
 
     fun onCategorySelected(category: Category) =
         _uiState.update { it.copy(categoryId = category.id, categoryError = null) }
@@ -205,9 +218,10 @@ class AddTransactionViewModel @Inject constructor(
 
         val type = state.type
         val isTransfer = type == TransactionType.TRANSFER
-        val parsedAmount = MoneyParser.parse(state.amount)
-        val amountError = (parsedAmount as? MoneyParser.Result.Error)?.toUiText()
-        val description = state.description.trim()
+        val decimals = decimalsOf(state.sourceWallet)
+        val parsedAmount = readAmount(state.amount, decimals, stored?.amount)
+        val amountError = (parsedAmount as? MoneyParser.Result.Error)?.toUiText(decimals)
+        val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         // A debt is found again by its description, so it needs one
         val keepsDebt = state.isDebt && isTransfer
         val descriptionError = if (keepsDebt && description.isEmpty()) uiText(R.string.error_description_required) else null
@@ -294,7 +308,7 @@ class AddTransactionViewModel @Inject constructor(
 data class AddTransactionUiState(
     val isEditMode: Boolean = false,
     val type: TransactionType = TransactionType.EXPENSE,
-    /** The amount as typed. */
+    /** The amount as plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val description: String = "",
     val categoryId: String? = null,

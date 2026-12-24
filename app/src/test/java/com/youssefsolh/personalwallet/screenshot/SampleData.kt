@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
@@ -30,6 +31,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportBucket
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -37,6 +39,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
@@ -79,14 +82,14 @@ object SampleData {
         exchangeRateToDefault = BigDecimal("0.92"),
         isSystemCurrency = true,
         createdAt = NOW,
-        updatedAt = NOW
+        updatedAt = NOW,
+        lastRateUpdate = NOW - 60_000L
     )
 
     val user = User(
         id = "user-1",
         email = "alex@example.com",
-        displayName = "Alex Morgan",
-        photoUrl = null
+        displayName = "Alex Morgan"
     )
 
     val wallets = listOf(
@@ -98,7 +101,7 @@ object SampleData {
 
     val dashboard = WalletListUiState(
         wallets = wallets,
-        totalBalance = BigDecimal("16031.62"),
+        totalBalance = TotalBalance(BigDecimal("16031.62")),
         isLoading = false,
         currentUser = user,
         defaultCurrency = usd
@@ -106,7 +109,7 @@ object SampleData {
 
     val dashboardEmpty = WalletListUiState(
         wallets = emptyList(),
-        totalBalance = BigDecimal.ZERO,
+        totalBalance = TotalBalance(BigDecimal.ZERO),
         isLoading = false,
         currentUser = user.copy(displayName = null, isGuest = true),
         defaultCurrency = usd
@@ -320,7 +323,7 @@ object SampleData {
                 startDate = range.start,
                 endDate = range.end,
                 currencyCode = usd.code,
-                currencySymbol = usd.symbol,
+                unit = usd.unit,
                 totalIncome = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.income },
                 totalExpense = totalExpense,
                 categories = spending.map { (category, amount, count) ->
@@ -382,7 +385,7 @@ object SampleData {
             transaction = transaction,
             category = category,
             currentWalletId = "w1",
-            currencySymbol = "$",
+            unit = usd.unit,
             otherWalletName = otherWalletName
         )
 
@@ -391,7 +394,8 @@ object SampleData {
         name = name,
         balance = BigDecimal(balance),
         currency = currency.code,
-        currencySymbol = currency.symbol,
+        currencySymbol = currency.shownSymbol,
+        currencyDecimals = currency.decimals,
         createdAt = NOW,
         updatedAt = NOW
     )
@@ -422,11 +426,21 @@ object SampleData {
         isLoading = false
     )
 
+    /** The pound was saved long ago, so its online rate looks like a mistake. */
+    val currencyListWithRateToCheck = currencyList.copy(
+        currencies = currencyList.currencies.map {
+            if (it.code == "LBP") it.copy(exchangeRateToDefault = BigDecimal("1507.5")) else it
+        },
+        skippedRates = listOf(SkippedRate(code = "LBP", baseCode = "USD", rate = BigDecimal("89500")))
+    )
+
     val addCurrency = AddCurrencyUiState(
-        defaultCode = "USD",
-        code = "GBP",
-        name = "British Pound",
-        rate = "0.79",
+        inApp = listOf(usd, eur),
+        isOwn = true,
+        code = "PTS",
+        name = "Bonus points",
+        decimals = 0,
+        rate = RateInput("250"),
         symbolError = UiText.Resource(R.string.error_currency_symbol_required),
         isLoading = false
     )
@@ -457,7 +471,7 @@ object SampleData {
                 start = month.start,
                 end = month.end,
                 currencyCode = "USD",
-                currencySymbol = "$",
+                unit = usd.unit,
                 budgets = listOf(
                     budget(restaurants, limit = "150.00", spent = "182.40"),
                     budget(groceries, limit = "400.00", spent = "312.75"),
@@ -557,7 +571,7 @@ object SampleData {
                 }
             )
         ),
-        currencySymbol = "$",
+        unit = usd.unit,
         isOverdue = dueDate != null && dueDate < NOW
     )
 
@@ -574,7 +588,7 @@ object SampleData {
         settled = listOf(personDebt("Lena", DebtDirection.LENT, "40.00", paid = "40.00")),
         owedToUser = BigDecimal("90.50"),
         owedByUser = BigDecimal("300.00"),
-        totalsSymbol = "$",
+        totalsUnit = usd.unit,
         isLoading = false
     )
 

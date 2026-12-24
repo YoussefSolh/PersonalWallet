@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">请只输入数字，例如 %1$s。</string>
+    <string name="error_amount_too_many_decimals">小数位数太多。请这样写：%1$s。</string>
+    <string name="error_amount_whole_only">此货币的金额没有小数。请这样写：%1$s。</string>
+    <string name="error_amount_unclear">这个数字有两种读法。请这样写：%1$s。</string>
+    <string name="without_rate_note">因没有汇率而未计入：%1$s</string>
+    <string name="error_transfer_no_rate">这两种货币之间没有汇率。请使用“转账”输入实际到账金额，或在设置中输入汇率。</string>
+    <string name="widget_total_without">总额（不含 %1$s）</string>
+    <string name="currency_list_search">按名称、代码或国家搜索</string>
+    <string name="currency_list_in_use">应用中已有</string>
+    <string name="currency_list_nearby">你所在的地区</string>
+    <string name="currency_list_all">所有货币</string>
+    <string name="currency_list_empty_title">未找到货币</string>
+    <string name="currency_list_empty_message">请尝试输入货币代码，或使用该货币的国家。</string>
+    <string name="currency_list_add_own">添加自定义货币</string>
+    <string name="currency_decimals_label">小数位数</string>
+    <string name="currency_decimals_hint">金额显示为：%1$s</string>
+    <string name="currency_symbol_shared">%1$s 使用相同的符号，因此金额用 %2$s 显示。</string>
+    <string name="currency_rate_optional">可以留空。此时，使用此货币的钱包不计入总额。</string>
+    <string name="currency_rate_missing">此货币没有汇率，因此该钱包不计入总额。你可以在设置中输入汇率。</string>
+    <string name="currency_rate_fetch">获取在线汇率</string>
+    <string name="currency_rate_fetch_failed">无法获取在线汇率。请自行输入，或稍后重试。</string>
+    <string name="error_currency_no_online_rate">此货币没有在线汇率。请自行输入。</string>
+    <string name="currency_rate_online">在线汇率，%1$s</string>
+    <string name="currency_rate_own">你自己设置的汇率</string>
+    <string name="currency_rate_not_updated">尚未在线更新</string>
+    <string name="currency_update_online">在线更新</string>
+</resources>

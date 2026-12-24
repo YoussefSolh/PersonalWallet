@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -127,7 +128,7 @@ fun RecurrenceFrequency.labelRes(): Int = when (this) {
 private fun RecurringRuleRow(row: RecurringRow, onClick: () -> Unit) {
     val rule = row.rule
     val category = categoryDisplayName(rule.categoryId, row.category?.name)
-    val symbol = (if (rule.type == TransactionType.INCOME) row.toWallet else row.fromWallet)?.currencySymbol.orEmpty()
+    val unit = (if (rule.type == TransactionType.INCOME) row.toWallet else row.fromWallet)?.unit ?: MoneyUnit(symbol = "")
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -159,9 +160,9 @@ private fun RecurringRuleRow(row: RecurringRow, onClick: () -> Unit) {
             }
             Text(
                 text = if (rule.type == TransactionType.TRANSFER) {
-                    formatMoney(rule.amount, symbol)
+                    formatMoney(rule.amount, unit)
                 } else {
-                    MoneyFormatter.formatSigned(rule.amount, symbol, rule.type == TransactionType.INCOME)
+                    MoneyFormatter.formatSigned(rule.amount, unit, rule.type == TransactionType.INCOME)
                 },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

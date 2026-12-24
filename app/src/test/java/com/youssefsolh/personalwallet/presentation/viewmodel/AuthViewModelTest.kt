@@ -46,7 +46,7 @@ class AuthViewModelTest {
     private val restoreDataUseCase: RestoreDataUseCase = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
 
-    private val alex = User(id = "google-1", email = "alex@example.com", displayName = "Alex", photoUrl = null)
+    private val alex = User(id = "google-1", email = "alex@example.com", displayName = "Alex")
     private val oldBackup = DriveBackupInfo("old", "old.json", timestamp = 1_000, size = 10)
     private val newBackup = DriveBackupInfo("new", "new.json", timestamp = 2_000, size = 10)
 
@@ -208,7 +208,7 @@ class AuthViewModelTest {
     @Test
     fun `a guest goes straight on`() = runTest(testDispatcher) {
         coEvery { signInAsGuestUseCase() } returns
-            Result.success(User(id = "guest_1", email = "", displayName = "Guest", photoUrl = null, isGuest = true))
+            Result.success(User(id = "guest_1", email = "", displayName = "Guest", isGuest = true))
 
         viewModel.signInAsGuest()
         advanceUntilIdle()

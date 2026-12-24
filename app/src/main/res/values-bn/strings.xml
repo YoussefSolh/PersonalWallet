@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">ব্যক্তিগত ওয়ালেট নিজের ডেটা খুলতে পারেনি</string>
-    <string name="startup_failed_message">অ্যাপটি বন্ধ করে আবার খুলুন। বারবার এমন হলেও আপনার ডেটা এই ডিভাইসেই আছে; অ্যাপটি আবার ইনস্টল করে Google Drive ব্যাকআপ পুনরুদ্ধার করলে ডেটা ফিরে আসবে।</string>
     <string name="recovery_title">ওয়ালেটের ডেটা আনলক করা যায়নি</string>
     <string name="recovery_message">আপনার সেভ করা ওয়ালেটের ডেটা এই ডিভাইসে ডিক্রিপ্ট করা যায়নি, তাই অ্যাপটি খালি ওয়ালেট দিয়ে শুরু হয়েছে। পুরোনো ডেটা মোছা হয়নি, রেখে দেওয়া হয়েছে। Google Drive ব্যাকআপ থাকলে সেটিংস থেকে তা পুনরুদ্ধার করুন।</string>
     <string name="lock_title">ব্যক্তিগত ওয়ালেট লক করা আছে</string>
@@ -148,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">পরিমাণ লিখুন।</string>
-    <string name="error_amount_invalid">সঠিক সংখ্যা লিখুন।</string>
     <string name="error_amount_decimals">দশমিকের পরে সর্বোচ্চ %1$dটি ঘর ব্যবহার করুন।</string>
     <string name="cd_amount_change_sign">যোগ ও বিয়োগ চিহ্ন বদলান</string>
-    <string name="error_amount_ambiguous">হাজারের সংখ্যা কমা বা অন্য চিহ্ন ছাড়া লিখুন, যেমন %1$d।</string>
     <string name="error_amount_not_positive">শূন্যের চেয়ে বেশি পরিমাণ লিখুন।</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -520,8 +517,6 @@
     <string name="currencies_load_failed">আপনার মুদ্রাগুলো লোড করা যায়নি।</string>
     <string name="currency_default">ডিফল্ট মুদ্রা</string>
     <string name="currency_no_rate">বিনিময় হার সেট করা নেই</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">%1$s-এর আরও বিকল্প</string>
@@ -556,7 +551,6 @@
     <string name="rates_nothing_to_update">আপডেট করার কিছু নেই। সব হার আপনি নিজে দিয়েছেন।</string>
     <string name="rates_update_failed">বিনিময় হার আপডেট করা যায়নি। আগের হারই ব্যবহার হচ্ছে।</string>
     <string name="error_no_online_rate">আপনার ডিফল্ট মুদ্রার কোনো অনলাইন হার নেই।</string>
-    <string name="currency_online_label">অনলাইন হার</string>
     <string name="currency_online_on">বিনিময় হার আপডেট হলে এটি বদলে যাবে</string>
     <string name="currency_online_off">আপনার নিজের দেওয়া হার। এটি কখনও বদলানো হয় না।</string>
     <string name="currency_submit">মুদ্রা যোগ করুন</string>
@@ -672,9 +666,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">আপনার ডিভাইসে</string>
-    <string name="privacy_device_text">আপনার ওয়ালেট, লেনদেন, বাজেট, ক্যাটাগরি ও ধার-দেনা, সেগুলোতে লেখা নামসহ, এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। পুনরুদ্ধারের সময় বদলে যাওয়া আগের ডেটা এক সপ্তাহ পরে মুছে যায়। অ্যাপ লক চালু না থাকলে হোম স্ক্রিনের উইজেট আপনার মোট ব্যালেন্স দেখায়। Google দিয়ে সাইন ইন করলে অ্যাপটি আপনার অ্যাকাউন্ট আইডি, নাম, ইমেল ঠিকানা ও প্রোফাইল ছবিও রাখে, যাতে অ্যাকাউন্টগুলো আলাদা করা যায় এবং কে সাইন ইন করেছেন তা দেখানো যায়।</string>
+    <string name="privacy_device_text">আপনার ওয়ালেট, লেনদেন, বাজেট, ক্যাটাগরি ও ধার-দেনা, সেগুলোতে লেখা নামসহ, এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। অ্যাপ লক চালু না থাকলে হোম স্ক্রিনের উইজেট আপনার মোট ব্যালেন্স দেখায়। Google দিয়ে সাইন ইন করলে অ্যাপটি আপনার অ্যাকাউন্ট আইডি, নাম ও ইমেল ঠিকানাও রাখে, যাতে অ্যাকাউন্টগুলো আলাদা করা যায় এবং কে সাইন ইন করেছেন তা দেখানো যায়।</string>
     <string name="privacy_drive_title">Google Drive ব্যাকআপ</string>
-    <string name="privacy_drive_text">আপনি ব্যাকআপ নিলে বা স্বয়ংক্রিয় ব্যাকআপ চালু করলে তা আপনার নিজের Google Drive-এ অ্যাপের একটি লুকানো ফোল্ডারে যায়। অ্যাপটি সেখানে আপনার অন্য ফাইল দেখতে পারে না, আর অন্য কেউ আপনার ব্যাকআপ দেখতে পারেন না।</string>
+    <string name="privacy_drive_text">আপনি ব্যাকআপ নিলে বা স্বয়ংক্রিয় ব্যাকআপ চালু করলে তা আপনার নিজের Google Drive-এ অ্যাপের একটি লুকানো ফোল্ডারে যায়। অ্যাপটি সেখানে আপনার অন্য ফাইল দেখতে পারে না। Google ব্যাকআপগুলো আপনার অ্যাকাউন্টের সঙ্গে রাখে। অ্যাপটি এগুলো এনক্রিপ্ট করে না, তাই যে কেউ আপনার Google অ্যাকাউন্ট ব্যবহার করতে পারলে এগুলো পড়তে পারবেন।</string>
     <string name="privacy_files_title">এক্সপোর্ট ও ব্যাকআপ ফাইল</string>
     <string name="privacy_files_text">CSV এক্সপোর্ট বা ব্যাকআপ ফাইল শুধু সেখানেই যায়, যেখানে আপনি পাঠান বা সেভ করেন। এসব ফাইল এনক্রিপ্ট করা নয়, তাই নিরাপদ জায়গায় রাখুন।</string>
     <string name="privacy_rates_title">বিনিময় হার</string>
@@ -682,5 +676,5 @@
     <string name="privacy_nothing_title">আর কিছু নয়</string>
     <string name="privacy_nothing_text">কোনো বিজ্ঞাপন, ট্র্যাকিং বা স্বয়ংক্রিয় ক্র্যাশ রিপোর্টিং নেই। আপনার ডেটা বিক্রি বা শেয়ার করা হয় না।</string>
     <string name="privacy_delete_title">আপনার ডেটা মোছা</string>
-    <string name="privacy_delete_text">সেটিংসের “আমার সব ডেটা মুছুন” এই ডিভাইস থেকে আপনার ডেটা মুছে দেয় এবং আপনি চাইলে Google Drive ব্যাকআপগুলোও। অ্যাপটি আনইনস্টল করলে ডিভাইসে থাকা সবকিছু মুছে যায়।</string>
+    <string name="privacy_delete_text">সেটিংসের “আমার সব ডেটা মুছুন” এই ডিভাইস থেকে আপনার ডেটা মুছে দেয় এবং আপনি চাইলে Google Drive ব্যাকআপগুলোও। অ্যাপটি আনইনস্টল করলে এই ডিভাইসে অ্যাপের রাখা সবকিছু মুছে যায়। Google Drive ব্যাকআপ ও আপনার সেভ করা ফাইল মুছে যায় না।</string>
 </resources>

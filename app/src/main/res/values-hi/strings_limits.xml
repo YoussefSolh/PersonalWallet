@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">दशमलव से पहले ज़्यादा से ज़्यादा %1$d अंक डालें।</string>
+    <string name="error_text_too_long">ज़्यादा से ज़्यादा %1$d अक्षर आ सकते हैं। बाकी हिस्सा छोड़ दिया गया।</string>
+    <string name="error_amount_too_large">इसे सेव नहीं किया जा सकता, क्योंकि कोई रकम या बैलेंस बहुत बड़ा हो जाएगा।</string>
+    <string name="error_recurring_too_long_ago">इस तारीख से अब तक %1$d से ज़्यादा लेन-देन जोड़ने पड़ेंगे। बाद की कोई तारीख चुनें।</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">यह बैकअप ऐप के लिए बहुत बड़ा है।</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">इसे डिफ़ॉल्ट करेंसी बनाने पर कोई एक्सचेंज रेट बहुत बड़ा या बहुत छोटा हो जाएगा। पहले अपने रेट जाँच लें।</string>
+    <string name="rates_updated_except_skipped">नया रेट बहुत अलग है, इसलिए अपडेट नहीं किया गया: %1$s</string>
+    <string name="rates_skipped_title">जाँचने वाले रेट</string>
+    <string name="rates_skipped_message">ऑनलाइन रेट सेव किए गए रेट से बहुत अलग है, इसलिए सेव किया गया रेट ही इस्तेमाल हो रहा है। देख लें कि कौन-सा सही है।</string>
+    <string name="rates_skipped_saved">सेव किया गया: %1$s</string>
+    <string name="rates_skipped_online">ऑनलाइन: %1$s</string>
+    <string name="rates_skipped_use">%1$s के लिए ऑनलाइन रेट इस्तेमाल करें</string>
+    <string name="rates_skipped_used">अब %1$s के लिए ऑनलाइन रेट इस्तेमाल हो रहा है</string>
+</resources>

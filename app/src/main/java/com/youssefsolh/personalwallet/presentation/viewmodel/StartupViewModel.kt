@@ -5,20 +5,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.util.CsvExporter
-import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.ui.common.isConnectionProblem
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +39,10 @@ sealed interface StartupState {
     /** The database is open. [signedIn] decides whether the app starts on Home or on the sign-in screen. */
     data class Ready(val signedIn: Boolean) : StartupState
 
-    /** The database could not be opened. The reason is logged; the screen shows a fixed explanation. */
+    /**
+     * The database could not be opened, and nothing was changed. The reason is logged; the screen shows a fixed
+     * explanation and offers [StartupViewModel.open] and [StartupViewModel.startEmpty].
+     */
     data object Failed : StartupState
 }
 
@@ -55,7 +61,8 @@ class StartupViewModel @Inject constructor(
     private val autoBackupScheduler: AutoBackupScheduler,
     private val csvExporter: CsvExporter,
     private val choreSignal: ChoreSignal,
-    private val balanceWidgetUpdater: BalanceWidgetUpdater
+    private val balanceWidgetUpdater: BalanceWidgetUpdater,
+    private val databaseOpener: DatabaseOpener
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -70,14 +77,26 @@ class StartupViewModel @Inject constructor(
             combine(authRepository.getCurrentUser(), shown) { user, count -> user?.id to count }
                 .collectLatest { (userId, _) ->
                     scheduleAutoBackup(userId)
-                    if (userId != null) runChores()
+                    runChores(isSignedIn = userId != null)
                 }
         }
+        open()
+    }
+
+    /** Opens the database, after a failure once more. That takes seconds when the Keystore does not answer. */
+    fun open() = start(prepare = {})
+
+    /** Goes on without the data that can't be opened. It is set aside, not deleted. */
+    fun startEmpty() = start(prepare = databaseOpener::setAside)
+
+    private fun start(prepare: () -> Unit) {
         viewModelScope.launch {
+            _state.value = StartupState.Loading
             _state.value = try {
                 withContext(Dispatchers.IO) {
-                    // Providing the database opens it, runs migrations, and records any recovery.
-                    database.get()
+                    prepare()
+                    // Runs the migrations as well
+                    database.get().openHelper.writableDatabase
                 }
                 val user = authRepository.restoreSession()
                 StartupState.Ready(signedIn = user != null)
@@ -100,36 +119,49 @@ class StartupViewModel @Inject constructor(
     }
 
     /**
-     * Small chores for whoever is signed in, each time the app comes to the front and right
-     * after signing in: adding recurring transactions that are due, clearing away data and
-     * files that are no longer needed, and, if the user wants it, the daily rates. A failure
-     * is logged and tried again next time.
+     * Small chores each time the app comes to the front and right after signing in or out. For
+     * whoever is signed in: adding recurring transactions that are due and, if the user wants
+     * it, the daily rates. Always: clearing away data and files that are no longer needed,
+     * because their owner may never sign in here again. A failure is logged and tried again
+     * next time.
      */
-    private suspend fun runChores() {
+    private suspend fun runChores(isSignedIn: Boolean) {
         val now = System.currentTimeMillis()
-        val added = addDueTransactionsUseCase(now)
-            .onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
-        // A failure may come after some were added
-        if (added.getOrDefault(1) > 0) announceChanges()
+        if (isSignedIn) addDueTransactions(now)
 
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }
             .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
+
+        if (!isSignedIn) return
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }
             .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
     }
 
+    private suspend fun addDueTransactions(now: Long) {
+        val added = addDueTransactionsUseCase(now)
+            .onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
+        // A failure may come after some were added
+        if (added.getOrDefault(1) > 0) announceChanges()
+    }
+
     private suspend fun updateRates(now: Long) {
-        if (!RateUpdateRule.isDue(userPreferences.autoRates.first(), userPreferences.ratesTriedAt.first(), now)) return
+        val lastTry = userPreferences.ratesTriedAt.first()
+        if (!RateUpdateRule.isDue(userPreferences.autoRates.first(), lastTry, now)) return
         try {
-            updateExchangeRatesUseCase(now).getOrThrow()
-            userPreferences.setRatesUpdatedAt(now)
-            announceChanges()
-        } catch (e: DomainException) {
-            // The service has no rate for the default currency. Asking again today changes nothing
+            // Noted before there is an answer. One that ends the app must not do so at every start of the day
             userPreferences.setRatesTriedAt(now)
+            val outcome = updateExchangeRatesUseCase(now).getOrThrow()
+            userPreferences.setRatesUpdatedAt(now, outcome.skipped)
+            announceChanges()
+        } catch (e: Exception) {
+            // There was no connection, or the app was left before the answer came: ask again next time.
+            // After any other failure asking again today would change nothing
+            if (e is CancellationException || e.isConnectionProblem()) {
+                withContext(NonCancellable) { userPreferences.setRatesTriedAt(lastTry) }
+            }
             throw e
         }
     }

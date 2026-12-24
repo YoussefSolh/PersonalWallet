@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Ingresa solo un número, por ejemplo, %1$s.</string>
+    <string name="error_amount_too_many_decimals">Tiene demasiados decimales. Escríbelo así: %1$s.</string>
+    <string name="error_amount_whole_only">Los importes en esta moneda no llevan decimales. Escríbelo así: %1$s.</string>
+    <string name="error_amount_unclear">Esto se puede leer de dos maneras. Escríbelo así: %1$s.</string>
+    <string name="without_rate_note">No se incluye por falta de tipo de cambio: %1$s</string>
+    <string name="error_transfer_no_rate">No hay un tipo de cambio entre estas monedas. Usa «Transferir dinero» para ingresar el importe que llegó o define un tipo de cambio en Ajustes.</string>
+    <string name="widget_total_without">Total sin %1$s</string>
+    <string name="currency_list_search">Buscar por nombre, código o país</string>
+    <string name="currency_list_in_use">En la app</string>
+    <string name="currency_list_nearby">Para tu región</string>
+    <string name="currency_list_all">Todas las monedas</string>
+    <string name="currency_list_empty_title">No se encontró ninguna moneda</string>
+    <string name="currency_list_empty_message">Prueba con su código o con el nombre de un país donde se use.</string>
+    <string name="currency_list_add_own">Agregar tu propia moneda</string>
+    <string name="currency_decimals_label">Decimales</string>
+    <string name="currency_decimals_hint">Los importes se ven así: %1$s</string>
+    <string name="currency_symbol_shared">%1$s tiene el mismo símbolo, por eso los importes se muestran con %2$s.</string>
+    <string name="currency_rate_optional">Puedes dejarlo vacío. En ese caso, las billeteras en esta moneda no se incluyen en el total.</string>
+    <string name="currency_rate_missing">Esta moneda no tiene tipo de cambio, por eso la billetera no se incluye en el total. Puedes definirlo en Ajustes.</string>
+    <string name="currency_rate_fetch">Obtener el tipo de cambio en línea</string>
+    <string name="currency_rate_fetch_failed">No se pudo obtener el tipo de cambio en línea. Ingrésalo tú o inténtalo más tarde.</string>
+    <string name="error_currency_no_online_rate">No hay un tipo de cambio en línea para esta moneda. Ingrésalo tú.</string>
+    <string name="currency_rate_online">Tipo de cambio en línea, %1$s</string>
+    <string name="currency_rate_own">Tu propio tipo de cambio</string>
+    <string name="currency_rate_not_updated">Aún sin actualizar en línea</string>
+    <string name="currency_update_online">Actualizar en línea</string>
+</resources>

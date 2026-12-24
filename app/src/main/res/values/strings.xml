@@ -59,7 +59,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
-    <string name="startup_failed_message">Close the app and open it again. If this keeps happening, your data is still on this device; restoring a Google Drive backup after reinstalling brings it back.</string>
     <string name="recovery_title">Wallet data couldn\'t be unlocked</string>
     <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
     <string name="lock_title">Personal Wallet is locked</string>
@@ -150,10 +149,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Enter an amount.</string>
-    <string name="error_amount_invalid">Enter a valid number.</string>
     <string name="error_amount_decimals">Use at most %1$d decimal places.</string>
     <string name="cd_amount_change_sign">Switch between plus and minus</string>
-    <string name="error_amount_ambiguous">Write thousands without a separator, like %1$d.</string>
     <string name="error_amount_not_positive">Enter an amount greater than zero.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -539,8 +536,6 @@
     <string name="currencies_load_failed">Couldn\'t load your currencies.</string>
     <string name="currency_default">Default currency</string>
     <string name="currency_no_rate">No exchange rate set</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">More options for %1$s</string>
@@ -576,7 +571,6 @@
     <string name="rates_nothing_to_update">Nothing to update. You set all the rates yourself.</string>
     <string name="rates_update_failed">Couldn\'t update the exchange rates. The old ones are still used.</string>
     <string name="error_no_online_rate">There are no online rates for your default currency.</string>
-    <string name="currency_online_label">Online rate</string>
     <string name="currency_online_on">Replaced when rates are updated</string>
     <string name="currency_online_off">Your own rate. It is never changed.</string>
     <string name="currency_submit">Add currency</string>
@@ -694,9 +688,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
-    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. Data that a restore replaced is deleted after a week. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name, email address and profile photo, to tell accounts apart and to show who is signed in.</string>
+    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name and email address, to tell accounts apart and to show who is signed in.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
-    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there, and nobody else can see your backups.</string>
+    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there. Google stores the backups with your account. The app does not encrypt them, so anyone who can use your Google account can read them.</string>
     <string name="privacy_files_title">Exports and backup files</string>
     <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. These files are not encrypted, so keep them somewhere safe.</string>
     <string name="privacy_rates_title">Exchange rates</string>
@@ -704,5 +698,5 @@
     <string name="privacy_nothing_title">Nothing else</string>
     <string name="privacy_nothing_text">There is no advertising, no tracking and no automatic crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything on the device.</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything it keeps on this device. Google Drive backups and files you saved are not deleted.</string>
 </resources>

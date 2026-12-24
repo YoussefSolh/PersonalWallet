@@ -96,6 +96,9 @@ private fun NavHostController.openTab(tab: TopLevelTab) {
 /** Under this name a transaction's form finds the category that was created from it. */
 private const val NEW_CATEGORY = "new_category"
 
+/** And under this one a form finds the user's own currency that was added from it. */
+private const val NEW_CURRENCY = "new_currency"
+
 /**
  * Goes on from the screen of [entry], but only while that is the current screen. A screen
  * that is sliding out still takes taps: a second tap on Back would close the screen below
@@ -292,7 +295,13 @@ private fun WalletNavHost(
         }
 
         composable<AddPersonDebtRoute> { entry ->
-            EditPersonDebtScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+            val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
+            EditPersonDebtScreen(
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+                newCurrencyCode = newCurrencyCode,
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+            )
         }
 
         composable<PersonDebtRoute> { entry ->
@@ -328,12 +337,25 @@ private fun WalletNavHost(
         }
 
         composable<AddWalletRoute> { entry ->
-            AddWalletScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+            val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
+            AddWalletScreen(
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+                newCurrencyCode = newCurrencyCode,
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+            )
         }
 
         composable<EditWalletRoute> { entry ->
             val route: EditWalletRoute = entry.toRoute()
-            AddWalletScreen(walletId = route.walletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
+            val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
+            AddWalletScreen(
+                walletId = route.walletId,
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+                newCurrencyCode = newCurrencyCode,
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+            )
         }
 
         composable<AddTransactionRoute> { entry ->
@@ -394,13 +416,21 @@ private fun WalletNavHost(
         composable<CurrenciesRoute> { entry ->
             ManageCurrenciesScreen(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onNavigateToAddCurrency = { navController.from(entry) { navigate(AddCurrencyRoute) } },
+                onNavigateToAddCurrency = { navController.from(entry) { navigate(AddCurrencyRoute()) } },
                 onNavigateToEditCurrency = { code -> navController.from(entry) { navigate(EditCurrencyRoute(code)) } }
             )
         }
 
         composable<AddCurrencyRoute> { entry ->
-            AddCurrencyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+            val route: AddCurrencyRoute = entry.toRoute()
+            AddCurrencyScreen(
+                isOwn = route.isOwn,
+                // Opened from a form: choose the new currency there
+                onSaved = { code ->
+                    if (route.isOwn) navController.previousBackStackEntry?.savedStateHandle?.set(NEW_CURRENCY, code)
+                },
+                onNavigateBack = { navController.from(entry) { popBackStack() } }
+            )
         }
 
         composable<EditCurrencyRoute> { entry ->

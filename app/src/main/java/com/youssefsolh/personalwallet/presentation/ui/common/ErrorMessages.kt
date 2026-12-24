@@ -6,7 +6,12 @@ import com.google.api.client.http.HttpResponseException
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -26,6 +31,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.CURRENCY_IN_USE -> R.string.error_currency_in_use
     DomainError.CURRENCY_CANNOT_BE_DELETED -> R.string.error_currency_not_deletable
     DomainError.CURRENCY_HAS_NO_RATE -> R.string.error_currency_no_rate
+    DomainError.NO_RATE_FOR_TRANSFER -> R.string.error_transfer_no_rate
     DomainError.NOT_SIGNED_IN -> R.string.error_not_signed_in
     DomainError.GOOGLE_ACCOUNT_REQUIRED -> R.string.error_google_account_required
     DomainError.SIGN_IN_INCOMPLETE -> R.string.error_sign_in_incomplete
@@ -34,11 +40,15 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.NOTHING_TO_UNDO -> R.string.error_nothing_to_undo
     DomainError.UNDO_NOT_POSSIBLE -> R.string.error_undo_not_possible
     DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_no_online_rate
+    DomainError.CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_currency_no_online_rate
     DomainError.DEBT_NOT_FOUND -> R.string.error_debt_not_found
     DomainError.DEBT_NOT_OPEN -> R.string.error_debt_not_open
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
     DomainError.WALLET_CURRENCY_DIFFERS -> R.string.error_wallet_currency_differs
     DomainError.TRANSACTION_BELONGS_TO_DEBT -> R.string.error_transaction_belongs_to_debt
+    DomainError.AMOUNT_TOO_LARGE -> R.string.error_amount_too_large
+    DomainError.RATES_OUT_OF_RANGE -> R.string.error_rates_out_of_range
+    DomainError.BACKUP_TOO_LARGE -> R.string.error_backup_too_large
 }
 
 /**
@@ -48,8 +58,7 @@ fun DomainError.messageRes(): Int = when (this) {
  * user was trying to do ("Couldn't save the transaction").
  */
 fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiText {
-    // Failures are often wrapped on the way up, so look at the causes too
-    val chain = generateSequence(this) { it.cause }.take(8).toList()
+    val chain = causes()
 
     chain.filterIsInstance<DomainException>().firstOrNull()?.let {
         return UiText.Resource(it.error.messageRes())
@@ -66,28 +75,37 @@ fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiTex
             )
         }
     }
-    if (chain.any { it.isConnectionProblem() }) return UiText.Resource(R.string.error_network)
+    if (isConnectionProblem()) return UiText.Resource(R.string.error_network)
     return UiText.Resource(fallback)
 }
+
+/** Failures are often wrapped on the way up, so what counts may be further down. */
+private fun Throwable.causes(): List<Throwable> = generateSequence(this) { it.cause }.take(8).toList()
 
 /**
  * The connection itself failed. Other I/O errors (a file that cannot be written, a full
  * disk) are not the network's fault and get the caller's own message.
  */
-private fun Throwable.isConnectionProblem(): Boolean =
-    this is UnknownHostException || this is SocketException ||
-        this is SocketTimeoutException || this is SSLException
-
-fun MoneyParser.Reason.message(): UiText = when (this) {
-    MoneyParser.Reason.REQUIRED -> uiText(R.string.error_amount_required)
-    MoneyParser.Reason.INVALID -> uiText(R.string.error_amount_invalid)
-    MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(R.string.error_amount_decimals, MAX_DECIMALS)
-    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> uiText(R.string.error_amount_ambiguous, EXAMPLE_THOUSANDS)
-    MoneyParser.Reason.NOT_POSITIVE -> uiText(R.string.error_amount_not_positive)
+fun Throwable.isConnectionProblem(): Boolean = causes().any {
+    it is UnknownHostException || it is SocketException || it is SocketTimeoutException || it is SSLException
 }
 
-// Numbers are filled in, so that they are written in the digits of the language
-private const val MAX_DECIMALS = 2
-private const val EXAMPLE_THOUSANDS = 1500
+/**
+ * What is wrong with an amount in a currency with [decimals] decimals, and what a right one looks
+ * like, with the digits and separators the user knows.
+ */
+fun MoneyParser.Result.Error.toUiText(decimals: Int = CurrencyDecimals.DEFAULT): UiText = when (reason) {
+    MoneyParser.Reason.REQUIRED -> uiText(R.string.error_amount_required)
+    MoneyParser.Reason.INVALID -> uiText(R.string.error_amount_not_a_number, exampleAmount(decimals))
+    MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(
+        if (decimals == 0) R.string.error_amount_whole_only else R.string.error_amount_too_many_decimals,
+        exampleAmount(decimals)
+    )
+    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> uiText(R.string.error_amount_unclear, exampleAmount(decimals))
+    MoneyParser.Reason.NOT_POSITIVE -> uiText(R.string.error_amount_not_positive)
+    MoneyParser.Reason.TOO_LARGE -> uiText(R.string.error_amount_digits, Limits.TYPED_DIGITS)
+}
 
-fun MoneyParser.Result.Error.toUiText(): UiText = reason.message()
+/** "1,250.50" in a currency with two decimals. */
+private fun exampleAmount(decimals: Int): String =
+    formatMoney(BigDecimal("1250.5").setScale(decimals, RoundingMode.DOWN), MoneyUnit(symbol = "", decimals))

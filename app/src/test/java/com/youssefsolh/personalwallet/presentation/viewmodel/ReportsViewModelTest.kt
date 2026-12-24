@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
@@ -73,7 +74,7 @@ class ReportsViewModelTest {
         startDate = start,
         endDate = end,
         currencyCode = "USD",
-        currencySymbol = "$",
+        unit = MoneyUnit("$"),
         totalIncome = BigDecimal(income),
         totalExpense = BigDecimal.ZERO,
         categories = emptyList(),
