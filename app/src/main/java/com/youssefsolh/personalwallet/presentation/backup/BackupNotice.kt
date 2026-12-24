@@ -57,7 +57,7 @@ class BackupNotice @Inject constructor(
         BackupWarning.DamagedFile -> "damaged"
         BackupWarning.None -> "none"
         is BackupWarning.Old -> "old"
-        is BackupWarning.NotWorking -> "not working: $place"
+        is BackupWarning.NotWorking -> "not_working_$place"
     }
 
     private fun BackupWarning.toNotice(folderName: String?): HomeNotice? = when (this) {

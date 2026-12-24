@@ -5,7 +5,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRoute
 import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRow
-import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.start.RestoreScreen
@@ -30,6 +29,4 @@ fun NavGraphBuilder.backupScreens(navController: NavHostController) {
         // The backup screen says that something was restored, and offers to undo it
         RestoreScreen(hasData = true, onNavigateBack = goBack, onRestored = goBack)
     }
-
-    backupLockScreens(navController)
 }

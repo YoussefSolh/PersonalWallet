@@ -15,7 +15,7 @@
     <string name="backup_password_again">Пароль ещё раз</string>
     <string name="backup_password_hint">Не меньше %1$d символов. Несколько слов подряд легко запомнить и трудно угадать.</string>
     <string name="backup_password_hint_number">Одно лишь число быстро находят перебором. Слова надёжнее.</string>
-    <string name="backup_password_keep">Запишите его и храните не на этом устройстве или сохраните в менеджере паролей.</string>
+    <string name="backup_password_keep">Запишите его и храните не на этом устройстве или сохраните в менеджере паролей. Но если это менеджер Google, то Google сможет открыть ваши копии на Google Диске.</string>
     <string name="backup_password_turn_on">Защищать новые копии</string>
     <string name="backup_password_show">Показать пароль</string>
     <string name="backup_password_hide">Скрыть пароль</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">Этот пароль не открывает копию. Проверьте заглавные буквы и язык клавиатуры. У более старой копии остаётся пароль, с которым она была создана. Если вы уверены в пароле, возможно, файл повреждён.</string>
     <string name="error_backup_damaged">Эта копия повреждена, и открыть её нельзя. Попробуйте другую.</string>
     <string name="error_backup_lock_needs_password">Копия не создана: на этом устройстве пропал ключ, которым она защищается. Сначала введите пароль для копий ещё раз.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">Можно ли защитить копии паролем?</string>
+    <string name="help_password_answer">Да. Откройте «%2$s» в разделе «%1$s» и выберите «%3$s». После этого новые копии открываются только этим паролем, на этом устройстве и на любом другом. Без него их не откроет никто, поэтому запишите его. Если вы его забыли, выберите новый и сразу создайте новую копию. Данные в приложении при этом не пострадают.</string>
 </resources>

@@ -46,6 +46,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
     BACKUP(R.string.help_backup_question, R.string.help_backup_answer, R.string.settings_title, R.string.settings_backup),
     NEW_PHONE(R.string.help_phone_question, R.string.help_phone_answer, R.string.settings_title, R.string.settings_backup),
+    BACKUP_PASSWORD(
+        R.string.help_password_question, R.string.help_password_answer,
+        R.string.settings_title, R.string.settings_backup, R.string.backup_lock_row
+    ),
     LOCK(R.string.help_lock_question, R.string.help_lock_answer, R.string.settings_lock),
     CURRENCY(R.string.help_currency_question, R.string.help_currency_answer, R.string.settings_title, R.string.settings_currencies),
     TRANSFER(R.string.help_transfer_question, R.string.help_transfer_answer),

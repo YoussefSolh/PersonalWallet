@@ -15,7 +15,7 @@
     <string name="backup_password_again">Sandi sekali lagi</string>
     <string name="backup_password_hint">Minimal %1$d karakter. Beberapa kata berurutan mudah diingat dan sulit ditebak.</string>
     <string name="backup_password_hint_number">Angka saja cepat ditemukan dengan mencoba-coba. Kata-kata lebih aman.</string>
-    <string name="backup_password_keep">Tulis dan simpan di tempat selain perangkat ini, atau simpan di pengelola sandi Anda.</string>
+    <string name="backup_password_keep">Tulis dan simpan di tempat selain perangkat ini, atau simpan di pengelola sandi Anda. Namun, jika itu milik Google, Google bisa membuka cadangan Anda di Google Drive.</string>
     <string name="backup_password_turn_on">Kunci cadangan baru</string>
     <string name="backup_password_show">Tampilkan sandi</string>
     <string name="backup_password_hide">Sembunyikan sandi</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">Sandi ini tidak membuka cadangan. Periksa huruf besar dan bahasa keyboard. Cadangan yang lebih lama tetap memakai sandi saat dibuat. Jika Anda yakin sandinya benar, file mungkin rusak.</string>
     <string name="error_backup_damaged">Cadangan ini rusak dan tidak dapat dibuka. Coba cadangan lain.</string>
     <string name="error_backup_lock_needs_password">Cadangan tidak dibuat, karena perangkat ini kehilangan kunci untuk menguncinya. Masukkan lagi sandi cadangan Anda terlebih dahulu.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">Bisakah saya melindungi cadangan dengan sandi?</string>
+    <string name="help_password_answer">Bisa. Buka “%2$s” di %1$s, lalu pilih “%3$s”. Setelah itu, cadangan baru hanya terbuka dengan sandi tersebut, di perangkat ini maupun perangkat lain. Tanpa sandi itu tidak ada yang bisa membukanya, jadi tulislah. Jika Anda lupa, pilih sandi baru dan segera buat cadangan baru. Data Anda di aplikasi tidak terpengaruh.</string>
 </resources>

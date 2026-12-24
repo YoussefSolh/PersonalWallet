@@ -29,6 +29,10 @@ explains what the app does with your data.
   transactions it had, and which wallets, categories and currencies came with it, so that you
   can undo it. At the first start the app looks at the country of your SIM card, or of your
   device's language, to suggest a currency. It does not keep it.
+- **The key for locked backups** (only if you set a password for backups): the app does not store
+  the password. It keeps a random key that locks new backups and that the password opens, protected
+  by the Android Keystore, so that it can make backups without asking you each time. It also
+  remembers when to ask you next whether you still know the password.
 - **Notes about crashes**: when the app closes unexpectedly, it writes a short note with its
   version, the version of Android, the phone model, the time, and the kind of the error and its
   place in the code. There is nothing about you or your records in it. The newest five notes are
@@ -52,11 +56,10 @@ explains what the app does with your data.
   on automatic backups, the app uploads a copy of all your financial records to a hidden folder
   in **your own** Google Drive. It asks Google for permission for that folder and nothing else
   (the `drive.appdata` scope), so it cannot see any other files in your Drive, and the developer
-  cannot see your backups. **The app does not encrypt the backups.** They are readable files that
-  Google stores with your account, so anyone who can use your Google account can read them, for
-  example by restoring them with this app. The newest five backups of each device are kept; their
-  file names hold a short code made from the random id, which tells your devices apart. Your photos
-  are not part of these backups.
+  cannot see your backups. Google stores them with your account. **Without a password of yours they
+  are not encrypted**; the next section says what that means. The newest five backups of each device
+  are kept; their file names hold a short code made from the random id, which tells your devices
+  apart. Your photos are not part of these backups.
 - **Permission from Google.** Google Play services on your device ask you which account to use
   and whether the app may use its folder, under Google's own privacy policy. They give the app a
   key that is good for about an hour. The app does not store it.
@@ -71,6 +74,23 @@ explains what the app does with your data.
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.
 
+## Who can read your backups
+
+This is the same for a backup in Google Drive and for one that you save to a file.
+
+- **Without a password, anyone who has a backup can read all of it.** A backup in Google Drive can
+  be read by anyone who can use your Google account, for example by restoring it with this app.
+- **If you set a password for backups**, the app encrypts each new one on your device before it goes
+  anywhere: all records with their names and amounts, and the photos. Nobody can read it without the
+  password, neither Google nor the developer. What can still be seen is that the file is a locked
+  backup, what it is called, how large it is and when it was made.
+- Backups from before you set the password stay readable. Delete them once there is a new one, also
+  from the trash of a cloud service.
+- **Nobody can reset the password.** If you forget it, the backups that were made with it can't be
+  opened any more. The data in the app is not affected.
+- If you let your phone's password manager save the password, whoever runs that service holds it.
+  With Google's, both your backups in Google Drive and their password are at Google.
+
 ## Imports
 
 When you import transactions from a file, the app reads the file you choose, on your device. It
@@ -81,8 +101,9 @@ keeps the transactions you add, but no copy of the file, and sends nothing of it
 When you export transactions to CSV, the file is created on your device and shared only
 with the app you choose in the share sheet. The copy inside the app is kept for a day. After
 that it is deleted the next time the app is opened. A backup file is written only to the place
-you choose, and holds your photos as well. Neither is encrypted, so keep them somewhere safe:
-whoever has a backup file can read your records and look at your photos.
+you choose, and holds your photos as well. An export is never encrypted, and a backup file only if
+you set a password for backups. So keep them somewhere safe: whoever has a backup file without a
+password can read your records and look at your photos.
 
 ## Sharing a photo
 
@@ -116,7 +137,8 @@ or in a file.
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
   wallets, savings goals, transactions, debts, photos, budgets, recurring transactions, custom
   categories, currencies, data replaced by a restore, data of other accounts, exported files,
-  databases that could not be opened, and the settings except for theme, language and app lock.
+  databases that could not be opened, the key for locked backups, and the settings except for
+  theme, language and app lock.
   If you tick the option, it first deletes your Google Drive backups, those of your other devices
   included, and then gives the app's permission back to Google.
 - Individual backups can be deleted in **Settings > Backup and restore**.

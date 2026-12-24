@@ -1,0 +1,101 @@
+# The form of a backup file
+
+For whoever wants to open a backup without the app: with a tool of their own, or in many years.
+[scripts/open_backup.py](../scripts/open_backup.py) is such a tool, and this page is all it takes to
+write another.
+
+There are three forms. The first bytes tell which one it is, not the name of the file.
+
+| Begins with | Form |
+|---|---|
+| `{`, sometimes after a byte order mark or spaces | [the records](#the-records), as JSON |
+| `PK` | [an archive](#with-photos): the records and the photos, as ZIP |
+| `locked wallet backup` | [locked with a password](#locked-with-a-password). Inside is one of the other two |
+
+## Locked with a password
+
+All numbers are whole numbers, the highest byte first. Bytes are counted from 0.
+
+| Byte | Length | What it is |
+|---:|---:|---|
+| 0 | 20 | `locked wallet backup`, in ASCII |
+| 20 | 1 | Version of this form: 1 |
+| 21 | 4 | Rounds, from 1 to 10,000,000 |
+| 25 | 16 | Salt of the password key |
+| 41 | 12 | Nonce of the content key |
+| 53 | 32 | Content key, encrypted |
+| 85 | 16 | Tag of the content key |
+| 101 | 1 | 40, the length of this and the next two |
+| 102 | 32 | Salt of the file key |
+| 134 | 7 | Beginning of every nonce |
+| 141 | | The pieces |
+
+To open it:
+
+1. **Password.** Bring what was typed into Unicode's form NFKC, take away spaces (U+0020) at both ends,
+   and encode it as UTF-8.
+2. **Password key**, 32 bytes: PBKDF2 ([RFC 8018](https://www.rfc-editor.org/rfc/rfc8018)) with
+   HMAC-SHA-512, the salt from byte 25 and the number of rounds from byte 21.
+3. **Content key**, 32 bytes: decrypt bytes 53 to 84 with AES-256-GCM, the password key, the nonce from
+   byte 41 and the tag from byte 85. The additional data are bytes 0 to 40. When this fails, the password
+   is wrong or one of these bytes is damaged. Nobody can tell which.
+4. **File key**, 32 bytes: HKDF ([RFC 5869](https://www.rfc-editor.org/rfc/rfc5869)) with SHA-256 from the
+   content key, with the salt from byte 102. The info are bytes 0 to 100.
+5. **Pieces.** Cut everything from byte 141 on into pieces: the first has 65,496 bytes, the others have
+   65,536, and the last has what is left. The last 16 bytes of each piece are its tag. Decrypt each one with
+   AES-256-GCM and the file key, without additional data. The nonce has 12 bytes: the 7 from byte 134, the
+   number of the piece in 4 bytes, counted from 0, and one byte that is 1 for the last piece and 0 for all
+   others.
+6. Put together, the pieces are the records or the archive.
+
+Whoever writes a tool should look at these things:
+
+- Check the version and the number of rounds before anything is calculated. A file can come from anywhere, and
+  one that asks for 4 billion rounds would keep a computer busy for hours.
+- A piece whose tag does not fit is damaged, moved, or from another file. A last piece that only opens as if
+  it were not the last one means that the end of the file is missing. Say so, and don't take the rest for a
+  whole backup.
+- Steps 4 and 5 are what Google's library [Tink](https://developers.google.com/tink/streaming-aead/aes_gcm_hkdf_streaming)
+  calls AES-GCM-HKDF streaming, with SHA-256, keys of 32 bytes, segments of 65,536 bytes and bytes 0 to 100 as
+  the associated data. The app uses that library.
+
+**Later versions** keep the text at the beginning and the version in byte 20. Everything else may be different
+then, so a tool has to refuse a version that it does not know. The app goes on opening every version it has ever
+written, and version 1 never changes: files that the tests have kept since the first day prove it.
+
+### Why it is like this
+
+- **PBKDF2 and not Argon2 or scrypt**, which are harder on those who guess with graphics cards: it is the only one
+  of them that comes with Android. 500,000 rounds with SHA-512 are more than twice what
+  [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) asks for, and the number
+  can grow without a new version.
+- **Two keys**, one from the password and one for the content. So the app can lock a backup every night without
+  asking for the password, and without keeping it. The content key is random and lives as long as the password: with a
+  new password there is a new one, and the old password opens nothing that came after it.
+- **Pieces**, so that a phone with little memory can check a large backup before it uses any of it.
+- **Every byte is protected**, those of the header too, because they are the additional data of what comes after them.
+
+## With photos
+
+A ZIP archive with `backup.json`, which holds the records, and a file `photos/NAME` for each photo. `attachments` in
+the records names them: `fileName` is the NAME, `fileKey` its key, 32 bytes in base64, and `checksum` the SHA-256 of
+the picture, in hex.
+
+A photo file begins with a byte that is 1 and a nonce of 12 bytes. The rest is a JPEG picture, encrypted with
+AES-256-GCM and its key, with the tag at the end. The first byte of the file is the additional data.
+
+The photos are encrypted in an archive without a password as well. That is only how the app keeps them: their keys lie
+next to them.
+
+## The records
+
+One JSON object in UTF-8 with a list for each kind of record: `wallets`, `transactions`, `categories`, `currencies`,
+`budgets`, `recurring`, `personDebts`, `debtPayments` and `attachments`. `version` is the version of the records, which
+has nothing to do with that of the lock, and `timestamp` the time of the backup.
+
+- Amounts and rates are texts such as `"12.50"`, so that no program rounds them.
+- Times are milliseconds since 1 January 1970, UTC.
+- Records refer to each other by `id`. An entry has the category in `categoryId` and its wallets in `fromWalletId` and
+  `toWalletId`.
+- With `isDeleted`, a record has been deleted and is only kept for a while.
+- A program should skip what it does not know. Newer versions of the app add to the records.

@@ -78,7 +78,8 @@ fine, but it should be made on purpose.
 - **If the key can't be read or doesn't fit, the app changes nothing and asks.** Only the user
   can start with an empty app. The old data is kept, and it comes back if it can be opened while
   the app is still empty.
-- **Backup files can be read by anyone who has them.** The app says so where they are made.
+- **Backup files can be read by anyone who has them, unless the user sets a password.** The app
+  says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
   that it can be undone.
 - **Google Drive is only a place for copies.** The app asks for permission when "Connect Google
@@ -92,7 +93,34 @@ fine, but it should be made on purpose.
 - **Automatic copies** are off until switched on, never run for an empty app, and wait after
   data was lost, so that they can't push out the good copies. Each phone clears away only its own.
 - **Exported tables** have English headers and ISO dates in every language, so that other
-  programs can read them.
+  programs can read them. For the same reason they are never locked.
+
+## The password for backups
+
+- **Nobody can reset it**, not even the maker of the app. The app says so in one sentence where the
+  password is set. After 60 days, and then every half year, Home asks whether the user still knows
+  it, and there is a field to try it. So people notice while they can still choose another.
+- **What is refused** is what anyone would try first: fewer than eight characters, rows and
+  repetitions, and a short list of common passwords. There are no rules about capitals or digits. A
+  number alone is allowed, and the app says that words are safer.
+- **Letters count as the user sees them.** The same letters, composed in another way by another
+  keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
+- **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
+  store, and puts it into each backup, locked with the password. When the key store loses it, the
+  app makes no backup at all rather than a readable one. It says so on Home and asks for the password.
+- **A new password comes with a new key**, so whoever knows the old one can't open what is made
+  later. Older backups keep theirs. The old password is not needed to change it or to turn the lock
+  off: who holds the unlocked app sees everything anyway, and who has forgotten the password needs
+  this way out.
+- **Restoring a locked backup on another phone** offers to lock new backups there with the same
+  password. Otherwise they would be readable, and nobody would notice.
+- **A wrong password and a damaged beginning of the file look the same**, so the app says both.
+  Damage further on is told apart.
+- **The phone's password manager** may offer to save the password. The app says no more about it
+  than that this is possible.
+- **Files are kept for years.** [BACKUP_FORMAT.md](BACKUP_FORMAT.md) describes them byte by byte, and
+  [a script](../scripts/open_backup.py) opens them without the app. The app goes on reading every
+  version there was. It uses Tink and what comes with Android, and no encryption of its own.
 
 ## Imports
 

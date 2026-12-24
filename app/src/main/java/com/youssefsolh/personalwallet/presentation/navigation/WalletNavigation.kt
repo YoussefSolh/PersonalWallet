@@ -70,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.home.PlanningTab
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -357,6 +358,8 @@ private fun WalletNavHost(
         importScreens(navController)
 
         backupScreens(navController)
+
+        backupLockScreens(navController)
 
         planningScreens(navController)
 

@@ -15,7 +15,7 @@
     <string name="backup_password_again">पासवर्ड फिर से</string>
     <string name="backup_password_hint">कम से कम %1$d अक्षर। एक के बाद एक कुछ शब्द याद रखना आसान है और उनका अंदाज़ा लगाना मुश्किल।</string>
     <string name="backup_password_hint_number">सिर्फ़ संख्या हो, तो आज़माकर जल्दी पता चल जाती है। शब्द ज़्यादा सुरक्षित हैं।</string>
-    <string name="backup_password_keep">इसे लिखकर इस डिवाइस के अलावा कहीं और रखें, या अपने पासवर्ड मैनेजर में सेव करें।</string>
+    <string name="backup_password_keep">इसे लिखकर इस डिवाइस के अलावा कहीं और रखें, या अपने पासवर्ड मैनेजर में सेव करें। लेकिन अगर वह Google का है, तो Google आपके Google Drive के बैकअप खोल सकेगा।</string>
     <string name="backup_password_turn_on">नए बैकअप लॉक करें</string>
     <string name="backup_password_show">पासवर्ड दिखाएँ</string>
     <string name="backup_password_hide">पासवर्ड छिपाएँ</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">इस पासवर्ड से बैकअप नहीं खुला। बड़े अक्षर और कीबोर्ड की भाषा जाँचें। पुराने बैकअप में वही पासवर्ड रहता है, जिससे वह बना था। अगर आपको यकीन है कि पासवर्ड सही है, तो हो सकता है कि फ़ाइल खराब हो।</string>
     <string name="error_backup_damaged">यह बैकअप खराब है और खुल नहीं सकता। कोई दूसरा बैकअप आज़माएँ।</string>
     <string name="error_backup_lock_needs_password">बैकअप नहीं बना, क्योंकि इसे लॉक करने वाली कुंजी अब इस डिवाइस पर नहीं है। पहले अपने बैकअप का पासवर्ड फिर से डालें।</string>
+
+    <!-- Help -->
+    <string name="help_password_question">क्या मैं अपने बैकअप को पासवर्ड से सुरक्षित रख सकता हूँ?</string>
+    <string name="help_password_answer">हाँ। %1$s में “%2$s” खोलें और “%3$s” चुनें। इसके बाद नए बैकअप सिर्फ़ उसी पासवर्ड से खुलेंगे, इस डिवाइस पर भी और किसी दूसरे पर भी। उसके बिना उन्हें कोई नहीं खोल सकता, इसलिए उसे लिख लें। अगर आप उसे भूल गए हैं, तो नया चुनें और तुरंत नया बैकअप लें। ऐप में मौजूद आपके डेटा पर इसका असर नहीं पड़ता।</string>
 </resources>

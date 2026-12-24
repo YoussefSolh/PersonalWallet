@@ -17,13 +17,13 @@
     <string name="help_phone_question">How do I move to a new phone?</string>
     <string name="help_phone_answer">Android doesn\'t bring this app\'s data along, so use a backup. On the old phone, open “%2$s” in %1$s and save a backup to a file or to your Google Drive. Install the app on the new phone and restore the backup there. Compare the balances on both phones before you delete anything on the old one.</string>
     <string name="help_lock_question">What does app lock do, and what doesn\'t it do?</string>
-    <string name="help_lock_answer">With “%1$s” on, the app asks for your fingerprint, your face or the PIN of your device when you open it, and the home-screen widget shows no amount. That helps when someone else holds your unlocked device. It doesn\'t help against someone who knows your PIN, and it doesn\'t protect backups or exported files.</string>
+    <string name="help_lock_answer">With “%1$s” on, the app asks for your fingerprint, your face or the PIN of your device when you open it, and the home-screen widget shows no amount. That helps when someone else holds your unlocked device. It doesn\'t help against someone who knows your PIN, and it doesn\'t protect exported files or backups. Backups can have a password of their own.</string>
     <string name="help_currency_question">How do I add or change a currency, and where do the rates come from?</string>
     <string name="help_currency_answer">Open “%2$s” in %1$s to add a currency or to choose the one for your totals. You enter exchange rates yourself, or the app gets them from exchangerate-api.com every day once you turn that on. Rates you entered yourself are never changed. A wallet that already has transactions keeps its currency.</string>
     <string name="help_transfer_question">How do transfers and debts work?</string>
     <string name="help_transfer_answer">A transfer moves money between two of your own wallets, so it counts neither as income nor as an expense. If the wallets have different currencies, you can enter the amount that really arrived. A debt is money you lent to someone or borrowed from someone. You record each payment, and the app shows how much is still open.</string>
     <string name="help_export_question">How do I get everything out of the app?</string>
-    <string name="help_export_answer">“%1$s” in the menu of a wallet creates a file that you can open in a spreadsheet. A backup file holds everything at once, including budgets, debts and categories. Whoever can open these files can read them, so keep them somewhere safe.</string>
+    <string name="help_export_answer">“%1$s” in the menu of a wallet creates a file that you can open in a spreadsheet. A backup file holds everything at once, including budgets, debts and categories. Whoever can open these files can read them, so keep them somewhere safe. Only backups can be locked with a password.</string>
     <string name="help_delete_question">How do I delete everything?</string>
     <string name="help_delete_answer">Choose “%2$s” in %1$s and type the word the app asks for. This removes everything from this device and, if you like, your backups from Google Drive. Uninstalling the app also removes everything from this device, but not the backups and files you saved elsewhere. Only a backup can bring deleted data back.</string>
     <string name="help_where_question">Where is my data, and who can see it?</string>
@@ -46,6 +46,7 @@
         <item>Budgets for a week, for two weeks or for all your spending. Your month can start on your pay day.</item>
         <item>Reminders of bills and debts. The app can also ask you before it adds a bill.</item>
         <item>Bring your history along from another app or from your bank. You see everything before it is added.</item>
+        <item>Backups can be locked with a password that only you know.</item>
         <item>Help: answers to common questions, in Settings.</item>
         <item>If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by itself.</item>
     </string-array>

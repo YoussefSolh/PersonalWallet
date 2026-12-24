@@ -15,7 +15,7 @@
     <string name="backup_password_again">كلمة المرور مرة أخرى</string>
     <string name="backup_password_hint">%1$d أحرف على الأقل. بضع كلمات متتالية يسهل تذكرها ويصعب تخمينها.</string>
     <string name="backup_password_hint_number">الرقم وحده يُكتشف سريعًا بالتجربة. الكلمات أكثر أمانًا.</string>
-    <string name="backup_password_keep">اكتبها واحتفظ بها في مكان غير هذا الجهاز، أو احفظها في مدير كلمات المرور لديك.</string>
+    <string name="backup_password_keep">اكتبها واحتفظ بها في مكان غير هذا الجهاز، أو احفظها في مدير كلمات المرور لديك. لكن إذا كان من Google، فستستطيع Google فتح نسخك على Google Drive.</string>
     <string name="backup_password_turn_on">قفل النسخ الجديدة</string>
     <string name="backup_password_show">إظهار كلمة المرور</string>
     <string name="backup_password_hide">إخفاء كلمة المرور</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">كلمة المرور هذه لا تفتح النسخة الاحتياطية. تحقق من الأحرف الكبيرة ومن لغة لوحة المفاتيح. النسخة الأقدم تبقى بكلمة المرور التي أُنشئت بها. وإذا كنت متأكدًا من صحتها، فقد يكون الملف تالفًا.</string>
     <string name="error_backup_damaged">هذه النسخة الاحتياطية تالفة ولا يمكن فتحها. جرّب نسخة أخرى.</string>
     <string name="error_backup_lock_needs_password">لم تُنشأ نسخة احتياطية، لأن هذا الجهاز فقد المفتاح اللازم لقفلها. أدخل أولًا كلمة مرور النسخ الاحتياطية من جديد.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">هل يمكنني حماية نسخي الاحتياطية بكلمة مرور؟</string>
+    <string name="help_password_answer">نعم. افتح «%2$s» في %1$s واختر «%3$s». بعدها لا تُفتح النسخ الجديدة إلا بكلمة المرور هذه، على هذا الجهاز وعلى أي جهاز آخر. ولا يستطيع أحد فتحها من دونها، فاكتبها. وإذا نسيتها فاختر كلمة جديدة وأنشئ نسخة جديدة فورًا. أما بياناتك في التطبيق فلا تتأثر.</string>
 </resources>

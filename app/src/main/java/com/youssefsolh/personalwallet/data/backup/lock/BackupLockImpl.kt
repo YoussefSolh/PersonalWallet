@@ -124,9 +124,15 @@ class BackupLockImpl(
     override suspend fun confirm(password: CharArray): Boolean {
         val header = withContext(Dispatchers.IO) { file.readHeader() } ?: return false
         val key = withContext(Dispatchers.Default) { header.keyFor(password) } ?: return false
-        val isLost = withContext(Dispatchers.IO) { resultOf { file.read() }.isFailure }
-        if (isLost) store(BackupLockFile.Lock(header, key))
         askIn(NEXT_QUESTION_MS)
+        val isLost = withContext(Dispatchers.IO) { resultOf { file.read() }.isFailure }
+        // Computers get faster. The password is only here now, so this is the moment to keep up with them
+        val isWeak = header.rounds < rounds
+        if (isWeak) {
+            store(BackupLockFile.Lock(withContext(Dispatchers.Default) { LockedCopy.Header.create(password, key, rounds) }, key))
+        } else if (isLost) {
+            store(BackupLockFile.Lock(header, key))
+        }
         return true
     }
 
