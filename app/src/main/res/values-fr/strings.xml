@@ -510,12 +510,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">On vous doit</string>
     <string name="debts_total_you_owe">Vous devez</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Afficher %1$d dette réglée</item>
-        <item quantity="many">Afficher %1$d dettes réglées</item>
-        <item quantity="other">Afficher %1$d dettes réglées</item>
-    </plurals>
-    <string name="debts_hide_settled">Masquer les dettes réglées</string>
     <string name="debt_owes_you">Vous doit</string>
     <string name="debt_you_owe">Vous devez</string>
     <string name="debt_settled">Réglée</string>
@@ -546,8 +540,6 @@
     <string name="debt_payment_saved">Paiement enregistré</string>
     <string name="debt_payment_failed">Impossible d\'enregistrer le paiement.</string>
     <string name="cd_debt_payment_delete">Supprimer le paiement de %1$s du %2$s</string>
-    <string name="debt_payment_delete_title">Supprimer ce paiement ?</string>
-    <string name="debt_payment_delete_message">Le montant restant dû augmente à nouveau et le solde du portefeuille est corrigé.</string>
     <string name="debt_payment_deleted">Paiement supprimé</string>
     <string name="debt_payment_delete_failed">Impossible de supprimer le paiement.</string>
     <string name="error_person_required">Saisissez un nom.</string>

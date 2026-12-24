@@ -89,11 +89,11 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
     fun debts() = captureRightToLeft("debts") {
         DebtListContent(
             state = SampleData.debts,
-            people = SampleData.personDebts,
+            people = PeopleSamples.listInArabic,
             actions = DebtListActions(),
             onNavigateBack = {},
             onAddDebt = {},
-            onOpenDebt = {}
+            onOpenPerson = {}
         )
     }
 

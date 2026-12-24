@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="one">%1$d open debt</item>
+        <item quantity="other">%1$d open debts</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">Even</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">without %1$s</string>
+    <plurals name="people_show_settled">
+        <item quantity="one">Show %1$d person with nothing open</item>
+        <item quantity="other">Show %1$d people with nothing open</item>
+    </plurals>
+    <string name="people_hide_settled">Hide people with nothing open</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">use this name</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">All debts with %1$s</string>
+    <string name="person_difference_owes_you">Difference: owes you</string>
+    <string name="person_difference_you_owe">Difference: you owe</string>
+    <string name="person_nothing_open">Nothing open</string>
+    <string name="person_open_title">Open</string>
+    <string name="person_settled_title">Settled</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="one">%1$d earlier payment</item>
+        <item quantity="other">%1$d earlier payments</item>
+    </plurals>
+    <string name="person_gone_title">No debts with %1$s</string>
+    <string name="person_gone_message">What you lend or borrow from now on will be here.</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">Correct name</string>
+    <string name="person_rename_message">The name changes in all debts with this person.</string>
+    <string name="person_join_title">Put both together?</string>
+    <string name="person_join_message">There are debts with %1$s already. If this is the same person, all of them will be on one page. This can\'t be taken apart again.</string>
+    <string name="person_join">Put together</string>
+    <string name="person_renamed">Name corrected</string>
+    <string name="person_rename_failed">Couldn\'t change the name.</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">What is paid back?</string>
+    <string name="person_payment_open">Open: %1$s</string>
+    <string name="error_person_payment_too_large">That is more than the %1$s that is still open.</string>
+    <string name="person_payment_preview">What this pays back</string>
+    <string name="person_payment_order">It goes to what is due first.</string>
+    <string name="person_payment_left">%1$s stays open</string>
+    <string name="person_payment_undo_failed">Couldn\'t take the payment back.</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+    <string name="debt_payment_restore_failed">Couldn\'t bring the payment back.</string>
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">Settle up</string>
+    <string name="settle_up_message">What you owe each other cancels out. Only the difference is paid.</string>
+    <string name="settle_up_difference">Difference</string>
+    <string name="settle_up_person_pays">%1$s pays you %2$s.</string>
+    <string name="settle_up_you_pay">You pay %1$s %2$s.</string>
+    <string name="settle_up_even">You both owe the same, so nobody has to pay.</string>
+    <string name="settle_up_done">Settled up</string>
+    <string name="settle_up_failed">Couldn\'t settle up.</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">Send summary</string>
+    <string name="statement_title">Summary for %1$s</string>
+    <string name="statement_message">This is all that is sent. Your wallets and your debts with other people are not in it.</string>
+    <string name="statement_as_text">Text</string>
+    <string name="statement_as_picture">Picture</string>
+    <string name="statement_with_settled">Settled debts</string>
+    <string name="statement_with_settled_hint">Also show what has been paid back completely</string>
+    <string name="statement_with_descriptions">Descriptions</string>
+    <string name="statement_with_descriptions_hint">What you wrote about each debt</string>
+    <string name="statement_share">Send</string>
+    <string name="statement_picture_failed">Couldn\'t make the picture.</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">As of %1$s</string>
+    <string name="statement_total_lent">Still to be paid back by %1$s</string>
+    <string name="statement_total_borrowed">Still to be paid back to %1$s</string>
+    <string name="statement_difference">Difference between %1$s and %2$s</string>
+    <string name="statement_nothing_open">Everything is paid back</string>
+    <string name="statement_even">Both owe the same, so nobody has to pay</string>
+    <string name="statement_lent">Lent to %1$s</string>
+    <string name="statement_borrowed">Borrowed from %1$s</string>
+    <string name="statement_paid_back">Paid back on %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">Open</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="one">%1$d earlier debt, open</item>
+        <item quantity="other">%1$d earlier debts, open</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="one">%1$d earlier debt, settled</item>
+        <item quantity="other">%1$d earlier debts, settled</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Summaries of debts</string>
+    <string name="privacy_statement_text">A summary that you send to someone goes only to the app you choose. If it is a picture, the app keeps a copy for a day, where other apps can\'t reach it. The names are the ones you typed: the app does not read your contacts.</string>
+</resources>

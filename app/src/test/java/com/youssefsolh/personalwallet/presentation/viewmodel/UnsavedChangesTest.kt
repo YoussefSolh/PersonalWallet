@@ -18,6 +18,9 @@ import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.presentation.people.PersonPaymentViewModel
+import com.youssefsolh.personalwallet.presentation.people.PersonViewModel
+import com.youssefsolh.personalwallet.presentation.people.RecordedPayments
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
@@ -260,5 +263,82 @@ class UnsavedChangesTest {
         change = { onDescriptionChanged("Concert tickets") },
         takeBack = { onDescriptionChanged("Tickets") },
         save = { save() }
+    )
+
+    private fun withLent(): PersonDebtRepository = mockk { coEvery { getAll() } returns flowOf(listOf(lent)) }
+
+    @Test
+    fun `the form for a payment that can go to several debts`() = check(
+        open = { handle ->
+            PersonPaymentViewModel(
+                debtRepository = withLent(),
+                currencyRepository = currencies,
+                getAllWalletsUseCase = getWallets,
+                personDebtUseCase = mockk { coEvery { addPayments(any(), any(), any()) } returns Result.success(emptyList()) },
+                recordedPayments = RecordedPayments(),
+                savedState = handle
+            ).apply { start("Sam", settlesUp = false) }
+        },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(side, amount, wallet) } },
+        change = {
+            onAmountChanged("20")
+            onWalletSelected(bank)
+        },
+        takeBack = {
+            onAmountChanged("60.00")
+            onWalletSelected(null)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the payment on the page of a debt`() = check(
+        open = { handle ->
+            PersonDebtViewModel(
+                debtRepository = withLent(),
+                currencyRepository = currencies,
+                getAllWalletsUseCase = getWallets,
+                personDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(Unit) },
+                savedState = handle
+            ).apply {
+                start("d")
+                // After a break it is open already
+                if (uiState.value.payment == null) startPayment()
+            }
+        },
+        hasChanges = { hasPaymentChanges },
+        held = { uiState.value.payment!!.run { listOf(amount, walletId) } },
+        change = {
+            onPaymentAmountChanged("20")
+            onPaymentWalletSelected(cash)
+        },
+        takeBack = {
+            onPaymentAmountChanged("60.00")
+            onPaymentWalletSelected(null)
+        },
+        save = { savePayment() }
+    )
+
+    @Test
+    fun `the name of a person`() = check(
+        open = { handle ->
+            PersonViewModel(
+                debtRepository = withLent(),
+                currencyRepository = currencies,
+                attachmentRepository = mockk { every { observeRecordsWithPhotos() } returns flowOf(emptySet()) },
+                personDebtUseCase = mockk { coEvery { rename(any(), any()) } returns Result.success(Unit) },
+                recordedPayments = RecordedPayments(),
+                savedState = handle
+            ).apply {
+                start("Sam")
+                if (uiState.value.rename == null) startRenaming()
+            }
+        },
+        hasChanges = { hasNewName },
+        held = { listOf(uiState.value.rename?.text) },
+        change = { onNewNameChanged("Samuel") },
+        takeBack = { onNewNameChanged("Sam") },
+        save = { saveName() }
     )
 }
