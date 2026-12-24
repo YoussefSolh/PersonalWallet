@@ -7,4 +7,23 @@
     <string name="without_rate_note">Tidak dihitung karena belum ada kurs: %1$s</string>
     <string name="error_transfer_no_rate">Tidak ada kurs antara kedua mata uang ini. Gunakan “Transfer uang” untuk memasukkan jumlah yang diterima, atau atur kurs di Pengaturan.</string>
     <string name="widget_total_without">Total tanpa %1$s</string>
+    <string name="currency_list_search">Cari nama, kode, atau negara</string>
+    <string name="currency_list_in_use">Di aplikasi</string>
+    <string name="currency_list_nearby">Untuk wilayah Anda</string>
+    <string name="currency_list_all">Semua mata uang</string>
+    <string name="currency_list_empty_title">Mata uang tidak ditemukan</string>
+    <string name="currency_list_empty_message">Coba kodenya atau nama negara yang memakainya.</string>
+    <string name="currency_list_add_own">Tambah mata uang sendiri</string>
+    <string name="currency_decimals_label">Angka desimal</string>
+    <string name="currency_decimals_hint">Jumlah ditampilkan seperti ini: %1$s</string>
+    <string name="currency_symbol_shared">%1$s memakai simbol yang sama, jadi jumlah ditampilkan dengan %2$s.</string>
+    <string name="currency_rate_optional">Boleh dikosongkan. Dompet dalam mata uang ini lalu tidak dihitung dalam total.</string>
+    <string name="currency_rate_missing">Mata uang ini belum memiliki kurs, jadi dompet ini tidak dihitung dalam total. Anda dapat mengaturnya di Pengaturan.</string>
+    <string name="currency_rate_fetch">Ambil kurs online</string>
+    <string name="currency_rate_fetch_failed">Kurs online tidak dapat diambil. Masukkan sendiri atau coba lagi nanti.</string>
+    <string name="error_currency_no_online_rate">Tidak ada kurs online untuk mata uang ini. Masukkan sendiri.</string>
+    <string name="currency_rate_online">Kurs online, %1$s</string>
+    <string name="currency_rate_own">Kurs Anda sendiri</string>
+    <string name="currency_rate_not_updated">Belum diperbarui online</string>
+    <string name="currency_update_online">Perbarui online</string>
 </resources>

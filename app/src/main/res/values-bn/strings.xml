@@ -147,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">পরিমাণ লিখুন।</string>
-    <string name="error_amount_invalid">সঠিক সংখ্যা লিখুন।</string>
     <string name="error_amount_decimals">দশমিকের পরে সর্বোচ্চ %1$dটি ঘর ব্যবহার করুন।</string>
     <string name="cd_amount_change_sign">যোগ ও বিয়োগ চিহ্ন বদলান</string>
-    <string name="error_amount_ambiguous">হাজারের সংখ্যা কমা বা অন্য চিহ্ন ছাড়া লিখুন, যেমন %1$d।</string>
     <string name="error_amount_not_positive">শূন্যের চেয়ে বেশি পরিমাণ লিখুন।</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -519,8 +517,6 @@
     <string name="currencies_load_failed">আপনার মুদ্রাগুলো লোড করা যায়নি।</string>
     <string name="currency_default">ডিফল্ট মুদ্রা</string>
     <string name="currency_no_rate">বিনিময় হার সেট করা নেই</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">%1$s-এর আরও বিকল্প</string>
@@ -555,7 +551,6 @@
     <string name="rates_nothing_to_update">আপডেট করার কিছু নেই। সব হার আপনি নিজে দিয়েছেন।</string>
     <string name="rates_update_failed">বিনিময় হার আপডেট করা যায়নি। আগের হারই ব্যবহার হচ্ছে।</string>
     <string name="error_no_online_rate">আপনার ডিফল্ট মুদ্রার কোনো অনলাইন হার নেই।</string>
-    <string name="currency_online_label">অনলাইন হার</string>
     <string name="currency_online_on">বিনিময় হার আপডেট হলে এটি বদলে যাবে</string>
     <string name="currency_online_off">আপনার নিজের দেওয়া হার। এটি কখনও বদলানো হয় না।</string>
     <string name="currency_submit">মুদ্রা যোগ করুন</string>
