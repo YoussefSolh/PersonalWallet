@@ -218,8 +218,7 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun deleteExpiredReplacedData(now: Long) {
         // Of every owner: another account on this phone may have left some too
-        for (replacedId in userDataRepository.lastChanges().keys) {
-            if (!replacedId.startsWith(UserDataRepository.REPLACED_PREFIX)) continue
+        for (replacedId in userDataRepository.ownersOfReplacedData()) {
             val userId = replacedId.removePrefix(UserDataRepository.REPLACED_PREFIX)
             val restoredAt = backupTimeStore.restoreTime(userId).first()
             if (restoredAt != null && now - restoredAt < BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS) continue

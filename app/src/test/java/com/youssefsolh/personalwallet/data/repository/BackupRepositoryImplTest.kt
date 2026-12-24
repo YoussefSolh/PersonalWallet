@@ -8,7 +8,6 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
-import com.youssefsolh.personalwallet.data.local.dao.OwnerChange
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -412,7 +411,7 @@ class BackupRepositoryImplTest {
     @Test
     fun `replaced data is deleted after a week, not before`() = runTest {
         val day = 24L * 60 * 60 * 1000
-        coEvery { ownerDao.lastChanges() } returns listOf(OwnerChange(USER_ID, 9L), OwnerChange(REPLACED_ID, 1L))
+        coEvery { ownerDao.ownersWith("replaced_by_restore:") } returns listOf(REPLACED_ID)
         restoreTime.value = 1_000L
 
         repository.deleteExpiredReplacedData(now = 1_000L + 7 * day - 1)
@@ -621,7 +620,7 @@ class BackupRepositoryImplTest {
 
     @Test
     fun `replaced data whose time is not known is deleted too`() = runTest {
-        coEvery { ownerDao.lastChanges() } returns listOf(OwnerChange("replaced_by_restore:someone-else", 1L))
+        coEvery { ownerDao.ownersWith("replaced_by_restore:") } returns listOf("replaced_by_restore:someone-else")
 
         repository.deleteExpiredReplacedData(now = 5L)
 
