@@ -57,11 +57,11 @@ internal object KnownFormats {
     private fun names(vararg columns: Pair<ImportField, String>) = columns.associate { (field, names) -> field to names.split(", ") }
 
     /**
-     * data/util/CsvFormat.kt in this project:
+     * The export of a wallet in the first versions of this app. Later ones are in [OwnTables]:
      * Date,Type,Amount,Category,Description,Wallet
      * Date,Time,Type,Amount,Currency,Category,Category Color,Description,Wallet,Transaction ID
      */
-    private val thisApp = KnownFormat(
+    private val thisAppBefore = KnownFormat(
         app = SourceApp.THIS_APP,
         marks = marks("category color, transaction id, wallet"),
         names = names(
@@ -244,7 +244,6 @@ internal object KnownFormats {
     )
 
     // The narrow ones first: some of the others would fit their files too
-    private val all = listOf(
-        thisApp, ivyWallet, cashew, monefy, moneyManager, budgetBakers, spendee, bluecoins, moneyLover, oneMoney, myExpenses
-    )
+    private val all = listOf(thisAppBefore) + OwnTables.formats +
+        listOf(ivyWallet, cashew, monefy, moneyManager, budgetBakers, spendee, bluecoins, moneyLover, oneMoney, myExpenses)
 }

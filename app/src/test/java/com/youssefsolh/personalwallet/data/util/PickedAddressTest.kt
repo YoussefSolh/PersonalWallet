@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
+import com.youssefsolh.personalwallet.data.exporting.ExportFolder
 import com.youssefsolh.personalwallet.data.importing.ImportFiles
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.domain.model.BackupData
@@ -30,6 +31,8 @@ class PickedAddressTest {
         writeText(BackupFormat.encode(backup))
     }
 
+    private val export = File(context.cacheDir, "export.zip").apply { writeText("tables") }
+
     /** With an address of this kind the files below can be read and written. */
     private fun provide(address: String): Uri = Uri.parse(address).also {
         shadowOf(context.contentResolver).registerInputStreamSupplier(it) { file.inputStream() }
@@ -45,6 +48,8 @@ class PickedAddressTest {
         assertThat(PictureInbox(context).picked(picked).open().use { it.readBytes() }).isEqualTo(file.readBytes())
         assertThat(BackupFiles(context, mockk()).write(picked, backup.copy(timestamp = 2)).isSuccess).isTrue()
         assertThat(file.readText()).isEqualTo(BackupFormat.encode(backup.copy(timestamp = 2)))
+        assertThat(ExportFolder(context).copyTo(picked, export).isSuccess).isTrue()
+        assertThat(file.readText()).isEqualTo("tables")
     }
 
     @Test
@@ -53,6 +58,7 @@ class PickedAddressTest {
         for (path in listOf(provide("file://${file.path}"), provide(file.path))) {
             assertThat(BackupFiles(context, mockk()).read(path).isFailure).isTrue()
             assertThat(BackupFiles(context, mockk()).write(path, backup.copy(timestamp = 2)).isFailure).isTrue()
+            assertThat(ExportFolder(context).copyTo(path, export).isFailure).isTrue()
             assertThat(ImportFiles(context).read(path).isFailure).isTrue()
             assertThrows(IOException::class.java) { PictureInbox(context).picked(path).open() }
         }

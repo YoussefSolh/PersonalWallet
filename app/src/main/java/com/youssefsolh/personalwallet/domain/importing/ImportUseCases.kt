@@ -91,7 +91,7 @@ class SaveImportUseCase @Inject constructor(
         val currencies = currencyRepository.getAllCurrencies().first()
 
         val newWallets = createWallets(plan, now)
-        val newCategories = createCategories(plan, known, now)
+        val newCategories = createCategories(plan, known, isOwnFile = app == SourceApp.THIS_APP, now)
         val booking = Booking(
             importId = importId,
             now = now,
@@ -144,12 +144,19 @@ class SaveImportUseCase @Inject constructor(
     }
 
     /** Parents come first, so that those below can refer to them. */
-    private suspend fun createCategories(plan: ImportPlan, known: Map<String, Category>, now: Long): Map<CategoryUse, Category> {
+    private suspend fun createCategories(
+        plan: ImportPlan,
+        known: Map<String, Category>,
+        isOwnFile: Boolean,
+        now: Long
+    ): Map<CategoryUse, Category> {
         val planned = plan.categories.associateBy { it.use }
         val created = LinkedHashMap<CategoryUse, Category>()
         for (category in plan.categories.filter { it.isNew }.sortedBy { it.use.parent != null }) {
             val parent = category.use.parent?.let { created[it] ?: planned[it]?.category }?.let { it.parentId?.let(known::get) ?: it }
-            val name = NameWithIcon.of(category.use.category?.name ?: continue)
+            val text = category.use.category?.name ?: continue
+            // In this app the icon is not a part of the name
+            val name = if (isOwnFile) NameWithIcon(text, icon = null) else NameWithIcon.of(text)
             created[category.use] = Category(
                 id = UUID.randomUUID().toString(),
                 name = name.name,

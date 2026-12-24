@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,6 +34,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.presentation.exporting.ExportMenu
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -54,6 +56,7 @@ fun TransactionsScreen(
     onRepeat: (transactionId: String) -> Unit,
     onOpenDebts: () -> Unit,
     onAdd: (() -> Unit)? = null,
+    onExport: (() -> Unit)? = null,
     onNavigateBack: (() -> Unit)? = null,
     initial: ListFilters = ListFilters(),
     viewModel: TransactionsViewModel = hiltViewModel(),
@@ -67,7 +70,8 @@ fun TransactionsScreen(
         searchActions = viewModel.actions,
         transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts),
         onAdd = onAdd,
-        onNavigateBack = onNavigateBack
+        onNavigateBack = onNavigateBack,
+        onExport = onExport
     )
 }
 
@@ -100,7 +104,8 @@ fun TransactionsContent(
     searchActions: SearchActions,
     transactionActions: TransactionActions,
     onAdd: (() -> Unit)?,
-    onNavigateBack: (() -> Unit)?
+    onNavigateBack: (() -> Unit)?,
+    onExport: (() -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val controls = rememberSearchControls(state)
@@ -109,9 +114,13 @@ fun TransactionsContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.wallet_transactions)) },
+                // Next to three buttons there is little room for large text
+                title = { FittingText(stringResource(R.string.wallet_transactions), LocalTextStyle.current) },
                 navigationIcon = { if (onNavigateBack != null) BackButton(onNavigateBack) },
-                actions = { SearchAndFilterButtons(state, controls, searchActions) }
+                actions = {
+                    SearchAndFilterButtons(state, controls, searchActions)
+                    if (onExport != null) ExportMenu(onExport)
+                }
             )
         },
         floatingActionButton = {

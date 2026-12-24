@@ -37,11 +37,9 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
-import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -68,7 +66,9 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
+import java.text.SimpleDateFormat
 import java.time.LocalDate
+import java.util.Date
 import java.util.Locale
 
 /** Imports of the sample files into a real database in memory, and taking them back. */
@@ -455,31 +455,42 @@ class ImportRoomTest {
         assertBalancesAddUp()
     }
 
+    /** The export of a wallet as the first versions of the app wrote it, in English and with a line end of its own. */
+    private fun fileOfFirstVersion(entries: List<Transaction>, walletName: String, category: String, detailed: Boolean): String {
+        val utc = SimpleDateFormat(if (detailed) "yyyy-MM-dd,HH:mm:ss" else "yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = ImportSamples.utc }
+        val header = if (detailed) {
+            "Date,Time,Type,Amount,Currency,Category,Category Color,Description,Wallet,Transaction ID"
+        } else {
+            "Date,Type,Amount,Category,Description,Wallet"
+        }
+        return CsvFormat.BYTE_ORDER_MARK + header + "\n" + entries.joinToString("") { entry ->
+            val texts = listOf(entry.description, walletName, entry.id, category).map(CsvFormat::text)
+            val (description, wallet, id, name) = texts
+            val start = utc.format(Date(entry.timestamp)) + ",EXPENSE,-" + entry.amount.toPlainString()
+            if (detailed) "$start,EUR,$name,#FF5722,$description,$wallet,$id\n" else "$start,$name,$description,$wallet\n"
+        }
+    }
+
+    // What the app writes now is read back in ExportAndImportTest
     @Test
-    fun `an export of this app comes back as it was`() = runBlocking {
-        val wallet = Wallet(id = "w", name = "=Main, \"old\"", balance = BigDecimal.ZERO, currency = "EUR")
+    fun `an export of the first versions comes back as it was`() = runBlocking {
+        val walletName = "=Main, \"old\""
         val food = DefaultCategories.getDefaultCategories().first { it.id == "expense_food" }
         val texts = listOf("Lunch", "=1+1", "a;=b|'c", "two\nlines, and \"quotes\"", "", "-5 off", "🍕 عربي")
-        val rows = texts.mapIndexed { index, text ->
-            TransactionWithCategory(
-                transaction = Transaction(
-                    id = "t$index", amount = BigDecimal("1234.5").add(BigDecimal(index)), type = TransactionType.EXPENSE, description = text,
-                    categoryId = food.id, fromWalletId = "w", toWalletId = null, timestamp = ImportSamples.NOW - index * 86_400_000L
-                ),
-                category = food,
-                currentWalletId = "w",
-                unit = MoneyUnit("€")
+        val entries = texts.mapIndexed { index, text ->
+            Transaction(
+                id = "t$index", amount = BigDecimal("1234.50").add(BigDecimal(index)), type = TransactionType.EXPENSE, description = text,
+                categoryId = food.id, fromWalletId = "w", toWalletId = null, timestamp = ImportSamples.NOW - index * 86_400_000L
             )
         }
         for (detailed in listOf(true, false)) {
-            val file = StringBuilder().also { CsvFormat.write(it, rows, wallet.name, "EUR", detailed, ImportSamples.utc) }.toString()
-            val import = import(file.toByteArray())
+            val import = import(fileOfFirstVersion(entries, walletName, food.name, detailed).toByteArray())
             assertThat(import.app).isEqualTo(SourceApp.THIS_APP)
-            assertThat(allWallets().single().name).isEqualTo(wallet.name)
+            assertThat(allWallets().single().name).isEqualTo(walletName)
             val saved = allTransactions().sortedByDescending { it.timestamp }
             assertThat(saved.map { it.description }).isEqualTo(texts.map { it.replace("\n", " ") })
-            assertThat(saved.map { it.amount.plain() }).isEqualTo(rows.map { it.transaction.amount.plain() })
-            assertThat(saved.map { it.timestamp }).isEqualTo(rows.map { it.transaction.timestamp })
+            assertThat(saved.map { it.amount.plain() }).isEqualTo(entries.map { it.amount.plain() })
+            assertThat(saved.map { it.timestamp }).isEqualTo(entries.map { it.timestamp })
             assertThat(saved.map { it.categoryId }.toSet()).containsExactly(food.id)
             undo(import.id).getOrThrow()
         }
