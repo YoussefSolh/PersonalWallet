@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">هذه النسخة الاحتياطية مقفلة، ولا تُفتح إلا بكلمة مرورها.</string>
     <string name="error_backup_wrong_password">كلمة المرور هذه لا تفتح النسخة الاحتياطية. النسخة الأقدم تبقى بكلمة المرور التي أُنشئت بها. وإذا كنت متأكدًا من صحتها، فقد يكون الملف تالفًا.</string>
+    <string name="error_backup_damaged">هذه النسخة الاحتياطية تالفة ولا يمكن فتحها. جرّب نسخة أخرى.</string>
+    <string name="error_backup_lock_needs_password">لم تُنشأ نسخة احتياطية، لأن هذا الجهاز فقد المفتاح اللازم لقفلها. أدخل كلمة مرور النسخ الاحتياطية من جديد أولًا.</string>
 </resources>

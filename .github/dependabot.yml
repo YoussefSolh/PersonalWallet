@@ -21,8 +21,9 @@ updates:
       # the app needs a conversion first
       - dependency-name: net.zetetic:sqlcipher-android
         versions: [ ">= 5" ]
-      # The comments in gradle/libs.versions.toml say why these two stay as they are
+      # The comments in gradle/libs.versions.toml say why these stay as they are
       - dependency-name: androidx.security:security-crypto
+      - dependency-name: com.google.crypto.tink:tink-android
       - dependency-name: org.robolectric:android-all-instrumented
 
   - package-ecosystem: github-actions

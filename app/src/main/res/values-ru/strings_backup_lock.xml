@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">Эта копия защищена. Она открывается своим паролем.</string>
     <string name="error_backup_wrong_password">Этот пароль не открывает копию. У более старой копии остаётся пароль, с которым она была создана. Если вы уверены в пароле, возможно, файл повреждён.</string>
+    <string name="error_backup_damaged">Эта копия повреждена, и открыть её нельзя. Попробуйте другую.</string>
+    <string name="error_backup_lock_needs_password">Копия не создана: на этом устройстве пропал ключ, которым она защищается. Сначала снова введите пароль для копий.</string>
 </resources>

@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">Cette sauvegarde est verrouillée. Elle s\'ouvre avec son mot de passe.</string>
     <string name="error_backup_wrong_password">Ce mot de passe n\'ouvre pas la sauvegarde. Une sauvegarde plus ancienne garde le mot de passe avec lequel elle a été créée. Si vous êtes sûr de vous, le fichier est peut-être endommagé.</string>
+    <string name="error_backup_damaged">Cette sauvegarde est endommagée et ne peut pas être ouverte. Essayez-en une autre.</string>
+    <string name="error_backup_lock_needs_password">Aucune sauvegarde n\'a été créée, car cet appareil a perdu la clé pour la verrouiller. Saisissez d\'abord de nouveau le mot de passe de vos sauvegardes.</string>
 </resources>

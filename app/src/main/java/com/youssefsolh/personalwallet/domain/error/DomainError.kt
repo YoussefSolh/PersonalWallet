@@ -46,7 +46,9 @@ enum class DomainError {
     GOAL_TAKES_ONLY_TRANSFERS,
     MORE_THAN_IN_GOAL,
     PASSWORD_NEEDED,
-    WRONG_PASSWORD
+    WRONG_PASSWORD,
+    BACKUP_DAMAGED,
+    BACKUP_LOCK_NEEDS_PASSWORD
 }
 
 class DomainException(
