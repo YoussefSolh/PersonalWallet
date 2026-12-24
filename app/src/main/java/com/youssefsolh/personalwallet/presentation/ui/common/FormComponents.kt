@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.isGoal
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 
 /** The line under a field: the error when there is one, otherwise the hint. */
 @Composable
@@ -225,6 +226,8 @@ fun WalletDropdown(
     onNoneSelected: () -> Unit = {}
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    // The field may be in a dialog. Its menu is another window
+    SpokenAmounts()
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },
@@ -248,6 +251,7 @@ fun WalletDropdown(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            SpokenAmounts()
             if (noneLabel != null) {
                 DropdownMenuItem(
                     text = { Text(noneLabel) },

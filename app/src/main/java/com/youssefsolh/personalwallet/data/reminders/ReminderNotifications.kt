@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.presentation.amounts.withSpokenAmounts
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
 import com.youssefsolh.personalwallet.presentation.planning.dueText
@@ -78,7 +79,7 @@ class ReminderNotifications(private val context: Context) {
             .setContentIntent(open(OutsideScreen.TRANSACTIONS))
             .apply {
                 if (single == null) {
-                    setStyle(NotificationCompat.InboxStyle().also { style -> lines.take(MAX_LINES).forEach(style::addLine) })
+                    setStyle(NotificationCompat.InboxStyle().also { style -> lines.take(MAX_LINES).forEach { style.addLine(speakable(it)) } })
                 }
             }
     }
@@ -116,8 +117,8 @@ class ReminderNotifications(private val context: Context) {
         NotificationCompat.Builder(context, kind.channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.brand))
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(speakable(title))
+            .setContentText(speakable(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             // For Android 7, which has no groups of notifications yet
             .setPriority(if (kind == ReminderKind.ADDED) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_DEFAULT)
@@ -135,6 +136,8 @@ class ReminderNotifications(private val context: Context) {
     private fun due(reminder: Reminder): String = dueText(reminder.date, reminder.daysLeft, locale).asString(localized)
 
     private fun text(@StringRes id: Int): String = localized.getString(id)
+
+    private fun speakable(text: String): CharSequence = text.withSpokenAmounts(text(R.string.amount_hidden))
 
     private fun plural(@PluralsRes id: Int, count: Int): String =
         localized.resources.getQuantityString(id, count, count)

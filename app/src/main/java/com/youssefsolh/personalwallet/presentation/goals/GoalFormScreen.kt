@@ -66,6 +66,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 
 /** What the form of a goal can ask for. */
 class GoalFormActions(
@@ -257,7 +258,7 @@ private fun PreviewText(state: GoalFormUiState) {
     val plan = state.preview ?: return
     val currency = state.currency ?: return
     Text(
-        text = planText(plan, missing = plan.part, date = state.date ?: return) { currency.money(it) },
+        text = planText(plan, missing = plan.part, date = state.date ?: return) { formatOpenly(it, currency.unit) },
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier
             .padding(horizontal = 16.dp)

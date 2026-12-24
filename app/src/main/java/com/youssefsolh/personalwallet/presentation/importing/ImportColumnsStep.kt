@@ -40,7 +40,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
-import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 
 /** Asked for in every file. */
 private val USUAL_FIELDS = listOf(ImportField.TYPE, ImportField.CATEGORY, ImportField.WALLET, ImportField.DESCRIPTION, ImportField.CURRENCY)
@@ -242,7 +242,7 @@ private fun Questions(state: ColumnsUiState, currencies: List<Currency>, actions
         val unit = currencies.unitOf(reading.currency)
         Question(stringResource(R.string.import_meaning_title, amounts.text)) {
             amounts.meanings.forEach { (sign, amount) ->
-                RadioRow(label = formatMoney(amount, unit), selected = reading.decimalSign == sign, onClick = { actions.onChooseDecimalSign(sign) })
+                RadioRow(label = formatOpenly(amount, unit), selected = reading.decimalSign == sign, onClick = { actions.onChooseDecimalSign(sign) })
             }
         }
     }

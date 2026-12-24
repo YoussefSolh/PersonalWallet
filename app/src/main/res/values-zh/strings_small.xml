@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">隐藏金额</string>
+    <string name="amounts_show">显示金额</string>
+    <string name="amount_hidden">已隐藏</string>
+</resources>

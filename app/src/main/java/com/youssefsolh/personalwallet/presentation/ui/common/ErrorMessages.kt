@@ -108,4 +108,4 @@ fun MoneyParser.Result.Error.toUiText(decimals: Int = CurrencyDecimals.DEFAULT):
 
 /** "1,250.50" in a currency with two decimals. */
 private fun exampleAmount(decimals: Int): String =
-    formatMoney(BigDecimal("1250.5").setScale(decimals, RoundingMode.DOWN), MoneyUnit(symbol = "", decimals))
+    formatOpenly(BigDecimal("1250.5").setScale(decimals, RoundingMode.DOWN), MoneyUnit(symbol = "", decimals))

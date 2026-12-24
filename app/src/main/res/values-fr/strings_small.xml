@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">Masquer les montants</string>
+    <string name="amounts_show">Afficher les montants</string>
+    <string name="amount_hidden">masqué</string>
+</resources>

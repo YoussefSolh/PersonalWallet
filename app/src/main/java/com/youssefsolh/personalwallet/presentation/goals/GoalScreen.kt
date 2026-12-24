@@ -63,6 +63,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionActionsViewModel
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsHost
@@ -418,6 +419,7 @@ private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUi
         onDismissRequest = actions.onCancel,
         title = { Text(stringResource(if (closing.isDeletion) R.string.goal_delete_title else R.string.goal_finish_title)) },
         text = {
+            SpokenAmounts()
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

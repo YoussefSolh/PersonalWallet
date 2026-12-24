@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">रकम छिपाएँ</string>
+    <string name="amounts_show">रकम दिखाएँ</string>
+    <string name="amount_hidden">छिपी हुई</string>
+</resources>

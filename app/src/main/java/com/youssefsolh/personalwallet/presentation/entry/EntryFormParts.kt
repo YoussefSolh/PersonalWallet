@@ -70,6 +70,7 @@ import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -208,6 +209,7 @@ private fun WalletButton(
             }
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SpokenAmounts()
             wallets.forEach { choice ->
                 DropdownMenuItem(
                     text = {

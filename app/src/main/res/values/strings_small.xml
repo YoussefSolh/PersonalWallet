@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hiding amounts, comparing with the bank, fees of transfers, recently deleted transactions, recurring a number of times -->
+<resources>
+    <!-- The eye next to the total on Home. It hides every amount in the app and shows them again -->
+    <string name="amounts_hide">Hide amounts</string>
+    <string name="amounts_show">Show amounts</string>
+    <!-- What a screen reader says for an amount while amounts are hidden: Total balance, hidden -->
+    <string name="amount_hidden">hidden</string>
+</resources>

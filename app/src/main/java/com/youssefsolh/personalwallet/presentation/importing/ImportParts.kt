@@ -31,11 +31,11 @@ import com.youssefsolh.personalwallet.domain.importing.EntryKind
 import com.youssefsolh.personalwallet.domain.importing.FileEntry
 import com.youssefsolh.personalwallet.domain.importing.UnreadableRow
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 @Composable
@@ -156,7 +156,7 @@ internal fun EntryRow(entry: FileEntry, currencies: List<Currency>, modifier: Mo
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = if (entry.kind == EntryKind.TRANSFER) formatMoney(entry.amount, unit) else MoneyFormatter.formatSigned(entry.amount, unit, isIn),
+                text = if (entry.kind == EntryKind.TRANSFER) formatMoney(entry.amount, unit) else formatSignedMoney(entry.amount, unit, isIn),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = color

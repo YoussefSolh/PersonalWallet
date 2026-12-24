@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">Ocultar importes</string>
+    <string name="amounts_show">Mostrar importes</string>
+    <string name="amount_hidden">oculto</string>
+</resources>

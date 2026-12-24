@@ -51,6 +51,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferViewModel
 
@@ -190,7 +191,7 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions, modif
                 hint = when {
                     converted == null -> stringResource(R.string.transfer_received_no_rate)
                     state.receivedInput != null ->
-                        stringResource(R.string.transfer_received_rate, formatMoney(converted, to.unit))
+                        stringResource(R.string.transfer_received_rate, formatOpenly(converted, to.unit))
                     else -> stringResource(R.string.transfer_received_hint)
                 }
             )
