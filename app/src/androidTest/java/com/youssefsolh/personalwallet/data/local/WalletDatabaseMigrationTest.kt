@@ -281,15 +281,6 @@ class WalletDatabaseMigrationTest {
         context.deleteDatabase(CREATION_DB)
         val database = WalletDatabase.buildDatabase(context, name = CREATION_DB)
 
-        // Wait a bit for onCreate callback to complete
-        Thread.sleep(500)
-
-        // Query categories
-        val categoryDao = database.categoryDao()
-        val categoriesFlow = categoryDao.getAllCategories("test_user")
-
-        // Since it returns a Flow, we need to collect it
-        // For testing, we can query directly
         val cursor = database.openHelper.readableDatabase.query(
             "SELECT COUNT(*) FROM categories WHERE userId = 'default' AND isDeleted = 0"
         )

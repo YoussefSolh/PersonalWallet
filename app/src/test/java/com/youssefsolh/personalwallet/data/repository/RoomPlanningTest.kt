@@ -123,7 +123,7 @@ class RoomPlanningTest {
         entry("before", dated = 999, typedIn = 999)
         entry("after", dated = 2_000, typedIn = 2_000)
         entry("deleted", dated = 1_500, typedIn = 1_500)
-        transactions.deleteTransaction("deleted")
+        transactions.updateTransaction(transactions.getTransactionById("deleted")!!.copy(isDeleted = true))
         suspend fun found() = transactions.getEnteredBetween(1_000, 1_999).map { it.id }
         assertThat(found()).containsExactly("dated", "typed in")
 

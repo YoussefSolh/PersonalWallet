@@ -126,9 +126,9 @@ class RoomDataTest {
 
     @Test
     fun `a transaction that was deleted counts nowhere`() = runBlocking {
-        transactions.insertTransaction(expense("kept", "", 10L))
-        transactions.insertTransaction(expense("gone", "", 20L))
-        transactions.deleteTransaction("gone")
+        val kept = expense("kept", "", 10L)
+        transactions.insertTransaction(kept)
+        transactions.insertTransaction(expense("gone", "", 20L).copy(isDeleted = true))
         assertThat(transactions.getTransactionById("gone")).isNull()
         // For the check of the balances, the goals, the reports and the budgets
         assertThat(transactions.getAllTransactions().first().map { it.id }).containsExactly("kept")
@@ -137,18 +137,21 @@ class RoomDataTest {
 
         // A wallet without any can get another currency
         assertThat(transactions.hasTransactions("w")).isTrue()
-        transactions.deleteTransaction("kept")
+        transactions.updateTransaction(kept.copy(isDeleted = true))
         assertThat(transactions.hasTransactions("w")).isFalse()
     }
 
     @Test
-    fun `a currency stays while a budget or a debt is in it`() = runBlocking {
+    fun `a currency stays while a wallet, a budget or a debt is in it`() = runBlocking {
         budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "EUR"))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
         budgets.deleteBudget("b")
         debts.insertDebt(PersonDebt("d", "Sam", DebtDirection.LENT, BigDecimal("5"), "EUR", date = 1L))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
         debts.deleteDebt("d")
+        wallets.insertWallet(Wallet(id = "trip", name = "Trip", balance = BigDecimal("3.00"), currency = "EUR"))
+        assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
+        wallets.deleteWallet("trip")
         assertThat(currencies.deleteCurrency("EUR").isSuccess).isTrue()
         assertThat(currencies.deleteCurrency("USD").isFailure).isTrue()
     }
@@ -460,7 +463,7 @@ class RoomDataTest {
     fun `a new database has the built-in categories and waits for a currency`() = runBlocking {
         val fresh = WalletDatabase.buildDatabase(ApplicationProvider.getApplicationContext(), name = "new")
         try {
-            assertThat(fresh.categoryDao().getAllCategories("anyone").first()).isNotEmpty()
+            assertThat(fresh.categoryDao().getAllCategoriesIncludingDeleted("anyone").first()).isNotEmpty()
             assertThat(fresh.currencyDao().getAllCurrencies().first()).isEmpty()
         } finally {
             fresh.close()

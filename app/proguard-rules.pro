@@ -9,15 +9,6 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# --- Tink, under the encrypted preferences that hold the database key
--keepclassmembers class * extends com.google.crypto.tink.shaded.protobuf.GeneratedMessageLite {
-    <fields>;
-}
-
-# --- Classes the libraries mention but Android does not have or the app does not use
--dontwarn com.google.errorprone.annotations.**
--dontwarn javax.annotation.**
-
 # --- Debug logs are left out of release builds
 -assumenosideeffects class android.util.Log {
     public static int v(...);
