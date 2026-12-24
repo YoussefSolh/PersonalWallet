@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*lock*
+--tests
+*Lock*
+--tests
+*Password*
+--tests
+*BackupFiles*
+--tests
+*AttachmentRepositoryTest
+--tests
+*FileTextTest
+--tests
+*ErrorMessagesTest
+--continue
