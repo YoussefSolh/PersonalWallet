@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
@@ -22,12 +23,18 @@ import javax.inject.Singleton
 
 /**
  * Writes backups to, and reads them from, files the user picks with the system's file picker. With
- * photos such a file is a [BackupArchive], without them it is just the JSON.
+ * photos such a file is a [BackupArchive], without them it is just the JSON. Either is locked when
+ * the user has set a password for backups.
  */
 @Singleton
-class BackupFiles(private val context: Context, private val photoFiles: PhotoFiles, private val maxBytes: Int) {
-
-    @Inject constructor(@ApplicationContext context: Context, photoFiles: PhotoFiles) : this(context, photoFiles, MAX_BYTES)
+class BackupFiles(
+    private val context: Context,
+    private val photoFiles: PhotoFiles,
+    private val lock: BackupLock,
+    private val maxBytes: Int
+) {
+    @Inject constructor(@ApplicationContext context: Context, photoFiles: PhotoFiles, lock: BackupLock) :
+        this(context, photoFiles, lock, MAX_BYTES)
 
     private val archive = BackupArchive(photoFiles)
 
@@ -35,42 +42,70 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
         resultWithinMemory {
             // Before the file is opened, which empties it: it may be an older backup that is being replaced
             if (sizeOf(backup) > maxBytes) throw tooLarge()
+            // Fails here already when the key of the lock is gone
+            lock.seal(ByteCounter()).close()
             try {
                 // "wt" empties a file that is being replaced; without it the old end would stay
                 val stream = context.contentResolver.openOutputStream(uri.requirePicked(), "wt") ?: throw IOException("No output stream")
-                stream.buffered().use { if (backup.attachments.isEmpty()) BackupFormat.write(backup, it) else archive.write(backup, it) }
+                stream.buffered().use { file ->
+                    lock.seal(file).use { if (backup.attachments.isEmpty()) BackupFormat.write(backup, it) else archive.write(backup, it) }
+                }
             } catch (e: IOException) {
                 throw e.orStorageFull()
             }
         }
     }
 
-    suspend fun read(uri: Uri): Result<BackupData> = withContext(Dispatchers.IO) {
-        resultWithinMemory {
-            open(uri).use {
-                if (BackupArchive.isArchive(it)) archive.readBackup(it, maxBytes) else BackupFormat.decodeFile(readText(it))
-            }
-        }
+    /** What is in a file. Only an archive ([isArchive]) can hold the photos that [backup] speaks of. */
+    data class Opened(val backup: BackupData, val isArchive: Boolean)
+
+    /** Fails with PASSWORD_NEEDED or WRONG_PASSWORD when the backup is locked and [password] does not open it. */
+    suspend fun open(uri: Uri, password: CharArray? = null): Result<Opened> = withContext(Dispatchers.IO) {
+        resultWithinMemory { stream(uri).use { open(it, password) } }
     }
 
+    /** The same for a backup that is in a folder or in Google Drive, from what is in its file. */
+    suspend fun open(content: ByteArray, password: CharArray? = null): Result<Opened> = withContext(Dispatchers.IO) {
+        resultWithinMemory { open(content.inputStream().buffered(), password) }
+    }
+
+    /** Like [open], for who only needs the data. */
+    suspend fun read(uri: Uri, password: CharArray? = null): Result<BackupData> = open(uri, password).map { it.backup }
+
+    private suspend fun open(file: BufferedInputStream, password: CharArray?): Opened {
+        val content = unlocked(file, password)
+        val isArchive = BackupArchive.isArchive(content)
+        return Opened(if (isArchive) archive.readBackup(content, maxBytes) else BackupFormat.decodeFile(readText(content)), isArchive)
+    }
+
+    private suspend fun unlocked(file: BufferedInputStream, password: CharArray?): BufferedInputStream =
+        if (lock.isLocked(file)) lock.open(file, password).buffered() else file
+
     /**
-     * Restores a [backup] that was [read] from this file, with its photos. [restore] puts the data in
+     * Restores a [backup] that was read from this file, with its photos. [restore] puts the data in
      * place. The photos come first, so if the phone is too full for them, nothing has been replaced yet.
      * One that is missing in the file or damaged does not stop the restore.
      */
-    suspend fun restore(uri: Uri, backup: BackupData, restore: suspend (BackupData) -> Result<Unit>): Result<Unit> {
+    suspend fun restore(
+        uri: Uri,
+        backup: BackupData,
+        password: CharArray? = null,
+        restore: suspend (BackupData) -> Result<Unit>
+    ): Result<Unit> {
         if (backup.attachments.isEmpty()) return restore(backup)
         return withContext(Dispatchers.IO) {
             resultWithinMemory {
                 photoFiles.takeIn(backup.attachments) { intake ->
-                    open(uri).use { if (BackupArchive.isArchive(it)) archive.readPhotos(it, intake) }
+                    stream(uri).use { file ->
+                        unlocked(file, password).let { if (BackupArchive.isArchive(it)) archive.readPhotos(it, intake) }
+                    }
                     restore(backup.copy(attachments = intake.photos)).getOrThrow()
                 }
             }
         }
     }
 
-    private fun open(uri: Uri): BufferedInputStream =
+    private fun stream(uri: Uri): BufferedInputStream =
         (context.contentResolver.openInputStream(uri.requirePicked()) ?: throw IOException("No input stream")).buffered()
 
     /** Any file can be picked, a film too. That is noticed at its beginning, not after reading all there is room for. */
@@ -95,14 +130,13 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
         return text.isEmpty() || text.startsWith("{")
     }
 
-    private fun sizeOf(backup: BackupData): Long {
-        val counter = object : OutputStream() {
-            var bytes = 0L
-            override fun write(byte: Int) { bytes++ }
-            override fun write(piece: ByteArray, offset: Int, length: Int) { bytes += length }
-        }
-        BackupFormat.write(backup, counter)
-        return counter.bytes
+    private fun sizeOf(backup: BackupData): Long = ByteCounter().also { BackupFormat.write(backup, it) }.bytes
+
+    /** Keeps nothing of what is written. */
+    private class ByteCounter : OutputStream() {
+        var bytes = 0L
+        override fun write(byte: Int) { bytes++ }
+        override fun write(piece: ByteArray, offset: Int, length: Int) { bytes += length }
     }
 
     private fun tooLarge() = DomainException(DomainError.BACKUP_TOO_LARGE, "More than $maxBytes bytes")

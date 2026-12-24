@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.importing.ImportFiles
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.testutil.backupLockIn
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertThrows
@@ -31,6 +32,7 @@ class PickedAddressTest {
         writeText(BackupFormat.encode(backup))
     }
 
+    private val backupFiles by lazy { BackupFiles(context, mockk(), backupLockIn(File(context.noBackupFilesDir, "lock"))) }
     private val export = File(context.cacheDir, "export.zip").apply { writeText("tables") }
 
     /** With an address of this kind the files below can be read and written. */
@@ -43,10 +45,10 @@ class PickedAddressTest {
     fun `a file from a content provider is taken`() = runBlocking {
         val picked = provide("content://documents/7")
 
-        assertThat(BackupFiles(context, mockk()).read(picked).getOrThrow()).isEqualTo(backup)
+        assertThat(backupFiles.read(picked).getOrThrow()).isEqualTo(backup)
         assertThat(ImportFiles(context).read(picked).getOrThrow().bytes).isEqualTo(file.readBytes())
         assertThat(PictureInbox(context).picked(picked).open().use { it.readBytes() }).isEqualTo(file.readBytes())
-        assertThat(BackupFiles(context, mockk()).write(picked, backup.copy(timestamp = 2)).isSuccess).isTrue()
+        assertThat(backupFiles.write(picked, backup.copy(timestamp = 2)).isSuccess).isTrue()
         assertThat(file.readText()).isEqualTo(BackupFormat.encode(backup.copy(timestamp = 2)))
         assertThat(ExportFolder(context).copyTo(picked, export).isSuccess).isTrue()
         assertThat(file.readText()).isEqualTo("tables")
@@ -56,8 +58,8 @@ class PickedAddressTest {
     fun `a path is not, because it could lead to a file of the app itself`() = runBlocking {
         val before = file.readText()
         for (path in listOf(provide("file://${file.path}"), provide(file.path))) {
-            assertThat(BackupFiles(context, mockk()).read(path).isFailure).isTrue()
-            assertThat(BackupFiles(context, mockk()).write(path, backup.copy(timestamp = 2)).isFailure).isTrue()
+            assertThat(backupFiles.read(path).isFailure).isTrue()
+            assertThat(backupFiles.write(path, backup.copy(timestamp = 2)).isFailure).isTrue()
             assertThat(ExportFolder(context).copyTo(path, export).isFailure).isTrue()
             assertThat(ImportFiles(context).read(path).isFailure).isTrue()
             assertThrows(IOException::class.java) { PictureInbox(context).picked(path).open() }

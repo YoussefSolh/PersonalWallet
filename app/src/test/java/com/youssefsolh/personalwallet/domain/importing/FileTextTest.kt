@@ -77,6 +77,8 @@ class FileTextTest {
         assertThat(failure("%PDF-1.7 ...".toByteArray())).isEqualTo(ImportFailure.PDF)
         assertThat(failure("<html><table><tr><td>Date</td></tr></table></html>".toByteArray())).isEqualTo(ImportFailure.SPREADSHEET)
         assertThat(failure("""{ "wallets": [], "transactions": [] }""".toByteArray())).isEqualTo(ImportFailure.OWN_BACKUP)
+        // Locked with a password
+        assertThat(failure("locked wallet backup".toByteArray() + byteArrayOf(1, 0, 7, -95, 32, 17))).isEqualTo(ImportFailure.OWN_BACKUP)
         assertThat(failure("""{ "a": 1 }""".toByteArray())).isEqualTo(ImportFailure.NOT_A_TABLE)
         assertThat(failure(ByteArray(0))).isEqualTo(ImportFailure.EMPTY)
         assertThat(failure(" \r\n \r\n".toByteArray())).isEqualTo(ImportFailure.EMPTY)

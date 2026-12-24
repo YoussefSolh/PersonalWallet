@@ -42,6 +42,10 @@ interface AttachmentDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(attachment: AttachmentEntity)
 
+    /** The file has come back under another name, because there was a different one under its own. */
+    @Query("UPDATE attachments SET fileName = :fileName WHERE id = :id")
+    suspend fun setFileName(id: String, fileName: String)
+
     @Query("DELETE FROM attachments WHERE id = :id AND userId = :userId")
     suspend fun delete(id: String, userId: String)
 

@@ -318,11 +318,9 @@
 
     <!-- Restoring a backup -->
     <string name="restore_progress">Restauration de vos données…</string>
-    <string name="restore_done">Sauvegarde restaurée</string>
     <string name="restore_failed">Impossible de restaurer la sauvegarde. Vos données sur cet appareil n\'ont pas été modifiées.</string>
     <string name="restore_confirm">Restaurer</string>
     <string name="restore_confirm_title">Restaurer cette sauvegarde ?</string>
-    <string name="restore_confirm_message">Vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant %2$d jours.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
@@ -357,14 +355,11 @@
     <string name="settings_version">Version %1$s (%2$d)</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Les sauvegardes sont enregistrées dans un dossier privé de l\'application sur votre Google Drive. Les %1$d plus récentes de cet appareil sont conservées.</string>
     <string name="backup_now">Sauvegarder maintenant</string>
     <string name="backup_progress">Création de la sauvegarde…</string>
     <string name="backup_created">Sauvegarde créée</string>
     <string name="backup_failed">Impossible de créer la sauvegarde.</string>
-    <string name="backup_list_title">Vos sauvegardes</string>
     <string name="cd_backup_restore">Restaurer la sauvegarde du %1$s</string>
-    <string name="backup_list_empty">Aucune sauvegarde.</string>
     <string name="backup_list_failed">Impossible de charger vos sauvegardes.</string>
     <string name="cd_backup_delete">Supprimer la sauvegarde du %1$s</string>
     <string name="backup_delete_title">Supprimer cette sauvegarde ?</string>
@@ -389,8 +384,8 @@
     <string name="backup_file_saved">Fichier de sauvegarde enregistré</string>
     <string name="backup_file_save_failed">Impossible d\'enregistrer le fichier de sauvegarde.</string>
     <string name="backup_file_read_failed">Impossible de lire ce fichier.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">La sauvegarde date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Elle remplace vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
     <string name="restore_undo_title">Rétablir les données d\'avant la dernière restauration ?</string>
     <string name="restore_undo_message">Le %1$s, une restauration a remplacé les données de cet appareil. Les données remplacées sont conservées pendant %2$d jours.</string>
     <string name="restore_undo_action">Rétablir les données</string>
@@ -594,13 +589,13 @@
     <string name="privacy_device_title">Sur votre appareil</string>
     <string name="privacy_device_text">Vos portefeuilles, objectifs d\'épargne, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. L\'application n\'a pas de comptes et ne vous demande jamais votre nom.</string>
     <string name="privacy_drive_title">Sauvegardes Google Drive</string>
-    <string name="privacy_drive_text">Uniquement si vous connectez Google Drive : les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. Une sauvegarde contient tout ce que vous avez saisi. Google la conserve avec votre compte. L\'application ne la chiffre pas : toute personne qui peut utiliser votre compte Google peut donc la lire. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Sur cet appareil, elle retient l\'adresse du compte connecté, mais ni votre nom ni votre photo. Si vous déconnectez Google Drive, elle oublie l\'adresse. Les sauvegardes restent sur votre Google Drive, et l\'autorisation de l\'application aussi. Vous pouvez la retirer sur myaccount.google.com/permissions ; Google pourrait alors supprimer les sauvegardes.</string>
+    <string name="privacy_drive_text">Uniquement si vous connectez Google Drive : les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. Une sauvegarde contient tout ce que vous avez saisi, photos comprises. Google la conserve avec votre compte. Si vous définissez un mot de passe pour les sauvegardes, l\'application la chiffre d\'abord, et personne ne peut la lire sans ce mot de passe, pas même Google. Sinon, toute personne qui peut utiliser votre compte Google peut la lire. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Sur cet appareil, elle retient l\'adresse du compte connecté, mais ni votre nom ni votre photo. Si vous déconnectez Google Drive, elle oublie l\'adresse. Les sauvegardes restent sur votre Google Drive, et l\'autorisation de l\'application aussi. Vous pouvez la retirer sur myaccount.google.com/permissions ; Google pourrait alors supprimer les sauvegardes.</string>
     <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>
-    <string name="privacy_files_text">Un fichier exporté ou un fichier de sauvegarde ne va que là où vous l\'envoyez ou l\'enregistrez. Ces fichiers ne sont pas chiffrés : conservez-les en lieu sûr.</string>
+    <string name="privacy_files_text">Un fichier exporté ou un fichier de sauvegarde ne va que là où vous l\'envoyez ou l\'enregistrez. Un fichier exporté n\'est jamais chiffré, et un fichier de sauvegarde ne l\'est que si vous définissez un mot de passe pour les sauvegardes, que l\'application elle-même ne conserve pas. Prenez soin de ces fichiers.</string>
     <string name="privacy_rates_title">Taux de change</string>
     <string name="privacy_rates_text">Si vous actualisez les taux de change en ligne, l\'application demande à open.er-api.com, un service d\'exchangerate-api.com, sa liste publique de taux. La requête est la même pour tout le monde et ne contient rien sur vous ni sur vos devises. Comme tout site web, ce service peut voir votre adresse IP.</string>
     <string name="privacy_nothing_title">Rien d\'autre</string>
     <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports automatiques de plantage. Vos données ne sont ni vendues ni partagées.</string>
     <string name="privacy_delete_title">Suppression de vos données</string>
-    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime tout ce que l\'application conserve sur cet appareil. Seuls restent les paramètres de thème, de langue et de verrouillage de l\'application. Si vous le choisissez, cela supprime aussi vos sauvegardes Google Drive et rend l\'autorisation de l\'application. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes Google Drive et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
+    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime tout ce que l\'application conserve sur cet appareil. Seuls restent les paramètres de thème, de langue et de verrouillage de l\'application. Si vous le choisissez, cela supprime aussi vos sauvegardes Google Drive et rend l\'autorisation de l\'application. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes sur Google Drive ou dans un dossier et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
 </resources>

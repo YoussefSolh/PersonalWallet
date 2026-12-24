@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">পাসওয়ার্ড দিয়ে ব্যাকআপ লক করুন</string>
+    <string name="backup_lock_row_off">বন্ধ। যার হাতে ব্যাকআপ যাবে, তিনিই তা পড়তে পারবেন।</string>
+    <string name="backup_lock_row_on">চালু। নতুন ব্যাকআপ শুধু আপনার পাসওয়ার্ড দিয়েই পড়া যায়।</string>
+    <string name="backup_lock_row_needs_password">নতুন ব্যাকআপ হচ্ছে না। আপনার পাসওয়ার্ড আবার দিন।</string>
+    <string name="backup_file_message_locked">যেখানে খুশি ব্যাকআপ সেভ করুন। এটি আপনার পাসওয়ার্ড দিয়ে লক করা থাকে।</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">ব্যাকআপের পাসওয়ার্ড</string>
+    <string name="backup_password_intro">ব্যাকআপে আপনার লেখা সবকিছু থাকে। পাসওয়ার্ড দিলে Google বা ফাইলটি যিনি পান, কেউই তা পড়তে পারেন না।</string>
+    <string name="backup_password_warning">পাসওয়ার্ড ভুলে গেলে এসব ব্যাকআপ কেউ খুলতে পারবেন না, এই অ্যাপের নির্মাতাও না।</string>
+    <string name="backup_password_new">পাসওয়ার্ড</string>
+    <string name="backup_password_again">আবার পাসওয়ার্ড</string>
+    <string name="backup_password_hint">কমপক্ষে %1$dটি অক্ষর। পরপর কয়েকটি শব্দ মনে রাখা সহজ, অনুমান করা কঠিন।</string>
+    <string name="backup_password_hint_number">শুধু সংখ্যা হলে একের পর এক চেষ্টা করে সহজেই বের করা যায়। শব্দ বেশি নিরাপদ।</string>
+    <string name="backup_password_keep">এটি লিখে এই ডিভাইসের বাইরে কোথাও রাখুন, অথবা আপনার পাসওয়ার্ড ম্যানেজারে সেভ করুন। তবে সেটি Google-এর হলে Google আপনার Google Drive-এর ব্যাকআপ খুলতে পারবে।</string>
+    <string name="backup_password_turn_on">লক চালু করুন</string>
+    <string name="backup_password_show">পাসওয়ার্ড দেখুন</string>
+    <string name="backup_password_hide">পাসওয়ার্ড লুকান</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">খুব ছোট: কম্পিউটার চেষ্টা করে তাড়াতাড়িই বের করে ফেলবে। কমপক্ষে %1$dটি অক্ষর দিন।</string>
+    <string name="backup_password_too_common">যে কেউ প্রথমেই যেসব পাসওয়ার্ড চেষ্টা করবেন, এটি তার একটি। অন্য একটি বেছে নিন।</string>
+    <string name="backup_password_different">দুটি পাসওয়ার্ড এক নয়।</string>
+    <string name="backup_password_save_failed">পাসওয়ার্ডটি সেভ করা যায়নি। কিছুই বদলায়নি।</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">নতুন ব্যাকআপ লক করা থাকে</string>
+    <string name="backup_password_on_text">এই ডিভাইসে ও অন্য যেকোনো ডিভাইসে এগুলো শুধু আপনার পাসওয়ার্ড দিয়েই খোলে। আগের ব্যাকআপগুলো যেমন ছিল তেমনই আছে। নতুন একটি হয়ে গেলে সেগুলো মুছে ফেলতে পারেন।</string>
+    <string name="backup_password_try_title">আপনার কি এখনও মনে আছে?</string>
+    <string name="backup_password_try_text">মাঝে মাঝে পাসওয়ার্ডটি দিয়ে দেখুন। তাহলে ভুলে গেলে সময় থাকতেই টের পাবেন।</string>
+    <string name="backup_password_try_action">পাসওয়ার্ড যাচাই করুন</string>
+    <string name="backup_password_right">পাসওয়ার্ডটি ঠিক আছে।</string>
+    <string name="backup_password_wrong">এটি সেই পাসওয়ার্ড নয়। বড় হাতের অক্ষর ও কিবোর্ডের ভাষা দেখে নিন। আর মনে না থাকলে নতুন একটি বেছে নিন, যাতে অন্তত পরের ব্যাকআপগুলো খোলা যায়।</string>
+    <string name="backup_password_change">নতুন পাসওয়ার্ড বেছে নিন</string>
+    <string name="backup_password_change_text">নতুন ব্যাকআপ নতুন পাসওয়ার্ডে খুলবে। যেগুলো আগে থেকে আছে সেগুলোতে পুরোনোটিই থাকবে, তাই সেটি ফেলে দেবেন না।</string>
+    <string name="backup_password_change_action">নতুন পাসওয়ার্ড ব্যবহার করুন</string>
+    <string name="backup_password_turn_off">লক বন্ধ করুন</string>
+    <string name="backup_password_turn_off_title">ব্যাকআপের লক বন্ধ করবেন?</string>
+    <string name="backup_password_turn_off_text">তখন যার হাতে নতুন ব্যাকআপ যাবে, তিনিই তা পড়তে পারবেন। লক করাগুলোর জন্য পাসওয়ার্ড লাগবেই।</string>
+    <string name="backup_password_turned_on">এখন থেকে নতুন ব্যাকআপ লক করা থাকবে</string>
+    <string name="backup_password_changed">নতুন ব্যাকআপ নতুন পাসওয়ার্ডে খুলবে</string>
+    <string name="backup_password_turned_off">নতুন ব্যাকআপ আর লক হবে না</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">আপনার পাসওয়ার্ড আবার দিন</string>
+    <string name="backup_password_lost_text">আপনার ব্যাকআপ লক করার চাবি এই ডিভাইসে আর নেই। সিস্টেম আপডেট বা মেরামতের পর এমন হতে পারে। পাসওয়ার্ড না দেওয়া পর্যন্ত নতুন ব্যাকআপ হবে না।</string>
+    <string name="backup_password_lost_action">চালিয়ে যান</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">এই ব্যাকআপটি লক করা</string>
+    <string name="backup_unlock_text">যে পাসওয়ার্ড দিয়ে এটি তৈরি হয়েছিল সেটি দিন।</string>
+    <string name="backup_unlock_also_new">এই ডিভাইসের নতুন ব্যাকআপও এই পাসওয়ার্ডে লক করুন</string>
+    <string name="backup_unlock_action">খুলুন</string>
+    <string name="backup_unlock_checking">পাসওয়ার্ড যাচাই করা হচ্ছে…</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">ব্যাকআপের পাসওয়ার্ড কি এখনও মনে আছে?</string>
+    <string name="backup_password_notice_text">এটি ছাড়া আপনার ব্যাকআপ কেউ খুলতে পারবেন না। নতুন একটি বেছে নেওয়ার সুযোগ থাকতেই এখন যাচাই করে দেখুন।</string>
+    <string name="backup_password_notice_action">যাচাই করুন</string>
+    <string name="backup_password_lost_notice_title">নতুন ব্যাকআপ হচ্ছে না</string>
+    <string name="backup_password_lost_notice_text">লক করার চাবি এই ডিভাইসে আর নেই। ব্যাকআপের পাসওয়ার্ড আবার দিন।</string>
+    <string name="backup_password_lost_notice_action">পাসওয়ার্ড দিন</string>
+
+    <!-- Errors -->
+    <string name="error_backup_password_needed">এই ব্যাকআপটি লক করা। এটি এর পাসওয়ার্ড দিয়ে খোলে।</string>
+    <string name="error_backup_wrong_password">এই পাসওয়ার্ডে ব্যাকআপটি খুলছে না। বড় হাতের অক্ষর ও কিবোর্ডের ভাষা দেখে নিন। পুরোনো ব্যাকআপে তৈরির সময়ের পাসওয়ার্ডই থাকে। পাসওয়ার্ড ঠিক আছে বলে নিশ্চিত হলে, ফাইলটি হয়তো ক্ষতিগ্রস্ত।</string>
+    <string name="error_backup_damaged">এই ব্যাকআপটি ক্ষতিগ্রস্ত, তাই খোলা যাচ্ছে না। অন্য একটি চেষ্টা করুন।</string>
+    <string name="error_backup_lock_needs_password">ব্যাকআপ হয়নি, কারণ এটি লক করার চাবি এই ডিভাইসে আর নেই। আগে আপনার ব্যাকআপের পাসওয়ার্ড আবার দিন।</string>
+
+    <!-- Help -->
+    <string name="help_password_question">আমার ব্যাকআপ কি পাসওয়ার্ড দিয়ে সুরক্ষিত রাখা যায়?</string>
+    <string name="help_password_answer">হ্যাঁ। %1$s-এর “%2$s” খুলে “%3$s” বেছে নিন। এরপর নতুন ব্যাকআপ এই ডিভাইসে ও অন্য যেকোনো ডিভাইসে শুধু সেই পাসওয়ার্ড দিয়েই খুলবে। এটি ছাড়া কেউ তা খুলতে পারবেন না, তাই লিখে রাখুন। ভুলে গেলে নতুন একটি বেছে নিয়ে সঙ্গে সঙ্গে নতুন ব্যাকআপ নিন। অ্যাপে থাকা আপনার ডেটার কিছু হবে না।</string>
+</resources>

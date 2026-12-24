@@ -34,7 +34,6 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
-import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.BackupNames
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -221,49 +220,6 @@ class BackupRepositoryImplTest {
         assertThat(result.isFailure).isTrue()
     }
 
-    // ========== Drive access ==========
-
-    @Test
-    fun `upload puts the backup into the connected Drive and records the time`() = runTest {
-        val name = slot<String>()
-        val content = slot<ByteArray>()
-        coEvery { driveFiles.upload(TOKEN, capture(name), capture(content)) } returns "file123"
-        coEvery { driveFiles.list(TOKEN) } returns emptyList()
-
-        val result = repository.uploadBackupToDrive(backupData)
-
-        assertThat(result.getOrNull()).isEqualTo("file123")
-        assertThat(name.captured).startsWith("wallet_backup_")
-        assertThat(BackupNames.mayBeFrom(name.captured, DEVICE)).isTrue()
-        assertThat(BackupNames.mayBeFrom(name.captured, "guest_2")).isFalse()
-        assertThat(BackupFormat.decode(content.captured.toString(Charsets.UTF_8)).transactions).isEqualTo(backupData.transactions)
-        assertThat(repository.getLastBackupTimestamp()).isNotNull()
-        assertThat(autoBackupReleased).isTrue()
-    }
-
-    @Test
-    fun `upload keeps only the newest backups`() = runTest {
-        coEvery { driveFiles.upload(TOKEN, any(), any()) } returns "new"
-        val listing = (1..7).map { DriveBackupInfo(id = "b$it", name = "wallet_backup_$it", timestamp = it.toLong(), size = 1) }
-        coEvery { driveFiles.list(TOKEN) } returns listing
-        coEvery { driveFiles.delete(TOKEN, any()) } returns Unit
-
-        repository.uploadBackupToDrive(backupData).getOrThrow()
-
-        coVerify(exactly = 1) { driveFiles.delete(TOKEN, "b1") }
-        coVerify(exactly = 1) { driveFiles.delete(TOKEN, "b2") }
-        coVerify(exactly = 2) { driveFiles.delete(TOKEN, any()) }
-    }
-
-    @Test
-    fun `a new backup counts although the old ones could not be cleared away`() = runTest {
-        coEvery { driveFiles.upload(TOKEN, any(), any()) } returns "new"
-        coEvery { driveFiles.list(TOKEN) } throws DomainException(DomainError.NO_INTERNET)
-
-        assertThat(repository.uploadBackupToDrive(backupData).getOrNull()).isEqualTo("new")
-        assertThat(repository.getLastBackupTimestamp()).isNotNull()
-    }
-
     @Test
     fun `createBackup includes currencies`() = runTest {
         coEvery { walletDao.getAllWalletsSync(USER_ID) } returns emptyList()
@@ -319,57 +275,28 @@ class BackupRepositoryImplTest {
     }
 
     @Test
-    fun `without a connected Drive nothing is sent, and the reason is told`() = runTest {
+    fun `without a connected Drive there is nothing to delete, and Google hears nothing`() = runTest {
         driveAccount.value = null
-
-        val results = listOf(
-            repository.uploadBackupToDrive(backupData),
-            repository.downloadBackupFromDrive("file123"),
-            repository.listDriveBackups(),
-            repository.deleteAllDriveBackups()
-        )
-
-        results.forEach { result ->
-            assertThat((result.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.DRIVE_NOT_CONNECTED)
-        }
-        assertThat(repository.getLastBackupTimestamp()).isNull()
+        val result = repository.deleteAllDriveBackups()
+        assertThat((result.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.DRIVE_NOT_CONNECTED)
         coVerify(exactly = 0) { google.authorize(any()) }
     }
 
     @Test
-    fun `a backup comes back from Drive as it was`() = runTest {
-        coEvery { driveFiles.download(TOKEN, "file123") } returns BackupFormat.encode(backupData).toByteArray()
-
-        assertThat(repository.downloadBackupFromDrive("file123").getOrThrow()).isEqualTo(backupData)
-    }
-
-    @Test
-    fun `the list from Drive also tells when this phone made its last backup`() = runTest {
-        val mine = DriveBackupInfo(id = "m", name = BackupNames.create(5L, DEVICE), timestamp = 5L, size = 10L)
-        val theirs = DriveBackupInfo(id = "t", name = BackupNames.create(9L, "guest_2"), timestamp = 9L, size = 10L)
-        coEvery { driveFiles.list(TOKEN) } returns listOf(theirs, mine)
-
-        assertThat(repository.listDriveBackups().getOrThrow()).containsExactly(theirs, mine)
-        assertThat(lastBackupTime.value).isEqualTo(5L)
-
-        coEvery { driveFiles.list(TOKEN) } returns listOf(theirs)
-        repository.listDriveBackups().getOrThrow()
-        assertThat(lastBackupTime.value).isNull()
-    }
-
-    @Test
-    fun `deleting all backups includes those of other phones`() = runTest {
+    fun `deleting all backups includes those of other phones, and the photos`() = runTest {
         lastBackupTime.value = 5L
         coEvery { driveFiles.list(TOKEN) } returns listOf(
             DriveBackupInfo("m", BackupNames.create(5L, DEVICE), timestamp = 5L, size = 1),
             DriveBackupInfo("t", BackupNames.create(9L, "guest_2"), timestamp = 9L, size = 1)
         )
+        coEvery { driveFiles.photoFolders(TOKEN) } returns listOf("all photos")
         coEvery { driveFiles.delete(TOKEN, any()) } returns Unit
 
         repository.deleteAllDriveBackups().getOrThrow()
 
         coVerify(exactly = 1) { driveFiles.delete(TOKEN, "m") }
         coVerify(exactly = 1) { driveFiles.delete(TOKEN, "t") }
+        coVerify(exactly = 1) { driveFiles.delete(TOKEN, "all photos") }
         assertThat(lastBackupTime.value).isNull()
     }
 
@@ -388,6 +315,8 @@ class BackupRepositoryImplTest {
         coVerify(exactly = 0) { walletDao.deleteAllWalletsForUser(USER_ID) }
         assertThat(wallets.single().id).isNotEqualTo("wallet1")
         assertThat(repository.observeUndoableRestore().first()).isNotNull()
+        // If automatic backups waited because data was lost, there is some again
+        assertThat(autoBackupReleased).isTrue()
     }
 
     @Test
@@ -497,13 +426,6 @@ class BackupRepositoryImplTest {
     @Test
     fun `running out of memory is a failure that can be shown, and changes nothing`() = runTest {
         fun error(result: Result<*>) = (result.exceptionOrNull() as DomainException).error
-
-        coEvery { driveFiles.download(TOKEN, "file") } throws OutOfMemoryError()
-        assertThat(error(repository.downloadBackupFromDrive("file"))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
-
-        coEvery { driveFiles.upload(TOKEN, any(), any()) } throws OutOfMemoryError()
-        assertThat(error(repository.uploadBackupToDrive(backupData))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
-        assertThat(lastBackupTime.value).isNull()
 
         restoreTime.value = 5L
         coEvery { walletDao.insertWallet(any()) } throws OutOfMemoryError()
@@ -629,20 +551,6 @@ class BackupRepositoryImplTest {
         repository.deleteExpiredReplacedData(now = 5L)
 
         coVerify(exactly = 1) { walletDao.deleteAllWalletsForUser("replaced_by_restore:someone-else") }
-    }
-
-    @Test
-    fun `backups of another phone are not cleared away`() = runTest {
-        coEvery { driveFiles.upload(TOKEN, any(), any()) } returns "new"
-        val mine = (11..16).map { DriveBackupInfo("m$it", BackupNames.create(it.toLong(), DEVICE), timestamp = it.toLong(), size = 1) }
-        val theirs = (1..6).map { DriveBackupInfo("t$it", BackupNames.create(it.toLong(), "guest_2"), timestamp = it.toLong(), size = 1) }
-        coEvery { driveFiles.list(TOKEN) } returns mine + theirs
-        coEvery { driveFiles.delete(TOKEN, any()) } returns Unit
-
-        repository.uploadBackupToDrive(backupData).getOrThrow()
-
-        coVerify(exactly = 1) { driveFiles.delete(TOKEN, any()) }
-        coVerify(exactly = 1) { driveFiles.delete(TOKEN, "m11") }
     }
 
     @Test

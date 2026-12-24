@@ -11,7 +11,6 @@
 
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Restaurar una copia de seguridad</string>
-    <string name="restore_start_file_message">Abre una copia de seguridad que hayas guardado en un archivo.</string>
     <string name="restore_start_drive_message">Conecta la cuenta de Google en la que están tus copias de seguridad. La app solo puede ver allí su propia carpeta oculta.</string>
     <string name="restore_start_drive_empty">En este Google Drive no hay copias de seguridad de esta app.</string>
 </resources>

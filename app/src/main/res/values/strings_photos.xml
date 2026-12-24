@@ -30,13 +30,10 @@
     <string name="error_too_many_photos">There is no room for another photo here.</string>
     <string name="error_storage_full">There isn\'t enough free space. Free up some space and try again.</string>
     <!-- Backups. %1$d: number of photos -->
-    <string name="restore_file_photos">Photos in the file: %1$d.</string>
-    <string name="restore_done_photos_missing">Backup restored. Photos that are missing: %1$d.</string>
     <string name="backup_file_saved_photos_missing">Backup file saved. Photos that couldn\'t be included: %1$d.</string>
-    <string name="backup_drive_without_photos">These backups don\'t include your photos. To keep them too, save a backup to a file.</string>
     <!-- Comes after: The file is not encrypted: anyone who can open it can read your transactions. -->
     <string name="backup_file_with_photos">Your photos are in the file too, so the same goes for them.</string>
     <!-- Privacy -->
     <string name="privacy_photos_title">Photos</string>
-    <string name="privacy_photos_text">Photos that you add to transactions and debts are taken with your phone\'s camera app or chosen by you. The app can\'t see your other pictures. It makes each photo smaller, removes hidden details such as the place, and keeps it encrypted on this device. A photo leaves the device only when you share it or save a backup to a file. Google Drive backups don\'t include photos. Some camera apps also keep a copy in your gallery, which only you can delete.</string>
+    <string name="privacy_photos_text">Photos that you add to transactions and debts are taken with your phone\'s camera app or chosen by you. The app can\'t see your other pictures. It makes each photo smaller, removes hidden details such as the place, and keeps it encrypted on this device. A photo leaves the device only when you share it, or with a backup. Some camera apps also keep a copy in your gallery, which only you can delete.</string>
 </resources>

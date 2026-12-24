@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.di
 
 import com.youssefsolh.personalwallet.data.backup.AutoBackupTarget
 import com.youssefsolh.personalwallet.data.backup.DriveBackupTarget
+import com.youssefsolh.personalwallet.data.backup.FolderBackupTarget
 import com.youssefsolh.personalwallet.data.remote.drive.DriveClient
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveFiles
@@ -40,4 +41,8 @@ abstract class BackupModule {
     @Binds
     @IntoSet
     abstract fun bindDriveBackupTarget(impl: DriveBackupTarget): AutoBackupTarget
+
+    @Binds
+    @IntoSet
+    abstract fun bindFolderBackupTarget(impl: FolderBackupTarget): AutoBackupTarget
 }

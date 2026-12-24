@@ -28,6 +28,9 @@ jobs:
           python3 scripts/check_hardcoded_text.py --self-test
           python3 scripts/check_hardcoded_text.py
 
+      - name: Open locked backups without the app
+        run: python3 scripts/open_backup.py --self-test
+
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
