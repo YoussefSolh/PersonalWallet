@@ -7,7 +7,10 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
 import com.youssefsolh.personalwallet.testutil.FakeKeyVault
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -24,9 +27,10 @@ class BackupLockImplTest {
     private val vault = FakeKeyVault()
     private val settings by lazy { PreferenceDataStoreFactory.create { File(folder.root, "settings.preferences_pb") } }
     private var now = 1_000_000_000_000L
+    private var newPasswords = 0
 
     private fun newLock(rounds: Int = 3) =
-        BackupLockImpl(folder.root, vault, settings, rounds = rounds, pausesMs = listOf(0, 0), now = { now })
+        BackupLockImpl(folder.root, vault, settings, rounds = rounds, pausesMs = listOf(0, 0), now = { now }, onNewPassword = { newPasswords++ })
 
     private val lock by lazy { newLock() }
     private val lockFile get() = File(folder.root, "backup_lock")
@@ -97,6 +101,7 @@ class BackupLockImplTest {
         assertThat(errorOf { read(first, "second password") }).isEqualTo(DomainError.WRONG_PASSWORD)
         assertThat(errorOf { read(second, "first password") }).isEqualTo(DomainError.WRONG_PASSWORD)
         // Not only the password is another one: who knows the first could open the key and with it all later backups
+        assertThat(newPasswords).isEqualTo(2)
         val keys = mapOf(first to "first password", second to "second password").map { (file, password) ->
             LockedCopy.Header.read(file.inputStream()).keyFor(password.toCharArray())!!.asList()
         }
@@ -200,6 +205,13 @@ class BackupLockImplTest {
         assertThat(LockedCopy.Header.read(sealed().inputStream()).rounds).isEqualTo(7)
         assertThat(read(sealed(), "a password")).isEqualTo("new")
         assertThat(read(before, "a password")).isEqualTo("my records")
+    }
+
+    @Test
+    fun `a password that was sent off is stored, also when the user leaves the screen meanwhile`() = runBlocking {
+        launch(start = CoroutineStart.UNDISPATCHED) { lock.turnOn("a password".toCharArray()) }.cancelAndJoin()
+        assertThat(lock.isOn.first()).isTrue()
+        assertThat(read(seal(), "a password")).isEqualTo("my records")
     }
 
     @Test

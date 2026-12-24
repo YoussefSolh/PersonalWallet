@@ -84,7 +84,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   widget/        the home-screen widget
   di/            Hilt modules
 app/schemas/     the layout of each database version
-scripts/         checks that CI runs
+scripts/         checks that CI runs, and a tool that opens locked backups
 docs/            roadmap, decisions, privacy policy, how to release
 ```
 

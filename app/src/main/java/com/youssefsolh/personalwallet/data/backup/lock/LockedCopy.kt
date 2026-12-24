@@ -36,13 +36,17 @@ object LockedCopy {
     private const val VERSION: Byte = 1
 
     /**
-     * How many rounds it takes to make a key from a password. More than twice what OWASP asks for with SHA-512
-     * (210,000 in 2025), and about a second on a phone of 2022. Can be raised at any time: each file has its number.
+     * How many rounds it takes to make a key from a password. OWASP asks for 210,000 to 220,000 with SHA-512. This is a
+     * little more: about a second and a half on the emulators of the tests, but ten times that on the slowest phones.
+     * It can be raised at any time, because each file has its number.
      */
-    const val ROUNDS = 500_000
+    const val ROUNDS = 250_000
 
-    /** Room for the phones of many years. A file that asks for more was not made by this app and would block the phone. */
-    private const val MAX_ROUNDS = 10_000_000
+    /**
+     * Eight times as many is room for some years. A file that asks for more was not made by this app and would keep the
+     * phone busy for minutes. An app that needs more has to call that another version.
+     */
+    private const val MAX_ROUNDS = 2_000_000
 
     private const val SALT_BYTES = 16
     private const val IV_BYTES = 12
