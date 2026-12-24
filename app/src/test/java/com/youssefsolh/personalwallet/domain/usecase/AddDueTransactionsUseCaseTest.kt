@@ -143,6 +143,14 @@ class AddDueTransactionsUseCaseTest {
     }
 
     @Test
+    fun `a rule that has ended still brings its last dates, however long ago they were`() = runTest {
+        store.recurring["coffee"] = daily.copy(endDate = day(2))
+        store.recurring.remove("rent")
+        assertThat(addDue(day(BacklogRule.MAX_DATES * 3)).getOrThrow()).isEqualTo(3)
+        assertThat(store.recurring.getValue("coffee").isPaused).isFalse()
+    }
+
+    @Test
     fun `when the user lets a paused rule go on, the dates that passed are left out`() = runTest {
         store.recurring["coffee"] = daily.copy(startDate = -2_208_988_800_000L)
         addDue(start).getOrThrow()

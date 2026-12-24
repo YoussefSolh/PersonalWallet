@@ -168,6 +168,8 @@ class ReminderNotifierTest {
         )
         notifier.showAdded(listOf(added("Phone", "15.5"), added("Gym", "39.9")))
         notifier.showEvening()
+        // From a notification that was there before the lock was switched on
+        notifier.showBillFailed(bill("power", "Electricity", "84.2").rule)
 
         // One for each kind, because they could not be told apart
         assertThat(shown().map { it.title() }).containsExactly(

@@ -125,6 +125,23 @@ class RoomDataTest {
     }
 
     @Test
+    fun `a transaction that was deleted counts nowhere`() = runBlocking {
+        transactions.insertTransaction(expense("kept", "", 10L))
+        transactions.insertTransaction(expense("gone", "", 20L))
+        transactions.deleteTransaction("gone")
+        assertThat(transactions.getTransactionById("gone")).isNull()
+        // For the check of the balances, the goals, the reports and the budgets
+        assertThat(transactions.getAllTransactions().first().map { it.id }).containsExactly("kept")
+        assertThat(transactions.getTransactionsByWallet("w").first().map { it.id }).containsExactly("kept")
+        assertThat(transactions.getIncomeAndExpensesBetween(0L, 30L).map { it.id }).containsExactly("kept")
+
+        // A wallet without any can get another currency
+        assertThat(transactions.hasTransactions("w")).isTrue()
+        transactions.deleteTransaction("kept")
+        assertThat(transactions.hasTransactions("w")).isFalse()
+    }
+
+    @Test
     fun `a currency stays while a budget or a debt is in it`() = runBlocking {
         budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "EUR"))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()

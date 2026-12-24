@@ -38,6 +38,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -241,7 +242,11 @@ class StartupViewModelTest {
     private fun turnOnAutoRates() {
         every { preferences.autoRates } returns flowOf(true)
         every { preferences.ratesTriedAt } returns ratesTriedAt
-        coEvery { preferences.setRatesTriedAt(any()) } answers { ratesTriedAt.value = firstArg() }
+        coEvery { preferences.setRatesTriedAt(any()) } coAnswers {
+            // They are written on another thread, which nobody gets to who has been stopped
+            yield()
+            ratesTriedAt.value = firstArg()
+        }
         coEvery { preferences.setRatesUpdatedAt(any(), any()) } answers { ratesTriedAt.value = firstArg() }
     }
 
