@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -138,7 +139,10 @@ class HomeViewModel @Inject constructor(
         emit { it.copy(isLoading = false, error = e.toUiText(R.string.dashboard_load_failed)) }
     }
 
-    /** One notice at a time: the most important one of those that the parts of the app have right now. */
+    /**
+     * One notice at a time: the most important one of those that the parts of the app have right now.
+     * Some of them look through a lot of data for it, and the screen must not stand still meanwhile.
+     */
     private fun observeNotices() {
         if (noticeSources.isEmpty()) return
         viewModelScope.launch {
@@ -155,6 +159,7 @@ class HomeViewModel @Inject constructor(
                         }
                 }
             ) { notices -> notices.filterNotNull().minByOrNull { (notice, _) -> notice.importance } }
+                .flowOn(background)
                 .collect { found ->
                     noticeSource = found?.second
                     _uiState.update { it.copy(notice = found?.first) }
@@ -165,7 +170,8 @@ class HomeViewModel @Inject constructor(
     fun dismissNotice() {
         val source = noticeSource ?: return
         viewModelScope.launch {
-            resultOf { source.onDismissed() }.onFailure { Log.w(TAG, "Closing a notice failed", it) }
+            resultOf { withContext(background) { source.onDismissed() } }
+                .onFailure { Log.w(TAG, "Closing a notice failed", it) }
         }
     }
 

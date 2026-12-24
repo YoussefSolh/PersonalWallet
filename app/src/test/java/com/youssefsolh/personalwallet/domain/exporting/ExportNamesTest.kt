@@ -40,6 +40,12 @@ class ExportNamesTest {
     }
 
     @Test
+    fun `wallets that were deleted long ago have lost their names, and are told apart by what is left of them`() {
+        val names = namesOf(wallet("a", "Cash"), wallet("old", "", isDeleted = true), wallet("older", "", "EUR", isDeleted = true))
+        assertThat(names).containsExactly("Cash", "Deleted wallet", "Deleted wallet (EUR)").inOrder()
+    }
+
+    @Test
     fun `wallets nobody knows any more are still told apart`() {
         val names = WalletNames(listOf(wallet("a", "Cash")), "Deleted wallet")
         assertThat(listOf("x", "y", "x", "a").map(names::of)).containsExactly("Deleted wallet", "Deleted wallet (2)", "Deleted wallet", "Cash").inOrder()

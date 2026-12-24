@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="privacy_kept_title">Por quanto tempo os dados são guardados</string>
-    <string name="privacy_kept_text">Os dados substituídos por uma restauração são guardados por uma semana, para que você possa desfazê-la, e uma cópia de cada arquivo exportado por um dia. Depois disso, eles são apagados na próxima vez que você abrir o app. Se o app não conseguir abrir o banco de dados, o arquivo criptografado fica neste dispositivo até você apagar todos os seus dados ou desinstalar o app. Se o app fechar inesperadamente, ele guarda por 30 dias uma nota curta sobre isso, sem nada sobre você nem sobre seus dados.</string>
+    <string name="privacy_kept_text">O que você apaga é removido definitivamente deste dispositivo depois de um a dois meses. Os dados substituídos por uma restauração são guardados por uma semana, para que você possa desfazê-la, e uma cópia de cada arquivo exportado por um dia. Depois disso, eles são apagados na próxima vez que você abrir o app. Se o app não conseguir abrir o banco de dados, o arquivo criptografado fica neste dispositivo até você apagar todos os seus dados ou desinstalar o app. Se o app fechar inesperadamente, ele guarda por 30 dias uma nota curta sobre isso, sem nada sobre você nem sobre seus dados.</string>
 </resources>

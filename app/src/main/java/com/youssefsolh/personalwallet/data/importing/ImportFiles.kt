@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.importing
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.importing.ImportException
 import com.youssefsolh.personalwallet.domain.importing.ImportFailure
 import com.youssefsolh.personalwallet.domain.importing.ImportLimits
@@ -31,7 +32,7 @@ class ImportFiles @Inject constructor(@ApplicationContext private val context: C
 
     suspend fun read(uri: Uri): Result<PickedFile> = withContext(Dispatchers.IO) {
         resultOf {
-            val (name, size) = describe(uri)
+            val (name, size) = describe(uri.requirePicked())
             val bytes = open(uri).use { input -> if (input.isArchive()) transactionsIn(input) else input.readAll(size) }
                 // Another archive. Whoever reads the table can tell what it is by its beginning
                 ?: open(uri).use { input -> input.readAll(size) }

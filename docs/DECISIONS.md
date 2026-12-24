@@ -136,7 +136,8 @@ fine, but it should be made on purpose.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
-  the history still has them.
+  the history has them. The app forgets the name of a wallet one to two months after it was deleted.
+  Then "Deleted wallet" stands there.
 - **Two wallets with the same name** are told apart by their currency or a number, "Cash (EUR)".
 - **A choice of wallets makes a file about them and nothing else**: their transactions and recurring
   entries, the debts whose money went through them, and the categories and currencies used there.

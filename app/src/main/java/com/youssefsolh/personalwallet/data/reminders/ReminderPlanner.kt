@@ -83,10 +83,20 @@ class ReminderPlanner @Inject constructor(
     suspend fun remindLater(ruleId: String, index: Int, now: Long = System.currentTimeMillis()): Long {
         val at = ReminderTimes.later(now, store.settings.first().morningTime)
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
+            .addTag(ReminderWorker.LATER)
             .setInputData(ReminderWorker.input(ReminderWorker.LATER, ruleId, index))
             .setInitialDelay(at - now, TimeUnit.MILLISECONDS)
             .build()
         workManager().enqueueUniqueWork(ReminderWorker.LATER + ruleId, ExistingWorkPolicy.REPLACE, request)
         return at
+    }
+
+    /** When all data is deleted: no bill is left that could come back. */
+    fun forgetLater() {
+        with(workManager()) {
+            cancelAllWorkByTag(ReminderWorker.LATER)
+            // Whatever was cancelled would otherwise still be listed for a while
+            pruneWork()
+        }
     }
 }

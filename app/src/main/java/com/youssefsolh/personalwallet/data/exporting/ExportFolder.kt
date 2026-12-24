@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
 import com.youssefsolh.personalwallet.data.photos.orStorageFull
+import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,7 @@ class ExportFolder @Inject constructor(@ApplicationContext private val context: 
             try {
                 file.inputStream().use { source ->
                     // "wt" empties a file that is being replaced; without it the old end would stay
-                    val target = context.contentResolver.openOutputStream(place, "wt") ?: throw IOException("No output stream")
+                    val target = context.contentResolver.openOutputStream(place.requirePicked(), "wt") ?: throw IOException("No output stream")
                     target.use {
                         val piece = ByteArray(PIECE_BYTES)
                         while (true) {
