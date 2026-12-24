@@ -144,26 +144,24 @@ suspend fun Person.changeEntry() {
         if (entered.type != TransactionType.EXPENSE && entered.toWalletId == id) change += arrives ?: BigDecimal.ZERO
         id to change
     }
+    // It stays in the currency that was the default one on its day
+    val worth = when {
+        !keepsRate -> books.worth(entered.amount, newCoin, books.default!!.text("code"))
+        sameAmount -> stored.amountInDefaultCurrency
+        else -> atTheRateOf(stored, stored.amountInDefaultCurrency, entered.amount, books, stored.defaultCurrency)
+    }
     val refusal = when {
         !(sameWallets && sameAmount) && stored.isDebt && stored.debtSettled -> DomainError.DEBT_SETTLED_CANNOT_EDIT
         !(sameWallets && sameAmount) && isSettlement -> DomainError.SETTLEMENT_CANNOT_EDIT
         arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
         sameWallets && sameAmount -> null
         isTooLarge(arrives) -> DomainError.AMOUNT_TOO_LARGE
-        else -> books.refusesAmount(entered.amount, newCoin, changes)
+        else -> books.refusesAmount(entered.amount, newCoin, changes, worth)
     }
     expect(refusal, changes) { app.updateTransaction(stored, entered) } ?: return
-    if (keepsRate) {
-        val worth = books().entry(stored.id).number("amount_in_default_currency")
-        val expected = if (sameAmount) {
-            stored.amountInDefaultCurrency
-        } else {
-            atTheRateOf(stored, stored.amountInDefaultCurrency, entered.amount, books, stored.defaultCurrency)
-        }
-        assertWithMessage("Worth on its day").that(worth).isEquivalentAccordingToCompareTo(expected)
-    } else {
-        requireRecordOf(stored.id, books, newCoin)
-    }
+    val noted = books().entry(stored.id).number("amount_in_default_currency")
+    assertWithMessage("Worth on its day").that(noted).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
+    if (!keepsRate) requireRecordOf(stored.id, books, newCoin)
     offerUndo(stored.id, books, previous = stored)
 }
 

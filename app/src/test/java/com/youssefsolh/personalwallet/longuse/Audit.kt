@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.longuse
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
@@ -33,6 +34,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         checkReport(books, random)
         checkLists(books, random)
         checkBudgets(books)
+        checkLeft(books)
     }
 
     private fun Books.defaultCode(): String = default!!.text("code")
@@ -152,6 +154,49 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
             assertSame("Limit of a budget", status.limit, limit)
         }
     }
+
+    /** What is left until pay day. Only what the budgets hold back is taken as the app says it. */
+    private suspend fun checkLeft(books: Books) {
+        val left = app.observeLeft { clock.now }.first().left ?: return
+        val today = dayOf(clock.now)
+        payDayAfter(today)?.let { assertWithMessage("Pay day").that(LocalDate.ofEpochDay(left.payDay.day)).isEqualTo(it) }
+        val lastDay = LocalDate.ofEpochDay(left.payDay.day - 1)
+        fun counts(id: String?) = books.wallet(id)?.let { it["kind"] == "NORMAL" && it.isSet("isInTotal") } == true
+        fun leaves(row: Books.Row) = row["type"] != "INCOME" && counts(row["fromWalletId"]) && !(row["type"] == "TRANSFER" && counts(row["toWalletId"]))
+
+        val later = books.entries.filter { dayOf(it.time("timestamp")) > today }
+        val money = books.wallets.filter { counts(it["id"]) }.map { wallet ->
+            val id = wallet.text("id")
+            wallet.number("balance") - later.map { books.effect(it, id) }.sum() to wallet.text("currency")
+        }
+        val entries = later.filter { dayOf(it.time("timestamp")) <= lastDay && leaves(it) }.map { it.number("amount") to books.coinOf(it) }
+        val rules = books.mine("recurring_transactions")
+            .filter { rule -> leaves(rule) && listOfNotNull(rule["fromWalletId"], rule["toWalletId"]).all { books.wallet(it) != null } }
+            .flatMap { rule -> List(datesUntil(rule, lastDay)) { rule.number("amount") to books.coinOf(rule) } }
+        val debts = books.mine("person_debts")
+            .filter { debt -> debt["direction"] == "BORROWED" && debt["dueDate"]?.let { dayOf(it.toLong()) <= lastDay } == true }
+            .map { debt ->
+                val paid = books.mine("debt_payments").filter { it["debtId"] == debt["id"] }.map { it.number("amount") }
+                debt.number("amount") - paid.sum() to debt.text("currency")
+            }
+        fun worth(amounts: List<Pair<BigDecimal, String>>) = amounts.mapNotNull { (amount, coin) -> books.worth(amount, coin, books.defaultCode()) }.sum()
+        assertSame("Money that is there", left.money, worth(money))
+        assertSame("What is planned until $lastDay", left.plannedSum, worth(entries) + worth(rules) + worth(debts))
+        assertSame("Left until pay day", left.amount, left.money - left.plannedSum - left.reserved)
+        assertThat(left.reserved.signum()).isAtLeast(0)
+    }
+
+    /** Null when it follows an income. */
+    private suspend fun payDayAfter(today: LocalDate): LocalDate? = when (val payDay = app.payDaySettings.payDay.first()) {
+        is PayDay.EveryWeeks -> generateSequence(today.plusDays(1)) { it.plusDays(1) }
+            .first { (it.toEpochDay() - payDay.countedFrom) % (7 * payDay.weeks) == 0L }
+        is PayDay.DayOfMonth -> nextWithDay(payDay.day, today)
+        PayDay.MonthStart -> nextWithDay(app.periodSettings.monthStartDay.first(), today)
+        else -> null
+    }
+
+    private fun nextWithDay(day: Int, today: LocalDate): LocalDate =
+        generateSequence(today.plusDays(1)) { it.plusDays(1) }.first { it.dayOfMonth == minOf(day, it.lengthOfMonth()) }
 
     /** The first and the last day of the period of a budget that this day is in. */
     private suspend fun periodOf(budget: Books.Row, day: LocalDate): Pair<LocalDate, LocalDate> = when (budget["period"]) {

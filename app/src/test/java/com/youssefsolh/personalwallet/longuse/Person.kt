@@ -59,7 +59,8 @@ enum class Deed(val weight: Int, val run: suspend Person.() -> Unit) {
     TIME_PASSES(8, { timePasses() }),
     CLOCK_SET_BACK(1, { clockSetBack() }),
     TRAVEL(2, { travel() }),
-    MONTH_STARTS_ON(1, { monthStartsOn() })
+    MONTH_STARTS_ON(1, { monthStartsOn() }),
+    PAY_DAY_IS(2, { payDayIs() })
 }
 
 /** What exactly is done follows from [seed] and from what there is at that moment. So any step can be left out. */
@@ -170,8 +171,14 @@ class Person(val app: AppWithoutScreens, val clock: PhoneClock) {
     /** The app stores no number with more than 18 digits in front of the point. */
     fun isTooLarge(vararg numbers: BigDecimal?): Boolean = numbers.any { it != null && it.abs() >= TOO_LARGE }
 
-    fun Books.refusesAmount(amount: BigDecimal, coin: String, changes: Map<String, BigDecimal>): DomainError? {
-        val isTooLarge = isTooLarge(amount, worth(amount, coin, default!!.text("code"))) ||
+    /** [worth] is what the amount is in the default currency, which is noted with it. */
+    fun Books.refusesAmount(
+        amount: BigDecimal,
+        coin: String,
+        changes: Map<String, BigDecimal>,
+        worth: BigDecimal? = worth(amount, coin, default!!.text("code"))
+    ): DomainError? {
+        val isTooLarge = isTooLarge(amount, worth) ||
             changes.any { (id, change) -> isTooLarge(change) || wallet(id)?.let { isTooLarge(it.number("balance") + change) } == true }
         return DomainError.AMOUNT_TOO_LARGE.takeIf { isTooLarge }
     }

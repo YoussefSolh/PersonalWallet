@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportChoices
 import com.youssefsolh.personalwallet.domain.importing.ImportPlanner
 import com.youssefsolh.personalwallet.domain.importing.OpenedFile
 import com.youssefsolh.personalwallet.domain.importing.WalletChoice
+import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -133,6 +134,17 @@ suspend fun Person.monthStartsOn() {
     val day = random.nextInt(1, 32)
     note("$day")
     app.periodSettings.setMonthStartDay(day)
+}
+
+suspend fun Person.payDayIs() {
+    val payDay = when (random.nextInt(4)) {
+        0 -> PayDay.MonthStart
+        1 -> PayDay.EveryWeeks(weeks = random.nextInt(1, 3), countedFrom = dayOf(clock.now).toEpochDay() + random.nextInt(-9, 9))
+        2 -> PayDay.NextIncome
+        else -> PayDay.DayOfMonth(random.nextInt(1, 32))
+    }
+    note("$payDay")
+    app.payDaySettings.setPayDay(payDay)
 }
 
 private val ZONES = listOf(

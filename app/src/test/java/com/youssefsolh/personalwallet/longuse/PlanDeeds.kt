@@ -111,10 +111,12 @@ private fun dayOf(rule: Books.Row, index: Long): LocalDate {
 }
 
 /** How many dates of a rule have come and are not dealt with. */
-private fun Person.datesDue(rule: Books.Row): Int {
+private fun Person.datesDue(rule: Books.Row): Int = datesUntil(rule, dayOf(clock.now))
+
+/** How many dates of a rule are open up to the end of this day. */
+fun datesUntil(rule: Books.Row, day: LocalDate): Int {
     if (rule.isSet("isPaused")) return 0
-    val today = dayOf(clock.now)
-    val lastDay = rule["endDate"]?.let { minOf(today, dayOf(it.toLong())) } ?: today
+    val lastDay = rule["endDate"]?.let { minOf(day, dayOf(it.toLong())) } ?: day
     return generateSequence(rule.time("nextIndex")) { it + 1 }.takeWhile { dayOf(rule, it) <= lastDay }.count()
 }
 

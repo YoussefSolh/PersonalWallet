@@ -35,7 +35,8 @@ suspend fun Person.changeWallet() {
     val difference = if (balance == null) BigDecimal.ZERO else balance - wallet.number("balance")
     val refusal = when {
         coin != wallet["currency"] && hasEntries -> DomainError.WALLET_CURRENCY_LOCKED
-        difference.signum() == 0 || !isTooLarge(books.worth(difference, coin, books.default!!.text("code"))) -> null
+        // Without entries it is what the wallet starts with, else an entry of its own
+        !hasEntries || !isTooLarge(books.worth(difference, coin, books.default!!.text("code"))) -> null
         else -> DomainError.AMOUNT_TOO_LARGE
     }
     expect(refusal, mapOf(id to difference)) { app.editWallet(id, next("Wallet"), balance, coin, isInTotal = !oneIn(4)) }
