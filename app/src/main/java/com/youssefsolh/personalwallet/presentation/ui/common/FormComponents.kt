@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,11 +28,12 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -129,9 +134,10 @@ fun FormTextField(
 }
 
 /**
- * A row that looks like a field and opens a chooser when tapped (a category, a wallet,
- * a date). [value] is null while nothing is chosen, and [placeholder] is shown instead.
+ * Looks like a text field, but opens a chooser when tapped (a category, a currency, a date). [value]
+ * is null while nothing is chosen, and [placeholder] is shown instead.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerField(
     label: String,
@@ -144,66 +150,61 @@ fun PickerField(
     trailingIcon: ImageVector = Icons.Default.ArrowDropDown,
     leading: (@Composable () -> Unit)? = null
 ) {
+    val shown = value ?: placeholder
     val errorText = error?.asString()
-    Column(modifier = modifier.fillMaxWidth().showsProblem(error)) {
-        OutlinedCard(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    role = Role.DropdownList
-                    if (errorText != null) error(errorText)
-                },
-            // The same frame as a text field
-            shape = OutlinedTextFieldDefaults.shape,
-            colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent),
-            border = when {
-                errorText != null -> BorderStroke(2.dp, MaterialTheme.colorScheme.error)
-                enabled -> BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                else -> CardDefaults.outlinedCardBorder(enabled = false)
+    val interactions = remember { MutableInteractionSource() }
+    val colors = OutlinedTextFieldDefaults.colors()
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .showsProblem(error)
+            // The frame shows a tap and the focus, see below
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.DropdownList, onClick = onClick)
+            .semantics {
+                // The label is drawn on top of the frame, but has to be read first
+                contentDescription = "$label, $shown"
+                if (errorText != null) error(errorText)
             }
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                leading?.invoke()
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (errorText != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = value ?: placeholder,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Icon(
-                    imageVector = trailingIcon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            .padding(top = LABEL_ON_FRAME)
+    ) {
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = shown,
+            innerTextField = {
+                Text(
+                    text = shown,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (value == null) colors.unfocusedPlaceholderColor else colors.textColor(enabled)
+                )
+            },
+            enabled = enabled,
+            singleLine = false,
+            visualTransformation = VisualTransformation.None,
+            interactionSource = interactions,
+            isError = error != null,
+            label = { Text(label) },
+            leadingIcon = leading,
+            trailingIcon = { Icon(imageVector = trailingIcon, contentDescription = null) },
+            supportingText = supportingLine(error, hint = null),
+            colors = colors,
+            container = {
+                OutlinedTextFieldDefaults.Container(
+                    enabled = enabled,
+                    isError = error != null,
+                    interactionSource = interactions,
+                    modifier = Modifier
+                        .clip(OutlinedTextFieldDefaults.shape)
+                        .indication(interactions, ripple(enableFocusIndication = false)),
+                    colors = colors
                 )
             }
-        }
-        if (errorText != null) {
-            Text(
-                text = errorText,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .padding(start = 16.dp, top = 4.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite }
-            )
-        }
+        )
     }
 }
+
+private fun TextFieldColors.textColor(enabled: Boolean): Color = if (enabled) unfocusedTextColor else disabledTextColor
+
+/** Half the height of the label, which stands out of the frame. Material's text fields leave as much. */
+private val LABEL_ON_FRAME = 8.dp
 
 /** A form's main button. While [busy] it shows a spinner and ignores taps. */
 @Composable
