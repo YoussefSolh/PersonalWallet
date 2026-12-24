@@ -67,6 +67,10 @@ the new image in `app/build/outputs/roborazzi` (or in the `screenshots` artifact
 copy `NAME_actual.png` over `NAME.png`. The images come from Linux; another system may draw text
 slightly differently.
 
+**Ways through the app.** `FirstDayTest` and `FirstMonthTest` use the whole app like a person who
+has just installed it, from screen to screen and by what stands on them. They run without a phone,
+where a dialog with a text field never comes to rest, so they go round those.
+
 **Google Drive.** Backups to Drive only work in a build that Google knows: a Google Cloud project
 with the Drive API turned on needs an Android OAuth client with the package name and the SHA-1 of
 the signing key (`./gradlew signingReport` shows it). Debug and release builds have different keys.

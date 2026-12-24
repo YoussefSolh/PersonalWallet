@@ -190,7 +190,7 @@
     <string name="wallet_no_results_message">Prueba con otra búsqueda o cambia los filtros.</string>
     <string name="wallet_clear_filters">Borrar búsqueda y filtros</string>
     <string name="wallet_delete_title">¿Eliminar la billetera?</string>
-    <string name="wallet_delete_message">Se eliminarán “%1$s” y sus ingresos y gastos. Las transferencias desde y hacia otras billeteras se conservan para que sus saldos sigan siendo correctos.</string>
+    <string name="wallet_delete_message">Se eliminarán para siempre “%1$s” y sus ingresos y gastos. Las transferencias desde y hacia otras billeteras se conservan para que sus saldos sigan siendo correctos.</string>
     <string name="wallet_delete_failed">No se pudo eliminar la billetera.</string>
     <string name="wallet_deleted_name">Billetera eliminada</string>
     <string name="wallet_filter_title">Filtrar transacciones</string>
