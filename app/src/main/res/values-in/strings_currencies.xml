@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Masukkan angka saja, misalnya %1$s.</string>
+    <string name="error_amount_too_many_decimals">Angka desimalnya terlalu banyak. Tulis seperti ini: %1$s.</string>
+    <string name="error_amount_whole_only">Jumlah dalam mata uang ini tidak memakai desimal. Tulis seperti ini: %1$s.</string>
+    <string name="error_amount_unclear">Ini bisa dibaca dengan dua cara. Tulis seperti ini: %1$s.</string>
+    <string name="without_rate_note">Tidak dihitung karena belum ada kurs: %1$s</string>
+    <string name="error_transfer_no_rate">Tidak ada kurs antara kedua mata uang ini. Gunakan “Transfer uang” untuk memasukkan jumlah yang diterima, atau atur kurs di Pengaturan.</string>
+    <string name="widget_total_without">Total tanpa %1$s</string>
+</resources>

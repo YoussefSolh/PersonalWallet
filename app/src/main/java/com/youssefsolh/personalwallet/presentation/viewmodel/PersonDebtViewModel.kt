@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /** One debt with a person: what is left, the payments, and recording another one. */
@@ -72,7 +72,7 @@ class PersonDebtViewModel @Inject constructor(
                     val row = item?.let {
                         PersonDebtRow(
                             item = it,
-                            currencySymbol = currencies.associateBy { currency -> currency.code }.symbolOf(it.debt.currency),
+                            unit = currencies.associateBy { currency -> currency.code }.unitOf(it.debt.currency),
                             isOverdue = it.isOverdue(System.currentTimeMillis())
                         )
                     }
@@ -107,7 +107,7 @@ class PersonDebtViewModel @Inject constructor(
         // A debt that went through a wallet is probably paid back through one as well
         state.copy(
             payment = PaymentForm(
-                amount = row.item.remaining.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+                amount = MoneyFormatter.plain(row.item.remaining, row.unit.decimals),
                 walletId = state.wallets.firstOrNull()?.id.takeIf { row.item.debt.transactionId != null },
                 date = System.currentTimeMillis()
             )
@@ -116,7 +116,8 @@ class PersonDebtViewModel @Inject constructor(
 
     fun closePayment() = _uiState.update { it.copy(payment = null) }
 
-    fun onPaymentAmountChanged(amount: String) = updateForm { it.copy(amount = amount, amountError = null) }
+    fun onPaymentAmountChanged(amount: String) =
+        updateForm { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     fun onPaymentWalletSelected(wallet: Wallet?) = updateForm { it.copy(walletId = wallet?.id) }
 
@@ -129,10 +130,11 @@ class PersonDebtViewModel @Inject constructor(
     fun savePayment() {
         val state = _uiState.value
         val form = state.payment ?: return
-        val item = state.row?.item ?: return
-        val amount = MoneyParser.parse(form.amount)
+        val row = state.row ?: return
+        val item = row.item
+        val amount = readAmount(form.amount, row.unit.decimals, stored = item.remaining)
         val error = when {
-            amount is MoneyParser.Result.Error -> amount.toUiText()
+            amount is MoneyParser.Result.Error -> amount.toUiText(row.unit.decimals)
             amount is MoneyParser.Result.Ok && amount.value > item.remaining -> uiText(R.string.error_payment_too_large)
             else -> null
         }

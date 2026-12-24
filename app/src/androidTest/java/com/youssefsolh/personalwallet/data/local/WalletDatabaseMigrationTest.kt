@@ -465,7 +465,7 @@ class WalletDatabaseMigrationTest {
             val cols = "(id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted, original_currency, default_currency, amount_in_default_currency, exchange_rate, destination_amount)"
             fun row(id: String, amount: String, type: String, from: String?, to: String?, deleted: Int = 0, credited: String? = null) = execSQL(
                 "INSERT INTO transactions $cols VALUES (?, 'u', ?, ?, '', 'c', ?, ?, 0, 0, NULL, 1, 1, 1, ?, 'USD', 'USD', ?, '1', ?)",
-                arrayOf(id, amount, type, from, to, deleted, amount, credited)
+                arrayOf<Any?>(id, amount, type, from, to, deleted, amount, credited)
             )
             row("in", "0.10", "INCOME", null, "cash")
             row("out", "20.00", "EXPENSE", "cash", null)

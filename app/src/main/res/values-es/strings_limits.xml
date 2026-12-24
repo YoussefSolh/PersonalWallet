@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">Usa como máximo %1$d dígitos antes del separador decimal.</string>
+    <string name="error_text_too_long">Caben como máximo %1$d caracteres. El resto se omitió.</string>
+    <string name="error_amount_too_large">No se puede guardar, porque un importe o un saldo sería demasiado grande.</string>
+    <string name="error_recurring_too_long_ago">Desde esta fecha habría que agregar más de %1$d transacciones. Elige una fecha posterior.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">Esta copia de seguridad es demasiado grande para la app.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">Con esta moneda predeterminada, un tipo de cambio sería demasiado alto o demasiado bajo. Revisa primero tus tipos de cambio.</string>
+    <string name="rates_updated_except_skipped">No se actualizó porque el nuevo tipo de cambio es muy distinto: %1$s</string>
+    <string name="rates_skipped_title">Tipos de cambio por revisar</string>
+    <string name="rates_skipped_message">El tipo de cambio en línea es muy distinto del guardado, así que se sigue usando el guardado. Comprueba cuál es el correcto.</string>
+    <string name="rates_skipped_saved">Guardado: %1$s</string>
+    <string name="rates_skipped_online">En línea: %1$s</string>
+    <string name="rates_skipped_use">Usar el tipo de cambio en línea para %1$s</string>
+    <string name="rates_skipped_used">Ahora se usa el tipo de cambio en línea para %1$s</string>
+</resources>

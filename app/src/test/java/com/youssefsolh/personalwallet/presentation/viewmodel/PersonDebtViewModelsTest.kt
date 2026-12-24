@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -29,12 +30,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
 /** The list of debts with people, one debt, and its form. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PersonDebtViewModelsTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository: PersonDebtRepository = mockk()
@@ -233,5 +238,34 @@ class PersonDebtViewModelsTest {
 
         coVerify(exactly = 1) { useCase.deletePayment("sam", "p") }
         assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+    }
+
+    @Test
+    fun `a debt in a currency without a rate is not in the totals, and they say so`() = runTest(testDispatcher) {
+        val unknown = Currency(code = "XYZ", name = "Unknown", symbol = "X", exchangeRateToDefault = BigDecimal.ZERO)
+        every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, eur, unknown))
+        debts.value = listOf(debt("sam", "60.00"), debt("eva", "20.00", currency = "XYZ"))
+        val viewModel = PersonDebtsViewModel(repository, currencyRepository)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.owedToUser).isEqualTo(BigDecimal("60.00"))
+        assertThat(state.withoutRate).containsExactly("XYZ")
+        assertThat(state.open.map { it.unit.symbol }).containsExactly("$", "X")
+    }
+
+    @Test
+    fun `everything that is left can be paid back, also when it has more decimals than can be typed`() = runTest(testDispatcher) {
+        coEvery { useCase.addPayment(any(), any(), any(), any()) } returns Result.success(Unit)
+        debts.value = listOf(debt("sam", "10.005"))
+        val viewModel = payingViewModel()
+        viewModel.start("sam")
+        advanceUntilIdle()
+        viewModel.startPayment()
+        assertThat(viewModel.uiState.value.payment?.amount).isEqualTo("10.005")
+
+        viewModel.savePayment()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { useCase.addPayment("sam", BigDecimal("10.005"), any(), any()) }
     }
 }

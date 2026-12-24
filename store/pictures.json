@@ -1,0 +1,219 @@
+{
+  "about": [
+    "The pictures Google Play needs, for a test that draws them. Paths start in store/metadata/android/<locale>/, as fastlane expects.",
+    "Sizes: https://support.google.com/googleplay/android-developer/answer/9866151",
+    "locales says what Google Play calls each language of the app: https://support.google.com/googleplay/android-developer/answer/9844778",
+    "alt is the description for screen readers that the Play Console asks for next to each picture.",
+    "website/build.py checks that no language is missing and that the texts are short enough."
+  ],
+  "locales": {
+    "en": "en-US",
+    "ar": "ar",
+    "bn": "bn-BD",
+    "es": "es-419",
+    "fr": "fr-FR",
+    "hi": "hi-IN",
+    "id": "id",
+    "pt": "pt-BR",
+    "ru": "ru-RU",
+    "zh": "zh-CN"
+  },
+  "icon": {
+    "file": "images/icon.png",
+    "width": 512,
+    "height": 512,
+    "format": "32-bit PNG",
+    "max_bytes": 1048576,
+    "shows": "The app's icon, square and without rounded corners or a shadow. The same file for every language, without words"
+  },
+  "feature_graphic": {
+    "file": "images/featureGraphic.png",
+    "width": 1024,
+    "height": 500,
+    "format": "24-bit PNG without transparency",
+    "shows": "The brand colour and the mark in the middle third. No words, so that one file serves every language, and no price, ranking or phone"
+  },
+  "screenshots": {
+    "width": 1080,
+    "height": 1920,
+    "format": "24-bit PNG without transparency",
+    "headline_height_at_most": 0.2,
+    "rules": "The app itself, in the language of the page, with sample data in a currency of that language. Nothing in the status bar but a full battery and signal. No phone around it",
+    "pictures": [
+      {
+        "id": "add_expense",
+        "file": "images/phoneScreenshots/1_add_expense.png",
+        "shows": "A new expense: the keyboard is up, the amount is typed, the suggested categories are in view",
+        "headline": {
+          "en-US": "An expense in three taps",
+          "ar": "مصروف بثلاث لمسات",
+          "bn-BD": "তিন ট্যাপেই একটি খরচ",
+          "es-419": "Un gasto en tres toques",
+          "fr-FR": "Une dépense en trois gestes",
+          "hi-IN": "तीन टैप में एक खर्च",
+          "id": "Satu pengeluaran, tiga ketukan",
+          "pt-BR": "Uma despesa em três toques",
+          "ru-RU": "Расход за три касания",
+          "zh-CN": "点三下，记一笔支出"
+        },
+        "alt": {
+          "en-US": "The form for a new expense: the amount is typed, and the suggested categories are one tap away.",
+          "ar": "نموذج مصروف جديد: المبلغ مكتوب، والفئات المقترحة على بُعد لمسة.",
+          "bn-BD": "নতুন খরচ লেখার ফর্ম: পরিমাণ লেখা আছে, প্রস্তাবিত ক্যাটাগরি এক ট্যাপেই বেছে নেওয়া যায়।",
+          "es-419": "Formulario de un gasto nuevo: el importe está escrito y las categorías sugeridas están a un toque.",
+          "fr-FR": "Formulaire d'une nouvelle dépense : le montant est saisi, les catégories proposées sont à portée de doigt.",
+          "hi-IN": "नए खर्च का फ़ॉर्म: रकम लिखी हुई है और सुझाई गई कैटेगरी एक टैप की दूरी पर हैं।",
+          "id": "Formulir pengeluaran baru: jumlah sudah diketik, kategori yang disarankan tinggal diketuk.",
+          "pt-BR": "Formulário de uma nova despesa: o valor está digitado e as categorias sugeridas estão a um toque.",
+          "ru-RU": "Форма нового расхода: сумма введена, предложенную категорию можно выбрать одним касанием.",
+          "zh-CN": "新支出的表单：金额已输入，点一下即可选择建议的分类。"
+        }
+      },
+      {
+        "id": "month",
+        "file": "images/phoneScreenshots/2_month.png",
+        "shows": "Home: the total, what was spent this month against the month before, two budgets, the latest entries",
+        "headline": {
+          "en-US": "The month at a glance",
+          "ar": "شهرك في نظرة واحدة",
+          "bn-BD": "এক নজরে পুরো মাস",
+          "es-419": "El mes de un vistazo",
+          "fr-FR": "Le mois en un coup d'œil",
+          "hi-IN": "एक नज़र में पूरा महीना",
+          "id": "Sebulan dalam sekali lihat",
+          "pt-BR": "O mês em um relance",
+          "ru-RU": "Месяц как на ладони",
+          "zh-CN": "一眼看清这个月"
+        },
+        "alt": {
+          "en-US": "The start screen with the total of all wallets, what was spent this month and the latest entries.",
+          "ar": "الشاشة الرئيسية وفيها مجموع المحافظ ومصاريف هذا الشهر وآخر المعاملات.",
+          "bn-BD": "হোম স্ক্রিনে সব ওয়ালেটের মোট, এই মাসের খরচ এবং সর্বশেষ লেনদেন।",
+          "es-419": "Pantalla de inicio con el total de las billeteras, lo gastado este mes y las últimas transacciones.",
+          "fr-FR": "Écran d'accueil avec le total des portefeuilles, les dépenses du mois et les dernières transactions.",
+          "hi-IN": "होम स्क्रीन पर सभी वॉलेट का कुल बैलेंस, इस महीने का खर्च और हाल के लेन-देन।",
+          "id": "Beranda dengan total semua dompet, pengeluaran bulan ini, dan transaksi terakhir.",
+          "pt-BR": "Tela inicial com o total das carteiras, o que foi gasto no mês e as últimas transações.",
+          "ru-RU": "Главный экран: общий баланс кошельков, расходы за месяц и последние операции.",
+          "zh-CN": "首页显示所有钱包的总额、本月支出和最近的交易。"
+        }
+      },
+      {
+        "id": "reports",
+        "file": "images/phoneScreenshots/3_reports.png",
+        "shows": "Reports for one month: income, expenses, the chart and the largest categories",
+        "headline": {
+          "en-US": "See where the money went",
+          "ar": "اعرف أين ذهب المال",
+          "bn-BD": "টাকা কোথায় গেল, দেখুন",
+          "es-419": "Mira en qué se fue el dinero",
+          "fr-FR": "Voyez où est allé l'argent",
+          "hi-IN": "देखें, पैसा कहाँ गया",
+          "id": "Lihat ke mana uang pergi",
+          "pt-BR": "Veja para onde foi o dinheiro",
+          "ru-RU": "Видно, куда ушли деньги",
+          "zh-CN": "看看钱花在了哪里"
+        },
+        "alt": {
+          "en-US": "A report of one month with income, spending, a chart and the largest categories.",
+          "ar": "تقرير شهر واحد فيه الدخل والمصاريف ورسم بياني وأكبر الفئات.",
+          "bn-BD": "এক মাসের রিপোর্ট: আয়, খরচ, একটি চার্ট এবং সবচেয়ে বড় ক্যাটাগরিগুলো।",
+          "es-419": "Informe de un mes con ingresos, gastos, un gráfico y las categorías más grandes.",
+          "fr-FR": "Rapport d'un mois avec les revenus, les dépenses, un graphique et les plus grandes catégories.",
+          "hi-IN": "एक महीने की रिपोर्ट: आय, खर्च, एक चार्ट और सबसे बड़ी कैटेगरी।",
+          "id": "Laporan satu bulan dengan pemasukan, pengeluaran, grafik, dan kategori terbesar.",
+          "pt-BR": "Relatório de um mês com receitas, despesas, um gráfico e as maiores categorias.",
+          "ru-RU": "Отчёт за месяц: доходы, расходы, диаграмма и самые крупные категории.",
+          "zh-CN": "一个月的报表，包含收入、支出、图表和金额最大的分类。"
+        }
+      },
+      {
+        "id": "debts",
+        "file": "images/phoneScreenshots/4_debts.png",
+        "shows": "Debts with people: both totals, one debt that is partly paid back, one with a date",
+        "headline": {
+          "en-US": "Who owes whom",
+          "ar": "ما لك وما عليك",
+          "bn-BD": "কে কার কাছে টাকা পাবেন",
+          "es-419": "Quién le debe a quién",
+          "fr-FR": "Qui doit à qui",
+          "hi-IN": "किस पर किसका उधार है",
+          "id": "Siapa berutang kepada siapa",
+          "pt-BR": "Quem deve a quem",
+          "ru-RU": "Кто кому должен",
+          "zh-CN": "谁欠谁，一目了然"
+        },
+        "alt": {
+          "en-US": "The list of debts with people: what others owe you and what you owe.",
+          "ar": "قائمة الديون مع الأشخاص، وفيها ما لك عند الآخرين وما عليك لهم.",
+          "bn-BD": "মানুষের সঙ্গে ধার-দেনার তালিকা: আপনি কত পাবেন আর কত দেবেন।",
+          "es-419": "Lista de deudas con personas: lo que te deben y lo que debes.",
+          "fr-FR": "Liste des dettes avec des personnes : ce qu'on vous doit et ce que vous devez.",
+          "hi-IN": "लोगों के साथ उधार की सूची: आपको कितना मिलना है और कितना देना है।",
+          "id": "Daftar utang dengan orang lain: utang kepada Anda dan utang Anda.",
+          "pt-BR": "Lista de dívidas com pessoas: o que devem a você e o que você deve.",
+          "ru-RU": "Список долгов: сколько должны вам и сколько должны вы.",
+          "zh-CN": "与他人的债务列表，显示别人欠你多少、你欠别人多少。"
+        }
+      },
+      {
+        "id": "currencies",
+        "file": "images/phoneScreenshots/5_currencies.png",
+        "shows": "Wallets in three currencies with different numbers of decimals, and their total in one",
+        "headline": {
+          "en-US": "Every currency, at your own rate",
+          "ar": "كل العملات، وبالسعر الذي تكتبه",
+          "bn-BD": "সব মুদ্রা, আপনার নিজের হারে",
+          "es-419": "Todas las monedas, con tu tipo de cambio",
+          "fr-FR": "Toutes les devises, à votre taux",
+          "hi-IN": "हर करेंसी, आपके अपने रेट पर",
+          "id": "Semua mata uang, dengan kurs Anda",
+          "pt-BR": "Todas as moedas, com a sua taxa",
+          "ru-RU": "Любая валюта по вашему курсу",
+          "zh-CN": "所有货币，汇率由你定"
+        },
+        "alt": {
+          "en-US": "Several wallets in different currencies and their total in one currency.",
+          "ar": "محافظ بعملات مختلفة ومجموعها بعملة واحدة.",
+          "bn-BD": "আলাদা আলাদা মুদ্রার কয়েকটি ওয়ালেট এবং এক মুদ্রায় সেগুলোর মোট।",
+          "es-419": "Varias billeteras en monedas distintas y su total en una sola moneda.",
+          "fr-FR": "Plusieurs portefeuilles dans des devises différentes et leur total dans une seule devise.",
+          "hi-IN": "अलग-अलग करेंसी के कई वॉलेट और एक करेंसी में उनका कुल।",
+          "id": "Beberapa dompet dalam mata uang berbeda dan totalnya dalam satu mata uang.",
+          "pt-BR": "Várias carteiras em moedas diferentes e o total delas em uma só moeda.",
+          "ru-RU": "Несколько кошельков в разных валютах и их общая сумма в одной валюте.",
+          "zh-CN": "几个不同货币的钱包，以及换算成一种货币的总额。"
+        }
+      },
+      {
+        "id": "privacy",
+        "file": "images/phoneScreenshots/6_privacy.png",
+        "shows": "The privacy screen: what stays on the phone and what leaves it",
+        "headline": {
+          "en-US": "No account, no ads, no tracking",
+          "ar": "بلا حساب ولا إعلانات ولا تتبّع",
+          "bn-BD": "অ্যাকাউন্ট, বিজ্ঞাপন, ট্র্যাকিং নেই",
+          "es-419": "Sin cuenta, sin anuncios, sin rastreo",
+          "fr-FR": "Ni compte, ni publicité, ni pistage",
+          "hi-IN": "न अकाउंट, न विज्ञापन, न ट्रैकिंग",
+          "id": "Tanpa akun, iklan, atau pelacakan",
+          "pt-BR": "Sem cadastro, anúncios ou rastreamento",
+          "ru-RU": "Без аккаунта, рекламы и слежки",
+          "zh-CN": "无账号，无广告，无跟踪"
+        },
+        "alt": {
+          "en-US": "The privacy screen, which says that the data stays on the phone and what leaves it.",
+          "ar": "شاشة الخصوصية التي تبيّن أن البيانات تبقى على الهاتف وما يخرج منه.",
+          "bn-BD": "গোপনীয়তার স্ক্রিন: ডেটা ফোনেই থাকে, আর কী ফোনের বাইরে যায় তা লেখা আছে।",
+          "es-419": "Pantalla de privacidad: explica que los datos se quedan en el teléfono y qué sale de él.",
+          "fr-FR": "Écran de confidentialité : les données restent sur le téléphone, et ce qui en sort est expliqué.",
+          "hi-IN": "प्राइवेसी स्क्रीन: डेटा फ़ोन पर ही रहता है और लिखा है कि फ़ोन से बाहर क्या जाता है।",
+          "id": "Layar privasi: data tetap di ponsel, dan apa yang keluar dari ponsel dijelaskan.",
+          "pt-BR": "Tela de privacidade: os dados ficam no celular, e o que sai dele é explicado.",
+          "ru-RU": "Экран конфиденциальности: данные остаются на телефоне, и сказано, что его покидает.",
+          "zh-CN": "隐私页面，说明数据保存在手机上，以及哪些内容会离开手机。"
+        }
+      }
+    ]
+  }
+}

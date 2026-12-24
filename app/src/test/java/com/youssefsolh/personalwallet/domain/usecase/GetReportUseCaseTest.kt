@@ -200,12 +200,33 @@ class GetReportUseCaseTest {
     }
 
     @Test
-    fun `a currency with a rate of zero does not break the report`() = runTest {
+    fun `what has no exchange rate is left out and named, never counted one to one`() = runTest {
         store.addCurrency("XXX", "0")
         store.addWallet("odd", "0", "XXX")
         put("e", TransactionType.EXPENSE, "7", "odd", "food")
 
-        assertThat(report().totalExpense).isEqualTo(BigDecimal("7.00"))
+        val onlyThat = report()
+        assertThat(onlyThat.totalExpense).isEqualTo(BigDecimal("0.00"))
+        assertThat(onlyThat.withoutRate).containsExactly("XXX")
+        // "Nothing in this period" would be wrong
+        assertThat(onlyThat.isEmpty).isFalse()
+
+        put("f", TransactionType.EXPENSE, "3", "usd", "food")
+        assertThat(report().totalExpense).isEqualTo(BigDecimal("3.00"))
+    }
+
+    @Test
+    fun `everything is rounded to the decimals of the default currency`() = runTest {
+        store.addCurrency("USD", "0.0066")
+        store.addCurrency("JPY", "1", isDefault = true, decimals = 0)
+        // Each is 151.5... JPY
+        put("a", TransactionType.EXPENSE, "1.00", "usd", "food")
+        put("b", TransactionType.EXPENSE, "1.00", "usd", "rent")
+
+        val report = report()
+        assertThat(report.categories.map { it.totalAmount }).containsExactly(BigDecimal("152"), BigDecimal("152"))
+        assertThat(report.totalExpense).isEqualTo(BigDecimal("304"))
+        assertThat(report.unit.decimals).isEqualTo(0)
     }
 
     @Test

@@ -41,8 +41,8 @@ class SetDefaultCurrencyUseCaseTest {
         val setDefault = SetDefaultCurrencyUseCase(store.currencyRepository, store.runner)
 
         setDefault("LBP").getOrThrow()
-        val hundredDollars = store.currencies.getValue("USD").toDefault(BigDecimal("100"))
-        assertEquals(BigDecimal("8950000.00"), hundredDollars.setScale(2, java.math.RoundingMode.HALF_UP))
+        val hundredDollars = store.currencies.getValue("USD").convert(BigDecimal("100"), store.currencies.getValue("LBP"))
+        assertEquals(BigDecimal("8950000.00"), hundredDollars)
 
         setDefault("USD").getOrThrow()
         val rate = store.currencies.getValue("LBP").exchangeRateToDefault

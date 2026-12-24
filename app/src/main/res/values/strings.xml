@@ -59,7 +59,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
-    <string name="startup_failed_message">Close the app and open it again. If this keeps happening, your data is still on this device; restoring a Google Drive backup after reinstalling brings it back.</string>
     <string name="recovery_title">Wallet data couldn\'t be unlocked</string>
     <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
     <string name="lock_title">Personal Wallet is locked</string>
@@ -694,9 +693,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
-    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. Data that a restore replaced is deleted after a week. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name, email address and profile photo, to tell accounts apart and to show who is signed in.</string>
+    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name and email address, to tell accounts apart and to show who is signed in.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
-    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there, and nobody else can see your backups.</string>
+    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there. Google stores the backups with your account. The app does not encrypt them, so anyone who can use your Google account can read them.</string>
     <string name="privacy_files_title">Exports and backup files</string>
     <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. These files are not encrypted, so keep them somewhere safe.</string>
     <string name="privacy_rates_title">Exchange rates</string>
@@ -704,5 +703,5 @@
     <string name="privacy_nothing_title">Nothing else</string>
     <string name="privacy_nothing_text">There is no advertising, no tracking and no crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything on the device.</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything it keeps on this device. Google Drive backups and files you saved are not deleted.</string>
 </resources>

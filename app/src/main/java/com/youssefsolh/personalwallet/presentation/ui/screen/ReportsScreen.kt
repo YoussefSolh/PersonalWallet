@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
@@ -86,6 +87,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatAxisDate
@@ -274,6 +276,7 @@ private fun ReportBody(report: Report, previous: PeriodTotals?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        WithoutRateNote(report.withoutRate)
     }
 }
 
@@ -295,7 +298,7 @@ private fun ReportCard(content: @Composable ColumnScope.() -> Unit) {
 /** The period in three numbers: what is left, what came in and what went out. */
 @Composable
 private fun SummaryCard(report: Report, previous: PeriodTotals?) {
-    val symbol = report.currencySymbol
+    val unit = report.unit
     ReportCard {
         Column(
             modifier = Modifier
@@ -309,7 +312,7 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = formatMoney(report.net, symbol),
+                text = formatMoney(report.net, unit),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -318,13 +321,13 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?) {
         AmountRow(
             color = MaterialTheme.chartColors.income,
             label = stringResource(R.string.reports_income),
-            amount = formatMoney(report.totalIncome, symbol),
+            amount = formatMoney(report.totalIncome, unit),
             note = previous?.let { changeNote(report.totalIncome, it.income) }
         )
         AmountRow(
             color = MaterialTheme.chartColors.expense,
             label = stringResource(R.string.reports_expenses),
-            amount = formatMoney(report.totalExpense, symbol),
+            amount = formatMoney(report.totalExpense, unit),
             note = previous?.let { changeNote(report.totalExpense, it.expense) },
             hollow = true
         )
@@ -403,7 +406,7 @@ private fun ReportGranularity.captionRes(): Int = when (this) {
 private fun TrendCard(report: Report) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val symbol = report.currencySymbol
+    val unit = report.unit
     var showTable by rememberSaveable { mutableStateOf(false) }
     // The selection belongs to one period; another period starts without one
     var selected by rememberSaveable(report.startDate, report.endDate) { mutableStateOf<Int?>(null) }
@@ -464,8 +467,8 @@ private fun TrendCard(report: Report) {
                     stringResource(
                         R.string.reports_trend_readout,
                         names[selectedIndex],
-                        formatMoney(report.buckets[selectedIndex].income, symbol),
-                        formatMoney(report.buckets[selectedIndex].expense, symbol)
+                        formatMoney(report.buckets[selectedIndex].income, unit),
+                        formatMoney(report.buckets[selectedIndex].expense, unit)
                     )
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -493,7 +496,7 @@ private fun LegendEntry(color: Color, label: String, hollow: Boolean = false) {
 /** The chart's numbers, one step of the period per row. */
 @Composable
 private fun TrendTable(report: Report, names: List<String>) {
-    val symbol = report.currencySymbol
+    val unit = report.unit
     Column {
         TrendTableRow(
             name = stringResource(R.string.reports_table_period),
@@ -504,8 +507,8 @@ private fun TrendTable(report: Report, names: List<String>) {
             heading = true
         )
         report.buckets.forEachIndexed { index, bucket ->
-            val income = formatMoney(bucket.income, symbol)
-            val expense = formatMoney(bucket.expense, symbol)
+            val income = formatMoney(bucket.income, unit)
+            val expense = formatMoney(bucket.expense, unit)
             val rowDescription = stringResource(R.string.reports_trend_readout, names[index], income, expense)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             TrendTableRow(
@@ -550,14 +553,14 @@ private fun CategoriesCard(report: Report) {
             // Bars are measured against the largest category, which comes first
             val largest = report.categories.first().totalAmount
             report.categories.forEach { spending ->
-                CategoryRow(spending = spending, largest = largest, symbol = report.currencySymbol)
+                CategoryRow(spending = spending, largest = largest, unit = report.unit)
             }
         }
     }
 }
 
 @Composable
-private fun CategoryRow(spending: CategorySpending, largest: BigDecimal, symbol: String) {
+private fun CategoryRow(spending: CategorySpending, largest: BigDecimal, unit: MoneyUnit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -586,7 +589,7 @@ private fun CategoryRow(spending: CategorySpending, largest: BigDecimal, symbol:
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = formatMoney(spending.totalAmount, symbol),
+                    text = formatMoney(spending.totalAmount, unit),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium
                 )

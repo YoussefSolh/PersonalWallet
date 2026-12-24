@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -24,11 +25,15 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddWalletViewModelTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: AddWalletViewModel
@@ -142,7 +147,7 @@ class AddWalletViewModelTest {
 
         val state = viewModel.uiState.value
         assertThat(state.nameError).isEqualTo(UiText.Resource(R.string.error_wallet_name_required))
-        assertThat(state.balanceError).isEqualTo(UiText.Resource(R.string.error_amount_invalid))
+        assertThat(state.balanceError).isEqualTo(UiText.Resource(R.string.error_amount_not_a_number, listOf("1,250.50")))
         assertThat(state.currencyError).isNull()
         assertThat(state.isSaved).isFalse()
         coVerify(exactly = 0) { createWalletUseCase(any(), any(), any()) }
@@ -300,5 +305,43 @@ class AddWalletViewModelTest {
         idle()
 
         coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", null, "EUR") }
+    }
+
+    @Test
+    fun `the balance has as many decimals as the chosen currency`() = runTest {
+        val kwd = Currency(code = "KWD", name = "Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.3"), decimals = 3)
+        every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, kwd))
+        coEvery { createWalletUseCase(any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Dinars")
+        viewModel.onBalanceChanged("12.345")
+        viewModel.save()
+        assertThat(viewModel.uiState.value.balanceError)
+            .isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1,250.50")))
+
+        // The number stays what it is when another currency is chosen
+        viewModel.onCurrencySelected(kwd)
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { createWalletUseCase("Dinars", BigDecimal("12.345"), "KWD") }
+    }
+
+    @Test
+    fun `a balance that does not fit the newly chosen currency is not taken over silently`() = runTest {
+        val jpy = Currency(code = "JPY", name = "Yen", symbol = "¥", exchangeRateToDefault = BigDecimal("150"), decimals = 0)
+        every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, eur, jpy))
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns false
+        viewModel.start("w1")
+        idle()
+
+        viewModel.onCurrencySelected(jpy)
+        viewModel.save()
+        idle()
+
+        assertThat(viewModel.uiState.value.balanceError)
+            .isEqualTo(UiText.Resource(R.string.error_amount_whole_only, listOf("1,250")))
+        coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any()) }
     }
 }

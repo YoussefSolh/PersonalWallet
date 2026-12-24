@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.withShownSymbols
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -20,23 +21,21 @@ class CurrencyRepositoryImpl @Inject constructor(
     private val transactionRunner: TransactionRunner
 ) : CurrencyRepository {
 
+    /** All of them at once, because the symbol of one depends on those of the others. */
     override fun getAllCurrencies(): Flow<List<Currency>> {
         return currencyDao.getAllCurrencies().map { entities ->
-            entities.map { it.toDomain() }
+            entities.map { it.toDomain() }.withShownSymbols()
         }
     }
 
-    override fun getDefaultCurrency(): Flow<Currency?> {
-        return currencyDao.getDefaultCurrency().map { it?.toDomain() }
-    }
+    override fun getDefaultCurrency(): Flow<Currency?> = getAllCurrencies().map { all -> all.firstOrNull { it.isDefault } }
 
-    override suspend fun getDefaultCurrencySync(): Currency? {
-        return currencyDao.getDefaultCurrencySync()?.toDomain()
-    }
+    override suspend fun getDefaultCurrencySync(): Currency? = getCurrencies().firstOrNull { it.isDefault }
 
-    override suspend fun getCurrencyByCode(code: String): Currency? {
-        return currencyDao.getCurrencyByCode(code)?.toDomain()
-    }
+    override suspend fun getCurrencyByCode(code: String): Currency? = getCurrencies().firstOrNull { it.code == code }
+
+    private suspend fun getCurrencies(): List<Currency> =
+        currencyDao.getAllCurrenciesSync().map { it.toDomain() }.withShownSymbols()
 
     override suspend fun insertCurrency(currency: Currency) {
         currencyDao.insertCurrency(currency.toEntity())

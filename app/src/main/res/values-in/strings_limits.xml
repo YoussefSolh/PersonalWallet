@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">Gunakan maksimal %1$d angka sebelum tanda desimal.</string>
+    <string name="error_text_too_long">Maksimal %1$d karakter. Sisanya tidak disertakan.</string>
+    <string name="error_amount_too_large">Tidak dapat disimpan karena suatu jumlah atau saldo akan menjadi terlalu besar.</string>
+    <string name="error_recurring_too_long_ago">Sejak tanggal ini ada lebih dari %1$d transaksi yang harus ditambahkan. Pilih tanggal yang lebih baru.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">Cadangan ini terlalu besar untuk aplikasi.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">Dengan mata uang utama ini, ada kurs yang akan menjadi terlalu besar atau terlalu kecil. Periksa dulu kurs Anda.</string>
+    <string name="rates_updated_except_skipped">Tidak diperbarui karena kurs barunya sangat berbeda: %1$s</string>
+    <string name="rates_skipped_title">Kurs yang perlu diperiksa</string>
+    <string name="rates_skipped_message">Kurs online sangat berbeda dari kurs tersimpan, jadi kurs tersimpan tetap digunakan. Periksa mana yang benar.</string>
+    <string name="rates_skipped_saved">Tersimpan: %1$s</string>
+    <string name="rates_skipped_online">Online: %1$s</string>
+    <string name="rates_skipped_use">Gunakan kurs online untuk %1$s</string>
+    <string name="rates_skipped_used">Kurs online untuk %1$s sekarang digunakan</string>
+</resources>

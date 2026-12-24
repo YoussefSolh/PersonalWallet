@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -29,11 +30,15 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TransferViewModelTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: TransferViewModel
@@ -250,7 +255,7 @@ class TransferViewModelTest {
         viewModel.onReceivedChanged("abc")
         assertThat(viewModel.uiState.value.receivedError).isNull()
         viewModel.save()
-        assertThat(viewModel.uiState.value.receivedError).isEqualTo(UiText.Resource(R.string.error_amount_invalid))
+        assertThat(viewModel.uiState.value.receivedError).isEqualTo(UiText.Resource(R.string.error_amount_not_a_number, listOf("1,250.50")))
 
         idle()
         coVerify(exactly = 0) { addTransactionUseCase(any()) }
@@ -340,7 +345,7 @@ class TransferViewModelTest {
         viewModel.onAmountChanged("1.2345")
         assertThat(viewModel.uiState.value.amountError).isNull()
         viewModel.save()
-        assertThat(viewModel.uiState.value.amountError).isEqualTo(UiText.Resource(R.string.error_amount_decimals, listOf(2)))
+        assertThat(viewModel.uiState.value.amountError).isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1,250.50")))
     }
 
     @Test
@@ -398,5 +403,30 @@ class TransferViewModelTest {
         idle()
 
         coVerify(exactly = 1) { addTransactionUseCase(any()) }
+    }
+
+    @Test
+    fun `each of the two amounts has the decimals of its own currency`() = runTest {
+        val yen = everyday.copy(id = "yen", name = "Yen", currency = "JPY", currencySymbol = "¥", currencyDecimals = 0)
+        val dinar = everyday.copy(id = "dinar", name = "Dinar", currency = "KWD", currencySymbol = "KD", currencyDecimals = 3)
+        val jpy = Currency(code = "JPY", name = "Yen", symbol = "¥", exchangeRateToDefault = BigDecimal("150"), decimals = 0)
+        val kwd = Currency(code = "KWD", name = "Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.3"), decimals = 3)
+        wallets.value = listOf(yen, dinar)
+        every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, jpy, kwd))
+        start(from = "yen")
+        viewModel.onToWalletSelected(dinar)
+
+        viewModel.onAmountChanged("1000.5")
+        viewModel.save()
+        assertThat(viewModel.uiState.value.amountError)
+            .isEqualTo(UiText.Resource(R.string.error_amount_whole_only, listOf("1,250")))
+
+        viewModel.onAmountChanged("1000")
+        assertThat(viewModel.uiState.value.received).isEqualTo("2.000")
+        viewModel.onReceivedChanged("1.985")
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("1000"))
+        assertThat(saved.captured.destinationAmount).isEqualTo(BigDecimal("1.985"))
     }
 }

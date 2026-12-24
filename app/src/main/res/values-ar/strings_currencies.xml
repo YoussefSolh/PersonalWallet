@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">أدخل رقمًا فقط، مثل %1$s.</string>
+    <string name="error_amount_too_many_decimals">عدد المنازل العشرية أكبر من اللازم. اكتب المبلغ هكذا: %1$s.</string>
+    <string name="error_amount_whole_only">المبالغ بهذه العملة بلا منازل عشرية. اكتب المبلغ هكذا: %1$s.</string>
+    <string name="error_amount_unclear">يمكن أن يُقرأ هذا بطريقتين. اكتب المبلغ هكذا: %1$s.</string>
+    <string name="without_rate_note">غير محسوب لعدم وجود سعر صرف: %1$s</string>
+    <string name="error_transfer_no_rate">لا يوجد سعر صرف بين هاتين العملتين. استخدم «تحويل أموال» لإدخال المبلغ الذي وصل، أو حدّد سعر الصرف في الإعدادات.</string>
+    <string name="widget_total_without">الإجمالي من دون %1$s</string>
+</resources>
