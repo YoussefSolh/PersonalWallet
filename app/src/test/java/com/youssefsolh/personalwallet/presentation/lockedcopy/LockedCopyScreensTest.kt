@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.lockedcopy
 
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.autofill.AutofillManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
@@ -51,6 +52,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowAutofillManager
 
 /** The fields for a password, with a keyboard in front of them. */
 @OptIn(ExperimentalTestApi::class)
@@ -350,5 +354,70 @@ class LockedCopyScreensTest {
         rule.waitForIdle()
         question = null
         rule.runOnIdle { assertThat(isSecure).isTrue() }
+    }
+
+    @Test
+    @Config(shadows = [NotingPasswordManager::class])
+    fun `the password manager is to forget what was typed and is not in use`() {
+        val heard = NotingPasswordManager.heard.apply { clear() }
+        var isOpen by mutableStateOf(true)
+        rule.setContent {
+            if (isOpen) BackupLockContent(state, actions, onNavigateBack = { isOpen = false })
+            question?.let { UnlockDialog(it, onAnswer = { _, _ -> }, onDismiss = { question = null }) }
+        }
+        fun leaves(leave: () -> Unit) {
+            rule.waitForIdle()
+            heard.clear()
+            leave()
+            rule.waitForIdle()
+        }
+
+        fields.onLast().performTextInput("my dog")
+        leaves { rule.onNodeWithText("Cancel").performClick() }
+        assertThat(heard).containsExactly("cancel", "commit").inOrder()
+
+        state = BackupLockUiState(lock = BackupLockState.ON)
+        for (leave in listOf<() -> Unit>(
+            { back.performClick() },
+            { rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() } }
+        )) {
+            isOpen = true
+            fields[0].performTextInput("my dog")
+            leaves(leave)
+            assertThat(isOpen).isFalse()
+            assertThat(heard).containsExactly("cancel", "commit").inOrder()
+        }
+
+        state = BackupLockUiState(lock = BackupLockState.OFF)
+        isOpen = true
+        fields[0].performTextInput(password)
+        back.performClick()
+        leaves { rule.onNodeWithText("Discard").performClick() }
+        assertThat(heard).containsExactly("cancel", "commit").inOrder()
+
+        // One that is just being saved may be kept
+        isOpen = true
+        fields[0].performTextInput(password)
+        state = state.copy(isBusy = true)
+        leaves { back.performClick() }
+        assertThat(heard).containsExactly("commit")
+    }
+}
+
+/** Notes what the phone's password manager is told. */
+@Implements(AutofillManager::class)
+class NotingPasswordManager : ShadowAutofillManager() {
+    @Implementation
+    fun commit() {
+        heard += "commit"
+    }
+
+    @Implementation
+    fun cancel() {
+        heard += "cancel"
+    }
+
+    companion object {
+        val heard = mutableListOf<String>()
     }
 }

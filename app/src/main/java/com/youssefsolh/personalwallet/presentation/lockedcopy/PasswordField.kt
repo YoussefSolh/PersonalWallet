@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.editableText
@@ -125,6 +126,20 @@ internal fun rememberPassword(name: String): TextFieldState {
 /** Lives in memory only. */
 internal class TypedPasswords : ViewModel() {
     val fields = mutableMapOf<String, TextFieldState>()
+}
+
+/**
+ * To [leave] a page or a dialog with a password that was typed and is not in use. When the last field is gone, Compose
+ * tells the phone's password manager that all is done. It would offer to save what opens nothing, even in the place of
+ * the right password, so it has to forget that before.
+ */
+@Composable
+internal fun withoutSaving(leave: () -> Unit): () -> Unit {
+    val autofill = LocalAutofillManager.current
+    return {
+        autofill?.cancel()
+        leave()
+    }
 }
 
 /** A copy of what was typed, which can be wiped after use, unlike a String. */

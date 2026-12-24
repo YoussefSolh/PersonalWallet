@@ -150,7 +150,7 @@ private fun NewPassword(state: BackupLockUiState, actions: BackupLockActions, me
     val isFirst = state.lock == BackupLockState.OFF
     // What is being saved goes on without this page, so then there is nothing to ask
     val hasChanges = !state.isBusy && (password.text.isNotEmpty() || again.text.isNotEmpty())
-    val leave = askBeforeLeaving(hasChanges, onLeave)
+    val leave = askBeforeLeaving(hasChanges, if (state.isBusy) onLeave else withoutSaving(onLeave))
     BackHandler(enabled = !isFirst) { leave() }
 
     FormPage(
@@ -211,11 +211,12 @@ private fun PasswordThereIs(
     messages: SnackbarHostState,
     onNavigateBack: () -> Unit
 ) {
+    val leave = withoutSaving(onNavigateBack)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.backup_password_title)) },
-                navigationIcon = { BackButton(onNavigateBack) },
+                navigationIcon = { BackButton(leave) },
                 expandedHeight = formBarHeight()
             )
         },
@@ -237,13 +238,13 @@ private fun PasswordThereIs(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (state.lock == BackupLockState.NEEDS_PASSWORD) KeyLost(state, actions) else LockIsOn(state, actions)
+            if (state.lock == BackupLockState.NEEDS_PASSWORD) KeyLost(state, actions, leave) else LockIsOn(state, actions, leave)
         }
     }
 }
 
 @Composable
-private fun LockIsOn(state: BackupLockUiState, actions: BackupLockActions) {
+private fun LockIsOn(state: BackupLockUiState, actions: BackupLockActions, onLeave: () -> Unit) {
     var turningOff by rememberSaveable { mutableStateOf(false) }
 
     NoteCard(
@@ -255,7 +256,7 @@ private fun LockIsOn(state: BackupLockUiState, actions: BackupLockActions) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeading(stringResource(R.string.backup_password_try_title))
             Text(stringResource(R.string.backup_password_try_text))
-            KnownPassword(state, actions, action = stringResource(R.string.backup_password_try_action))
+            KnownPassword(state, actions, action = stringResource(R.string.backup_password_try_action), onLeave)
         }
     }
     ChooseAnother(state, actions)
@@ -280,31 +281,32 @@ private fun LockIsOn(state: BackupLockUiState, actions: BackupLockActions) {
 
 /** No backups are made until the password is there again. Whoever does not know it any more can choose another. */
 @Composable
-private fun KeyLost(state: BackupLockUiState, actions: BackupLockActions) {
+private fun KeyLost(state: BackupLockUiState, actions: BackupLockActions, onLeave: () -> Unit) {
     NoteCard(
         icon = Icons.Default.Warning,
         title = stringResource(R.string.backup_password_lost_title),
         text = stringResource(R.string.backup_password_lost_text),
         container = MaterialTheme.colorScheme.errorContainer
     )
-    KnownPassword(state, actions, action = stringResource(R.string.backup_password_lost_action))
+    KnownPassword(state, actions, action = stringResource(R.string.backup_password_lost_action), onLeave)
     ChooseAnother(state, actions)
 }
 
 @Composable
 private fun ChooseAnother(state: BackupLockUiState, actions: BackupLockActions) {
-    OutlinedButton(onClick = { actions.onChoosing(true) }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = withoutSaving { actions.onChoosing(true) }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.backup_password_change))
     }
 }
 
 /** A field for the password there is, and what came out when it was tried. */
 @Composable
-private fun KnownPassword(state: BackupLockUiState, actions: BackupLockActions, action: String) {
+private fun KnownPassword(state: BackupLockUiState, actions: BackupLockActions, action: String, onLeave: () -> Unit) {
     val typed = rememberPassword("known")
     var isShown by remember { mutableStateOf(false) }
     TypingEffect(typed, onTyping = actions.onTyping)
     LaunchedEffect(state.wasRight) { if (state.wasRight == true) typed.clearText() }
+    BackHandler(enabled = typed.text.isNotEmpty(), onBack = onLeave)
     val canCheck = typed.text.isNotBlank() && !state.isBusy
     val check = { if (canCheck) actions.onCheck(typed.password()) }
 

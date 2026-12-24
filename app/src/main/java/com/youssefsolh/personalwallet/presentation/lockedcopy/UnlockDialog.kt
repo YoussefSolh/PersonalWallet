@@ -67,9 +67,11 @@ fun UnlockDialog(
     val canAnswer = typed.text.isNotBlank() && !question.isChecking
     val answer = { if (canAnswer) onAnswer(typed.password(), lockNew && question.canLockNew) }
 
+    val giveUp = withoutSaving(onDismiss)
+
     NoScreenshots()
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = giveUp,
         // Outside the dialog a finger only wants to close the keyboard
         properties = DialogProperties(dismissOnClickOutside = false, securePolicy = SecureFlagPolicy.SecureOn),
         title = { Text(stringResource(R.string.backup_unlock_title)) },
@@ -101,7 +103,7 @@ fun UnlockDialog(
             TextButton(onClick = answer, enabled = canAnswer) { Text(stringResource(R.string.backup_unlock_action)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = giveUp) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
