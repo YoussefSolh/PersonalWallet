@@ -1,0 +1,11 @@
+testDebugUnitTest
+--tests
+*HelpPicturesTest
+--tests
+*.ScreenshotTest.settings
+--tests
+*.ScreenshotTest.privacy
+--tests
+*.ScreenshotTest.startupFailed
+--tests
+*StartupFailedScreenTest

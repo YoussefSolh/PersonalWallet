@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.presentation.help.OpenSource
 import com.youssefsolh.personalwallet.presentation.help.OpenSourceContent
 import com.youssefsolh.personalwallet.presentation.help.ReportAndContactButtons
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -48,6 +49,18 @@ class HelpPicturesTest : ScreenPictures() {
     @Test
     @Config(qualifiers = "+h1700dp")
     fun helpWithLargeText() = captureLargeText("help") { Help() }
+
+    /** The page that stands in for the app when it can't open its data. */
+    @Test
+    fun startupFailedWithReport() = capture("startup_failed_report") {
+        StartupFailedContent(
+            onRetry = {},
+            onStartEmpty = {},
+            waysToGetHelp = {
+                ReportAndContactButtons(title = null, onOpenReport = {}, onContact = {}, onOpenWebsite = null)
+            }
+        )
+    }
 
     @Test
     fun whatsNew() = capture("whats_new") { WhatsNewContent(onNavigateBack = {}) }
