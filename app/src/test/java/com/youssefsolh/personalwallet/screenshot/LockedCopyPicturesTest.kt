@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
 import com.youssefsolh.personalwallet.domain.util.PasswordProblem
 import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockActions
@@ -15,6 +16,7 @@ import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockUiState
 import com.youssefsolh.personalwallet.presentation.lockedcopy.PasswordQuestion
 import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 
 /**
  * The password for backups: setting, trying and changing it, and opening a backup with it. The pictures with something
@@ -91,6 +93,23 @@ class LockedCopyPicturesTest : ScreenPictures() {
 
     @Test
     fun unlockWrongLargeText() = captureLargeText("backup_unlock_wrong") { Unlock(PasswordQuestion(wasWrong = true, canLockNew = true)) }
+
+    /** On a small phone held sideways, and in what the keyboard leaves of it. */
+    private fun captureSideways(name: String, content: @Composable () -> Unit) {
+        for ((size, qualifiers) in mapOf("sideways" to "+w640dp-h360dp-land-mdpi", "sideways_keyboard" to "+w640dp-h160dp-land-mdpi")) {
+            RuntimeEnvironment.setQualifiers(qualifiers)
+            draw("${name}_$size", ThemeMode.LIGHT, content)
+        }
+    }
+
+    @Test
+    fun isOnSideways() = captureSideways("backup_password_on") { Page(on) }
+
+    @Test
+    fun unlockSideways() = captureSideways("backup_unlock") { Unlock(PasswordQuestion(canLockNew = true)) }
+
+    @Test
+    fun unlockWrongSideways() = captureSideways("backup_unlock_wrong") { Unlock(PasswordQuestion(wasWrong = true)) }
 
     /** The row on the backup screen in its three forms. */
     @Composable
