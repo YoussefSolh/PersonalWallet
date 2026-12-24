@@ -111,8 +111,10 @@ mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
-# The Android system for the tests: 14 is the sdk in robolectric.properties, i7 belongs to Robolectric 4.18
+# The Android systems for these tests. 14 is the sdk in robolectric.properties; 17 is the newest one that
+# Robolectric 4.18 knows, with Java 21. When either changes, all these tests fail and name the file they miss
 robolectric-android = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
+robolectric-android-resources = { group = "org.robolectric", name = "android-all-instrumented", version = "17-robolectric-16653203-i7" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 

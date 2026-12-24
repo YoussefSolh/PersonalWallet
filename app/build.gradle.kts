@@ -131,12 +131,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// The Android system that Robolectric runs the tests on. It would download this by itself during
-// the tests, past Gradle's cache and without a second try when the server is busy.
-val robolectricAndroid: Configuration by configurations.creating { isTransitive = false }
+// The Android systems that Robolectric needs: the one it runs the tests on, and the newest one it
+// knows, with which it reads the app's resources. It would download them by itself during the tests,
+// past Gradle's cache and without a second try when the server is busy.
+// They are two versions of one library, so each has a configuration of its own.
+val robolectricAndroids = listOf(libs.robolectric.android, libs.robolectric.android.resources).map {
+    configurations.detachedConfiguration(dependencies.create(it.get())).apply { isTransitive = false }
+}
 
 val prepareRobolectric by tasks.registering(Copy::class) {
-    from(robolectricAndroid)
+    from(robolectricAndroids)
     into(layout.buildDirectory.dir("robolectric"))
 }
 
@@ -147,9 +151,6 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    // For the version of Robolectric and the sdk in src/test/resources/robolectric.properties.
-    // When either changes, the failing tests name the file they miss
-    robolectricAndroid(libs.robolectric.android)
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)

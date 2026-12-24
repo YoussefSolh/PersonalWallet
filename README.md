@@ -36,7 +36,7 @@ the app behaves the way it does.
 
 ## Build it
 
-You need JDK 17 or later and the Android SDK; a current Android Studio brings both. The app runs
+You need JDK 21 or later and the Android SDK; a current Android Studio brings both. The app runs
 on Android 7 (API 24) and later.
 
 ```bash
