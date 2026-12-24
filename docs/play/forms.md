@@ -311,7 +311,10 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | Replaced data 7 days, deleted entries one to two months, exports one day, five backups in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS` and the monthly check, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS` |
 | Photos of receipts are encrypted on the phone | the files next to the database, not only the database |
 | Exports are not encrypted; backups only with a password | the texts on the screens say the same |
-| The crash note holds the version of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
+| The crash note holds the time, the versions of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
+| Crash notes are deleted after 30 days | Cleared each time the app starts, not only when somebody opens the note |
+| "Delete all my data" leaves nothing on the phone | `DeviceDataCleaner` also removes photos, crash notes, exports and data that could not be opened |
+| Google may delete the backups when its permission is taken back | The app does not promise that they stay after "Disconnect", until [the test](google-cloud.md) has shown it |
 | The widget shows no amount while the app lock is on | `BalanceWidgetState.Locked` |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |
 | No advertising ID | No `com.google.android.gms.permission.AD_ID` in the finished manifest |
