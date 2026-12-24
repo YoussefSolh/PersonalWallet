@@ -37,7 +37,7 @@ class BalanceWidgetLoaderTest {
     fun setup() {
         every { userPreferences.appLockEnabled } returns flowOf(false)
         coEvery { authRepository.restoreSession() } returns
-            User(id = "u", email = "alex@example.com", displayName = "Alex", photoUrl = null, isGuest = false)
+            User(id = "u", email = "alex@example.com", displayName = "Alex", isGuest = false)
         every { currencyRepository.getAllCurrencies() } returns flowOf(
             listOf(
                 Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),

@@ -47,7 +47,7 @@ class StartupViewModelTest {
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val chores = ChoreSignal()
 
-    private val alex = User(id = "alex", email = "", displayName = null, photoUrl = null)
+    private val alex = User(id = "alex", email = "", displayName = null)
     private val weekly = AutoBackupSettings(AutoBackupInterval.WEEKLY)
 
     @Before

@@ -230,7 +230,7 @@ class WalletListViewModelTest {
 
     @Test
     fun `signed-in user is kept when the wallets reload`() = runTest {
-        val user = User(id = "u1", email = "a@example.com", displayName = "A", photoUrl = null)
+        val user = User(id = "u1", email = "a@example.com", displayName = "A")
         every { authRepository.getCurrentUser() } returns flowOf(user)
         coEvery { getAllWalletsUseCase() } returns flowOf(emptyList())
 
@@ -362,7 +362,7 @@ class WalletListViewModelTest {
         assertThat(state.totalBalance).isEqualTo(BigDecimal("-50"))
     }
 
-    private val googleUser = User(id = "google-1", email = "alex@example.com", displayName = "Alex", photoUrl = null)
+    private val googleUser = User(id = "google-1", email = "alex@example.com", displayName = "Alex")
 
     @Test
     fun `someone who was already signed in is asked about guest wallets`() = runTest(testDispatcher) {
