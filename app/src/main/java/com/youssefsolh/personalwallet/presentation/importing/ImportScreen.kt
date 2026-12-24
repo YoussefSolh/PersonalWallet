@@ -75,6 +75,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 
 /** What the import screens can ask for. */
@@ -233,8 +234,8 @@ internal fun BottomButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier
-                .fillMaxWidth()
                 .navigationBarsPadding()
+                .inTheMiddle()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .heightIn(min = 48.dp)
         ) { Text(text = text, textAlign = TextAlign.Center) }
