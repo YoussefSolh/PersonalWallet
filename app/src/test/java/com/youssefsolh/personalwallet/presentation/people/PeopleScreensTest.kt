@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.people
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -99,7 +100,8 @@ class PeopleScreensTest {
 
     @Test
     fun `the payment shows what it settles and what stays open`() {
-        rule.setContent { PersonPaymentContent(PeopleSamples.payment, PersonPaymentActions(onSave = { log += "save" }), onNavigateBack = {}) }
+        val actions = PersonPaymentActions(onSave = { log += "save" })
+        rule.setContent { PersonPaymentContent(PeopleSamples.payment, actions, onNavigateBack = {}) }
         // 75.00 for the tickets, which are due first, and 25.00 of 110.00 for what is due next
         rule.onNodeWithText("$75.00", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithText("$25.00", useUnmergedTree = true).assertIsDisplayed()
@@ -139,10 +141,9 @@ class PeopleScreensTest {
 
     @Test
     fun `the text is on the screen before it is sent`() {
+        val actions = StatementActions(onSend = { log += "send" })
         rule.setContent {
-            StatementContent(
-                PeopleSamples.statement, "Sam\nOpen: $5.00", StatementPicture.Painting, StatementActions(onSend = { log += "send" }), onNavigateBack = {}
-            )
+            StatementContent(PeopleSamples.statement, "Sam\nOpen: $5.00", StatementPicture.Painting, actions, onNavigateBack = {})
         }
         rule.onNodeWithText("Sam\nOpen: $5.00").assertIsDisplayed()
         rule.onNodeWithText("Send").assertIsEnabled().performClick()
@@ -164,11 +165,21 @@ class PeopleScreensTest {
         assertThat(log).containsExactly("Samira")
     }
 
+    /** Without the dialog around it: with a text field in one the rule never comes to rest on Robolectric. */
     @Test
-    fun `the name is typed in a dialog, and joining two people is a question of its own`() {
-        rule.setContent { RenameDialogs(PeopleSamples.rename, isBusy = false, PersonActions(onNewNameChanged = { log += it })) }
+    fun `the name is typed into one field`() {
+        rule.setContent { Column { RenameFields(PeopleSamples.rename, PersonActions(onNewNameChanged = { log += it })) } }
         rule.onNode(hasSetTextAction()).performTextReplacement("Sami")
         assertThat(log).containsExactly("Sami")
-        rule.onNodeWithText("Put both together?").assertDoesNotExist()
+    }
+
+    @Test
+    fun `putting two people together is a question of its own`() {
+        val actions = PersonActions(onJoin = { log += "join" }, onDontJoin = { log += "back" })
+        rule.setContent { RenameDialogs(PeopleSamples.renameJoins, hasNewName = true, isBusy = false, actions) }
+        rule.onNodeWithText("There are debts with Samuel already.", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.onNodeWithText("Put together").performClick()
+        assertThat(log).containsExactly("back", "join").inOrder()
     }
 }

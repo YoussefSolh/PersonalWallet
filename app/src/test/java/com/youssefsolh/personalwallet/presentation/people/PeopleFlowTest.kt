@@ -212,22 +212,21 @@ class PeopleFlowTest {
     }
 
     @Test
-    fun `two names for one person are put together after a question`() {
+    fun `an amount that was typed is not lost without a question`() {
         openDebts()
-        tap(line("Sammy, Owes you, $12.00"))
-        tap(button(R.string.person_rename))
-        waitFor(hasSetTextAction())
-        rule.onNode(hasSetTextAction()).performTextReplacement("sam")
-        tap(button(R.string.action_save))
-        waitFor(hasText(name(R.string.person_join_title)))
-        tap(button(R.string.person_join))
-
-        waitFor(hasText(name(R.string.person_renamed)))
-        waitFor(hasText("Books") and hasClickAction())
-        waitFor(hasText("Lunch") and hasClickAction())
+        tap(line("Sam, Owes you, $50.00"))
+        tap(button(R.string.debt_payment_add))
+        val amount = hasSetTextAction() and hasText(name(R.string.transaction_amount_label))
+        waitFor(amount)
+        rule.onNode(amount).performTextReplacement("70")
         back()
-        waitFor(line("Sam, Owes you, $62.00"))
-        rule.onNode(line("Sammy")).assertDoesNotExist()
+        waitFor(hasText(name(R.string.discard_title)))
+        tap(button(R.string.discard_keep))
+        waitFor(hasText("$10.00 stays open"))
+        back()
+        tap(button(R.string.discard_confirm))
+        waitFor(hasText(name(R.string.person_difference_owes_you)))
+        assertThat(balance()).isEquivalentAccordingToCompareTo(BigDecimal("100"))
     }
 
     @Test

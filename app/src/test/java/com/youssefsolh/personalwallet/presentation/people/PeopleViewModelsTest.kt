@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.people
 
-import android.annotation.SuppressLint
 import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
@@ -22,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.screenshot.SampleData
 import com.youssefsolh.personalwallet.testutil.LocaleRule
+import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -56,7 +56,9 @@ class PeopleViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val debts = MutableStateFlow<List<PersonDebtWithPayments>>(emptyList())
     private val repository: PersonDebtRepository = mockk { coEvery { getAll() } returns debts }
-    private val currencies: CurrencyRepository = mockk { every { getAllCurrencies() } returns flowOf(listOf(SampleData.usd, SampleData.eur)) }
+    private val currencies: CurrencyRepository = mockk {
+        every { getAllCurrencies() } returns flowOf(listOf(SampleData.usd, SampleData.eur))
+    }
     private val photos: AttachmentRepository = mockk { every { observeRecordsWithPhotos() } returns flowOf(setOf("tickets")) }
     private val getWallets: GetAllWalletsUseCase = mockk { coEvery { this@mockk() } returns flowOf(SampleData.wallets) }
     private val useCase: PersonDebtUseCase = mockk()
@@ -72,7 +74,9 @@ class PeopleViewModelsTest {
         paid: String? = null,
         transactionId: String? = "t"
     ) = PersonDebtWithPayments(
-        PersonDebt(id, person, direction, BigDecimal(amount), currency, date = 1, dueDate = dueDate, transactionId = transactionId, createdAt = 1),
+        PersonDebt(
+            id, person, direction, BigDecimal(amount), currency, date = 1, dueDate = dueDate, transactionId = transactionId, createdAt = 1
+        ),
         listOfNotNull(paid?.let { DebtPayment("p-$id", id, BigDecimal(it), date = 2) })
     )
 
@@ -165,7 +169,7 @@ class PeopleViewModelsTest {
         assertThat(viewModel.state.message).isEqualTo(UiText.Resource(R.string.person_renamed))
 
         // Android closes the app and opens the page again, with the name it was opened with
-        val again = page(savedState)
+        val again = page(savedState.afterProcessDeath())
         advanceUntilIdle()
         assertThat(again.state.name).isEqualTo("Sami")
     }
@@ -230,15 +234,10 @@ class PeopleViewModelsTest {
         viewModel.startRenaming()
         viewModel.onNewNameChanged("Sami")
 
-        val again = page(savedState.afterBreak())
+        val again = page(savedState.afterProcessDeath())
         advanceUntilIdle()
         assertThat(again.state.rename?.text).isEqualTo("Sami")
     }
-
-    /** The handle a view model gets after Android closed the app and the user came back. */
-    @SuppressLint("RestrictedApi")
-    private fun SavedStateHandle.afterBreak(): SavedStateHandle =
-        SavedStateHandle.createHandle(savedStateProvider().saveState(), null)
 
     @Test
     fun `the last payment can be taken back from the page`() = runTest(dispatcher) {
@@ -398,15 +397,18 @@ class PeopleViewModelsTest {
     }
 
     @Test
-    fun `a payment that fails says why, and can be tried again`() = runTest(dispatcher) {
-        coEvery { useCase.addPayments(any(), any(), any()) } returns
-            Result.failure(DomainException(DomainError.WALLET_NOT_FOUND)) andThen Result.success(emptyList())
+    fun `a payment that fails says why, and can be tried again with what is open by then`() = runTest(dispatcher) {
+        coEvery { useCase.addPayments(any(), any(), any()) } coAnswers {
+            debts.value = listOf(debt("tickets", "60.00", paid = "20.00"))
+            Result.failure(DomainException(DomainError.WALLET_NOT_FOUND))
+        } andThen Result.success(emptyList())
         val viewModel = form()
         advanceUntilIdle()
         viewModel.save()
         advanceUntilIdle()
         assertThat(viewModel.state.message).isEqualTo(UiText.Resource(R.string.error_wallet_not_found))
         assertThat(viewModel.state.isSaved).isFalse()
+        assertThat(viewModel.state.amount).isEqualTo("40.00")
         viewModel.clearMessage()
         viewModel.save()
         advanceUntilIdle()
@@ -436,6 +438,21 @@ class PeopleViewModelsTest {
     }
 
     @Test
+    fun `the form does not change before the user's eyes while it is saved`() = runTest(dispatcher) {
+        coEvery { useCase.addPayments(any(), any(), any()) } coAnswers {
+            debts.value = listOf(debt("lunch", "20.00", paid = "15.00"))
+            Result.success(emptyList())
+        }
+        val viewModel = form()
+        advanceUntilIdle()
+        viewModel.onAmountChanged("75")
+        val before = viewModel.state
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(viewModel.state).isEqualTo(before.copy(isSaved = true))
+    }
+
+    @Test
     fun `the form is there again after a break`() = runTest(dispatcher) {
         val savedState = SavedStateHandle()
         val viewModel = form(savedState = savedState)
@@ -446,11 +463,22 @@ class PeopleViewModelsTest {
         viewModel.onDatePicked(1_773_532_800_000L)
         val date = viewModel.state.date
 
-        val again = form(savedState = savedState.afterBreak())
+        val again = form(savedState = savedState.afterProcessDeath())
         advanceUntilIdle()
         assertThat(again.state.side).isEqualTo(PaymentSide("USD", BORROWED))
         assertThat(again.state.amount).isEqualTo("7.5")
         assertThat(again.state.wallet).isNull()
         assertThat(again.state.date).isEqualTo(date)
+    }
+
+    @Test
+    fun `what the form suggests by itself follows the debts, also after a break`() = runTest(dispatcher) {
+        val savedState = SavedStateHandle()
+        form(savedState = savedState)
+        advanceUntilIdle()
+        debts.value = listOf(debt("tickets", "60.00", paid = "10.00"))
+        val again = form(savedState = savedState.afterProcessDeath())
+        advanceUntilIdle()
+        assertThat(again.state.amount).isEqualTo("50.00")
     }
 }

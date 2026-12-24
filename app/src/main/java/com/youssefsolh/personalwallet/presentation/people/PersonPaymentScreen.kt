@@ -4,34 +4,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,17 +39,16 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.PaidDebt
 import com.youssefsolh.personalwallet.domain.util.PaymentPlan
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import java.math.BigDecimal
@@ -83,11 +72,9 @@ fun PersonPaymentScreen(
     viewModel: PersonPaymentViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     LaunchedEffect(name, settlesUp) { viewModel.start(name, settlesUp) }
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) currentOnNavigateBack()
-    }
+    GoOnWhenSaved(state.isSaved, onNavigateBack)
 
     val actions = remember(viewModel) {
         PersonPaymentActions(
@@ -99,70 +86,51 @@ fun PersonPaymentScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    PersonPaymentContent(state = state.copy(settlesUp = settlesUp), actions = actions, onNavigateBack = onNavigateBack)
+    PersonPaymentContent(
+        state = state.copy(settlesUp = settlesUp),
+        actions = actions,
+        onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack)
+    )
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PersonPaymentContent(state: PersonPaymentUiState, actions: PersonPaymentActions, onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     val title = stringResource(if (state.settlesUp) R.string.settle_up else R.string.debt_payment_add)
+    val plan = state.plan
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { BackButton(onNavigateBack) }) },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        when {
-            state.loadError != null -> ErrorState(message = state.loadError.asString(), modifier = Modifier.padding(padding))
-
-            state.isLoading -> LoadingState(Modifier.padding(padding))
-
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PersonHeading(state.name)
-                if (state.settlesUp) {
-                    Text(
-                        text = stringResource(R.string.settle_up_message),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (state.sides.size > 1) Sides(state, actions.onSideSelected)
-                val plan = state.plan
-                if (state.settlesUp) {
-                    if (plan != null) Difference(state, plan)
-                } else {
-                    AmountField(
-                        value = state.amount,
-                        onValueChange = actions.onAmountChanged,
-                        label = stringResource(R.string.transaction_amount_label),
-                        unit = state.unit,
-                        error = state.amountError,
-                        hint = stringResource(R.string.person_payment_open, formatMoney(state.open, state.unit)),
-                        imeAction = ImeAction.Done
-                    )
-                }
-                // Without money that changes hands no wallet is needed
-                if (!state.settlesUp || plan != null && plan.amount.signum() > 0) WalletField(state, actions.onWalletSelected)
-                DateField(state.date, actions.onDatePicked)
-                if (plan != null) Preview(state, plan)
-                SubmitButton(
-                    text = title,
-                    onClick = actions.onSave,
-                    busy = state.isSaving || state.isSaved,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
+    FormPage(
+        title = title,
+        onNavigateBack = onNavigateBack,
+        button = FormButton(text = title, onClick = actions.onSave, isBusy = state.isSaving || state.isSaved),
+        messages = snackbarHostState,
+        isLoading = state.isLoading,
+        loadError = state.loadError
+    ) {
+        PersonHeading(state.name)
+        if (state.settlesUp) {
+            Text(text = stringResource(R.string.settle_up_message), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (state.sides.size > 1) Sides(state, actions.onSideSelected)
+        if (state.settlesUp) {
+            if (plan != null) Difference(state, plan)
+        } else {
+            AmountField(
+                value = state.amount,
+                onValueChange = actions.onAmountChanged,
+                label = stringResource(R.string.transaction_amount_label),
+                unit = state.unit,
+                error = state.amountError,
+                hint = stringResource(R.string.person_payment_open, formatMoney(state.open, state.unit)),
+                imeAction = ImeAction.Done
+            )
+        }
+        // Without money that changes hands no wallet is needed
+        if (!state.settlesUp || plan != null && plan.amount.signum() > 0) WalletField(state, actions.onWalletSelected)
+        DateField(state.date, actions.onDatePicked)
+        if (plan != null) Preview(state, plan)
     }
 }
 

@@ -57,7 +57,8 @@ object PeopleSamples {
                 createdAt = date, updatedAt = date
             ),
             payments = payments.mapIndexed { index, (paid, paidDaysAgo) ->
-                DebtPayment("$id-$index", id, BigDecimal(paid), NOW - paidDaysAgo * DAY, "t-$id-$index", createdAt = NOW - paidDaysAgo * DAY)
+                val paidOn = NOW - paidDaysAgo * DAY
+                DebtPayment("$id-$index", id, BigDecimal(paid), paidOn, "t-$id-$index", createdAt = paidOn)
             }
         )
     }
