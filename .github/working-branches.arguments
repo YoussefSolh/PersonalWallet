@@ -1,0 +1,6 @@
+testDebugUnitTest
+--continue
+--tests
+*ScreenshotTest.privacy*
+--tests
+*MainActivityTest
