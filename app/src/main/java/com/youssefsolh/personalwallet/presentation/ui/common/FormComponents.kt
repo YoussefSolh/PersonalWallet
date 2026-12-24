@@ -28,6 +28,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -115,10 +117,13 @@ fun PickerField(
                     role = Role.DropdownList
                     if (errorText != null) error(errorText)
                 },
-            border = if (errorText != null) {
-                BorderStroke(2.dp, MaterialTheme.colorScheme.error)
-            } else {
-                CardDefaults.outlinedCardBorder(enabled)
+            // The same frame as a text field
+            shape = OutlinedTextFieldDefaults.shape,
+            colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent),
+            border = when {
+                errorText != null -> BorderStroke(2.dp, MaterialTheme.colorScheme.error)
+                enabled -> BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                else -> CardDefaults.outlinedCardBorder(enabled = false)
             }
         ) {
             Row(

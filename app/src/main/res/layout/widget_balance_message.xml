@@ -48,7 +48,8 @@
             android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:gravity="start|top"
-            android:maxLines="3"
+            android:includeFontPadding="false"
+            android:maxLines="2"
             android:textAlignment="viewStart"
             android:textColor="@color/on_brand"
             android:textSize="14sp" />

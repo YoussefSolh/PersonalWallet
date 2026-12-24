@@ -137,7 +137,8 @@ fun SettingsScreen(
             onSignOut = viewModel::signOut,
             onDeleteAllData = viewModel::deleteAllData,
             onMessageShown = viewModel::clearMessage
-        )
+        ),
+        wallpaperColorsRow = { WallpaperColorsRow() }
     )
 }
 
@@ -148,7 +149,8 @@ fun SettingsContent(
     state: SettingsUiState,
     lockAvailable: Boolean,
     actions: SettingsActions,
-    language: AppLanguage? = null
+    language: AppLanguage? = null,
+    wallpaperColorsRow: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
@@ -233,6 +235,7 @@ fun SettingsContent(
                 enabled = lockAvailable,
                 onCheckedChange = actions.onAppLockToggled
             )
+            wallpaperColorsRow()
 
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_data))
@@ -370,7 +373,7 @@ private fun SettingsRow(
 }
 
 @Composable
-private fun SettingsSwitchRow(
+internal fun SettingsSwitchRow(
     title: String,
     subtitle: String,
     checked: Boolean,
