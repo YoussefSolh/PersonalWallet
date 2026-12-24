@@ -544,6 +544,7 @@ abstract class WalletDatabase : RoomDatabase() {
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 Log.i(TAG, "Starting MIGRATION_6_7: Adding destination_amount to transactions")
+                KnownTable.VERSION_6.forEach { it.restore(database) }
                 database.execSQL("ALTER TABLE transactions ADD COLUMN destination_amount TEXT")
 
                 // Same-currency transfers credited exactly the transferred amount
