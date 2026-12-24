@@ -35,6 +35,7 @@
 
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
+        <item>Toutes les devises du monde. Recherchez-les par nom, code ou pays.</item>
         <item>Aide : des réponses aux questions courantes, dans les Paramètres.</item>
         <item>Si l\'application se ferme de façon inattendue, vous pouvez envoyer un rapport. Vous le lisez d\'abord, et rien n\'est envoyé automatiquement.</item>
     </string-array>

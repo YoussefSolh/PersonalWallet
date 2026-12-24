@@ -10,6 +10,11 @@ What each version means for the people who use the app. The form follows
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
+- Help in the settings: answers to common questions, what is new in each version, and a way to write
+  to the maker of the app.
+- If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
+  itself.
+- The licenses of all open-source software in the app.
 
 ### Changed
 

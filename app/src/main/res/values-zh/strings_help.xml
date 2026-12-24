@@ -35,6 +35,7 @@
 
     <string name="about_version">版本 %1$s</string>
     <string-array name="whats_new_0_3_0">
+        <item>世界上的任何货币。可按名称、代码或国家查找。</item>
         <item>帮助：在“设置”中查看常见问题解答。</item>
         <item>如果应用意外关闭，你可以发送报告。发送前你会先看到全部内容，应用不会自动发送任何信息。</item>
     </string-array>

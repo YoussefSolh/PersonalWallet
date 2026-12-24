@@ -12,7 +12,9 @@ release, then what can't be taken back, what to do when a release is bad, and wh
 2. **Write the changelog.** In `CHANGELOG.md`, turn "Unreleased" into `## [0.4.0] - 2027-01-17` and
    put a new, empty "Unreleased" above it. Say what changes for the people who use the app, one line
    for each change, because GitHub shows every line break. The text goes into the GitHub release and,
-   shortened to 500 characters per language, into "What's new" in the store.
+   shortened to 500 characters per language, into "What's new" in the store. The app has a list of
+   its own, under Settings > What's new. A version with new functions needs an entry there, in
+   `WhatsNew.kt` and in `strings_help.xml` of every language; a test fails without it.
 
 3. **Look for a changed database.** `git diff --stat v0.3.1 -- app/schemas` lists a new file if the
    database has changed since that release. If so, the new release contains this change and only
@@ -175,6 +177,12 @@ file `keystore.properties` in the project folder, which git ignores, or set `REL
 `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Without them
 `assembleRelease` uses the debug key, which is only good for tests. `VERSION_CODE` sets the version
 code.
+
+## Once: the addresses in the app
+
+`gradle.properties` has three empty lines for the ways in which people reach you: `app.supportEmail`,
+`app.website` and `app.sourceUrl`. Fill them in before the first release. While they are empty the
+app has no "Contact" and no links to the privacy policy and to the source code.
 
 ## Once: Google
 

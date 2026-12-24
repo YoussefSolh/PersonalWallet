@@ -35,6 +35,7 @@
 
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_3_0">
+        <item>Cualquier moneda del mundo. Búscala por nombre, código o país.</item>
         <item>Ayuda: respuestas a preguntas frecuentes, en Ajustes.</item>
         <item>Si la app se cierra de forma inesperada, puedes enviar un informe. Antes lo lees tú, y nada se envía por sí solo.</item>
     </string-array>
