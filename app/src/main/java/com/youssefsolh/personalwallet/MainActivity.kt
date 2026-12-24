@@ -44,7 +44,9 @@ import com.youssefsolh.personalwallet.ui.StartScreenCondition
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -80,8 +82,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // When the app crashed right after the last two starts, its report comes before everything else
         if (CrashReportActivity.comesFirst(this)) return
-        // Started afresh, so nothing is awaited from the camera any more. What it left is not encrypted
-        if (savedInstanceState == null) pictureInbox.clear()
+        // Asked for here and not first by the screen: the database opens while the screen is being built
+        val startup = startupViewModel.state
+        if (savedInstanceState == null) clearPictureInbox()
         startScreen.setKeepOnScreenCondition(StartScreenCondition())
         blockScreenshots(true)
         lifecycleScope.launch {
@@ -99,7 +102,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val look by lookSettings.look.collectAsState()
 
-            val startupState by startupViewModel.state.collectAsState()
+            val startupState by startup.collectAsState()
             val unlocked by AppLock.unlocked.collectAsState()
 
             // Remembers which screen was open, and what was typed there, while the lock screen is shown
@@ -133,7 +136,7 @@ class MainActivity : AppCompatActivity() {
                             is StartupState.Ready -> {
                                 // Read after the database has been opened, so a recovery from this launch is included
                                 LaunchedEffect(Unit) {
-                                    recoveryNotice = DatabaseRecovery.pendingNotice(this@MainActivity)
+                                    recoveryNotice = withContext(Dispatchers.IO) { DatabaseRecovery.pendingNotice(this@MainActivity) }
                                 }
                                 appStateHolder.SaveableStateProvider("app") {
                                     WalletApp(needsSetUp = state.needsSetUp, isFirstShow = startupViewModel::takeFirstShow)
@@ -152,6 +155,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Started afresh, so nothing is awaited from the camera any more. What it left is not encrypted. */
+    private fun clearPictureInbox() {
+        val start = System.currentTimeMillis()
+        lifecycleScope.launch(Dispatchers.IO) { pictureInbox.clear(writtenBefore = start) }
     }
 
     /**
