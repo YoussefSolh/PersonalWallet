@@ -19,7 +19,8 @@ What each version means for the people who use the app. The form follows
   files of ten other apps, and shows everything before it is added. The last import can be undone.
 - "Export everything" puts your data into one file, as tables that every spreadsheet app opens:
   transactions, wallets, savings goals, budgets, recurring transactions, debts with their payments,
-  categories and currencies. You choose the time and the wallets, and whether photos come along.
+  categories and currencies. You choose the time and the wallets, and whether photos come along. The
+  app can import the transactions from this file again.
 - An expense takes an amount, a tap on a category and Done. The form opens with today's date, the
   wallet you used last and the categories you use most.
 - What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
@@ -64,8 +65,8 @@ What each version means for the people who use the app. The form follows
   Planning tab. When the phone is turned, the tabs are at the side.
 - Debts with people are kept apart from transfers between your own wallets.
 - The CSV file of a wallet has its column names in your language and fits the spreadsheets of your
-  region. Main and subcategory stand in columns of their own, a transfer names the other wallet, and
-  the app can import the file again.
+  region. Main category and subcategory have a column each, and the detailed file also names the
+  other wallet of a transfer. The app can import these files again, too.
 - Screens change faster.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
