@@ -34,10 +34,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /**
@@ -90,7 +90,7 @@ fun HelpContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.help_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { PageTitle(stringResource(R.string.help_title)) },
                 navigationIcon = { BackButton(onNavigateBack) }
             )
         }

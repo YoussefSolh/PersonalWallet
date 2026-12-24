@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -92,7 +92,7 @@ fun ReportAndContactButtons(
             )
         }
         actions.forEach { (label, action) ->
-            OutlinedButton(onClick = { action?.invoke() }, modifier = Modifier.heightIn(min = 48.dp)) {
+            QuietButton(onClick = { action?.invoke() }, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(label))
             }
         }

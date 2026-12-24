@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -20,6 +19,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.help.Website
 import com.youssefsolh.personalwallet.presentation.help.rememberPage
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
@@ -49,7 +49,7 @@ fun PrivacyScreen(onNavigateBack: () -> Unit) {
                 Text(text = stringResource(text), style = MaterialTheme.typography.bodyMedium)
             }
             rememberPage(Website.PRIVACY)?.let { openPolicy ->
-                OutlinedButton(onClick = openPolicy) { Text(stringResource(R.string.privacy_full_policy)) }
+                QuietButton(onClick = openPolicy) { Text(stringResource(R.string.privacy_full_policy)) }
             }
         }
     }

@@ -26,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -84,6 +83,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.LocalFormProblems
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SaveButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
@@ -471,7 +471,7 @@ private fun DescriptionField(
 
 @Composable
 private fun RepeatButton(onClick: () -> Unit) {
-    OutlinedButton(
+    QuietButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()

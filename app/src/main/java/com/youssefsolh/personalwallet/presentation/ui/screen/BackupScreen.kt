@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,6 +66,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -236,7 +236,7 @@ fun BackupContent(
             BackupCard(stringResource(R.string.restore_start_title)) {
                 Text(stringResource(R.string.restore_message))
                 Hint(stringResource(R.string.backup_newest_kept, BackupRepository.KEEP_BACKUPS))
-                OutlinedButton(onClick = actions.onRestore, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                QuietButton(onClick = actions.onRestore, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                     ButtonLabel(R.string.restore_choose)
                 }
             }
@@ -305,7 +305,7 @@ private fun UndoCard(state: BackupUiState, enabled: Boolean, onUndo: () -> Unit)
     var confirming by rememberSaveable { mutableStateOf(false) }
     BackupCard(stringResource(R.string.restore_undo_title)) {
         Text(stringResource(R.string.restore_undo_message, formatDateTime(restoredAt), BackupRepository.KEEP_REPLACED_DATA_DAYS))
-        OutlinedButton(onClick = { confirming = true }, enabled = enabled) { Text(stringResource(R.string.restore_undo_action)) }
+        QuietButton(onClick = { confirming = true }, enabled = enabled) { Text(stringResource(R.string.restore_undo_action)) }
     }
     if (confirming) {
         ConfirmDialog(
@@ -331,7 +331,7 @@ private fun PhotoReturnCard(state: BackupUiState, onTryAgain: () -> Unit) {
         val problem = state.photoReturn.problem
         if (problem != null) {
             InlineError(uiText(problem.messageRes()))
-            OutlinedButton(onClick = onTryAgain) { Text(stringResource(R.string.action_retry)) }
+            QuietButton(onClick = onTryAgain) { Text(stringResource(R.string.action_retry)) }
         } else if (state.photoReturn.isOnlyOverWifi) {
             Hint(stringResource(R.string.photos_wait_for_wifi))
         }
@@ -345,7 +345,7 @@ private fun FolderCard(state: BackupUiState, isOnlyOnThisPhone: Boolean, enabled
         if (folder == null) {
             Text(stringResource(R.string.backup_folder_message))
             if (!state.isLocked) Hint(stringResource(R.string.backup_folder_not_encrypted))
-            OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            QuietButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 ButtonLabel(R.string.backup_folder_choose)
             }
         } else {
@@ -368,11 +368,11 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boo
     val problem = state.folder.shownProblem?.takeIf { !state.isToldAtTheTop(BackupPlace.FOLDER, it.reason) }
     PlaceProblems(problem, state, state.folder)
     if (problem?.reason in SOLVED_BY_CHOOSING_AGAIN) {
-        OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        QuietButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             ButtonLabel(R.string.backup_folder_choose_again)
         }
     }
-    OutlinedButton(onClick = actions.onBackUpToFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+    QuietButton(onClick = actions.onBackUpToFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         ButtonLabel(R.string.backup_now)
     }
     IntervalChoice(state.folder.settings.interval, actions.onFolderIntervalSelected)
@@ -408,7 +408,7 @@ private fun DriveCard(state: BackupUiState, enabled: Boolean, actions: BackupAct
                 Text(stringResource(R.string.drive_auto_stopped), color = MaterialTheme.colorScheme.error)
             }
             Text(stringResource(R.string.drive_connect_message))
-            OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            QuietButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 ButtonLabel(R.string.drive_connect)
             }
         } else {
@@ -431,7 +431,7 @@ private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boole
         !state.isToldAtTheTop(BackupPlace.DRIVE, DomainError.DRIVE_PERMISSION_NEEDED) ->
             DrivePermission(enabled, onAllow = actions.onConnectDrive)
     }
-    OutlinedButton(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+    QuietButton(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         ButtonLabel(R.string.backup_now)
     }
     IntervalChoice(state.drive.settings.interval, actions.onDriveIntervalSelected)
@@ -525,7 +525,7 @@ private fun FileCard(state: BackupUiState, enabled: Boolean, onSave: () -> Unit)
         Text(stringResource(if (state.isLocked) R.string.backup_file_message_locked else R.string.backup_file_message))
         if (state.hasPhotos && !state.isLocked) Text(stringResource(R.string.backup_file_with_photos))
         state.lastFile?.let { Hint(stringResource(R.string.backup_file_last, formatDateTime(it))) }
-        OutlinedButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        QuietButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             ButtonLabel(R.string.backup_file_save)
         }
     }
@@ -538,7 +538,7 @@ private fun OtherAccountCards(accounts: List<OtherAccount>, enabled: Boolean, ac
     accounts.forEach { account ->
         BackupCard(stringResource(R.string.other_data_title)) {
             Text(stringResource(R.string.other_data_message, account.walletCount, formatDate(account.lastChange)))
-            OutlinedButton(onClick = { actions.onSaveOtherData(account.owner) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            QuietButton(onClick = { actions.onSaveOtherData(account.owner) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 ButtonLabel(R.string.other_data_save)
             }
             TextButton(onClick = { deletingOwner = account.owner }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {

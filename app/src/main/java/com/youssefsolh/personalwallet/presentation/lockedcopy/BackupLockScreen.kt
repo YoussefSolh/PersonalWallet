@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -70,6 +69,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
@@ -293,7 +293,7 @@ private fun KeyLost(state: BackupLockUiState, actions: BackupLockActions) {
 
 @Composable
 private fun ChooseAnother(state: BackupLockUiState, actions: BackupLockActions) {
-    OutlinedButton(onClick = { actions.onChoosing(true) }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) {
+    QuietButton(onClick = { actions.onChoosing(true) }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.backup_password_change))
     }
 }

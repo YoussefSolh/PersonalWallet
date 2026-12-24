@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,7 +58,7 @@ fun RateSection(
         if (rate.isFetching) {
             ProgressRow(stringResource(R.string.rates_updating))
         } else {
-            OutlinedButton(onClick = onFetch) { Text(stringResource(R.string.currency_rate_fetch)) }
+            QuietButton(onClick = onFetch) { Text(stringResource(R.string.currency_rate_fetch)) }
         }
         rate.fetchedAt?.let { time ->
             Text(

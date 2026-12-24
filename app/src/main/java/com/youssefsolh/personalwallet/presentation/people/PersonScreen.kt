@@ -70,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
@@ -141,7 +142,7 @@ fun PersonContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { PageTitle(state.name) },
                 navigationIcon = { BackButton(navigation.onBack) },
                 actions = {
                     if (person != null) {

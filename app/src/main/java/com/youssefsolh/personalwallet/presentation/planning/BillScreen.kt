@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
@@ -125,7 +125,7 @@ fun BillContent(state: BillUiState, actions: BillActions, onNavigateBack: () -> 
             }
         },
         belowButton = {
-            OutlinedButton(
+            QuietButton(
                 onClick = actions.onSkip,
                 enabled = !state.isSaving && !state.isDone,
                 modifier = Modifier

@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -68,6 +67,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
@@ -318,7 +318,7 @@ private fun LastImportCard(last: UndoableImport, enabled: Boolean, onUndo: () ->
                 )
             }
         }
-        OutlinedButton(onClick = onUndo, enabled = enabled) { Text(stringResource(R.string.import_undo)) }
+        QuietButton(onClick = onUndo, enabled = enabled) { Text(stringResource(R.string.import_undo)) }
     }
 }
 
@@ -369,7 +369,7 @@ private fun SavingStep(progress: Float?, onStop: () -> Unit, modifier: Modifier)
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        OutlinedButton(onClick = onStop) { Text(stringResource(R.string.action_cancel)) }
+        QuietButton(onClick = onStop) { Text(stringResource(R.string.action_cancel)) }
     }
 }
 
@@ -395,7 +395,7 @@ private fun DoneStep(state: ImportUiState, actions: ImportActions, modifier: Mod
             Button(onClick = actions.onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_done))
             }
-            OutlinedButton(onClick = actions.onStartOver, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            QuietButton(onClick = actions.onStartOver, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.import_another))
             }
             if (state.lastImport != null) TextButton(onClick = { isUndoing = true }) { Text(stringResource(R.string.import_undo)) }

@@ -15,7 +15,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -39,6 +38,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
@@ -137,7 +137,7 @@ private fun MismatchCard(mismatch: BalanceMismatch, enabled: Boolean, actions: B
                 FilledTonalButton(onClick = { actions.onKeepBalance(wallet.id) }, enabled = enabled) {
                     Text(stringResource(R.string.balance_check_keep, shown))
                 }
-                OutlinedButton(onClick = { actions.onUseHistory(wallet.id) }, enabled = enabled) {
+                QuietButton(onClick = { actions.onUseHistory(wallet.id) }, enabled = enabled) {
                     Text(stringResource(R.string.balance_check_change, calculated))
                 }
             }

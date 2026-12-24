@@ -14,7 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -56,6 +55,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -164,7 +164,7 @@ fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActi
             BackupCard(stringResource(R.string.backup_drive_title)) {
                 if (state.driveAccount == null) {
                     Text(stringResource(R.string.restore_start_drive_message))
-                    OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                    QuietButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                         ButtonLabel(R.string.drive_connect)
                     }
                 } else {
@@ -174,7 +174,7 @@ fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActi
 
             BackupCard(stringResource(R.string.backup_file_title)) {
                 Text(stringResource(R.string.restore_file_message))
-                OutlinedButton(onClick = actions.onOpenFile, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                QuietButton(onClick = actions.onOpenFile, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                     ButtonLabel(R.string.backup_file_restore)
                 }
             }

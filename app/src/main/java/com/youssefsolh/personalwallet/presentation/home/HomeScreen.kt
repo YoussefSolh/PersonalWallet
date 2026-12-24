@@ -82,8 +82,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PictureShape
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
+import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
@@ -91,7 +93,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
-import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 /** What Home can ask for. */
 class HomeActions(
@@ -453,11 +454,7 @@ private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
         description = listOf(title, amount, subtitle).joinToString(stringResource(R.string.list_separator)),
         onClick = onOpen,
         subtitle = subtitle,
-        amountColor = when (rule.type) {
-            TransactionType.INCOME -> MaterialTheme.moneyColors.income
-            TransactionType.EXPENSE -> MaterialTheme.moneyColors.expense
-            TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer
-        },
+        amountColor = amountColor(rule.type),
         leading = { CategoryAvatar(icon = entry.category?.icon ?: "💰", colorHex = entry.category?.color, size = 36.dp) }
     )
 }
@@ -483,7 +480,7 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
         leading = {
             Surface(
                 modifier = Modifier.size(36.dp),
-                shape = MaterialTheme.shapes.medium,
+                shape = PictureShape,
                 color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Icon(
@@ -507,14 +504,16 @@ private fun FirstStep(wallets: List<Wallet>, onOpen: (route: Any) -> Unit) {
             message = stringResource(R.string.home_first_message),
             action = {
                 Button(onClick = { onOpen(AddTransactionRoute()) }) { Text(stringResource(R.string.shortcut_add_expense)) }
-                // The first wallet starts with nothing in it, and only its form can say otherwise
-                wallets.singleOrNull()?.takeIf { it.balance.signum() == 0 }?.let { wallet ->
-                    TextButton(onClick = { onOpen(EditWalletRoute(wallet.id)) }) {
-                        Text(stringResource(R.string.home_first_balance), textAlign = TextAlign.Center)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // The first wallet starts with nothing in it, and only its form can say otherwise
+                    wallets.singleOrNull()?.takeIf { it.balance.signum() == 0 }?.let { wallet ->
+                        TextButton(onClick = { onOpen(EditWalletRoute(wallet.id)) }) {
+                            Text(stringResource(R.string.home_first_balance), textAlign = TextAlign.Center)
+                        }
                     }
-                }
-                TextButton(onClick = { onOpen(ImportRoute) }) {
-                    Text(stringResource(R.string.settings_import), textAlign = TextAlign.Center)
+                    TextButton(onClick = { onOpen(ImportRoute) }) {
+                        Text(stringResource(R.string.settings_import), textAlign = TextAlign.Center)
+                    }
                 }
             }
         )

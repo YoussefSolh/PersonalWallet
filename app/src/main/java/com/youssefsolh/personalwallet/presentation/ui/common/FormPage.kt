@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
@@ -85,7 +83,7 @@ fun FormPage(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = title, maxLines = if (isLow) 1 else 2, overflow = TextOverflow.Ellipsis) },
+                title = { PageTitle(title) },
                 navigationIcon = { BackButton(leave) },
                 actions = {
                     actions()

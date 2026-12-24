@@ -2,15 +2,18 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -18,12 +21,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -48,6 +53,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -173,6 +179,37 @@ fun FixedPlaceLabel(text: String) {
     }
 }
 
+/**
+ * A button next to or below a more important one. Its words have the colour of everything that can be
+ * tapped: in Material's grey it looks switched off.
+ */
+@Composable
+fun QuietButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isDestructive: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isDestructive) colors.error else colors.primary),
+        border = BorderStroke(1.dp, if (enabled) colors.outline else colors.outlineVariant),
+        content = content
+    )
+}
+
+/**
+ * The title in a top bar. A long one, or one in large text, goes on in a second line, for which the
+ * bar grows. Where there is little height it stays in one.
+ */
+@Composable
+fun PageTitle(text: String) =
+    Text(text = text, maxLines = if (isWindowLow()) 1 else 2, overflow = TextOverflow.Ellipsis)
+
 /** The back arrow for a top bar. */
 @Composable
 fun BackButton(onClick: () -> Unit) {
@@ -228,6 +265,9 @@ fun SectionHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** For the small pictures at the start of a line. A share of the size, so that they look alike in every size. */
+val PictureShape = RoundedCornerShape(percent = 33)
+
 /** A category's emoji on its colour. The emoji is decoration; the name next to it is what gets read out. */
 @Composable
 fun CategoryAvatar(
@@ -241,7 +281,7 @@ fun CategoryAvatar(
     val style = TextStyle(fontSize = with(LocalDensity.current) { (size * 0.5f).toSp() })
     Surface(
         modifier = modifier.size(size),
-        shape = MaterialTheme.shapes.medium,
+        shape = PictureShape,
         color = parseColorOrNull(colorHex) ?: MaterialTheme.colorScheme.primaryContainer
     ) {
         Box(contentAlignment = Alignment.Center) {
