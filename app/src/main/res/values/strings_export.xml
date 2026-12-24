@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking everything out of the app: one file with a table for each kind of thing. Counts and dates in parameters are written already. -->
+<resources>
+    <!-- The row in Settings, and the title of the screen -->
+    <string name="settings_export">Export everything</string>
+    <string name="settings_export_hint">As tables that every spreadsheet opens</string>
+
+    <!-- Choosing what goes into the file -->
+    <string name="export_all_intro">All your data in one file, as tables that every spreadsheet opens. For yourself, your tax office, a partner or another app.</string>
+    <string name="export_period_title">Which transactions?</string>
+    <string name="export_period_last_year">Last year</string>
+    <string name="export_period_own">Between two dates</string>
+    <string name="export_period_own_hint">Choose the dates</string>
+    <string name="export_period_note">This is only about the transactions. Everything else goes into the file as it is now.</string>
+    <string name="export_wallets_title">Which wallets?</string>
+    <string name="export_wallets_all">All wallets and savings goals</string>
+    <string name="export_wallets_some">Only some of them</string>
+    <!-- When not all wallets are chosen -->
+    <string name="export_wallets_note">The file is then only about the ones you chose. Budgets count for all wallets together, so they are not in it.</string>
+    <string name="export_photos_title">With photos</string>
+    <string name="export_photos_message">They are then normal pictures, and anyone who gets the file can look at them.</string>
+    <string name="export_readable">Anyone who gets this file can read it. It has no password, so that every spreadsheet can open it.</string>
+    <string name="export_create">Create file</string>
+
+    <!-- While the file is made, and when it is there -->
+    <string name="export_working">Creating the file</string>
+    <string name="export_working_hint">If you cancel, nothing is left of it.</string>
+    <string name="export_ready_title">Your file is ready</string>
+    <string name="export_ready_message">Save it or send it now. The app itself doesn\'t keep it.</string>
+    <!-- %1$s: how many -->
+    <string name="export_photos_missing">Photos that couldn\'t be included: %1$s.</string>
+    <string name="export_share">Share</string>
+    <string name="export_saved">File saved</string>
+    <string name="export_save_failed">Couldn\'t save the file.</string>
+    <string name="export_gone">The file is no longer there. Please create it again.</string>
+
+    <!-- What stands above the columns of the table with the transactions. The import knows these names in every language:
+         a new one also has to go into OwnTables.kt, next to the old ones -->
+    <string name="export_column_date">Date</string>
+    <string name="export_column_time">Time</string>
+    <string name="export_column_type">Type</string>
+    <string name="export_column_wallet">Wallet</string>
+    <string name="export_column_amount">Amount</string>
+    <string name="export_column_currency">Currency</string>
+    <string name="export_column_category">Category</string>
+    <string name="export_column_subcategory">Subcategory</string>
+    <string name="export_column_description">Description</string>
+    <!-- The other end of a transfer -->
+    <string name="export_column_other_wallet">Other wallet</string>
+    <string name="export_column_other_amount">Amount in other wallet</string>
+    <string name="export_column_other_currency">Currency of other wallet</string>
+    <string name="export_column_in_default">Amount in default currency</string>
+    <string name="export_column_default_currency">Default currency</string>
+    <string name="export_column_id">Transaction ID</string>
+
+    <!-- Above the columns of the other tables -->
+    <string name="export_column_goal">Savings goal</string>
+    <string name="export_column_balance_start">Balance at the start of the period</string>
+    <string name="export_column_balance_end">Balance at the end of the period</string>
+    <!-- Yes or no: whether the wallet is a part of the total balance -->
+    <string name="export_column_in_total">Part of the total</string>
+    <string name="export_column_by_when">By when</string>
+    <string name="export_column_limit">Limit</string>
+    <string name="export_column_last_day">Last day</string>
+    <string name="export_column_paid_back">Paid back</string>
+    <string name="export_column_still_open">Still open</string>
+    <string name="export_column_due_date">Due date</string>
+    <string name="export_column_rate">Exchange rate</string>
+    <!-- The date of a rate from the internet. Empty for one that the user has entered -->
+    <string name="export_column_rate_date">Date of the online rate</string>
+
+    <!-- In the cells -->
+    <string name="export_yes">Yes</string>
+    <string name="export_no">No</string>
+
+    <!-- The names of two of the files. The others are called like the pages of the app -->
+    <string name="export_table_payments">Debt payments</string>
+    <string name="export_readme_name">Read me</string>
+
+    <!-- The text in the file “Read me”. %1$s: the name of the app -->
+    <string name="export_readme_title">%1$s: your data in tables</string>
+    <!-- Dates here are written like 2026-12-24 in every language -->
+    <string name="export_readme_made">Made on %1$s</string>
+    <string name="export_readme_all">Transactions: all</string>
+    <string name="export_readme_period">Transactions: %1$s to %2$s</string>
+    <!-- %1$s: names of wallets -->
+    <string name="export_readme_wallets">Only about: %1$s. Budgets count for all wallets together, so they are not here.</string>
+    <!-- %1$s: a comma or a semicolon, %2$s: a point or a comma -->
+    <string name="export_readme_open">The files that end in .csv are tables. Every spreadsheet can open them. If it asks: “%1$s” separates the columns, “%2$s” comes before the decimals, and the text is UTF-8.</string>
+    <string name="export_readme_transactions">One line for each transaction, the oldest first. A minus means that the money left the wallet.</string>
+    <string name="export_readme_transfers">A transfer is one line, too. It also has the other wallet and the amount there.</string>
+    <!-- %1$s and %2$s: kinds of transactions, “Balance adjustment” and “Debt” -->
+    <string name="export_readme_kinds">“%1$s” and “%2$s” are neither income nor spending, so they are not in the reports of the app.</string>
+    <!-- %1$s: the name of the column with the amounts in the default currency -->
+    <string name="export_readme_worth">“%1$s” is what it was worth on its day. It is empty if the app had no exchange rate then.</string>
+    <!-- %1$s and %2$s: the names of the two columns with amounts -->
+    <string name="export_readme_sum">The balance at the start, plus everything a wallet has in “%1$s” and “%2$s”, is its balance at the end.</string>
+    <string name="export_readme_rates">The exchange rate says how much of a currency you get for one unit of the default currency.</string>
+    <!-- %1$s: the name of the folder -->
+    <string name="export_readme_photos">The folder “%1$s” has the pictures. Their names are in the tables.</string>
+    <!-- %1$s: “Import transactions” -->
+    <string name="export_readme_import">The app can read the transactions again, with “%1$s” in its settings.</string>
+    <string name="export_readme_safe">Anyone who has these files can read them. Keep them somewhere safe.</string>
+</resources>

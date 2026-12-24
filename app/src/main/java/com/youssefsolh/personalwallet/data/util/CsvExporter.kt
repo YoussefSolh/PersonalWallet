@@ -1,64 +1,69 @@
 package com.youssefsolh.personalwallet.data.util
 
-import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
+import com.youssefsolh.personalwallet.data.exporting.CsvTableWriter
+import com.youssefsolh.personalwallet.data.exporting.ExportFolder
+import com.youssefsolh.personalwallet.domain.exporting.CategoryNames
+import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
+import com.youssefsolh.personalwallet.domain.exporting.DecimalsOf
+import com.youssefsolh.personalwallet.domain.exporting.ExportColumn
+import com.youssefsolh.personalwallet.domain.exporting.ExportRepository
+import com.youssefsolh.personalwallet.domain.exporting.ExportWord
+import com.youssefsolh.personalwallet.domain.exporting.ExportWords
+import com.youssefsolh.personalwallet.domain.exporting.TransactionTable
+import com.youssefsolh.personalwallet.domain.exporting.WalletNames
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.File
+import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import kotlinx.coroutines.flow.first
+import java.util.Locale
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /**
- * Writes a wallet's transactions to a CSV file that can be shared with another app.
- *
- * The file goes into the app's private cache and is handed out through the
- * FileProvider, so no other app can read it unless the user shares it. Exports older
- * than a day are removed on the next export.
+ * Writes a wallet's transactions to a CSV file that can be shared with another app. It has the
+ * columns of the table with all transactions, or with [export]'s "detailed" off the most important
+ * of them. Transfers are seen from this wallet, so its amounts add up to what changed in it.
  */
 @Singleton
 class CsvExporter @Inject constructor(
-    @ApplicationContext private val context: Context
+    private val folder: ExportFolder,
+    private val exportRepository: ExportRepository,
+    private val categoryRepository: CategoryRepository,
+    private val currencyRepository: CurrencyRepository,
+    // Asked for each time, because the language can change
+    private val words: Provider<ExportWords>
 ) {
     /** Returns a content URI for the new file. Safe to call from the main thread. */
-    suspend fun export(
-        rows: List<TransactionWithCategory>,
-        walletName: String,
-        walletCurrency: String,
-        detailed: Boolean
-    ): Result<Uri> = withContext(Dispatchers.IO) {
-        runCatching {
-            val directory = File(context.cacheDir, EXPORT_DIRECTORY)
-            if (!directory.isDirectory && !directory.mkdirs()) {
-                throw java.io.IOException("Could not create the export folder")
-            }
-            removeOldExports(directory)
-            val file = File(directory, CsvFormat.fileName(walletName, detailed, System.currentTimeMillis()))
-            file.bufferedWriter(Charsets.UTF_8).use { writer ->
-                CsvFormat.write(writer, rows, walletName, walletCurrency, detailed)
-            }
-            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    suspend fun export(rows: List<TransactionWithCategory>, walletName: String, detailed: Boolean): Result<Uri> = resultOf {
+        val words = words.get()
+        val table = table(words, if (detailed) TransactionTable.EVERYTHING + ExportColumn.ID else TransactionTable.BASIC)
+        val file = folder.create(CsvFormat.fileName(walletName, detailed, System.currentTimeMillis())) { out ->
+            val writer = out.bufferedWriter()
+            val csv = CsvTableWriter(writer, CsvStyle.of(Locale.getDefault(Locale.Category.FORMAT)))
+            csv.addHeadings(table.columns.map(words::of))
+            rows.forEach { row -> csv.addRow(table.row(row.transaction) { walletId -> walletId == row.currentWalletId }) }
+            writer.flush()
         }
+        folder.addressOf(file)
     }
 
-    /** Deletes exports older than a day; anyone they were shared with has them by then. */
-    suspend fun deleteOld() = withContext(Dispatchers.IO) { removeOldExports(File(context.cacheDir, EXPORT_DIRECTORY)) }
-
-    fun deleteAll() {
-        File(context.cacheDir, EXPORT_DIRECTORY).deleteRecursively()
+    private suspend fun table(words: ExportWords, columns: List<ExportColumn>): TransactionTable {
+        val wallets = exportRepository.getWalletsEvenIfDeleted()
+        return TransactionTable(
+            wallets = wallets,
+            decimals = DecimalsOf(currencyRepository.getAllCurrencies().first()),
+            walletNames = WalletNames(wallets, words.of(ExportWord.DELETED_WALLET)),
+            categoryNames = CategoryNames(categoryRepository.getAllCategoriesIncludingDeleted().first(), words),
+            words = words,
+            columns = columns
+        )
     }
 
-    private fun removeOldExports(directory: File) {
-        val cutoff = System.currentTimeMillis() - KEEP_EXPORTS_MILLIS
-        directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
-        // Earlier versions exported to shared storage, where files could outlive the app's data
-        context.getExternalFilesDir(null)?.let { File(it, EXPORT_DIRECTORY).deleteRecursively() }
-    }
+    /** Clears away exported files that nobody needs any more, those with all tables included. */
+    suspend fun deleteOld() = folder.deleteOld()
 
-    private companion object {
-        const val EXPORT_DIRECTORY = "exports"
-        const val KEEP_EXPORTS_MILLIS = 24L * 60 * 60 * 1000
-    }
+    fun deleteAll() = folder.deleteAll()
 }
