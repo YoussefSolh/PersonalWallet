@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -192,16 +192,16 @@ private fun ChoiceCard(
     isOpen: Boolean = false,
     leading: (@Composable () -> Unit)? = null
 ) {
-    OutlinedCard(
+    Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().semantics { role = Role.DropdownList },
         colors = if (isOpen) {
-            CardDefaults.outlinedCardColors(
+            CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
         } else {
-            CardDefaults.outlinedCardColors()
+            CardDefaults.cardColors()
         }
     ) {
         Row(
