@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import java.util.Properties
 
@@ -254,4 +256,19 @@ dependencies {
     kspAndroidTest(libs.kotlin.metadata.jvm)
 
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+tasks.register("apkContents") {
+    dependsOn("assembleRelease", "bundleRelease")
+    val files = listOf("build/outputs/apk/release/app-release.apk", "build/outputs/bundle/release/app-release.aab").map { file(it) }
+    doLast {
+        files.forEach { file ->
+            ZipFile(file).use { zip ->
+                zip.entries().asSequence().sortedBy { it.name }.forEach { entry ->
+                    val hash = MessageDigest.getInstance("SHA-256").digest(zip.getInputStream(entry).readBytes())
+                    println("ENTRY ${file.extension} ${entry.name} ${entry.size} " + hash.joinToString("") { "%02x".format(it) }.take(16))
+                }
+            }
+        }
+    }
 }
