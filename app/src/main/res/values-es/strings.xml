@@ -230,7 +230,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Agregar transacción</string>
     <string name="edit_transaction_title">Editar transacción</string>
-    <string name="transaction_wallet">Billetera: %1$s</string>
     <string name="transaction_type_label">Tipo</string>
     <string name="transaction_amount_label">Importe</string>
     <string name="transaction_category_label">Categoría</string>
@@ -244,7 +243,6 @@
     <string name="transaction_description_optional_label">Descripción (opcional)</string>
     <string name="transaction_description_hint">Por ejemplo: Compra del supermercado</string>
     <string name="transaction_date_label">Fecha</string>
-    <string name="add_transaction_submit">Agregar transacción</string>
     <string name="error_category_required">Elige una categoría.</string>
     <string name="error_destination_required">Elige la billetera de destino.</string>
     <string name="error_destination_same">Elige otra billetera.</string>

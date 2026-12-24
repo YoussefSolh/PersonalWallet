@@ -229,7 +229,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">लेन-देन जोड़ें</string>
     <string name="edit_transaction_title">लेन-देन में बदलाव करें</string>
-    <string name="transaction_wallet">वॉलेट: %1$s</string>
     <string name="transaction_type_label">प्रकार</string>
     <string name="transaction_amount_label">रकम</string>
     <string name="transaction_category_label">कैटेगरी</string>
@@ -243,7 +242,6 @@
     <string name="transaction_description_optional_label">विवरण (वैकल्पिक)</string>
     <string name="transaction_description_hint">जैसे: राशन की खरीदारी</string>
     <string name="transaction_date_label">तारीख</string>
-    <string name="add_transaction_submit">लेन-देन जोड़ें</string>
     <string name="error_category_required">कैटेगरी चुनें।</string>
     <string name="error_destination_required">चुनें कि किस वॉलेट में ट्रांसफ़र करना है।</string>
     <string name="error_destination_same">कोई दूसरा वॉलेट चुनें।</string>

@@ -2,36 +2,29 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,95 +33,83 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.CategoryChooser
+import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
-/** Expense, income or transfer. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Expense, income or transfer. The choices go on in a second line when they do not fit into one. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TypeSelector(selected: TransactionType, onSelected: (TransactionType) -> Unit) {
-    val types = listOf(TransactionType.EXPENSE, TransactionType.INCOME, TransactionType.TRANSFER)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        types.forEachIndexed { index, type ->
-            SegmentedButton(
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        ENTRY_TYPES.forEach { type ->
+            ChoiceChip(
                 selected = selected == type,
                 onClick = { onSelected(type) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = types.size)
-            ) {
-                Text(stringResource(type.labelRes()), maxLines = 1)
-            }
+                label = stringResource(type.labelRes())
+            )
         }
     }
 }
 
-/** Chooses one of the categories, or goes on to make a new one when [onAddCategory] is given. */
+/**
+ * Chooses one of the categories in a dialog, or goes on to make a new one when [onAddCategory] is
+ * given. With [use], how much each category is used by its id, the most used ones come first.
+ * With a [noneLabel], no category at all is a choice too.
+ */
 @Composable
 fun CategoryDialog(
     categories: List<Category>,
     selectedId: String?,
     onSelected: (Category) -> Unit,
     onDismiss: () -> Unit,
-    onAddCategory: (() -> Unit)? = null
+    onAddCategory: (() -> Unit)? = null,
+    use: Map<String, Double> = emptyMap(),
+    title: String = stringResource(R.string.transaction_category_dialog_title),
+    noneLabel: String? = null,
+    onNoneSelected: () -> Unit = {}
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.transaction_category_dialog_title)) },
+        title = { Text(title) },
         text = {
-            LazyColumn(modifier = Modifier.selectableGroup()) {
-                if (categories.isEmpty()) {
-                    item { Text(stringResource(R.string.transaction_category_none)) }
-                }
-                items(categories, key = { it.id }) { category ->
-                    val isSelected = category.id == selectedId
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { onSelected(category) }
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        CategoryAvatar(icon = category.icon, colorHex = category.color, size = 40.dp)
-                        Text(
-                            text = category.displayName(),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-                if (onAddCategory != null) {
-                    item {
-                        TextButton(onClick = onAddCategory, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                            Spacer(Modifier.padding(start = 8.dp))
-                            Text(stringResource(R.string.transaction_category_add))
-                        }
-                    }
-                }
-            }
+            CategoryChooser(
+                categories = categories,
+                selectedId = selectedId,
+                onSelected = onSelected,
+                use = use,
+                onAddCategory = onAddCategory?.let { add -> { _ -> add() } },
+                noneLabel = noneLabel,
+                onNoneSelected = onNoneSelected
+            )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+        dismissButton = onAddCategory?.let { add ->
+            { TextButton(onClick = add) { Text(stringResource(R.string.transaction_category_add)) } }
         }
     )
 }
 
-/** Chooses a day. Works in UTC days inside; PickerDates converts to and from the device's time zone. */
+/**
+ * Chooses a day. Works in UTC days inside; PickerDates converts to and from the device's time zone.
+ *
+ * Where a calendar does not fit, on a phone held sideways or with large text, the day is typed.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDismiss: () -> Unit) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = PickerDates.toPickerMillis(initial))
+    val hasRoom = LocalConfiguration.current.screenHeightDp >= CALENDAR_HEIGHT && LocalDensity.current.fontScale <= CALENDAR_TEXT
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = PickerDates.toPickerMillis(initial),
+        initialDisplayMode = if (hasRoom) DisplayMode.Picker else DisplayMode.Input
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -146,6 +127,10 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
         DatePicker(state = pickerState)
     }
 }
+
+/** What the calendar with its title and buttons needs, in dp, and the largest text its days have room for. */
+private const val CALENDAR_HEIGHT = 580
+private const val CALENDAR_TEXT = 1.5f
 
 /** The colour of an amount: blue for a transfer, otherwise green for money in and red for money out. */
 @Composable

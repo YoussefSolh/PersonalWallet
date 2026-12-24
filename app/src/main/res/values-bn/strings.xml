@@ -229,7 +229,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">লেনদেন যোগ করুন</string>
     <string name="edit_transaction_title">লেনদেন এডিট করুন</string>
-    <string name="transaction_wallet">ওয়ালেট: %1$s</string>
     <string name="transaction_type_label">ধরন</string>
     <string name="transaction_amount_label">পরিমাণ</string>
     <string name="transaction_category_label">ক্যাটাগরি</string>
@@ -243,7 +242,6 @@
     <string name="transaction_description_optional_label">বিবরণ (ঐচ্ছিক)</string>
     <string name="transaction_description_hint">যেমন: মাসের বাজার</string>
     <string name="transaction_date_label">তারিখ</string>
-    <string name="add_transaction_submit">লেনদেন যোগ করুন</string>
     <string name="error_category_required">একটি ক্যাটাগরি বেছে নিন।</string>
     <string name="error_destination_required">যে ওয়ালেটে ট্রান্সফার করবেন, সেটি বেছে নিন।</string>
     <string name="error_destination_same">অন্য একটি ওয়ালেট বেছে নিন।</string>
