@@ -1,13 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import androidx.compose.material3.CardDefaults
-import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsViewModel
-import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
-import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
-import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.home.isTextLarge
+import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -59,6 +59,9 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsViewModel
 
 /** What the debts screen can ask for. */
 class DebtListActions(
@@ -69,6 +72,7 @@ class DebtListActions(
 
 @Composable
 fun DebtListScreen(
+    onNavigateBack: () -> Unit,
     onAddDebt: () -> Unit,
     onOpenDebt: (debtId: String) -> Unit,
     viewModel: DebtViewModel = hiltViewModel(),
@@ -86,7 +90,14 @@ fun DebtListScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    DebtListContent(state = state, people = people, actions = actions, onAddDebt = onAddDebt, onOpenDebt = onOpenDebt)
+    DebtListContent(
+        state = state,
+        people = people,
+        actions = actions,
+        onNavigateBack = onNavigateBack,
+        onAddDebt = onAddDebt,
+        onOpenDebt = onOpenDebt
+    )
 }
 
 /** The debts screen, drawn from state alone so it can be previewed and screenshot-tested. */
@@ -96,6 +107,7 @@ fun DebtListContent(
     state: DebtUiState,
     people: PersonDebtsUiState,
     actions: DebtListActions,
+    onNavigateBack: () -> Unit,
     onAddDebt: () -> Unit,
     onOpenDebt: (debtId: String) -> Unit
 ) {
@@ -109,7 +121,10 @@ fun DebtListContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.debts_title)) })
+            TopAppBar(
+                title = { Text(stringResource(R.string.debts_title)) },
+                navigationIcon = { BackButton(onNavigateBack) }
+            )
         },
         floatingActionButton = { AddButton(label = stringResource(R.string.debt_add), onClick = onAddDebt) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -137,27 +152,14 @@ fun DebtListContent(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (people.open.isNotEmpty() || people.settled.isNotEmpty()) {
+                    item(key = "people") { SectionHeading(stringResource(R.string.debts_people_title)) }
+                }
                 if (people.open.isNotEmpty()) {
                     item(key = "totals") { DebtTotals(people) }
                     items(people.open, key = { it.item.debt.id }) { row ->
                         PersonDebtCard(row, onClick = { onOpenDebt(row.item.debt.id) })
                     }
-                }
-                if (state.debts.isNotEmpty()) {
-                    item(key = "count") {
-                        SectionHeading(
-                            text = pluralStringResource(R.plurals.debts_open_count, state.debts.size, state.debts.size),
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                    }
-                }
-                items(state.debts, key = { it.debt.id }) { row ->
-                    DebtCard(
-                        row = row,
-                        // One settlement at a time
-                        settleEnabled = state.settlingId == null,
-                        onSettle = { confirmingId = row.debt.id }
-                    )
                 }
                 if (people.settled.isNotEmpty()) {
                     item(key = "settled") {
@@ -179,6 +181,17 @@ fun DebtListContent(
                         }
                     }
                 }
+                if (state.debts.isNotEmpty()) {
+                    item(key = "wallets") { OwnWalletsHeading() }
+                }
+                items(state.debts, key = { it.debt.id }) { row ->
+                    DebtCard(
+                        row = row,
+                        // One settlement at a time
+                        settleEnabled = state.settlingId == null,
+                        onSettle = { confirmingId = row.debt.id }
+                    )
+                }
             }
         }
     }
@@ -197,7 +210,20 @@ fun DebtListContent(
     }
 }
 
-/** Both sides next to each other, in the default currency. */
+/** What follows is no debt with anybody: money the user moved between wallets, to be moved back. */
+@Composable
+private fun OwnWalletsHeading() {
+    Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionHeading(stringResource(R.string.debts_wallets_title))
+        Text(
+            text = stringResource(R.string.debts_wallets_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** What the open debts below it add up to, in the default currency: both sides next to each other. */
 @Composable
 private fun DebtTotals(people: PersonDebtsUiState) {
     Card(
@@ -207,7 +233,13 @@ private fun DebtTotals(people: PersonDebtsUiState) {
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
     ) {
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FlowRow(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            // An amount in large text needs the whole width
+            maxItemsInEachRow = if (isTextLarge()) 1 else 2
+        ) {
             listOf(
                 R.string.debts_total_owed_to_you to people.owedToUser,
                 R.string.debts_total_you_owe to people.owedByUser
@@ -225,6 +257,13 @@ private fun DebtTotals(people: PersonDebtsUiState) {
                     )
                 }
             }
+        }
+        people.convertedTo?.let { code ->
+            Text(
+                text = stringResource(R.string.dashboard_total_balance_in, code),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                style = MaterialTheme.typography.bodySmall
+            )
         }
         WithoutRateNote(
             names = people.withoutRate,

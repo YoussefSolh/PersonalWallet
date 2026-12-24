@@ -98,6 +98,7 @@ class PersonDebtViewModelsTest {
         val state = viewModel.uiState.value
         assertThat(state.owedToUser).isEqualTo(BigDecimal("90.00"))
         assertThat(state.owedByUser).isEqualTo(BigDecimal("70.00"))
+        assertThat(state.convertedTo).isEqualTo("USD")
         assertThat(state.open.first().item.debt.id).isEqualTo("eva")
         assertThat(state.open.first().isOverdue).isTrue()
         assertThat(state.settled.map { it.item.debt.id }).containsExactly("done")
@@ -256,6 +257,7 @@ class PersonDebtViewModelsTest {
         val state = viewModel.uiState.value
         assertThat(state.owedToUser).isEqualTo(BigDecimal("60.00"))
         assertThat(state.withoutRate).containsExactly("XYZ")
+        assertThat(state.convertedTo).isNull()
         assertThat(state.open.map { it.unit.symbol }).containsExactly("$", "X")
     }
 
