@@ -26,7 +26,7 @@ serialization = "1.13.0"
 
 # Others
 hilt = "2.61"
-sqlcipher = "4.6.1"
+sqlcipher = "4.22.0"
 
 # Google sign-in and Drive
 googleApiClient = "2.7.0"
