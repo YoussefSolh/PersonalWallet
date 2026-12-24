@@ -32,11 +32,12 @@ import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
+import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
@@ -62,10 +63,13 @@ class EntryFormOnRoomTest {
     private val savedEntries = SavedEntries()
     private val opened = mutableListOf<AddTransactionViewModel>()
 
+    /** One thread, as in the app. On several, the form could be filled in at the moment in which a test types. */
+    private val main = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+
     /** Cash starts with 100.00 and the bank with 1000.00. */
     @Before
     fun setUp() = runBlocking {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(main)
         room.setUp()
     }
 
@@ -73,6 +77,7 @@ class EntryFormOnRoomTest {
     fun tearDown() {
         opened.forEach { it.finish() }
         Dispatchers.resetMain()
+        main.close()
         room.close()
     }
 
@@ -93,6 +98,8 @@ class EntryFormOnRoomTest {
         opened += this
         open()
         waitFor { !it.isLoading && it.areWalletsLoaded && it.currencies.isNotEmpty() }
+        // What has just shown that the form is ready may still be at work
+        runBlocking(main) { }
     }
 
     private fun AddTransactionViewModel.waitFor(condition: (AddTransactionUiState) -> Boolean): AddTransactionUiState =

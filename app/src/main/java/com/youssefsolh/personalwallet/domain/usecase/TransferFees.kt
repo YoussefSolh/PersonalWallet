@@ -72,10 +72,8 @@ internal class TransferFees(
      */
     suspend fun putBack(fee: Transaction) {
         if (transactionRepository.getTransactionById(fee.id) != null) return
-        val kept = transactionRepository.getDeletedTransactionById(fee.id) ?: return
-        val returning = fee.copy(fromWalletId = kept.fromWalletId)
-        if (!balanceUpdater.canReturn(returning)) return
-        transactionRepository.updateTransaction(returning.copy(isDeleted = false, updatedAt = System.currentTimeMillis()))
-        balanceUpdater.apply(returning)
+        if (transactionRepository.getDeletedTransactionById(fee.id) == null || !balanceUpdater.canReturn(fee)) return
+        transactionRepository.updateTransaction(fee.copy(isDeleted = false, updatedAt = System.currentTimeMillis()))
+        balanceUpdater.apply(fee)
     }
 }

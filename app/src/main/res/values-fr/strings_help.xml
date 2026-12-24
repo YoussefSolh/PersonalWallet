@@ -54,13 +54,9 @@
         <item>Un appui sur l\'œil de l\'accueil masque tous les montants.</item>
         <item>Comparez un portefeuille avec votre banque, ajoutez des frais à un transfert et rétablissez ce que vous avez supprimé ces 30 derniers jours.</item>
         <item>Dettes par personne : tout sur une seule page, un paiement pour plusieurs dettes et un récapitulatif à envoyer.</item>
-        <item>Reprenez votre historique depuis une autre application ou votre banque. Vous voyez tout avant l\'ajout.</item>
-        <item>Tout exporter : toutes vos données dans un seul fichier, en tableaux que tout tableur peut ouvrir.</item>
+        <item>Reprenez votre historique depuis une autre application ou votre banque. Tout exporter : toutes vos données dans un seul fichier, en tableaux que tout tableur peut ouvrir.</item>
         <item>Plus besoin de compte. Vos données appartiennent à votre téléphone, et Google Drive ne sert qu\'aux sauvegardes, si vous le souhaitez.</item>
-        <item>L\'application peut enregistrer des sauvegardes toute seule dans un dossier, photos comprises, et vous prévient quand il n\'y en a aucune.</item>
-        <item>Les sauvegardes peuvent être verrouillées par un mot de passe que vous êtes seul à connaître.</item>
-        <item>Aide : des réponses aux questions courantes, dans les Paramètres.</item>
-        <item>Si l\'application se ferme de façon inattendue, vous pouvez envoyer un rapport. Vous le lisez d\'abord, et rien n\'est envoyé automatiquement.</item>
+        <item>L\'application peut enregistrer des sauvegardes toute seule dans un dossier, photos comprises, et vous prévient quand il n\'y en a aucune. Les sauvegardes peuvent être verrouillées par un mot de passe que vous êtes seul à connaître.</item>
     </string-array>
     <string-array name="whats_new_0_1_0">
         <item>Des portefeuilles dans toutes les devises, avec un seul total dans la vôtre.</item>
