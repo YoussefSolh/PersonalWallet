@@ -5,6 +5,8 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - Home shows what you spent this month compared with the same days of last month, budgets that are
@@ -51,7 +53,7 @@ What each version means for the people who use the app. The form follows
   you still know it.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
-  as spent.
+  as spent. A goal can't fall below zero: a regular transfer waits until there is enough.
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
@@ -208,6 +210,7 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.3.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.2]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2
 [0.1.0]: https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db
