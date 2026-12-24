@@ -42,8 +42,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
@@ -51,6 +53,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.usecase.DeletedPayment
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -79,6 +82,7 @@ class PersonDebtActions(
     val onPaymentDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSavePayment: () -> Unit = {},
     val onDeletePayment: (paymentId: String) -> Unit = {},
+    val onRestorePayment: (DeletedPayment) -> Unit = {},
     val onDelete: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -88,6 +92,7 @@ fun PersonDebtScreen(
     debtId: String,
     onNavigateBack: () -> Unit,
     onEdit: (debtId: String) -> Unit,
+    onOpenPerson: (name: String) -> Unit,
     viewModel: PersonDebtViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -106,6 +111,7 @@ fun PersonDebtScreen(
             onPaymentDatePicked = viewModel::onPaymentDatePicked,
             onSavePayment = viewModel::savePayment,
             onDeletePayment = viewModel::deletePayment,
+            onRestorePayment = viewModel::restorePayment,
             onDelete = viewModel::delete,
             onMessageShown = viewModel::clearMessage
         )
@@ -115,6 +121,7 @@ fun PersonDebtScreen(
         actions = actions,
         onNavigateBack = onNavigateBack,
         onEdit = { onEdit(debtId) },
+        onOpenPerson = onOpenPerson,
         photos = { RecordPhotos(debtId) }
     )
 }
@@ -127,12 +134,19 @@ fun PersonDebtContent(
     actions: PersonDebtActions,
     onNavigateBack: () -> Unit,
     onEdit: () -> Unit,
+    onOpenPerson: (name: String) -> Unit = {},
     photos: (@Composable () -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+    SnackbarMessageEffect(
+        message = state.message,
+        snackbarHostState = snackbarHostState,
+        onConsumed = actions.onMessageShown,
+        actionLabel = state.undoable?.let { stringResource(R.string.action_undo) },
+        actionKey = state.undoable,
+        onAction = { state.undoable?.let(actions.onRestorePayment) }
+    )
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
-    var deletingPaymentId by rememberSaveable { mutableStateOf<String?>(null) }
     val row = state.row
 
     Scaffold(
@@ -184,6 +198,14 @@ fun PersonDebtContent(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.debt_payment_add)) }
                 }
+                TextButton(onClick = { onOpenPerson(row.item.debt.person) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.person_all_debts, row.item.debt.person),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 if (photos != null) {
                     SectionHeading(stringResource(R.string.photos_title))
                     photos()
@@ -196,7 +218,7 @@ fun PersonDebtContent(
                     )
                 }
                 row.item.payments.forEach { payment ->
-                    PaymentRow(payment, row.unit, enabled = !state.isBusy) { deletingPaymentId = payment.id }
+                    PaymentRow(payment, row.unit, enabled = !state.isBusy) { actions.onDeletePayment(payment.id) }
                 }
             }
         }
@@ -216,19 +238,6 @@ fun PersonDebtContent(
                 actions.onDelete()
             },
             onDismiss = { confirmingDelete = false }
-        )
-    }
-    deletingPaymentId?.let { id ->
-        ConfirmDialog(
-            title = stringResource(R.string.debt_payment_delete_title),
-            message = stringResource(R.string.debt_payment_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingPaymentId = null
-                actions.onDeletePayment(id)
-            },
-            onDismiss = { deletingPaymentId = null }
         )
     }
 }
@@ -325,6 +334,8 @@ private fun PaymentDialog(form: PaymentForm, row: PersonDebtRow, state: PersonDe
     val lent = row.item.debt.direction == DebtDirection.LENT
     AlertDialog(
         onDismissRequest = { if (!state.isBusy) actions.onClosePayment() },
+        // A tap beside it must not throw away what was typed
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.debt_payment_add)) },
         text = {
             Column(

@@ -524,11 +524,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Owed to you</string>
     <string name="debts_total_you_owe">You owe</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Show %1$d settled debt</item>
-        <item quantity="other">Show %1$d settled debts</item>
-    </plurals>
-    <string name="debts_hide_settled">Hide settled debts</string>
     <string name="debt_owes_you">Owes you</string>
     <string name="debt_you_owe">You owe</string>
     <string name="debt_settled">Settled</string>
@@ -559,8 +554,6 @@
     <string name="debt_payment_saved">Payment recorded</string>
     <string name="debt_payment_failed">Couldn\'t record the payment.</string>
     <string name="cd_debt_payment_delete">Delete payment of %1$s made on %2$s</string>
-    <string name="debt_payment_delete_title">Delete this payment?</string>
-    <string name="debt_payment_delete_message">The debt goes up again, and the wallet balance is corrected.</string>
     <string name="debt_payment_deleted">Payment deleted</string>
     <string name="debt_payment_delete_failed">Couldn\'t delete the payment.</string>
     <string name="error_person_required">Enter a name.</string>

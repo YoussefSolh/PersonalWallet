@@ -69,6 +69,7 @@ import com.youssefsolh.personalwallet.presentation.home.PlanningTab
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -79,10 +80,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
@@ -332,14 +330,6 @@ private fun WalletNavHost(
             PlanningTab(onOpen = { route -> navController.from(entry) { navigate(route) } })
         }
 
-        composable<DebtsRoute> { entry ->
-            DebtListScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onAddDebt = { navController.from(entry) { navigate(AddPersonDebtRoute) } },
-                onOpenDebt = { debtId -> navController.from(entry) { navigate(PersonDebtRoute(debtId)) } }
-            )
-        }
-
         composable<SettingsRoute> { entry ->
             SettingsScreen(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
@@ -362,27 +352,7 @@ private fun WalletNavHost(
 
         planningScreens(navController)
 
-        composable<AddPersonDebtRoute> { entry ->
-            val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
-            EditPersonDebtScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
-                newCurrencyCode = newCurrencyCode,
-                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
-            )
-        }
-
-        composable<PersonDebtRoute> { entry ->
-            PersonDebtScreen(
-                debtId = entry.toRoute<PersonDebtRoute>().debtId,
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onEdit = { debtId -> navController.from(entry) { navigate(EditPersonDebtRoute(debtId)) } }
-            )
-        }
-
-        composable<EditPersonDebtRoute> { entry ->
-            EditPersonDebtScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, debtId = entry.toRoute<EditPersonDebtRoute>().debtId)
-        }
+        people(navController)
 
         composable<PrivacyRoute> { entry ->
             PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })

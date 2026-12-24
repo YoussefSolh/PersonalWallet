@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.byPerson
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
@@ -59,8 +60,8 @@ class EditPersonDebtViewModel @Inject constructor(
     private var started = false
     private var debtId: String? = null
 
-    /** Loads the form for a new debt, or for [debtId] when editing. Safe to call again. */
-    fun start(debtId: String?) {
+    /** Loads the form for a new debt, with a [person] if it is known, or for [debtId] when editing. Safe to call again. */
+    fun start(debtId: String?, person: String? = null) {
         if (started) return
         started = true
         this.debtId = debtId
@@ -100,6 +101,7 @@ class EditPersonDebtViewModel @Inject constructor(
                     val currencies = currencyRepository.getAllCurrencies().first()
                     _uiState.update {
                         it.copy(
+                            person = person.orEmpty(),
                             wallets = wallets,
                             walletId = wallets.firstOrNull()?.id,
                             currencies = currencies,
@@ -113,6 +115,11 @@ class EditPersonDebtViewModel @Inject constructor(
             }.onFailure { e ->
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.debts_load_failed)) }
             }
+        }
+        viewModelScope.launch {
+            // Only a help: without it the form works as well
+            resultOf { debtRepository.getAll().first().byPerson().map { it.name } }
+                .onSuccess { names -> _uiState.update { it.copy(knownPeople = names) } }
         }
     }
 
@@ -269,6 +276,8 @@ data class EditPersonDebtUiState(
     val isEditMode: Boolean = false,
     val direction: DebtDirection = DebtDirection.LENT,
     val person: String = "",
+    /** The names of all people there are debts with already, the most recent first. */
+    val knownPeople: List<String> = emptyList(),
     val amount: String = "",
     val wallets: List<Wallet> = emptyList(),
     /** Null when the money does not go through a wallet of the app. */

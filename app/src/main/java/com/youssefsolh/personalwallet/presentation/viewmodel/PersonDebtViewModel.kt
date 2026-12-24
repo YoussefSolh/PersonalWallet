@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeletedPayment
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -151,12 +152,19 @@ class PersonDebtViewModel @Inject constructor(
         }
     }
 
+    /** Deletes the payment without a question, because [restorePayment] can bring it back. */
     fun deletePayment(paymentId: String) {
         val id = debtId ?: return
         run(R.string.debt_payment_delete_failed) {
-            personDebtUseCase.deletePayment(id, paymentId).map { uiText(R.string.debt_payment_deleted) }
+            personDebtUseCase.deletePayment(id, paymentId).map { deleted ->
+                _uiState.update { it.copy(undoable = deleted) }
+                uiText(R.string.debt_payment_deleted)
+            }
         }
     }
+
+    fun restorePayment(deleted: DeletedPayment) =
+        run(R.string.debt_payment_restore_failed) { personDebtUseCase.restorePayment(deleted).map { null } }
 
     fun delete() {
         val id = debtId ?: return
@@ -168,7 +176,7 @@ class PersonDebtViewModel @Inject constructor(
         }
     }
 
-    fun clearMessage() = _uiState.update { it.copy(message = null) }
+    fun clearMessage() = _uiState.update { it.copy(message = null, undoable = null) }
 
     /** One change at a time, so that a second tap cannot record a payment twice. */
     private fun run(@StringRes failure: Int, work: suspend () -> Result<UiText?>) {
@@ -205,5 +213,7 @@ data class PersonDebtUiState(
     val isDeleted: Boolean = false,
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
-    val message: UiText? = null
+    val message: UiText? = null,
+    /** Comes with the message that a payment was deleted, for its Undo button. */
+    val undoable: DeletedPayment? = null
 )
