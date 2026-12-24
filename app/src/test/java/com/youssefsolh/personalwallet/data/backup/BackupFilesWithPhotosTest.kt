@@ -38,7 +38,7 @@ class BackupFilesWithPhotosTest {
 
     private val resolver: ContentResolver = mockk()
     private val context: Context = mockk { every { contentResolver } returns resolver }
-    private val file: Uri = mockk()
+    private val file: Uri = mockk { every { scheme } returns "content" }
 
     private val oldPhone by lazy { photoStoreIn(File(temporary.root, "old phone")) }
     private val newFolder by lazy { File(temporary.root, "new phone") }
