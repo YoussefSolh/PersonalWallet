@@ -22,7 +22,7 @@ class UndoDeleteTransactionUseCase @Inject constructor(
             // The wallets it belongs to by now
             val transaction = deletion.transaction.copy(fromWalletId = kept.fromWalletId, toWalletId = kept.toWalletId)
             // A wallet takes its own transactions with it. This one would have been among them
-            if (deletion.hadWallet && !balanceUpdater.hasWallet(transaction)) {
+            if (deletion.hadWallet && !balanceUpdater.canReturn(transaction)) {
                 throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "The wallet was deleted, or has another currency by now")
             }
 

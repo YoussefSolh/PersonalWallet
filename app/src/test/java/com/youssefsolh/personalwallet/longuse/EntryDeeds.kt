@@ -52,14 +52,20 @@ private suspend fun Person.offerUndo(entryId: String, before: Books, previous: T
         return when {
             previous == null -> if (row?.isSet("debtSettled") == true) DomainError.DEBT_SETTLED_CANNOT_DELETE else null
             row?.time("updatedAt") != saved.transaction.updatedAt -> DomainError.UNDO_NOT_POSSIBLE
-            previous.placesIn(books).isNotEmpty() || previous.isIn(saved.transaction) -> null
+            previous.hasPlaceIn(books) || previous.isIn(saved.transaction) -> null
             else -> DomainError.UNDO_NOT_POSSIBLE
         }
     }
     undoable = Undoable("what was saved", before, clock.now, ::refusal) { app.undoSaved(saved) }
 }
 
-private fun Transaction.placesIn(books: Books) = listOfNotNull(books.wallet(fromWalletId), books.wallet(toWalletId))
+/** Whether it can be put back: its wallet is there, and still in the same currency. */
+private fun Transaction.hasPlaceIn(books: Books): Boolean {
+    val (from, to) = books.wallet(fromWalletId) to books.wallet(toWalletId)
+    val counting = if (type == TransactionType.INCOME) to else from
+    return (from != null || to != null) && (counting == null || counting["currency"] == originalCurrency)
+}
+
 private fun Transaction.isIn(other: Transaction) = fromWalletId == other.fromWalletId && toWalletId == other.toWalletId
 
 suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
@@ -197,12 +203,12 @@ suspend fun Person.deleteEntry() {
     val deleted = expect(refusal, changes) { app.deleteTransaction(entry) } ?: return
     // A second tap finds nothing to delete
     assertThat(expect { app.deleteTransaction(entry) }).isNull()
-    val hadPlace = entry.placesIn(books).isNotEmpty()
+    val hadPlace = entry.hasPlaceIn(books)
     val debtId = books.entries.firstOrNull { it.isSet("isDebt") && it["relatedTransactionId"] == entry.id }?.text("id")
     fun refusal(books: Books): DomainError? {
         val isKept = books.mine("transactions").any { it["id"] == entry.id }
         val debt = books.entries.firstOrNull { it["id"] == debtId }
-        val hasPlace = !hadPlace || entry.placesIn(books).isNotEmpty()
+        val hasPlace = !hadPlace || entry.hasPlaceIn(books)
         val isOpen = debtId == null || debt != null && debt.isSet("isDebt") && !debt.isSet("debtSettled")
         return DomainError.UNDO_NOT_POSSIBLE.takeUnless { isKept && hasPlace && isOpen }
     }

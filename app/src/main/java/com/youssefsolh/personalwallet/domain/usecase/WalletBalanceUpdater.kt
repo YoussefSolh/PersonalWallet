@@ -135,6 +135,17 @@ class WalletBalanceUpdater @Inject constructor(
     suspend fun hasWallet(transaction: Transaction): Boolean =
         listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { walletRepository.getWalletById(it) != null }
 
+    /**
+     * Whether [transaction] can be put back the way it was stored. Its wallet may have been deleted since,
+     * or have another currency, and the same number would be another amount of money there.
+     */
+    suspend fun canReturn(transaction: Transaction): Boolean {
+        val from = transaction.fromWalletId?.let { walletRepository.getWalletById(it) }
+        val to = transaction.toWalletId?.let { walletRepository.getWalletById(it) }
+        val counting = if (transaction.type == TransactionType.INCOME) to else from
+        return (from != null || to != null) && (counting == null || counting.currency == transaction.originalCurrency)
+    }
+
     suspend fun apply(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE)
 
     suspend fun reverse(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE.negate())

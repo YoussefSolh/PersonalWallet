@@ -385,6 +385,19 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `ten dollars do not come back as ten euros`() = runTest {
+        add(tx("coffee", TransactionType.EXPENSE, "10", from = "usd2")).getOrThrow()
+        val deleted = delete(store.transactions.getValue("coffee")).getOrThrow()!!
+        // Without transactions it can get another currency
+        store.wallets["usd2"] = store.wallets.getValue("usd2").copy(currency = "EUR")
+
+        val refused = undoDelete(deleted).exceptionOrNull() as DomainException
+
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        assertBalance("0", "usd2")
+    }
+
+    @Test
     fun `an entry whose wallet was gone before it was deleted comes back as well`() = runTest {
         store.transactions["old"] = tx("old", TransactionType.EXPENSE, "10", from = "gone")
         val deleted = delete(store.transactions.getValue("old")).getOrThrow()!!

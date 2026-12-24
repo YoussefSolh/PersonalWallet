@@ -14,7 +14,7 @@ data class DeletedTransaction(
     val transaction: Transaction,
     /** The debt that was opened again because this transaction had settled it. */
     val reopenedDebtId: String? = null,
-    /** False for one from an older version whose wallet was gone already. */
+    /** False for one from an older version whose wallet was gone already. It comes back all the same. */
     val hadWallet: Boolean = true
 )
 
@@ -55,7 +55,7 @@ class DeleteTransactionUseCase @Inject constructor(
             // Deleting a settlement reopens the debt it settled
             val debt = transactionRepository.findDebtSettledBy(stored.id)
             if (debt != null) transactionRepository.reopenDebt(debt.id)
-            DeletedTransaction(stored, reopenedDebtId = debt?.id, hadWallet = balanceUpdater.hasWallet(stored))
+            DeletedTransaction(stored, reopenedDebtId = debt?.id, hadWallet = balanceUpdater.canReturn(stored))
         }
     }
 }
