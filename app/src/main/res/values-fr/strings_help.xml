@@ -36,6 +36,7 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
+        <item>Ce qu\'il vous reste jusqu\'au jour de paie, après les factures et les budgets. L\'accueil l\'affiche, et un appui l\'explique.</item>
         <item>Toutes les devises du monde. Recherchez-les par nom, code ou pays.</item>
         <item>Objectifs d\'épargne : mettez de l\'argent de côté et voyez combien il manque.</item>
         <item>Des budgets pour une semaine, pour deux semaines ou pour toutes vos dépenses. Votre mois peut commencer votre jour de paie.</item>

@@ -52,6 +52,33 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Left until pay day
+
+- **The number** is the money in the wallets that count towards the total, without savings goals, less
+  everything that is planned before pay day, less what the budgets still have for the days until then.
+  `domain/left` has the rule, and the page behind the card shows every line of it.
+- **Money that should come in counts when it is there.** A bill is sure to come. Money may come later
+  or not at all, and then too much would have been spent. The page names what is expected.
+- **What is due on pay day itself** is paid from the new money. If the pay is a recurring income that
+  waits for an answer, the time before it goes on until it is added. When its next date has come as
+  well, nobody waits for it any more.
+- **A planned payment in a category with a budget counts once**, as a payment. It is set aside in the
+  budget first, also when it is due after pay day. What the budget has left after that is spread evenly
+  over its days, as in the budget itself, and the days before pay day count. So do those of the periods
+  that begin before pay day. An overspent budget has nothing left and gives nothing back.
+- **Budgets inside each other**, a subcategory in its main category or all of them in "All spending":
+  the larger one counts, the budget itself or those inside it together.
+- **What is written down for a later day** is in the balance already, but has not happened yet. Here it
+  counts as planned, or as expected.
+- **Debts count with a due date**, and savings goals with a recurring transfer. What a goal's plan
+  suggests is not a promise.
+- **The amount for a day** is rounded down to something that is easy to remember. More digits would
+  promise more than anyone knows.
+- **Pay day is asked for, never guessed.** The day the month starts on is taken only if the user has
+  chosen it. Home asks once. Whoever sends the question away finds the page in the settings.
+- **There is no card** when it would only repeat the balance: nothing is planned before pay day, and
+  there are no budgets.
+
 ## Home and lists
 
 - **Home answers questions**, and a part that has nothing to say is not there. There is one notice

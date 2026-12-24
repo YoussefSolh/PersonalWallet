@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Left until pay day": a card on Home, the page behind it that explains the number, and the choice of the pay day -->
+<resources>
+    <string name="left_title">Left until pay day</string>
+    <!-- Instead of the title above, when the money is not enough. Calm, without blame -->
+    <string name="left_missing_title">Missing until pay day</string>
+    <!-- %1$s is the last day before pay day, such as Tue, Mar 24. %2$s is an amount of money, rounded down -->
+    <string name="left_until_per_day">Until %1$s, about %2$s a day</string>
+    <string name="left_until">Until %1$s</string>
+    <string name="left_missing_until">Until %1$s, if nothing more comes in</string>
+    <string name="left_today">For today. Tomorrow is pay day.</string>
+    <string name="left_pay_due">Your pay is due. It counts once it has been added.</string>
+
+    <!-- The question on Home. It is asked once -->
+    <string name="left_ask_title">When do you get paid?</string>
+    <string name="left_ask_message">Then you see how much you can still spend until that day.</string>
+    <string name="left_ask_first">1st of the month</string>
+    <string name="left_ask_last">Last day of the month</string>
+    <string name="left_ask_other">Another day</string>
+    <string name="cd_left_ask_close">Don\'t ask again</string>
+
+    <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
+    <string name="left_wallets">In your wallets</string>
+    <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
+    <string name="left_without_later">Without what is dated after today</string>
+    <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
+    <string name="left_not_counted">Not counted: %1$s</string>
+    <string name="left_planned">Planned before pay day</string>
+    <string name="left_planned_none">Nothing is planned.</string>
+    <!-- A payment that comes several times before pay day. %2$s is the day of the first one, such as Wed, Mar 18 -->
+    <plurals name="left_times">
+        <item quantity="one">%1$d time, on %2$s</item>
+        <item quantity="other">%1$d times, first on %2$s</item>
+    </plurals>
+    <string name="left_budgets">Still in your budgets</string>
+    <string name="left_budgets_message">What they have for the days until then. Nothing is counted twice.</string>
+    <!-- Notes below a budget that say how its amount comes about -->
+    <string name="left_budget_planned">Planned above: %1$s</string>
+    <string name="left_budget_days">Days before pay day: %1$d of %2$d</string>
+    <string name="left_budget_later">For the next period: %1$s</string>
+    <!-- %1$s is an amount of money, %2$s the names of other budgets that are a part of this one -->
+    <string name="left_budget_inside">Counted above: %1$s (%2$s)</string>
+    <!-- %1$s is a list of budgets -->
+    <string name="left_budgets_empty">Nothing more in: %1$s</string>
+    <string name="left_expected">Not counted yet</string>
+    <string name="left_expected_message">Money that should come in counts as soon as it is there.</string>
+    <string name="left_load_failed">Couldn\'t work out how much is left.</string>
+    <string name="left_on_home_title">Show on Home</string>
+    <string name="left_on_home_message">How much is left until pay day</string>
+
+    <!-- In Settings. %1$s is the next pay day, such as Wed, Mar 25 -->
+    <string name="left_setting">Pay day: %1$s</string>
+
+    <!-- Choosing the pay day -->
+    <string name="left_pay_day">Pay day</string>
+    <string name="left_pay_day_choose">Choose pay day</string>
+    <string name="left_pay_day_month_start">The day my month starts</string>
+    <!-- For someone who is paid twice a month, for example. The hint is below it -->
+    <string name="left_pay_day_next_income">My next recurring income</string>
+    <string name="left_pay_day_next_income_hint">Whichever comes first</string>
+    <string name="left_pay_day_of_month">Another day of the month</string>
+    <string name="left_pay_day_pick_next">You choose your next pay day</string>
+    <string name="left_pay_day_grid_title">Which day of the month?</string>
+
+    <!-- Help. %1$s is Settings, %2$s is the title of this page -->
+    <string name="help_left_question">How is “Left until pay day” worked out?</string>
+    <string name="help_left_answer">The app takes the money in your wallets, without savings goals and without wallets you leave out of the total. From this it takes away everything that is planned before pay day: bills, recurring expenses, transfers into savings goals and debts you have to pay back. It also takes away what your budgets still have for the days until then. A planned payment that belongs to a budget is counted only once. Money that should come in counts as soon as it is there. Tap “%2$s” on Home to see every line and to change your pay day. You also find it in %1$s.</string>
+</resources>

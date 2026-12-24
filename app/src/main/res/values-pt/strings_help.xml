@@ -36,6 +36,7 @@
     <string name="about_version">Versão %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Um novo início: o que você gastou neste mês, o que vence em breve e todas as transações em uma aba própria.</item>
+        <item>Quanto resta até o dia do pagamento, depois das contas e dos orçamentos. O Início mostra, e um toque explica.</item>
         <item>Qualquer moeda do mundo. Busque por nome, código ou país.</item>
         <item>Metas de poupança: guarde dinheiro para algo e veja quanto ainda falta.</item>
         <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>

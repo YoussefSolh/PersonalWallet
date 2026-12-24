@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Left until pay day": a card on Home, the page behind it that explains the number, and the choice of the pay day -->
+<resources>
+    <string name="left_title">Sisa sampai gajian</string>
+    <!-- Instead of the title above, when the money is not enough. Calm, without blame -->
+    <string name="left_missing_title">Kurang sampai gajian</string>
+    <!-- %1$s is the last day before pay day, such as Tue, Mar 24. %2$s is an amount of money, rounded down -->
+    <string name="left_until_per_day">Sampai %1$s, sekitar %2$s per hari</string>
+    <string name="left_until">Sampai %1$s</string>
+    <string name="left_missing_until">Sampai %1$s, jika tidak ada uang lain yang masuk</string>
+    <string name="left_today">Untuk hari ini. Besok hari gajian.</string>
+    <string name="left_pay_due">Gaji Anda sudah waktunya masuk. Dihitung setelah ditambahkan.</string>
+
+    <!-- The question on Home. It is asked once -->
+    <string name="left_ask_title">Kapan Anda gajian?</string>
+    <string name="left_ask_message">Setelah itu Anda melihat berapa lagi yang bisa dibelanjakan sampai hari itu.</string>
+    <string name="left_ask_first">Tanggal 1 setiap bulan</string>
+    <string name="left_ask_last">Hari terakhir setiap bulan</string>
+    <string name="left_ask_other">Hari lain</string>
+    <string name="cd_left_ask_close">Jangan tanya lagi</string>
+
+    <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
+    <string name="left_wallets">Di dompet Anda</string>
+    <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
+    <string name="left_without_later">Tanpa transaksi bertanggal setelah hari ini</string>
+    <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
+    <string name="left_not_counted">Tidak dihitung: %1$s</string>
+    <string name="left_planned">Direncanakan sebelum gajian</string>
+    <string name="left_planned_none">Tidak ada yang direncanakan.</string>
+    <!-- A payment that comes several times before pay day. %2$s is the day of the first one, such as Wed, Mar 18 -->
+    <plurals name="left_times">
+        <item quantity="other">%1$d kali, pertama %2$s</item>
+    </plurals>
+    <string name="left_budgets">Masih ada di anggaran Anda</string>
+    <string name="left_budgets_message">Yang tersisa untuk hari-hari sampai saat itu. Tidak ada yang dihitung dua kali.</string>
+    <!-- Notes below a budget that say how its amount comes about -->
+    <string name="left_budget_planned">Sudah direncanakan di atas: %1$s</string>
+    <string name="left_budget_days">Hari sebelum gajian: %1$d dari %2$d</string>
+    <string name="left_budget_later">Untuk periode berikutnya: %1$s</string>
+    <!-- %1$s is an amount of money, %2$s the names of other budgets that are a part of this one -->
+    <string name="left_budget_inside">Sudah dihitung di atas: %1$s (%2$s)</string>
+    <!-- %1$s is a list of budgets -->
+    <string name="left_budgets_empty">Tidak ada sisa di: %1$s</string>
+    <string name="left_expected">Belum dihitung</string>
+    <string name="left_expected_message">Uang yang akan masuk dihitung begitu sudah ada.</string>
+    <string name="left_load_failed">Tidak dapat menghitung sisanya.</string>
+    <string name="left_on_home_title">Tampilkan di Beranda</string>
+    <string name="left_on_home_message">Berapa sisa uang sampai gajian</string>
+
+    <!-- In Settings. %1$s is the next pay day, such as Wed, Mar 25 -->
+    <string name="left_setting">Hari gajian: %1$s</string>
+
+    <!-- Choosing the pay day -->
+    <string name="left_pay_day">Hari gajian</string>
+    <string name="left_pay_day_choose">Pilih hari gajian</string>
+    <string name="left_pay_day_month_start">Tanggal mulai bulan saya</string>
+    <!-- For someone who is paid twice a month, for example. The hint is below it -->
+    <string name="left_pay_day_next_income">Pemasukan berulang saya berikutnya</string>
+    <string name="left_pay_day_next_income_hint">Mana yang lebih dulu</string>
+    <string name="left_pay_day_of_month">Tanggal lain setiap bulan</string>
+    <string name="left_pay_day_pick_next">Anda memilih hari gajian berikutnya</string>
+    <string name="left_pay_day_grid_title">Tanggal berapa?</string>
+
+    <!-- Help. %1$s is Settings, %2$s is the title of this page -->
+    <string name="help_left_question">Bagaimana “Sisa sampai gajian” dihitung?</string>
+    <string name="help_left_answer">Aplikasi mengambil uang di dompet Anda, tanpa target tabungan dan tanpa dompet yang Anda keluarkan dari total. Dari situ dikurangi semua yang direncanakan sebelum gajian: tagihan, pengeluaran berulang, transfer ke target tabungan, dan utang yang harus Anda bayar. Dikurangi juga yang masih ada di anggaran Anda untuk hari-hari sampai saat itu. Pembayaran terencana yang termasuk dalam sebuah anggaran hanya dihitung sekali. Uang yang akan masuk dihitung begitu sudah ada. Ketuk “%2$s” di Beranda untuk melihat setiap baris dan mengubah hari gajian. Anda juga menemukannya di %1$s.</string>
+</resources>

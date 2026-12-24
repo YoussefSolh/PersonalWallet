@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Left until pay day": a card on Home, the page behind it that explains the number, and the choice of the pay day -->
+<resources>
+    <string name="left_title">বেতনের দিন পর্যন্ত হাতে আছে</string>
+    <!-- Instead of the title above, when the money is not enough. Calm, without blame -->
+    <string name="left_missing_title">বেতনের দিন পর্যন্ত কম পড়ছে</string>
+    <!-- %1$s is the last day before pay day, such as Tue, Mar 24. %2$s is an amount of money, rounded down -->
+    <string name="left_until_per_day">%1$s পর্যন্ত, দিনে প্রায় %2$s</string>
+    <string name="left_until">%1$s পর্যন্ত</string>
+    <string name="left_missing_until">%1$s পর্যন্ত, যদি আর কোনো টাকা না আসে</string>
+    <string name="left_today">আজকের জন্য। আগামীকাল বেতনের দিন।</string>
+    <string name="left_pay_due">আপনার বেতন আসার কথা। যোগ করা হলে হিসাবে ধরা হবে।</string>
+
+    <!-- The question on Home. It is asked once -->
+    <string name="left_ask_title">আপনি কবে বেতন পান?</string>
+    <string name="left_ask_message">তাহলে দেখতে পাবেন সেই দিন পর্যন্ত আর কত খরচ করতে পারেন।</string>
+    <string name="left_ask_first">মাসের ১ তারিখ</string>
+    <string name="left_ask_last">মাসের শেষ দিন</string>
+    <string name="left_ask_other">অন্য দিন</string>
+    <string name="cd_left_ask_close">আর জিজ্ঞাসা করবেন না</string>
+
+    <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
+    <string name="left_wallets">আপনার ওয়ালেটে</string>
+    <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
+    <string name="left_without_later">আজকের পরের তারিখের লেনদেন বাদে</string>
+    <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
+    <string name="left_not_counted">হিসাবে নেই: %1$s</string>
+    <string name="left_planned">বেতনের দিনের আগে নির্ধারিত</string>
+    <string name="left_planned_none">কিছু নির্ধারিত নেই।</string>
+    <!-- A payment that comes several times before pay day. %2$s is the day of the first one, such as Wed, Mar 18 -->
+    <plurals name="left_times">
+        <item quantity="one">%1$d বার, %2$s</item>
+        <item quantity="other">%1$d বার, প্রথমটি %2$s</item>
+    </plurals>
+    <string name="left_budgets">আপনার বাজেটে এখনও আছে</string>
+    <string name="left_budgets_message">সেই দিন পর্যন্ত বাজেটগুলোতে যা আছে। কিছুই দুবার ধরা হয় না।</string>
+    <!-- Notes below a budget that say how its amount comes about -->
+    <string name="left_budget_planned">উপরে নির্ধারিত: %1$s</string>
+    <string name="left_budget_days">বেতনের দিনের আগে: %2$d দিনের মধ্যে %1$d দিন</string>
+    <string name="left_budget_later">পরের সময়কালের জন্য: %1$s</string>
+    <!-- %1$s is an amount of money, %2$s the names of other budgets that are a part of this one -->
+    <string name="left_budget_inside">উপরে ধরা হয়েছে: %1$s (%2$s)</string>
+    <!-- %1$s is a list of budgets -->
+    <string name="left_budgets_empty">আর কিছু নেই: %1$s</string>
+    <string name="left_expected">এখনও ধরা হয়নি</string>
+    <string name="left_expected_message">যে টাকা আসার কথা, তা এলেই হিসাবে ধরা হবে।</string>
+    <string name="left_load_failed">কত হাতে আছে তা হিসাব করা যায়নি।</string>
+    <string name="left_on_home_title">হোমে দেখান</string>
+    <string name="left_on_home_message">বেতনের দিন পর্যন্ত কত হাতে আছে</string>
+
+    <!-- In Settings. %1$s is the next pay day, such as Wed, Mar 25 -->
+    <string name="left_setting">বেতনের দিন: %1$s</string>
+
+    <!-- Choosing the pay day -->
+    <string name="left_pay_day">বেতনের দিন</string>
+    <string name="left_pay_day_choose">বেতনের দিন বেছে নিন</string>
+    <string name="left_pay_day_month_start">যেদিন আমার মাস শুরু হয়</string>
+    <!-- For someone who is paid twice a month, for example. The hint is below it -->
+    <string name="left_pay_day_next_income">আমার পরের নিয়মিত আয়</string>
+    <string name="left_pay_day_next_income_hint">যেটি আগে আসে</string>
+    <string name="left_pay_day_of_month">মাসের অন্য কোনো দিন</string>
+    <string name="left_pay_day_pick_next">আপনি পরের বেতনের দিন বেছে নেবেন</string>
+    <string name="left_pay_day_grid_title">মাসের কোন দিন?</string>
+
+    <!-- Help. %1$s is Settings, %2$s is the title of this page -->
+    <string name="help_left_question">“বেতনের দিন পর্যন্ত হাতে আছে” কীভাবে হিসাব করা হয়?</string>
+    <string name="help_left_answer">অ্যাপটি আপনার ওয়ালেটগুলোর টাকা নেয়; সঞ্চয়ের লক্ষ্য এবং যেসব ওয়ালেট আপনি মোট হিসাব থেকে বাদ রেখেছেন, সেগুলো ধরা হয় না। এ থেকে বেতনের দিনের আগে যা কিছু নির্ধারিত আছে তা বাদ দেওয়া হয়: বিল, নিয়মিত খরচ, সঞ্চয়ের লক্ষ্যে ট্রান্সফার এবং যেসব ধার আপনাকে শোধ করতে হবে। সেই দিন পর্যন্ত আপনার বাজেটে যা আছে, তা-ও বাদ যায়। কোনো বাজেটের মধ্যে পড়া নির্ধারিত খরচ একবারই ধরা হয়। যে টাকা আসার কথা, তা এলেই হিসাবে ধরা হয়। প্রতিটি লাইন দেখতে এবং বেতনের দিন বদলাতে হোমে “%2$s”-এ ট্যাপ করুন। এটি %1$s-এও পাবেন।</string>
+</resources>

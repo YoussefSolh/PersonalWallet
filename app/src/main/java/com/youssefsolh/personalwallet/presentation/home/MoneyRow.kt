@@ -48,6 +48,8 @@ fun MoneyRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** More than one where a line has something to explain. */
+    subtitleLines: Int = 1,
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     /** Something small below the amount. */
     note: String? = null,
@@ -95,7 +97,7 @@ fun MoneyRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (isLarge) Int.MAX_VALUE else 1,
+                        maxLines = if (isLarge) Int.MAX_VALUE else subtitleLines,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

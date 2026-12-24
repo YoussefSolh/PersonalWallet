@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Left until pay day": a card on Home, the page behind it that explains the number, and the choice of the pay day -->
+<resources>
+    <string name="left_title">发薪日前可用</string>
+    <!-- Instead of the title above, when the money is not enough. Calm, without blame -->
+    <string name="left_missing_title">发薪日前还缺</string>
+    <!-- %1$s is the last day before pay day, such as Tue, Mar 24. %2$s is an amount of money, rounded down -->
+    <string name="left_until_per_day">到 %1$s，每天约 %2$s</string>
+    <string name="left_until">到 %1$s</string>
+    <string name="left_missing_until">到 %1$s，如果没有其他进账</string>
+    <string name="left_today">供今天使用。明天是发薪日。</string>
+    <string name="left_pay_due">已到发薪日。添加工资后才会计入。</string>
+
+    <!-- The question on Home. It is asked once -->
+    <string name="left_ask_title">你什么时候发薪？</string>
+    <string name="left_ask_message">选好后，你就能看到在那之前还能花多少。</string>
+    <string name="left_ask_first">每月 1 日</string>
+    <string name="left_ask_last">每月最后一天</string>
+    <string name="left_ask_other">其他日子</string>
+    <string name="cd_left_ask_close">不再询问</string>
+
+    <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
+    <string name="left_wallets">你的钱包里</string>
+    <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
+    <string name="left_without_later">不含日期在今天之后的交易</string>
+    <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
+    <string name="left_not_counted">未计入：%1$s</string>
+    <string name="left_planned">发薪日前的计划</string>
+    <string name="left_planned_none">没有计划。</string>
+    <!-- A payment that comes several times before pay day. %2$s is the day of the first one, such as Wed, Mar 18 -->
+    <plurals name="left_times">
+        <item quantity="other">共 %1$d 次，首次在 %2$s</item>
+    </plurals>
+    <string name="left_budgets">预算中还有</string>
+    <string name="left_budgets_message">到那时为止预算里还有的金额。不会重复计算。</string>
+    <!-- Notes below a budget that say how its amount comes about -->
+    <string name="left_budget_planned">上面已计划：%1$s</string>
+    <string name="left_budget_days">发薪日前：%2$d 天中的 %1$d 天</string>
+    <string name="left_budget_later">下一周期：%1$s</string>
+    <!-- %1$s is an amount of money, %2$s the names of other budgets that are a part of this one -->
+    <string name="left_budget_inside">上面已计入：%1$s（%2$s）</string>
+    <!-- %1$s is a list of budgets -->
+    <string name="left_budgets_empty">已无剩余：%1$s</string>
+    <string name="left_expected">尚未计入</string>
+    <string name="left_expected_message">预计进账的钱到账后才会计入。</string>
+    <string name="left_load_failed">无法计算剩余金额。</string>
+    <string name="left_on_home_title">在首页显示</string>
+    <string name="left_on_home_message">发薪日前还有多少可用</string>
+
+    <!-- In Settings. %1$s is the next pay day, such as Wed, Mar 25 -->
+    <string name="left_setting">发薪日：%1$s</string>
+
+    <!-- Choosing the pay day -->
+    <string name="left_pay_day">发薪日</string>
+    <string name="left_pay_day_choose">选择发薪日</string>
+    <string name="left_pay_day_month_start">我的每月起始日</string>
+    <!-- For someone who is paid twice a month, for example. The hint is below it -->
+    <string name="left_pay_day_next_income">我的下一笔定期收入</string>
+    <string name="left_pay_day_next_income_hint">以最先到来的为准</string>
+    <string name="left_pay_day_of_month">每月的其他日子</string>
+    <string name="left_pay_day_pick_next">由你选择下一个发薪日</string>
+    <string name="left_pay_day_grid_title">每月几号？</string>
+
+    <!-- Help. %1$s is Settings, %2$s is the title of this page -->
+    <string name="help_left_question">“发薪日前可用”是怎么算出来的？</string>
+    <string name="help_left_answer">应用先取你钱包里的钱，不含储蓄目标，也不含你设为不计入总额的钱包。再减去发薪日前计划中的所有支出：账单、定期支出、转入储蓄目标的钱，以及你需要偿还的债务。还要减去预算在这段日子里还有的金额。属于某个预算的计划支出只计算一次。预计进账的钱到账后才会计入。点按首页上的“%2$s”，可以查看每一行并更改发薪日。在“%1$s”中也能找到它。</string>
+</resources>
