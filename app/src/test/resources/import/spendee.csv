@@ -1,0 +1,6 @@
+Date,Wallet,Type,Category name,Amount,Currency,Note,Labels,Author
+2026-01-15T14:30:00+01:00,Everyday,Expense,Food & Drink,-8.4,EUR,Pizza,"friends,weekend",Me
+2026-01-16T09:00:00+01:00,Everyday,Income,Salary,1800,EUR,,,Me
+2026-01-17T10:00:00+01:00,Everyday,Outgoing Transfer,Transfer,-50,EUR,,,Me
+2026-01-17T10:00:00+01:00,Trip,Incoming Transfer,Transfer,54.5,USD,,,Me
+2026-01-20T10:00:00+01:00,Everyday,Outgoing Transfer,Transfer,-20,EUR,,,Me

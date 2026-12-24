@@ -42,6 +42,8 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
+import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
+import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
@@ -271,9 +273,12 @@ private fun WalletNavHost(
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
+                onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
                 onSignedOut = navController::showSignIn
             )
         }
+
+        importScreens(navController)
 
         composable<BackupRoute> { entry ->
             BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
