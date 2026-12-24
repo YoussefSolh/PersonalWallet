@@ -7,18 +7,24 @@ import kotlinx.serialization.Serializable
  * can't be opened without them and nothing is passed around as a formatted string.
  */
 
-// The four tabs of the bottom bar
+// The four tabs
 @Serializable
-data object DashboardRoute
+data object HomeRoute
+
+@Serializable
+data object TransactionsRoute
 
 @Serializable
 data object ReportsRoute
 
 @Serializable
-data object DebtsRoute
+data object PlanningRoute
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data object DebtsRoute
 
 @Serializable
 data class WalletDetailRoute(val walletId: String)
@@ -73,9 +79,6 @@ data class EditPersonDebtRoute(val debtId: String)
 
 @Serializable
 data object PrivacyRoute
-
-@Serializable
-data object AllTransactionsRoute
 
 @Serializable
 data object BudgetsRoute

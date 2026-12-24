@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Início</string>
     <string name="nav_reports">Relatórios</string>
-    <string name="nav_debts">Dívidas</string>
     <string name="nav_settings">Ajustes</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">Nenhuma carteira ainda</string>
     <string name="dashboard_empty_message">Crie sua primeira carteira para começar a acompanhar seu dinheiro.</string>
     <string name="dashboard_load_failed">Não foi possível carregar suas carteiras.</string>
-    <string name="wallet_row_description">%1$s, %2$s, saldo %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Empréstimo concedido</string>
@@ -202,12 +200,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transferência para %1$s</string>
-    <string name="transaction_transfer_from">Transferência de %1$s</string>
     <string name="transaction_settlement_of">Quitação: %1$s</string>
     <string name="transaction_debt_open">Dívida</string>
     <string name="transaction_debt_settled">Dívida quitada</string>
-    <string name="transaction_delete_title">Apagar transação?</string>
-    <string name="transaction_delete_message">O saldo da carteira será atualizado.</string>
     <string name="transaction_deleted">Transação apagada</string>
     <string name="transaction_undo_failed">Não foi possível recuperar a transação.</string>
     <string name="transaction_delete_failed">Não foi possível apagar a transação.</string>
@@ -308,11 +303,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Dívidas</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d dívida entre suas carteiras</item>
-        <item quantity="many">%1$d dívidas entre suas carteiras</item>
-        <item quantity="other">%1$d dívidas entre suas carteiras</item>
-    </plurals>
     <string name="debts_untitled">Dívida</string>
     <string name="debts_route">De %1$s para %2$s</string>
     <string name="debts_received">%1$s recebidos</string>
@@ -337,8 +327,6 @@
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_section_money">Dinheiro</string>
-    <string name="settings_budgets_hint">Defina um limite mensal para uma categoria</string>
-    <string name="settings_recurring_hint">Aluguel, salário e outras coisas que se repetem</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Dados</string>
     <string name="settings_section_about">Sobre</string>
@@ -583,7 +571,6 @@
     <string name="budget_delete_failed">Não foi possível apagar o orçamento.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Transações recorrentes</string>
     <string name="recurring_empty_title">Nada se repete ainda</string>
     <string name="recurring_load_failed">Não foi possível carregar suas transações recorrentes.</string>
     <string name="recurring_add">Adicionar recorrente</string>

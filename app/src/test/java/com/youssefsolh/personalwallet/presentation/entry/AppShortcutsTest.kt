@@ -21,7 +21,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
-import com.youssefsolh.personalwallet.presentation.navigation.DashboardRoute
+import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.navigation.OpenRequests
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
@@ -112,8 +112,8 @@ class AppShortcutsTest {
     fun `an empty form gives way to the next one, and a form that was started waits below it`() {
         rule.setContent {
             navigation = rememberNavController()
-            NavHost(navigation, startDestination = DashboardRoute) {
-                composable<DashboardRoute> { Text("Home") }
+            NavHost(navigation, startDestination = HomeRoute) {
+                composable<HomeRoute> { Text("Home") }
                 composable<AddTransactionRoute> { Text("Form") }
             }
         }

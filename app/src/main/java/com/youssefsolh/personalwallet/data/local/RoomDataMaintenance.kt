@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.local
 
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.util.Log
 import androidx.room.withTransaction
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
@@ -13,23 +14,36 @@ import javax.inject.Singleton
 class RoomDataMaintenance @Inject constructor(private val database: WalletDatabase) : DataMaintenance {
 
     override suspend fun tidyUp(now: Long): Boolean {
+        if (!isSound()) {
+            // Writing to it could do more harm
+            Log.e(TAG, "The database file is damaged")
+            return false
+        }
         database.withTransaction {
             database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
             database.attachmentDao().deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
         }
-        return withContext(Dispatchers.IO) {
-            val db = database.openHelper.writableDatabase
-            val report = db.query("PRAGMA quick_check").use { if (it.moveToFirst()) it.getString(0) else null }
-            val isSound = report.equals("ok", ignoreCase = true)
-            if (isSound) {
-                // A query only runs when its first row is asked for, also when it has none
-                db.query("PRAGMA optimize").use { it.moveToFirst() }
-            } else {
-                Log.e(TAG, "The database file is damaged")
-            }
-            isSound
+        // A query only runs when its first row is asked for, also when it has none
+        withContext(Dispatchers.IO) { database.openHelper.writableDatabase.query("PRAGMA optimize").use { it.moveToFirst() } }
+        return true
+    }
+
+    private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            // Once SQLCipher has read a damaged page, it neither reads nor writes anything until the app is
+            // started again, so nobody could make a copy any more. Its own check looks at the file without
+            // that, and has a line for every damaged page. Where there is no SQLCipher, it has none.
+            val damagedPage = firstLine("PRAGMA cipher_integrity_check")
+            damagedPage == null && firstLine("PRAGMA quick_check").equals("ok", ignoreCase = true)
+        } catch (e: SQLiteDatabaseCorruptException) {
+            // Too damaged to even be looked through
+            Log.e(TAG, "Checking the database file failed", e)
+            false
         }
     }
+
+    private fun firstLine(question: String): String? =
+        database.openHelper.writableDatabase.query(question).use { if (it.moveToFirst()) it.getString(0) else null }
 
     private companion object {
         const val TAG = "DataMaintenance"

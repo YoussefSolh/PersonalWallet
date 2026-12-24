@@ -1,0 +1,183 @@
+package com.youssefsolh.personalwallet.screenshot
+
+import androidx.compose.runtime.Composable
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.home.BalanceCheckActions
+import com.youssefsolh.personalwallet.presentation.home.BalanceCheckContent
+import com.youssefsolh.personalwallet.presentation.home.FilterSheetContent
+import com.youssefsolh.personalwallet.presentation.home.HomeActions
+import com.youssefsolh.personalwallet.presentation.home.HomeContent
+import com.youssefsolh.personalwallet.presentation.home.HomeUiState
+import com.youssefsolh.personalwallet.presentation.home.SearchActions
+import com.youssefsolh.personalwallet.presentation.home.TransactionActions
+import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsContent
+import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
+import com.youssefsolh.personalwallet.presentation.home.TransactionsContent
+import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
+import org.junit.Test
+import org.robolectric.annotation.Config
+
+/** Home in all its states, the lists, and what opens from them. */
+class HomePicturesTest : ScreenPictures() {
+
+    // Home
+
+    @Test
+    fun home() = capture("home") { Home(HomeSamples.home) }
+
+    @Test
+    fun homeInArabic() = captureArabic("home") { Home(HomeSamples.home) }
+
+    @Test
+    fun homeInLargeText() = captureLargeText("home") { Home(HomeSamples.home) }
+
+    /** A phone held sideways has little height, so the tabs are at the side. */
+    @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun homeInLandscape() = capture("home_landscape") { Home(HomeSamples.home) }
+
+    @Test
+    fun homeWithoutWallet() = capture("home_first_start") { Home(HomeSamples.homeWithoutWallet) }
+
+    @Test
+    fun homeNew() = capture("home_new") { Home(HomeSamples.homeNew) }
+
+    /** Tall enough for everything Home can have to say. */
+    @Test
+    @Config(qualifiers = "+h1900dp")
+    fun homeFull() = capture("home_full") { Home(HomeSamples.homeFull) }
+
+    @Test
+    @Config(qualifiers = "+h1900dp")
+    fun homeFullInArabic() = captureArabic("home_full") { Home(HomeSamples.homeFull) }
+
+    @Test
+    @Config(qualifiers = "+h3600dp")
+    fun homeFullInLargeText() = captureLargeText("home_full") { Home(HomeSamples.homeFull) }
+
+    @Test
+    fun homeFailed() = capture("home_failed") {
+        Home(HomeUiState(isLoading = false, error = uiText(R.string.dashboard_load_failed)))
+    }
+
+    // Lists
+
+    @Test
+    fun transactions() = capture("transactions") { Transactions(HomeSamples.transactionsTab) }
+
+    @Test
+    fun transactionsInArabic() = captureArabic("transactions") { Transactions(HomeSamples.transactionsTab) }
+
+    @Test
+    fun transactionsInLargeText() = captureLargeText("transactions") { Transactions(HomeSamples.transactionsTab) }
+
+    /** The list behind a number: with a way back, and what it was narrowed to. */
+    @Test
+    fun transactionsFound() = capture("transactions_found") {
+        TransactionsContent(
+            state = HomeSamples.found,
+            searchActions = SearchActions(),
+            transactionActions = TransactionActions(),
+            onAdd = null,
+            onNavigateBack = {}
+        )
+    }
+
+    @Test
+    fun nothingFound() = capture("transactions_nothing_found") { Transactions(HomeSamples.nothingFound) }
+
+    @Test
+    fun filters() = capture("transactions_filters") {
+        FilterSheetContent(state = HomeSamples.pickedDays, onFiltersChanged = {}, onDone = {}, offersWallets = true)
+    }
+
+    @Test
+    fun walletDetail() = capture("wallet_detail") { WalletDetail() }
+
+    @Test
+    fun walletDetailInArabic() = captureArabic("wallet_detail") { WalletDetail() }
+
+    // What opens from a transaction
+
+    @Test
+    fun transactionDetails() = capture("transaction_details") { Details("shop") }
+
+    @Test
+    fun transferDetails() = capture("transaction_details_transfer") { Details("rest") }
+
+    @Test
+    fun transferDetailsInArabic() = captureArabic("transaction_details_transfer") { Details("rest") }
+
+    // Reports with a main category opened up
+
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun reports() = capture("reports_open_category") { Reports() }
+
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun reportsInArabic() = captureArabic("reports_open_category") { Reports() }
+
+    @Test
+    @Config(qualifiers = "+h2600dp")
+    fun reportsInLargeText() = captureLargeText("reports_open_category") { Reports() }
+
+    // The balance check
+
+    @Test
+    fun balanceCheck() = capture("balance_check") {
+        BalanceCheckContent(state = HomeSamples.balanceCheck, actions = BalanceCheckActions(), onNavigateBack = {})
+    }
+
+    @Test
+    fun balanceCheckInLargeText() = captureLargeText("balance_check") {
+        BalanceCheckContent(state = HomeSamples.balanceCheck, actions = BalanceCheckActions(), onNavigateBack = {})
+    }
+
+    @Composable
+    private fun Home(state: HomeUiState) = TabScreen(TopLevelTab.HOME) {
+        HomeContent(state = state, actions = HomeActions(), transactionActions = TransactionActions())
+    }
+
+    @Composable
+    private fun Transactions(state: TransactionSearchState) = TabScreen(TopLevelTab.TRANSACTIONS) {
+        TransactionsContent(
+            state = state,
+            searchActions = SearchActions(),
+            transactionActions = TransactionActions(),
+            onAdd = {},
+            onNavigateBack = null
+        )
+    }
+
+    @Composable
+    private fun Reports() = TabScreen(TopLevelTab.REPORTS) {
+        ReportsContent(state = HomeSamples.reports, actions = ReportsActions())
+    }
+
+    @Composable
+    private fun WalletDetail() = WalletDetailContent(
+        state = HomeSamples.walletDetail,
+        actions = WalletDetailActions(),
+        searchActions = SearchActions(),
+        transactionActions = TransactionActions(),
+        onNavigateBack = {},
+        onAddTransaction = {},
+        onTransfer = {},
+        onEditWallet = {}
+    )
+
+    @Composable
+    private fun Details(id: String) = TransactionDetailsContent(
+        row = HomeSamples.listed(id),
+        onEdit = {},
+        onRepeat = {},
+        onDelete = {},
+        onOpenDebts = {}
+    )
+}

@@ -442,6 +442,6 @@ private fun RepeatButton(onClick: () -> Unit) {
             .heightIn(min = 48.dp)
     ) {
         Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-        Text(stringResource(R.string.entry_repeat))
+        Text(stringResource(R.string.action_repeat))
     }
 }

@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
@@ -62,6 +63,7 @@ class StartupViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     private val autoBackupScheduler: AutoBackupScheduler,
     private val csvExporter: CsvExporter,
+    private val checkData: CheckDataUseCase,
     private val choreSignal: ChoreSignal,
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val databaseOpener: DatabaseOpener,
@@ -113,8 +115,8 @@ class StartupViewModel @Inject constructor(
 
     /**
      * Small chores each time the app comes to the front: adding recurring transactions that are
-     * due, clearing away data and files that are no longer needed, and, if the user wants it,
-     * the daily rates. A failure is logged and tried again next time.
+     * due, clearing away data and files that are no longer needed, the monthly check of the data,
+     * and, if the user wants it, the daily rates. A failure is logged and tried again next time.
      */
     private suspend fun runChores() {
         val now = System.currentTimeMillis()
@@ -127,6 +129,9 @@ class StartupViewModel @Inject constructor(
         // After the data that restores replaced, whose photos go with it
         resultOf { attachmentRepository.clearAway(now) }
             .onFailure { Log.w(TAG, "Clearing away photos failed", it) }
+
+        checkData(now)
+            .onFailure { Log.w(TAG, "Checking the data failed", it) }
 
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }

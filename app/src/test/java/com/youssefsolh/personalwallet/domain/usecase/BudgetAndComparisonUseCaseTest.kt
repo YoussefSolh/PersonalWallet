@@ -30,7 +30,7 @@ class BudgetAndComparisonUseCaseTest {
     private val getStatus = GetBudgetStatusUseCase(
         budgetRepository, categoryRepository, store.currencyRepository, amounts, GetPeriodsUseCase(FakePeriodSettings())
     )
-    private val compare = GetReportComparisonUseCase(amounts)
+    private val compare = GetReportComparisonUseCase(amounts, GetPeriodsUseCase(FakePeriodSettings()))
 
     private val day = 24L * 60 * 60 * 1000
     private val march1 = 1_772_323_200_000L // 2026-03-01 00:00 UTC
@@ -104,6 +104,27 @@ class BudgetAndComparisonUseCaseTest {
         spend("b", "30", "food", february1 + 15 * day)
 
         val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march15).getOrThrow()
+
+        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true))
+    }
+
+    @Test
+    fun `whole days are compared, so the time of day makes no difference`() = runTest {
+        spend("late on the 15th", "10", "food", february1 + 15 * day - 1)
+        spend("on the 16th", "30", "food", february1 + 15 * day)
+
+        for (now in listOf(march15, march15 + day - 1)) {
+            val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now).getOrThrow()
+            assertThat(totals?.expense).isEqualTo(BigDecimal("10.00"))
+        }
+    }
+
+    @Test
+    fun `at the end of a long month all of the short one before it counts, and no more`() = runTest {
+        spend("last of February", "10", "food", march1 - 1)
+        spend("this month", "30", "food", march1)
+
+        val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march1 + 30 * day).getOrThrow()
 
         assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true))
     }

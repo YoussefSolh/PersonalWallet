@@ -4,31 +4,40 @@ import android.net.Uri
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.util.CsvExporter
-import com.youssefsolh.personalwallet.domain.error.DomainError
-import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
-import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
-import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
-import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
+import com.youssefsolh.personalwallet.presentation.home.CategoryNames
+import com.youssefsolh.personalwallet.presentation.home.ListFilters
+import com.youssefsolh.personalwallet.presentation.home.TransactionSearch
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.matches
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -38,6 +47,7 @@ import org.junit.Before
 import org.junit.Test
 import java.math.BigDecimal
 
+/** The search itself is tested in TransactionSearchTest, deleting a transaction in TransactionActionsViewModelTest. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalletDetailViewModelTest {
 
@@ -46,8 +56,7 @@ class WalletDetailViewModelTest {
     private val walletRepository: WalletRepository = mockk()
     private val transactionRepository: TransactionRepository = mockk()
     private val categoryRepository: CategoryRepository = mockk()
-    private val deleteTransactionUseCase: DeleteTransactionUseCase = mockk()
-    private val undoDeleteTransactionUseCase: UndoDeleteTransactionUseCase = mockk()
+    private val currencyRepository: CurrencyRepository = mockk()
     private val deleteWalletUseCase: DeleteWalletUseCase = mockk()
     private val csvExporter: CsvExporter = mockk()
 
@@ -85,23 +94,31 @@ class WalletDetailViewModelTest {
         Dispatchers.setMain(testDispatcher)
         coEvery { walletRepository.getAllWallets() } returns wallets
         coEvery { categoryRepository.getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food, transferCategory))
-        coEvery {
-            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
-        } returns transactions
+        every { currencyRepository.getAllCurrencies() } returns
+            flowOf(listOf(Currency("USD", "Dollar", "$", BigDecimal.ONE, isDefault = true)))
+        transactionsCanBeRead()
+        val names: CategoryNames = mockk { every { inUse() } returns { it.name } }
         viewModel = WalletDetailViewModel(
-            walletRepository = walletRepository,
-            transactionRepository = transactionRepository,
-            categoryRepository = categoryRepository,
-            deleteTransactionUseCase = deleteTransactionUseCase,
-            undoDeleteTransactionUseCase = undoDeleteTransactionUseCase,
+            search = TransactionSearch(
+                ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf()),
+                SumTransactionsUseCase(transactionRepository, walletRepository, currencyRepository),
+                categoryRepository, walletRepository, GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
+            ),
             deleteWalletUseCase = deleteWalletUseCase,
             csvExporter = csvExporter
         )
     }
 
     @After
-    fun tearDown() {
-        Dispatchers.resetMain()
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun transactionsCanBeRead() {
+        coEvery { transactionRepository.search(any(), any()) } answers {
+            val filter = firstArg<TransactionFilter>()
+            val limit = secondArg<Int?>() ?: Int.MAX_VALUE
+            transactions.map { all -> all.filter(filter::matches).take(limit) }
+        }
+        coEvery { transactionRepository.amounts(any()) } returns flowOf(emptyList())
     }
 
     private fun idle() = testDispatcher.scheduler.advanceUntilIdle()
@@ -111,26 +128,26 @@ class WalletDetailViewModelTest {
         idle()
     }
 
+    private val state get() = viewModel.uiState.value
+    private val rows get() = state.list.rows.map { it.item }.toList()
+
     @Test
     fun `starts out loading`() {
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isTrue()
+        assertThat(state.list.isLoading).isTrue()
         assertThat(state.wallet).isNull()
-        assertThat(state.transactions).isEmpty()
+        assertThat(rows).isEmpty()
         assertThat(state.error).isNull()
-        assertThat(state.isNarrowed).isFalse()
+        assertThat(state.list.isNarrowed).isFalse()
     }
 
     @Test
     fun `shows the wallet with its transactions and their categories`() = runTest {
         load()
 
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
+        assertThat(state.list.isLoading).isFalse()
         assertThat(state.error).isNull()
         assertThat(state.wallet).isEqualTo(wallet)
-        assertThat(state.transactions).hasSize(1)
-        val row = state.transactions.single()
+        val row = rows.single()
         assertThat(row.transaction).isEqualTo(lunch)
         assertThat(row.category).isEqualTo(food)
         assertThat(row.unit).isEqualTo(MoneyUnit("$", decimals = 2))
@@ -138,18 +155,11 @@ class WalletDetailViewModelTest {
     }
 
     @Test
-    fun `the categories offered as filters leave out the app's own`() = runTest {
-        load()
-
-        assertThat(viewModel.uiState.value.categories).containsExactly(food)
-    }
-
-    @Test
     fun `the first load does not wait for the search delay`() = runTest {
         viewModel.loadWallet("wallet1")
         testDispatcher.scheduler.runCurrent()
 
-        assertThat(viewModel.uiState.value.wallet).isEqualTo(wallet)
+        assertThat(state.wallet).isEqualTo(wallet)
     }
 
     @Test
@@ -160,17 +170,16 @@ class WalletDetailViewModelTest {
         transactions.value = listOf(lunch, moveToSavings)
         idle()
 
-        val state = viewModel.uiState.value
         assertThat(state.wallet?.balance).isEqualTo(BigDecimal("900.00"))
-        assertThat(state.transactions.map { it.transaction.id }).containsExactly("tx1", "tx2").inOrder()
+        assertThat(rows.map { it.transaction.id }).containsExactly("tx1", "tx2").inOrder()
     }
 
     @Test
-    fun `a transfer names the wallet on the other side`() = runTest {
+    fun `a transfer is seen from this wallet and names the one on the other side`() = runTest {
         transactions.value = listOf(moveToSavings)
         load()
 
-        val row = viewModel.uiState.value.transactions.single()
+        val row = rows.single()
         assertThat(row.isIncoming).isFalse()
         assertThat(row.otherWalletName).isEqualTo("Savings")
         assertThat(row.category).isEqualTo(transferCategory)
@@ -182,7 +191,7 @@ class WalletDetailViewModelTest {
         transactions.value = listOf(moveToSavings.copy(fromWalletId = "gone", toWalletId = "wallet1"))
         load()
 
-        val row = viewModel.uiState.value.transactions.single()
+        val row = rows.single()
         assertThat(row.isIncoming).isTrue()
         assertThat(row.otherWalletName).isNull()
         // Incoming transfers show what was credited to this wallet
@@ -194,127 +203,55 @@ class WalletDetailViewModelTest {
         viewModel.loadWallet("missing")
         idle()
 
-        val state = viewModel.uiState.value
-        assertThat(state.isLoading).isFalse()
+        assertThat(state.list.isLoading).isFalse()
         assertThat(state.wallet).isNull()
         assertThat(state.error).isEqualTo(UiText.Resource(R.string.error_wallet_not_found))
     }
 
     @Test
     fun `a failed load can be retried`() = runTest {
-        coEvery {
-            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
-        } throws IllegalStateException("database is locked")
+        coEvery { transactionRepository.search(any(), any()) } throws IllegalStateException("database is locked")
         load()
 
         // The exception's own text is never shown
-        assertThat(viewModel.uiState.value.error).isEqualTo(UiText.Resource(R.string.wallet_load_failed))
-        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(state.error).isEqualTo(UiText.Resource(R.string.transactions_load_failed))
+        assertThat(state.list.isLoading).isFalse()
 
-        coEvery {
-            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
-        } returns transactions
-        viewModel.refresh()
+        transactionsCanBeRead()
+        viewModel.searchActions.onRetry()
         idle()
 
-        assertThat(viewModel.uiState.value.error).isNull()
-        assertThat(viewModel.uiState.value.wallet).isEqualTo(wallet)
+        assertThat(state.error).isNull()
+        assertThat(state.wallet).isEqualTo(wallet)
     }
 
     @Test
     fun `asking for the same wallet again does not start over`() = runTest {
         load()
         viewModel.loadWallet("wallet1")
+        viewModel.onShown()
         idle()
 
-        coVerify(exactly = 1) {
-            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
-        }
+        coVerify(exactly = 1) { transactionRepository.search(any(), any()) }
     }
 
     @Test
-    fun `typing a search waits for a pause and sends the trimmed text`() = runTest {
+    fun `search and filters look only at this wallet`() = runTest {
+        transactions.value = listOf(lunch, lunch.copy(id = "elsewhere", fromWalletId = "wallet2"), moveToSavings)
         load()
 
-        viewModel.onSearchQueryChanged(" lun")
-        viewModel.onSearchQueryChanged(" lunch ")
-        assertThat(viewModel.uiState.value.searchQuery).isEqualTo(" lunch ")
+        viewModel.searchActions.onTextChanged("lunch")
+        viewModel.searchActions.onFiltersChanged(ListFilters(type = TransactionType.EXPENSE, categoryId = "cat1"))
         idle()
 
-        coVerify(exactly = 1) {
-            transactionRepository.getTransactionsByWalletFiltered("wallet1", null, null, null, null, "lunch", any())
-        }
-        coVerify(exactly = 0) {
-            transactionRepository.getTransactionsByWalletFiltered("wallet1", null, null, null, null, "lun", any())
-        }
-        assertThat(viewModel.uiState.value.isNarrowed).isTrue()
-    }
+        assertThat(rows.map { it.transaction.id }).containsExactly("tx1")
+        assertThat(state.list.filters.count).isEqualTo(2)
+        assertThat(state.list.isNarrowed).isTrue()
 
-    @Test
-    fun `filters are passed to the query and counted`() = runTest {
-        load()
-
-        viewModel.onFilterTypeChanged(TransactionType.EXPENSE)
-        viewModel.onCategoryFilterChanged("cat1")
-        viewModel.onPeriodChanged(TransactionPeriod.THIS_MONTH)
+        viewModel.searchActions.onClear()
         idle()
-
-        val state = viewModel.uiState.value
-        assertThat(state.filterType).isEqualTo(TransactionType.EXPENSE)
-        assertThat(state.categoryFilterId).isEqualTo("cat1")
-        assertThat(state.period).isEqualTo(TransactionPeriod.THIS_MONTH)
-        assertThat(state.activeFilterCount).isEqualTo(3)
-        coVerify {
-            transactionRepository.getTransactionsByWalletFiltered(
-                "wallet1", TransactionType.EXPENSE, "cat1", match { it > 0L }, null, null, any()
-            )
-        }
-    }
-
-    @Test
-    fun `clearing the search and filters shows everything again`() = runTest {
-        load()
-        viewModel.onSearchQueryChanged("lunch")
-        viewModel.onFilterTypeChanged(TransactionType.INCOME)
-        idle()
-
-        viewModel.clearSearchAndFilters()
-        idle()
-
-        val state = viewModel.uiState.value
-        assertThat(state.searchQuery).isEmpty()
-        assertThat(state.filterType).isNull()
-        assertThat(state.activeFilterCount).isEqualTo(0)
-        assertThat(state.isNarrowed).isFalse()
-    }
-
-    @Test
-    fun `deleting a transaction confirms it`() = runTest {
-        coEvery { deleteTransactionUseCase(lunch) } returns Result.success(DeletedTransaction(lunch))
-        load()
-
-        viewModel.deleteTransaction(lunch)
-        idle()
-
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.transaction_deleted))
-        assertThat(viewModel.uiState.value.undoableDeletion).isEqualTo(DeletedTransaction(lunch))
-        viewModel.clearMessage()
-        assertThat(viewModel.uiState.value.message).isNull()
-    }
-
-    @Test
-    fun `a refused delete explains why and leaves the screen as it was`() = runTest {
-        coEvery { deleteTransactionUseCase(lunch) } returns
-            Result.failure(DomainException(DomainError.DEBT_SETTLED_CANNOT_DELETE))
-        load()
-
-        viewModel.deleteTransaction(lunch)
-        idle()
-
-        val state = viewModel.uiState.value
-        assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_debt_settled_delete))
-        assertThat(state.error).isNull()
-        assertThat(state.transactions).hasSize(1)
+        assertThat(rows.map { it.transaction.id }).containsExactly("tx1", "tx2").inOrder()
+        assertThat(state.list.isNarrowed).isFalse()
     }
 
     @Test
@@ -327,7 +264,6 @@ class WalletDetailViewModelTest {
         wallets.value = listOf(savings)
         idle()
 
-        val state = viewModel.uiState.value
         assertThat(state.walletDeleted).isTrue()
         assertThat(state.error).isNull()
     }
@@ -340,10 +276,11 @@ class WalletDetailViewModelTest {
         viewModel.deleteWallet()
         idle()
 
-        val state = viewModel.uiState.value
         assertThat(state.walletDeleted).isFalse()
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.wallet_delete_failed))
         assertThat(state.wallet).isEqualTo(wallet)
+        viewModel.clearMessage()
+        assertThat(state.message).isNull()
     }
 
     @Test
@@ -354,8 +291,8 @@ class WalletDetailViewModelTest {
         viewModel.exportCsv(detailed = false)
         idle()
 
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.export_nothing))
-        assertThat(viewModel.uiState.value.exportedFile).isNull()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.export_nothing))
+        assertThat(state.exportedFile).isNull()
         coVerify(exactly = 0) { csvExporter.export(any(), any(), any(), any()) }
     }
 
@@ -364,17 +301,17 @@ class WalletDetailViewModelTest {
         val file = mockk<Uri>()
         coEvery { csvExporter.export(any(), any(), any(), any()) } returns Result.success(file)
         load()
-        val shown = viewModel.uiState.value.transactions
+        val shown = rows
 
         viewModel.exportCsv(detailed = true)
         idle()
 
         coVerify(exactly = 1) { csvExporter.export(shown, "Everyday", "USD", true) }
-        assertThat(viewModel.uiState.value.exportedFile).isEqualTo(file)
-        assertThat(viewModel.uiState.value.isExporting).isFalse()
+        assertThat(state.exportedFile).isEqualTo(file)
+        assertThat(state.isExporting).isFalse()
 
         viewModel.onExportShared()
-        assertThat(viewModel.uiState.value.exportedFile).isNull()
+        assertThat(state.exportedFile).isNull()
     }
 
     @Test
@@ -386,66 +323,45 @@ class WalletDetailViewModelTest {
         viewModel.exportCsv(detailed = false)
         idle()
 
-        val state = viewModel.uiState.value
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.export_failed))
         assertThat(state.exportedFile).isNull()
         assertThat(state.isExporting).isFalse()
     }
 
     @Test
-    fun `an undo that is no longer possible is explained`() = runTest {
-        coEvery { undoDeleteTransactionUseCase(DeletedTransaction(lunch)) } returns
-            Result.failure(DomainException(DomainError.UNDO_NOT_POSSIBLE))
-        load()
-
-        viewModel.undoDelete(DeletedTransaction(lunch))
-        idle()
-
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.error_undo_not_possible))
-    }
-
-    @Test
     fun `a long history is read in steps, and exported whole`() = runTest {
-        val history = (1..450).map { lunch.copy(id = "t$it") }
-        coEvery {
-            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
-        } answers { flowOf(history.take(arg<Int?>(6) ?: history.size)) }
+        transactions.value = (1..450).map { lunch.copy(id = "t$it") }
         val exported = slot<List<TransactionWithCategory>>()
         coEvery { csvExporter.export(capture(exported), any(), any(), any()) } returns Result.failure(IllegalStateException())
         load()
-        assertThat(viewModel.uiState.value.transactions).hasSize(200)
-        assertThat(viewModel.uiState.value.hasMore).isTrue()
+        assertThat(rows).hasSize(200)
+        assertThat(state.list.hasMore).isTrue()
 
-        viewModel.loadMore()
-        viewModel.loadMore()
+        viewModel.searchActions.onLoadMore()
+        viewModel.searchActions.onLoadMore()
         idle()
-        assertThat(viewModel.uiState.value.transactions).hasSize(400)
+        assertThat(rows).hasSize(400)
 
         viewModel.exportCsv(detailed = false)
         idle()
         assertThat(exported.captured).hasSize(450)
 
-        viewModel.loadMore()
+        viewModel.searchActions.onLoadMore()
         idle()
-        assertThat(viewModel.uiState.value.transactions).hasSize(450)
-        assertThat(viewModel.uiState.value.hasMore).isFalse()
+        assertThat(rows).hasSize(450)
+        assertThat(state.list.hasMore).isFalse()
     }
 
     @Test
     fun `an export that can not read everything writes no file`() = runTest {
-        val history = (1..450).map { lunch.copy(id = "t$it") }
-        coEvery {
-            transactionRepository.getTransactionsByWalletFiltered(any(), any(), any(), any(), any(), any(), any())
-        } answers {
-            val limit = arg<Int?>(6) ?: throw IllegalStateException("out of memory")
-            flowOf(history.take(limit))
-        }
+        transactions.value = (1..450).map { lunch.copy(id = "t$it") }
         load()
+        coEvery { transactionRepository.search(any(), null) } throws IllegalStateException("out of memory")
 
         viewModel.exportCsv(detailed = false)
         idle()
 
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.export_failed))
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.export_failed))
         coVerify(exactly = 0) { csvExporter.export(any(), any(), any(), any()) }
     }
 }

@@ -5,16 +5,22 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.photosOf
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 
 /** The view models of the goals on the real rules, with the data in memory. */
@@ -34,6 +40,12 @@ class GoalTestData {
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner
     )
     val observe = ObserveGoalsUseCase(store.walletRepository, store.transactionRepository, store.currencyRepository)
+    private val categories: CategoryRepository = mockk {
+        coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(SystemCategories.all())
+    }
+    val list = ListTransactionsUseCase(
+        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf()
+    )
     val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
     val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
     val addCurrency = AddCurrencyUseCase(store.currencyRepository, store.runner)

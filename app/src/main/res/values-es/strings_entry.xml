@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">Hoy</string>
-    <string name="entry_yesterday">Ayer</string>
     <string name="entry_more_categories">Más</string>
-    <string name="entry_repeat">Repetir</string>
     <string name="entry_repeated">Esta es una copia con la fecha de hoy. La original no cambia.</string>
     <string name="entry_no_wallet_title">Primero agrega una billetera</string>
     <string name="entry_no_wallet_message">Cada transacción pertenece a una billetera, como tu efectivo o una cuenta bancaria.</string>

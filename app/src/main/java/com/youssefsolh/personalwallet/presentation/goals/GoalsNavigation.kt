@@ -7,6 +7,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddCurrencyRoute
+import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.NEW_CURRENCY
@@ -57,9 +59,11 @@ fun NavGraphBuilder.goals(navController: NavHostController) {
                 onTakeOut = { navController.from(entry) { navigate(TakeOutRoute(goalId)) } },
                 onAddRegularTransfer = { navController.from(entry) { navigate(RegularTransferRoute(goalId)) } },
                 onOpenRegularTransfer = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } },
-                onOpenTransaction = { transactionId ->
-                    navController.from(entry) { navigate(EditTransactionRoute(goalId, transactionId)) }
-                }
+                onEditTransaction = { walletId, transactionId ->
+                    navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
+                },
+                onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+                onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
             )
         )
     }

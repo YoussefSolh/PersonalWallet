@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Used on several screens. The quotes keep the space after the comma. -->
+    <string name="list_separator">", "</string>
+    <string name="action_add">Agregar</string>
+    <string name="action_repeat">Repetir</string>
+    <string name="day_today">Hoy</string>
+    <string name="day_yesterday">Ayer</string>
+    <string name="day_tomorrow">Mañana</string>
+
+    <!-- Home -->
+    <string name="home_put_aside">De esto, %1$s está apartado</string>
+
+    <!-- Names of wallets that the user leaves out of the total -->
+    <string name="home_not_counted">No se cuentan, como elegiste: %1$s</string>
+    <string name="home_set_rate">Definir tipo de cambio</string>
+    <string name="home_spent_this_month">Gastado este mes</string>
+
+    <!-- Compared with the first to the 15th of last month, for example, when today is the 15th -->
+    <string name="home_spent_more">%1$s más que en los mismos días del mes pasado</string>
+    <string name="home_spent_less">%1$s menos que en los mismos días del mes pasado</string>
+    <string name="home_spent_same">Lo mismo que en los mismos días del mes pasado</string>
+    <string name="home_upcoming">En los próximos 7 días</string>
+
+    <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
+    <string name="home_upcoming_waiting">%1$s, aún sin agregar</string>
+    <string name="home_latest">Últimas transacciones</string>
+    <string name="home_first_title">Anota tu primer gasto</string>
+    <string name="home_first_message">Basta con el importe y en qué lo gastaste. En unos días verás aquí en qué se va tu dinero.</string>
+    <string name="cd_notice_close">Cerrar este aviso</string>
+
+    <!-- Whether a wallet counts in the total balance -->
+    <string name="wallet_not_in_total">Fuera del total</string>
+    <string name="wallet_in_total_title">Contar en el total</string>
+    <string name="wallet_in_total_message">Desactívalo para el dinero que no quieras en tu saldo total, como una cuenta de tu negocio.</string>
+
+    <!-- Transactions in lists -->
+    <!-- A transfer: the wallet the money left, and the one it went to -->
+    <string name="transfer_route">%1$s → %2$s</string>
+
+    <!-- For screen readers: a day and what its transactions add up to -->
+    <string name="cd_day_total">%1$s, en total %2$s</string>
+
+    <!-- For screen readers: what kind of transaction, and how much. Expense $84.30 -->
+    <string name="cd_transaction_amount">%1$s %2$s</string>
+    <string name="cd_transaction_with_photo">con foto</string>
+    <string name="debt_not_settled">Pendiente</string>
+
+    <!-- Searching and filtering a list -->
+    <string name="period_last_month">Mes pasado</string>
+    <string name="filter_all_wallets">Todas las billeteras</string>
+    <string name="filter_all_categories">Todas las categorías</string>
+    <string name="filter_without_subcategories">%1$s, sin subcategorías</string>
+    <string name="cd_filter_remove">Quitar filtro: %1$s</string>
+    <plurals name="transactions_found">
+        <item quantity="one">%1$d transacción</item>
+        <item quantity="many">%1$d transacciones</item>
+        <item quantity="other">%1$d transacciones</item>
+    </plurals>
+
+    <!-- What the transactions found add up to: money that came in, that went out, and that moved between wallets -->
+    <string name="found_money_in">Entradas: %1$s</string>
+    <string name="found_money_out">Salidas: %1$s</string>
+    <string name="found_money_moved">Transferido: %1$s</string>
+
+    <!-- Reports: the part of a main category that was not booked on one of its subcategories, and the way to the transactions -->
+    <string name="reports_category_rest">Sin subcategoría</string>
+    <string name="reports_show_transactions">Ver transacciones</string>
+
+    <!-- Debts: with people, and transfers between the user's own wallets -->
+    <string name="debts_people_title">Con otras personas</string>
+    <string name="debts_wallets_title">Entre tus billeteras</string>
+    <string name="debts_wallets_message">Transferencias que marcaste como deuda. Todo el dinero es tuyo, así que nadie te lo debe.</string>
+
+    <!-- The monthly check of the data -->
+    <string name="notice_file_damaged_title">Haz una copia de tus datos ahora</string>
+    <string name="notice_file_damaged_text">El archivo que guarda tus datos está dañado. Haz una copia mientras todavía se pueda leer.</string>
+    <string name="notice_balances_title">Un saldo no cuadra</string>
+    <string name="notice_balances_text">El saldo de al menos una billetera no coincide con la suma de sus transacciones.</string>
+    <string name="notice_balances_action">Revisar</string>
+    <string name="balance_check_title">Revisar saldos</string>
+    <string name="balance_check_message">El saldo de una billetera es lo que tenías al empezar más todo lo que has anotado desde entonces. En estas billeteras no coinciden. Mira cuánto tienes de verdad y elige el saldo correcto. Tus transacciones no cambian.</string>
+    <string name="balance_check_shown">La app muestra</string>
+    <string name="balance_check_calculated">El saldo inicial y las transacciones suman</string>
+    <string name="balance_check_keep">Mantener %1$s</string>
+    <string name="balance_check_change">Cambiar a %1$s</string>
+    <string name="balance_check_saved">Saldo corregido</string>
+    <string name="balance_check_failed">No se pudieron revisar tus saldos.</string>
+    <string name="balance_check_done_title">Todos los saldos están bien</string>
+    <string name="balance_check_done_message">El saldo de cada billetera coincide con sus transacciones.</string>
+</resources>

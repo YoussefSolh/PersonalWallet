@@ -66,24 +66,41 @@ def close_system_dialog():
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
 
 
-def look_for(*wanted, anywhere=False):
+def find(*wanted, anywhere=False):
+    """What look_for waits for, if it is on the screen right now."""
+    # The last one: a button comes after a title with the same words
+    for node in reversed(nodes()):
+        if not is_visible(node):
+            continue
+        for label in wanted:
+            for text in (node.get("text") or "", node.get("content-desc") or ""):
+                if text.startswith(label) or (anywhere and label in text):
+                    return label, node
+    return None
+
+
+def look_for(*wanted, anywhere=False, scroll=False):
     """Waits for an element whose text or description begins with one of the labels, or contains it.
 
-    Returns the label and the element.
+    With scroll it goes down a list that can be longer than the screen. Returns the label and the element.
     """
     deadline = time.time() + TIMEOUT
     while time.time() < deadline:
-        # The last one: a button comes after a title with the same words
-        for node in reversed(nodes()):
-            if not is_visible(node):
-                continue
-            for label in wanted:
-                for text in (node.get("text") or "", node.get("content-desc") or ""):
-                    if text.startswith(label) or (anywhere and label in text):
-                        return label, node
+        found = find(*wanted, anywhere=anywhere)
+        if found:
+            return found
         close_system_dialog()
+        if scroll:
+            scroll_down()
         time.sleep(1)
     raise RuntimeError(f"'{' or '.join(wanted)}' did not appear. On screen: {labels()}")
+
+
+def scroll_down():
+    """By a third of the screen, so that nothing is passed over."""
+    width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    middle = str(width // 2)
+    adb("shell", "input", "swipe", middle, str(height * 2 // 3), middle, str(height // 3), "500")
 
 
 def tap_field(index):
@@ -99,8 +116,8 @@ def tap_field(index):
     raise RuntimeError(f"Text field {index + 1} did not appear. On screen: {labels()}")
 
 
-def tap(label):
-    tap_middle(look_for(label)[1])
+def tap(label, scroll=False):
+    tap_middle(look_for(label, scroll=scroll)[1])
 
 
 def type_text(text):

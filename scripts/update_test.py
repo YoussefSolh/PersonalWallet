@@ -36,9 +36,9 @@ def enter_wallet():
 
 def find_wallet_again():
     start()
-    # Right away: there is nothing to sign in to, and nothing to set up again
-    look_for(WALLET)
+    # Right away: there is nothing to sign in to, and nothing to set up again. The total is on top of Home
     look_for(BALANCE, anywhere=True)
+    look_for(WALLET, scroll=True)
 
 
 def main(old_apk, new_apk):

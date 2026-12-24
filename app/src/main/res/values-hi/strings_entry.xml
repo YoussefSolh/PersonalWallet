@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">आज</string>
-    <string name="entry_yesterday">बीता कल</string>
     <string name="entry_more_categories">और</string>
-    <string name="entry_repeat">फिर से जोड़ें</string>
     <string name="entry_repeated">यह आज की तारीख वाली कॉपी है। मूल लेन-देन वैसा ही रहेगा।</string>
     <string name="entry_no_wallet_title">पहले एक वॉलेट जोड़ें</string>
     <string name="entry_no_wallet_message">हर लेन-देन किसी वॉलेट का होता है, जैसे आपका नकद या बैंक खाता।</string>

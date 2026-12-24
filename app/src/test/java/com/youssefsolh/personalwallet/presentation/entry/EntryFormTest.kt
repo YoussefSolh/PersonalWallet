@@ -214,7 +214,7 @@ class EntryFormTest {
         open(transactionId = "tx1")
         rule.onNodeWithText(text(R.string.edit_transaction_title)).assertIsDisplayed()
         amount.assertIsNotFocused()
-        button(R.string.entry_repeat).performScrollTo().performClick()
+        button(R.string.action_repeat).performScrollTo().performClick()
         rule.onNodeWithText(text(R.string.entry_repeated)).assertIsDisplayed()
         button(R.string.action_save).performClick()
         rule.waitForIdle()
@@ -254,7 +254,7 @@ class EntryFormTest {
         for ((label, value) in listOf(
             R.string.transaction_type_label to text(R.string.type_expense),
             R.string.wallet_title_fallback to "cash",
-            R.string.transaction_date_label to text(R.string.entry_today)
+            R.string.transaction_date_label to text(R.string.day_today)
         )) {
             val node = rule.onNode(hasContentDescription(text(label)) and states).fetchSemanticsNode()
             assertThat(node.config[SemanticsProperties.StateDescription]).isEqualTo(value)

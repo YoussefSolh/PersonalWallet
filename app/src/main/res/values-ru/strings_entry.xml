@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">Сегодня</string>
-    <string name="entry_yesterday">Вчера</string>
     <string name="entry_more_categories">Ещё</string>
-    <string name="entry_repeat">Повторить</string>
     <string name="entry_repeated">Это копия с сегодняшней датой. Исходная операция не изменится.</string>
     <string name="entry_no_wallet_title">Сначала добавьте кошелёк</string>
     <string name="entry_no_wallet_message">Каждая операция относится к какому-то кошельку, например к наличным или банковскому счёту.</string>
