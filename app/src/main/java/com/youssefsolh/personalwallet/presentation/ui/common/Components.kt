@@ -7,11 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -31,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,8 +76,8 @@ fun EmptyState(
 ) {
     Column(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 40.dp),
+            .inTheMiddle(FORM_WIDTH)
+            .padding(horizontal = 32.dp, vertical = if (isWindowLow()) 16.dp else 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -108,7 +108,9 @@ fun ErrorState(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 40.dp),
+            .verticalScroll(rememberScrollState())
+            .inTheMiddle(FORM_WIDTH)
+            .padding(horizontal = 32.dp, vertical = if (isWindowLow()) 16.dp else 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
@@ -135,16 +137,18 @@ fun ErrorState(
 @Composable
 fun StateIcon(icon: ImageVector, isError: Boolean = false) {
     val colors = MaterialTheme.colorScheme
+    // The words matter more, and what can be done
+    val isSmall = isWindowLow()
     Box(
         modifier = Modifier
-            .size(88.dp)
+            .size(if (isSmall) 48.dp else 88.dp)
             .background(if (isError) colors.errorContainer else colors.secondaryContainer, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(if (isSmall) 24.dp else 40.dp),
             tint = if (isError) colors.onErrorContainer else colors.onSecondaryContainer
         )
     }

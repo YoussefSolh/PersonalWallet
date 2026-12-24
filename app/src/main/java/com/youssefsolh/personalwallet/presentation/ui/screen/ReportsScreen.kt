@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -91,6 +92,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -172,7 +174,8 @@ fun ReportsContent(state: ReportsUiState, actions: ReportsActions) {
                 report.isEmpty -> EmptyState(
                     icon = Icons.Default.BarChart,
                     title = stringResource(R.string.reports_empty_title),
-                    message = stringResource(R.string.reports_empty_message)
+                    message = stringResource(R.string.reports_empty_message),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
                 )
 
                 else -> ReportBody(report, state, actions)
@@ -271,17 +274,13 @@ private fun StepButton(shown: Boolean, enabled: Boolean, icon: ImageVector, desc
 }
 
 @Composable
-private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsActions) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .inTheMiddle()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsActions) = PageInTwoParts(
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+    first = {
         SummaryCard(report, state.previous, actions.onOpenTransactions)
         TrendCard(report)
+    },
+    second = {
         CategoriesCard(report, state.openCategories, actions)
         if (report.hasConvertedAmounts) {
             Text(
@@ -292,7 +291,7 @@ private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsAc
         }
         WithoutRateNote(report.withoutRate)
     }
-}
+)
 
 /** The card the parts of a report sit on. */
 @Composable

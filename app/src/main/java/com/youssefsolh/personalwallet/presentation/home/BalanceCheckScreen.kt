@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
@@ -90,7 +92,7 @@ fun BalanceCheckContent(state: BalanceCheckUiState, actions: BalanceCheckActions
                 icon = Icons.Default.CheckCircle,
                 title = stringResource(R.string.balance_check_done_title),
                 message = stringResource(R.string.balance_check_done_message),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
             )
 
             else -> PageList(

@@ -47,8 +47,6 @@
     <string name="budget_carried_less">أقل بمقدار %1$s بسبب إنفاق زائد من قبل</string>
     <string name="budget_load_failed">تعذّر تحميل هذه الميزانية.</string>
     <string name="budget_not_found">هذه الميزانية لم تعد موجودة.</string>
-    <string name="budget_delete_title">حذف هذه الميزانية؟</string>
-    <string name="budget_delete_message">تبقى معاملاتك كما هي.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
     <string name="bills_title">الفواتير والمعاملات المتكررة</string>

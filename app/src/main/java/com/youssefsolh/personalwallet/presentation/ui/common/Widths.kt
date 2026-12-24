@@ -2,9 +2,13 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -12,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -52,6 +58,40 @@ fun PageList(
             verticalArrangement = verticalArrangement,
             content = content
         )
+    }
+}
+
+private val ROOM_FOR_TWO_PARTS = 840.dp
+
+/**
+ * A page that scrolls as a whole, in two parts: the second one below the first, or beside it where
+ * both have as much room as on a phone.
+ */
+@Composable
+fun PageInTwoParts(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    first: @Composable ColumnScope.() -> Unit,
+    second: @Composable ColumnScope.() -> Unit
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isWide = maxWidth >= ROOM_FOR_TWO_PARTS
+        val page = Modifier
+            .verticalScroll(rememberScrollState())
+            .inTheMiddle(if (isWide) PAGE_WIDTH * 2 else PAGE_WIDTH)
+            .padding(contentPadding)
+        val spacing = Arrangement.spacedBy(16.dp)
+        if (isWide) {
+            Row(modifier = page, horizontalArrangement = spacing) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = spacing, content = first)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = spacing, content = second)
+            }
+        } else {
+            Column(modifier = page, verticalArrangement = spacing) {
+                first()
+                second()
+            }
+        }
     }
 }
 

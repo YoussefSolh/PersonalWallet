@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material3.Card
@@ -141,7 +143,7 @@ fun RecurringListContent(state: RecurringListUiState, actions: RecurringListActi
                 icon = Icons.Default.EventRepeat,
                 title = stringResource(R.string.recurring_empty_title),
                 message = stringResource(R.string.bills_none_message),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
             )
 
             else -> PageList(

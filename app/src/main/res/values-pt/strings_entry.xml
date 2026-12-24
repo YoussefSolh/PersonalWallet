@@ -28,9 +28,4 @@
     <string name="category_parent_none">Nenhuma, é uma categoria principal</string>
     <string name="category_parent_locked_hint">Esta categoria tem subcategorias, por isso não pode pertencer a outra.</string>
     <string name="error_category_parent">Esta categoria não pode pertencer à que você escolheu. Escolha outra.</string>
-    <plurals name="category_delete_children">
-        <item quantity="one">%1$d subcategoria passará a ser uma categoria principal.</item>
-        <item quantity="many">%1$d subcategorias passarão a ser categorias principais.</item>
-        <item quantity="other">%1$d subcategorias passarão a ser categorias principais.</item>
-    </plurals>
 </resources>

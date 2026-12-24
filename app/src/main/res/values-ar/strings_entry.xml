@@ -28,12 +28,4 @@
     <string name="category_parent_none">لا شيء، فهي فئة رئيسية</string>
     <string name="category_parent_locked_hint">لهذه الفئة فئات فرعية، لذا لا يمكن أن تنتمي إلى فئة أخرى.</string>
     <string name="error_category_parent">لا يمكن أن تنتمي هذه الفئة إلى الفئة التي اخترتها. اختر فئة أخرى.</string>
-    <plurals name="category_delete_children">
-        <item quantity="zero">لن تتغيّر أي فئة فرعية (%1$d).</item>
-        <item quantity="one">ستصبح فئة فرعية واحدة (%1$d) فئة رئيسية.</item>
-        <item quantity="two">ستصبح فئتان فرعيتان (%1$d) فئتين رئيسيتين.</item>
-        <item quantity="few">ستصبح %1$d فئات فرعية فئات رئيسية.</item>
-        <item quantity="many">ستصبح %1$d فئة فرعية فئات رئيسية.</item>
-        <item quantity="other">ستصبح %1$d فئة فرعية فئات رئيسية.</item>
-    </plurals>
 </resources>

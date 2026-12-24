@@ -28,9 +28,4 @@
     <string name="category_parent_none">Aucune, c\'est une catégorie principale</string>
     <string name="category_parent_locked_hint">Cette catégorie a des sous-catégories, elle ne peut donc pas appartenir à une autre.</string>
     <string name="error_category_parent">Cette catégorie ne peut pas appartenir à celle que vous avez choisie. Choisissez-en une autre.</string>
-    <plurals name="category_delete_children">
-        <item quantity="one">%1$d sous-catégorie deviendra une catégorie principale.</item>
-        <item quantity="many">%1$d sous-catégories deviendront des catégories principales.</item>
-        <item quantity="other">%1$d sous-catégories deviendront des catégories principales.</item>
-    </plurals>
 </resources>
