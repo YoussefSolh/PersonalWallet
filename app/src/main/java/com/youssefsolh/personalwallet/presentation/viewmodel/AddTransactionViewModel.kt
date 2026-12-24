@@ -77,6 +77,7 @@ class AddTransactionViewModel @Inject constructor(
         started = true
         _uiState.update {
             it.copy(
+                recordId = transactionId ?: it.recordId,
                 sourceWalletId = openedFromWalletId,
                 isEditMode = transactionId != null,
                 isLoading = transactionId != null
@@ -97,6 +98,7 @@ class AddTransactionViewModel @Inject constructor(
         savedState.keepForm {
             _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
                 mapOf(
+                    "id" to it.recordId,
                     "type" to it.type.name,
                     "amount" to it.amount,
                     "description" to it.description,
@@ -114,6 +116,7 @@ class AddTransactionViewModel @Inject constructor(
         selectedType.value = type
         _uiState.update {
             it.copy(
+                recordId = form["id"] ?: it.recordId,
                 type = type,
                 amount = form["amount"].orEmpty(),
                 description = form["description"].orEmpty(),
@@ -263,7 +266,7 @@ class AddTransactionViewModel @Inject constructor(
             val result = if (existing == null) {
                 addTransactionUseCase(
                     Transaction(
-                        id = UUID.randomUUID().toString(),
+                        id = state.recordId,
                         amount = parsedAmount.value,
                         type = type,
                         description = description,
@@ -299,6 +302,8 @@ class AddTransactionViewModel @Inject constructor(
 }
 
 data class AddTransactionUiState(
+    /** The id of the transaction, also while it is new and not saved yet: its photos are kept under it. */
+    val recordId: String = UUID.randomUUID().toString(),
     val isEditMode: Boolean = false,
     val type: TransactionType = TransactionType.EXPENSE,
     /** The amount as typed. */

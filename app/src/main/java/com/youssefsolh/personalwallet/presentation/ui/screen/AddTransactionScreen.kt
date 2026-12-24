@@ -38,6 +38,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
@@ -115,7 +116,8 @@ fun AddTransactionScreen(
         state = shown,
         actions = actions,
         onNavigateBack = onNavigateBack,
-        onNavigateToAddCategory = { onNavigateToAddCategory(shown.type) }
+        onNavigateToAddCategory = { onNavigateToAddCategory(shown.type) },
+        photos = { RecordPhotos(shown.recordId) }
     )
 }
 
@@ -125,7 +127,8 @@ fun AddTransactionContent(
     state: AddTransactionUiState,
     actions: AddTransactionActions,
     onNavigateBack: () -> Unit,
-    onNavigateToAddCategory: () -> Unit
+    onNavigateToAddCategory: () -> Unit,
+    photos: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -241,6 +244,8 @@ fun AddTransactionContent(
                     onClick = { showDatePicker = true },
                     trailingIcon = Icons.Default.CalendarToday
                 )
+
+                photos()
 
                 Spacer(Modifier.height(8.dp))
                 SubmitButton(

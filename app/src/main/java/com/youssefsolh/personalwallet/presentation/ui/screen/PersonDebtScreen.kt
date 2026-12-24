@@ -50,6 +50,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -108,7 +109,13 @@ fun PersonDebtScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    PersonDebtContent(state = state, actions = actions, onNavigateBack = onNavigateBack, onEdit = { onEdit(debtId) })
+    PersonDebtContent(
+        state = state,
+        actions = actions,
+        onNavigateBack = onNavigateBack,
+        onEdit = { onEdit(debtId) },
+        photos = { RecordPhotos(debtId) }
+    )
 }
 
 /** One debt, drawn from state alone so it can be previewed and screenshot-tested. */
@@ -118,7 +125,8 @@ fun PersonDebtContent(
     state: PersonDebtUiState,
     actions: PersonDebtActions,
     onNavigateBack: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    photos: (@Composable () -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -174,6 +182,10 @@ fun PersonDebtContent(
                         enabled = !state.isBusy,
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.debt_payment_add)) }
+                }
+                if (photos != null) {
+                    SectionHeading(stringResource(R.string.photos_title))
+                    photos()
                 }
                 SectionHeading(stringResource(R.string.debt_payments_title))
                 if (row.item.payments.isEmpty()) {
