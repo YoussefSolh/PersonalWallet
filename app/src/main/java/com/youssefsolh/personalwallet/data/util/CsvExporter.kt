@@ -52,13 +52,14 @@ class CsvExporter @Inject constructor(
 
     private fun removeOldExports(directory: File) {
         val cutoff = System.currentTimeMillis() - KEEP_EXPORTS_MILLIS
-        directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
+        // A picture from StatementPictures lies in a folder of its own
+        directory.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
         // Earlier versions exported to shared storage, where files could outlive the app's data
         context.getExternalFilesDir(null)?.let { File(it, EXPORT_DIRECTORY).deleteRecursively() }
     }
 
-    private companion object {
-        const val EXPORT_DIRECTORY = "exports"
-        const val KEEP_EXPORTS_MILLIS = 24L * 60 * 60 * 1000
+    companion object {
+        internal const val EXPORT_DIRECTORY = "exports"
+        private const val KEEP_EXPORTS_MILLIS = 24L * 60 * 60 * 1000
     }
 }
