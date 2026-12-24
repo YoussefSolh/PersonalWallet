@@ -238,6 +238,10 @@ fine, but it should be made on purpose.
   without a reason.
 - **What nobody waits for comes after the first screen** (`FirstContent`): clearing away, planning
   backups and reminders, checking the data. Only what is due is added before, because Home shows it.
+- **The password of an old database is used once.** The first versions encrypted the database with a
+  password, and SQLCipher takes a good part of a second to make the key of it at every start. The
+  app keeps that key after the first one. The password stays in its old file as the second copy, and
+  only as long as it can be read there does the key take its place in the other.
 - **The baseline profile is made by hand** before a release and is part of the source, so that
   ordinary builds need no emulator. [RELEASING.md](RELEASING.md) says how.
 - **The size of the app has a limit** in the workflow. Whoever has a good reason raises it there.

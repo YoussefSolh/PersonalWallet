@@ -85,7 +85,8 @@ What each version means for the people who use the app. The form follows
 - Screens change faster.
 - The app stays quick after years of use. With 20,000 transactions, Home, a wallet with few entries
   and a report of several years open many times as fast, and nothing stands still meanwhile.
-- The app opens faster, and the download is smaller.
+- The app opens faster, above all if you have used it from the first version on. The download is
+  smaller.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
