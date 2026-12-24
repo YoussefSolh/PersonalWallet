@@ -189,13 +189,9 @@ code.
 
 ## Once: Google
 
-- **The closed test before the first release.** A personal developer account needs at least
-  [12 testers who stay in the closed test for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465).
-  Invite about 20, because some will leave.
-- **Google Drive.** Backups only work if Google knows the key that signed the app. In the Play
-  Console, open Protected with Play > Play Store protection > Manage Play app signing, and copy the
-  SHA-1 of every app signing key shown there (there can be three). In the Google Cloud project, turn
-  on the Google Drive API and make an Android OAuth client for each of these keys, with the
-  application id of the app, and one more for the upload key.
-- **Google's permission screen** has to be "In production". As long as it is in "Testing", every
-  permission to use Drive ends after seven days, and the automatic backups end with it.
+- **The closed test** before the first release takes at least 12 people for 14 days in a row:
+  [play/closed-test.md](play/closed-test.md) has the plan and the messages to them.
+- **The forms of the Play Console**, with the answer to each: [play/forms.md](play/forms.md). Its
+  section 6 is a check list for later versions.
+- **Google Drive** only works in a build whose key Google knows:
+  [play/google-cloud.md](play/google-cloud.md) has the steps, and what to look at when it fails.
