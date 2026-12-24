@@ -56,7 +56,6 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.entry.CategoryButtons
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
-import com.youssefsolh.personalwallet.presentation.entry.SaveButton
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
@@ -69,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.SaveButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown

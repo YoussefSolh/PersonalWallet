@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
@@ -17,11 +16,16 @@ import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -34,11 +38,6 @@ import java.math.BigDecimal
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class FormMemoryTest {
-
-    /** The handle a view model gets after Android closed the app and the user came back. */
-    @SuppressLint("RestrictedApi")
-    private fun SavedStateHandle.afterProcessDeath(): SavedStateHandle =
-        SavedStateHandle.createHandle(savedStateProvider().saveState(), null)
 
     @Test
     fun `what was typed last comes back`() {
@@ -55,6 +54,84 @@ class FormMemoryTest {
         assertThat(SavedStateHandle().keptForm()).isNull()
         val saved = SavedStateHandle().apply { keepForm { null } }
         assertThat(saved.afterProcessDeath().keptForm()).isNull()
+    }
+
+    /** A form with two fields. It is null while it is being loaded. */
+    private class Form(handle: SavedStateHandle) {
+        val state = MutableStateFlow<Map<String, String?>?>(null)
+        val memory = FormMemory(handle, state, notes = setOf("note")) { it }
+
+        fun fill(vararg fields: Pair<String, String?>) = memory.filledIn { state.update { it.orEmpty() + fields } }
+        fun type(vararg fields: Pair<String, String?>) = state.update { it.orEmpty() + fields }
+        val hasChanges get() = runBlocking { memory.hasChanges.first() }
+    }
+
+    @Test
+    fun `only what the user does is a change, and taking it back by hand is none`() {
+        val form = Form(SavedStateHandle())
+        assertThat(form.hasChanges).isFalse()
+        form.fill("name" to "", "currency" to null)
+        assertThat(form.hasChanges).isFalse()
+
+        form.type("name" to "Holiday")
+        // Read from the database a little later than the user began to type
+        form.fill("currency" to "USD")
+        assertThat(form.hasChanges).isTrue()
+        form.type("name" to "")
+        assertThat(form.hasChanges).isFalse()
+
+        form.type("note" to "1")
+        assertThat(form.hasChanges).isFalse()
+        form.type("currency" to "EUR")
+        assertThat(form.hasChanges).isTrue()
+        form.state.value = null
+        assertThat(form.hasChanges).isFalse()
+    }
+
+    @Test
+    fun `after a break there is what the user had changed, and for the rest what holds now`() {
+        val handle = SavedStateHandle()
+        Form(handle).apply {
+            fill("name" to "Rent", "date" to "1 January", "note" to null)
+            type("name" to "Rent and heating", "note" to "1")
+        }
+
+        val back = Form(handle.afterProcessDeath())
+        back.fill("name" to "Rent", "date" to "1 February", "note" to null)
+        assertThat(back.memory.kept()).containsExactly("name", "Rent and heating", "date", "1 February", "note", "1")
+        back.state.value = back.memory.kept()
+        assertThat(back.hasChanges).isTrue()
+        back.type("name" to "Rent")
+        assertThat(back.hasChanges).isFalse()
+    }
+
+    @Test
+    fun `a form that the app can't fill in again comes back as a whole`() {
+        val handle = SavedStateHandle()
+        Form(handle).apply {
+            fill("amount" to "50", "wallet" to "cash")
+            type("amount" to "20")
+        }
+        val back = Form(handle.afterProcessDeath())
+        assertThat(back.memory.kept()).containsExactly("amount", "20", "wallet", "cash")
+        back.state.value = back.memory.kept()
+        assertThat(back.hasChanges).isTrue()
+        back.type("amount" to "50")
+        assertThat(back.hasChanges).isFalse()
+    }
+
+    @Test
+    fun `nothing is lost when Android closes the app again before the form was loaded`() {
+        val handle = SavedStateHandle()
+        Form(handle).apply {
+            fill("name" to "")
+            type("name" to "Holiday")
+        }
+        val second = handle.afterProcessDeath()
+        Form(second)
+        val third = Form(second.afterProcessDeath())
+        third.fill("name" to "")
+        assertThat(third.memory.kept()).containsExactly("name", "Holiday")
     }
 
     private val lunch = Transaction(
