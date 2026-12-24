@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*lockedcopy*
+--tests
+*LockedCopyPicturesTest
+--tests
+*backup.lock*
+--continue

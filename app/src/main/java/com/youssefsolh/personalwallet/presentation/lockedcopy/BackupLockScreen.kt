@@ -72,6 +72,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
+import com.youssefsolh.personalwallet.presentation.ui.common.formBarHeight
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.drop
@@ -208,7 +209,8 @@ private fun PasswordThereIs(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.backup_password_title)) },
-                navigationIcon = { BackButton(onNavigateBack) }
+                navigationIcon = { BackButton(onNavigateBack) },
+                expandedHeight = formBarHeight()
             )
         },
         // Above the keyboard. The scaffold has made room for the navigation bar already
