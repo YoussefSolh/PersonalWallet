@@ -1,6 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +59,9 @@ class WidthsTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land")
     fun `so does a page of text`() {
-        rule.setContent { Text("Text", Modifier.verticalScroll(rememberScrollState()).inTheMiddle()) }
+        rule.setContent {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).inTheMiddle()) { Text("Text", Modifier.fillMaxWidth()) }
+        }
         rule.onNodeWithText("Text").assertWidthIsEqualTo(PAGE_WIDTH).assertLeftPositionInRootIsEqualTo((1280.dp - PAGE_WIDTH) / 2)
     }
 
@@ -94,9 +99,16 @@ class WidthsTest {
     @Test
     @Config(qualifiers = "w320dp-h480dp")
     fun `a calendar gets smaller instead of losing its sides`() {
-        rule.setContent { Text("Calendar", Modifier.calendarFits().requiredWidth(360.dp)) }
-        val calendar = boundsOf("Calendar")
-        assertThat(calendar.left.value).isWithin(1f).of(0f)
-        assertThat(calendar.right.value).isWithin(1f).of(320f)
+        rule.setContent {
+            Row(Modifier.calendarFits().requiredWidth(360.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Sunday")
+                Text("Saturday")
+            }
+        }
+        for (side in listOf("Sunday", "Saturday")) {
+            val node = rule.onNodeWithText(side).fetchSemanticsNode()
+            // What is to be seen of it, compared with its size: all of it, only smaller
+            assertThat(node.boundsInRoot.width / node.size.width).isWithin(0.03f).of(320f / 360f)
+        }
     }
 }

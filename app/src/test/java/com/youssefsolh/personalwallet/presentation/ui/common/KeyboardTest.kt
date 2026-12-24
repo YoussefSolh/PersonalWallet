@@ -54,14 +54,16 @@ class KeyboardTest {
      * activity or a dialog that is handed the key directly leaves out a part of that.
      */
     private fun pressEscape(window: Window = rule.activity.window) {
-        rule.runOnUiThread {
-            val root = window.decorView.parent
-            val dispatch = root.javaClass.getMethod("dispatchInputEvent", InputEvent::class.java)
-            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-                dispatch.invoke(root, KeyEvent(action, KeyEvent.KEYCODE_ESCAPE))
-            }
+        val root = window.decorView.parent
+        val main = shadowOf(Looper.getMainLooper())
+        // Only a window that has the focus gets keys, and Robolectric gives it to that of the activity alone
+        root.javaClass.getMethod("windowFocusChanged", Boolean::class.java).invoke(root, true)
+        main.idle()
+        val dispatch = root.javaClass.getMethod("dispatchInputEvent", InputEvent::class.java)
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            dispatch.invoke(root, KeyEvent(action, KeyEvent.KEYCODE_ESCAPE))
+            main.idle()
         }
-        shadowOf(Looper.getMainLooper()).idle()
         rule.waitForIdle()
     }
 
