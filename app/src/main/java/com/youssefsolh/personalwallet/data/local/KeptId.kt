@@ -1,9 +1,11 @@
 package com.youssefsolh.personalwallet.data.local
 
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -43,14 +45,14 @@ internal class KeptId(private val settings: DataStore<Preferences>, name: String
 
     /** Where there is no room for the copy the settings have to do. */
     private suspend fun writeCopy(id: String) = withContext(Dispatchers.IO) {
-        runCatching {
+        resultOf {
             if (readCopy() != id) {
                 // By way of a second file: half an id would be worse than none
                 val fresh = File(copy.path + ".new")
                 fresh.writeText(id)
                 fresh.renameTo(copy)
             }
-        }
+        }.onFailure { Log.w("KeptId", "Writing the copy failed", it) }
         Unit
     }
 }

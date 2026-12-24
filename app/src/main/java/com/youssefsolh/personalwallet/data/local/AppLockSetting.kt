@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.local
 
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -38,5 +39,6 @@ internal class AppLockSetting(
     /** The settings are what counts, so a failure here can wait for the next time they are read. */
     private fun writeNote(enabled: Boolean) {
         runCatching { if (enabled) note.createNewFile() else note.delete() }
+            .onFailure { Log.w("AppLockSetting", "Writing the note failed", it) }
     }
 }

@@ -42,7 +42,7 @@ class UndoSavedEntryUseCase @Inject constructor(
                     balanceUpdater.apply(previous)
                 }
                 // Deleted in the meantime: then there is nothing left to undo
-                stored != null -> deleteTransactionUseCase(stored).getOrThrow()
+                stored != null -> deleteTransactionUseCase(stored).onFailure { throw it }
             }
         }
     }

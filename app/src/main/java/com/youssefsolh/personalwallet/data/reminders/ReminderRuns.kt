@@ -57,7 +57,7 @@ class ReminderRuns @Inject constructor(
             store.setLastDailyRun(today)
         }
         // Only now, so that a rule that can not be added does not keep the reminders away
-        adding.getOrThrow()
+        adding.onFailure { throw it }
     }
 
     /** Asks whether there is anything to write down, when nothing was. */

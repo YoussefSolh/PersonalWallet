@@ -316,8 +316,9 @@ class ImportViewModelTest {
 
         savedState = SavedStateHandle(mapOf("import" to savedState.get<String>("import")))
         val state = viewModel().awaitStep(ImportStep.PREVIEW)
-        assertThat(state.preview!!.plan.leftOutCount).isEqualTo(1)
-        assertThat(state.preview!!.plan.wallets.last().choice).isEqualTo(WalletChoice.LeaveOut)
+        val plan = state.preview!!.plan
+        assertThat(plan.leftOutCount).isEqualTo(1)
+        assertThat(plan.wallets.last().choice).isEqualTo(WalletChoice.LeaveOut)
     }
 
     @Test

@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.media.ExifInterface
 import android.os.Build
+import androidx.core.graphics.createBitmap
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.PictureSource
@@ -107,7 +108,7 @@ internal object PictureReducer {
         turn.mapRect(area)
         turn.postTranslate(-area.left, -area.top)
 
-        val upright = Bitmap.createBitmap(area.width().roundToInt(), area.height().roundToInt(), Bitmap.Config.ARGB_8888)
+        val upright = createBitmap(area.width().roundToInt(), area.height().roundToInt())
         Canvas(upright).apply {
             // Behind the see-through parts of a drawing or a screenshot, which a JPEG would make black
             drawColor(Color.WHITE)

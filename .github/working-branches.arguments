@@ -1,0 +1,4 @@
+testDebugUnitTest
+lintDebug
+--continue
+--warning-mode=all

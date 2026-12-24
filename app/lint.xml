@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What lint warns about although it is meant that way, and why. The build log shows everything else. -->
+<lint>
+    <!-- Hilt always gives the view models a SavedStateHandle. The default is for tests that have no use for one -->
+    <issue id="VisibleForTests">
+        <ignore path="**/*ViewModel.kt" />
+    </issue>
+    <!-- The number in these texts is always the same, mostly a limit, so there is one right form in every language -->
+    <issue id="PluralsCandidate" severity="ignore" />
+    <!-- A row of letters, not a word -->
+    <issue id="Typos">
+        <ignore path="src/main/res/values-pt/strings_import.xml" />
+    </issue>
+    <!-- The folder values-in is Indonesian. In locales_config.xml it has its newer code, id -->
+    <issue id="UnusedTranslation" severity="ignore" />
+    <!-- Before Android 12 allowBackup="false" is enough -->
+    <issue id="DataExtractionRules" severity="ignore" />
+    <!-- Widgets can only use the simple layouts -->
+    <issue id="NestedWeights">
+        <ignore path="src/main/res/layout/widget_balance.xml" />
+        <ignore path="src/main/res/layout/widget_balance_message.xml" />
+    </issue>
+    <!-- Android makes room only for files whose size is announced, and photos come out of a stream -->
+    <issue id="UsableSpace">
+        <ignore path="**/PhotoStore.kt" />
+    </issue>
+    <!-- It is a circle, but at this size its edge is coarse -->
+    <issue id="IconLauncherShape">
+        <ignore path="src/main/res/mipmap-mdpi/ic_launcher_round.png" />
+    </issue>
+    <!-- See PictureReducer for why it is Android's own -->
+    <issue id="ExifInterface">
+        <ignore path="**/PictureReducer.kt" />
+    </issue>
+    <!-- The tests run on one version of Android and read the resources with another -->
+    <issue id="SimilarGradleDependency" severity="ignore" />
+    <!-- There are always the same two shortcuts, so Android need not learn which are used most -->
+    <issue id="ReportShortcutUsage" severity="ignore" />
+</lint>
