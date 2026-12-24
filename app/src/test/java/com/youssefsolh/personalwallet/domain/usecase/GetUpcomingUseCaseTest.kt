@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
@@ -25,7 +26,7 @@ class GetUpcomingUseCaseTest {
 
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
-    private val upcoming = GetUpcomingUseCase(store.recurringRepository, categories, store.walletRepository)
+    private val upcoming = GetUpcomingUseCase(store.recurringRepository, categories, store.walletRepository, FakeDailyWork())
     private val rent = Category(id = "rent", name = "Rent", icon = "🏠", color = "#000000", type = TransactionType.EXPENSE)
 
     @Before

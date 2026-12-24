@@ -307,10 +307,10 @@ private fun PlannedLine(planned: PlannedMoney, left: LeftUntilPayDay, amount: St
     }
 )
 
-/** Where it can be changed. A bill whose day has come can be added or skipped. */
+/** Where it can be changed. What was due and has not been added can be added or skipped. */
 private fun PlannedMoney.route(today: Long): Any = when (val source = source) {
     is PlannedMoney.Source.Rule ->
-        if (source.rule.asksFirst && days.first() <= today) BillRoute(source.rule.id) else EditRecurringRoute(source.rule.id)
+        if (days.first() <= today) BillRoute(source.rule.id) else EditRecurringRoute(source.rule.id)
     is PlannedMoney.Source.Entry -> with(source.transaction) {
         if (categoryId in SystemCategories.personDebtIds) {
             DebtsRoute

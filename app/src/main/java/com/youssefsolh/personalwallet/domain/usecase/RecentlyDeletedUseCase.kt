@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.canReturnTo
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -91,8 +92,11 @@ class RecentlyDeletedUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val wallets = walletRepository.getAllWallets().first()
             val (possible, lost) = findDeleted().partition { it.belongsInto(wallets) }
-            // A debt before what settled it, and a transfer before its fee
-            val inOrder = possible.filter { it.id in ids }.sortedBy { if (it.isDebt) 0 else if (it.isTransferFee) 2 else 1 }
+            val goalIds = wallets.filter { it.isGoal }.mapTo(HashSet()) { it.id }
+            // Into a savings goal before out of it, a debt before what settled it, and a transfer before its fee
+            val inOrder = possible.filter { it.id in ids }.sortedBy {
+                if (it.isDebt || it.toWalletId in goalIds) 0 else if (it.isTransferFee) 2 else 1
+            }
             lost.count { it.id in ids } + inOrder.count { !putBack(it, possible) }
         }
     }

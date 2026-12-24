@@ -52,10 +52,10 @@ class RecurringTransactionTest {
     @Test
     fun `only a bill waits for an answer, and not while it is paused`() {
         val day = time.at("2026-03-15T07:00")
-        assertThat(rule("2026-03-15T10:00", asksFirst = true).isWaiting(day)).isTrue()
-        assertThat(rule("2026-03-16T10:00", asksFirst = true).isWaiting(day)).isFalse()
-        assertThat(rule("2026-03-15T10:00").isWaiting(day)).isFalse()
-        assertThat(rule("2026-03-15T10:00", asksFirst = true, isPaused = true).isWaiting(day)).isFalse()
+        assertThat(rule("2026-03-15T10:00", asksFirst = true).isWaiting(day, from = null, work = DailyWorkTimes())).isTrue()
+        assertThat(rule("2026-03-16T10:00", asksFirst = true).isWaiting(day, from = null, work = DailyWorkTimes())).isFalse()
+        assertThat(rule("2026-03-15T10:00").isWaiting(day, from = null, work = DailyWorkTimes())).isFalse()
+        assertThat(rule("2026-03-15T10:00", asksFirst = true, isPaused = true).isWaiting(day, from = null, work = DailyWorkTimes())).isFalse()
     }
 
     @Test

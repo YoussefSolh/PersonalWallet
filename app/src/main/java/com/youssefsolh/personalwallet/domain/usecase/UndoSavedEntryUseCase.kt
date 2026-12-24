@@ -46,9 +46,11 @@ class UndoSavedEntryUseCase @Inject constructor(
                         throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Its wallet was deleted, or has another currency by now")
                     }
                     fees.of(stored)?.let { fees.delete(it) }
-                    balanceUpdater.reverse(stored)
-                    transactionRepository.updateTransaction(previous)
-                    balanceUpdater.apply(previous)
+                    balanceUpdater.withoutOverdrawingGoals(stored, previous) {
+                        balanceUpdater.reverse(stored)
+                        transactionRepository.updateTransaction(previous)
+                        balanceUpdater.apply(previous)
+                    }
                     saved.previousFee?.let { fees.putBack(it) }
                 }
                 // Deleted in the meantime: then there is nothing left to undo

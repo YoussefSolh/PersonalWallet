@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.di
 
+import com.youssefsolh.personalwallet.data.local.DailyWorkSettings
 import com.youssefsolh.personalwallet.data.local.DeletionNoteFile
 import com.youssefsolh.personalwallet.data.local.DeviceDataCleanerImpl
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
@@ -15,6 +16,7 @@ import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.DailyWorkStore
 import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
 import com.youssefsolh.personalwallet.domain.repository.DeletionNote
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
@@ -95,6 +97,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindDeviceDataCleaner(impl: DeviceDataCleanerImpl): DeviceDataCleaner
+
+    @Binds
+    @Singleton
+    abstract fun bindDailyWorkStore(impl: DailyWorkSettings): DailyWorkStore
 
     @Binds
     @Singleton

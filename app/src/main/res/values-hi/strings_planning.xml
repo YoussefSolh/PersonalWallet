@@ -150,4 +150,19 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">सूचनाएँ</string>
     <string name="privacy_reminders_text">अगर आपका फ़ोन अनुमति देता है, तो रिमाइंडर सूचनाओं में बिल और उधार के नाम और रकम दिखाते हैं। ऐप लॉक चालू होने पर वे सिर्फ़ इतना बताते हैं कि कुछ देय है। ये इसी डिवाइस पर बनते हैं; कुछ भी कहीं नहीं भेजा जाता।</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s नियमित लेन-देन बाकी है</item>
+        <item quantity="other">%1$s नियमित लेन-देन बाकी हैं</item>
+    </plurals>
+    <string name="backlog_message">ऐप पिछली बार %1$s के आसपास इस्तेमाल हुआ था, और इस फ़ोन पर आज की तारीख %2$s है। अगर यह सही है, तो जो बाकी है उसे जोड़ें या छोड़ें। अगर नहीं, तो फ़ोन की तारीख ठीक करें, फिर यहां और कुछ नहीं करना होगा।</string>
+    <string name="backlog_add_all">सभी जोड़ें</string>
+    <string name="backlog_skip_all">सभी छोड़ें</string>
+    <string name="backlog_added">जो बाकी था उसे जोड़ दिया गया।</string>
+    <string name="backlog_add_failed">सब कुछ नहीं जोड़ा जा सका। जो रह गया है वह अब भी बाकी है।</string>
+    <string name="backlog_skipped">जो बाकी था वह सब छोड़ दिया गया।</string>
+    <string name="bill_lacks_money">इसके लिए बचत लक्ष्य में काफी पैसे नहीं हैं।</string>
+    <string name="notice_backlog_title">नियमित लेन-देन बाकी हैं</string>
+    <string name="notice_backlog_text">ऐप लंबे समय से इस्तेमाल नहीं हुआ, या इस फ़ोन की तारीख गलत है।</string>
 </resources>

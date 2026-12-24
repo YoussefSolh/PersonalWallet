@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,9 +61,11 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
+import com.youssefsolh.personalwallet.presentation.viewmodel.Backlog
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
@@ -75,6 +78,9 @@ class RecurringListActions(
     val onOpenBill: (ruleId: String) -> Unit = {},
     val onSkip: (RecurringRow) -> Unit = {},
     val onUndoSkip: () -> Unit = {},
+    /** The two answers to everything that waits after a long time. */
+    val onAddAll: () -> Unit = {},
+    val onSkipAll: () -> Unit = {},
     val onMessageShown: () -> Unit = {},
     val onRetry: () -> Unit = {}
 )
@@ -102,6 +108,8 @@ fun RecurringListScreen(
             onOpenBill = onOpenBill,
             onSkip = viewModel::skip,
             onUndoSkip = viewModel::undoSkip,
+            onAddAll = viewModel::addAll,
+            onSkipAll = viewModel::skipAll,
             onMessageShown = viewModel::clearMessage,
             onRetry = viewModel::refresh
         ),
@@ -118,8 +126,8 @@ fun RecurringListContent(state: RecurringListUiState, actions: RecurringListActi
         message = state.message,
         snackbarHostState = snackbarHostState,
         onConsumed = actions.onMessageShown,
-        actionLabel = if (state.skipped != null) stringResource(R.string.action_undo) else null,
-        actionKey = state.skipped,
+        actionLabel = if (state.skipped != null || state.skippedDates != null) stringResource(R.string.action_undo) else null,
+        actionKey = state.skipped ?: state.skippedDates,
         onAction = actions.onUndoSkip
     )
     Scaffold(
@@ -153,6 +161,7 @@ fun RecurringListContent(state: RecurringListUiState, actions: RecurringListActi
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                state.backlog?.let { backlog -> item(key = "backlog") { BacklogCard(backlog, !state.isAnswering, actions) } }
                 section(R.string.bills_due, state.due) { row -> DueRow(row, actions) }
                 section(R.string.bills_next, state.next) { row -> RuleRow(row, onClick = { actions.onEdit(row.rule.id) }) }
                 section(R.string.bills_paused, state.paused) { row -> RuleRow(row, onClick = { actions.onEdit(row.rule.id) }) }
@@ -180,6 +189,28 @@ fun RecurrenceFrequency.labelRes(): Int = when (this) {
     RecurrenceFrequency.YEARLY -> R.string.frequency_yearly
 }
 
+/** Asks about everything at once that has come due since the app last did its daily work. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BacklogCard(backlog: Backlog, isEnabled: Boolean, actions: RecurringListActions) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = pluralStringResource(R.plurals.backlog_title, backlog.dates, formatCount(backlog.dates)),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = stringResource(R.string.backlog_message, formatDate(backlog.lastWork), formatDate(backlog.today)),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                TextButton(onClick = actions.onSkipAll, enabled = isEnabled) { Text(stringResource(R.string.backlog_skip_all)) }
+                FilledTonalButton(onClick = actions.onAddAll, enabled = isEnabled) { Text(stringResource(R.string.backlog_add_all)) }
+            }
+        }
+    }
+}
+
 /** A bill whose day has come, with the two things that can be done about it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -194,6 +225,7 @@ private fun DueRow(row: RecurringRow, actions: RecurringListActions) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium
             )
+            if (row.lacksMoney) QuietText(stringResource(R.string.bill_lacks_money))
             if (row.openDates > 1) {
                 QuietText(pluralStringResource(R.plurals.bill_more_dates, row.openDates - 1, row.openDates - 1))
             }

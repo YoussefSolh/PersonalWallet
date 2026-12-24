@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -23,6 +24,7 @@ import com.youssefsolh.personalwallet.presentation.planning.PlanningDebt
 import com.youssefsolh.personalwallet.presentation.planning.PlanningPart
 import com.youssefsolh.personalwallet.presentation.planning.PlanningUiState
 import com.youssefsolh.personalwallet.presentation.planning.ReminderSettingsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.Backlog
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
@@ -119,12 +121,14 @@ object PlanningSampleData {
         val wallets = listOf(account, holiday).associateBy { it.id }
         return RecurringRow(
             rule = rule, category = category, fromWallet = wallets[rule.fromWalletId], toWallet = wallets[rule.toWalletId],
-            openDates = if (rule.isWaiting(NOW)) rule.openDates(until = NOW).size else 0,
+            openDates = if (rule.isWaiting(NOW, from = null, work = DailyWorkTimes())) rule.openDates(until = NOW).size else 0,
             daysLeft = (LocalDays.number(rule.nextDate, utc) - LocalDays.number(NOW, utc)).toInt()
         )
     }
 
     // The sample rules are read once, in the time zone of the pictures
+    val afterLongTime by lazy { recurring.copy(backlog = Backlog(dates = 14, lastWork = NOW - 200 * DAY, today = NOW)) }
+
     val recurring by lazy {
         RecurringListUiState(
             due = listOf(

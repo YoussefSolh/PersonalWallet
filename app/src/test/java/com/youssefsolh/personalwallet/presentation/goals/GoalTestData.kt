@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.photosOf
@@ -51,7 +52,7 @@ class GoalTestData {
         store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf()
     )
     val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
-    val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
+    val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
     val addCurrency = AddCurrencyUseCase(store.currencyRepository, store.runner)
     val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
 

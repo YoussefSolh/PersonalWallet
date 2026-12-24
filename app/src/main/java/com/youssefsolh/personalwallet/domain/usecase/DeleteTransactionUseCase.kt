@@ -49,7 +49,7 @@ class DeleteTransactionUseCase @Inject constructor(
                 throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
             }
 
-            balanceUpdater.reverse(stored)
+            balanceUpdater.withoutOverdrawingGoals(stored) { balanceUpdater.reverse(stored) }
 
             // Mark transaction as deleted (soft delete)
             val now = System.currentTimeMillis()

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.repository.DailyWorkStore
 import com.youssefsolh.personalwallet.domain.usecase.GetUpcomingUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -28,7 +29,8 @@ import javax.inject.Inject
 /** Tells on Home that bills are due and wait for an answer. */
 class BillNotice @Inject constructor(
     private val getUpcoming: GetUpcomingUseCase,
-    private val settings: DataStore<Preferences>
+    private val settings: DataStore<Preferences>,
+    private val dailyWork: DailyWorkStore
 ) : HomeNoticeSource {
 
     /** The time of day, so tests can set it. */
@@ -38,10 +40,23 @@ class BillNotice @Inject constructor(
         getUpcoming.observe(days = 0, now = now).map { entries -> entries.filter { it.isWaiting } }
 
     override fun observe(): Flow<HomeNotice?> =
-        combine(waiting(), settings.data.map { it[CLOSED].orEmpty() }.distinctUntilChanged()) { bills, closed ->
-            // It comes back with the next bill, and then speaks of all that are due
-            if (bills.all { it.key in closed }) null else notice(bills)
+        combine(waiting(), settings.data.map { it[CLOSED].orEmpty() }.distinctUntilChanged(), dailyWork.times) { bills, closed, work ->
+            when {
+                // It comes back with the next bill, and then speaks of all that are due
+                bills.all { it.key in closed } -> null
+                work.isLongAgo(now()) && bills.any { !it.rule.asksFirst } -> backlogNotice
+                else -> notice(bills)
+            }
         }
+
+    /** One question for all of them waits in the list. */
+    private val backlogNotice = HomeNotice(
+        importance = HomeNotice.Importance.DUE,
+        title = uiText(R.string.notice_backlog_title),
+        text = uiText(R.string.notice_backlog_text),
+        actionLabel = uiText(R.string.notice_bills_action),
+        destination = RecurringRoute
+    )
 
     private fun notice(bills: List<UpcomingEntry>): HomeNotice {
         val oldest = bills.first()

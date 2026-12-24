@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -33,7 +34,7 @@ class PlansComeTrueTest {
         private val store = home.store
         private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
         private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
-        val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
+        val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
         val answerBill = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
         val debts = PersonDebtUseCase(
             store.personDebtRepository, store.transactionRepository, store.walletRepository, add,

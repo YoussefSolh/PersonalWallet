@@ -18,8 +18,8 @@ internal class TransferLeg(
 /** Finds the two rows of each transfer. */
 internal object TransferPairs {
 
-    /** The incoming row for each outgoing one that has one. */
-    fun find(legs: List<TransferLeg>): Map<TransferLeg, TransferLeg> {
+    /** The incoming row for each outgoing one that has one. [onLook] is told each time two rows are compared. */
+    fun find(legs: List<TransferLeg>, onLook: () -> Unit = {}): Map<TransferLeg, TransferLeg> {
         val pairs = HashMap<TransferLeg, TransferLeg>()
         val used = HashSet<TransferLeg>()
 
@@ -31,6 +31,7 @@ internal object TransferPairs {
                 while (first < ins.size && (ins[first] in used || ins[first].millis < out.millis - maxGap)) first++
                 val best = (first until minOf(ins.size, first + MAX_CANDIDATES)).asSequence()
                     .map { ins[it] }
+                    .onEach { onLook() }
                     .takeWhile { it.millis <= out.millis + maxGap }
                     .filter { it !in used && it.wallet != out.wallet && namesAgree(out, it) && agrees(out, it) }
                     .minWithOrNull(compareBy({ abs(it.millis - out.millis) }, { abs(it.row - out.row) }))

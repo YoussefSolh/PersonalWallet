@@ -1,12 +1,15 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
@@ -22,11 +25,13 @@ class AddDueTransactionsUseCaseTest {
 
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+    private val dailyWork = FakeDailyWork()
     private val addDue = AddDueTransactionsUseCase(
         store.recurringRepository,
         store.walletRepository,
         AddTransactionUseCase(store.transactionRepository, updater, store.runner),
-        store.runner
+        store.runner,
+        dailyWork
     )
 
     private val start = 1_773_570_600_000L // 15 March 2026
@@ -203,5 +208,90 @@ class AddDueTransactionsUseCaseTest {
 
         assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("1000"))
         assertThat(store.balanceOf("cash")).isEquivalentAccordingToCompareTo(BigDecimal("45"))
+    }
+
+    private val answerBacklog = AnswerBacklogUseCase(store.recurringRepository, addDue, store.runner, dailyWork)
+    private val nextIndex get() = store.recurring.getValue("rent").nextIndex
+
+    @Test
+    fun `a transfer waits while there is too little in the savings goal`() = runTest {
+        store.addWallet("goal", "250.00")
+        store.wallets["goal"] = store.wallets.getValue("goal").copy(kind = WalletKind.SAVINGS)
+        store.recurring["rent"] = rent.copy(type = TransactionType.TRANSFER, fromWalletId = "goal", toWalletId = "bank")
+
+        assertThat(addDue(month(3)).getOrThrow()).isEqualTo(2)
+        assertThat(store.balanceOf("goal")).isEquivalentAccordingToCompareTo(BigDecimal("50"))
+        with(store.recurring.getValue("rent")) {
+            assertThat(isPaused).isFalse()
+            assertThat(isWaiting(month(3), store.wallets.getValue("goal"), dailyWork.times.value)).isTrue()
+        }
+        // It goes on by itself once there is enough
+        store.wallets["goal"] = store.wallets.getValue("goal").copy(balance = BigDecimal("100.00"))
+        assertThat(addDue(month(3)).getOrThrow()).isEqualTo(1)
+        assertThat(store.balanceOf("goal").signum()).isEqualTo(0)
+    }
+
+    @Test
+    fun `after a long time everything waits for one answer`() = runTest {
+        addDue(month(0)).getOrThrow()
+        val later = month(120)
+        assertThat(addDue(later).getOrThrow()).isEqualTo(0)
+        assertThat(addDue(later + 1).getOrThrow()).isEqualTo(0)
+        assertThat(store.transactions).hasSize(1)
+        assertThat(store.recurring.getValue("rent").isPaused).isFalse()
+
+        assertThat(answerBacklog.addAll(later).getOrThrow()).isEqualTo(120)
+        assertThat(nextIndex).isEqualTo(121)
+        assertThat(addDue(month(121)).getOrThrow()).isEqualTo(1)
+    }
+
+    @Test
+    fun `a clock that is put right leaves nothing behind`() = runTest {
+        addDue(month(0)).getOrThrow()
+        addDue(month(120)).getOrThrow()
+        // As if nothing had happened
+        assertThat(addDue(month(1)).getOrThrow()).isEqualTo(1)
+        assertThat(nextIndex).isEqualTo(2)
+    }
+
+    @Test
+    fun `all dates can be skipped together, and that can be taken back`() = runTest {
+        store.recurring["bill"] = rent.copy(id = "bill", asksFirst = true)
+        addDue(month(0)).getOrThrow()
+        val later = month(5)
+        addDue(later).getOrThrow()
+
+        val skipped = answerBacklog.skipAll(later).getOrThrow()
+        assertThat(nextIndex).isEqualTo(6)
+        assertThat(store.recurring.getValue("bill").nextIndex).isEqualTo(0)
+        assertThat(addDue(later).getOrThrow()).isEqualTo(0)
+        assertThat(store.transactions).hasSize(1)
+
+        answerBacklog.undoSkipAll(skipped, later).getOrThrow()
+        assertThat(nextIndex).isEqualTo(1)
+        // The question is there again, and nothing was added meanwhile
+        assertThat(addDue(later).getOrThrow()).isEqualTo(0)
+        assertThat(dailyWork.times.value.isLongAgo(later)).isTrue()
+    }
+
+    @Test
+    fun `three months without the app are not long, and nothing is cleared away on the day of a long gap`() {
+        val day = LocalDays.DAY_MILLIS
+        val work = DailyWorkTimes(last = start)
+        assertThat(work.isLongAgo(start + 92 * day)).isFalse()
+        assertThat(work.isLongAgo(start - 400 * day)).isFalse()
+        assertThat(DailyWorkTimes().isLongAgo(start)).isFalse()
+
+        val now = start + 93 * day
+        assertThat(work.isLongAgo(now)).isTrue()
+        val seen = work.withGapSeen(now)
+        assertThat(seen.withGapSeen(now + day / 2)).isEqualTo(seen)
+        // Also after the user has answered
+        val answered = seen.copy(last = now)
+        assertThat(answered.mayClearAway(now + day - 1)).isFalse()
+        assertThat(answered.mayClearAway(now + day)).isTrue()
+        assertThat(answered.mayClearAway(start)).isTrue()
+        // Another gap is a new one
+        assertThat(answered.withGapSeen(now + 100 * day).gapSeenAt).isEqualTo(now + 100 * day)
     }
 }

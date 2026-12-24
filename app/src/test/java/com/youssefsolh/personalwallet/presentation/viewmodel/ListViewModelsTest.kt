@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -105,7 +106,7 @@ class ListViewModelsTest {
         val wallets: GetAllWalletsUseCase = mockk()
         coEvery { wallets() } returns flowOf(listOf(Wallet(id = "cash", name = "Cash", balance = BigDecimal.ZERO)))
 
-        val viewModel = RecurringListViewModel(rules, categories, wallets, mockk(), mockk(), mockk())
+        val viewModel = RecurringListViewModel(rules, categories, wallets, mockk(), mockk(), mockk(), mockk(), FakeDailyWork(), ChoreSignal())
         advanceUntilIdle()
 
         val rows = viewModel.uiState.value.rows

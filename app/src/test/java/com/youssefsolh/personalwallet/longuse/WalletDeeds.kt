@@ -105,7 +105,8 @@ suspend fun Person.takeOut() = betweenGoalAndWallet { books, goal, wallet ->
         else -> books.refusesAmount(amount, coin, changes)
     }
     val transfer = expect(refusal, changes) { app.goals.takeOut(goal.text("id"), wallet.text("id"), amount) }
-    transfer?.let { offerUndo(it.id, books, previous = null) }
+    // A finished goal that had got its money back is open again for good once it is emptied, also when that is taken back
+    transfer?.takeUnless { goal["kind"] == "FINISHED_GOAL" && amount.compareTo(inIt) == 0 }?.let { offerUndo(it.id, books, previous = null) }
 }
 
 private suspend fun Person.betweenGoalAndWallet(move: suspend (Books, goal: Books.Row, wallet: Books.Row) -> Unit) {

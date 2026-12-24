@@ -165,7 +165,11 @@ private fun Books.effectOf(rule: Books.Row, amount: BigDecimal = rule.number("am
 }
 
 suspend fun Person.answerBill() {
-    suspend fun waiting() = books().mine("recurring_transactions").filter { it.isSet("asksFirst") && datesDue(it) > 0 }
+    suspend fun waiting() = books().let { books ->
+        books.mine("recurring_transactions").filter { rule ->
+            datesDue(rule) > 0 && (rule.isSet("asksFirst") || isAfterLongTime() || books.lacksMoney(rule, books.goalBalances()))
+        }
+    }
     val bill = pickOrMake(::waiting) { newRule(asksFirst = true) } ?: return
     val books = books()
     val id = bill.text("id")
@@ -192,34 +196,101 @@ suspend fun Person.answerBill() {
     assertThat(expect { app.answerBill.add(id, index, clock.now) }).isFalse()
 }
 
-/** What the app does by itself once a day and when it is opened. */
-suspend fun Person.everyDay() {
-    val books = books()
+private fun Books.goalBalances(): MutableMap<String, BigDecimal> =
+    wallets.filter { it["kind"] != "NORMAL" }.associateTo(mutableMapOf()) { it.text("id") to it.number("balance") }
+
+private fun Books.lacksMoney(rule: Books.Row, goals: Map<String, BigDecimal>): Boolean =
+    wallet(rule["fromWalletId"]) != null && goals[rule["fromWalletId"]]?.let { rule.number("amount") > it } == true
+
+/** Whether the daily work was done so long ago that the clock may be wrong. */
+private fun Person.isAfterLongTime(): Boolean = lastDailyWork?.let { clock.now - it > 92 * DAY } == true
+
+/** What the daily work will add, one date after the other: the balances, and how many there are. */
+private suspend fun Person.expectDue(books: Books, stopped: MutableSet<String?> = mutableSetOf()): Pair<Map<String, BigDecimal>, Int> {
     val changes = mutableMapOf<String, BigDecimal>()
-    var expected = 0
-    val stopped = mutableSetOf<String?>()
-    for (rule in books.mine("recurring_transactions").filterNot { it.isSet("asksFirst") }) {
+    val goals = books.goalBalances()
+    var count = 0
+    val rows = books.mine("recurring_transactions").associateBy { it["id"] }
+    // One transfer may bring a goal the money that the next one takes out, so the order counts
+    for (rule in app.recurring.getAll().first().map { rows.getValue(it.id) }.filterNot { it.isSet("asksFirst") }) {
         val dates = datesDue(rule)
         if (dates == 0) continue
         val effect = books.effectOf(rule)
         if (effect == null) {
-            stopped += rule["id"]
+            // One that waits is not converted, so nobody has found out yet
+            if (!books.lacksMoney(rule, goals)) stopped += rule["id"]
             continue
         }
-        expected += dates
-        effect.forEach { (id, change) -> changes[id] = (changes[id] ?: BigDecimal.ZERO) + change * BigDecimal(dates) }
+        repeat(dates) {
+            if (books.lacksMoney(rule, goals)) return@repeat
+            count++
+            effect.forEach { (id, change) ->
+                changes[id] = (changes[id] ?: BigDecimal.ZERO) + change
+                goals.computeIfPresent(id) { _, balance -> balance + change }
+            }
+        }
     }
-    note("$expected are due")
+    return changes to count
+}
+
+/** What the app does by itself once a day and when it is opened. */
+suspend fun Person.everyDay() {
+    if (isAfterLongTime() && books().mine("recurring_transactions").any { !it.isSet("asksFirst") && datesDue(it) > 0 }) {
+        if (answerAfterLongTime()) return
+    }
     // Each of them is a step of its own. The rest comes the next time
-    if (oneIn(4) && battery.endingAt(random.nextInt(1, 12)) { app.addDue(clock.now) } == null) note(", ended half way through")
+    if (oneIn(4)) {
+        if (battery.endingAt(random.nextInt(1, 12)) { app.addDue(clock.now) } == null) note("ended half way through, ")
+        lastDailyWork = clock.now
+    }
+    val books = books()
+    val stopped = mutableSetOf<String?>()
+    val (changes, expected) = expectDue(books, stopped)
+    note("$expected are due")
     app.addDue(clock.now).getOrThrow()
+    lastDailyWork = clock.now
     val after = books()
     requireChanges(books, after, changes)
     assertWithMessage("Entries the app has added by itself").that(after.entries.size - books.entries.size).isEqualTo(expected)
     assertWithMessage("Rules that can't go on").that(after.mine("recurring_transactions").filter { it.isSet("isPaused") }.map { it["id"] })
         .containsAtLeastElementsIn(stopped)
-    assertWithMessage("Added a second time").that(app.addDue(clock.now).getOrThrow()).isEqualTo(0)
+    tidyUp(after)
+}
 
+/** Everything that recurs waits for an answer. Returns whether it goes on waiting. */
+private suspend fun Person.answerAfterLongTime(): Boolean {
+    val books = books()
+    assertWithMessage("Added after a long time").that(app.addDue(clock.now).getOrThrow()).isEqualTo(0)
+    books.requireSame(books(), "Waiting after a long time")
+    when (random.nextInt(3)) {
+        0 -> {
+            note("after a long time, not answered")
+            return true
+        }
+        1 -> {
+            val (changes, expected) = expectDue(books)
+            note("after a long time, add all $expected, ")
+            assertThat(app.answerBacklog.addAll(clock.now).getOrThrow()).isEqualTo(expected)
+            requireChanges(books, books(), changes)
+        }
+        else -> {
+            note("after a long time, skip all, ")
+            val skipped = app.answerBacklog.skipAll(clock.now).getOrThrow()
+            requireChanges(books, books(), emptyMap())
+            assertThat(books().mine("recurring_transactions").filterNot { it.isSet("asksFirst") }.sumOf { datesDue(it) }).isEqualTo(0)
+            if (oneIn(2)) {
+                note("and undo it")
+                app.answerBacklog.undoSkipAll(skipped, clock.now).getOrThrow()
+                books.requireSame(books(), "Undoing that all were skipped")
+                return true
+            }
+        }
+    }
+    lastDailyWork = clock.now
+    return false
+}
+
+private suspend fun Person.tidyUp(after: Books) {
     app.backups.deleteExpiredReplacedData(clock.now)
     // What an older one is put back on has to be there as long as that one can be
     while (restores.isNotEmpty() && clock.now - restores.first().time >= 7 * DAY) restores.removeAt(0)

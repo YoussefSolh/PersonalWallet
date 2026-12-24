@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetUpcomingUseCase
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
@@ -47,7 +48,7 @@ class PlanningViewModelTest {
     private val viewModel by lazy {
         PlanningViewModel(
             getStatus,
-            GetUpcomingUseCase(store.recurringRepository, categories, store.walletRepository),
+            GetUpcomingUseCase(store.recurringRepository, categories, store.walletRepository, FakeDailyWork()),
             store.personDebtRepository,
             store.currencyRepository,
             chores

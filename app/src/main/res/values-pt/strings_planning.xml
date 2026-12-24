@@ -155,4 +155,20 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notificações</string>
     <string name="privacy_reminders_text">Os lembretes mostram em notificações os nomes e valores de contas e dívidas, se o seu celular permitir. Com o bloqueio do app ativado, eles só dizem que algo vence. São criados neste dispositivo; nada é enviado.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s transação recorrente pendente</item>
+        <item quantity="many">%1$s transações recorrentes pendentes</item>
+        <item quantity="other">%1$s transações recorrentes pendentes</item>
+    </plurals>
+    <string name="backlog_message">O app foi usado pela última vez por volta de %1$s, e neste celular hoje é %2$s. Se estiver certo, adicione o que venceu ou pule. Se não, corrija a data do celular, e não será preciso fazer mais nada aqui.</string>
+    <string name="backlog_add_all">Adicionar tudo</string>
+    <string name="backlog_skip_all">Pular tudo</string>
+    <string name="backlog_added">O que venceu foi adicionado.</string>
+    <string name="backlog_add_failed">Não foi possível adicionar tudo. O que falta continua pendente.</string>
+    <string name="backlog_skipped">Tudo o que venceu foi pulado.</string>
+    <string name="bill_lacks_money">Não há o suficiente na meta de poupança para isto.</string>
+    <string name="notice_backlog_title">Há transações recorrentes pendentes</string>
+    <string name="notice_backlog_text">O app não é usado há muito tempo, ou a data deste celular está errada.</string>
 </resources>

@@ -150,4 +150,19 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>
     <string name="privacy_reminders_text">Reminders show the names and amounts of bills and debts in notifications, if your phone allows them. While app lock is on, they only say that something is due. They are made on this device; nothing is sent for them.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s recurring transaction is waiting</item>
+        <item quantity="other">%1$s recurring transactions are waiting</item>
+    </plurals>
+    <string name="backlog_message">The app was last used around %1$s, and today is %2$s on this phone. If that is right, add what has come due, or skip it. If not, correct the date on the phone, and nothing more needs to be done here.</string>
+    <string name="backlog_add_all">Add all</string>
+    <string name="backlog_skip_all">Skip all</string>
+    <string name="backlog_added">What was due has been added.</string>
+    <string name="backlog_add_failed">Couldn\'t add everything. What is missing is still waiting.</string>
+    <string name="backlog_skipped">Everything that was due has been skipped.</string>
+    <string name="bill_lacks_money">There is not enough in the savings goal for this.</string>
+    <string name="notice_backlog_title">Recurring transactions are waiting</string>
+    <string name="notice_backlog_text">The app has not been used for a long time, or the date on this phone is wrong.</string>
 </resources>

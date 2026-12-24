@@ -257,22 +257,59 @@ class SavingsGoalUseCaseTest {
         assertBalancesAddUp()
     }
 
+    /** The app lets no goal go below zero, but a backup of an earlier version can have one. */
+    private fun comesFromBackup(goalId: String, balance: String) {
+        store.wallets[goalId] = store.wallets.getValue(goalId).copy(balance = BigDecimal(balance), openingBalance = BigDecimal(balance))
+    }
+
+    @Test
+    fun `no change takes a goal below zero`() = runTest {
+        val id = newGoal(holiday.copy(alreadySaved = BigDecimal("10.00")))
+        val into = goals.putAside(id, "cash", BigDecimal("100.00")).getOrThrow()
+        val out = goals.takeOut(id, "cash", BigDecimal("40.00")).getOrThrow()
+        suspend fun change(transaction: Transaction, amount: String) = update(transaction, transaction.copy(amount = BigDecimal(amount)))
+
+        assertThat(errorOf(change(out, "110.01"))).isEqualTo(DomainError.MORE_THAN_IN_GOAL)
+        assertThat(errorOf(change(into, "29.99"))).isEqualTo(DomainError.MORE_THAN_IN_GOAL)
+        assertThat(errorOf(update(into, into.copy(toWalletId = "euros")))).isEqualTo(DomainError.MORE_THAN_IN_GOAL)
+        assertThat(errorOf(deleteTransaction(into))).isEqualTo(DomainError.MORE_THAN_IN_GOAL)
+        assertThat(errorOf(add(out.copy(id = "another", amount = BigDecimal("70.01"))))).isEqualTo(DomainError.MORE_THAN_IN_GOAL)
+        goals.takeOut(id, "cash", BigDecimal("65.00")).getOrThrow()
+        assertThat(errorOf(goals.edit(id, holiday.copy(alreadySaved = BigDecimal("4.99"))))).isEqualTo(DomainError.MORE_THAN_IN_GOAL)
+        assertThat(balance(id).compareTo(BigDecimal("5"))).isEqualTo(0)
+
+        // Down to nothing is fine
+        change(out, "45.00").getOrThrow()
+        assertThat(balance(id).signum()).isEqualTo(0)
+        assertBalancesAddUp()
+    }
+
+    @Test
+    fun `putting money aside changes nothing else about a goal that got its money back`() = runTest {
+        val id = newGoal(holiday.copy(alreadySaved = BigDecimal("50.00")))
+        goals.finish(id, "cash").getOrThrow()
+        deleteTransaction(store.transactions.values.single()).getOrThrow()
+        val before = store.wallets.getValue(id)
+
+        val transfer = goals.putAside(id, "cash", BigDecimal("20.00")).getOrThrow()
+        deleteTransaction(transfer).getOrThrow()
+        val after = store.wallets.getValue(id)
+        assertThat(after.kind).isEqualTo(before.kind)
+        assertThat(after.balance.compareTo(before.balance)).isEqualTo(0)
+    }
+
     @Test
     fun `a goal below zero is made up for by the wallet`() = runTest {
         suspend fun belowZero(): String {
             val id = newGoal()
-            goals.putAside(id, "cash", BigDecimal("80.00")).getOrThrow()
-            val first = store.transactions.values.last()
-            goals.takeOut(id, "cash", BigDecimal("80.00")).getOrThrow()
-            deleteTransaction(first).getOrThrow()
-            assertThat(balance(id).compareTo(BigDecimal("-80"))).isEqualTo(0)
+            comesFromBackup(id, "-80.00")
             return id
         }
 
         val same = belowZero()
         assertThat(errorOf(goals.delete(same, walletId = null))).isEqualTo(DomainError.GOAL_HOLDS_MONEY)
         goals.delete(same, "cash").getOrThrow()
-        assertThat(balance("cash").compareTo(BigDecimal("1000"))).isEqualTo(0)
+        assertThat(balance("cash").compareTo(BigDecimal("920"))).isEqualTo(0)
 
         val other = belowZero()
         goals.finish(other, "euros").getOrThrow()
@@ -287,14 +324,7 @@ class SavingsGoalUseCaseTest {
         val pounds = holiday.copy(currency = "LBP", target = BigDecimal("5000000"), alreadySaved = BigDecimal("400"))
         for (close in listOf(goals::finish, goals::delete)) {
             val id = newGoal(pounds)
-            goals.edit(id, pounds.copy(alreadySaved = BigDecimal.ZERO)).getOrThrow()
-            add(
-                Transaction(
-                    id = "out of $id", amount = BigDecimal("400"), type = TransactionType.TRANSFER, description = "",
-                    categoryId = SystemCategories.TRANSFER, fromWalletId = id, toWalletId = "cash"
-                )
-            ).getOrThrow()
-            assertThat(balance(id).compareTo(BigDecimal("-400"))).isEqualTo(0)
+            comesFromBackup(id, "-400")
 
             close(id, "cash", null).getOrThrow()
 

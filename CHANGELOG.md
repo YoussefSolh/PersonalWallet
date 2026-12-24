@@ -148,6 +148,8 @@ What each version means for the people who use the app. The form follows
 
 ### Fixed
 
+- A phone whose clock is far ahead for a while no longer fills the history with years of recurring
+  transactions. After more than three months without the app it asks first, once for all of them.
 - What you switch on or off is kept, also when you leave the page right after the tap on a phone that
   is busy.
 - On a phone set to a language that the app doesn't speak, it uses the next of your languages that it
