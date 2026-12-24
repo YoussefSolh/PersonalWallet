@@ -44,6 +44,7 @@ import com.youssefsolh.personalwallet.presentation.entry.readFee
 import com.youssefsolh.personalwallet.presentation.entry.readReceived
 import com.youssefsolh.personalwallet.presentation.entry.receivedByHand
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
+import com.youssefsolh.personalwallet.presentation.entry.takesMoreThanSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -517,7 +518,11 @@ class AddTransactionViewModel @Inject constructor(
         val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         val destinationId = state.destinationWalletId ?: state.destinationWallet?.id
         val checked = state.copy(
-            amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals),
+            amountError = when {
+                amount is MoneyParser.Result.Error -> amount.toUiText(decimals)
+                state.takesMoreThanSaved -> uiText(R.string.error_goal_more_than_in_it)
+                else -> null
+            },
             // A debt is found again by its description, so it needs one
             descriptionError = if (state.descriptionRequired && description.isEmpty()) uiText(R.string.error_description_required) else null,
             destinationError = when {

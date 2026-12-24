@@ -109,6 +109,13 @@ class EntryFormOnRoomTest {
 
     private suspend fun fee() = all().singleOrNull { it.isTransferFee }
 
+    private suspend fun addGoal(balance: String) = room.wallets.insertWallet(
+        Wallet(
+            id = "goal", name = "Trip", balance = BigDecimal(balance), openingBalance = BigDecimal(balance), currency = "USD",
+            kind = WalletKind.SAVINGS
+        )
+    )
+
     private suspend fun undoLast() = room.undoSaved(savedEntries.notice.value!!.entry!!).getOrThrow()
 
     // What the bank has
@@ -237,9 +244,7 @@ class EntryFormOnRoomTest {
     @Test
     fun `a transfer that becomes an expense, or comes out of a savings goal, costs nothing`() = runBlocking {
         room.add(transfer("moved", "100.00", from = "bank", to = "cash"), BigDecimal("2.50")).getOrThrow()
-        room.wallets.insertWallet(
-            Wallet(id = "goal", name = "Trip", balance = BigDecimal("500"), openingBalance = BigDecimal("500"), currency = "USD", kind = WalletKind.SAVINGS)
-        )
+        addGoal("500")
         form { start(transactionId = "moved") }.apply {
             onWalletSelected(wallets.getValue("goal"))
             saveIt()
@@ -511,6 +516,47 @@ class EntryFormOnRoomTest {
         assertThat(all()).hasSize(2)
         for (part in all()) {
             form { start(transactionId = part.id) }.apply { assertThat(uiState.value.canBeDebt).isFalse() }
+        }
+    }
+
+    @Test
+    fun `a wallet can be overdrawn, a savings goal can not`() = runBlocking {
+        addGoal("40.00")
+        fun AddTransactionViewModel.assertTooMuch() {
+            // Nothing is said about a balance below zero, because there will be none
+            assertThat(uiState.value.overdraws).isFalse()
+            save()
+            assertThat((uiState.value.amountError as UiText.Resource).id).isEqualTo(R.string.error_goal_more_than_in_it)
+        }
+        transferForm(from = "goal").apply {
+            onDestinationSelected(wallets.getValue("bank"))
+            onAmountChanged("40.01")
+            assertTooMuch()
+            assertThat(all()).isEmpty()
+            onAmountChanged("40")
+            saveIt()
+        }
+        room.assertBalances("goal" to "0.00", "bank" to "1040.00")
+
+        val id = all().single().id
+        form { start(transactionId = id) }.apply {
+            onAmountChanged("40.01")
+            assertTooMuch()
+            onAmountChanged("30")
+            saveIt()
+        }
+        room.assertBalances("goal" to "10.00", "bank" to "1030.00")
+
+        // One that is stored like that can still get another description, but take no more
+        room.add(transfer("late", "25.00", from = "goal", to = "bank")).getOrThrow()
+        form { start(transactionId = "late") }.apply {
+            onDescriptionChanged("Hotel")
+            saveIt()
+        }
+        assertThat(room.stored("late").description).isEqualTo("Hotel")
+        form { start(transactionId = "late") }.apply {
+            onAmountChanged("24")
+            assertTooMuch()
         }
     }
 

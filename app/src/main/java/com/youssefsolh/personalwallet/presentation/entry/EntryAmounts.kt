@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.domain.util.inProportion
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
@@ -95,14 +96,23 @@ internal fun AddTransactionUiState.readReceived(): MoneyParser.Result? {
 val AddTransactionUiState.available: BigDecimal?
     get() = sourceWallet?.let { it.balance - (listOfNotNull(stored, storedFee).changesByWallet()[it.id] ?: BigDecimal.ZERO) }
 
-/** The transfer takes more than the wallet holds, its fee included. Allowed, but worth pointing out. */
-val AddTransactionUiState.overdraws: Boolean
+/** What a transfer takes out of the wallet, its fee included. Null for anything else, and without a valid amount. */
+private val AddTransactionUiState.taken: BigDecimal?
     get() {
-        if (type != TransactionType.TRANSFER) return false
-        val sent = (readAmount() as? MoneyParser.Result.Ok)?.value ?: return false
-        val fee = (readFee() as? MoneyParser.Result.Ok)?.value ?: BigDecimal.ZERO
-        return available?.let { sent + fee > it } == true
+        val sent = (readAmount() as? MoneyParser.Result.Ok)?.value?.takeIf { type == TransactionType.TRANSFER } ?: return null
+        return sent + ((readFee() as? MoneyParser.Result.Ok)?.value ?: BigDecimal.ZERO)
     }
+
+private val AddTransactionUiState.takesTooMuch: Boolean
+    get() = taken?.let { taken -> available?.let { taken > it } } == true
+
+/** The balance of the wallet will go below zero. Allowed, but worth pointing out. */
+val AddTransactionUiState.overdraws: Boolean get() = takesTooMuch && sourceWallet?.isGoal == false
+
+/** Unlike a wallet, a savings goal can't be overdrawn. A transfer that is stored like that can still be edited otherwise. */
+val AddTransactionUiState.takesMoreThanSaved: Boolean
+    get() = takesTooMuch && sourceWallet?.isGoal == true &&
+        !(stored != null && stored.fromWalletId == sourceWalletId && taken?.compareTo(stored.amount) == 0)
 
 /** Whether the user can say if this is a debt: not once it has been settled, and not of what has settled one. */
 val AddTransactionUiState.canBeDebt: Boolean
