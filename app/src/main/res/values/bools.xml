@@ -2,4 +2,6 @@
 <resources>
     <!-- Whether large numbers are counted in ten thousands (万) rather than thousands -->
     <bool name="chart_counts_in_ten_thousands">false</bool>
+    <!-- Whether they are counted in lakhs, a hundred thousand each, and in crores, a hundred lakhs each -->
+    <bool name="chart_counts_in_lakhs">false</bool>
 </resources>

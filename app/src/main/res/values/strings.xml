@@ -296,6 +296,7 @@
     <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at the saved exchange rates.</string>
     <string name="reports_load_failed">Couldn\'t load the report.</string>
     <string name="chart_axis_thousands">%1$sK</string>
+    <!-- Hindi and Bengali have no such words. There these two say lakh and crore, see chart_counts_in_lakhs -->
     <string name="chart_axis_millions">%1$sM</string>
     <string name="chart_axis_billions">%1$sB</string>
     <!-- Chinese counts in ten thousands. Only used where chart_counts_in_ten_thousands is true -->
