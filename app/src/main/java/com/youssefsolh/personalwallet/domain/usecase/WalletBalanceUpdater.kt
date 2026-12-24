@@ -128,6 +128,10 @@ class WalletBalanceUpdater @Inject constructor(
         )
     }
 
+    /** Whether there is a wallet that counts [transaction]. */
+    suspend fun hasWallet(transaction: Transaction): Boolean =
+        listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { walletRepository.getWalletById(it) != null }
+
     suspend fun apply(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE)
 
     suspend fun reverse(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE.negate())

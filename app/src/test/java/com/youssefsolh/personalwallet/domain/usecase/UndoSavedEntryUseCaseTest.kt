@@ -115,6 +115,21 @@ class UndoSavedEntryUseCaseTest {
     }
 
     @Test
+    fun `nothing goes back into a wallet that was deleted in the meantime`() = runTest {
+        add(transaction("12.00")).getOrThrow()
+        val before = stored()
+        update(before, before.copy(fromWalletId = "trip")).getOrThrow()
+        val saved = SavedEntry(stored(), previous = before)
+        store.walletRepository.deleteWallet("cash")
+
+        val refused = undo(saved).exceptionOrNull() as DomainException
+
+        assertThat(refused.error).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        assertThat(store.balanceOf("trip")).isEqualTo(BigDecimal("38.00"))
+        assertThat(stored().fromWalletId).isEqualTo("trip")
+    }
+
+    @Test
     fun `a failure half way changes nothing`() = runTest {
         add(transaction("12.00", TransactionType.TRANSFER, to = "trip")).getOrThrow()
         val saved = SavedEntry(stored())

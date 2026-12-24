@@ -350,6 +350,45 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `what was deleted comes back only while its wallet is there`() = runTest {
+        add(tx("own", TransactionType.EXPENSE, "10", from = "usd2")).getOrThrow()
+        add(tx("shared", TransactionType.TRANSFER, "20", from = "usd", to = "usd2")).getOrThrow()
+        val own = delete(store.transactions.getValue("own")).getOrThrow()!!
+        val shared = delete(store.transactions.getValue("shared")).getOrThrow()!!
+        store.walletRepository.deleteWallet("usd2")
+
+        val refused = undoDelete(own).exceptionOrNull() as DomainException
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        assertTrue(store.transactions.getValue("own").isDeleted)
+
+        // The other wallet of a transfer still counts it
+        undoDelete(shared).getOrThrow()
+        assertBalance("80", "usd")
+    }
+
+    @Test
+    fun `an entry whose wallet was gone before it was deleted comes back as well`() = runTest {
+        store.transactions["old"] = tx("old", TransactionType.EXPENSE, "10", from = "gone")
+        val deleted = delete(store.transactions.getValue("old")).getOrThrow()!!
+
+        undoDelete(deleted).getOrThrow()
+
+        assertFalse(store.transactions.getValue("old").isDeleted)
+    }
+
+    @Test
+    fun `what is not kept any more can not come back`() = runTest {
+        add(tx("t", TransactionType.EXPENSE, "30", from = "usd")).getOrThrow()
+        val deleted = delete(store.transactions.getValue("t")).getOrThrow()!!
+        store.transactions.clear()
+
+        val refused = undoDelete(deleted).exceptionOrNull() as DomainException
+
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        assertBalance("100", "usd")
+    }
+
+    @Test
     fun `undoing the delete of a settlement settles its debt again`() = runTest {
         val (_, settlement) = settledDebt()
         val deleted = delete(settlement).getOrThrow()!!

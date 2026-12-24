@@ -17,6 +17,9 @@ interface TransactionRepository {
     suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>>
     suspend fun hasTransactions(walletId: String): Boolean
     suspend fun getTransactionById(id: String): Transaction?
+
+    /** Whether this transaction was deleted and is still there, so that it can come back. */
+    suspend fun isKeptAsDeleted(id: String): Boolean
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
     suspend fun deleteTransaction(id: String)

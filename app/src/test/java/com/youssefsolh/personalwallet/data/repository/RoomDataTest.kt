@@ -32,10 +32,12 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.coEvery
@@ -201,6 +203,19 @@ class RoomDataTest {
         assertThat((backups.undoRestore().exceptionOrNull() as DomainException).error).isEqualTo(DomainError.NOTHING_TO_UNDO)
         assertThat(walletNames()).containsExactly("Pocket")
         Unit
+    }
+
+    @Test
+    fun `what was deleted before a restore does not come back into the restored data`() = runBlocking {
+        val balances = WalletBalanceUpdater(wallets, currencies)
+        transactions.insertTransaction(expense("t", "Lunch", 1L))
+        val deleted = DeleteTransactionUseCase(transactions, balances, runner)(expense("t", "Lunch", 1L)).getOrThrow()!!
+        backups.restoreBackup(copyWith("Restored")).getOrThrow()
+
+        val undone = UndoDeleteTransactionUseCase(transactions, balances, runner)(deleted)
+
+        assertThat((undone.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        assertThat(transactions.getAllTransactions().first()).isEmpty()
     }
 
     @Test

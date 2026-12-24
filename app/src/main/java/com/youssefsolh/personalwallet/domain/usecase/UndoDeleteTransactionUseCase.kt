@@ -18,6 +18,13 @@ class UndoDeleteTransactionUseCase @Inject constructor(
             val transaction = deletion.transaction
             // Already back: undoing twice must not count the amount twice
             if (transactionRepository.getTransactionById(transaction.id) != null) return@runInTransaction
+            if (!transactionRepository.isKeptAsDeleted(transaction.id)) {
+                throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "It was cleared away, or set aside by a restore")
+            }
+            // A wallet takes its own transactions with it. This one would have been among them
+            if (deletion.hadWallet && !balanceUpdater.hasWallet(transaction)) {
+                throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "The wallet was deleted in the meantime")
+            }
 
             deletion.reopenedDebtId?.let { debtId ->
                 val debt = transactionRepository.getTransactionById(debtId)
