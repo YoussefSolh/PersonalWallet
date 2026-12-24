@@ -21,7 +21,8 @@ import java.math.RoundingMode
 data class LeftUntilPayDay(
     val today: Long,
     val payDay: NextPayDay,
-    /** How the amounts are written. */
+    /** The code of the default currency, and how its amounts are written. */
+    val currency: String,
     val unit: MoneyUnit,
     /** The wallets that count: not the savings goals, and none that the user leaves out of the total. */
     val wallets: List<CountedWallet>,
@@ -31,7 +32,7 @@ data class LeftUntilPayDay(
     val planned: List<PlannedMoney> = emptyList(),
     val budgets: List<BudgetReserve> = emptyList(),
     /**
-     * What should come in before pay day. It does not count until it is there: a payment comes for
+     * What should come in before pay day, and the pay itself while it is due. It does not count until it is there: a payment comes for
      * sure, money may come later or not at all, and then too much would have been spent.
      */
     val expected: List<PlannedMoney> = emptyList(),

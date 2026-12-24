@@ -1,0 +1,13 @@
+testDebugUnitTest
+--tests
+*domain.left*
+--tests
+*LeftPicturesTest
+--tests
+*HomeContentTest
+--tests
+*HomeViewModelTest
+--tests
+*MonthStartViewModelTest
+--tests
+*PeriodSettingsStoreTest
