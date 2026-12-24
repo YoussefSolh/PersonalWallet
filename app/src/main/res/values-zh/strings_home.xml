@@ -27,6 +27,10 @@
     <string name="home_latest">最近交易</string>
     <string name="home_first_title">记下第一笔支出</string>
     <string name="home_first_message">只需填写金额和用途。几天后，你就能在这里看到钱花到哪里去了。</string>
+    <string name="home_first_balance">输入你现在有多少钱</string>
+    <string name="notice_below_zero_title">“%1$s”的余额低于零</string>
+    <string name="notice_below_zero_text">如果在第一笔交易之前里面就有钱，请输入现在的余额。</string>
+    <string name="notice_below_zero_action">输入余额</string>
     <string name="cd_notice_close">关闭此提示</string>
 
     <!-- Whether a wallet counts in the total balance -->
