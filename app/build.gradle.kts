@@ -37,7 +37,7 @@ android {
         }
 
         ndk {
-            // Support 16KB page sizes for Android 15+
+            // The processors of phones and of emulators
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
         }
     }
