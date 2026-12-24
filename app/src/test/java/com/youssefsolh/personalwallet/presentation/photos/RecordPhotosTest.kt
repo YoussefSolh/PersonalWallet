@@ -9,6 +9,10 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -94,11 +98,17 @@ class RecordPhotosTest {
         leaveAndComeBack()
     }
 
+    /** As in MainActivity: while the app is locked, nothing of it is on the screen. */
+    private var isLocked by mutableStateOf(false)
+
     private fun show(hasCamera: Boolean) {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, hasCamera)
         val afterClosing = AfterClosing(CoroutineScope(Dispatchers.Main.immediate)) {}
         val viewModel = RecordPhotosViewModel("t", attachments, inbox, afterClosing, SavedStateHandle())
-        rule.setContent { RecordPhotos(viewModel, Modifier) }
+        rule.setContent {
+            val app = rememberSaveableStateHolder()
+            if (!isLocked) app.SaveableStateProvider("app") { RecordPhotos(viewModel, Modifier) }
+        }
         waitFor(button(R.string.photos_add))
     }
 
@@ -126,6 +136,14 @@ class RecordPhotosTest {
         rule.waitForIdle()
     }
 
+    private fun Intent.addressForPhoto(): Uri = IntentCompat.getParcelableExtra(this, MediaStore.EXTRA_OUTPUT, Uri::class.java)!!
+
+    /** What a camera app does with such a request. */
+    private fun Intent.photograph() {
+        context.contentResolver.openOutputStream(addressForPhoto(), "w")!!.use { it.write(picture) }
+        answer(Activity.RESULT_OK)
+    }
+
     private fun leaveAndComeBack() {
         AppLock.onAppHidden()
         AppLock.onAppShown()
@@ -146,13 +164,11 @@ class RecordPhotosTest {
         val request = request()
         assertThat(request.action).isEqualTo(MediaStore.ACTION_IMAGE_CAPTURE)
         assertThat(request.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION).isNotEqualTo(0)
-        val address = IntentCompat.getParcelableExtra(request, MediaStore.EXTRA_OUTPUT, Uri::class.java)!!
-        assertThat(address.scheme).isEqualTo("content")
+        assertThat(request.addressForPhoto().scheme).isEqualTo("content")
         // The app opened the camera itself, so coming back does not ask to unlock it
         leaveAndComeBack()
         assertThat(AppLock.unlocked.value).isTrue()
-        context.contentResolver.openOutputStream(address, "w")!!.use { it.write(picture) }
-        request.answer(Activity.RESULT_OK)
+        request.photograph()
 
         waitFor(photo(1, 1))
         assertThat(cameraFolder.list()).isEmpty()
@@ -180,6 +196,25 @@ class RecordPhotosTest {
         tap(button(R.string.action_undo))
         waitFor(photo(1, 1))
         rule.waitUntil(WAIT_MILLIS) { stored().size == 1 }
+    }
+
+    /** Whoever takes longer in the camera has to unlock the app first. */
+    @Test
+    fun `a photo that arrives while the app is locked is there once it is unlocked`() {
+        show(hasCamera = true)
+        tap(button(R.string.photos_add))
+        tap(button(R.string.photos_take))
+        val request = request()
+        isLocked = true
+        rule.waitForIdle()
+        rule.onNode(button(R.string.photos_add)).assertDoesNotExist()
+
+        request.photograph()
+        assertThat(stored()).isEmpty()
+        isLocked = false
+        waitFor(photo(1, 1))
+        assertThat(stored()).hasSize(1)
+        assertThat(cameraFolder.list()).isEmpty()
     }
 
     @Test
