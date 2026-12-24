@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The tabs -->
+    <string name="nav_planning">পরিকল্পনা</string>
+    <string name="planning_debts_hint">যে টাকা ধার দিয়েছেন বা নিয়েছেন</string>
+
+    <!-- Used on several screens. The quotes keep the space after the comma. -->
+    <string name="list_separator">", "</string>
+    <string name="action_add">যোগ করুন</string>
+    <string name="action_repeat">আবার যোগ করুন</string>
+    <string name="day_today">আজ</string>
+    <string name="day_yesterday">গতকাল</string>
+    <string name="day_tomorrow">আগামীকাল</string>
+
+    <!-- Home -->
+    <string name="home_put_aside">এর মধ্যে %1$s জমানো</string>
+
+    <!-- Names of wallets that the user leaves out of the total -->
+    <string name="home_not_counted">আপনার পছন্দ অনুযায়ী হিসাবে নেই: %1$s</string>
+    <string name="home_set_rate">বিনিময় হার সেট করুন</string>
+    <string name="home_spent_this_month">এই মাসে খরচ</string>
+
+    <!-- Compared with the first to the 15th of last month, for example, when today is the 15th -->
+    <string name="home_spent_more">গত মাসের একই দিনগুলোর চেয়ে %1$s বেশি</string>
+    <string name="home_spent_less">গত মাসের একই দিনগুলোর চেয়ে %1$s কম</string>
+    <string name="home_spent_same">গত মাসের একই দিনগুলোর সমান</string>
+    <string name="home_upcoming">আগামী ৭ দিনে নির্ধারিত</string>
+
+    <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
+    <string name="home_upcoming_waiting">%1$s, এখনও যোগ করা হয়নি</string>
+    <string name="home_latest">সাম্প্রতিক লেনদেন</string>
+    <string name="home_first_title">আপনার প্রথম খরচ লিখুন</string>
+    <string name="home_first_message">শুধু পরিমাণ আর কীসের জন্য খরচ, এটুকু লিখলেই হবে। কয়েক দিন পর এখানেই দেখতে পাবেন আপনার টাকা কোথায় যাচ্ছে।</string>
+    <string name="cd_notice_close">এই বার্তা বন্ধ করুন</string>
+
+    <!-- Whether a wallet counts in the total balance -->
+    <string name="wallet_not_in_total">মোট হিসাবে নেই</string>
+    <string name="wallet_in_total_title">মোট হিসাবে ধরুন</string>
+    <string name="wallet_in_total_message">যে টাকা মোট ব্যালেন্সে ধরতে চান না, যেমন ব্যবসার অ্যাকাউন্ট, তার জন্য এটি বন্ধ করুন।</string>
+
+    <!-- Transactions in lists -->
+    <!-- A transfer: the wallet the money left, and the one it went to -->
+    <string name="transfer_route">%1$s → %2$s</string>
+
+    <!-- For screen readers: a day and what its transactions add up to -->
+    <string name="cd_day_total">%1$s, মোট %2$s</string>
+
+    <!-- For screen readers: what kind of transaction, and how much. Expense $84.30 -->
+    <string name="cd_transaction_amount">%1$s %2$s</string>
+    <string name="cd_transaction_with_photo">ছবিসহ</string>
+    <string name="debt_not_settled">এখনও মেটানো হয়নি</string>
+
+    <!-- Searching and filtering a list -->
+    <string name="period_last_month">গত মাস</string>
+    <string name="filter_all_wallets">সব ওয়ালেট</string>
+    <string name="filter_all_categories">সব ক্যাটাগরি</string>
+    <string name="filter_without_subcategories">%1$s, সাব-ক্যাটাগরি ছাড়া</string>
+    <string name="cd_filter_remove">ফিল্টার সরান: %1$s</string>
+    <plurals name="transactions_found">
+        <item quantity="one">%1$dটি লেনদেন</item>
+        <item quantity="other">%1$dটি লেনদেন</item>
+    </plurals>
+
+    <!-- What the transactions found add up to: money that came in, that went out, and that moved between wallets -->
+    <string name="found_money_in">এসেছে %1$s</string>
+    <string name="found_money_out">গেছে %1$s</string>
+    <string name="found_money_moved">সরানো %1$s</string>
+
+    <!-- Reports: the part of a main category that was not booked on one of its subcategories, and the way to the transactions -->
+    <string name="reports_category_rest">সাব-ক্যাটাগরি ছাড়া</string>
+    <string name="reports_show_transactions">লেনদেন দেখুন</string>
+
+    <!-- Debts: with people, and transfers between the user's own wallets -->
+    <string name="debts_people_title">অন্যদের সঙ্গে</string>
+    <string name="debts_wallets_title">আপনার নিজের ওয়ালেটগুলোর মধ্যে</string>
+    <string name="debts_wallets_message">যে ট্রান্সফারগুলো আপনি ধার হিসেবে রেখেছেন। সব টাকাই আপনার নিজের, তাই এটি কারও কাছে আপনার পাওনা নয়।</string>
+
+    <!-- The monthly check of the data -->
+    <string name="notice_file_damaged_title">এখনই আপনার ডেটার ব্যাকআপ নিন</string>
+    <string name="notice_file_damaged_text">যে ফাইলে আপনার ডেটা রাখা আছে, সেটি নষ্ট হয়েছে। এখনও পড়া যাচ্ছে, তাই ব্যাকআপ নিয়ে নিন।</string>
+    <string name="notice_balances_title">একটি ব্যালেন্স মিলছে না</string>
+    <string name="notice_balances_text">অন্তত একটি ওয়ালেটের ব্যালেন্স তার লেনদেনের যোগফলের সমান নয়।</string>
+    <string name="notice_balances_action">দেখুন</string>
+    <string name="balance_check_title">ব্যালেন্স যাচাই</string>
+    <string name="balance_check_message">ওয়ালেটের ব্যালেন্স হলো শুরুতে যা ছিল, তার সঙ্গে পরে লেখা সব লেনদেনের যোগফল। এই ওয়ালেটগুলোতে দুটি মিলছে না। আসলে কত আছে দেখে সঠিক ব্যালেন্সটি বেছে নিন। আপনার লেনদেন যেমন আছে তেমনই থাকবে।</string>
+    <string name="balance_check_shown">অ্যাপে দেখাচ্ছে</string>
+    <string name="balance_check_calculated">শুরুর ব্যালেন্স ও লেনদেনের যোগফল</string>
+    <string name="balance_check_keep">%1$s রাখুন</string>
+    <string name="balance_check_change">%1$s করুন</string>
+    <string name="balance_check_saved">ব্যালেন্স ঠিক করা হয়েছে</string>
+    <string name="balance_check_failed">আপনার ব্যালেন্স যাচাই করা যায়নি।</string>
+    <string name="balance_check_done_title">সব ব্যালেন্স ঠিক আছে</string>
+    <string name="balance_check_done_message">প্রতিটি ওয়ালেটের ব্যালেন্স তার লেনদেনের সঙ্গে মিলছে।</string>
+</resources>

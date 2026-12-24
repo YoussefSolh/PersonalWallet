@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">होम</string>
     <string name="nav_reports">रिपोर्ट</string>
-    <string name="nav_debts">उधार</string>
     <string name="nav_settings">सेटिंग</string>
 
     <!-- Actions used on more than one screen -->
@@ -66,8 +65,6 @@
     <string name="lock_prompt_title">पर्सनल वॉलेट अनलॉक करें</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">नमस्ते, %1$s</string>
-    <string name="dashboard_guest_name">गेस्ट</string>
     <string name="dashboard_total_balance">कुल बैलेंस</string>
     <string name="dashboard_total_balance_in">मौजूदा रेट पर %1$s में</string>
     <string name="dashboard_wallets">वॉलेट</string>
@@ -75,7 +72,6 @@
     <string name="dashboard_empty_title">अभी कोई वॉलेट नहीं है</string>
     <string name="dashboard_empty_message">अपने पैसे का हिसाब रखने के लिए पहला वॉलेट बनाएँ।</string>
     <string name="dashboard_load_failed">आपके वॉलेट लोड नहीं हो सके।</string>
-    <string name="wallet_row_description">%1$s, %2$s, बैलेंस %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">उधार दिया</string>
@@ -210,8 +206,6 @@
     <string name="transaction_settlement_of">चुकौती: %1$s</string>
     <string name="transaction_debt_open">उधार</string>
     <string name="transaction_debt_settled">उधार, चुकता</string>
-    <string name="transaction_delete_title">लेन-देन डिलीट करें?</string>
-    <string name="transaction_delete_message">वॉलेट का बैलेंस अपडेट हो जाएगा।</string>
     <string name="transaction_deleted">लेन-देन डिलीट हो गया</string>
     <string name="transaction_undo_failed">लेन-देन वापस नहीं लाया जा सका।</string>
     <string name="transaction_delete_failed">लेन-देन डिलीट नहीं हो सका।</string>
@@ -313,10 +307,6 @@
 
     <!-- Debts -->
     <string name="debts_title">उधार</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">आपके वॉलेट के बीच %1$d उधार</item>
-        <item quantity="other">आपके वॉलेट के बीच %1$d उधार</item>
-    </plurals>
     <string name="debts_untitled">उधार</string>
     <string name="debts_route">%1$s से %2$s में</string>
     <string name="debts_received">%1$s मिले</string>

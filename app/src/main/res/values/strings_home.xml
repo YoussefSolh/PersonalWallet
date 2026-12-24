@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The tabs -->
+    <string name="nav_planning">Planning</string>
+    <string name="planning_debts_hint">Money you lent or borrowed</string>
+
+    <!-- Used on several screens. The quotes keep the space after the comma. -->
+    <string name="list_separator">", "</string>
+    <string name="action_add">Add</string>
+    <string name="action_repeat">Repeat</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="day_tomorrow">Tomorrow</string>
+
+    <!-- Home -->
+    <string name="home_put_aside">Of this, %1$s is put aside</string>
+
+    <!-- Names of wallets that the user leaves out of the total -->
+    <string name="home_not_counted">Not counted, as you chose: %1$s</string>
+    <string name="home_set_rate">Set exchange rate</string>
+    <string name="home_spent_this_month">Spent this month</string>
+
+    <!-- Compared with the first to the 15th of last month, for example, when today is the 15th -->
+    <string name="home_spent_more">%1$s more than on the same days of last month</string>
+    <string name="home_spent_less">%1$s less than on the same days of last month</string>
+    <string name="home_spent_same">As much as on the same days of last month</string>
+    <string name="home_upcoming">Due in the next 7 days</string>
+
+    <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
+    <string name="home_upcoming_waiting">%1$s, not added yet</string>
+    <string name="home_latest">Latest transactions</string>
+    <string name="home_first_title">Write down your first expense</string>
+    <string name="home_first_message">All it takes is the amount and what it was for. After a few days you can see here where your money goes.</string>
+    <string name="cd_notice_close">Close this notice</string>
+
+    <!-- Whether a wallet counts in the total balance -->
+    <string name="wallet_not_in_total">Not in the total</string>
+    <string name="wallet_in_total_title">Count in the total</string>
+    <string name="wallet_in_total_message">Turn this off for money you don\'t want in your total balance, such as a business account.</string>
+
+    <!-- Transactions in lists -->
+    <!-- A transfer: the wallet the money left, and the one it went to -->
+    <string name="transfer_route">%1$s → %2$s</string>
+
+    <!-- For screen readers: a day and what its transactions add up to -->
+    <string name="cd_day_total">%1$s, in total %2$s</string>
+
+    <!-- For screen readers: what kind of transaction, and how much. Expense $84.30 -->
+    <string name="cd_transaction_amount">%1$s %2$s</string>
+    <string name="cd_transaction_with_photo">with a photo</string>
+    <string name="debt_not_settled">Not settled</string>
+
+    <!-- Searching and filtering a list -->
+    <string name="period_last_month">Last month</string>
+    <string name="filter_all_wallets">All wallets</string>
+    <string name="filter_all_categories">All categories</string>
+    <string name="filter_without_subcategories">%1$s, without subcategories</string>
+    <string name="cd_filter_remove">Remove filter: %1$s</string>
+    <plurals name="transactions_found">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+
+    <!-- What the transactions found add up to: money that came in, that went out, and that moved between wallets -->
+    <string name="found_money_in">In %1$s</string>
+    <string name="found_money_out">Out %1$s</string>
+    <string name="found_money_moved">Moved %1$s</string>
+
+    <!-- Reports: the part of a main category that was not booked on one of its subcategories, and the way to the transactions -->
+    <string name="reports_category_rest">Without a subcategory</string>
+    <string name="reports_show_transactions">Show transactions</string>
+
+    <!-- Debts: with people, and transfers between the user's own wallets -->
+    <string name="debts_people_title">With people</string>
+    <string name="debts_wallets_title">Between your own wallets</string>
+    <string name="debts_wallets_message">Transfers you marked as a debt. It is all your own money, so nobody owes it to you.</string>
+
+    <!-- The monthly check of the data -->
+    <string name="notice_file_damaged_title">Back up your data now</string>
+    <string name="notice_file_damaged_text">The file your data is kept in is damaged. Make a backup while it can still be read.</string>
+    <string name="notice_balances_title">A balance doesn\'t add up</string>
+    <string name="notice_balances_text">At least one wallet shows another balance than its transactions add up to.</string>
+    <string name="notice_balances_action">Have a look</string>
+    <string name="balance_check_title">Check balances</string>
+    <string name="balance_check_message">The balance of a wallet is what you started with plus everything you have written down since. In these wallets the two are not the same. See how much you really have, and choose the right balance. Your transactions stay as they are.</string>
+    <string name="balance_check_shown">The app shows</string>
+    <string name="balance_check_calculated">Starting balance and transactions add up to</string>
+    <string name="balance_check_keep">Keep %1$s</string>
+    <string name="balance_check_change">Change to %1$s</string>
+    <string name="balance_check_saved">Balance corrected</string>
+    <string name="balance_check_failed">Couldn\'t check your balances.</string>
+    <string name="balance_check_done_title">All balances are right</string>
+    <string name="balance_check_done_message">The balance of every wallet matches its transactions.</string>
+</resources>

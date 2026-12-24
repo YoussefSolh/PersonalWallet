@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Beranda</string>
     <string name="nav_reports">Laporan</string>
-    <string name="nav_debts">Utang</string>
     <string name="nav_settings">Pengaturan</string>
 
     <!-- Actions used on more than one screen -->
@@ -66,8 +65,6 @@
     <string name="lock_prompt_title">Buka kunci Dompet Pribadi</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Selamat datang, %1$s</string>
-    <string name="dashboard_guest_name">Tamu</string>
     <string name="dashboard_total_balance">Total saldo</string>
     <string name="dashboard_total_balance_in">Dalam %1$s dengan kurs saat ini</string>
     <string name="dashboard_wallets">Dompet</string>
@@ -75,7 +72,6 @@
     <string name="dashboard_empty_title">Belum ada dompet</string>
     <string name="dashboard_empty_message">Buat dompet pertama Anda untuk mulai mencatat keuangan.</string>
     <string name="dashboard_load_failed">Dompet Anda tidak dapat dimuat.</string>
-    <string name="wallet_row_description">%1$s, %2$s, saldo %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Memberi utang</string>
@@ -209,8 +205,6 @@
     <string name="transaction_settlement_of">Pelunasan: %1$s</string>
     <string name="transaction_debt_open">Utang</string>
     <string name="transaction_debt_settled">Utang, lunas</string>
-    <string name="transaction_delete_title">Hapus transaksi?</string>
-    <string name="transaction_delete_message">Saldo dompet akan diperbarui.</string>
     <string name="transaction_deleted">Transaksi dihapus</string>
     <string name="transaction_undo_failed">Tidak dapat mengembalikan transaksi.</string>
     <string name="transaction_delete_failed">Tidak dapat menghapus transaksi.</string>
@@ -311,9 +305,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Utang</string>
-    <plurals name="debts_open_count">
-        <item quantity="other">%1$d utang antardompet Anda</item>
-    </plurals>
     <string name="debts_untitled">Utang</string>
     <string name="debts_route">Dari %1$s ke %2$s</string>
     <string name="debts_received">%1$s diterima</string>

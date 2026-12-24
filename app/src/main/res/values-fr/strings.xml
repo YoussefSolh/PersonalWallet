@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Accueil</string>
     <string name="nav_reports">Rapports</string>
-    <string name="nav_debts">Dettes</string>
     <string name="nav_settings">Paramètres</string>
 
     <!-- Actions used on more than one screen -->
@@ -66,8 +65,6 @@
     <string name="lock_prompt_title">Déverrouiller Portefeuille personnel</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Bienvenue, %1$s</string>
-    <string name="dashboard_guest_name">Invité</string>
     <string name="dashboard_total_balance">Solde total</string>
     <string name="dashboard_total_balance_in">En %1$s aux taux actuels</string>
     <string name="dashboard_wallets">Portefeuilles</string>
@@ -75,7 +72,6 @@
     <string name="dashboard_empty_title">Aucun portefeuille</string>
     <string name="dashboard_empty_message">Créez votre premier portefeuille pour commencer à suivre votre argent.</string>
     <string name="dashboard_load_failed">Impossible de charger vos portefeuilles.</string>
-    <string name="wallet_row_description">%1$s, %2$s, solde %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Argent prêté</string>
@@ -211,8 +207,6 @@
     <string name="transaction_settlement_of">Règlement : %1$s</string>
     <string name="transaction_debt_open">Dette</string>
     <string name="transaction_debt_settled">Dette, réglée</string>
-    <string name="transaction_delete_title">Supprimer la transaction ?</string>
-    <string name="transaction_delete_message">Le solde du portefeuille sera mis à jour.</string>
     <string name="transaction_deleted">Transaction supprimée</string>
     <string name="transaction_undo_failed">Impossible de rétablir la transaction.</string>
     <string name="transaction_delete_failed">Impossible de supprimer la transaction.</string>
@@ -315,11 +309,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Dettes</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d dette entre vos portefeuilles</item>
-        <item quantity="many">%1$d dettes entre vos portefeuilles</item>
-        <item quantity="other">%1$d dettes entre vos portefeuilles</item>
-    </plurals>
     <string name="debts_untitled">Dette</string>
     <string name="debts_route">De %1$s vers %2$s</string>
     <string name="debts_received">Reçu : %1$s</string>

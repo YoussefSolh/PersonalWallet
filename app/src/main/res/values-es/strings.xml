@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Inicio</string>
     <string name="nav_reports">Informes</string>
-    <string name="nav_debts">Deudas</string>
     <string name="nav_settings">Ajustes</string>
 
     <!-- Actions used on more than one screen -->
@@ -66,8 +65,6 @@
     <string name="lock_prompt_title">Desbloquear Billetera Personal</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Hola, %1$s</string>
-    <string name="dashboard_guest_name">Invitado</string>
     <string name="dashboard_total_balance">Saldo total</string>
     <string name="dashboard_total_balance_in">En %1$s, según los tipos de cambio actuales</string>
     <string name="dashboard_wallets">Billeteras</string>
@@ -75,7 +72,6 @@
     <string name="dashboard_empty_title">Aún no hay billeteras</string>
     <string name="dashboard_empty_message">Crea tu primera billetera para empezar a controlar tu dinero.</string>
     <string name="dashboard_load_failed">No se pudieron cargar tus billeteras.</string>
-    <string name="wallet_row_description">%1$s, %2$s, saldo %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Dinero que prestaste</string>
@@ -211,8 +207,6 @@
     <string name="transaction_settlement_of">Liquidación: %1$s</string>
     <string name="transaction_debt_open">Deuda</string>
     <string name="transaction_debt_settled">Deuda, liquidada</string>
-    <string name="transaction_delete_title">¿Eliminar la transacción?</string>
-    <string name="transaction_delete_message">Se actualizará el saldo de la billetera.</string>
     <string name="transaction_deleted">Transacción eliminada</string>
     <string name="transaction_undo_failed">No se pudo recuperar la transacción.</string>
     <string name="transaction_delete_failed">No se pudo eliminar la transacción.</string>
@@ -315,11 +309,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Deudas</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d deuda entre tus billeteras</item>
-        <item quantity="many">%1$d deudas entre tus billeteras</item>
-        <item quantity="other">%1$d deudas entre tus billeteras</item>
-    </plurals>
     <string name="debts_untitled">Deuda</string>
     <string name="debts_route">De %1$s a %2$s</string>
     <string name="debts_received">Recibido: %1$s</string>

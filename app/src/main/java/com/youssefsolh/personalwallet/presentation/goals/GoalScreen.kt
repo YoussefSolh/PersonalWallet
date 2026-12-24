@@ -60,16 +60,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.home.TransactionActions
+import com.youssefsolh.personalwallet.presentation.home.TransactionActionsViewModel
+import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsHost
+import com.youssefsolh.personalwallet.presentation.home.rememberOpenTransaction
+import com.youssefsolh.personalwallet.presentation.home.transactionActions
+import com.youssefsolh.personalwallet.presentation.home.transactionDays
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.TransactionRow
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -83,7 +88,9 @@ class GoalNavigation(
     val onTakeOut: () -> Unit = {},
     val onAddRegularTransfer: () -> Unit = {},
     val onOpenRegularTransfer: (ruleId: String) -> Unit = {},
-    val onOpenTransaction: (transactionId: String) -> Unit = {}
+    val onEditTransaction: (walletId: String, transactionId: String) -> Unit = { _, _ -> },
+    val onRepeatTransaction: (transactionId: String) -> Unit = {},
+    val onOpenDebts: () -> Unit = {}
 )
 
 /** What the page of a goal can ask for, beyond going to another screen. */
@@ -100,7 +107,12 @@ class GoalActions(
 )
 
 @Composable
-fun GoalScreen(goalId: String, navigation: GoalNavigation, viewModel: GoalViewModel = hiltViewModel()) {
+fun GoalScreen(
+    goalId: String,
+    navigation: GoalNavigation,
+    viewModel: GoalViewModel = hiltViewModel(),
+    actionsViewModel: TransactionActionsViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentNavigation by rememberUpdatedState(navigation)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh(goalId) }
@@ -121,15 +133,28 @@ fun GoalScreen(goalId: String, navigation: GoalNavigation, viewModel: GoalViewMo
             onMessageShown = viewModel::clearMessage
         )
     }
-    GoalContent(state = state, actions = actions, navigation = navigation)
+    GoalContent(
+        state = state,
+        actions = actions,
+        navigation = navigation,
+        transactionActions = transactionActions(
+            actionsViewModel, navigation.onEditTransaction, navigation.onRepeatTransaction, navigation.onOpenDebts
+        )
+    )
 }
 
 /** One goal, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoalContent(state: GoalUiState, actions: GoalActions, navigation: GoalNavigation) {
+fun GoalContent(
+    state: GoalUiState,
+    actions: GoalActions,
+    navigation: GoalNavigation,
+    transactionActions: TransactionActions = TransactionActions()
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+    val openTransaction = rememberOpenTransaction()
     val goal = state.goal
 
     Scaffold(
@@ -159,12 +184,11 @@ fun GoalContent(state: GoalUiState, actions: GoalActions, navigation: GoalNaviga
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(vertical = 12.dp)
             ) {
-                item(key = "progress") { ProgressCard(goal) }
+                part(key = "progress") { ProgressCard(goal) }
                 if (goal.isFinished) {
-                    item(key = "finished") {
+                    part(key = "finished") {
                         Text(
                             text = stringResource(R.string.goal_finished_message),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -173,19 +197,30 @@ fun GoalContent(state: GoalUiState, actions: GoalActions, navigation: GoalNaviga
                     }
                 } else {
                     if (goal.isReached) {
-                        item(key = "reached") { ReachedCard(state, actions) }
+                        part(key = "reached") { ReachedCard(state, actions) }
                     }
-                    item(key = "money") { MoneyButtons(goal, enabled = !state.isBusy, navigation = navigation) }
+                    part(key = "money") { MoneyButtons(goal, enabled = !state.isBusy, navigation = navigation) }
                     regularTransfers(state, navigation)
                 }
-                history(goal, state.history, navigation)
+                history(goal, state, onOpen = openTransaction::open)
             }
         }
     }
+    TransactionDetailsHost(
+        open = openTransaction,
+        rows = state.history.asSequence().flatMap { it.rows },
+        actions = transactionActions,
+        snackbarHostState = snackbarHostState
+    )
 
     if (goal != null) {
         state.closing?.let { ClosingDialog(goal, it, state, actions) }
     }
+}
+
+/** A part of the page around its history. The lines of the history themselves reach from side to side. */
+private fun LazyListScope.part(key: Any, content: @Composable () -> Unit) = item(key = key) {
+    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { content() }
 }
 
 @Composable
@@ -300,7 +335,12 @@ private fun MoneyButtons(goal: SavingsGoal, enabled: Boolean, navigation: GoalNa
 
 private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalNavigation) {
     items(state.regularTransfers, key = { it.rule.id }) { transfer ->
-        Card(onClick = { navigation.onOpenRegularTransfer(transfer.rule.id) }, modifier = Modifier.fillMaxWidth()) {
+        Card(
+            onClick = { navigation.onOpenRegularTransfer(transfer.rule.id) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
             Row(
                 modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -324,7 +364,7 @@ private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalN
         }
     }
     if (state.regularTransfers.isEmpty() && state.goal?.isReached == false) {
-        item(key = "regular") {
+        part(key = "regular") {
             TextButton(onClick = navigation.onAddRegularTransfer, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.goal_regular_add))
             }
@@ -340,22 +380,20 @@ private fun regularTransferText(transfer: RegularTransfer): String = listOfNotNu
     transfer.wallet?.name ?: stringResource(R.string.wallet_deleted_name)
 ).joinToString(" · ")
 
-private fun LazyListScope.history(goal: SavingsGoal, rows: List<TransactionWithCategory>, navigation: GoalNavigation) {
+private fun LazyListScope.history(goal: SavingsGoal, state: GoalUiState, onOpen: (ListedTransaction) -> Unit) {
     val start = goal.wallet.openingBalance
-    item(key = "history") {
+    part(key = "history") {
         SectionHeading(stringResource(R.string.goal_history), modifier = Modifier.padding(top = 8.dp))
     }
-    if (rows.isEmpty() && start.signum() == 0) {
-        item(key = "nothing") {
+    if (state.history.isEmpty() && start.signum() == 0) {
+        part(key = "nothing") {
             Text(
                 text = stringResource(R.string.goal_history_empty),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
-    items(rows, key = { it.transaction.id }) { row ->
-        TransactionRow(row = row, onClick = { navigation.onOpenTransaction(row.transaction.id) })
-    }
+    transactionDays(state.history, goal.wallet.unit, state.today, onOpen, showWallet = false)
     if (start.signum() != 0) {
         item(key = "start") {
             Row(

@@ -1,0 +1,109 @@
+package com.youssefsolh.personalwallet.presentation.home
+
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.CategoryTree
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.Periods
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+
+/** The stretches of time a list can be narrowed to. */
+enum class TransactionPeriod {
+    ALL,
+    THIS_MONTH,
+    LAST_MONTH,
+    LAST_30_DAYS,
+    THIS_YEAR,
+
+    /** Days the user has picked, see [ListFilters.days]. */
+    CUSTOM;
+
+    /** Its first and last moment, with months as the user counts them. Null for all time and for picked days. */
+    fun range(periods: Periods, now: Long): ReportBuckets.Range? = when (this) {
+        ALL, CUSTOM -> null
+        THIS_MONTH -> periods.month(now)
+        LAST_MONTH -> periods.month(periods.month(now).start - 1)
+        LAST_30_DAYS -> {
+            val today = LocalDays.number(now)
+            ReportBuckets.Range(LocalDays.start(today - 29), LocalDays.end(today))
+        }
+        THIS_YEAR -> periods.containing(now, ReportGranularity.YEAR)
+    }
+}
+
+/** What the user has narrowed a list to, besides the text to search for. */
+data class ListFilters(
+    val type: TransactionType? = null,
+    val period: TransactionPeriod = TransactionPeriod.ALL,
+    /** For [TransactionPeriod.CUSTOM]: from the first moment of the first day to the last of the last. */
+    val days: ReportBuckets.Range? = null,
+    val walletId: String? = null,
+    /** With the categories below it, unless [withoutSubcategories]. */
+    val categoryId: String? = null,
+    val withoutSubcategories: Boolean = false,
+    /** Set when the list explains a number in a report: it then shows just what the report counts. */
+    val onlyInReports: Boolean = false
+) {
+    /** How many of them the user sees and can take away. */
+    val count: Int
+        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null).count { it }
+
+    fun toFilter(
+        text: String,
+        categories: List<Category>,
+        /** What the user reads for a category. A search finds that too. */
+        nameOf: (Category) -> String,
+        periods: Periods,
+        now: Long
+    ): TransactionFilter {
+        val range = if (period == TransactionPeriod.CUSTOM) days else period.range(periods, now)
+        return TransactionFilter(
+            text = text,
+            textCategoryIds = if (text.isEmpty()) {
+                emptySet()
+            } else {
+                categories.filter { nameOf(it).contains(text, ignoreCase = true) }.map { it.id }.toSet()
+            },
+            type = type,
+            walletId = walletId,
+            categoryIds = when {
+                categoryId == null -> emptySet()
+                withoutSubcategories -> setOf(categoryId)
+                else -> CategoryTree(categories).withChildren(categoryId)
+            },
+            start = range?.start,
+            end = range?.end,
+            onlyInReports = onlyInReports
+        )
+    }
+
+    /** For when Android closes the app in the background, see keepForm. */
+    fun toForm(): Map<String, String?> = mapOf(
+        "type" to type?.name,
+        "period" to period.name,
+        "start" to days?.start?.toString(),
+        "end" to days?.end?.toString(),
+        "wallet" to walletId,
+        "category" to categoryId,
+        "categoryOnly" to withoutSubcategories.toString(),
+        "inReports" to onlyInReports.toString()
+    )
+
+    companion object {
+        fun fromForm(form: Map<String, String?>): ListFilters {
+            val start = form["start"]?.toLongOrNull()
+            val end = form["end"]?.toLongOrNull()
+            return ListFilters(
+                type = form["type"]?.let { TransactionType.valueOf(it) },
+                period = form["period"]?.let { TransactionPeriod.valueOf(it) } ?: TransactionPeriod.ALL,
+                days = if (start != null && end != null) ReportBuckets.Range(start, end) else null,
+                walletId = form["wallet"],
+                categoryId = form["category"],
+                withoutSubcategories = form["categoryOnly"].toBoolean(),
+                onlyInReports = form["inReports"].toBoolean()
+            )
+        }
+    }
+}

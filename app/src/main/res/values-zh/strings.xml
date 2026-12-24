@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">首页</string>
     <string name="nav_reports">报表</string>
-    <string name="nav_debts">债务</string>
     <string name="nav_settings">设置</string>
 
     <!-- Actions used on more than one screen -->
@@ -66,8 +65,6 @@
     <string name="lock_prompt_title">解锁“个人钱包”</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">欢迎，%1$s</string>
-    <string name="dashboard_guest_name">访客</string>
     <string name="dashboard_total_balance">总余额</string>
     <string name="dashboard_total_balance_in">按当前汇率以 %1$s 计</string>
     <string name="dashboard_wallets">钱包</string>
@@ -75,7 +72,6 @@
     <string name="dashboard_empty_title">还没有钱包</string>
     <string name="dashboard_empty_message">创建第一个钱包，开始记录你的收支。</string>
     <string name="dashboard_load_failed">无法加载你的钱包。</string>
-    <string name="wallet_row_description">%1$s，%2$s，余额 %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">借出款项</string>
@@ -209,8 +205,6 @@
     <string name="transaction_settlement_of">结清：%1$s</string>
     <string name="transaction_debt_open">债务</string>
     <string name="transaction_debt_settled">债务，已结清</string>
-    <string name="transaction_delete_title">删除交易？</string>
-    <string name="transaction_delete_message">钱包余额将随之更新。</string>
     <string name="transaction_deleted">交易已删除</string>
     <string name="transaction_undo_failed">无法找回这笔交易。</string>
     <string name="transaction_delete_failed">无法删除交易。</string>
@@ -311,9 +305,6 @@
 
     <!-- Debts -->
     <string name="debts_title">债务</string>
-    <plurals name="debts_open_count">
-        <item quantity="other">你的钱包之间有 %1$d 笔债务</item>
-    </plurals>
     <string name="debts_untitled">债务</string>
     <string name="debts_route">从 %1$s 到 %2$s</string>
     <string name="debts_received">到账 %1$s</string>
