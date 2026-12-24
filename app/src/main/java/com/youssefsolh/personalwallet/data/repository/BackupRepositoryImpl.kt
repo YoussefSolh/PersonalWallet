@@ -221,11 +221,8 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     private suspend fun setRestoreTimes(userId: String, times: List<Long>) {
-        var owner = userId
-        for (time in times + null) {
-            backupTimeStore.setRestoreTime(owner, time)
-            owner = replacedDataId(owner)
-        }
+        val owners = generateSequence(userId) { replacedDataId(it) }.take(times.size + 1).toList()
+        backupTimeStore.setRestoreTimes(owners.zip(times + null).toMap())
     }
 
     override fun observeUndoableRestore(): Flow<Long?> = flow {
@@ -260,8 +257,9 @@ class BackupRepositoryImpl @Inject constructor(
             val restoredAt = backupTimeStore.restoreTime(userId).first()
             if (restoredAt != null && now - restoredAt < BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS) continue
             if (userDataRepository.hasRecords(replacedDataId(replacedId))) continue
-            transactionRunner.runInTransaction { userDataRepository.deleteAllData(replacedId) }
+            // The time goes first: replaced data without one counts as expired, so what was cut off goes on next time
             backupTimeStore.setRestoreTime(userId, null)
+            transactionRunner.runInTransaction { userDataRepository.deleteAllData(replacedId) }
         }
     }
 

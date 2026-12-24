@@ -147,9 +147,13 @@ class UserPreferences @Inject constructor(
 
     override fun restoreTime(userId: String): Flow<Long?> = store.data.map { it[restoreTimeKey(userId)] }
 
-    override suspend fun setRestoreTime(userId: String, time: Long?) {
+    override suspend fun setRestoreTime(userId: String, time: Long?) = setRestoreTimes(mapOf(userId to time))
+
+    override suspend fun setRestoreTimes(times: Map<String, Long?>) {
         store.edit { preferences ->
-            if (time == null) preferences.remove(restoreTimeKey(userId)) else preferences[restoreTimeKey(userId)] = time
+            times.forEach { (userId, time) ->
+                if (time == null) preferences.remove(restoreTimeKey(userId)) else preferences[restoreTimeKey(userId)] = time
+            }
         }
     }
 
