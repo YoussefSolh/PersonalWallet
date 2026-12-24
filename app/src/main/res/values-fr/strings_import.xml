@@ -6,8 +6,8 @@
     <string name="import_choose_file">Choisir un fichier</string>
     <string name="import_reading">Lecture du fichier</string>
     <string name="import_steps_title">Comment faire</string>
-    <string name="import_step_export">Dans l\'autre application, cherchez « Exporter » dans les paramètres. Sur le site de votre banque, cherchez « Télécharger » à côté de vos opérations.</string>
-    <string name="import_step_format">Si vous pouvez choisir un format, prenez « CSV ». C\'est un tableau simple que la plupart des programmes savent écrire.</string>
+    <string name="import_step_export">Dans l\'autre application, cherchez « Exporter » dans les paramètres. Sur le site de votre banque, cherchez « Télécharger » à côté de vos opérations.</string>
+    <string name="import_step_format">Si vous pouvez choisir un format, prenez « CSV ». C\'est un tableau simple que la plupart des programmes savent écrire.</string>
     <string name="import_step_choose">Enregistrez le fichier sur ce téléphone, puis choisissez-le ici.</string>
     <string name="import_apps_title">Fichiers connus</string>
     <string name="import_apps_message">L\'application reconnaît les fichiers de %1$s. Pour tout autre fichier, vous lui indiquez ce que contient chaque colonne.</string>
@@ -20,9 +20,9 @@
         <item quantity="many">%1$s de transactions, ajoutées le %2$s</item>
         <item quantity="other">%1$s transactions, ajoutées le %2$s</item>
     </plurals>
-    <string name="import_from_app">Source : %1$s</string>
+    <string name="import_from_app">Source : %1$s</string>
     <string name="import_undo">Annuler l\'import</string>
-    <string name="import_undo_title">Annuler cet import ?</string>
+    <string name="import_undo_title">Annuler cet import ?</string>
     <plurals name="import_undo_message">
         <item quantity="one">%1$s transaction sera supprimée, ainsi que les portefeuilles et catégories arrivés avec elle si rien d\'autre ne les utilise.</item>
         <item quantity="many">%1$s de transactions seront supprimées, ainsi que les portefeuilles et catégories arrivés avec elles si rien d\'autre ne les utilise.</item>
@@ -35,17 +35,17 @@
     </plurals>
     <string name="import_undoing">Suppression des transactions</string>
     <string name="import_undone">L\'import a été annulé.</string>
-    <string name="import_undone_staying">L\'import a été annulé. Ces portefeuilles restent, car vous les avez utilisés depuis : %1$s</string>
+    <string name="import_undone_staying">L\'import a été annulé. Ces portefeuilles restent, car vous les avez utilisés depuis : %1$s</string>
     <string name="import_undo_failed">Impossible d\'annuler l\'import. Rien n\'a été modifié.</string>
     <string name="import_read_failed">Impossible de lire ce fichier.</string>
     <string name="import_save_failed">Impossible d\'ajouter les transactions. Rien n\'a été modifié.</string>
     <string name="import_error_empty">Ce fichier est vide.</string>
     <string name="import_error_too_large">Ce fichier est trop volumineux. L\'application peut lire %1$d Mo au maximum à la fois. Exportez une période plus courte, puis la suivante.</string>
     <string name="import_error_too_many_rows">Ce fichier a trop de lignes. L\'application peut en lire %1$s au maximum à la fois. Exportez une période plus courte, puis la suivante.</string>
-    <string name="import_error_spreadsheet">C\'est un fichier pour Excel ou un programme similaire. Ouvrez-le là-bas, enregistrez-le au format « CSV », puis choisissez ici le nouveau fichier.</string>
-    <string name="import_error_pdf">C\'est un PDF, qui ne sert qu\'à lire et à imprimer. Exportez plutôt vos transactions au format « CSV ».</string>
-    <string name="import_error_own_backup">C\'est une sauvegarde de cette application. Vous pouvez la restaurer dans les paramètres, sous « Sauvegarde et restauration ».</string>
-    <string name="import_error_no_table">L\'application ne trouve pas de tableau dans ce fichier. Exportez vos transactions au format « CSV ».</string>
+    <string name="import_error_spreadsheet">C\'est un fichier pour Excel ou un programme similaire. Ouvrez-le là-bas, enregistrez-le au format « CSV », puis choisissez ici le nouveau fichier.</string>
+    <string name="import_error_pdf">C\'est un PDF, qui ne sert qu\'à lire et à imprimer. Exportez plutôt vos transactions au format « CSV ».</string>
+    <string name="import_error_own_backup">C\'est une sauvegarde de cette application. Vous pouvez la restaurer dans les paramètres, sous « Sauvegarde et restauration ».</string>
+    <string name="import_error_no_table">L\'application ne trouve pas de tableau dans ce fichier. Exportez vos transactions au format « CSV ».</string>
     <string name="import_error_wallets">Il y aurait plus de %1$d nouveaux portefeuilles. La colonne du portefeuille contient sans doute autre chose.</string>
     <string name="import_error_categories">Il y aurait plus de %1$s nouvelles catégories. La colonne de la catégorie contient sans doute autre chose.</string>
     <string name="import_error_outdated">Un portefeuille ou une catégorie a changé entre-temps. Vérifiez encore une fois vos choix.</string>
@@ -56,12 +56,12 @@
     <string name="import_rows_title">Les premières lignes du fichier</string>
     <string name="import_column_number">Colonne %1$d</string>
     <string name="import_letters_wrong">Les lettres s\'affichent mal</string>
-    <string name="import_letters_title">Avec quelles lettres le fichier est-il écrit ?</string>
-    <string name="import_letters_latin">Latines : a, é, ñ</string>
-    <string name="import_letters_arabic">Arabes : ا، ب، ت</string>
-    <string name="import_letters_cyrillic">Cyrilliques : а, б, в</string>
-    <string name="import_letters_chinese">Chinoises : 中, 文</string>
-    <string name="import_columns_title">Que contient chaque colonne ?</string>
+    <string name="import_letters_title">Avec quelles lettres le fichier est-il écrit ?</string>
+    <string name="import_letters_latin">Latines : a, é, ñ</string>
+    <string name="import_letters_arabic">Arabes : ا، ب، ت</string>
+    <string name="import_letters_cyrillic">Cyrilliques : а, б, в</string>
+    <string name="import_letters_chinese">Chinoises : 中, 文</string>
+    <string name="import_columns_title">Que contient chaque colonne ?</string>
     <string name="import_field_type">Revenu ou dépense</string>
     <string name="import_field_time">Heure</string>
     <string name="import_field_subcategory">Sous-catégorie</string>
@@ -72,13 +72,13 @@
     <string name="import_field_money_out">Argent dépensé</string>
     <string name="import_column_choose">Choisir une colonne</string>
     <string name="import_column_none">Pas dans le fichier</string>
-    <string name="import_amounts_title">Où sont les montants ?</string>
+    <string name="import_amounts_title">Où sont les montants ?</string>
     <string name="import_amounts_one">Dans une colonne</string>
     <string name="import_amounts_two">Entrées et sorties séparées</string>
-    <string name="import_meaning_title">Que signifie « %1$s » ?</string>
+    <string name="import_meaning_title">Que signifie « %1$s » ?</string>
     <string name="import_meaning_choose">À choisir</string>
     <string name="import_leave_out">Ne pas ajouter</string>
-    <string name="import_direction_title">Que sont les montants sans signe moins ?</string>
+    <string name="import_direction_title">Que sont les montants sans signe moins ?</string>
     <string name="import_direction_in">De l\'argent reçu</string>
     <string name="import_direction_out">De l\'argent dépensé</string>
     <string name="import_currency_title">Devise des montants</string>
@@ -97,10 +97,10 @@
     <string name="import_wallets_title">Portefeuilles</string>
     <string name="import_wallet_unnamed">Le fichier n\'indique pas le portefeuille</string>
     <string name="import_wallet_choose">Choisissez de quel portefeuille il s\'agit</string>
-    <string name="import_wallet_which">De quel portefeuille s\'agit-il ?</string>
-    <string name="import_wallet_new">Nouveau portefeuille « %1$s »</string>
-    <string name="import_wallet_existing">Votre portefeuille « %1$s »</string>
-    <string name="import_wallet_create">Créer un nouveau portefeuille</string>
+    <string name="import_wallet_which">De quel portefeuille s\'agit-il ?</string>
+    <string name="import_wallet_new">Nouveau portefeuille « %1$s »</string>
+    <string name="import_wallet_existing">Votre portefeuille « %1$s »</string>
+    <string name="import_wallet_create">Ajouter un nouveau portefeuille</string>
     <string name="import_left_out">Non ajouté</string>
     <string name="import_leave_out_transactions">Ne pas ajouter ces transactions</string>
     <string name="import_balance_today">Solde aujourd\'hui</string>
@@ -108,18 +108,18 @@
     <string name="import_balance_title">Solde</string>
     <string name="import_balance_stays">Reste à %1$s</string>
     <string name="import_balance_stays_hint">Il est déjà juste.</string>
-    <string name="import_balance_in_file">Dernier solde dans le fichier : %1$s</string>
+    <string name="import_balance_in_file">Dernier solde dans le fichier : %1$s</string>
     <string name="import_balance_becomes">Passe à %1$s</string>
     <string name="import_balance_becomes_hint">Il ne tient pas encore compte de ces transactions.</string>
-    <string name="import_categories_summary">Déjà dans l\'application : %1$s. Nouvelles : %2$s.</string>
+    <string name="import_categories_summary">Déjà dans l\'application : %1$s. Nouvelles : %2$s.</string>
     <string name="import_categories_show">Voir toutes les catégories</string>
-    <string name="import_categories_message">Vous voyez ici où va chaque catégorie du fichier. Touchez-en une pour changer cela.</string>
-    <string name="import_category_goes">Va dans « %1$s »</string>
+    <string name="import_categories_message">Vous voyez ici où va chaque catégorie du fichier. Appuyez sur l\'une d\'elles pour changer cela.</string>
+    <string name="import_category_goes">Va dans « %1$s »</string>
     <string name="import_category_new">Nouvelle catégorie</string>
-    <string name="import_category_new_in">Nouvelle, dans « %1$s »</string>
-    <string name="import_category_create">Créer une nouvelle catégorie</string>
+    <string name="import_category_new_in">Nouvelle, dans « %1$s »</string>
+    <string name="import_category_create">Ajouter une nouvelle catégorie</string>
     <string name="import_currencies_title">Nouvelles devises</string>
-    <string name="import_currencies_message">L\'application ajoute %1$s sans taux de change. Tant que vous n\'en avez pas défini dans les paramètres, sous « Devises », les totaux ne comptent pas ces montants.</string>
+    <string name="import_currencies_message">L\'application ajoute %1$s sans taux de change. Tant que vous n\'en avez pas défini dans les paramètres, sous « Devises », les totaux ne comptent pas ces montants.</string>
     <plurals name="import_known_title">
         <item quantity="one">%1$s transaction ressemble à une que vous avez déjà</item>
         <item quantity="many">%1$s de transactions ressemblent à celles que vous avez déjà</item>
@@ -140,16 +140,16 @@
     </plurals>
     <string name="import_show_rows">Afficher</string>
     <string name="import_hide_rows">Masquer</string>
-    <string name="import_more_rows">Non affichées ici : %1$s</string>
+    <string name="import_more_rows">Non affichées ici : %1$s</string>
     <string name="import_newest_title">Les transactions les plus récentes</string>
-    <string name="import_change_reading">Une erreur ? Vérifiez les colonnes</string>
+    <string name="import_change_reading">Une erreur ? Vérifiez les colonnes</string>
     <plurals name="import_add">
         <item quantity="one">Ajouter %1$s transaction</item>
         <item quantity="many">Ajouter %1$s de transactions</item>
         <item quantity="other">Ajouter %1$s transactions</item>
     </plurals>
     <string name="import_nothing">Rien à ajouter</string>
-    <string name="import_problem_line">Ligne %1$s : %2$s</string>
+    <string name="import_problem_line">Ligne %1$s : %2$s</string>
     <string name="import_problem_no_date">La date manque.</string>
     <string name="import_problem_bad_date">La date est illisible.</string>
     <string name="import_problem_no_amount">Le montant manque.</string>
@@ -168,6 +168,6 @@
         <item quantity="many">%1$s de transactions ajoutées</item>
         <item quantity="other">%1$s transactions ajoutées</item>
     </plurals>
-    <string name="import_done_message">Jetez un œil à vos portefeuilles. Si quelque chose ne va pas, vous pouvez annuler cet import à tout moment dans les paramètres, sous « Importer des transactions ».</string>
+    <string name="import_done_message">Jetez un œil à vos portefeuilles. Si quelque chose ne va pas, vous pouvez annuler cet import à tout moment dans les paramètres, sous « Importer des transactions ».</string>
     <string name="import_another">Importer un autre fichier</string>
 </resources>

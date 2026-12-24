@@ -20,7 +20,7 @@
     <!-- Choosing a category -->
     <string name="category_search">Search categories</string>
     <string name="category_search_nothing">No category has this name.</string>
-    <string name="category_most_used">Used most</string>
+    <string name="category_most_used">Most used</string>
     <string name="category_others">Others</string>
     <string name="category_all">All categories</string>
     <!-- A subcategory, read out by a screen reader. Example: Fuel, belongs to Transportation -->

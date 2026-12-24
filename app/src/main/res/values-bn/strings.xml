@@ -16,7 +16,7 @@
     <string name="action_close">বন্ধ করুন</string>
     <string name="action_done">সম্পন্ন</string>
     <string name="action_clear">সরান</string>
-    <string name="action_undo">ফিরিয়ে আনুন</string>
+    <string name="action_undo">আগের অবস্থায় ফেরান</string>
     <string name="action_retry">আবার চেষ্টা করুন</string>
     <string name="action_more">আরও বিকল্প</string>
 
@@ -38,9 +38,9 @@
     <string name="error_debt_settled_delete">এই ধার মেটানো হয়ে গেছে। আগে ধার মেটানোর লেনদেনটি মুছুন।</string>
     <string name="error_debt_settled_edit">এই ধার মেটানো হয়ে গেছে। পরিমাণ, ধরন বা ওয়ালেট বদলানোর আগে ধার মেটানোর লেনদেনটি মুছুন।</string>
     <string name="error_settlement_edit">এই ট্রান্সফার দিয়ে একটি ধার মেটানো হয়েছে। পরিমাণ, ধরন বা ওয়ালেট না বদলে এটি মুছে ধারটি আবার মেটান।</string>
-    <string name="error_currency_in_use">কোনো ওয়ালেট, বাজেট বা ধারে এখনও এই মুদ্রা ব্যবহার হচ্ছে, তাই এটি মোছা যাবে না।</string>
-    <string name="error_currency_not_deletable">এই মুদ্রা মোছা যাবে না।</string>
-    <string name="error_currency_no_rate">এই মুদ্রার কোনো বিনিময় হার নেই।</string>
+    <string name="error_currency_in_use">কোনো ওয়ালেট, সঞ্চয়ের লক্ষ্য, বাজেট বা ধারে এখনও এই মুদ্রা ব্যবহার হচ্ছে, তাই এটি মোছা যাবে না।</string>
+    <string name="error_currency_not_deletable">এটি আপনার ডিফল্ট মুদ্রা। আগে অন্য একটি মুদ্রা ডিফল্ট করুন।</string>
+    <string name="error_currency_no_rate">এই মুদ্রার এখনও কোনো বিনিময় হার নেই। আগে একটি হার লিখুন, তারপর এটি ডিফল্ট করুন।</string>
     <string name="error_not_a_backup_file">এই ফাইলটি ব্যক্তিগত ওয়ালেটের ব্যাকআপ নয়।</string>
     <string name="error_nothing_to_undo">পুনরুদ্ধারের আগের ডেটা আর রাখা নেই।</string>
     <string name="error_undo_not_possible">ধারটি বদলে গেছে, তাই এটি আর ফিরিয়ে আনা যাবে না।</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">ব্যক্তিগত ওয়ালেট নিজের ডেটা খুলতে পারেনি</string>
-    <string name="recovery_title">ওয়ালেটের ডেটা আনলক করা যায়নি</string>
-    <string name="recovery_message">আপনার সেভ করা ওয়ালেটের ডেটা এই ডিভাইসে ডিক্রিপ্ট করা যায়নি, তাই অ্যাপটি খালি ওয়ালেট দিয়ে শুরু হয়েছে। পুরোনো ডেটা মোছা হয়নি, রেখে দেওয়া হয়েছে। Google Drive ব্যাকআপ থাকলে সেটিংস থেকে তা পুনরুদ্ধার করুন।</string>
+    <string name="recovery_title">আপনার ডেটা খোলা যায়নি</string>
+    <string name="recovery_message">এই ডিভাইসে সেভ করা ডেটা অ্যাপটি পড়তে পারছে না, তাই এটি খালি অবস্থায় শুরু হয়েছে। পুরোনো ডেটা মোছা হয়নি, রেখে দেওয়া হয়েছে। ব্যাকআপ থাকলে পরের স্ক্রিন থেকে তা পুনরুদ্ধার করতে পারবেন।</string>
     <string name="lock_title">ব্যক্তিগত ওয়ালেট লক করা আছে</string>
     <string name="lock_unlock">আনলক করুন</string>
     <string name="lock_unavailable">অ্যাপ লক এই ডিভাইসের স্ক্রিন লক ব্যবহার করে, কিন্তু এখন কোনো স্ক্রিন লক সেট করা নেই। অ্যাপটি খুলতে PIN, প্যাটার্ন, পাসওয়ার্ড বা ফিঙ্গারপ্রিন্ট সেট করুন।</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">মোট ব্যালেন্স</string>
-    <string name="dashboard_total_balance_in">বর্তমান হারে %1$s-এ</string>
+    <string name="dashboard_total_balance_in">সেভ করা বিনিময় হারে %1$s-এ</string>
     <string name="dashboard_wallets">ওয়ালেট</string>
     <string name="dashboard_add_wallet">ওয়ালেট যোগ করুন</string>
     <string name="dashboard_empty_title">এখনও কোনো ওয়ালেট নেই</string>
-    <string name="dashboard_empty_message">টাকার হিসাব রাখা শুরু করতে আপনার প্রথম ওয়ালেট তৈরি করুন।</string>
+    <string name="dashboard_empty_message">আপনার প্রথম ওয়ালেট যোগ করুন, যেমন নগদ টাকা বা ব্যাংক অ্যাকাউন্ট।</string>
     <string name="dashboard_load_failed">আপনার ওয়ালেটগুলো লোড করা যায়নি।</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">বদলালে তা ব্যালেন্স সমন্বয় হিসেবে রেকর্ড হবে।</string>
     <string name="wallet_currency_label">মুদ্রা</string>
     <string name="wallet_currency_locked_hint">এই ওয়ালেটে লেনদেন আছে, তাই বদলানো যাবে না।</string>
-    <string name="add_wallet_submit">ওয়ালেট তৈরি করুন</string>
+    <string name="add_wallet_submit">ওয়ালেট যোগ করুন</string>
     <string name="error_wallet_name_required">ওয়ালেটের নাম লিখুন।</string>
     <string name="error_wallet_name_short">অন্তত %1$dটি অক্ষর ব্যবহার করুন।</string>
     <string name="error_currency_required">একটি মুদ্রা বেছে নিন।</string>
@@ -181,7 +181,7 @@
     </plurals>
     <string name="wallet_menu_transfer">টাকা ট্রান্সফার করুন</string>
     <string name="wallet_menu_edit">ওয়ালেট এডিট করুন</string>
-    <string name="wallet_menu_export">CSV-তে এক্সপোর্ট করুন</string>
+    <string name="wallet_menu_export">লেনদেন এক্সপোর্ট করুন</string>
     <string name="wallet_menu_delete">ওয়ালেট মুছুন</string>
     <string name="wallet_empty_title">এখনও কোনো লেনদেন নেই</string>
     <string name="wallet_empty_message">এই ওয়ালেটের হিসাব রাখা শুরু করতে আপনার প্রথম আয় বা খরচ যোগ করুন।</string>
@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">লেনদেন এক্সপোর্ট করুন</string>
-    <string name="export_message">এখানে দেখানো লেনদেনগুলোর একটি CSV ফাইল তৈরি হবে, যা স্প্রেডশিটে খোলা যায়। বিস্তারিত ভার্সনে সময়, মুদ্রা ও লেনদেনের আইডিও থাকে।</string>
+    <string name="export_message">এখানে দেখানো লেনদেনগুলোর একটি টেবিল (CSV ফাইল) তৈরি হবে, যা স্প্রেডশিট অ্যাপে খোলা যায়। বিস্তারিত ভার্সনে সময়, মুদ্রা ও প্রতিটি লেনদেনের একটি কোডও থাকে।</string>
     <string name="export_basic">সাধারণ</string>
     <string name="export_detailed">বিস্তারিত</string>
     <string name="export_nothing">এক্সপোর্ট করার মতো কোনো লেনদেন নেই।</string>
@@ -250,7 +250,7 @@
     <string name="transfer_overdraw_warning">ওয়ালেটে এত টাকা নেই (আছে %1$s)। ব্যালেন্স শূন্যের নিচে চলে যাবে।</string>
     <string name="transfer_description_hint">যেমন: মাসিক সঞ্চয়</string>
     <string name="transfer_debt_title">ধার হিসেবে রাখুন</string>
-    <string name="transfer_debt_message">এই ট্রান্সফারটি ধার হিসেবে রাখুন, যা পরে মেটানো হবে।</string>
+    <string name="transfer_debt_message">যে টাকা পরে ফেরত দিতে চান, তার জন্য। এটি “ধার-দেনা”-তে পাবেন।</string>
     <string name="transfer_submit">ট্রান্সফার করুন</string>
     <string name="transfer_need_two_wallets_title">দুটি ওয়ালেট দরকার</string>
     <string name="transfer_need_two_wallets_message">এক ওয়ালেট থেকে অন্যটিতে টাকা পাঠাতে আরেকটি ওয়ালেট যোগ করুন।</string>
@@ -262,10 +262,10 @@
     <string name="reports_period_week">সপ্তাহ</string>
     <string name="reports_period_month">মাস</string>
     <string name="reports_period_year">বছর</string>
-    <string name="reports_period_custom">কাস্টম</string>
+    <string name="reports_period_custom">তারিখ</string>
     <string name="cd_reports_previous">আগের সময়কাল</string>
     <string name="cd_reports_next">পরের সময়কাল</string>
-    <string name="reports_net">নিট</string>
+    <string name="reports_net">আয় থেকে খরচ বাদ দিয়ে</string>
     <string name="reports_income">আয়</string>
     <string name="reports_expenses">খরচ</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -293,7 +293,7 @@
     </plurals>
     <string name="reports_empty_title">এই সময়কালে কিছু নেই</string>
     <string name="reports_empty_message">এই সময়কালের আয় ও খরচ এখানে দেখা যাবে।</string>
-    <string name="reports_converted_note">অন্য মুদ্রার পরিমাণ আজকের বিনিময় হারে %1$s-এ রূপান্তর করা হয়েছে।</string>
+    <string name="reports_converted_note">অন্য মুদ্রার পরিমাণ সেভ করা বিনিময় হারে %1$s-এ রূপান্তর করা হয়েছে।</string>
     <string name="reports_load_failed">রিপোর্ট লোড করা যায়নি।</string>
     <string name="chart_axis_thousands">%1$s হাজার</string>
     <string name="chart_axis_millions">%1$s মিলিয়ন</string>
@@ -342,7 +342,7 @@
     <string name="settings_categories">ক্যাটাগরি</string>
     <string name="settings_categories_hint">নিজের ক্যাটাগরি যোগ করুন ও বদলান</string>
     <string name="settings_currencies">মুদ্রা</string>
-    <string name="settings_currencies_default">ডিফল্ট: %1$s। বিনিময় হার</string>
+    <string name="settings_currencies_default">ডিফল্ট: %1$s · বিনিময় হার</string>
     <string name="settings_currencies_hint">ডিফল্ট মুদ্রা ও বিনিময় হার</string>
     <string name="settings_backup">ব্যাকআপ ও পুনরুদ্ধার</string>
     <string name="settings_backup_auto_failed">শেষ স্বয়ংক্রিয় ব্যাকআপটি হয়নি</string>
@@ -398,7 +398,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">আমার সব ডেটা মুছবেন?</string>
-    <string name="delete_data_message">এই ডিভাইসে অ্যাপটির রাখা সবকিছু স্থায়ীভাবে মুছে যাবে: আপনার ওয়ালেট, সঞ্চয়ের লক্ষ্য, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন ও নিজের তৈরি ক্যাটাগরি।</string>
+    <string name="delete_data_message">এই ডিভাইসে অ্যাপটির রাখা সবকিছু স্থায়ীভাবে মুছে যাবে: আপনার ওয়ালেট, সঞ্চয়ের লক্ষ্য, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন, নিজের তৈরি ক্যাটাগরি ও অ্যাপে যোগ করা ছবি।</string>
     <string name="delete_data_drive">আমার Google Drive ব্যাকআপগুলোও মুছুন</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">নিশ্চিত করতে %1$s লিখুন</string>
@@ -425,7 +425,7 @@
     <string name="category_icon_choose">একটি আইকন বেছে নিন</string>
     <string name="category_color_label">রং</string>
     <string name="category_color_choose">একটি রং বেছে নিন</string>
-    <string name="category_submit">ক্যাটাগরি তৈরি করুন</string>
+    <string name="category_submit">ক্যাটাগরি যোগ করুন</string>
     <string name="error_category_name_required">ক্যাটাগরির নাম লিখুন।</string>
     <string name="category_save_failed">ক্যাটাগরিটি সেভ করা যায়নি।</string>
     <string name="category_load_failed">এই ক্যাটাগরিটি লোড করা যায়নি।</string>
@@ -464,7 +464,7 @@
     <string name="currency_default_changed">%1$s এখন ডিফল্ট মুদ্রা</string>
     <string name="currency_default_failed">ডিফল্ট মুদ্রা বদলানো যায়নি।</string>
     <string name="currency_delete_title">%1$s মুছবেন?</string>
-    <string name="currency_delete_message">কোনো ওয়ালেট, বাজেট বা ধারে এই মুদ্রা ব্যবহার হলে এটি মোছা যায় না।</string>
+    <string name="currency_delete_message">কোনো ওয়ালেট, সঞ্চয়ের লক্ষ্য, বাজেট বা ধারে এই মুদ্রা ব্যবহার হলে এটি মোছা যায় না।</string>
     <string name="currency_deleted">%1$s মোছা হয়েছে</string>
     <string name="currency_delete_failed">মুদ্রাটি মোছা যায়নি।</string>
     <string name="currency_add_title">মুদ্রা যোগ করুন</string>
@@ -477,7 +477,7 @@
     <string name="currency_symbol_hint">যেমন: £</string>
     <string name="currency_rate_label">%2$d %1$s-এর বিনিময় হার</string>
     <string name="currency_rate_hint">আপনার ডিফল্ট মুদ্রার এক এককে এই মুদ্রা কতটা পাওয়া যায়।</string>
-    <string name="currency_default_rate_hint">এটি আপনার ডিফল্ট মুদ্রা। অন্য মুদ্রার হার এর তুলনায় ঠিক করা হয়।</string>
+    <string name="currency_default_rate_hint">এটি আপনার ডিফল্ট মুদ্রা। এর কোনো বিনিময় হার লাগে না, কারণ অন্য মুদ্রাগুলোকে এর সঙ্গেই তুলনা করা হয়।</string>
     <string name="rates_auto_title">প্রতিদিন বিনিময় হার আপডেট করুন</string>
     <string name="rates_auto_message">অ্যাপ খোলার সময়। আপনার নিজের দেওয়া হার কখনও বদলানো হয় না।</string>
     <string name="rates_last_update">শেষ আপডেট: %1$s</string>
@@ -552,7 +552,7 @@
     <string name="error_debt_not_open">এই ধারটি আগেই শোধ বা মুছে ফেলা হয়েছে।</string>
     <string name="error_payment_too_large">ধারের যতটা বাকি আছে, এটি তার চেয়ে বেশি।</string>
     <string name="error_wallet_currency_differs">ধারটি যে মুদ্রায়, সেই মুদ্রার ওয়ালেট বেছে নিন।</string>
-    <string name="error_transaction_belongs_to_debt">এটি একটি ধারের অংশ। ‘ধার-দেনা’ থেকে এটি বদলান।</string>
+    <string name="error_transaction_belongs_to_debt">এটি একটি ধারের অংশ। “ধার-দেনা” থেকে এটি বদলান।</string>
 
     <!-- Budgets -->
     <string name="budgets_title">বাজেট</string>
@@ -575,7 +575,7 @@
     <string name="recurring_backlog_message">আপনার বেছে নেওয়া তারিখটি পেরিয়ে গেছে। তখন থেকে এখন পর্যন্ত তারিখগুলোর জন্য এখনই যোগ হবে এমন লেনদেন: %1$d।</string>
     <string name="recurring_backlog_confirm">যোগ করুন</string>
     <string name="recurring_edit">নিয়মিত লেনদেন এডিট করুন</string>
-    <string name="recurring_submit">তৈরি করুন</string>
+    <string name="recurring_submit">যোগ করুন</string>
     <string name="recurring_description_hint">যেমন: বাড়ি ভাড়া</string>
     <string name="recurring_frequency_label">কতদিন পরপর</string>
     <string name="recurring_first_label">প্রথম তারিখ</string>
@@ -583,8 +583,8 @@
     <string name="recurring_next">পরের তারিখ: %1$s</string>
     <string name="recurring_paused">থামানো আছে</string>
     <string name="recurring_pause">থামান</string>
-    <string name="recurring_delete_title">এই নিয়মিত লেনদেন বন্ধ করবেন?</string>
-    <string name="recurring_delete_message">আগে যোগ হওয়া লেনদেনগুলো থেকে যাবে।</string>
+    <string name="recurring_delete_title">এই নিয়মিত লেনদেন মুছবেন?</string>
+    <string name="recurring_delete_message">এটি আর যোগ হবে না। আগে যোগ হওয়া লেনদেনগুলো থেকে যাবে।</string>
     <string name="recurring_save_failed">নিয়মিত লেনদেনটি সেভ করা যায়নি।</string>
     <string name="recurring_delete_failed">নিয়মিত লেনদেনটি মোছা যায়নি।</string>
     <string name="error_wallet_required">একটি ওয়ালেট বেছে নিন।</string>
@@ -601,7 +601,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">আপনার ডিভাইসে</string>
-    <string name="privacy_device_text">আপনার ওয়ালেট, সঞ্চয়ের লক্ষ্য, লেনদেন, বাজেট, ক্যাটাগরি ও ধার-দেনা, সেগুলোতে লেখা নামসহ, এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। অ্যাপ লক চালু না থাকলে হোম স্ক্রিনের উইজেট আপনার মোট ব্যালেন্স দেখায়। অ্যাপটিতে কোনো অ্যাকাউন্ট নেই এবং এটি কখনো আপনার নাম জানতে চায় না।</string>
+    <string name="privacy_device_text">আপনার ওয়ালেট, সঞ্চয়ের লক্ষ্য, লেনদেন, বাজেট, ক্যাটাগরি ও ধার-দেনা, সেগুলোতে লেখা নামসহ, এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে রাখা হয়। অ্যাপ লক চালু না থাকলে হোম স্ক্রিনের উইজেট আপনার মোট ব্যালেন্স দেখায়। অ্যাপটিতে কোনো অ্যাকাউন্ট নেই এবং এটি কখনও আপনার নাম জানতে চায় না।</string>
     <string name="privacy_drive_title">Google Drive ব্যাকআপ</string>
     <string name="privacy_drive_text">শুধু আপনি Google Drive সংযুক্ত করলেই: আপনি ব্যাকআপ নিলে বা স্বয়ংক্রিয় ব্যাকআপ চালু করলে তা আপনার নিজের Google Drive-এ অ্যাপের একটি লুকানো ফোল্ডারে যায়। ব্যাকআপে আপনার লেখা সবকিছু থাকে। Google তা আপনার অ্যাকাউন্টের সঙ্গে রাখে। অ্যাপটি তা এনক্রিপ্ট করে না, তাই যে কেউ আপনার Google অ্যাকাউন্ট ব্যবহার করতে পারলে তা পড়তে পারবেন। অ্যাপটি সেখানে আপনার অন্য ফাইল দেখতে পারে না। এই ডিভাইসে এটি সংযুক্ত অ্যাকাউন্টের ঠিকানা মনে রাখে, তবে আপনার নাম বা ছবি নয়। সংযোগ বিচ্ছিন্ন করলে অ্যাপটি ঠিকানাটি ভুলে যায়। ব্যাকআপগুলো আপনার Google Drive-এই থাকে, অ্যাপটির অনুমতিও। আপনি myaccount.google.com/permissions-এ তা ফিরিয়ে নিতে পারেন; তখন Google ব্যাকআপগুলো মুছে দিতে পারে।</string>
     <string name="privacy_files_title">এক্সপোর্ট ও ব্যাকআপ ফাইল</string>

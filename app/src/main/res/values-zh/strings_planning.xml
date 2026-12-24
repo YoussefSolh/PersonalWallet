@@ -25,7 +25,7 @@
     <string name="budget_period_month_hint">每月起始日可在“设置”中更改。</string>
     <string name="budget_start_label">两周的起始日</string>
     <string name="budget_carry_title">结转剩余额度</string>
-    <string name="budget_carry_message">剩余或超支的金额会结转到下一周期；修改预算后会重新开始计算。</string>
+    <string name="budget_carry_message">期末剩余的金额会加到下一周期，超支的金额会从中扣除。修改预算后会重新开始计算。</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="other">还剩 %1$d 天，每天 %2$s</item>
