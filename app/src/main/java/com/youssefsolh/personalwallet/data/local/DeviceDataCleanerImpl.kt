@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
+import com.youssefsolh.personalwallet.domain.repository.BackupLockControl
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,8 @@ class DeviceDataCleanerImpl @Inject constructor(
     private val csvExporter: CsvExporter,
     private val reminderNotifier: ReminderNotifier,
     private val pictureInbox: PictureInbox,
-    private val attachmentRepository: AttachmentRepository
+    private val attachmentRepository: AttachmentRepository,
+    private val backupLock: BackupLockControl
 ) : DeviceDataCleaner {
     override suspend fun forgetEverything() = withContext(Dispatchers.IO) {
         autoBackupScheduler.cancelAll()
@@ -37,6 +39,7 @@ class DeviceDataCleanerImpl @Inject constructor(
         attachmentRepository.clearAway(System.currentTimeMillis())
         DatabaseRecovery.releaseAutoBackup(context)
         DatabaseKeyStore.deleteUnreadableCopies(context)
+        backupLock.turnOff()
         userPreferences.forgetEverything()
         owner.startOver()
     }
