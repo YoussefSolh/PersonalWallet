@@ -55,6 +55,19 @@ fine, but it should be made on purpose.
 - **Exported tables** have English headers and ISO dates in every language, so that other
   programs can read them.
 
+## Photos
+
+- **A photo is made for reading a receipt**: 3000 by 2250 pixels at JPEG quality 70, about half a
+  megabyte. With less, prices on long receipts could no longer be read in our test. The picture is
+  drawn anew, so nothing that a camera hides in the file comes along.
+- **Each photo has a key of its own** in the encrypted database, and its file is never changed. So
+  the files can be copied as they are, each one only once.
+- **Adding and deleting take effect at once**, not when the form is saved. Photos of an entry that
+  is not saved are deleted with the form. If Android closed the app meanwhile, they wait a week.
+- **A backup file contains the photos**, the copies in Google Drive do not yet. A photo that is
+  missing after a restore keeps its place and is shown as missing.
+- **Up to five** for each entry or debt, so that all of them fit next to each other.
+
 ## App
 
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
