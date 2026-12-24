@@ -37,6 +37,13 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
 
     fun wallet(id: String?): Row? = wallets.firstOrNull { it["id"] == id }
     fun entry(id: String): Row = entries.first { it["id"] == id }
+
+    /** What a transfer has cost is an expense that names it. */
+    fun isFee(entry: Row): Boolean = entry["type"] == "EXPENSE" && entry["relatedTransactionId"] != null
+    fun feeOf(entry: Row): Row? = entries.firstOrNull { isFee(it) && it["relatedTransactionId"] == entry["id"] }
+
+    /** All that has gone in or out of a wallet. */
+    fun entriesOf(walletId: String): List<Row> = entries.filter { it["fromWalletId"] == walletId || it["toWalletId"] == walletId }
     fun balance(walletId: String): BigDecimal = checkNotNull(wallet(walletId)) { "The wallet is gone" }.number("balance")
 
     /** What an entry does to the wallet with this id. */
@@ -161,6 +168,16 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             if (entry.isSet("debtSettled")) {
                 requireThere(entry, entries.any { it["id"] == entry["relatedTransactionId"] }, "what settled it")
             }
+        }
+        for (transfer in entries.filter { it["type"] == "TRANSFER" }) {
+            val fees = entries.filter { isFee(it) && it["relatedTransactionId"] == transfer["id"] }
+            assertWithMessage("Fees of ${transfer.meaning}").that(fees.size).isAtMost(1)
+        }
+        for (fee in entries.filter(::isFee)) {
+            val transfer = entries.firstOrNull { it["id"] == fee["relatedTransactionId"] && it["type"] == "TRANSFER" }
+            requireThere(fee, transfer != null, "its transfer")
+            assertWithMessage("Wallet and time of a fee").that(listOf(fee["fromWalletId"], fee["timestamp"]))
+                .isEqualTo(listOf(transfer!!["fromWalletId"], transfer["timestamp"]))
         }
         for (category in categories.values) {
             val parentId = category["parentId"] ?: continue

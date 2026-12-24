@@ -322,10 +322,10 @@ class EntryFormOnRoomTest {
         form { start(transactionId = id) }.apply {
             assertThat(uiState.value.received).isEqualTo("88.50")
             onReceivedChanged("88.05")
-            assertThat(hasChanges.first()).isTrue()
+            withTimeout(5_000) { hasChanges.first { it } }
             // As it was, so there is nothing to lose
             onReceivedChanged("88.50")
-            assertThat(hasChanges.first()).isFalse()
+            withTimeout(5_000) { hasChanges.first { !it } }
             onReceivedChanged("88.05")
             saveIt()
         }

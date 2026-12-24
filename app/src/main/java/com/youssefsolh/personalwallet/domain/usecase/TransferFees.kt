@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
 import java.util.UUID
@@ -50,6 +51,19 @@ internal class TransferFees(
     suspend fun delete(fee: Transaction, now: Long = System.currentTimeMillis()) {
         balanceUpdater.reverse(fee)
         transactionRepository.updateTransaction(fee.copy(isDeleted = true, updatedAt = now))
+    }
+
+    /**
+     * What a [fee] that was deleted by itself comes back as: the fee of its transfer if that can take it,
+     * otherwise an expense like any other. By now the transfer may be gone, or have another wallet or fee.
+     */
+    suspend fun returning(fee: Transaction): Transaction {
+        val transfer = fee.relatedTransactionId?.let { transactionRepository.getTransactionById(it) }
+        val canTakeIt = transfer != null && transfer.type == TransactionType.TRANSFER &&
+            transfer.fromWalletId == fee.fromWalletId && of(transfer) == null
+        if (!canTakeIt) return fee.copy(relatedTransactionId = null)
+        val isSameDay = LocalDays.number(fee.timestamp) == LocalDays.number(transfer.timestamp)
+        return fee.copy(timestamp = transfer.timestamp, isChecked = fee.isChecked && isSameDay)
     }
 
     /**

@@ -16,6 +16,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
+import kotlin.math.ceil
 import kotlin.random.Random
 
 /**
@@ -35,6 +36,8 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         checkLists(books, random)
         checkBudgets(books)
         checkLeft(books)
+        checkTicks(books, random)
+        checkDeleted(books)
     }
 
     private fun Books.defaultCode(): String = default!!.text("code")
@@ -118,6 +121,33 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         assertSame("Sums of ${wallet["name"]}", ofWallet.moneyIn - ofWallet.moneyOut, change)
         val type = TransactionType.entries[random.nextInt(3)]
         assertThat(app.listTransactions(TransactionFilter(type = type)).first().rows).hasSize(books.entries.count { it["type"] == type.name })
+    }
+
+    /** What was found at the bank, and what it would be with all that can be there. */
+    private suspend fun checkTicks(books: Books, random: Random) {
+        val wallets = books.wallets.filter { it["kind"] == "NORMAL" }.ifEmpty { return }
+        val wallet = wallets[random.nextInt(wallets.size)]
+        val id = wallet.text("id")
+        val (found, others) = books.entriesOf(id).partition { it.isSet("isChecked") }
+        val open = others.filter { dayOf(it.time("timestamp")) <= dayOf(clock.now) }
+        val ticked = app.compare.observe(id, clock.now).first()!!
+        val amount = wallet.number("openingBalance") + found.map { books.effect(it, id) }.sum()
+        assertSame("Found at the bank for ${wallet["name"]}", ticked.amount, amount)
+        assertSame("With all that is open for ${wallet["name"]}", ticked.withAll, amount + open.map { books.effect(it, id) }.sum())
+        assertThat(ticked.tickedCount to ticked.openCount).isEqualTo(found.size to open.size)
+    }
+
+    /** Whatever was deleted in the last thirty days is on that page, and for how long it still is. */
+    private suspend fun checkDeleted(books: Books) {
+        val shown = app.recentlyDeleted.observe(clock.now).first()
+        val kept = books.mine("transactions").filter { it.isSet("isDeleted") && it.time("updatedAt") >= clock.now - 30 * DAY }
+        assertThat(shown.entries.flatMap { listOfNotNull(it.id, it.fee?.id) } + shown.lostIds).containsExactlyElementsIn(kept.map { it["id"] })
+        for (entry in shown.entries) {
+            val row = kept.single { it["id"] == entry.id }
+            // The clock may have been set back since
+            val left = (30 * DAY - (clock.now - row.time("updatedAt")).coerceAtLeast(0)).toDouble() / DAY
+            assertWithMessage("Days left for ${row.meaning}").that(entry.daysLeft).isEqualTo(ceil(left).toInt().coerceAtLeast(1))
+        }
     }
 
     private suspend fun checkBudgets(books: Books) {
