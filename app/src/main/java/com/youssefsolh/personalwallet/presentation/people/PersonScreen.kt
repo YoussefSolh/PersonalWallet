@@ -11,14 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -33,7 +30,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +44,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
@@ -62,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
@@ -100,6 +96,7 @@ class PersonActions(
 @Composable
 fun PersonScreen(name: String, navigation: PersonNavigation, viewModel: PersonViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val hasNewName by viewModel.hasNewName.collectAsStateWithLifecycle(initialValue = false)
     LaunchedEffect(name) { viewModel.start(name) }
     val actions = remember(viewModel) {
         PersonActions(
@@ -114,13 +111,19 @@ fun PersonScreen(name: String, navigation: PersonNavigation, viewModel: PersonVi
             onRetry = viewModel::retry
         )
     }
-    PersonContent(state = state, actions = actions, navigation = navigation)
+    PersonContent(state = state, actions = actions, navigation = navigation, hasNewName = hasNewName)
 }
 
 /** One person, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PersonContent(state: PersonUiState, actions: PersonActions, navigation: PersonNavigation) {
+fun PersonContent(
+    state: PersonUiState,
+    actions: PersonActions,
+    navigation: PersonNavigation,
+    /** A corrected name that is not saved would be lost. */
+    hasNewName: Boolean = false
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(
         message = state.message,
@@ -174,7 +177,7 @@ fun PersonContent(state: PersonUiState, actions: PersonActions, navigation: Pers
             }
         }
     }
-    state.rename?.let { RenameDialogs(it, isBusy = state.isBusy, actions) }
+    state.rename?.let { RenameDialogs(it, hasNewName = hasNewName, isBusy = state.isBusy, actions) }
 }
 
 private fun LazyListScope.part(key: Any, content: @Composable () -> Unit) = item(key = key) {
@@ -422,43 +425,35 @@ internal fun LineWithAmount(amount: @Composable () -> Unit, text: @Composable ()
 }
 
 @Composable
-internal fun RenameDialogs(form: RenameForm, isBusy: Boolean, actions: PersonActions) {
-    val other = form.joinsWith
-    if (other != null) {
+internal fun RenameDialogs(form: RenameForm, hasNewName: Boolean, isBusy: Boolean, actions: PersonActions) {
+    if (form.joinsWith != null) {
         ConfirmDialog(
             title = stringResource(R.string.person_join_title),
-            message = stringResource(R.string.person_join_message, other),
+            message = stringResource(R.string.person_join_message, form.joinsWith),
             confirmLabel = stringResource(R.string.person_join),
             onConfirm = actions.onJoin,
             onDismiss = actions.onDontJoin
         )
-        return
+    } else {
+        FormDialog(
+            title = stringResource(R.string.person_rename),
+            hasChanges = hasNewName,
+            isBusy = isBusy,
+            onSave = actions.onSaveName,
+            onClose = actions.onStopRenaming
+        ) { RenameFields(form, actions) }
     }
-    AlertDialog(
-        onDismissRequest = actions.onStopRenaming,
-        // A tap beside it must not throw away what was typed
-        properties = DialogProperties(dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.person_rename)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(stringResource(R.string.person_rename_message))
-                FormTextField(
-                    value = form.text,
-                    onValueChange = actions.onNewNameChanged,
-                    label = stringResource(R.string.debt_person_label),
-                    error = form.error,
-                    onDone = actions.onSaveName
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = actions.onSaveName, enabled = !isBusy) { Text(stringResource(R.string.action_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = actions.onStopRenaming, enabled = !isBusy) { Text(stringResource(R.string.action_cancel)) }
-        }
+}
+
+/** The name, to be corrected. In a dialog on the page of the person. */
+@Composable
+internal fun RenameFields(form: RenameForm, actions: PersonActions) {
+    Text(text = stringResource(R.string.person_rename_message), modifier = Modifier.padding(bottom = 4.dp))
+    FormTextField(
+        value = form.text,
+        onValueChange = actions.onNewNameChanged,
+        label = stringResource(R.string.debt_person_label),
+        error = form.error,
+        onDone = actions.onSaveName
     )
 }

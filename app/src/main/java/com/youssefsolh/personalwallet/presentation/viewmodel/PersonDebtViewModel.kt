@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,18 +36,26 @@ class PersonDebtViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val personDebtUseCase: PersonDebtUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PersonDebtUiState())
     val uiState: StateFlow<PersonDebtUiState> = _uiState.asStateFlow()
+
+    /** Of the payment. Not while it is being saved: it would come back as a second one. */
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.payment?.takeUnless { state.isBusy }?.let {
+            mapOf("amount" to it.amount, "wallet" to it.walletId, "date" to it.date.toString())
+        }
+    }
+    val hasPaymentChanges: Flow<Boolean> = form.hasChanges
 
     private var debtId: String? = null
 
     fun start(debtId: String) {
         if (this.debtId != null) return
         this.debtId = debtId
-        savedState.keptForm()?.let { kept ->
+        form.kept()?.let { kept ->
             _uiState.update {
                 it.copy(
                     payment = PaymentForm(
@@ -55,12 +64,6 @@ class PersonDebtViewModel @Inject constructor(
                         date = kept["date"]?.toLongOrNull() ?: System.currentTimeMillis()
                     )
                 )
-            }
-        }
-        savedState.keepForm {
-            // Not while it is being saved: it would come back as a second payment
-            _uiState.value.takeUnless { it.isBusy }?.payment?.let {
-                mapOf("amount" to it.amount, "wallet" to it.walletId, "date" to it.date.toString())
             }
         }
         viewModelScope.launch {
@@ -104,16 +107,18 @@ class PersonDebtViewModel @Inject constructor(
     }
 
     /** Opens the form for a payment, filled in for paying back everything that is left. */
-    fun startPayment() = _uiState.update { state ->
-        val row = state.row ?: return@update state
-        // A debt that went through a wallet is probably paid back through one as well
-        state.copy(
-            payment = PaymentForm(
-                amount = MoneyFormatter.plain(row.item.remaining, row.unit.decimals),
-                walletId = state.wallets.firstOrNull()?.id.takeIf { row.item.debt.transactionId != null },
-                date = System.currentTimeMillis()
+    fun startPayment() = form.filledIn {
+        _uiState.update { state ->
+            val row = state.row ?: return@update state
+            // A debt that went through a wallet is probably paid back through one as well
+            state.copy(
+                payment = PaymentForm(
+                    amount = MoneyFormatter.plain(row.item.remaining, row.unit.decimals),
+                    walletId = state.wallets.firstOrNull()?.id.takeIf { row.item.debt.transactionId != null },
+                    date = System.currentTimeMillis()
+                )
             )
-        )
+        }
     }
 
     fun closePayment() = _uiState.update { it.copy(payment = null) }

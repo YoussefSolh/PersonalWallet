@@ -42,7 +42,8 @@ fine, but it should be made on purpose.
 - **A name can be corrected in all debts at once.** That also puts two spellings together. The app
   asks before it does so with somebody who has debts already, because it can't be taken apart again.
 - **The sum with a person** is the difference of both directions. Debts in one currency are added up
-  as they are. Several are converted at today's rates, and what has no rate is left out and named.
+  as they are. Several are converted at the saved exchange rates, and what has no rate is left out and
+  named.
 - **One payment for several debts** goes to what is due first, then to what has no due date, the
   oldest first. Each currency and each direction is on its own. What goes to which debt is shown
   before it is saved, and more than what is open is refused.

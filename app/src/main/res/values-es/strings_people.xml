@@ -62,14 +62,14 @@
     <string name="debt_payment_restore_failed">No se pudo recuperar el pago.</string>
 
     <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
-    <string name="settle_up">Saldar cuentas</string>
+    <string name="settle_up">Liquidar cuentas</string>
     <string name="settle_up_message">Lo que se deben uno al otro se descuenta. Solo se paga la diferencia.</string>
     <string name="settle_up_difference">Diferencia</string>
     <string name="settle_up_person_pays">%1$s te paga %2$s.</string>
     <string name="settle_up_you_pay">A %1$s le pagas %2$s.</string>
     <string name="settle_up_even">Los dos deben lo mismo, así que nadie tiene que pagar.</string>
-    <string name="settle_up_done">Cuentas saldadas</string>
-    <string name="settle_up_failed">No se pudieron saldar las cuentas.</string>
+    <string name="settle_up_done">Cuentas liquidadas</string>
+    <string name="settle_up_failed">No se pudieron liquidar las cuentas.</string>
 
     <!-- The summary of all debts that the user sends to the person: how it is made -->
     <string name="statement_send">Enviar resumen</string>
@@ -110,5 +110,5 @@
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
     <string name="privacy_statement_title">Resúmenes de deudas</string>
-    <string name="privacy_statement_text">El resumen que envías a alguien va solo a la aplicación que elijas. Si es una imagen, la app guarda una copia durante un día, fuera del alcance de otras aplicaciones. Los nombres son los que escribiste tú: la app no lee tus contactos.</string>
+    <string name="privacy_statement_text">El resumen que envías a alguien va solo a la app que elijas. Si es una imagen, esta app guarda una copia durante un día, fuera del alcance de otras apps. Los nombres son los que escribiste tú: la app no lee tus contactos.</string>
 </resources>

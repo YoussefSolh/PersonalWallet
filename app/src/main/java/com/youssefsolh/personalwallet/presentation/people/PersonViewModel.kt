@@ -26,12 +26,12 @@ import com.youssefsolh.personalwallet.domain.util.tidyName
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import com.youssefsolh.personalwallet.presentation.viewmodel.lengthError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,6 +54,13 @@ class PersonViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(PersonUiState())
     val uiState: StateFlow<PersonUiState> = _uiState.asStateFlow()
 
+    private val nameForm = FormMemory(savedState, _uiState) { state ->
+        state.rename?.takeUnless { state.isBusy }?.let { mapOf(NEW_NAME to it.text) }
+    }
+
+    /** The user has typed another name, which would be lost. */
+    val hasNewName: Flow<Boolean> = nameForm.hasChanges
+
     /** Who the page is about. It changes when the name is corrected. */
     private val name = MutableStateFlow("")
     private var watchJob: Job? = null
@@ -63,8 +70,7 @@ class PersonViewModel @Inject constructor(
         if (watchJob != null) return
         // The page may have been opened with a name that was corrected since
         this.name.value = savedState[CORRECTED_NAME] ?: name
-        savedState.keptForm()?.get(NEW_NAME)?.let { text -> _uiState.update { it.copy(rename = RenameForm(text)) } }
-        savedState.keepForm { _uiState.value.rename?.let { mapOf(NEW_NAME to it.text) } }
+        nameForm.kept()?.get(NEW_NAME)?.let { text -> _uiState.update { it.copy(rename = RenameForm(text)) } }
         watch()
         viewModelScope.launch {
             recordedPayments.latest.collect { payment ->
@@ -128,7 +134,7 @@ class PersonViewModel @Inject constructor(
 
     // The name
 
-    fun startRenaming() = _uiState.update { it.copy(rename = RenameForm(it.name)) }
+    fun startRenaming() = nameForm.filledIn { _uiState.update { it.copy(rename = RenameForm(it.name)) } }
 
     fun stopRenaming() = _uiState.update { it.copy(rename = null) }
 

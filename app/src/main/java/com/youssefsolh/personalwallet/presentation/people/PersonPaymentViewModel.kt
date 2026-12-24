@@ -28,11 +28,11 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,36 +54,40 @@ class PersonPaymentViewModel @Inject constructor(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val personDebtUseCase: PersonDebtUseCase,
     private val recordedPayments: RecordedPayments,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PersonPaymentUiState())
     val uiState: StateFlow<PersonPaymentUiState> = _uiState.asStateFlow()
 
+    private val form = FormMemory(savedState, _uiState) { state ->
+        // Not while it is being saved: it would come back as a second payment
+        state.takeUnless { it.isLoading || it.isSaving || it.isSaved || it.loadError != null }?.let {
+            mapOf(
+                "currency" to it.side?.currency,
+                "direction" to it.side?.direction?.name,
+                "amount" to it.amount,
+                "wallet" to it.wallet?.id,
+                "date" to it.date.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
+
     private var started = false
+    private var latest: Loaded? = null
 
     /** Loads the form for the person of this [name]. Safe to call again. */
     fun start(name: String, settlesUp: Boolean) {
         if (started) return
         started = true
-        _uiState.update { it.copy(name = name, settlesUp = settlesUp, date = System.currentTimeMillis()).restored() }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isSaving || it.isSaved }?.let {
-                mapOf(
-                    "currency" to it.side?.currency,
-                    "direction" to it.side?.direction?.name,
-                    "amount" to it.typedAmount,
-                    "wallet" to it.wallet?.id,
-                    "date" to it.date.toString()
-                )
-            }
-        }
+        _uiState.update { it.copy(name = name, settlesUp = settlesUp, date = System.currentTimeMillis()) }
         viewModelScope.launch {
             try {
                 combine(
                     debtRepository.getAll(), currencyRepository.getAllCurrencies(), getAllWalletsUseCase()
                 ) { debts, currencies, wallets -> Loaded(debts.withPerson(name), currencies, wallets.everyday()) }
-                    .collect { loaded -> _uiState.update { it.filledFrom(loaded) } }
+                    .collect(::show)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -95,16 +99,13 @@ class PersonPaymentViewModel @Inject constructor(
 
     private class Loaded(val person: PersonWithDebts?, val currencies: List<Currency>, val wallets: List<Wallet>)
 
-    private fun PersonPaymentUiState.restored(): PersonPaymentUiState {
-        val form = savedState.keptForm() ?: return this
-        val currency = form["currency"]
-        val direction = form["direction"]
-        return copy(
-            chosenSide = if (currency != null && direction != null) PaymentSide(currency, DebtDirection.valueOf(direction)) else null,
-            typedAmount = form["amount"],
-            walletChoice = WalletChoice(form["wallet"]),
-            date = form["date"]?.toLongOrNull() ?: date
-        )
+    private fun show(loaded: Loaded) {
+        latest = loaded
+        val state = _uiState.value
+        // The debts are paid before the form is gone, and it must not change before the user's eyes then
+        if (state.isSaving || state.isSaved) return
+        form.filledIn { _uiState.update { it.filledFrom(loaded) } }
+        if (state.isLoading) form.kept()?.let { kept -> _uiState.update { it.with(kept) } }
     }
 
     private fun PersonPaymentUiState.filledFrom(loaded: Loaded): PersonPaymentUiState {
@@ -116,9 +117,21 @@ class PersonPaymentViewModel @Inject constructor(
             wallets = loaded.wallets,
             isLoading = false
         )
-        // Not when it was paid here just now
-        val isGone = filled.sides.isEmpty() && !isSaving && !isSaved
-        return filled.copy(loadError = if (isGone) uiText(R.string.error_debt_not_open) else null)
+        return filled.copy(loadError = if (filled.sides.isEmpty()) uiText(R.string.error_debt_not_open) else null)
+    }
+
+    /** Puts back what the user had chosen. What the form suggests by itself stays a suggestion. */
+    private fun PersonPaymentUiState.with(kept: Map<String, String?>): PersonPaymentUiState {
+        val currency = kept["currency"]
+        val direction = kept["direction"]
+        val filled = copy(
+            chosenSide = if (currency != null && direction != null) PaymentSide(currency, DebtDirection.valueOf(direction)) else null,
+            date = kept["date"]?.toLongOrNull() ?: date
+        )
+        return filled.copy(
+            typedAmount = kept["amount"].takeIf { it != filled.amount },
+            walletChoice = WalletChoice(kept["wallet"]).takeIf { it.id != filled.wallet?.id }
+        )
     }
 
     /** What is typed already stays: it was the amount that counted, not the currency. */
@@ -159,6 +172,8 @@ class PersonPaymentViewModel @Inject constructor(
                     Log.w(TAG, "Recording a payment failed", e)
                     val failure = if (state.settlesUp) R.string.settle_up_failed else R.string.debt_payment_failed
                     _uiState.update { it.copy(isSaving = false, message = e.toUiText(failure)) }
+                    // What has changed meanwhile
+                    latest?.let(::show)
                 }
             )
         }
