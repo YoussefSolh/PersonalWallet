@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*NamesInTextsTest
+--tests
+*UnfinishedDeletionTest
+--tests
+*Backup*
+--tests
+*Restore*
+--tests
+*LockedCopy*
+--tests
+*Drive*
+--continue
