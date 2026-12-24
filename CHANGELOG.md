@@ -102,6 +102,11 @@ What each version means for the people who use the app. The form follows
 
 - Backups made with the first version of the app get their currencies and starting balances.
 - Settling a debt with a wallet that was deleted names the amount that really comes back.
+- After restoring several backups, all of it can be undone, back to what was there before the first.
+- When the amount of a transfer between two currencies is corrected, what arrives is converted at the
+  whole exchange rate, also if the first amount was worth only a few cents.
+- A budget whose currency has no exchange rate is left out, and the app says so.
+- Very large amounts from the first versions can be corrected and deleted.
 
 ## [0.1.2] - 2026-12-24
 

@@ -131,7 +131,7 @@ fine, but it should be made on purpose.
 - **Backup files can be read by anyone who has them.** The app says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
   that it can be undone. Several restores are undone one after the other, the last one first, so
-  the way back to one's own data stays open after trying two wrong copies.
+  the way back to one's own data stays open after trying two wrong backups.
 - **Google Drive is only a place for copies.** The app asks for permission when "Connect Google
   Drive" is tapped and never before, for its own hidden folder and nothing else, and remembers
   only the address of the account. Its requests are its own (`DriveClient`), without Google's
@@ -161,7 +161,8 @@ fine, but it should be made on purpose.
 - **Half a transfer changes the balance** and is neither income nor spending, when the other
   half is not in the file.
 - **Undoing an import removes its transactions for good**, those the user has changed as well.
-  What came with them goes too, unless something else uses it by now.
+  What came with them goes too, unless something else uses it by now. A wallet the user had before
+  gets its balance back, also when some of the transactions were deleted in the meantime.
 
 ## Photos
 
@@ -196,6 +197,7 @@ fine, but it should be made on purpose.
   recurring transaction books is left out. It is told by its type, category and description,
   because it is not marked.
 - **Undo** after saving puts back exactly what was stored before, rather than changing it again.
+  Once the wallet was deleted, or has another currency, it is too late, and the app says so.
 - **Charts** use ranked bars and not a pie: thirty categories can't be told apart by colour.
 - **Reports** compare a period that is still running with the same part of the one before.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered
