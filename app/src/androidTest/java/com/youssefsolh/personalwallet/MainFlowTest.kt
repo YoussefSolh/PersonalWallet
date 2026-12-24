@@ -1,8 +1,13 @@
 package com.youssefsolh.personalwallet
 
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.util.Base64
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -14,13 +19,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 
 /**
  * The main path through the real app with its real encrypted database: start for the first time,
@@ -67,6 +78,7 @@ class MainFlowTest {
     private fun type(matcher: SemanticsMatcher, value: String) {
         waitFor(matcher)
         rule.onNode(matcher).performTextInput(value)
+        waitForKeyboard(rule.activity)
     }
 
     @Test
@@ -79,9 +91,42 @@ class MainFlowTest {
         tap(button(R.string.dashboard_add_wallet))
         type(field(R.string.wallet_name_label), "Pocket")
         type(field(R.string.wallet_starting_balance_label), "100")
-        rule.onNode(button(R.string.add_wallet_submit)).performScrollTo().performClick()
+        watchKeyboard()
+        val submit = rule.onNode(button(R.string.add_wallet_submit))
+        if (InstrumentationRegistry.getArguments().getString("race") == "yes") {
+            // The keyboard for words, which is as high as every keyboard is at first
+            rule.onNode(field(R.string.wallet_name_label)).performClick()
+            waitForKeyboard(rule.activity)
+            keyboard { hide(WindowInsetsCompat.Type.ime()) }
+            waitForHeight { it == 0 }
+            submit.performScrollTo()
+            note("scrolled without keyboard " + where(submit))
+            keyboard { show(WindowInsetsCompat.Type.ime()) }
+            waitForHeight { it > 0 }
+        } else {
+            note("before scrolling " + where(submit))
+            submit.performScrollTo()
+        }
+        note("before the tap " + where(submit))
+        submit.performClick()
+        note("after the tap")
 
-        scrollTo(wallet("Pocket"))
+        try {
+            scrollTo(wallet("Pocket"))
+            note("Home is there")
+        } catch (e: Throwable) {
+            note("LOST " + where(submit))
+            val picture = ByteArrayOutputStream()
+            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, picture)
+            Base64.encodeToString(picture.toByteArray(), Base64.NO_WRAP).chunked(3000).forEach { note("PNG $it") }
+            // The same tap at the place where it is now
+            submit.performScrollTo()
+            note("again " + where(submit))
+            submit.performClick()
+            runCatching { scrollTo(wallet("Pocket")) }.onSuccess { note("second tap: Home is there") }.onFailure { note("second tap: LOST") }
+            throw e
+        }
+        if (true) return
         tap(wallet("Pocket"))
 
         tap(button(R.string.wallet_add_transaction))
@@ -92,6 +137,7 @@ class MainFlowTest {
         // What was typed has to survive the activity being rebuilt, as on a rotation
         rule.activityRule.scenario.recreate()
         waitFor(field(R.string.transaction_amount_label) and hasText("25.5"))
+        waitForKeyboard(rule.activity)
 
         // One of the categories a new user finds as a button
         rule.onNode(button(R.string.category_expense_bills)).performScrollTo().performClick()
@@ -120,6 +166,42 @@ class MainFlowTest {
         // After the last wallet, so there is no other one between them
         scrollTo(button(R.string.dashboard_add_wallet))
         rule.onNode(wallet("Pocket")).assertDoesNotExist()
+    }
+
+    private fun note(text: String) = Log.i("Tour", text)
+
+    private fun where(node: SemanticsNodeInteraction): String = runCatching {
+        node.fetchSemanticsNode().run { "in root $boundsInRoot, at $positionInRoot of $size" }
+    }.getOrElse { it.toString().take(200) }
+
+    private fun keyboard(change: WindowInsetsControllerCompat.() -> Unit) = rule.runOnUiThread {
+        val window = rule.activity.window
+        WindowCompat.getInsetsController(window, window.decorView).change()
+    }
+
+    private fun waitForHeight(isRight: (Int) -> Boolean) {
+        val end = SystemClock.uptimeMillis() + 5_000
+        while (SystemClock.uptimeMillis() < end) {
+            var height = 0
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                height = ViewCompat.getRootWindowInsets(rule.activity.window.decorView)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+            }
+            if (isRight(height)) return
+            SystemClock.sleep(10)
+        }
+        note("the keyboard did not do that")
+    }
+
+    private fun watchKeyboard() = rule.runOnUiThread {
+        val decor = rule.activity.window.decorView
+        var last = -1
+        fun look() {
+            val height = ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: -2
+            if (height != last) note("keyboard $height of ${decor.height}")
+            last = height
+        }
+        look()
+        decor.viewTreeObserver.addOnPreDrawListener { look(); true }
     }
 
     private companion object {

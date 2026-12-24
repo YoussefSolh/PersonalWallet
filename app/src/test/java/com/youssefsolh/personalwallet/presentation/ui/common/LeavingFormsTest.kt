@@ -4,15 +4,18 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
@@ -124,6 +127,29 @@ class LeavingFormsTest {
         goBack()
         screen.emulateSavedInstanceStateRestore()
         question.assertIsDisplayed()
+    }
+
+    @Test
+    fun `while a form is being saved Back and the arrow wait`() {
+        var isSaving by mutableStateOf(true)
+        rule.setContent {
+            FormPage(
+                title = "Form",
+                onNavigateBack = { left++ },
+                button = FormButton("Add it", onClick = {}, isBusy = isSaving),
+                messages = remember { SnackbarHostState() }
+            ) { }
+        }
+        val arrow = rule.onNodeWithContentDescription(rule.activity.getString(R.string.action_back))
+        goBack()
+        arrow.performClick()
+        assertThat(left).isEqualTo(0)
+        assertThat(rule.activity.isFinishing).isFalse()
+
+        // It could not be saved
+        isSaving = false
+        arrow.performClick()
+        assertThat(left).isEqualTo(1)
     }
 
     @Test

@@ -6,7 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
@@ -109,7 +108,7 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
     }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
-        captureRoboImage(filePath = "src/test/screenshots/${name}_${language.tag}.png", roborazziOptions = EXACT) {
+        drawAtRest("src/test/screenshots/${name}_${language.tag}.png") {
             PersonalWalletTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     content()

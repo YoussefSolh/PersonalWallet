@@ -175,18 +175,17 @@ fun BudgetBar(status: BudgetStatus, modifier: Modifier = Modifier) {
 
 @Composable
 private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit, onEdit: () -> Unit) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val name = budgetName(status).asString()
+    val sides = Modifier.padding(end = 16.dp)
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().asButton()) {
         Row(
-            // The pencil brings the space around it along
-            modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             BudgetAvatar(status)
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(sides, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = name,
                         style = MaterialTheme.typography.bodyLarge,
@@ -199,28 +198,31 @@ private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit,
                             // Rounded down: 100% only when all of it is used
                             text = formatPercent(floor(status.fraction * 100.0) / 100),
                             style = MaterialTheme.typography.labelLarge,
-                            color = budgetColor(status),
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = stringResource(R.string.cd_category_edit, name),
-                            tint = quiet
+                            color = budgetColor(status)
                         )
                     }
                 }
-                BudgetNumbers(status, unit, quiet)
+                BudgetBar(status, sides)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BudgetNumbers(status, unit, Modifier.weight(1f))
+                    // Next to the numbers and not to the name, which needs the room when the text is large
+                    IconButton(onClick = onEdit, modifier = Modifier.padding(end = 4.dp)) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.cd_category_edit, name),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun BudgetNumbers(status: BudgetStatus, unit: MoneyUnit, quiet: Color) {
-    Column(modifier = Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BudgetBar(status)
+private fun BudgetNumbers(status: BudgetStatus, unit: MoneyUnit, modifier: Modifier) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = stringResource(
                 R.string.budget_spent_of,
