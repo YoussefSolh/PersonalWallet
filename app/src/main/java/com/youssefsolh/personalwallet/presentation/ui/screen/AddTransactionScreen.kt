@@ -95,7 +95,7 @@ class AddTransactionActions(
 
 /**
  * Adds a transaction: an empty one, for [type] and the wallet it was opened from, or a copy of
- * [repeatId]. With a [transactionId] it edits that one.
+ * [repeatId]. With a [transactionId] it edits that one. [photos] shows the pictures of the record with that id.
  */
 @Composable
 fun AddTransactionScreen(
