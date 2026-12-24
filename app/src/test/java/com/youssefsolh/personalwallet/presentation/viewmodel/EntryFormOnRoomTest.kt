@@ -66,7 +66,8 @@ class EntryFormOnRoomTest {
         room.close()
     }
 
-    private fun form(saved: SavedStateHandle = SavedStateHandle(), start: AddTransactionViewModel.() -> Unit) = AddTransactionViewModel(
+    /** [open] says what the form is for. Not called "start", which would be the function of the view model below. */
+    private fun form(saved: SavedStateHandle = SavedStateHandle(), open: AddTransactionViewModel.() -> Unit) = AddTransactionViewModel(
         room.add,
         GetCategoriesUseCase(room.categories),
         GetAllWalletsUseCase(room.wallets),
@@ -79,7 +80,7 @@ class EntryFormOnRoomTest {
         saved
     ).apply {
         opened += this
-        start()
+        open()
         waitFor { !it.isLoading && it.areWalletsLoaded }
     }
 
@@ -129,9 +130,9 @@ class EntryFormOnRoomTest {
     @Test
     fun `it is still known after Android has closed the app`() = runBlocking {
         val saved = SavedStateHandle()
-        val start: AddTransactionViewModel.() -> Unit = { start(walletId = "bank", type = TransactionType.INCOME, foundAmount = "8.00") }
-        form(saved, start).onDescriptionChanged("Interest")
-        form(saved.afterProcessDeath(), start).apply {
+        val open: AddTransactionViewModel.() -> Unit = { start(walletId = "bank", type = TransactionType.INCOME, foundAmount = "8.00") }
+        form(saved, open).onDescriptionChanged("Interest")
+        form(saved.afterProcessDeath(), open).apply {
             assertThat(uiState.value.description).isEqualTo("Interest")
             saveIt()
         }
