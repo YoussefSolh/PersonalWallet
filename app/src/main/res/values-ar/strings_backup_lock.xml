@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_backup_password_needed">هذه النسخة الاحتياطية مقفلة، ولا تُفتح إلا بكلمة مرورها.</string>
+    <string name="error_backup_wrong_password">كلمة المرور هذه لا تفتح النسخة الاحتياطية. النسخة الأقدم تبقى بكلمة المرور التي أُنشئت بها. وإذا كنت متأكدًا من صحتها، فقد يكون الملف تالفًا.</string>
+</resources>

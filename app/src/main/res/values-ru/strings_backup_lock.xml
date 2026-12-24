@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_backup_password_needed">Эта копия защищена. Она открывается своим паролем.</string>
+    <string name="error_backup_wrong_password">Этот пароль не открывает копию. У более старой копии остаётся пароль, с которым она была создана. Если вы уверены в пароле, возможно, файл повреждён.</string>
+</resources>

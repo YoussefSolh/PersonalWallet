@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock for backups: a password that only the user knows. -->
+<resources>
+    <string name="error_backup_password_needed">This backup is locked. It opens with its password.</string>
+    <string name="error_backup_wrong_password">This password doesn\'t open the backup. An older backup keeps the password it was made with. If you\'re sure it\'s right, the file may be damaged.</string>
+</resources>

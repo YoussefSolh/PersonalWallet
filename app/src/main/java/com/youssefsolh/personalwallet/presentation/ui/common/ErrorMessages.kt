@@ -57,6 +57,8 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.GOAL_HOLDS_MONEY -> R.string.error_goal_holds_money
     DomainError.GOAL_TAKES_ONLY_TRANSFERS -> R.string.error_goal_only_transfers
     DomainError.MORE_THAN_IN_GOAL -> R.string.error_goal_more_than_in_it
+    DomainError.PASSWORD_NEEDED -> R.string.error_backup_password_needed
+    DomainError.WRONG_PASSWORD -> R.string.error_backup_wrong_password
 }
 
 /**

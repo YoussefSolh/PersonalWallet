@@ -44,7 +44,9 @@ enum class DomainError {
     GOAL_NOT_FOUND,
     GOAL_HOLDS_MONEY,
     GOAL_TAKES_ONLY_TRANSFERS,
-    MORE_THAN_IN_GOAL
+    MORE_THAN_IN_GOAL,
+    PASSWORD_NEEDED,
+    WRONG_PASSWORD
 }
 
 class DomainException(

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_backup_password_needed">यह बैकअप लॉक है। यह अपने पासवर्ड से खुलता है।</string>
+    <string name="error_backup_wrong_password">इस पासवर्ड से बैकअप नहीं खुला। पुराने बैकअप में वही पासवर्ड रहता है जिससे वह बना था। अगर आपको यकीन है कि पासवर्ड सही है, तो हो सकता है कि फ़ाइल खराब हो।</string>
+</resources>
