@@ -7,6 +7,9 @@ interface PeriodSettings {
     /** The day on which the user's month starts, from 1 to 31. */
     val monthStartDay: Flow<Int>
 
+    /** Whether the user has chosen that day. As long as they have not, it is the 1st and says nothing about them. */
+    val isMonthStartDayChosen: Flow<Boolean>
+
     suspend fun setMonthStartDay(day: Int)
 
     /**
