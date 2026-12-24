@@ -106,6 +106,12 @@ android {
                 it.systemProperty("roborazzi.test.$screenshotMode", "true")
                 // Draw with the real Android renderer, so shadows look as they do on a device
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+
+                // LongUseTest: through how many lives it goes, each with how many steps, and which is the first
+                //   -PlongUse=300x150 -PlongUse.first=1
+                for (name in listOf("longUse", "longUse.first")) {
+                    providers.gradleProperty(name).orNull?.let { value -> it.systemProperty(name, value) }
+                }
             }
         }
     }

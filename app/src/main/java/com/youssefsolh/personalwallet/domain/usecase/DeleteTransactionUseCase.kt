@@ -14,6 +14,8 @@ data class DeletedTransaction(
     val transaction: Transaction,
     /** The debt that was opened again because this transaction had settled it. */
     val reopenedDebtId: String? = null,
+    /** False for one from an older version whose wallet was gone already. It comes back all the same. */
+    val hadWallet: Boolean = true,
     /** The fee of a transfer, which was deleted with it. */
     val fee: Transaction? = null
 )
@@ -57,7 +59,7 @@ class DeleteTransactionUseCase @Inject constructor(
             val debt = transactionRepository.findDebtSettledBy(stored.id)
             if (debt != null) transactionRepository.reopenDebt(debt.id)
             val fee = fees.of(stored)?.also { fees.delete(it, now) }
-            DeletedTransaction(stored, reopenedDebtId = debt?.id, fee = fee)
+            DeletedTransaction(stored, reopenedDebtId = debt?.id, hadWallet = balanceUpdater.canReturn(stored), fee = fee)
         }
     }
 }

@@ -155,6 +155,12 @@ class RecentlyDeletedUseCaseTest {
         // The transfer did leave the bank. Where it went is another wallet now
         room.assertBalances("trip" to "0.00", "bank" to "890.00", "spare" to "10.00")
         assertThat(room.stored("changed").toWalletId).isNotEqualTo("trip")
+
+        // In the old currency it is the same amount again
+        edit("trip", name = "Trip", balance = null, currency = "EUR").getOrThrow()
+        assertThat(page().ids()).containsExactly("museum")
+        assertThat(putBack("museum")).isEqualTo(0)
+        room.assertBalances("trip" to "-12.00", "bank" to "890.00", "spare" to "10.00")
     }
 
     @Test

@@ -52,10 +52,16 @@ internal class TransferFees(
         transactionRepository.updateTransaction(fee.copy(isDeleted = true, updatedAt = now))
     }
 
-    /** Brings a deleted [fee] back the way it was. */
+    /**
+     * Brings a deleted [fee] back the way it was. It stays away when it was cleared away since, or when
+     * the wallet that paid it is gone. Then its transfer comes back alone, which is complete without it.
+     */
     suspend fun putBack(fee: Transaction) {
         if (transactionRepository.getTransactionById(fee.id) != null) return
-        transactionRepository.updateTransaction(fee.copy(isDeleted = false, updatedAt = System.currentTimeMillis()))
-        balanceUpdater.apply(fee)
+        val kept = transactionRepository.getDeletedTransactionById(fee.id) ?: return
+        val returning = fee.copy(fromWalletId = kept.fromWalletId)
+        if (!balanceUpdater.canReturn(returning)) return
+        transactionRepository.updateTransaction(returning.copy(isDeleted = false, updatedAt = System.currentTimeMillis()))
+        balanceUpdater.apply(returning)
     }
 }

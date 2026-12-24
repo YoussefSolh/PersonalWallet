@@ -7,8 +7,8 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.atRecordedRate
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
-import com.youssefsolh.personalwallet.domain.util.inProportion
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
@@ -66,12 +66,12 @@ val AddTransactionUiState.expectedToArrive: BigDecimal?
     get() = (readAmount() as? MoneyParser.Result.Ok)?.value?.takeIf { isBetweenCurrencies }?.let(::convert)
 
 private fun AddTransactionUiState.convert(amount: BigDecimal): BigDecimal? {
+    val from = currencies.find { it.code == sourceWallet?.currency }
+    val to = currencies.find { it.code == destinationWallet?.currency }
     recorded?.let { transfer ->
-        return transfer.destinationAmount?.let { transfer.inProportion(it, amount, destinationWallet.decimals) }
+        return transfer.destinationAmount?.let { transfer.atRecordedRate(amount, it, from, to, destinationWallet.decimals) }
     }
-    val from = currencies.find { it.code == sourceWallet?.currency } ?: return null
-    val to = currencies.find { it.code == destinationWallet?.currency } ?: return null
-    return from.convert(amount, to)
+    return if (from == null || to == null) null else from.convert(amount, to)
 }
 
 /** The text in the field for what arrived: what the user has typed, otherwise what is expected. */

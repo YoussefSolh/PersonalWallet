@@ -9,6 +9,8 @@ import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Budget
@@ -27,13 +29,16 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.coEvery
@@ -60,11 +65,12 @@ class RoomDataTest {
     private val owner: DataOwner = mockk()
     private val runner = RoomTransactionRunner(database, owner)
     private val times = object : BackupTimeStore {
-        val restoredAt = MutableStateFlow<Long?>(null)
+        private val restoredAtOf = mutableMapOf<String, MutableStateFlow<Long?>>()
+        val restoredAt get() = restoreTime("alex")
         override fun lastBackupTime(userId: String) = MutableStateFlow<Long?>(null)
         override suspend fun setLastBackupTime(userId: String, time: Long?) = Unit
-        override fun restoreTime(userId: String) = restoredAt
-        override suspend fun setRestoreTime(userId: String, time: Long?) { restoredAt.value = time }
+        override fun restoreTime(userId: String) = restoredAtOf.getOrPut(userId) { MutableStateFlow(null) }
+        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime(userId).value = time }
         override suspend fun releaseAutoBackup() = Unit
     }
 
@@ -168,6 +174,109 @@ class RoomDataTest {
         assertThat(undone.personDebts).isEqualTo(before.personDebts)
         assertThat(undone.debtPayments).isEqualTo(before.debtPayments)
         assertThat(times.restoredAt.value).isNull()
+    }
+
+    private fun backupWith(wallet: String) = BackupData(
+        wallets = listOf(Wallet(id = "x", name = wallet, balance = BigDecimal.ONE, currency = "USD", openingBalance = BigDecimal.ONE)),
+        transactions = emptyList(),
+        categories = emptyList()
+    )
+
+    private suspend fun walletNames() = wallets.getAllWallets().first().map { it.name }
+
+    @Test
+    fun `several restores are undone one after the other, back to what was there at first`() = runBlocking {
+        transactions.insertTransaction(expense("t", "Lunch", 1L))
+        budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "USD"))
+        val before = backups.createBackup().getOrThrow()
+
+        backups.restoreBackup(backupWith("The wrong backup")).getOrThrow()
+        backups.restoreBackup(backupWith("Another wrong backup")).getOrThrow()
+        assertThat(walletNames()).containsExactly("Another wrong backup")
+
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("The wrong backup")
+        assertThat(times.restoredAt.value).isNotNull()
+
+        backups.undoRestore().getOrThrow()
+        assertThat(backups.createBackup().getOrThrow().copy(timestamp = before.timestamp)).isEqualTo(before)
+        assertThat(times.restoredAt.value).isNull()
+        assertThat((backups.undoRestore().exceptionOrNull() as DomainException).error).isEqualTo(DomainError.NOTHING_TO_UNDO)
+        assertThat(walletNames()).containsExactly("Pocket")
+        Unit
+    }
+
+    @Test
+    fun `what was deleted before a restore does not come back into the restored data`() = runBlocking {
+        val balances = WalletBalanceUpdater(wallets, currencies)
+        transactions.insertTransaction(expense("t", "Lunch", 1L))
+        val deleted = DeleteTransactionUseCase(transactions, balances, runner)(expense("t", "Lunch", 1L)).getOrThrow()!!
+        backups.restoreBackup(backupWith("Restored")).getOrThrow()
+
+        val undone = UndoDeleteTransactionUseCase(transactions, balances, runner)(deleted)
+
+        assertThat((undone.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        assertThat(transactions.getAllTransactions().first()).isEmpty()
+    }
+
+    @Test
+    fun `a restore into an app that was emptied by hand can bring back what the one before has replaced`() = runBlocking {
+        backups.restoreBackup(backupWith("The wrong backup")).getOrThrow()
+        val restoredAt = times.restoredAt.value
+        wallets.deleteWallet(wallets.getAllWallets().first().single().id)
+        backups.restoreBackup(backupWith("The right backup")).getOrThrow()
+
+        assertThat(times.restoredAt.value).isEqualTo(restoredAt)
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("Pocket")
+        Unit
+    }
+
+    @Test
+    fun `a restore that was cut off has nothing to undo, and does not undo the one before it`() = runBlocking {
+        backups.restoreBackup(backupWith("Restored")).getOrThrow()
+        val restoredAt = times.restoredAt.value
+        // The process ended after the time of the next one was noted, and before it has replaced anything
+        times.setRestoreTime("alex", restoredAt!! + 1_000)
+        times.setRestoreTime(UserDataRepository.REPLACED_PREFIX + "alex", restoredAt)
+
+        val undone = backups.undoRestore()
+
+        assertThat((undone.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.NOTHING_TO_UNDO)
+        assertThat(walletNames()).containsExactly("Restored")
+        // From now on it is the one before that is offered, with its own time
+        assertThat(times.restoredAt.value).isEqualTo(restoredAt)
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("Pocket")
+        assertThat(times.restoredAt.value).isNull()
+    }
+
+    @Test
+    fun `what several restores have replaced goes after a week each`() = runBlocking {
+        val day = 24L * 60 * 60 * 1000
+        backups.restoreBackup(backupWith("First")).getOrThrow()
+        times.setRestoreTime("alex", 100 * day)
+        backups.restoreBackup(backupWith("Second")).getOrThrow()
+        times.setRestoreTime("alex", 105 * day)
+
+        // Of the two only the first one is older than a week
+        backups.deleteExpiredReplacedData(now = 108 * day)
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("First")
+        assertThat(times.restoredAt.value).isNull()
+        assertThat(userData.lastChanges().keys).containsExactly("alex")
+
+        // The clock was wrong for the last one. What is older stays with it, or nobody could get at it
+        times.setRestoreTime("alex", null)
+        backups.restoreBackup(backupWith("Third")).getOrThrow()
+        times.setRestoreTime("alex", 200 * day)
+        backups.restoreBackup(backupWith("Fourth")).getOrThrow()
+        times.setRestoreTime("alex", 10 * day)
+        backups.deleteExpiredReplacedData(now = 201 * day)
+        backups.undoRestore().getOrThrow()
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("First")
+        Unit
     }
 
     @Test
@@ -436,18 +545,43 @@ class RoomDataTest {
         // It did not store starting balances, but they have to add up
         val restored = wallets.getAllWallets().first().associateBy { it.name }
         assertThat(restored.mapValues { it.value.openingBalance.toPlainString() })
-            .containsExactly("Bank", "100.00", "Cash", "5", "Trip", "20.00")
+            .containsExactly("Bank", "100.00", "Cash", "5", "Trip", "30.00")
         assertThat(CheckBalancesUseCase(wallets, transactions, runner)().getOrThrow()).isEmpty()
         // Nor currencies. Most wallets are in dollars; at what rate the euro was, nobody knows
         assertThat(currencies.getAllCurrencies().first().associate { it.code to it.exchangeRateToDefault.signum() })
             .containsExactly("USD", 1, "EUR", 0)
         assertThat(currencies.getDefaultCurrencySync()?.code).isEqualTo("USD")
         assertThat(restored.getValue("Trip").currencySymbol).isEqualTo("€")
+        // So nobody can say how many euros the ten dollars were. Ten they were not
+        val trip = transactions.getAllTransactions().first().single { it.type == TransactionType.TRANSFER }
+        assertThat(trip.originalCurrency).isEqualTo("USD")
+        assertThat(trip.destinationAmount).isEquivalentAccordingToCompareTo(BigDecimal.ZERO)
 
         // A wallet can be used without a rate
         val add = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
         add(expense("new", "Ice cream", 9L).copy(fromWalletId = restored.getValue("Trip").id)).getOrThrow()
         assertThat(wallets.getWalletById(restored.getValue("Trip").id)?.balance).isEqualTo(BigDecimal("29.00"))
+    }
+
+    @Test
+    fun `a restore brings the rate of a currency that had none here`() = runBlocking {
+        currencies.insertCurrency(Currency("LBP", "Lebanese Pound", "LL", exchangeRateToDefault = BigDecimal.ZERO))
+        val backup = backupWith("Pounds").copy(
+            currencies = listOf(
+                Currency("EUR", "Euro", "€", isDefault = true),
+                Currency("USD", "US Dollar", "$", exchangeRateToDefault = BigDecimal("1.25")),
+                Currency("LBP", "Lebanese Pound", "L.L.", exchangeRateToDefault = BigDecimal("100000"), isManualRate = true)
+            )
+        )
+
+        backups.restoreBackup(backup).getOrThrow()
+
+        val pound = currencies.getCurrencyByCode("LBP")!!
+        assertThat(pound.exchangeRateToDefault).isEquivalentAccordingToCompareTo(BigDecimal("80000"))
+        assertThat(pound.isManualRate).isTrue()
+        assertThat(pound.symbol).isEqualTo("LL")
+        // The euro has a rate here, which stays
+        assertThat(currencies.getCurrencyByCode("EUR")!!.exchangeRateToDefault).isEqualTo(BigDecimal("0.9"))
     }
 
     @Test

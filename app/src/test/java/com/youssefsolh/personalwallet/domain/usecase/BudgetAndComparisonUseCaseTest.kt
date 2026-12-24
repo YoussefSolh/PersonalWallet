@@ -105,7 +105,20 @@ class BudgetAndComparisonUseCaseTest {
 
         val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march15).getOrThrow()
 
-        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true))
+        val soFar = PeriodTotals(BigDecimal("0.00"), BigDecimal("0.00"), isPartial = true)
+        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true, soFar = soFar))
+    }
+
+    @Test
+    fun `what is dated later than today is not compared with days that have been`() = runTest {
+        spend("before", "10", "food", february1)
+        spend("today", "7", "food", march15 + day - 1)
+        spend("tomorrow", "500", "food", march15 + day)
+
+        val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march15).getOrThrow()
+
+        assertThat(totals?.expense).isEqualTo(BigDecimal("10.00"))
+        assertThat(totals?.soFar?.expense).isEqualTo(BigDecimal("7.00"))
     }
 
     @Test
@@ -126,7 +139,8 @@ class BudgetAndComparisonUseCaseTest {
 
         val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march1 + 30 * day).getOrThrow()
 
-        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true))
+        val soFar = PeriodTotals(BigDecimal("0.00"), BigDecimal("30.00"), isPartial = true)
+        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true, soFar = soFar))
     }
 
     @Test

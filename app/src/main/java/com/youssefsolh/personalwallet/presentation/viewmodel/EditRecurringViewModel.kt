@@ -242,8 +242,8 @@ class EditRecurringViewModel @Inject constructor(
 
         val now = System.currentTimeMillis()
         val existing = stored
-        val keepSchedule = existing != null &&
-            existing.frequency == state.frequency && existing.nextDate == state.nextDate
+        val isDateKept = existing?.nextDate == state.nextDate
+        val keepSchedule = isDateKept && existing?.frequency == state.frequency
 
         val decimals = state.wallet.decimals
         val amount = readAmount(
@@ -307,7 +307,7 @@ class EditRecurringViewModel @Inject constructor(
             if (existing == null) {
                 saveRecurringTransactionUseCase.create(rule, times = times).getOrThrow()
             } else {
-                saveRecurringTransactionUseCase.update(rule, keepSchedule, now, times).getOrThrow()
+                saveRecurringTransactionUseCase.update(rule, keepSchedule, now, times, isDateKept).getOrThrow()
             }
             // One that is due today is added right away. If that fails it is tried at the next start
             addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding due transactions failed", it) }
@@ -364,13 +364,15 @@ class EditRecurringViewModel @Inject constructor(
         if (state.isSaving || state.isDone) return
         _uiState.update { it.copy(isSaving = true) }
         write(R.string.recurring_delete_failed) {
+            // As it is by now: the app may have added a transaction for it while this was open
+            val latest = recurringRepository.getById(rule.id) ?: rule
             recurringRepository.delete(rule.id)
             savedEntries.announce(
                 uiText(
                     R.string.deleted_notice,
                     ruleName(rule, state.categories.find { it.id == rule.categoryId }, state.wallets.find { it.id == rule.toWalletId })
                 ),
-                Undo { resultOf { recurringRepository.insert(rule) }.isSuccess }
+                Undo { resultOf { recurringRepository.insert(latest) }.isSuccess }
             )
         }
     }

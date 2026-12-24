@@ -18,6 +18,9 @@ interface TransactionRepository {
     suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>>
     suspend fun hasTransactions(walletId: String): Boolean
     suspend fun getTransactionById(id: String): Transaction?
+
+    /** A transaction that was deleted and is still kept, so that it can come back. */
+    suspend fun getDeletedTransactionById(id: String): Transaction?
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
 
@@ -30,8 +33,8 @@ interface TransactionRepository {
     suspend fun deleteTransaction(id: String)
 
     /**
-     * For a wallet that gets another currency, which one without transactions can. To those that were
-     * deleted from it, it is gone from then on, so that no amount is put back into the wrong currency.
+     * For a wallet that gets another currency, which one without transactions can. To deleted transfers that
+     * went there it is gone from then on: what arrived was in its old currency, and nothing in them says so.
      */
     suspend fun partDeletedFrom(walletId: String)
 

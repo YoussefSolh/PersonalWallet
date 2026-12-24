@@ -143,6 +143,31 @@ class BackupFormatTest {
     }
 
     @Test
+    fun `what arrived in another currency is left open where no rate is known`() {
+        val upgraded = backup.copy(currencies = emptyList()).withDestinationAmounts(deviceCurrencies = emptyList())
+        val credited = upgraded.transactions.associate { it.id to it.destinationAmount }
+        assertThat(credited["t1"]).isEqualTo(BigDecimal.ZERO)
+        // Of a wallet that is gone nobody knows the currency. Most transfers stay in one
+        assertThat(credited["t3"]).isEqualTo(BigDecimal("5.00"))
+    }
+
+    @Test
+    fun `transactions of the first format are in the currency of their wallet`() {
+        val income = backup.transactions.last().copy(id = "i", type = TransactionType.INCOME, fromWalletId = null, toWalletId = "lbp")
+        val first = backup.copy(transactions = backup.transactions + income, version = BackupData.FIRST_VERSION)
+
+        val upgraded = first.withTransactionCurrencies().transactions.associateBy { it.id }
+        assertThat(upgraded.mapValues { it.value.originalCurrency })
+            .containsExactly("t1", "USD", "t2", "LBP", "t3", "USD", "e", "USD", "i", "LBP")
+        assertThat(upgraded.getValue("e").amountInDefaultCurrency).isEqualTo(BigDecimal("3.00"))
+        // What pounds were worth is not known, so they are not taken for dollars
+        assertThat(upgraded.getValue("i").amountInDefaultCurrency.signum()).isEqualTo(0)
+        assertThat(upgraded.getValue("i").exchangeRate.signum()).isEqualTo(0)
+        // Later formats have it themselves
+        assertThat(backup.withTransactionCurrencies()).isEqualTo(backup)
+    }
+
+    @Test
     fun `fresh ids keep every reference and leave built-in categories alone`() {
         var next = 0
         val fresh = backup.withFreshIds { "new${next++}" }

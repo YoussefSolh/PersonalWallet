@@ -13,6 +13,9 @@ interface BackupTimeStore {
     fun restoreTime(userId: String): Flow<Long?>
     suspend fun setRestoreTime(userId: String, time: Long?)
 
+    /** Those of several restores, by the user. They belong together, so none is written without the others. */
+    suspend fun setRestoreTimes(times: Map<String, Long?>) = times.forEach { (userId, time) -> setRestoreTime(userId, time) }
+
     /** Lets automatic backups run again after [DatabaseRecovery] had stopped them. */
     suspend fun releaseAutoBackup()
 }

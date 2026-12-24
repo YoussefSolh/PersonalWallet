@@ -216,6 +216,36 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `an amount that was typed too small arrives in full once it is corrected`() = runTest {
+        store.addCurrency("LBP", "89500", decimals = 0)
+        store.addWallet("lbp", "5000000", "LBP")
+        // 0.01 dollars say little about the rate, and 0.00 say nothing
+        for (slip in listOf("1000", "1")) {
+            add(tx("t$slip", TransactionType.TRANSFER, slip, from = "lbp", to = "usd")).getOrThrow()
+            val stored = store.transactions.getValue("t$slip")
+            update(stored, stored.copy(amount = BigDecimal("1000000"))).getOrThrow()
+            val corrected = store.transactions.getValue("t$slip")
+            assertEquals(BigDecimal("11.17"), corrected.destinationAmount)
+            assertEquals(BigDecimal("11.17"), corrected.amountInDefaultCurrency)
+        }
+        assertBalance("122.34", "usd")
+    }
+
+    @Test
+    fun `it arrives in full also when it is corrected after the rates have changed`() = runTest {
+        store.addCurrency("LBP", "89500", decimals = 0)
+        store.addWallet("lbp", "5000000", "LBP")
+        add(tx("t", TransactionType.TRANSFER, "1000", from = "lbp", to = "usd")).getOrThrow()
+        store.addCurrency("LBP", "50000", decimals = 0)
+
+        val stored = store.transactions.getValue("t")
+        update(stored, stored.copy(amount = BigDecimal("1000000"))).getOrThrow()
+
+        // At the rate of its day
+        assertEquals(BigDecimal("11.17"), store.transactions.getValue("t").destinationAmount)
+    }
+
+    @Test
     fun `changing the amount after the source wallet was deleted still converts`() = runTest {
         val transfer = tx("t", TransactionType.TRANSFER, "100", from = "usd", to = "eur")
         add(transfer).getOrThrow()
@@ -390,6 +420,76 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `what was deleted comes back only while its wallet is there`() = runTest {
+        add(tx("own", TransactionType.EXPENSE, "10", from = "usd2")).getOrThrow()
+        add(tx("shared", TransactionType.TRANSFER, "20", from = "usd", to = "usd2")).getOrThrow()
+        val own = delete(store.transactions.getValue("own")).getOrThrow()!!
+        val shared = delete(store.transactions.getValue("shared")).getOrThrow()!!
+        store.walletRepository.deleteWallet("usd2")
+
+        val refused = undoDelete(own).exceptionOrNull() as DomainException
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        assertTrue(store.transactions.getValue("own").isDeleted)
+
+        // The other wallet of a transfer still counts it
+        undoDelete(shared).getOrThrow()
+        assertBalance("80", "usd")
+    }
+
+    @Test
+    fun `what was deleted comes back to where it belongs by now`() = runTest {
+        add(tx("own", TransactionType.EXPENSE, "10", from = "usd2")).getOrThrow()
+        add(tx("shared", TransactionType.TRANSFER, "20", from = "usd", to = "usd2")).getOrThrow()
+        val own = delete(store.transactions.getValue("own")).getOrThrow()!!
+        val shared = delete(store.transactions.getValue("shared")).getOrThrow()!!
+        // The wallet has got another currency since. Its deleted transactions have nothing to do with it any more
+        store.transactions["own"] = store.transactions.getValue("own").copy(fromWalletId = "nobody's")
+        store.transactions["shared"] = store.transactions.getValue("shared").copy(toWalletId = "nobody's")
+
+        val refused = undoDelete(own).exceptionOrNull() as DomainException
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        undoDelete(shared).getOrThrow()
+
+        assertBalance("80", "usd")
+        assertBalance("0", "usd2")
+    }
+
+    @Test
+    fun `ten dollars do not come back as ten euros`() = runTest {
+        add(tx("coffee", TransactionType.EXPENSE, "10", from = "usd2")).getOrThrow()
+        val deleted = delete(store.transactions.getValue("coffee")).getOrThrow()!!
+        // Without transactions it can get another currency
+        store.wallets["usd2"] = store.wallets.getValue("usd2").copy(currency = "EUR")
+
+        val refused = undoDelete(deleted).exceptionOrNull() as DomainException
+
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        assertBalance("0", "usd2")
+    }
+
+    @Test
+    fun `an entry whose wallet was gone before it was deleted comes back as well`() = runTest {
+        store.transactions["old"] = tx("old", TransactionType.EXPENSE, "10", from = "gone")
+        val deleted = delete(store.transactions.getValue("old")).getOrThrow()!!
+
+        undoDelete(deleted).getOrThrow()
+
+        assertFalse(store.transactions.getValue("old").isDeleted)
+    }
+
+    @Test
+    fun `what is not kept any more can not come back`() = runTest {
+        add(tx("t", TransactionType.EXPENSE, "30", from = "usd")).getOrThrow()
+        val deleted = delete(store.transactions.getValue("t")).getOrThrow()!!
+        store.transactions.clear()
+
+        val refused = undoDelete(deleted).exceptionOrNull() as DomainException
+
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        assertBalance("100", "usd")
+    }
+
+    @Test
     fun `undoing the delete of a settlement settles its debt again`() = runTest {
         val (_, settlement) = settledDebt()
         val deleted = delete(settlement).getOrThrow()!!
@@ -449,6 +549,19 @@ class TransactionBalanceUseCasesTest {
         assertTrue(stored.debtSettled)
         assertEquals("lunch", stored.description)
         assertBalance("100", "usd")
+    }
+
+    @Test
+    fun `another description keeps what arrived for less than a cent`() = runTest {
+        store.addCurrency("LBP", "89500")
+        store.addWallet("lbp", "0", "LBP")
+        add(tx("t", TransactionType.TRANSFER, "0", from = "usd", to = "lbp").copy(destinationAmount = BigDecimal("400"))).getOrThrow()
+        val stored = store.transactions.getValue("t")
+
+        update(stored, stored.copy(description = "Coins")).getOrThrow()
+
+        assertBalance("400", "lbp")
+        assertEquals(BigDecimal("400"), store.transactions.getValue("t").destinationAmount)
     }
 
     @Test

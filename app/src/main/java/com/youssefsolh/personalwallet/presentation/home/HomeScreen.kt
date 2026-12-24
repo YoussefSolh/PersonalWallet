@@ -381,7 +381,7 @@ private fun SpendingCard(spending: MonthSpending, onOpen: () -> Unit) {
                 style = MaterialTheme.typography.headlineMedium
             )
             spending.spentBefore?.let { before ->
-                val change = spending.spent - before
+                val change = spending.spentSoFar - before
                 Text(
                     text = if (change.signum() == 0) {
                         stringResource(R.string.home_spent_same)

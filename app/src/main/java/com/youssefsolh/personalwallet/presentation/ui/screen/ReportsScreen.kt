@@ -332,14 +332,14 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?, onOpenTransacti
             color = MaterialTheme.chartColors.income,
             label = stringResource(R.string.reports_income),
             amount = formatMoney(report.totalIncome, unit),
-            note = previous?.let { changeNote(report.totalIncome, it.income) },
+            note = previous?.let { changeNote(it.soFar?.income ?: report.totalIncome, it.income) },
             onClick = { onOpenTransactions(transactionsOf(TransactionType.INCOME)) }
         )
         AmountRow(
             color = MaterialTheme.chartColors.expense,
             label = stringResource(R.string.reports_expenses),
             amount = formatMoney(report.totalExpense, unit),
-            note = previous?.let { changeNote(report.totalExpense, it.expense) },
+            note = previous?.let { changeNote(it.soFar?.expense ?: report.totalExpense, it.expense) },
             hollow = true,
             onClick = { onOpenTransactions(transactionsOf(TransactionType.EXPENSE)) }
         )

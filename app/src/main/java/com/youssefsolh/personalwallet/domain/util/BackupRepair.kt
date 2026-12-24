@@ -7,10 +7,34 @@ import java.math.BigDecimal
 import java.util.UUID
 
 /**
+ * Fills in which currency each transaction is in, for backups of the first format: it has the US
+ * dollar for all of them. That was the default currency then, and what other currencies were worth
+ * in it, nobody knows.
+ */
+fun BackupData.withTransactionCurrencies(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_CURRENCIES) return this
+    val currencyOf = wallets.associate { it.id to it.currency }
+    return copy(
+        transactions = transactions.map { transaction ->
+            val walletId = if (transaction.type == TransactionType.INCOME) transaction.toWalletId else transaction.fromWalletId
+            val code = currencyOf[walletId] ?: return@map transaction
+            val isInDefault = code == transaction.defaultCurrency
+            transaction.copy(
+                originalCurrency = code,
+                exchangeRate = if (isInDefault) BigDecimal.ONE else BigDecimal.ZERO,
+                amountInDefaultCurrency = if (isInDefault) transaction.amount else BigDecimal.ZERO
+            )
+        }
+    )
+}
+
+/**
  * Fills in what a transfer credited, for backups made before that was stored. Without it
  * a transfer between currencies would later be reversed by the wrong amount.
  *
- * The rates are the backup's own. The oldest backups have none and use [deviceCurrencies].
+ * The rates are the backup's own. The oldest backups have none and use [deviceCurrencies]. Where
+ * those don't help either it is zero, which nobody takes for the amount that arrived. The balance
+ * was right without it.
  */
 fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupData {
     val walletsById = wallets.associateBy { it.id }
@@ -22,8 +46,12 @@ fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupD
             }
             val from = walletsById[transaction.fromWalletId]?.currency
             val to = walletsById[transaction.toWalletId]?.currency
-            val credited = currenciesByCode[to]?.let { currenciesByCode[from]?.convert(transaction.amount, it) }
-            transaction.copy(destinationAmount = credited?.requireStorable() ?: transaction.amount)
+            val credited = if (from == to || from == null || to == null) {
+                transaction.amount
+            } else {
+                currenciesByCode[to]?.let { currenciesByCode[from]?.convert(transaction.amount, it) } ?: BigDecimal.ZERO
+            }
+            transaction.copy(destinationAmount = credited.requireStorable())
         }
     )
 }

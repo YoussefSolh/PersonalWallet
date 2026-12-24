@@ -31,6 +31,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 0")
     suspend fun getTransactionById(userId: String, id: String): TransactionEntity?
 
+    @Query("SELECT * FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 1")
+    suspend fun getDeletedTransactionById(userId: String, id: String): TransactionEntity?
+
     @Query("SELECT * FROM transactions WHERE userId = :userId AND isDebt = 1 AND debtSettled = 0 AND isDeleted = 0 ORDER BY timestamp DESC")
     fun getDebtTransactions(userId: String): Flow<List<TransactionEntity>>
 
@@ -81,14 +84,12 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE isDeleted = 1 AND updatedAt < :deletedBefore")
     suspend fun deleteForGood(deletedBefore: Long): Int
 
-    /** Only what is marked as deleted. */
+    /** Only transfers that are marked as deleted. */
     @Query("""
-        UPDATE transactions SET
-            fromWalletId = CASE WHEN fromWalletId = :walletId THEN :newWalletId ELSE fromWalletId END,
-            toWalletId = CASE WHEN toWalletId = :walletId THEN :newWalletId ELSE toWalletId END
-        WHERE userId = :userId AND isDeleted = 1 AND (fromWalletId = :walletId OR toWalletId = :walletId)
+        UPDATE transactions SET toWalletId = :newWalletId
+        WHERE userId = :userId AND isDeleted = 1 AND type = 'TRANSFER' AND toWalletId = :walletId
     """)
-    suspend fun moveDeleted(walletId: String, newWalletId: String, userId: String)
+    suspend fun sendDeletedElsewhere(walletId: String, newWalletId: String, userId: String)
 
     @Query("DELETE FROM transactions WHERE userId = :userId AND isDeleted = 1 AND id IN (:ids)")
     suspend fun removeDeleted(ids: List<String>, userId: String)

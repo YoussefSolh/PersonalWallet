@@ -39,22 +39,33 @@ class SaveRecurringTransactionUseCase @Inject constructor(
 
     /**
      * With [keepSchedule] the rule goes on counting from its first date; without, its start date is
-     * the next one. The number of [times] includes those that are over. A date that was skipped was
-     * one of them, but not the dates of a pause: they are made up for at the end.
+     * the next one. [isDateKept] says that nobody chose that date: it is what the form showed as the
+     * next one, and the app may have got further since.
+     *
+     * The number of [times] includes those that are over. A date that was skipped was one of them, but
+     * not the dates of a pause: they are made up for at the end.
      */
-    suspend fun update(rule: RecurringTransaction, keepSchedule: Boolean, now: Long, times: Int? = null): Result<Unit> = resultOf {
+    suspend fun update(
+        rule: RecurringTransaction,
+        keepSchedule: Boolean,
+        now: Long,
+        times: Int? = null,
+        isDateKept: Boolean = false
+    ): Result<Unit> = resultOf {
         requireRate(rule)
         transactionRunner.runInTransaction {
             val stored = recurringRepository.getById(rule.id)
                 ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND, "This rule no longer exists")
             val schedule = when {
-                !keepSchedule ->
+                !keepSchedule -> {
+                    val anew = RuleSchedule(rule.startDate, rule.frequency, done = if (isDateKept) firstIndexSince(stored, rule) else 0)
                     // Without an end nobody is interested in how many there were
                     if (times == null && rule.endDate == null) {
-                        RuleSchedule(rule.startDate, rule.frequency)
+                        anew
                     } else {
-                        RuleSchedule.goingOnWith(rule.startDate, rule.frequency, done = stored.nextIndex)
+                        RuleSchedule.goingOnWith(anew.next, rule.frequency, done = stored.nextIndex)
                     }
+                }
 
                 // Dates that went by while the rule was paused, or after its end, are left out
                 // rather than caught up on. One that stays ended stays as it is
@@ -90,6 +101,14 @@ class SaveRecurringTransactionUseCase @Inject constructor(
             (Recurrence.firstIndexAfter(today, schedule.start, schedule.frequency, schedule.done) - 1).coerceAtLeast(schedule.done)
         } else {
             schedule.done
+        }
+
+    /** The first date of [rule] after the last one that [stored] has dealt with. */
+    private fun firstIndexSince(stored: RecurringTransaction, rule: RecurringTransaction): Int =
+        if (stored.nextIndex == 0) {
+            0
+        } else {
+            Recurrence.firstIndexAfter(stored.dateOf(stored.nextIndex - 1), rule.startDate, rule.frequency, from = 0)
         }
 
     /** Works out what would arrive today, which fails without a rate. */

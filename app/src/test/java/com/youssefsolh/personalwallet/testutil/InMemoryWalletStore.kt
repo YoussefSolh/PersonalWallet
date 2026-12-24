@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
@@ -119,17 +120,15 @@ class InMemoryWalletStore {
         override suspend fun hasTransactions(walletId: String): Boolean =
             active().any { it.fromWalletId == walletId || it.toWalletId == walletId }
         override suspend fun getTransactionById(id: String): Transaction? = transactions[id]?.takeIf { !it.isDeleted }
+        override suspend fun getDeletedTransactionById(id: String): Transaction? = transactions[id]?.takeIf { it.isDeleted }
         override suspend fun insertTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun updateTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun deleteTransaction(id: String) {
             transactions[id]?.let { transactions[id] = it.copy(isDeleted = true) }
         }
         override suspend fun partDeletedFrom(walletId: String) {
-            transactions.values.filter { it.isDeleted }.forEach {
-                transactions[it.id] = it.copy(
-                    fromWalletId = if (it.fromWalletId == walletId) "gone" else it.fromWalletId,
-                    toWalletId = if (it.toWalletId == walletId) "gone" else it.toWalletId
-                )
+            transactions.values.filter { it.isDeleted && it.type == TransactionType.TRANSFER && it.toWalletId == walletId }.forEach {
+                transactions[it.id] = it.copy(toWalletId = "gone")
             }
         }
         override suspend fun removeDeleted(ids: Collection<String>) {

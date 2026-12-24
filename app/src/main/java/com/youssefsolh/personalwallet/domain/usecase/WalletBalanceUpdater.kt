@@ -7,8 +7,10 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
-import com.youssefsolh.personalwallet.domain.util.inProportion
+import com.youssefsolh.personalwallet.domain.util.atRecordedRate
+import com.youssefsolh.personalwallet.domain.util.canReturnTo
 import com.youssefsolh.personalwallet.domain.util.isGoal
+import com.youssefsolh.personalwallet.domain.util.isStorable
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -50,22 +52,29 @@ class WalletBalanceUpdater @Inject constructor(
 
     /**
      * Returns [transaction], a changed version of [stored] between the same wallets, with the
-     * converted amounts of [stored] in proportion to its new amount, see [inProportion].
+     * converted amounts that go with its new amount. It keeps the rate it was recorded at, which
+     * may be the bank's rather than the app's.
      */
-    suspend fun withRecordedRate(transaction: Transaction, stored: Transaction): Transaction {
-        fun rescale(recorded: BigDecimal, decimals: Int): BigDecimal = stored.inProportion(recorded, transaction.amount, decimals)
-        val creditedIn = stored.toWalletId?.let { walletRepository.getWalletById(it) }?.currency
-        return transaction.copy(
-            destinationAmount = stored.destinationAmount?.let { credited ->
-                // The wallet it went to may have been deleted since
-                rescale(credited, creditedIn?.let { decimalsOf(it) } ?: credited.scale())
-            },
-            originalCurrency = stored.originalCurrency,
-            defaultCurrency = stored.defaultCurrency,
-            exchangeRate = stored.exchangeRate,
-            amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency, decimalsOf(stored.defaultCurrency))
+    suspend fun withRecordedRate(transaction: Transaction, stored: Transaction): Transaction = transaction.copy(
+        destinationAmount = stored.destinationAmount?.let { credited ->
+            val creditedIn = stored.toWalletId?.let { walletRepository.getWalletById(it) }?.currency
+            atRecordedRate(transaction.amount, stored, credited, creditedIn)
+        },
+        originalCurrency = stored.originalCurrency,
+        defaultCurrency = stored.defaultCurrency,
+        exchangeRate = stored.exchangeRate,
+        amountInDefaultCurrency = atRecordedRate(transaction.amount, stored, stored.amountInDefaultCurrency, stored.defaultCurrency)
+    )
+
+    /** [code] is the currency of [converted], null when the wallet it arrived in was deleted since. */
+    private suspend fun atRecordedRate(amount: BigDecimal, stored: Transaction, converted: BigDecimal, code: String?): BigDecimal =
+        stored.atRecordedRate(
+            amount = amount,
+            converted = converted,
+            from = currencyRepository.getCurrencyByCode(stored.originalCurrency),
+            to = code?.let { currencyRepository.getCurrencyByCode(it) },
+            decimals = code?.let { decimalsOf(it) } ?: converted.scale().coerceAtLeast(0)
         )
-    }
 
     /** Whether [transaction] arrives in another currency than the one it leaves in, so that it has two amounts. */
     suspend fun isBetweenCurrencies(transaction: Transaction): Boolean {
@@ -83,12 +92,15 @@ class WalletBalanceUpdater @Inject constructor(
      * Fills in everything derived from the wallets and rates of the moment: the transfer's
      * credited amount and the currency record (wallet currency, default currency, rate,
      * and the amount in the default currency). Fails for income and spending in a savings goal:
-     * what is saved would count as earned or spent.
+     * what is saved would count as earned or spent. And without a wallet they would count in the
+     * reports and in no balance.
      */
     suspend fun prepare(transaction: Transaction): Transaction {
-        val isTransfer = transaction.type == TransactionType.TRANSFER
-        if (!isTransfer && listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
-            throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
+        if (transaction.type != TransactionType.TRANSFER) {
+            if (listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
+                throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
+            }
+            if (!hasWallet(transaction)) throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
         }
         return withCurrencyStamp(withDestinationAmount(transaction))
     }
@@ -115,6 +127,16 @@ class WalletBalanceUpdater @Inject constructor(
         )
     }
 
+    /** Whether there is a wallet that counts [transaction]. */
+    suspend fun hasWallet(transaction: Transaction): Boolean =
+        listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { walletRepository.getWalletById(it) != null }
+
+    /** Whether [transaction] can be put back the way it was stored, see [canReturnTo]. */
+    suspend fun canReturn(transaction: Transaction): Boolean = transaction.canReturnTo(
+        from = transaction.fromWalletId?.let { walletRepository.getWalletById(it) },
+        to = transaction.toWalletId?.let { walletRepository.getWalletById(it) }
+    )
+
     suspend fun apply(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE)
 
     suspend fun reverse(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE.negate())
@@ -139,11 +161,9 @@ class WalletBalanceUpdater @Inject constructor(
 
     private suspend fun addToBalance(walletId: String, delta: BigDecimal) {
         val wallet = walletRepository.getWalletById(walletId) ?: return
-        walletRepository.updateWallet(
-            wallet.copy(
-                balance = (wallet.balance + delta).requireStorable(),
-                updatedAt = System.currentTimeMillis()
-            )
-        )
+        val balance = wallet.balance + delta
+        // One that is too large already is from before there was a limit, and has to be able to get smaller
+        if (wallet.balance.isStorable()) balance.requireStorable()
+        walletRepository.updateWallet(wallet.copy(balance = balance, updatedAt = System.currentTimeMillis()))
     }
 }

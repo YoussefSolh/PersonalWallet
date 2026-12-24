@@ -41,6 +41,10 @@ class UndoSavedEntryUseCase @Inject constructor(
                     if (stored == null || stored.updatedAt != saved.transaction.updatedAt) {
                         throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "It was changed again or deleted")
                     }
+                    val movesBack = previous.fromWalletId != stored.fromWalletId || previous.toWalletId != stored.toWalletId
+                    if (movesBack && !balanceUpdater.canReturn(previous)) {
+                        throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Its wallet was deleted, or has another currency by now")
+                    }
                     fees.of(stored)?.let { fees.delete(it) }
                     balanceUpdater.reverse(stored)
                     transactionRepository.updateTransaction(previous)

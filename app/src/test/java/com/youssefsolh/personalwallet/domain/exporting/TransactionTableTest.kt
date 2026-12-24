@@ -94,6 +94,14 @@ class TransactionTableTest {
     }
 
     @Test
+    fun `what comes back from a deleted wallet is in the currency it was lent in`() {
+        val settlement = transfer.copy(
+            fromWalletId = "old", toWalletId = "cash", destinationAmount = BigDecimal("50"), categoryId = SystemCategories.SETTLEMENT
+        )
+        assertThat(row(settlement).ends()).containsExactly("Cash", "50.00", "USD", "Old account", "-50.00", "USD", "50.00").inOrder()
+    }
+
+    @Test
     fun `of a wallet that left no trace only the certain things are written`() {
         // What arrived is another number, so it was in another currency, and nobody knows which
         val unknown = row(transfer.copy(toWalletId = "gone"))

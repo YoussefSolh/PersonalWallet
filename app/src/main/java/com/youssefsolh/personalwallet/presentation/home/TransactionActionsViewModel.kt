@@ -34,7 +34,11 @@ class TransactionActionsViewModel @Inject constructor(
 
     fun delete(transaction: Transaction) {
         viewModelScope.launch {
-            _uiState.value = deleteTransaction(transaction).fold(
+            val deletion = deleteTransaction(transaction)
+            // A second tap finds nothing to delete. The way back that the first one offers stays
+            val isAgain = _uiState.value.undoable?.transaction?.id == transaction.id
+            if (isAgain && deletion.isSuccess && deletion.getOrNull() == null) return@launch
+            _uiState.value = deletion.fold(
                 onSuccess = { TransactionActionsState(uiText(R.string.transaction_deleted), undoable = it) },
                 onFailure = { e ->
                     Log.w(TAG, "Deleting a transaction failed", e)

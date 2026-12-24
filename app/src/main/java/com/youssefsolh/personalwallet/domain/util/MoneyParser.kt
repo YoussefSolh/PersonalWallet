@@ -146,8 +146,8 @@ object MoneyParser {
         char.isWhitespace() -> ' '
         char in MoneyStyle.MINUS_SIGNS -> '-'
         char in APOSTROPHES -> '\''
-        // The comma of Arabic, and both separators of Chinese keyboards
-        char == '\u060C' || char == '\uFF0C' -> ','
+        // The commas of Arabic and Adlam, and both separators of Chinese keyboards
+        char == '\u060C' || char == '\u2E41' || char == '\uFF0C' -> ','
         char == '\uFF0E' -> '.'
         else -> char
     }

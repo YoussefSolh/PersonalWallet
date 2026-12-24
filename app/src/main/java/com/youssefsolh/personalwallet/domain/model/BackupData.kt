@@ -27,6 +27,9 @@ data class BackupData(
          */
         const val CURRENT_VERSION = "4"
 
+        /** From this format on every transaction says which currency it is in. */
+        const val VERSION_WITH_CURRENCIES = 2
+
         /** From this format on every wallet comes with its starting balance. */
         const val VERSION_WITH_OPENING_BALANCES = 4
 

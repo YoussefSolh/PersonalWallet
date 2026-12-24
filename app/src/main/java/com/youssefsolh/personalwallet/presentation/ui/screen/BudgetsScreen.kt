@@ -109,7 +109,8 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
 
             overview == null -> LoadingState(Modifier.padding(padding))
 
-            overview.budgets.isEmpty() -> EmptyState(
+            // There are some, even when all of them are left out below
+            overview.budgets.isEmpty() && overview.withoutRate.isEmpty() -> EmptyState(
                 icon = Icons.Default.Savings,
                 title = stringResource(R.string.budgets_empty_title),
                 message = stringResource(R.string.budgets_none_message),

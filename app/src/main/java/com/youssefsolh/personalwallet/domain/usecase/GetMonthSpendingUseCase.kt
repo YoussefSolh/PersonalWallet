@@ -9,12 +9,15 @@ import javax.inject.Inject
 
 /** What was spent in a month that is still going on, next to the same days of the month before. */
 data class MonthSpending(
+    /** In the whole month, with what is written down for a later day of it. */
     val spent: BigDecimal,
     /** Null when nothing was spent on those days, so that there is nothing to compare with. */
     val spentBefore: BigDecimal?,
     val unit: MoneyUnit,
     /** The currencies whose spending is missing, because they have no exchange rate. */
-    val withoutRate: List<String> = emptyList()
+    val withoutRate: List<String> = emptyList(),
+    /** Up to today: on the days that [spentBefore] is about. */
+    val spentSoFar: BigDecimal = spent
 )
 
 /** The same numbers as in the report of the month, see [GetReportUseCase] and [GetReportComparisonUseCase]. */
@@ -28,12 +31,12 @@ class GetMonthSpendingUseCase @Inject constructor(
         val month = getPeriods().month(now)
         val period = reportAmounts.load(month.start, month.end)
         val spent = period.sum(period.rows.filter { it.transaction.type == TransactionType.EXPENSE })
-        val before = compare(month.start, month.end, ReportGranularity.MONTH, now).getOrThrow()
-            ?.expense?.takeIf { it.signum() > 0 }
+        val comparison = compare(month.start, month.end, ReportGranularity.MONTH, now).getOrThrow()
+        val before = comparison?.expense?.takeIf { it.signum() > 0 }
         if (spent.signum() == 0 && before == null) {
             null
         } else {
-            MonthSpending(spent, before, period.unit, period.withoutRate)
+            MonthSpending(spent, before, period.unit, period.withoutRate, spentSoFar = comparison?.soFar?.expense ?: spent)
         }
     }
 }

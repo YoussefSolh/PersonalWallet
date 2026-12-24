@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveFiles
 import com.youssefsolh.personalwallet.data.remote.drive.GoogleAuthorization
@@ -67,12 +68,13 @@ class BackupRepositoryImplTest {
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
     private var autoBackupReleased = false
-    private val restoreTime = MutableStateFlow<Long?>(null)
+    private val restoreTimes = mutableMapOf<String, MutableStateFlow<Long?>>()
+    private val restoreTime get() = backupTimeStore.restoreTime(USER_ID)
     private val backupTimeStore = object : BackupTimeStore {
         override fun lastBackupTime(userId: String) = lastBackupTime
         override suspend fun setLastBackupTime(userId: String, time: Long?) { lastBackupTime.value = time }
-        override fun restoreTime(userId: String) = restoreTime
-        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime.value = time }
+        override fun restoreTime(userId: String) = restoreTimes.getOrPut(userId) { MutableStateFlow(null) }
+        override suspend fun setRestoreTime(userId: String, time: Long?) { restoreTime(userId).value = time }
         override suspend fun releaseAutoBackup() { autoBackupReleased = true }
     }
     private val google: GoogleAuthorization = mockk()
@@ -165,6 +167,7 @@ class BackupRepositoryImplTest {
         every { userPreferences.driveAccount } returns driveAccount
         coEvery { google.authorize(EMAIL) } returns GoogleAuthorization.Answer.Granted(TOKEN)
         every { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns Currency("USD", "US Dollar", "$", isDefault = true).toEntity()
         every { budgetDao.getBudgets(any()) } returns flowOf(emptyList())
         every { recurringTransactionDao.getAll(any()) } returns flowOf(emptyList())
         every { personDebtDao.getDebts(any()) } returns flowOf(emptyList())

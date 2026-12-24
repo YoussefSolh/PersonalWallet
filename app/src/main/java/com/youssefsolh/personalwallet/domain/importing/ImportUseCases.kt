@@ -17,6 +17,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
+import java.util.TimeZone
 import java.util.UUID
 import javax.inject.Inject
 
@@ -280,9 +281,10 @@ class UndoImportUseCase @Inject constructor(
         val undone = transactionRunner.runInTransaction {
             val import = find()?.import?.takeIf { it.id == importId } ?: throw ImportException(ImportFailure.UNDO_NOT_POSSIBLE)
             val entries = importRepository.getEntriesOf(import.id)
+            val deleted = importRepository.getDeletedEntriesOf(import.id)
             importRepository.deleteEntriesOf(import.id)
             importRepository.deleteUnusedWallets(import.newWalletIds)
-            val staying = updateBalances(import, entries.changes())
+            val staying = updateBalances(import, entries, deleted)
             importRepository.deleteUnusedCategories(import.newCategoryIds)
             importRepository.deleteUnusedCurrencies(import.newCurrencyCodes)
             UndoneImport(entries.size, staying)
@@ -293,22 +295,30 @@ class UndoImportUseCase @Inject constructor(
     }
 
     /** Returns the names of the wallets that came with the import and are still there. */
-    private suspend fun updateBalances(import: LastImport, changes: Map<String, BigDecimal>): List<String> {
+    private suspend fun updateBalances(import: LastImport, entries: List<SavedEntry>, deleted: List<SavedEntry>): List<String> {
         val now = System.currentTimeMillis()
         val staying = ArrayList<String>()
         val imported = import.newWalletIds.toSet()
-        // Those that kept their balance keep it now too, and so do those the user goes on using
-        val keeping = imported + import.keptWalletIds
-        for (id in changes.keys + imported) {
+        val changes = entries.changes()
+        // What was still to come on the day of the import was no part of a balance, and is taken back
+        val zone = TimeZone.getDefault()
+        fun List<SavedEntry>.untilThen() = filter { localDay(it.time, zone) <= localDay(import.time, zone) }.changes()
+        // A wallet that kept its balance started with that much less for all that came, also for what was deleted
+        // since. One that came with the import, and that the user goes on using, keeps the balance it has
+        val explainedInKept = (entries + deleted).untilThen().filterKeys { it in import.keptWalletIds }
+        val explained = entries.untilThen().filterKeys { it in imported } + explainedInKept
+        for (id in changes.keys + imported + explained.keys) {
             val wallet = walletRepository.getWalletById(id) ?: continue
             if (id in imported) staying.add(wallet.name)
-            val change = changes[id]?.takeIf { it.signum() != 0 } ?: continue
+            val change = changes[id] ?: BigDecimal.ZERO
+            val fromStart = explained[id] ?: BigDecimal.ZERO
+            if (change.signum() == 0 && fromStart.signum() == 0) continue
             walletRepository.updateWallet(
-                if (id in keeping) {
-                    wallet.copy(openingBalance = (wallet.openingBalance + change).requireStorable(), updatedAt = now)
-                } else {
-                    wallet.copy(balance = (wallet.balance - change).requireStorable(), updatedAt = now)
-                }
+                wallet.copy(
+                    balance = (wallet.balance - change + fromStart).requireStorable(),
+                    openingBalance = (wallet.openingBalance + fromStart).requireStorable(),
+                    updatedAt = now
+                )
             )
         }
         return staying

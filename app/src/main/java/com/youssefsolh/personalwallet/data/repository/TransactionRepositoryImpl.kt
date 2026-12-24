@@ -55,6 +55,9 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.getTransactionById(userId, id)?.toDomain()
     }
 
+    override suspend fun getDeletedTransactionById(id: String): Transaction? =
+        transactionDao.getDeletedTransactionById(owner.id(), id)?.toDomain()
+
     override suspend fun insertTransaction(transaction: Transaction) {
         val userId = owner.id()
         transactionDao.insertTransaction(transaction.toEntity(userId))
@@ -79,7 +82,7 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun partDeletedFrom(walletId: String) =
         // Nobody knows a wallet with this id, as after deleting it
-        transactionDao.moveDeleted(walletId, newWalletId = UUID.randomUUID().toString(), userId = owner.id())
+        transactionDao.sendDeletedElsewhere(walletId, newWalletId = UUID.randomUUID().toString(), userId = owner.id())
 
     override suspend fun removeDeleted(ids: Collection<String>) {
         val userId = owner.id()

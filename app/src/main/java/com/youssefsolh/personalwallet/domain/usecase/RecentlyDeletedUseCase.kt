@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.canReturnTo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -41,9 +42,9 @@ data class RecentlyDeleted(
  * What was deleted in the last days, to put it back or to delete it for good.
  *
  * Two kinds can't be put back. Income and expenses of a wallet that is gone would count nowhere; a
- * transfer can, as long as one of its wallets is there. A wallet that has got another currency is gone
- * for them, too, see [TransactionRepository.partDeletedFrom]. And money that was lent to somebody, or
- * paid back, belongs to a debt, which books it by itself.
+ * transfer can, as long as one of its wallets is there. As long as a wallet has another currency it
+ * can't take them either, see [canReturnTo]. And money that was lent to somebody, or paid back, belongs
+ * to a debt, which books it by itself.
  */
 class RecentlyDeletedUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
@@ -63,7 +64,8 @@ class RecentlyDeletedUseCase @Inject constructor(
         }
 
     private fun Transaction.belongsInto(wallets: List<Wallet>): Boolean =
-        categoryId !in SystemCategories.personDebtIds && wallets.any { it.id == fromWalletId || it.id == toWalletId }
+        categoryId !in SystemCategories.personDebtIds &&
+            canReturnTo(from = wallets.find { it.id == fromWalletId }, to = wallets.find { it.id == toWalletId })
 
     private fun entries(rows: List<ListedTransaction>, now: Long): List<DeletedEntry> {
         val byId = rows.associateBy { it.id }

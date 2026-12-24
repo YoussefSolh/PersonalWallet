@@ -89,7 +89,7 @@ class UpdateTransactionUseCase @Inject constructor(
 
         balanceUpdater.reverse(stored)
 
-        val prepared = if (walletsUnchanged && stored.amount.signum() > 0) {
+        val prepared = if (legsUnchanged || walletsUnchanged && stored.amount.signum() > 0) {
             val recorded = balanceUpdater.withRecordedRate(newTransaction, stored)
             // Rows written before the credited amount was stored still need one
             balanceUpdater.withDestinationAmount(if (arrived == null) recorded else recorded.copy(destinationAmount = arrived))

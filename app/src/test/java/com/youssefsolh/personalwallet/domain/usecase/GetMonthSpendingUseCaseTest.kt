@@ -69,6 +69,20 @@ class GetMonthSpendingUseCaseTest {
     }
 
     @Test
+    fun `what is dated later this month is not compared with days that have been`() = runTest {
+        spend("40", at(Calendar.MARCH, 2))
+        spend("700", at(Calendar.MARCH, 28))
+        spend("50", at(Calendar.FEBRUARY, 3))
+        spend("700", at(Calendar.FEBRUARY, 28))
+
+        val march = spending(at(Calendar.MARCH, 5))
+
+        assertThat(march?.spent).isEqualTo(BigDecimal("740.00"))
+        assertThat(march?.spentSoFar).isEqualTo(BigDecimal("40.00"))
+        assertThat(march?.spentBefore).isEqualTo(BigDecimal("50.00"))
+    }
+
+    @Test
     fun `at the end of a long month the whole shorter one before it counts`() = runTest {
         spend("1", at(Calendar.MARCH, 31))
         spend("28", at(Calendar.FEBRUARY, 28, 23, 59))

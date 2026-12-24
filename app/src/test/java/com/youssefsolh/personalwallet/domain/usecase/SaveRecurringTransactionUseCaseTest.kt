@@ -55,6 +55,20 @@ class SaveRecurringTransactionUseCaseTest {
     }
 
     @Test
+    fun `another frequency goes on after what was added while the form was open`() = runTest {
+        val seenByTheForm = store.recurring.getValue("r")
+        addDue(day(2)).getOrThrow()
+        assertThat(store.transactions).hasSize(3)
+
+        val weekly = seenByTheForm.copy(frequency = RecurrenceFrequency.WEEKLY, startDate = seenByTheForm.nextDate)
+        save.update(weekly, keepSchedule = false, now = day(2), isDateKept = true).getOrThrow()
+        addDue(day(2)).getOrThrow()
+
+        assertThat(store.transactions).hasSize(3)
+        assertThat(store.recurring.getValue("r").nextDate).isEqualTo(day(7))
+    }
+
+    @Test
     fun `another date or frequency starts the schedule anew`() = runTest {
         addDue(start).getOrThrow()
         save.update(rule.copy(startDate = day(5), nextIndex = 7), keepSchedule = false, now = start).getOrThrow()

@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
+import com.youssefsolh.personalwallet.domain.util.withTransactionCurrencies
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -103,46 +104,44 @@ class BackupRepositoryImpl @Inject constructor(
      * All-or-nothing: a failure part way through leaves the existing data intact.
      *
      * The data that is there is not deleted but set aside under an owner of its own, where
-     * no screen finds it, so that the restore can be undone.
+     * no screen finds it, so that the restore can be undone. What restores before this one have
+     * replaced moves one place further, so that they can be undone after it.
      *
      * The backup goes in under new ids. The data that is set aside often has the same ones, and
      * so can that of another account on this phone. And in a file they can be anything, while the
      * lists on the screens rely on ids that are not used for something else.
      */
     private suspend fun replaceUserData(userId: String, backupData: BackupData) {
-        val replacedId = replacedDataId(userId)
-        var keptReplacedData = false
         // Noted before the data is moved: replaced data without a time counts as expired
-        val previousTime = backupTimeStore.restoreTime(userId).first()
-        backupTimeStore.setRestoreTime(userId, System.currentTimeMillis())
+        val earlierTimes = restoreTimes(userId)
+        setRestoreTimes(userId, listOf(System.currentTimeMillis()) + earlierTimes)
+        var keptReplacedData = false
         try {
-            replaceInTransaction(userId, replacedId, backupData) { keptReplacedData = it }
+            replaceInTransaction(userId, backupData) { keptReplacedData = it }
         } catch (e: Throwable) {
-            withContext(NonCancellable) { backupTimeStore.setRestoreTime(userId, previousTime) }
+            withContext(NonCancellable) { setRestoreTimes(userId, earlierTimes) }
             throw e
         }
-        if (!keptReplacedData) backupTimeStore.setRestoreTime(userId, null)
+        if (!keptReplacedData) setRestoreTimes(userId, earlierTimes)
     }
 
-    private suspend fun replaceInTransaction(
-        userId: String,
-        replacedId: String,
-        data: BackupData,
-        onKept: (Boolean) -> Unit
-    ) {
+    private suspend fun replaceInTransaction(userId: String, data: BackupData, onKept: (Boolean) -> Unit) {
         val backupData = data.withCurrencyDecimals()
         transactionRunner.runInTransaction {
             addMissingCurrencies(backupData)
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
             val backup = backupData.withFreshIds()
+                .withTransactionCurrencies()
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
 
             // Only the data that is shown; that of another account on this phone is untouched
-            userDataRepository.deleteAllData(replacedId)
             if (keptReplacedData) {
-                userDataRepository.moveData(listOf(userId), replacedId)
+                val taken = listOf(userId) + placesInUse(userId)
+                userDataRepository.deleteAllData(replacedDataId(taken.last()))
+                // The oldest first, so that each finds an empty place
+                for (place in taken.asReversed()) userDataRepository.moveData(listOf(place), replacedDataId(place))
             } else {
                 // Nothing worth keeping: at most some categories
                 userDataRepository.deleteAllData(userId)
@@ -161,7 +160,34 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun replacedDataId(userId: String) = UserDataRepository.REPLACED_PREFIX + userId
+    /**
+     * Where the data of [owner] is kept once a restore has replaced it. That is a place like any
+     * other: what is there can have replaced data of its own, from the restore before.
+     */
+    private fun replacedDataId(owner: String) = UserDataRepository.REPLACED_PREFIX + owner
+
+    /** Where there is something to bring back: from the last restore first, then from the one before it, and so on. */
+    private suspend fun placesInUse(userId: String): List<String> = buildList {
+        var place = replacedDataId(userId)
+        while (userDataRepository.hasRecords(place)) {
+            add(place)
+            place = replacedDataId(place)
+        }
+    }
+
+    /** When these restores were, in the same order. Each time is noted for whoever's data was replaced then. */
+    private suspend fun restoreTimes(userId: String): List<Long> = buildList {
+        var owner = userId
+        while (true) {
+            add(backupTimeStore.restoreTime(owner).first() ?: break)
+            owner = replacedDataId(owner)
+        }
+    }
+
+    private suspend fun setRestoreTimes(userId: String, times: List<Long>) {
+        val owners = generateSequence(userId) { replacedDataId(it) }.take(times.size + 1).toList()
+        backupTimeStore.setRestoreTimes(owners.zip(times + null).toMap())
+    }
 
     override fun observeUndoableRestore(): Flow<Long?> = flow {
         emitAll(backupTimeStore.restoreTime(owner.id()))
@@ -169,34 +195,43 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun undoRestore(): Result<Unit> = resultOf {
         val userId = owner.id()
-        val replacedId = replacedDataId(userId)
-        transactionRunner.runInTransaction {
-            if (!userDataRepository.hasRecords(replacedId)) {
-                throw DomainException(DomainError.NOTHING_TO_UNDO, "No replaced data is kept")
-            }
+        val times = restoreTimes(userId)
+        var kept = 0
+        val isDone = transactionRunner.runInTransaction {
+            val places = placesInUse(userId)
+            kept = places.size
+            // The time of a restore is noted before it replaces anything. One without replaced data is from a
+            // restore that was cut off, and undoing the one before it is not what anybody has asked for
+            if (places.isEmpty() || times.size > places.size) return@runInTransaction false
             userDataRepository.deleteAllData(userId)
-            userDataRepository.moveData(listOf(replacedId), userId)
+            // Everything moves back by one place
+            (listOf(userId) + places).zipWithNext { to, from -> userDataRepository.moveData(listOf(from), to) }
+            true
         }
-        backupTimeStore.setRestoreTime(userId, null)
+        setRestoreTimes(userId, if (isDone) times.drop(1) else times.takeLast(kept))
+        if (!isDone) throw DomainException(DomainError.NOTHING_TO_UNDO, "The last restore has replaced nothing")
     }
 
     override suspend fun deleteExpiredReplacedData(now: Long) {
         // Of every owner: another account on this phone may have left some too
-        for (replacedId in userDataRepository.lastChanges().keys) {
-            if (!replacedId.startsWith(UserDataRepository.REPLACED_PREFIX)) continue
+        val places = userDataRepository.lastChanges().keys.filter { it.startsWith(UserDataRepository.REPLACED_PREFIX) }
+        // From the oldest restore to the last one, because only the last one leads to the others
+        for (replacedId in places.sortedByDescending { it.length }) {
             val userId = replacedId.removePrefix(UserDataRepository.REPLACED_PREFIX)
             val restoredAt = backupTimeStore.restoreTime(userId).first()
             if (restoredAt != null && now - restoredAt < BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS) continue
-            transactionRunner.runInTransaction { userDataRepository.deleteAllData(replacedId) }
+            if (userDataRepository.hasRecords(replacedDataId(replacedId))) continue
+            // The time goes first: replaced data without one counts as expired, so what was cut off goes on next time
             backupTimeStore.setRestoreTime(userId, null)
+            transactionRunner.runInTransaction { userDataRepository.deleteAllData(replacedId) }
         }
     }
 
     /**
-     * Currencies are per device. A restore adds the ones this device lacks and never
-     * changes a local rate. Rates in the backup are relative to the backup's default
-     * currency, so they are re-based on this device's default through a currency that
-     * both have: the device's default if possible, any other if not.
+     * Currencies are per device. A restore adds the ones this device lacks, and a rate where it has
+     * none. It never changes a local rate. Rates in the backup are relative to the backup's default
+     * currency, so they are re-based on this device's default through a currency that both have:
+     * the device's default if possible, any other if not.
      */
     private suspend fun addMissingCurrencies(backup: BackupData) {
         val backupCurrencies = backup.currencies.ifEmpty { currenciesOfWallets(backup) }
@@ -212,7 +247,8 @@ class BackupRepositoryImpl @Inject constructor(
             }
 
         backupCurrencies.forEach { currency ->
-            if (currencyDao.getCurrencyByCode(currency.code) != null) return@forEach
+            val local = currencyDao.getCurrencyByCode(currency.code)?.toDomain()
+            if (local?.hasRate == true) return@forEach
             val rate = if (shared == null) {
                 // Counted from a currency this app has no rate for, so there is none for this one either
                 BigDecimal.ZERO
@@ -220,16 +256,15 @@ class BackupRepositoryImpl @Inject constructor(
                 val (localRate, backupRate) = shared
                 currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
             }
-            currencyDao.insertCurrency(
-                currency.copy(
-                    exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
-                    isDefault = false,
-                    isSystemCurrency = false,
-                    // Without a rate the next update from the internet may bring one
-                    isManualRate = currency.isManualRate && rate.signum() > 0,
-                    lastRateUpdate = null
-                ).toEntity()
-            )
+            val restored = (local ?: currency).copy(
+                exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
+                isDefault = false,
+                isSystemCurrency = false,
+                // Without a rate the next update from the internet may bring one
+                isManualRate = currency.isManualRate && rate.signum() > 0,
+                lastRateUpdate = null
+            ).toEntity()
+            if (local == null) currencyDao.insertCurrency(restored) else currencyDao.updateCurrency(restored)
         }
     }
 
@@ -285,8 +320,7 @@ class BackupRepositoryImpl @Inject constructor(
     override suspend fun deleteDataOf(otherOwner: String): Result<Unit> = resultOf {
         require(otherOwner != owner.id()) { "This is the data that is shown" }
         transactionRunner.runInTransaction {
-            userDataRepository.deleteAllData(otherOwner)
-            userDataRepository.deleteAllData(replacedDataId(otherOwner))
+            (placesInUse(otherOwner) + replacedDataId(otherOwner) + otherOwner).forEach { userDataRepository.deleteAllData(it) }
         }
     }
 }

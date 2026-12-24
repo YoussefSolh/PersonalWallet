@@ -34,17 +34,21 @@ class GetBudgetStatusUseCase @Inject constructor(
         val unit: MoneyUnit,
         /** The most used-up budget first. */
         val budgets: List<BudgetStatus>,
-        /** The codes of currencies whose spending is missing here, because they have no exchange rate. */
+        /** The codes of currencies whose spending, or whose budgets, are missing here, because they have no exchange rate. */
         val withoutRate: List<String> = emptyList()
     )
 
     suspend operator fun invoke(now: Long): Result<Budgets> = resultOf {
-        val budgets = budgetRepository.getBudgets().first()
         val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         val categoriesById = categories.associateBy { it.id }
         val tree = CategoryTree(categories)
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }
         val periods = getPeriods()
+
+        val all = budgetRepository.getBudgets().first()
+        // Nobody can say how much of a limit is used up when its currency has no rate
+        val limits = all.mapNotNull { budget -> limitInDefault(budget, currencies)?.let { budget to it } }.toMap()
+        val budgets = limits.keys.toList()
 
         val current = budgets.map { periods.of(it, now) }
         val past = budgets.map { BudgetCarryOver.past(it, periods, now) }
@@ -58,7 +62,7 @@ class GetBudgetStatusUseCase @Inject constructor(
         Budgets(
             currencyCode = amounts.defaultCurrencyCode,
             unit = amounts.unit,
-            withoutRate = amounts.withoutRate,
+            withoutRate = (amounts.withoutRate + (all - limits.keys).map { it.currency }).distinct().sorted(),
             budgets = budgets.mapIndexed { index, budget ->
                 val counted = if (budget.isForAllSpending) null else tree.withChildren(budget.categoryId)
                 fun spentBetween(start: Long, end: Long): BigDecimal = amounts.sum(
@@ -67,7 +71,7 @@ class GetBudgetStatusUseCase @Inject constructor(
                     }
                 )
                 val period = current[index]
-                val amount = limitInDefault(budget, currencies)
+                val amount = limits.getValue(budget)
                 val carriedOver = past[index]?.let { BudgetCarryOver.amount(it, amount, spentBetween(it.start, it.end)) }
                 BudgetStatus(
                     budget = budget,
@@ -85,10 +89,10 @@ class GetBudgetStatusUseCase @Inject constructor(
 
     /**
      * A budget is set in the default currency. When another one becomes the default, both have a
-     * rate, so the limit can always be converted. The fallback is for a damaged backup.
+     * rate. A backup can bring one in a currency that has none on this phone: then this is null.
      */
-    private fun limitInDefault(budget: Budget, currencies: Map<String, Currency>): BigDecimal {
-        val default = currencies.values.firstOrNull { it.isDefault } ?: return budget.amount
-        return currencies[budget.currency]?.convert(budget.amount, default) ?: budget.amount
+    private fun limitInDefault(budget: Budget, currencies: Map<String, Currency>): BigDecimal? {
+        val default = currencies.values.firstOrNull { it.isDefault } ?: return null
+        return currencies[budget.currency]?.convert(budget.amount, default)
     }
 }
