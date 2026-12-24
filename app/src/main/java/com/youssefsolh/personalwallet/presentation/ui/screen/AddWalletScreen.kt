@@ -36,6 +36,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletUiState
@@ -83,6 +84,7 @@ fun AddWalletScreen(
             onChooseCurrency = openPicker,
             onRateChanged = viewModel::onRateChanged,
             onFetchRate = viewModel::fetchRate,
+            onInTotalChanged = viewModel::onInTotalChanged,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
@@ -99,6 +101,7 @@ fun AddWalletContent(
     onChooseCurrency: () -> Unit,
     onRateChanged: (String) -> Unit,
     onFetchRate: () -> Unit,
+    onInTotalChanged: (Boolean) -> Unit,
     onSave: () -> Unit,
     onMessageShown: () -> Unit
 ) {
@@ -168,6 +171,12 @@ fun AddWalletContent(
                         else -> null
                     },
                     enabled = !state.currencyLocked
+                )
+                SwitchRow(
+                    title = stringResource(R.string.wallet_in_total_title),
+                    subtitle = stringResource(R.string.wallet_in_total_message),
+                    checked = state.isInTotal,
+                    onCheckedChange = onInTotalChanged
                 )
                 Spacer(Modifier.height(8.dp))
                 SubmitButton(

@@ -33,7 +33,9 @@ class EditWalletUseCase @Inject constructor(
         walletId: String,
         name: String,
         balance: BigDecimal?,
-        currency: String
+        currency: String,
+        /** Whether the wallet counts in the total. Null leaves it as it is. */
+        isInTotal: Boolean? = null
     ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val stored = walletRepository.getWalletById(walletId)
@@ -47,7 +49,12 @@ class EditWalletUseCase @Inject constructor(
             }
 
             walletRepository.updateWallet(
-                stored.copy(name = name, currency = currency, updatedAt = System.currentTimeMillis())
+                stored.copy(
+                    name = name,
+                    currency = currency,
+                    isInTotal = isInTotal ?: stored.isInTotal,
+                    updatedAt = System.currentTimeMillis()
+                )
             )
 
             val difference = if (balance != null) balance - stored.balance else BigDecimal.ZERO
