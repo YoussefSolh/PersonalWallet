@@ -27,6 +27,8 @@ What each version means for the people who use the app. The form follows
   from green see the difference, too.
 - The app opens with one start screen and then shows your data, without spinners in between.
 - Amounts line up under each other in Arabic, too.
+- A small widget writes a long amount in smaller digits, or ends it in "…". Its last digits used to
+  be missing.
 
 ## [0.1.2] - 2026-12-24
 
