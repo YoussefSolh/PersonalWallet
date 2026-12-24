@@ -216,7 +216,7 @@ class GoalMoneyViewModel @Inject constructor(
                 wallet == null -> uiText(R.string.error_wallet_required)
                 // Every time the saved rate would be asked for
                 state.mode == GoalMoneyMode.REGULARLY && amount is MoneyParser.Result.Ok &&
-                    transfer.isCrossCurrency && transfer.convertedAmount == null -> uiText(R.string.error_currency_no_rate)
+                    transfer.isCrossCurrency && transfer.convertedAmount == null -> uiText(R.string.goal_regular_no_rate)
                 else -> null
             },
             firstDateError = if (state.mode == GoalMoneyMode.REGULARLY && isPast) uiText(R.string.error_goal_first_date) else null,

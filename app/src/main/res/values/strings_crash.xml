@@ -3,7 +3,7 @@
     <!-- Once on Home, after the app has crashed -->
     <string name="crash_title">The app closed unexpectedly</string>
     <string name="crash_notice_text">Would you like to send a report?</string>
-    <string name="crash_notice_action">View report</string>
+    <string name="crash_notice_action">Show report</string>
 
     <!-- The report. It is in English, because its reader is whoever mends the app -->
     <string name="crash_report_title">Report a problem</string>

@@ -92,7 +92,7 @@
     <string name="import_wallet_which">Dompet yang mana?</string>
     <string name="import_wallet_new">Dompet baru “%1$s”</string>
     <string name="import_wallet_existing">Dompet Anda “%1$s”</string>
-    <string name="import_wallet_create">Buat dompet baru</string>
+    <string name="import_wallet_create">Tambah dompet baru</string>
     <string name="import_left_out">Tidak ditambahkan</string>
     <string name="import_leave_out_transactions">Jangan tambahkan transaksi ini</string>
     <string name="import_balance_today">Saldo hari ini</string>
@@ -109,7 +109,7 @@
     <string name="import_category_goes">Masuk ke “%1$s”</string>
     <string name="import_category_new">Kategori baru</string>
     <string name="import_category_new_in">Baru, bagian dari “%1$s”</string>
-    <string name="import_category_create">Buat kategori baru</string>
+    <string name="import_category_create">Tambah kategori baru</string>
     <string name="import_currencies_title">Mata uang baru</string>
     <string name="import_currencies_message">Aplikasi menambahkan %1$s tanpa kurs. Sampai Anda mengaturnya di Pengaturan, pada “Mata uang”, jumlah ini tidak masuk hitungan total.</string>
     <plurals name="import_known_title">
