@@ -66,6 +66,8 @@ first day prove it.
 
 ### Why it is like this
 
+- **NFKC**, because keyboards compose the same letter differently: é is one character or two. Unicode promises that this
+  form of a text never changes. Spaces at the ends don't count, because nobody sees them.
 - **PBKDF2 and not Argon2 or scrypt**, which are harder on those who guess with graphics cards: it is the only one
   of them that comes with Android.
 - **SHA-512 and not SHA-256**: a round takes a phone hardly longer, but a graphics card about three times as long.
