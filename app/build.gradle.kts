@@ -164,6 +164,14 @@ val prepareRobolectric = tasks.register<Copy>("prepareRobolectric") {
 
 tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectric)
+    jvmArgs("-Duser.timezone=America/St_Johns", "-Duser.language=tr", "-Duser.country=TR")
+    afterTest(KotlinClosure2<TestDescriptor, TestResult, Unit>({ test, result ->
+        val ms = result.endTime - result.startTime
+        if (ms > 1500) println("SLOW $ms ${test.className?.substringAfterLast('.')} ${test.name}")
+    }))
+    afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ suite, result ->
+        if (suite.className != null) println("CLASS ${result.endTime - result.startTime} ${suite.className?.substringAfterLast('.')}")
+    }))
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
     // Says in the log why a test has failed, for when the report can't be opened
