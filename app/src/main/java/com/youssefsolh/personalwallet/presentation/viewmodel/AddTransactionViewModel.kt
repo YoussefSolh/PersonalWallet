@@ -44,6 +44,7 @@ import com.youssefsolh.personalwallet.presentation.entry.readFee
 import com.youssefsolh.personalwallet.presentation.entry.readReceived
 import com.youssefsolh.personalwallet.presentation.entry.receivedByHand
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
+import com.youssefsolh.personalwallet.presentation.entry.isBetweenEverydayWallets
 import com.youssefsolh.personalwallet.presentation.entry.takesMoreThanSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -565,7 +566,7 @@ class AddTransactionViewModel @Inject constructor(
             },
             timestamp = timestamp,
             // A debt is a transfer; it stops being one if the type changes
-            isDebt = state.isDebt && isTransfer,
+            isDebt = state.isDebt && isTransfer && state.isBetweenEverydayWallets,
             destinationAmount = arrived
         )
 
@@ -776,7 +777,7 @@ data class AddTransactionUiState(
     }
 
     /** A debt needs a description; anything else can do without. */
-    val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER
+    val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER && isBetweenEverydayWallets
 
     val hasErrors: Boolean
         get() = listOfNotNull(amountError, descriptionError, destinationError, receivedError, feeError).isNotEmpty()

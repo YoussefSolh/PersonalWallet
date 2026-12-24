@@ -20,7 +20,7 @@ class AddTransactionUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val toSave = balanceUpdater.prepare(transaction).requireStorable()
             transactionRepository.insertTransaction(toSave)
-            balanceUpdater.apply(toSave)
+            balanceUpdater.withoutOverdrawingGoals(toSave) { balanceUpdater.apply(toSave) }
             // Found at the bank together with its transfer
             if (fee != null && fee.signum() > 0) fees.add(toSave, fee, isChecked = toSave.isChecked)
         }

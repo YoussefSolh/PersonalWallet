@@ -114,7 +114,16 @@ val AddTransactionUiState.takesMoreThanSaved: Boolean
     get() = takesTooMuch && sourceWallet?.isGoal == true &&
         !(stored != null && stored.fromWalletId == sourceWalletId && taken?.compareTo(stored.amount) == 0)
 
-/** Whether the user can say if this is a debt: not once it has been settled, and not of what has settled one. */
+/** Whether no savings goal has a part in it. */
+val AddTransactionUiState.isBetweenEverydayWallets: Boolean
+    get() = sourceWallet?.isGoal != true && destinationWallet?.isGoal != true
+
+/**
+ * Whether the user can say if this is a debt: not once it has been settled, and not of what has settled
+ * one. Money that is put aside for a goal is nobody's debt: when the goal is reached and closed, there
+ * would be nothing left to pay it back with.
+ */
 val AddTransactionUiState.canBeDebt: Boolean
     get() = type == TransactionType.TRANSFER && otherWallets.isNotEmpty() &&
+        isBetweenEverydayWallets &&
         stored?.debtSettled != true && stored?.categoryId != SystemCategories.SETTLEMENT

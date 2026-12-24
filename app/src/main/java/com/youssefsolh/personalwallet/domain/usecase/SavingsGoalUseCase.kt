@@ -70,7 +70,7 @@ class SavingsGoalUseCase @Inject constructor(
     suspend fun edit(goalId: String, details: GoalDetails): Result<Unit> = resultOf {
         require(details.target.signum() > 0) { "A goal needs an amount" }
         transactionRunner.runInTransaction {
-            val stored = findOpen(goalId)
+            val stored = goOn(findOpen(goalId))
             if (stored.currency != details.currency && transactionRepository.hasTransactions(goalId)) {
                 throw DomainException(DomainError.WALLET_CURRENCY_LOCKED, "This goal already has transfers")
             }
@@ -79,6 +79,10 @@ class SavingsGoalUseCase @Inject constructor(
             // Another amount or another day is a new plan, which starts today with what is there
             val isSamePlan = stored.goalAmount?.compareTo(details.target) == 0 && stored.goalDate == details.date
             val start = details.alreadySaved ?: stored.openingBalance
+            val balance = stored.balance + start - stored.openingBalance
+            if (balance.signum() < 0 && balance < stored.balance) {
+                throw DomainException(DomainError.MORE_THAN_IN_GOAL, "More was taken out already")
+            }
             walletRepository.updateWallet(
                 stored.copy(
                     name = details.label.text,
@@ -87,7 +91,7 @@ class SavingsGoalUseCase @Inject constructor(
                     goalDate = details.date,
                     // Corrected on both sides, so that the balance still follows from the history
                     openingBalance = start,
-                    balance = stored.balance + start - stored.openingBalance,
+                    balance = balance,
                     createdAt = if (isSamePlan) stored.createdAt else now,
                     updatedAt = now
                 )
@@ -112,7 +116,9 @@ class SavingsGoalUseCase @Inject constructor(
             transactionRunner.runInTransaction {
                 val goal = findOpen(goalId)
                 if (amount > goal.balance) throw DomainException(DomainError.MORE_THAN_IN_GOAL, "Not that much in the goal")
-                transfer(from = goal, to = findWallet(walletId), amount = amount, received = received)
+                // Only then does it make a difference. Otherwise there is nothing more to take back than the transfer
+                val from = if (amount.compareTo(goal.balance) == 0) goOn(goal) else goal
+                transfer(from = from, to = findWallet(walletId), amount = amount, received = received)
             }
         }
 
@@ -154,9 +160,12 @@ class SavingsGoalUseCase @Inject constructor(
     private suspend fun findOpen(goalId: String): Wallet {
         val goal = find(goalId)
         if (goal.isFinishedGoal) throw DomainException(DomainError.GOAL_NOT_FOUND, "This goal is finished")
-        // One that got its money back after it was finished goes on as if it had not been
-        return goal.copy(kind = WalletKind.SAVINGS).also { if (it != goal) walletRepository.updateWallet(it) }
+        return goal
     }
+
+    /** One that got its money back after it was finished goes on as if it had not been, also when it is empty again. */
+    private suspend fun goOn(goal: Wallet): Wallet =
+        goal.copy(kind = WalletKind.SAVINGS).also { if (it != goal) walletRepository.updateWallet(it) }
 
     private suspend fun findWallet(walletId: String): Wallet = walletRepository.getWalletById(walletId)
         ?.takeUnless { it.isFinishedGoal }

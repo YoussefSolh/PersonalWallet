@@ -46,7 +46,9 @@ class UpdateTransactionUseCase @Inject constructor(
                 throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
             }
             val storedFee = fees.of(stored)
-            changeFee(storedFee, change(stored, newTransaction, received), fee ?: storedFee?.amount ?: BigDecimal.ZERO)
+            balanceUpdater.withoutOverdrawingGoals(stored, newTransaction) {
+                changeFee(storedFee, change(stored, newTransaction, received), fee ?: storedFee?.amount ?: BigDecimal.ZERO)
+            }
         }
     }
 

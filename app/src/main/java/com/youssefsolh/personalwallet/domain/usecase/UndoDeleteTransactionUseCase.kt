@@ -39,7 +39,7 @@ class UndoDeleteTransactionUseCase @Inject constructor(
             transactionRepository.updateTransaction(
                 transaction.copy(isDeleted = false, updatedAt = System.currentTimeMillis())
             )
-            balanceUpdater.apply(transaction)
+            balanceUpdater.withoutOverdrawingGoals(transaction) { balanceUpdater.apply(transaction) }
             deletion.reopenedDebtId?.let { transactionRepository.settleDebt(it, transaction.id) }
             deletion.fee?.let { fees.putBack(it) }
         }

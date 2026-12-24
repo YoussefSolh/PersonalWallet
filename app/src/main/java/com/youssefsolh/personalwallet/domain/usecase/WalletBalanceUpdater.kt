@@ -137,6 +137,22 @@ class WalletBalanceUpdater @Inject constructor(
         to = transaction.toWalletId?.let { walletRepository.getWalletById(it) }
     )
 
+    /**
+     * Makes a [change] to the [transactions], and fails when it takes a savings goal below zero: there
+     * can't be less than nothing in one. To be asked around the whole change, because on the way
+     * there a balance may be anything. One that is below zero already, from a backup, may come nearer to it.
+     */
+    suspend fun <T> withoutOverdrawingGoals(vararg transactions: Transaction, change: suspend () -> T): T {
+        val ids = transactions.flatMap { listOfNotNull(it.fromWalletId, it.toWalletId) }.distinct()
+        val before = ids.mapNotNull { walletRepository.getWalletById(it) }.filter { it.isGoal }
+        val result = change()
+        for (goal in before) {
+            val balance = walletRepository.getWalletById(goal.id)?.balance ?: continue
+            if (balance.signum() < 0 && balance < goal.balance) throw DomainException(DomainError.MORE_THAN_IN_GOAL, "The goal would go below zero")
+        }
+        return result
+    }
+
     suspend fun apply(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE)
 
     suspend fun reverse(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE.negate())
