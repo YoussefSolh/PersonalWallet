@@ -311,7 +311,7 @@ class BackupViewModelTest {
 
     @Test
     fun `a setting that can't be kept says so, and does not close the app`() = runTest(testDispatcher) {
-        coEvery { scheduler.change(any(), any()) } throws IOException("No space left on device")
+        coEvery { scheduler.change(any(), any()) } throws IOException("The settings could not be renamed")
         viewModel.setFolderInterval(AutoBackupInterval.WEEKLY)
         advanceUntilIdle()
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.reminders_save_failed))

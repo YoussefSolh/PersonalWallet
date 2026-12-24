@@ -9,14 +9,14 @@
 
     <!-- The screen behind it, while there is no password -->
     <string name="backup_password_title">Contraseña de las copias</string>
-    <string name="backup_password_intro">Una copia de seguridad contiene todo lo que has introducido. Con una contraseña, ni Google ni quien encuentre el archivo pueden leerla.</string>
+    <string name="backup_password_intro">Una copia de seguridad contiene todo lo que has ingresado. Con una contraseña, ni Google ni quien encuentre el archivo pueden leerla.</string>
     <string name="backup_password_warning">Si olvidas la contraseña, nadie podrá abrir estas copias, ni siquiera quien hizo esta app.</string>
     <string name="backup_password_new">Contraseña</string>
     <string name="backup_password_again">Contraseña otra vez</string>
     <string name="backup_password_hint">Al menos %1$d caracteres. Unas cuantas palabras seguidas son fáciles de recordar y difíciles de adivinar.</string>
     <string name="backup_password_hint_number">Un número solo se descubre pronto probando. Las palabras son más seguras.</string>
     <string name="backup_password_keep">Anótala y guárdala en un lugar que no sea este dispositivo, o guárdala en tu administrador de contraseñas. Pero si es el de Google, Google podría abrir tus copias de Google Drive.</string>
-    <string name="backup_password_turn_on">Bloquear las copias nuevas</string>
+    <string name="backup_password_turn_on">Activar el bloqueo</string>
     <string name="backup_password_show">Mostrar contraseña</string>
     <string name="backup_password_hide">Ocultar contraseña</string>
 

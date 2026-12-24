@@ -23,9 +23,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -56,20 +58,17 @@ class BackupLockImpl(
     private val file = BackupLockFile(File(folder, "backup_lock"), vault)
     private val mutex = Mutex()
 
-    /** Counts the changes, so that whoever watches looks at the file again. */
-    private val changes = MutableStateFlow(0)
+    /** What the app has found out last, null before it has looked. */
+    private val found = MutableStateFlow<BackupLockState?>(null)
 
-    override val isOn: Flow<Boolean> = changes.map { file.exists }.distinctUntilChanged().flowOn(Dispatchers.IO)
+    /** Whether there is a lock takes no more than a look at the file. Its key does not matter here. */
+    override val isOn: Flow<Boolean> =
+        found.map { if (it == null) file.exists else it != BackupLockState.OFF }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    override val state: Flow<BackupLockState> = changes.map {
-        mutex.withLock {
-            when {
-                !file.exists -> BackupLockState.OFF
-                resultOf { readPatiently() }.isSuccess -> BackupLockState.ON
-                else -> BackupLockState.NEEDS_PASSWORD
-            }
-        }
-    }.distinctUntilChanged().flowOn(Dispatchers.IO)
+    override val state: Flow<BackupLockState> = flow {
+        mutex.withLock { if (file.exists) resultOf { readPatiently() } else found.value = BackupLockState.OFF }
+        emitAll(found.filterNotNull())
+    }.flowOn(Dispatchers.IO)
 
     override val askAgainAt: Flow<Long?> =
         combine(isOn, settings.data) { isOn, stored -> if (isOn) stored[ASK_AT] ?: 0L else null }.distinctUntilChanged()
@@ -77,9 +76,8 @@ class BackupLockImpl(
     override suspend fun seal(out: OutputStream): OutputStream = mutex.withLock {
         withContext(Dispatchers.IO) {
             if (!file.exists) return@withContext out
-            val lock = resultOf { readPatiently() }.getOrElse { problem ->
-                changes.update { it + 1 }
-                throw DomainException(DomainError.BACKUP_LOCK_NEEDS_PASSWORD, "The key for locking backups can't be read", problem)
+            val lock = resultOf { readPatiently() }.getOrElse {
+                throw DomainException(DomainError.BACKUP_LOCK_NEEDS_PASSWORD, "The key for locking backups can't be read", it)
             }
             LockedCopy.seal(out, lock.header, lock.key)
         }
@@ -89,16 +87,23 @@ class BackupLockImpl(
     private suspend fun readPatiently(): BackupLockFile.Lock {
         for (milliseconds in pausesMs) {
             try {
-                return file.read()
+                return read()
             } catch (e: IOException) {
-                throw e
+                break
             } catch (e: Exception) {
                 Log.w(TAG, "The key for locking backups can't be read yet", e)
                 delay(milliseconds)
             }
         }
-        return file.read()
+        return try {
+            read()
+        } catch (e: Exception) {
+            found.value = BackupLockState.NEEDS_PASSWORD
+            throw e
+        }
     }
+
+    private fun read(): BackupLockFile.Lock = file.read().also { found.value = BackupLockState.ON }
 
     override fun isLocked(stream: BufferedInputStream): Boolean = LockedCopy.isLocked(stream)
 
@@ -115,7 +120,10 @@ class BackupLockImpl(
     override suspend fun turnOn(password: CharArray) = withContext(NonCancellable) {
         // A key of its own for every password: who knows an old one can't open what came after it
         val key = ByteArray(PasswordKey.KEY_BYTES).also { SecureRandom().nextBytes(it) }
-        val header = withContext(Dispatchers.Default) { LockedCopy.Header.create(password, key, rounds) }
+        val header = withContext(Dispatchers.Default) {
+            LockCheck.run()
+            LockedCopy.Header.create(password, key, rounds)
+        }
         askIn(FIRST_QUESTION_MS)
         store(BackupLockFile.Lock(header, key))
         onNewPassword()
@@ -123,15 +131,15 @@ class BackupLockImpl(
 
     override suspend fun turnOff() {
         mutex.withLock { withContext(Dispatchers.IO) { file.delete() } }
+        found.value = BackupLockState.OFF
         settings.edit { it.remove(ASK_AT) }
-        changes.update { it + 1 }
     }
 
     override suspend fun confirm(password: CharArray): Boolean {
         val header = withContext(Dispatchers.IO) { file.readHeader() } ?: return false
         val key = withContext(Dispatchers.Default) { header.keyFor(password) } ?: return false
         askIn(NEXT_QUESTION_MS)
-        val isLost = withContext(Dispatchers.IO) { resultOf { file.read() }.isFailure }
+        val isLost = withContext(Dispatchers.IO) { resultOf { read() }.isFailure }
         // Computers get faster. The password is only here now, so this is the moment to keep up with them
         val isWeak = header.rounds < rounds
         if (isWeak) {
@@ -146,7 +154,7 @@ class BackupLockImpl(
 
     private suspend fun store(lock: BackupLockFile.Lock) {
         mutex.withLock { withContext(Dispatchers.IO) { file.write(lock) } }
-        changes.update { it + 1 }
+        found.value = BackupLockState.ON
     }
 
     private suspend fun askIn(milliseconds: Long) {

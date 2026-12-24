@@ -17,7 +17,7 @@
     <string name="backup_password_hint">At least %1$d characters. A few words in a row are easy to remember and hard to guess.</string>
     <string name="backup_password_hint_number">A number alone is quickly found by trying. Words are safer.</string>
     <string name="backup_password_keep">Write it down and keep it somewhere other than on this device, or save it in your password manager. If that is Google\'s, though, Google could open your backups in Google Drive.</string>
-    <string name="backup_password_turn_on">Lock new backups</string>
+    <string name="backup_password_turn_on">Turn on the lock</string>
     <string name="backup_password_show">Show password</string>
     <string name="backup_password_hide">Hide password</string>
 

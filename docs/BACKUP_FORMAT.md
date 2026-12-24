@@ -106,7 +106,7 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
 
 - Amounts and rates are texts such as `"12.50"`, so that no program rounds them.
 - Times are milliseconds since 1 January 1970, UTC.
-- Records refer to each other by `id`. An entry has the category in `categoryId` and its wallets in `fromWalletId` and
-  `toWalletId`.
+- Records refer to each other by `id`. A transaction has its category in `categoryId` and its wallets in `fromWalletId`
+  and `toWalletId`.
 - With `isDeleted`, a record has been deleted and is only kept for a while.
 - A program should skip what it does not know. Newer versions of the app add to the records.

@@ -9,6 +9,14 @@
     <string name="open_source_title">Licencias de código abierto</string>
     <string name="open_source_hint">El software que contiene esta app</string>
 
+    <string name="help_mistake_question">Ingresé algo mal. ¿Cómo lo corrijo?</string>
+    <string name="help_mistake_answer">Toca la transacción en la lista. Allí puedes editarla o eliminarla. Justo después de guardar o eliminar, “%1$s”, en la parte inferior de la pantalla, lo revierte.</string>
+    <string name="help_balance_question">El saldo de una billetera no es correcto. ¿Qué hago?</string>
+    <string name="help_balance_answer">Abre la billetera, elige “%1$s” en su menú e ingresa cuánto hay de verdad. La app anota la diferencia como ajuste de saldo. No cuenta como ingreso ni como gasto.</string>
+    <string name="help_budget_question">¿Para qué sirve un presupuesto y cómo empiezo?</string>
+    <string name="help_budget_answer">Un presupuesto es un límite para lo que gastas, en una categoría o en todas. Lo agregas en “%1$s”. La app muestra cuánto te queda y cuánto es por día. Si lo superas, ves por cuánto. No se bloquea nada.</string>
+    <string name="help_bill_question">¿Qué diferencia hay entre una factura y una transacción recurrente?</string>
+    <string name="help_bill_answer">Las dos se repiten, como el alquiler o el sueldo, y las agregas una sola vez en “%1$s”. Una transacción recurrente se agrega sola en su fecha. Si activas “%2$s”, es una factura: ese día la app te pregunta, y puedes cambiar el importe u omitirla.</string>
     <string name="help_backup_question">¿Cómo mantengo mis datos a salvo?</string>
     <string name="help_backup_answer">Tus datos solo están en este dispositivo, así que crea copias de seguridad. En “%2$s”, en %1$s, puedes guardar una en una carpeta, en un archivo o en tu propio Google Drive. La app también crea copias por sí sola si lo activas ahí. Una copia en este mismo dispositivo no sirve si lo pierdes, así que guarda también una en otro lugar.</string>
     <string name="help_phone_question">¿Cómo me cambio a un teléfono nuevo?</string>
@@ -36,11 +44,14 @@
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Un inicio nuevo: lo que gastaste este mes, lo que vence pronto y todas las transacciones en su propia pestaña.</item>
+        <item>Anotar es más rápido: un importe, un toque en una categoría y “Guardar”. Lo que ingresas a menudo se te sugiere.</item>
         <item>Cualquier moneda del mundo. Búscala por nombre, código o país.</item>
         <item>Metas de ahorro: aparta dinero para algo y mira cuánto falta.</item>
         <item>Presupuestos para una semana, para dos semanas o para todos tus gastos. Tu mes puede empezar en tu día de pago.</item>
         <item>Recordatorios de facturas y deudas. La app también puede preguntarte antes de agregar una factura.</item>
+        <item>Fotos de los recibos, hasta cinco por transacción o deuda. Se guardan cifradas en tu teléfono.</item>
         <item>Trae tu historial desde otra app o desde tu banco. Verás todo antes de agregarlo.</item>
+        <item>Ya no hace falta una cuenta. Tus datos pertenecen a tu teléfono, y Google Drive es solo para copias de seguridad, si quieres.</item>
         <item>La app puede guardar copias de seguridad en una carpeta por sí sola, también con las fotos, y te avisa cuando no hay ninguna.</item>
         <item>Las copias de seguridad se pueden bloquear con una contraseña que solo conoces tú.</item>
         <item>Ayuda: respuestas a preguntas frecuentes, en Ajustes.</item>

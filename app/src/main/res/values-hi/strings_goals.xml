@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">बचत के लक्ष्य</string>
-    <string name="goals_show_all">बचत के सभी लक्ष्य</string>
     <string name="goals_put_aside">अलग रखी रकम</string>
     <string name="goals_empty_title">अभी बचत का कोई लक्ष्य नहीं है</string>
     <string name="goals_empty_message">छुट्टियों, नए फ़ोन या मुश्किल वक़्त के लिए पैसे अलग रखें। ये पैसे कुल बैलेंस में गिने जाते हैं, लेकिन रोज़ के वॉलेट से अलग रहते हैं।</string>

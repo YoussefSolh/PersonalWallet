@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.annotation.StringRes
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.photos.isStorageFull
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
@@ -80,8 +81,8 @@ fun DomainError.messageRes(): Int = when (this) {
 
 /**
  * The one place a failure becomes text for the user. Exception messages are never
- * shown: a known [DomainError] gets its own sentence, connection problems get theirs,
- * and anything else gets [fallback], which should say what the user was trying to do
+ * shown: a known [DomainError] gets its own sentence, connection problems and a full phone
+ * get theirs, and anything else gets [fallback], which should say what the user was trying to do
  * ("Couldn't save the transaction").
  */
 fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiText {
@@ -91,6 +92,8 @@ fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiTex
         return UiText.Resource(it.error.messageRes())
     }
     if (isConnectionProblem()) return UiText.Resource(R.string.error_network)
+    // Whatever could not be saved: only making room helps, and trying again does not
+    if (isStorageFull()) return UiText.Resource(R.string.error_storage_full)
     return UiText.Resource(fallback)
 }
 
@@ -98,8 +101,8 @@ fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiTex
 private fun Throwable.causes(): List<Throwable> = generateSequence(this) { it.cause }.take(8).toList()
 
 /**
- * The connection itself failed. Other I/O errors (a file that cannot be written, a full
- * disk) are not the network's fault and get the caller's own message.
+ * The connection itself failed. Other I/O errors, such as a file that cannot be written,
+ * are not the network's fault.
  */
 fun Throwable.isConnectionProblem(): Boolean = causes().any {
     it is UnknownHostException || it is SocketException || it is SocketTimeoutException || it is SSLException

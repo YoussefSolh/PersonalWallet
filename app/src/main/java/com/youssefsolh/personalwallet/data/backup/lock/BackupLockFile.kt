@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.backup.lock
 import com.youssefsolh.personalwallet.data.local.KeyVault
 import com.youssefsolh.personalwallet.data.local.replaceSafely
 import com.youssefsolh.personalwallet.data.local.toHex
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import java.io.File
 import java.io.IOException
 import java.security.GeneralSecurityException
@@ -48,6 +49,8 @@ internal class BackupLockFile(private val file: File, private val vault: KeyVaul
     fun readHeader(): LockedCopy.Header? = try {
         if (exists) headerIn(contentOf(file)) else null
     } catch (e: IOException) {
+        null
+    } catch (e: DomainException) {
         null
     }
 

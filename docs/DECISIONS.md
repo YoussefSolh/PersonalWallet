@@ -16,6 +16,7 @@ fine, but it should be made on purpose.
 - **Two currencies with the same symbol** are both shown with a longer one: US$ and CA$.
 - **A balance and its transaction change together** in one database transaction, or not at all.
 - **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
+  Only a wallet without any transactions simply starts with what is entered.
 - **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
   missing ones and never overwrites a rate that is already there.
 - **A currency can be used without an exchange rate.** Nothing is ever counted one to one: what is
@@ -144,6 +145,9 @@ fine, but it should be made on purpose.
 - **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
   store, and puts it into each backup, locked with the password. When the key store loses it, the
   app makes no backup at all rather than a readable one. It says so on Home and asks for the password.
+- **The phone is tried first.** Its encryption comes from its maker, and a mistake in it would only
+  show when a backup is needed on another phone. So before a password is accepted, the app opens a
+  small backup that was locked elsewhere, and locks and opens one of its own.
 - **A new password comes with a new key**, so whoever knows the old one can't open what is made
   later. Older backups keep theirs. The old password is not needed to change it or to turn the lock
   off: who holds the unlocked app sees everything anyway, and who has forgotten the password needs

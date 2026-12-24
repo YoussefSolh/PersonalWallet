@@ -293,8 +293,8 @@
     <string name="reports_categories_empty">لا إنفاق في هذه الفترة.</string>
     <plurals name="reports_category_detail">
         <item quantity="zero">%1$s من الإنفاق · %2$d معاملة</item>
-        <item quantity="one">%1$s من الإنفاق · معاملة واحدة (%2$d)</item>
-        <item quantity="two">%1$s من الإنفاق · معاملتان (%2$d)</item>
+        <item quantity="one">%1$s من الإنفاق · معاملة واحدة</item>
+        <item quantity="two">%1$s من الإنفاق · معاملتان</item>
         <item quantity="few">%1$s من الإنفاق · %2$d معاملات</item>
         <item quantity="many">%1$s من الإنفاق · %2$d معاملة</item>
         <item quantity="other">%1$s من الإنفاق · %2$d معاملة</item>
@@ -579,7 +579,14 @@
     <string name="recurring_load_failed">تعذّر تحميل معاملاتك المتكررة.</string>
     <string name="recurring_add">إضافة معاملة متكررة</string>
     <string name="recurring_backlog_title">إضافة المعاملات السابقة؟</string>
-    <string name="recurring_backlog_message">التاريخ الذي اخترته في الماضي. عدد المعاملات التي ستُضاف فورًا عن المواعيد منذ ذلك الحين: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="zero">التاريخ الذي اخترته مضى. لن تُضاف أي معاملة الآن.</item>
+        <item quantity="one">التاريخ الذي اخترته مضى، لذلك تُضاف معاملة واحدة الآن.</item>
+        <item quantity="two">التاريخ الذي اخترته مضى، لذلك تُضاف معاملتان الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+        <item quantity="few">التاريخ الذي اخترته مضى، لذلك تُضاف %1$d معاملات الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+        <item quantity="many">التاريخ الذي اخترته مضى، لذلك تُضاف %1$d معاملة الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+        <item quantity="other">التاريخ الذي اخترته مضى، لذلك تُضاف %1$d معاملة الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">إضافتها</string>
     <string name="recurring_edit">تعديل المعاملة المتكررة</string>
     <string name="recurring_submit">إضافة</string>

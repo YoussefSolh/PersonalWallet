@@ -27,6 +27,10 @@
     <string name="home_latest">Dernières transactions</string>
     <string name="home_first_title">Notez votre première dépense</string>
     <string name="home_first_message">Il suffit du montant et de ce à quoi il a servi. Dans quelques jours, vous verrez ici où va votre argent.</string>
+    <string name="home_first_balance">Saisir ce que vous avez maintenant</string>
+    <string name="notice_below_zero_title">« %1$s » est en dessous de zéro</string>
+    <string name="notice_below_zero_text">S\'il contenait de l\'argent avant votre première transaction, saisissez combien il contient maintenant.</string>
+    <string name="notice_below_zero_action">Saisir le solde</string>
     <string name="cd_notice_close">Fermer cet avis</string>
 
     <!-- Whether a wallet counts in the total balance -->

@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">أهداف الادخار</string>
-    <string name="goals_show_all">كل أهداف الادخار</string>
     <string name="goals_put_aside">المبلغ المدّخر</string>
     <string name="goals_empty_title">لا توجد أهداف ادخار بعد</string>
     <string name="goals_empty_message">ادّخر لعطلة أو لهاتف جديد أو لوقت الحاجة. يبقى المبلغ ضمن إجمالي رصيدك، لكنه منفصل عن محافظك اليومية.</string>
