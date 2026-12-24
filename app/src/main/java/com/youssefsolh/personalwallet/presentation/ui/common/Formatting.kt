@@ -55,8 +55,8 @@ fun formatSignedMoney(amount: BigDecimal, unit: MoneyUnit, incoming: Boolean): S
     unlessHidden { MoneyFormatter.formatSigned(amount, unit, incoming) }
 
 /**
- * An amount that is never hidden, because it says nothing about the user's money: an example, or
- * what comes of a number that is being typed right now.
+ * An amount that is never hidden: an example, what comes of a number that is being typed right now,
+ * or one in a message that somebody else has to read.
  */
 fun formatOpenly(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
 

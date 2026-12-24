@@ -64,12 +64,16 @@ class InMemoryWalletStore {
             val walletSnapshot = LinkedHashMap(wallets)
             val transactionSnapshot = LinkedHashMap(transactions)
             val recurringSnapshot = LinkedHashMap(recurring)
+            val debtSnapshot = LinkedHashMap(personDebts)
+            val paymentSnapshot = LinkedHashMap(debtPayments)
             try {
                 return block()
             } catch (e: Throwable) {
                 wallets.clear(); wallets.putAll(walletSnapshot)
                 transactions.clear(); transactions.putAll(transactionSnapshot)
                 recurring.clear(); recurring.putAll(recurringSnapshot)
+                personDebts.clear(); personDebts.putAll(debtSnapshot)
+                debtPayments.clear(); debtPayments.putAll(paymentSnapshot)
                 throw e
             }
         }

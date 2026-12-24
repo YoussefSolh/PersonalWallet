@@ -123,7 +123,9 @@ fun TransactionRow(
         onClick = onClick,
         modifier = modifier,
         subtitle = where.joinToString(" · "),
-        more = more,
+        details = more?.let {
+            { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        },
         amountColor = amountColor(row),
         note = date ?: arrivedText(row),
         marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),

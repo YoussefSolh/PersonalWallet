@@ -23,6 +23,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.left.LeftOverview
@@ -53,6 +54,14 @@ import com.youssefsolh.personalwallet.presentation.left.LeftActions
 import com.youssefsolh.personalwallet.presentation.left.LeftCard
 import com.youssefsolh.personalwallet.presentation.left.LeftContent
 import com.youssefsolh.personalwallet.presentation.left.LeftUiState
+import com.youssefsolh.personalwallet.presentation.people.PersonActions
+import com.youssefsolh.personalwallet.presentation.people.PersonContent
+import com.youssefsolh.personalwallet.presentation.people.PersonNavigation
+import com.youssefsolh.personalwallet.presentation.people.PersonPaymentActions
+import com.youssefsolh.personalwallet.presentation.people.PersonPaymentContent
+import com.youssefsolh.personalwallet.presentation.people.PersonPaymentUiState
+import com.youssefsolh.personalwallet.presentation.people.PersonUiState
+import com.youssefsolh.personalwallet.presentation.people.StatementWords
 import com.youssefsolh.personalwallet.presentation.planning.PlanningContent
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
 import com.youssefsolh.personalwallet.presentation.ui.chart.IncomeExpenseChart
@@ -80,6 +89,7 @@ import com.youssefsolh.personalwallet.screenshot.DeletedSamples
 import com.youssefsolh.personalwallet.screenshot.GoalSampleData
 import com.youssefsolh.personalwallet.screenshot.HomeSamples
 import com.youssefsolh.personalwallet.screenshot.LeftSamples
+import com.youssefsolh.personalwallet.screenshot.PeopleSamples
 import com.youssefsolh.personalwallet.screenshot.PlanningSampleData
 import com.youssefsolh.personalwallet.screenshot.SampleData
 import com.youssefsolh.personalwallet.screenshot.TimesSamples
@@ -194,9 +204,12 @@ class HiddenAmountsTest {
         "Debts" to {
             DebtListContent(
                 state = SampleData.debts, people = SampleData.personDebts, actions = DebtListActions(),
-                onNavigateBack = {}, onAddDebt = {}, onOpenDebt = {}
+                onNavigateBack = {}, onAddDebt = {}, onOpenPerson = {}
             )
         },
+        "All debts with one person" to { Person(PeopleSamples.person) },
+        "Debts with one person in several currencies" to { Person(PeopleSamples.personSeveralCurrencies) },
+        "Settling up" to { Payment(PeopleSamples.settleUp) },
         "A debt" to { PersonDebtContent(SampleData.personDebt, PersonDebtActions(), onNavigateBack = {}, onEdit = {}) },
         "Goals" to { GoalsContent(GoalSampleData.list, onNavigateBack = {}, onAddGoal = {}, onOpenGoal = {}, onRetry = {}) },
         "A goal" to { Goal(GoalSampleData.detail) },
@@ -218,6 +231,12 @@ class HiddenAmountsTest {
 
     @Composable
     private fun Reports(state: ReportsUiState) = ReportsContent(state, ReportsActions())
+
+    @Composable
+    private fun Person(state: PersonUiState) = PersonContent(state, PersonActions(), PersonNavigation())
+
+    @Composable
+    private fun Payment(state: PersonPaymentUiState) = PersonPaymentContent(state, PersonPaymentActions(), onNavigateBack = {})
 
     @Composable
     private fun Goal(state: GoalUiState) = GoalContent(state, GoalActions(), GoalNavigation())
@@ -308,6 +327,25 @@ class HiddenAmountsTest {
         assertThat(texts()).contains("••• less than what you marked")
     }
 
+    @Test
+    fun `on the page for a payment only the amount in its field is left`() {
+        setHidden(true)
+        show("A payment for several debts") { Payment(PeopleSamples.payment) }
+        assertThat(texts().withDigits()).containsExactly("100")
+        assertThat(texts().filter { HIDDEN_AMOUNT in it }).isNotEmpty()
+    }
+
+    /** It is for somebody else, who could do nothing with dots. */
+    @Test
+    fun `a summary that is sent to somebody has its amounts`() {
+        setHidden(true)
+        val statement = PeopleSamples.statement
+        val words = StatementWords(ApplicationProvider.getApplicationContext(), statement.units)
+        val text = words.textOf(words.linesOf(statement.statement!!))
+        assertThat(text).contains("$")
+        assertThat(text).doesNotContain(HIDDEN_AMOUNT)
+    }
+
     // For screen readers
 
     /** What a screen reader says for everything in all windows, a description before a text. */
@@ -386,7 +424,7 @@ class HiddenAmountsTest {
             """^20\d\d$""",
             """\d{1,2}:\d{2}""",
             """Days before pay day: \d+ of \d+""",
-            """\b\d+ (of \d+ done|times?|transactions?|days?|active|settled|finished|more( days?)?)\b""",
+            """\b\d+ (of \d+ done|times?|transactions?|days?|active|settled|finished|more( days?)?|open debts?|earlier (payments?|debts?)|people|person)\b""",
             // On the button for the filters
             """^\d$"""
             // The spaces around the dash of a date are narrower than others

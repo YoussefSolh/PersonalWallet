@@ -41,6 +41,28 @@ fine, but it should be made on purpose.
 
 - A debt with a person is a record of its own, with part payments, and is never counted as
   income or spending. Its amount, wallet and date are fixed after saving: delete and add it again.
+- **People are known by their names alone.** There is no list of them, and the app does not read the
+  contacts. Spaces, upper and lower case, and characters nobody can see make no difference. Nothing
+  else is guessed: accents and initials count, because two people must never be thrown together.
+- **A name can be corrected in all debts at once.** That also puts two spellings together. The app
+  asks before it does so with somebody who has debts already, because it can't be taken apart again.
+- **The sum with a person** is the difference of both directions. Debts in one currency are added up
+  as they are. Several are converted at the saved exchange rates, and what has no rate is left out and
+  named.
+- **One payment for several debts** goes to what is due first, then to what has no due date, the
+  oldest first. Each currency and each direction is on its own. What goes to which debt is shown
+  before it is saved, and more than what is open is refused.
+- **Each debt gets a transaction of its own** for its part of such a payment, so the part can still be
+  deleted alone. They are saved together or not at all, and "Undo" takes back all of them.
+- **Settling up** sets off what both owe each other, only when the user asks for it and only within
+  one currency. That part is recorded as paid without a wallet. Only the difference goes through
+  one, because only that money has changed hands.
+- **The summary for the other person** says neither "you" nor "I", so it is right for whoever reads it,
+  and no language has to choose between a polite and a familiar "you". Amounts stay in their own
+  currency: which one the user counts in, and at which rates, is nobody else's business. It is short
+  enough for a messenger: about thirty lines, with what is older summed up at the beginning.
+- **The user sees the summary before it leaves**, and can leave out settled debts and descriptions. The
+  picture of it is drawn the same way on every phone, on white.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 

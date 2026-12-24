@@ -52,8 +52,8 @@ fun MoneyRow(
     subtitle: String? = null,
     /** More than one where a line has something to explain. */
     subtitleLines: Int = 1,
-    /** One more line for something out of the ordinary. */
-    more: String? = null,
+    /** More below the title than the one line of a [subtitle]. The line is higher then. */
+    details: (@Composable () -> Unit)? = null,
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     /** Something small below the amount. */
     note: String? = null,
@@ -105,15 +105,16 @@ fun MoneyRow(
                         )
                     }
                 }
-                listOfNotNull(subtitle?.ifEmpty { null }, more).forEach { line ->
+                if (!subtitle.isNullOrEmpty()) {
                     Text(
-                        text = line,
+                        text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (isLarge) Int.MAX_VALUE else subtitleLines,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                details?.invoke()
                 if (isLarge) Amount(amount, amountColor, note, Alignment.Start)
             }
             if (!isLarge) Amount(amount, amountColor, note, Alignment.End)

@@ -49,6 +49,13 @@ What each version means for the people who use the app. The form follows
   on, they show no names and no amounts.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
   a backup to a file contains them.
+- Everybody you have debts with has a page: what is open all in all, the debts with their payments, and
+  a new debt with one tap. The name can be corrected in all debts at once.
+- One payment can go to several debts. You see which ones it pays back before you save it, and you can
+  undo it. "Settle up" sets off what you owe each other, so that only the difference is paid.
+- A summary of the debts with somebody can be sent to them, as text or as a picture. You see it first,
+  and nothing else about you is in it.
+- Names you have used before are suggested for a new debt. The app does not read your contacts.
 - Help in the settings: answers to common questions, from a wrong entry to a new phone, what is new
   in each version, and a way to write to the maker of the app.
 - If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
@@ -74,7 +81,9 @@ What each version means for the people who use the app. The form follows
   any more; it can be undone.
 - Settings are behind the gear on Home. Budgets, recurring transactions and debts are in the new
   Planning tab. When the phone is turned, the tabs are at the side.
-- Debts with people are kept apart from transfers between your own wallets.
+- Debts with people are kept apart from transfers between your own wallets, and the list has one line
+  for each person.
+- Deleting the payment of a debt can be undone, so the app doesn't ask first any more.
 - Screens change faster.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
