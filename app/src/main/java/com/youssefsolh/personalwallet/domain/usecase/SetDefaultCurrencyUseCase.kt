@@ -57,7 +57,7 @@ class SetDefaultCurrencyUseCase @Inject constructor(
                         currency.isDefault -> currency.copy(
                             exchangeRateToDefault = rebase(currency, factor),
                             isDefault = false,
-                            isManualRate = newDefault.isManualRate,
+                            isManualRate = false,
                             lastRateUpdate = fetched
                         )
 

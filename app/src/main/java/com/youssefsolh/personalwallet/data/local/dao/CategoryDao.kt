@@ -13,7 +13,7 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE userId = :userId OR userId = 'default' ORDER BY isDefault DESC, name ASC")
     fun getAllCategoriesIncludingDeleted(userId: String): Flow<List<CategoryEntity>>
 
-    @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND type = :type AND isDeleted = 0 ORDER BY isDefault DESC, name ASC")
+    @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND type = :type ORDER BY isDefault DESC, name ASC")
     fun getCategoriesByType(userId: String, type: String): Flow<List<CategoryEntity>>
 
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND id = :id AND isDeleted = 0")

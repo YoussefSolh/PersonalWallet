@@ -52,7 +52,7 @@ class ListTransactionsUseCase @Inject constructor(
         attachmentRepository.observeRecordsWithPhotos()
     ) { transactions, categories, wallets, currencies, withPhotos ->
         ListBuilder(filter.walletId, categories, wallets, currencies, withPhotos)
-            .build(transactions, zone, hasMore = limit != null && transactions.size >= limit)
+            .build(transactions, zone, hasMore = limit != null && transactions.size > limit)
     }
 }
 

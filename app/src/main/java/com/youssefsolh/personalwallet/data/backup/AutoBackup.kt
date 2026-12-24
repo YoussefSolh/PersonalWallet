@@ -148,7 +148,7 @@ object AutoBackupRule {
         if (walletCount == 0) return false
         // The system may run the work a little early; a backup made by hand counts as well
         val interval = TimeUnit.DAYS.toMillis(settings.interval.days)
-        return lastBackup == null || now - lastBackup >= interval - interval / 4 || lastBackup > now
+        return lastBackup == null || now - lastBackup >= interval || lastBackup > now
     }
 }
 

@@ -90,7 +90,7 @@ class GoalFormViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
-            resultOf { periods = getPeriods() }
+            resultOf { getPeriods(); periods = Periods() }
             change { it }
         }
         if (goalId == null) restoreForm() else load(goalId)

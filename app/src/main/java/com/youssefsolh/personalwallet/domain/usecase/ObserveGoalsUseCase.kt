@@ -58,7 +58,7 @@ class ObserveGoalsUseCase @Inject constructor(
             ) { wallets, currencies, periods ->
                 Triple(wallets.filter { it.isGoal }, currencies, periods)
             }.flatMapLatest { (goals, currencies, periods) ->
-                histories(goals).map { overview(goals, it, currencies, periods, now()) }
+                histories(goals).map { overview(goals, it, currencies, Periods().also { periods.week(0) }, now()) }
             }
         )
     }

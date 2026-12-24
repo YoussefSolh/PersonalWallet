@@ -66,7 +66,7 @@ data class ListFilters(
             textCategoryIds = if (wanted.isEmpty()) {
                 emptySet()
             } else {
-                categories.filter { nameOf(it).forSearch().contains(wanted) }.map { it.id }.toSet()
+                categories.filter { nameOf(it).contains(text, ignoreCase = true) }.map { it.id }.toSet()
             },
             type = type,
             walletId = walletId,

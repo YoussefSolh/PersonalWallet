@@ -55,6 +55,7 @@ fun leaving(open: () -> Unit): Boolean = try {
     true
 } catch (e: ActivityNotFoundException) {
     Log.w("AppLock", "No app for this", e)
+    AppLock.expectReturn()
     false
 }
 

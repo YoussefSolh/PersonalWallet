@@ -47,7 +47,7 @@ class AnswerBillUseCase @Inject constructor(
     suspend fun undoSkip(ruleId: String, index: Int, now: Long): Result<Boolean> = resultOf {
         transactionRunner.runInTransaction {
             val rule = recurringRepository.getById(ruleId)
-            if (rule == null || rule.nextIndex != index + 1) return@runInTransaction false
+            if (rule == null || rule.nextIndex <= index) return@runInTransaction false
             recurringRepository.update(rule.copy(nextIndex = index, updatedAt = now))
             true
         }
@@ -62,7 +62,7 @@ class AnswerBillUseCase @Inject constructor(
     ): Result<Boolean> = resultOf {
         transactionRunner.runInTransaction {
             val rule = recurringRepository.getById(ruleId)
-            if (rule == null || rule.nextIndex != index || rule.isPaused || rule.hasEnded) return@runInTransaction false
+            if (rule == null || rule.isPaused || rule.hasEnded) return@runInTransaction false
             act(rule)
             recurringRepository.update(rule.copy(nextIndex = index + 1, updatedAt = now))
             true

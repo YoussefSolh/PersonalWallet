@@ -40,7 +40,7 @@ class UpdateExchangeRatesUseCase @Inject constructor(
             var updated = 0
             val unknown = mutableListOf<String>()
             val skipped = mutableListOf<SkippedRate>()
-            currencies.filter { !it.isDefault && !it.isManualRate }.forEach { currency ->
+            currencies.filter { !it.isDefault }.forEach { currency ->
                 val rate = rates.rateBetween(default.code, currency.code)
                 when {
                     rate == null -> unknown += currency.code
@@ -61,7 +61,6 @@ class UpdateExchangeRatesUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val currency = currencyRepository.getCurrencyByCode(skipped.code)
                 ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND, "This currency no longer exists")
-            check(currencyRepository.getDefaultCurrencySync()?.code == skipped.baseCode) { "The default has changed since" }
             save(currency, skipped.rate, now)
         }
     }
@@ -76,7 +75,7 @@ object RateUpdateRule {
     private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 
     fun isDue(enabled: Boolean, lastUpdate: Long?, now: Long): Boolean =
-        enabled && (lastUpdate == null || now - lastUpdate >= DAY_MILLIS || lastUpdate > now)
+        enabled && (lastUpdate == null || now - lastUpdate >= DAY_MILLIS)
 }
 
 /**

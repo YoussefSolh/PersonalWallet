@@ -57,7 +57,7 @@ internal class TransactionQuery(private val userId: String, private val filter: 
      */
     private fun patternFor(text: String): String =
         text.take(MAX_SEARCH_LENGTH).toList().joinToString("", prefix = "*", postfix = "*") { char ->
-            val forms = char.sameInSearch()
+            val forms = setOf(char, char.lowercaseChar(), char.uppercaseChar())
             if (forms.size > 1 || char in "*?[") forms.joinToString("", prefix = "[", postfix = "]") else char.toString()
         }
 

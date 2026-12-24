@@ -68,7 +68,6 @@ class WalletBalanceUpdater @Inject constructor(
             },
             originalCurrency = stored.originalCurrency,
             defaultCurrency = stored.defaultCurrency,
-            exchangeRate = stored.exchangeRate,
             amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency, decimalsOf(stored.defaultCurrency))
         )
     }

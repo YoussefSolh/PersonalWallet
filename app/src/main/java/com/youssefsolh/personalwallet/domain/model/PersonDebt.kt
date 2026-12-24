@@ -49,5 +49,5 @@ data class PersonDebtWithPayments(
     val remaining: BigDecimal get() = debt.amount - paid
     val isSettled: Boolean get() = remaining.signum() <= 0
 
-    fun isOverdue(now: Long): Boolean = !isSettled && debt.dueDate != null && debt.dueDate < now
+    fun isOverdue(now: Long): Boolean = !isSettled && debt.dueDate != null && debt.dueDate <= now + 86_400_000
 }

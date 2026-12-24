@@ -88,7 +88,7 @@ class AttachmentRepositoryImpl @Inject constructor(
 
     private suspend fun insert(photo: Attachment) = transactionRunner.runInTransaction {
         val ownerId = owner.id()
-        if (dao.countForRecord(ownerId, photo.recordId) >= AttachmentRepository.MAX_PER_RECORD) {
+        if (dao.countForRecord(ownerId, photo.recordId) > AttachmentRepository.MAX_PER_RECORD) {
             throw DomainException(DomainError.TOO_MANY_PHOTOS, "There is no room for another photo")
         }
         dao.insert(photo.toEntity(ownerId))
@@ -129,7 +129,7 @@ class AttachmentRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearAway(now: Long) {
-        dao.deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
+        dao.deleteWithoutRecord(addedBefore = now)
         deleteUnneededFiles()
         withContext(Dispatchers.IO) { inbox.clear(writtenBefore = now - DAY_MILLIS) }
     }

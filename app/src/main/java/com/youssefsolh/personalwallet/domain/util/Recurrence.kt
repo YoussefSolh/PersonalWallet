@@ -34,7 +34,7 @@ object Recurrence {
         zone: TimeZone = TimeZone.getDefault()
     ): Int {
         var index = from
-        while (date(start, frequency, index, zone) <= moment) index++
+        while (date(start, frequency, index, zone) < moment) index++
         return index
     }
 }

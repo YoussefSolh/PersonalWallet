@@ -158,7 +158,7 @@ class StartupViewModel @Inject constructor(
             // There was no connection, or the app was left before the answer came: ask again next time.
             // After any other failure asking again today would change nothing
             if (e is CancellationException || e.isConnectionProblem()) {
-                withContext(NonCancellable) { userPreferences.setRatesTriedAt(lastTry) }
+                userPreferences.setRatesTriedAt(lastTry)
             }
             throw e
         }

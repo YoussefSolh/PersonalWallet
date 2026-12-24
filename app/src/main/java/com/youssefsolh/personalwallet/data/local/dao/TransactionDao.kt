@@ -23,7 +23,7 @@ interface TransactionDao {
     @Query("""
         SELECT EXISTS(
             SELECT 1 FROM transactions WHERE userId = :userId
-            AND (fromWalletId = :walletId OR toWalletId = :walletId) AND isDeleted = 0
+            AND (fromWalletId = :walletId OR toWalletId = :walletId)
         )
     """)
     suspend fun hasTransactions(userId: String, walletId: String): Boolean
@@ -57,7 +57,7 @@ interface TransactionDao {
 
     @Query("""
         SELECT * FROM transactions
-        WHERE userId = :userId AND isDeleted = 0
+        WHERE userId = :userId
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
     """)
@@ -79,7 +79,7 @@ interface TransactionDao {
 
     @Query("""
         UPDATE transactions SET isDeleted = 1, updatedAt = :timestamp
-        WHERE userId = :userId AND isDeleted = 0
+        WHERE :userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND (fromWalletId = :walletId OR toWalletId = :walletId)
     """)

@@ -49,7 +49,7 @@ class CheckBalancesUseCase @Inject constructor(
 
     /** The balance is right: what the history can't explain was there from the start. */
     suspend fun keepBalance(walletId: String): Result<Unit> = correct(walletId) { wallet, unexplained ->
-        wallet.copy(openingBalance = (wallet.openingBalance + unexplained).requireStorable())
+        wallet.copy(openingBalance = (wallet.openingBalance - unexplained).requireStorable())
     }
 
     private suspend fun correct(walletId: String, change: (Wallet, BigDecimal) -> Wallet): Result<Unit> = resultOf {

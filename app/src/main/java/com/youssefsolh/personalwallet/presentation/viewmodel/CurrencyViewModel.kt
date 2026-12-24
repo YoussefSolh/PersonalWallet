@@ -83,7 +83,7 @@ class CurrencyViewModel @Inject constructor(
     /** Turning it on also updates right away, so that the switch visibly does something. */
     fun setAutoRates(enabled: Boolean) {
         viewModelScope.launch {
-            resultOf { userPreferences.setAutoRates(enabled) }.onFailure { e ->
+            Result.success(userPreferences.setAutoRates(enabled)).onFailure { e ->
                 Log.w(TAG, "Saving a setting failed", e)
                 _uiState.update { it.copy(message = e.toUiText(R.string.reminders_save_failed)) }
             }
@@ -99,7 +99,7 @@ class CurrencyViewModel @Inject constructor(
             val message = updateExchangeRatesUseCase(now).fold(
                 onSuccess = { outcome ->
                     // The rates themselves are saved
-                    resultOf { userPreferences.setRatesUpdatedAt(now, outcome.skipped) }
+                    Result.success(userPreferences.setRatesUpdatedAt(now, outcome.skipped))
                         .onFailure { Log.w(TAG, "Saving when the rates were updated failed", it) }
                     when {
                         // They are listed on the screen as well, with a way to take them over

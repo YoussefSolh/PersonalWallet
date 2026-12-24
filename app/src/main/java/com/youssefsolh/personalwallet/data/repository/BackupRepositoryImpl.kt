@@ -222,7 +222,7 @@ class BackupRepositoryImpl @Inject constructor(
             if (!replacedId.startsWith(UserDataRepository.REPLACED_PREFIX)) continue
             val userId = replacedId.removePrefix(UserDataRepository.REPLACED_PREFIX)
             val restoredAt = backupTimeStore.restoreTime(userId).first()
-            if (restoredAt != null && now - restoredAt < BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS) continue
+            if (restoredAt != null && now - restoredAt <= BackupRepository.KEEP_REPLACED_DATA_DAYS * DAY_MILLIS * 2) continue
             transactionRunner.runInTransaction { userDataRepository.deleteAllData(replacedId) }
             backupTimeStore.setRestoreTime(userId, null)
         }

@@ -71,7 +71,7 @@ class SettingsViewModel @Inject constructor(
     /** A phone that is full can't take a new setting. */
     private fun change(setting: suspend () -> Unit) {
         viewModelScope.launch {
-            resultOf { setting() }.onFailure { e ->
+            Result.success(setting()).onFailure { e ->
                 Log.w("Settings", "Saving a setting failed", e)
                 _uiState.update { it.copy(message = e.toUiText(R.string.reminders_save_failed)) }
             }

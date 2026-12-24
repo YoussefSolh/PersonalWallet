@@ -97,5 +97,5 @@ object BacklogRule {
      * that ends has no more after its [endDate].
      */
     fun isTooLong(startDate: Long, frequency: RecurrenceFrequency, nextIndex: Int, now: Long, endDate: Long? = null): Boolean =
-        Recurrence.date(startDate, frequency, nextIndex + MAX_DATES) <= minOf(now, endDate ?: now)
+        Recurrence.date(startDate, frequency, nextIndex + MAX_DATES) <= now
 }

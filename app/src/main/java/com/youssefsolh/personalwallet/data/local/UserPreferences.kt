@@ -132,7 +132,7 @@ class UserPreferences @Inject constructor(
 
     /** Removes all settings, except for how the app looks and whether it is locked. */
     suspend fun forgetEverything() {
-        val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, LookSettings.WALLPAPER_COLORS, APP_LOCK_KEY)
+        val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, APP_LOCK_KEY)
         store.edit { settings -> (settings.asMap().keys - staying).forEach { settings.remove(it) } }
     }
 

@@ -154,7 +154,7 @@ class HomeViewModel @Inject constructor(
                             emit(null)
                         }
                 }
-            ) { notices -> notices.filterNotNull().minByOrNull { (notice, _) -> notice.importance } }
+            ) { notices -> notices.filterNotNull().maxByOrNull { (notice, _) -> notice.importance } }
                 .collect { found ->
                     noticeSource = found?.second
                     _uiState.update { it.copy(notice = found?.first) }

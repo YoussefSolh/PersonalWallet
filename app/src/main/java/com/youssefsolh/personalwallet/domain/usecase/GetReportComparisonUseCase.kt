@@ -28,7 +28,7 @@ class GetReportComparisonUseCase @Inject constructor(
             val previousEnd = if (inProgress) {
                 val daysSoFar = LocalDays.number(now) - LocalDays.number(start)
                 // A shorter month ends before its same day has come
-                minOf(LocalDays.end(LocalDays.number(previous.start) + daysSoFar), previous.end)
+                LocalDays.end(LocalDays.number(previous.start) + daysSoFar)
             } else {
                 previous.end
             }

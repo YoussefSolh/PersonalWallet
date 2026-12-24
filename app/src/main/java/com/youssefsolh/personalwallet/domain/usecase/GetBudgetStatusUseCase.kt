@@ -60,7 +60,7 @@ class GetBudgetStatusUseCase @Inject constructor(
             unit = amounts.unit,
             withoutRate = amounts.withoutRate,
             budgets = budgets.mapIndexed { index, budget ->
-                val counted = if (budget.isForAllSpending) null else tree.withChildren(budget.categoryId)
+                val counted = if (budget.isForAllSpending) null else setOf(budget.categoryId)
                 fun spentBetween(start: Long, end: Long): BigDecimal = amounts.sum(
                     expenses.filter {
                         it.transaction.timestamp in start..end && (counted == null || it.transaction.categoryId in counted)

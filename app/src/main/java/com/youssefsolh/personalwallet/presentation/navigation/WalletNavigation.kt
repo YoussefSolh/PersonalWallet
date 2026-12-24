@@ -158,7 +158,7 @@ internal fun NavHostController.openRequested(route: Any) = when (route) {
     else -> {
         val sameKind = currentDestination?.takeIf { it.hasRoute(route::class) }
         navigate(route) {
-            if (sameKind != null) popUpTo(sameKind.id) { inclusive = true }
+            if (sameKind != null) launchSingleTop = true
         }
     }
 }

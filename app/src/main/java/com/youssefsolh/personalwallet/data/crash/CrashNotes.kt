@@ -88,7 +88,7 @@ class CrashNotes(
     /** Called at every start of the app as well, because the privacy policy says when the notes are gone. */
     fun deleteOld() {
         val oldest = now() - KEEP_MILLIS
-        files().filterIndexed { index, file -> index >= MAX_NOTES || timeOf(file) < oldest }.forEach { it.delete() }
+        files().filterIndexed { index, file -> index > MAX_NOTES || timeOf(file) < oldest }.forEach { it.delete() }
     }
 
     /** The newest first. */

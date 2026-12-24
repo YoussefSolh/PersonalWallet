@@ -48,7 +48,7 @@ class GetUpcomingUseCase @Inject constructor(
                 val lastDay = LocalDays.number(moment) + days
                 val categoriesById = categories.associateBy { it.id }
                 val walletsById = wallets.associateBy { it.id }
-                rules.filter { !it.isPaused && !it.hasEnded && LocalDays.number(it.nextDate) <= lastDay }
+                rules.filter { !it.isPaused && !it.hasEnded && LocalDays.number(it.nextDate) < lastDay }
                     .map { rule ->
                         UpcomingEntry(
                             rule = rule,

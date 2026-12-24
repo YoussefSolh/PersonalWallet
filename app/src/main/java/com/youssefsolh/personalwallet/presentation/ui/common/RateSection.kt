@@ -86,8 +86,8 @@ private fun bothDirections(rate: BigDecimal, code: String, defaultCode: String):
 /** The credit that the rates service asks for wherever its rates are used. */
 @Composable
 fun RatesCredit(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    TextButton(onClick = { context.openPage(OpenExchangeRateSource.WEBSITE) }, modifier = modifier) {
+    val context = androidx.compose.ui.platform.LocalUriHandler.current
+    TextButton(onClick = { context.openUri(OpenExchangeRateSource.WEBSITE) }, modifier = modifier) {
         Text(stringResource(R.string.rates_credit))
     }
 }

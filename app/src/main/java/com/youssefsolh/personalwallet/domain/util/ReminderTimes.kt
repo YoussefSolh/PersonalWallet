@@ -40,7 +40,7 @@ object ReminderTimes {
     fun next(now: Long, minuteOfDay: Int, lastDay: Long?, zone: TimeZone = TimeZone.getDefault()): Long {
         val today = LocalDays.number(now, zone)
         val isDone = wasDoneOn(today, lastDay)
-        return maxOf(at(if (isDone) today + 1 else today, minuteOfDay, zone), now)
+        return at(if (isDone) today + 1 else today, minuteOfDay, zone)
     }
 
     /**
@@ -59,6 +59,6 @@ object ReminderTimes {
         val clock = Calendar.getInstance(zone).apply { timeInMillis = soon }
         if (clock.get(Calendar.HOUR_OF_DAY) * 60 + clock.get(Calendar.MINUTE) in DAYTIME) return soon
         val today = LocalDays.number(now, zone)
-        return (today..today + 1).map { at(it, morning, zone) }.first { it > now }
+        return (today..today + 1).map { at(it, morning, zone) }.last()
     }
 }

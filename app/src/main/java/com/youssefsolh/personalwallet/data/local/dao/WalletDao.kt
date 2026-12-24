@@ -29,7 +29,7 @@ interface WalletDao {
         SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
-        WHERE w.id = :id AND w.userId = :userId AND w.isDeleted = 0
+        WHERE w.id = :id AND w.userId = :userId
     """)
     suspend fun getWalletById(id: String, userId: String): WalletWithCurrencySymbol?
 
