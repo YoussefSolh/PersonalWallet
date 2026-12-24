@@ -44,6 +44,7 @@
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Un inicio nuevo: lo que gastaste este mes, lo que vence pronto y todas las transacciones en su propia pestaña.</item>
+        <item>Cuánto te queda hasta el día de pago, después de facturas y presupuestos. Está en Inicio, y con un toque ves el cálculo.</item>
         <item>Anotar es más rápido: un importe, un toque en una categoría y “Guardar”. Lo que ingresas a menudo se te sugiere.</item>
         <item>Cualquier moneda del mundo. Búscala por nombre, código o país.</item>
         <item>Metas de ahorro: aparta dinero para algo y mira cuánto falta.</item>
