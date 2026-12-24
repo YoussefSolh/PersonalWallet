@@ -220,7 +220,7 @@ private fun MoneyFields(state: EditPersonDebtUiState, actions: EditPersonDebtAct
         value = state.amount,
         onValueChange = actions.onAmountChanged,
         label = stringResource(R.string.transaction_amount_label),
-        currencySymbol = state.currencySymbol,
+        unit = state.unit,
         error = state.amountError
     )
     WalletDropdown(

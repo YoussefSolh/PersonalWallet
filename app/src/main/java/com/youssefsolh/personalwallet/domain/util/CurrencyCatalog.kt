@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import java.text.Collator
 import java.util.Currency
 import java.util.Locale
 
@@ -12,34 +13,56 @@ data class CatalogCurrency(
     val decimals: Int
 )
 
-/** The currencies that are in use somewhere today, from the lists that come with Android. */
+/** The currencies that are in use somewhere today, with the names that come with Android. */
 object CurrencyCatalog {
 
     /** Sorted by name. */
-    fun all(locale: Locale = Locale.getDefault()): List<CatalogCurrency> =
-        codesInUse.map { describe(it, locale) }.sortedWith(compareBy(java.text.Collator.getInstance(locale)) { it.name })
+    fun all(locale: Locale = Locale.getDefault()): List<CatalogCurrency> {
+        val collator = Collator.getInstance(locale)
+        val local = codeForCountry(locale.country)
+        return codesInUse.map { describe(it, locale, local) }
+            // Working out where a name belongs takes long, so it is done once for each
+            .map { it to collator.getCollationKey(it.name) }
+            .sortedBy { (_, key) -> key }
+            .map { (currency, _) -> currency }
+    }
 
     fun find(code: String, locale: Locale = Locale.getDefault()): CatalogCurrency? =
-        code.takeIf { it in codesInUse }?.let { describe(it, locale) }
+        code.takeIf { it in codesInUse }?.let { describe(it, locale, codeForCountry(locale.country)) }
 
     /** What people pay with in a country, given as its two-letter code, or null when that is not known. */
-    fun codeForCountry(country: String?): String? =
-        country?.takeIf { it.length == 2 }?.let { code ->
-            runCatching { Currency.getInstance(Locale("", code.uppercase(Locale.ROOT))) }.getOrNull()?.currencyCode
-        }
+    fun codeForCountry(country: String?): String? {
+        val code = country?.takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: return null
+        val changed = CHANGED[code]?.takeIf(::isKnown)
+        return changed
+            ?: runCatching { Currency.getInstance(Locale("", code)) }.getOrNull()?.currencyCode?.takeIf { it != NO_CURRENCY }
+    }
 
-    /** Java's own list also holds currencies that are gone, precious metals and test codes. */
+    /**
+     * Java's own list also holds currencies that are gone, precious metals and test codes. And a
+     * currency can be missing from the list by country, when the neighbour's is used there as well.
+     */
     private val codesInUse: Set<String> by lazy {
-        Locale.getISOCountries().mapNotNullTo(sortedSetOf()) { codeForCountry(it) }
+        val byCountry = Locale.getISOCountries().mapNotNull { codeForCountry(it) }
+        (byCountry + CurrencySymbols.codes.filter(::isKnown)).toSortedSet()
     }
 
-    private fun describe(code: String, locale: Locale): CatalogCurrency {
-        val currency = Currency.getInstance(code)
-        return CatalogCurrency(
-            code = code,
-            name = currency.getDisplayName(locale),
-            symbol = currency.getSymbol(locale),
-            decimals = CurrencyDecimals.of(code)
-        )
-    }
+    /** An older Android does not know a currency that was introduced after it. */
+    private fun isKnown(code: String): Boolean = runCatching { Currency.getInstance(code) }.getOrNull() != null
+
+    private fun describe(code: String, locale: Locale, local: String?): CatalogCurrency = CatalogCurrency(
+        code = code,
+        name = Currency.getInstance(code).getDisplayName(locale),
+        symbol = CurrencySymbols.of(code, locale, local),
+        decimals = CurrencyDecimals.of(code)
+    )
+
+    /** Countries that older versions of Android, or Java, give a currency that is no longer used there. */
+    private val CHANGED = mapOf(
+        "BG" to "EUR", "BY" to "BYN", "CW" to "XCG", "HR" to "EUR", "LS" to "LSL", "MR" to "MRU",
+        "SL" to "SLE", "ST" to "STN", "SV" to "USD", "SX" to "XCG", "VE" to "VES", "ZW" to "ZWG"
+    )
+
+    /** What some versions of Android say about Antarctica. */
+    private const val NO_CURRENCY = "XXX"
 }

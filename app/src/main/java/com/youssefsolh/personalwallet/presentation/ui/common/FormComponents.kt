@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -21,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,18 +40,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import java.math.BigDecimal
 
 /** The line under a field: the error when there is one, otherwise the hint. */
 @Composable
@@ -60,54 +56,6 @@ internal fun supportingLine(error: UiText?, hint: String?): (@Composable () -> U
     val text = error?.asString() ?: hint ?: return null
     return { Text(text) }
 }
-
-/** A money field: number keyboard, with [allowNegative] a button for the sign, the currency symbol in front, and an error or hint underneath. */
-@Composable
-fun AmountField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    currencySymbol: String = "",
-    error: UiText? = null,
-    hint: String? = null,
-    enabled: Boolean = true,
-    allowNegative: Boolean = false,
-    imeAction: ImeAction = ImeAction.Next
-) {
-    val changeSign = stringResource(R.string.cd_amount_change_sign)
-    val placeholder = remember { formatMoney(BigDecimal.ZERO, "") }
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
-        prefix = currencySymbol.takeIf { it.isNotEmpty() }?.let { symbol -> { Text(symbol) } },
-        placeholder = { Text(placeholder) },
-        // Not every number keyboard has a minus
-        trailingIcon = if (allowNegative) {
-            {
-                IconButton(
-                    onClick = { onValueChange(if (isNegative(value)) value.trim().drop(1) else "-" + value.trim()) },
-                    enabled = enabled,
-                    modifier = Modifier.semantics { contentDescription = changeSign }
-                ) {
-                    Text("±", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
-                }
-            }
-        } else {
-            null
-        },
-        isError = error != null,
-        supportingText = supportingLine(error, hint)
-    )
-}
-
-/** With the hyphen from a keyboard or a typographic minus sign. */
-private fun isNegative(amount: String): Boolean = amount.trim().firstOrNull() in setOf('-', '\u2212')
 
 /** A one-line text field with an error or hint underneath. */
 @Composable
@@ -120,7 +68,9 @@ fun FormTextField(
     error: UiText? = null,
     hint: String? = null,
     enabled: Boolean = true,
-    imeAction: ImeAction = ImeAction.Next
+    imeAction: ImeAction = ImeAction.Next,
+    /** With it the keyboard's action key is Done, and calls this. */
+    onDone: (() -> Unit)? = null
 ) {
     OutlinedTextField(
         value = value,
@@ -129,7 +79,8 @@ fun FormTextField(
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = imeAction),
+        keyboardOptions = KeyboardOptions(imeAction = if (onDone != null) ImeAction.Done else imeAction),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { act -> { act() } }),
         placeholder = placeholder?.let { text -> { Text(text) } },
         isError = error != null,
         supportingText = supportingLine(error, hint)
@@ -270,7 +221,7 @@ fun WalletDropdown(
             singleLine = true,
             label = { Text(label) },
             isError = error != null,
-            supportingText = supportingLine(error, selected?.let { stringResource(R.string.wallet_balance_value, formatMoney(it.balance, it.currencySymbol)) }),
+            supportingText = supportingLine(error, selected?.let { stringResource(R.string.wallet_balance_value, formatMoney(it.balance, it.unit)) }),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -292,7 +243,7 @@ fun WalletDropdown(
                         Column {
                             Text(wallet.name)
                             Text(
-                                text = formatMoney(wallet.balance, wallet.currencySymbol),
+                                text = formatMoney(wallet.balance, wallet.unit),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

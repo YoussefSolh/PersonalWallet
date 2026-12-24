@@ -126,7 +126,7 @@ fun AddWalletContent(
                     label = stringResource(
                         if (state.isEditMode) R.string.wallet_current_balance_label else R.string.wallet_starting_balance_label
                     ),
-                    currencySymbol = state.selectedCurrency?.symbol.orEmpty(),
+                    unit = state.selectedCurrency?.unit,
                     error = state.balanceError,
                     allowNegative = true,
                     hint = if (state.isEditMode) stringResource(R.string.wallet_balance_adjust_hint) else null,

@@ -171,11 +171,11 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions, modif
             value = state.amount,
             onValueChange = actions.onAmountChanged,
             label = stringResource(R.string.transaction_amount_label),
-            currencySymbol = from?.currencySymbol.orEmpty(),
+            unit = from?.unit,
             error = state.amountError
         )
         if (state.overdraws && from != null) {
-            WarningText(stringResource(R.string.transfer_overdraw_warning, formatMoney(from.balance, from.currencySymbol)))
+            WarningText(stringResource(R.string.transfer_overdraw_warning, formatMoney(from.balance, from.unit)))
         }
 
         // Between currencies: what arrived, which the user can correct when the real rate differed
@@ -185,12 +185,12 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions, modif
                 value = state.received,
                 onValueChange = actions.onReceivedChanged,
                 label = stringResource(R.string.transfer_received_label),
-                currencySymbol = to.currencySymbol,
+                unit = to.unit,
                 error = state.receivedError,
                 hint = when {
                     converted == null -> stringResource(R.string.transfer_received_no_rate)
                     state.receivedInput != null ->
-                        stringResource(R.string.transfer_received_rate, formatMoney(converted, to.currencySymbol))
+                        stringResource(R.string.transfer_received_rate, formatMoney(converted, to.unit))
                     else -> stringResource(R.string.transfer_received_hint)
                 }
             )

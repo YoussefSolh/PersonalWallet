@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import java.math.BigDecimal
 
 @Entity(tableName = "wallets")
@@ -49,36 +50,19 @@ data class WalletWithCurrencySymbol(
     val isInTotal: Boolean
 )
 
-fun WalletEntity.toDomain(): Wallet {
-    return Wallet(
-        id = id,
-        name = name,
-        balance = BigDecimal(balance),
-        currency = currency,
-        currencySymbol = "$",  // Default for backward compatibility
-        createdAt = createdAt,
-        updatedAt = updatedAt,
-        isDeleted = isDeleted,
-        openingBalance = BigDecimal(openingBalance),
-        kind = WalletKind.valueOf(kind),
-        goalAmount = goalAmount?.let { BigDecimal(it) },
-        goalDate = goalDate,
-        isInTotal = isInTotal
-    )
-}
-
 fun WalletWithCurrencySymbol.toDomain(): Wallet {
     return Wallet(
         id = id,
         name = name,
         balance = BigDecimal(balance),
         currency = currency,
-        currencySymbol = currencySymbol ?: "$",  // Fallback to $ if null
+        // Without a row of its own a currency is still better known by its code than by no symbol
+        currencySymbol = currencySymbol ?: currency,
         createdAt = createdAt,
         updatedAt = updatedAt,
         isDeleted = isDeleted,
         openingBalance = BigDecimal(openingBalance),
-        currencyDecimals = currencyDecimals ?: 2,
+        currencyDecimals = currencyDecimals ?: CurrencyDecimals.of(currency),
         kind = WalletKind.valueOf(kind),
         goalAmount = goalAmount?.let { BigDecimal(it) },
         goalDate = goalDate,

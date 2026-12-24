@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">请只输入数字，例如 %1$s。</string>
+    <string name="error_amount_too_many_decimals">小数位数太多。请这样写：%1$s。</string>
+    <string name="error_amount_whole_only">此货币的金额没有小数。请这样写：%1$s。</string>
+    <string name="error_amount_unclear">这个数字有两种读法。请这样写：%1$s。</string>
+    <string name="without_rate_note">因没有汇率而未计入：%1$s</string>
+    <string name="error_transfer_no_rate">这两种货币之间没有汇率。请使用“转账”输入实际到账金额，或在设置中输入汇率。</string>
+    <string name="widget_total_without">总额（不含 %1$s）</string>
+</resources>

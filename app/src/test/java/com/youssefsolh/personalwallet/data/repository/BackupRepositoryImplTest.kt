@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
+import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
 import com.youssefsolh.personalwallet.data.remote.drive.DriveService
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -523,6 +524,55 @@ class BackupRepositoryImplTest {
 
         // 1 GBP = 1.25 USD = 1 EUR
         assertThat(BigDecimal(inserted.captured.exchangeRateToDefault)).isEquivalentAccordingToCompareTo(BigDecimal.ONE)
+    }
+
+    @Test
+    fun `without a common currency a restored one has no rate rather than a wrong one`() = runTest {
+        coEvery { currencyDao.getDefaultCurrencySync() } returns
+            CurrencyEntity(code = "EGP", name = "Egyptian Pound", symbol = "E£", exchangeRateToDefault = "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns null
+        val inserted = mutableListOf<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+
+        repository.restoreBackup(
+            BackupData(
+                wallets = emptyList(), transactions = emptyList(), categories = emptyList(),
+                currencies = listOf(
+                    Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
+                    Currency(
+                        code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.8"), isManualRate = true
+                    )
+                )
+            )
+        ).getOrThrow()
+
+        assertThat(inserted.map { it.code }).containsExactly("USD", "EUR")
+        for (currency in inserted.map { it.toDomain() }) {
+            assertThat(currency.hasRate).isFalse()
+            assertThat(currency.isDefault).isFalse()
+            // The next update from the internet may bring one
+            assertThat(currency.isManualRate).isFalse()
+        }
+    }
+
+    @Test
+    fun `backups made before currencies had decimals get the usual ones`() = runTest {
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns null
+        val inserted = mutableListOf<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+        val yen = Currency(code = "JPY", name = "Yen", symbol = "¥", isDefault = true)
+        val dinar = Currency(code = "KWD", name = "Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.002"))
+        val backup = BackupData(
+            wallets = emptyList(), transactions = emptyList(), categories = emptyList(), currencies = listOf(yen, dinar)
+        )
+
+        repository.restoreBackup(backup.copy(version = "3")).getOrThrow()
+        assertThat(inserted.associate { it.code to it.decimals }).containsExactly("JPY", 0, "KWD", 3)
+
+        // From then on they are as the user has set them
+        inserted.clear()
+        repository.restoreBackup(backup.copy(version = "4", currencies = listOf(yen.copy(decimals = 2), dinar))).getOrThrow()
+        assertThat(inserted.associate { it.code to it.decimals }).containsExactly("JPY", 2, "KWD", 2)
     }
 
     @Test

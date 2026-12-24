@@ -9,8 +9,8 @@ interface CurrencyDao {
     @Query("SELECT * FROM currencies ORDER BY is_default DESC, code ASC")
     fun getAllCurrencies(): Flow<List<CurrencyEntity>>
 
-    @Query("SELECT * FROM currencies WHERE is_default = 1 LIMIT 1")
-    fun getDefaultCurrency(): Flow<CurrencyEntity?>
+    @Query("SELECT * FROM currencies ORDER BY is_default DESC, code ASC")
+    suspend fun getAllCurrenciesSync(): List<CurrencyEntity>
 
     @Query("SELECT * FROM currencies WHERE is_default = 1 LIMIT 1")
     suspend fun getDefaultCurrencySync(): CurrencyEntity?

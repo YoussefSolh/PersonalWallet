@@ -8,12 +8,14 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
@@ -172,13 +174,14 @@ class EditPersonDebtViewModel @Inject constructor(
             return
         }
 
-        val amount = MoneyParser.parse(state.amount)
+        val decimals = state.unit?.decimals ?: CurrencyDecimals.DEFAULT
+        val amount = MoneyParser.parsePlain(state.amount, decimals)
         val currency = state.wallet?.currency ?: state.currencyCode
         if (personError != null || amount !is MoneyParser.Result.Ok || currency == null) {
             _uiState.update {
                 it.copy(
                     personError = personError,
-                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText(),
+                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals),
                     currencyError = if (currency == null) uiText(R.string.error_currency_required) else null
                 )
             }
@@ -236,5 +239,7 @@ data class EditPersonDebtUiState(
 ) {
     val wallet: Wallet? get() = wallets.firstOrNull { it.id == walletId }
     val currency: Currency? get() = currencies.firstOrNull { it.code == currencyCode }
-    val currencySymbol: String get() = wallet?.currencySymbol ?: currency?.symbol.orEmpty()
+
+    /** How the amount is written; null while no currency is chosen. */
+    val unit: MoneyUnit? get() = wallet?.unit ?: currency?.unit
 }

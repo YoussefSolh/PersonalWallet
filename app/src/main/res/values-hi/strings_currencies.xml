@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">सिर्फ़ संख्या डालें, जैसे %1$s।</string>
+    <string name="error_amount_too_many_decimals">दशमलव के बाद बहुत ज़्यादा अंक हैं। इसे ऐसे लिखें: %1$s।</string>
+    <string name="error_amount_whole_only">इस करेंसी की रकम में दशमलव नहीं होता। इसे ऐसे लिखें: %1$s।</string>
+    <string name="error_amount_unclear">इसे दो तरह से पढ़ा जा सकता है। इसे ऐसे लिखें: %1$s।</string>
+    <string name="without_rate_note">एक्सचेंज रेट न होने की वजह से शामिल नहीं: %1$s</string>
+    <string name="error_transfer_no_rate">इन करेंसी के बीच कोई एक्सचेंज रेट नहीं है। मिली हुई रकम डालने के लिए “पैसे ट्रांसफ़र करें” का इस्तेमाल करें या सेटिंग में रेट डालें।</string>
+    <string name="widget_total_without">%1$s के बिना कुल</string>
+</resources>

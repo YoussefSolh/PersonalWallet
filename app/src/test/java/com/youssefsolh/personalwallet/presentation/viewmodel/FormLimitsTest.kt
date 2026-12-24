@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -25,6 +26,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -218,7 +220,7 @@ class FormLimitsTest {
     fun `a budget`() {
         val budgets: BudgetRepository = mockk(relaxed = true)
         val getStatus: GetBudgetStatusUseCase = mockk()
-        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Month(0, 1, "USD", "$", emptyList()))
+        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Month(0, 1, "USD", MoneyUnit("$"), emptyList()))
         val viewModel = BudgetsViewModel(getStatus, getCategories, budgets, ChoreSignal())
         viewModel.refresh()
         idle()
@@ -281,7 +283,10 @@ class FormLimitsTest {
     private val addDue: AddDueTransactionsUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(0) }
 
     private fun recurringForm(): EditRecurringViewModel {
-        val save = SaveRecurringTransactionUseCase(rules, InMemoryWalletStore().runner)
+        val store = InMemoryWalletStore()
+        val save = SaveRecurringTransactionUseCase(
+            rules, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+        )
         val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, save, addDue)
         viewModel.start(null)
         idle()

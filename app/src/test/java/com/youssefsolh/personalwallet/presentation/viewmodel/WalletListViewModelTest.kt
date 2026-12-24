@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.ClaimGuestDataUseCase
@@ -172,7 +173,7 @@ class WalletListViewModelTest {
 
         // Then
         val state = viewModel.uiState.value
-        assertThat(state.totalBalance).isEqualTo(BigDecimal("1750.50"))
+        assertThat(state.totalBalance.amount).isEqualTo(BigDecimal("1750.50"))
     }
 
     @Test
@@ -187,7 +188,7 @@ class WalletListViewModelTest {
         // Then
         val state = viewModel.uiState.value
         assertThat(state.wallets).isEmpty()
-        assertThat(state.totalBalance).isEqualTo(BigDecimal.ZERO)
+        assertThat(state.totalBalance.amount).isEqualTo(BigDecimal.ZERO)
         assertThat(state.isLoading).isFalse()
     }
 
@@ -303,7 +304,7 @@ class WalletListViewModelTest {
         // Then
         val state = viewModel.uiState.value
         assertThat(state.wallets).hasSize(2)
-        assertThat(state.totalBalance).isEqualTo(BigDecimal("2000"))
+        assertThat(state.totalBalance.amount).isEqualTo(BigDecimal("2000"))
     }
 
     @Test
@@ -368,7 +369,7 @@ class WalletListViewModelTest {
 
         // Then
         val state = viewModel.uiState.value
-        assertThat(state.totalBalance).isEqualTo(BigDecimal("-50"))
+        assertThat(state.totalBalance.amount).isEqualTo(BigDecimal("-50"))
     }
 
     @Test
@@ -378,6 +379,8 @@ class WalletListViewModelTest {
         val threads = CopyOnWriteArraySet<String>()
         val wallet: Wallet = mockk {
             every { currency } returns "USD"
+            every { isInTotal } returns true
+            every { kind } returns WalletKind.NORMAL
             every { balance } answers {
                 threads += Thread.currentThread().name
                 BigDecimal("12.50")
@@ -389,7 +392,7 @@ class WalletListViewModelTest {
         calculator.use {
             viewModel = createViewModel(calculator)
             val state = runBlocking { withTimeout(5_000) { viewModel.uiState.first { !it.isLoading } } }
-            assertThat(state.totalBalance).isEqualTo(BigDecimal("12.50"))
+            assertThat(state.totalBalance.amount).isEqualTo(BigDecimal("12.50"))
         }
         // With coroutine debugging on, the name of the coroutine is added to that of the thread
         assertThat(threads.map { it.substringBefore(" @") }.toSet()).containsExactly("calculator")
