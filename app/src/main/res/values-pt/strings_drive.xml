@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Conectar o Google Drive</string>
+    <string name="drive_connect_message">Guarde backups no seu próprio Google Drive para tê-los também em um dispositivo novo. O app só consegue ver a própria pasta oculta lá.</string>
+    <string name="drive_connecting">Conectando…</string>
+    <string name="drive_connected">Google Drive conectado</string>
+    <string name="drive_connect_failed">Não foi possível conectar o Google Drive.</string>
+    <!-- The address of the connected Google account -->
+    <string name="drive_account">Conta conectada: %1$s</string>
+    <string name="drive_permission_message">O app não tem mais permissão para usar seu Google Drive. Permita o acesso de novo para continuar.</string>
+    <string name="drive_auto_stopped">Os backups automáticos pararam porque o Google Drive não está mais conectado. Conecte-o de novo para que continuem.</string>
+    <string name="drive_disconnect">Desconectar</string>
+    <string name="drive_disconnect_title">Desconectar o Google Drive?</string>
+    <string name="drive_disconnect_message">O app esquece a conta, e os backups automáticos param. Seus backups continuam no seu Google Drive, e você os encontra lá quando conectar de novo. Você pode retirar a permissão do app em myaccount.google.com/permissions. Nesse caso, o Google pode apagar os backups.</string>
+    <string name="drive_disconnecting">Desconectando…</string>
+    <string name="drive_disconnected">Google Drive desconectado</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">Seu Google Drive está cheio. Libere espaço nele e tente de novo.</string>
+    <string name="error_drive_not_connected">Conecte o Google Drive primeiro.</string>
+    <string name="error_drive_not_set_up">O Google Drive não está configurado para esta versão do app. Em vez disso, você pode salvar backups em um arquivo.</string>
+    <string name="error_no_google_services">Não é possível usar o Google Drive neste dispositivo porque o Google Play Services está ausente ou é muito antigo. Em vez disso, você pode salvar backups em um arquivo.</string>
+    <string name="error_backup_gone">Este backup não está mais no seu Google Drive.</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">Há dados de outra conta neste dispositivo</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">Eles vêm de uma versão anterior do app. Carteiras: %1$d. Última alteração: %2$s. Você pode salvá-los em um arquivo de backup ou apagá-los.</string>
+    <string name="other_data_save">Salvar como backup</string>
+    <string name="other_data_delete">Apagar estes dados</string>
+    <string name="other_data_delete_title">Apagar os dados da outra conta?</string>
+    <string name="other_data_delete_message">As carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias dela serão apagadas deste dispositivo para sempre. Seus próprios dados continuam aqui.</string>
+    <string name="other_data_deleted">Dados da outra conta apagados</string>
+    <string name="other_data_delete_failed">Não foi possível apagar os dados da outra conta.</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">Se você mantiver seus backups do Google Drive, a permissão do app para o Google Drive também continua, porque sem ela o Google pode apagá-los.</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">Seus dados e backups foram apagados. A permissão do app para o Google Drive ainda pode aparecer na sua Conta do Google. Você pode removê-la em myaccount.google.com/permissions.</string>
+</resources>

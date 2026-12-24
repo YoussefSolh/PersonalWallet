@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Google Drive कनेक्ट करें</string>
+    <string name="drive_connect_message">बैकअप अपने Google Drive में रखें, ताकि वे नए डिवाइस पर भी मिलें। ऐप वहाँ सिर्फ़ अपना छिपा हुआ फ़ोल्डर देख सकता है।</string>
+    <string name="drive_connecting">कनेक्ट हो रहा है…</string>
+    <string name="drive_connected">Google Drive कनेक्ट हो गया</string>
+    <string name="drive_connect_failed">Google Drive कनेक्ट नहीं हो सका।</string>
+    <!-- The address of the connected Google account -->
+    <string name="drive_account">कनेक्ट किया गया खाता: %1$s</string>
+    <string name="drive_permission_message">ऐप के पास अब आपका Google Drive इस्तेमाल करने की अनुमति नहीं है। जारी रखने के लिए फिर से अनुमति दें।</string>
+    <string name="drive_auto_stopped">ऑटोमैटिक बैकअप रुक गए हैं, क्योंकि Google Drive अब कनेक्ट नहीं है। इसे फिर से कनेक्ट करने पर वे जारी रहेंगे।</string>
+    <string name="drive_disconnect">डिसकनेक्ट करें</string>
+    <string name="drive_disconnect_title">Google Drive डिसकनेक्ट करें?</string>
+    <string name="drive_disconnect_message">ऐप इस खाते को भूल जाएगा और ऑटोमैटिक बैकअप रुक जाएँगे। आपके बैकअप आपके Google Drive में बने रहेंगे और उसे फिर से कनेक्ट करने पर वहीं मिलेंगे। आप myaccount.google.com/permissions पर ऐप की अनुमति वापस ले सकते हैं। तब हो सकता है कि Google बैकअप डिलीट कर दे।</string>
+    <string name="drive_disconnecting">डिसकनेक्ट हो रहा है…</string>
+    <string name="drive_disconnected">Google Drive डिसकनेक्ट हो गया</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">आपका Google Drive भर गया है। वहाँ थोड़ी जगह खाली करें और फिर से कोशिश करें।</string>
+    <string name="error_drive_not_connected">पहले Google Drive कनेक्ट करें।</string>
+    <string name="error_drive_not_set_up">ऐप के इस वर्शन के लिए Google Drive सेट अप नहीं है। इसकी जगह बैकअप को फ़ाइल में सेव किया जा सकता है।</string>
+    <string name="error_no_google_services">इस डिवाइस पर Google Drive इस्तेमाल नहीं किया जा सकता, क्योंकि Google Play services मौजूद नहीं है या बहुत पुरानी है। इसकी जगह बैकअप को फ़ाइल में सेव किया जा सकता है।</string>
+    <string name="error_backup_gone">यह बैकअप अब आपके Google Drive में नहीं है।</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">इस डिवाइस पर दूसरे खाते का डेटा है</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">यह ऐप के पुराने वर्शन का है। वॉलेट: %1$d। पिछला बदलाव: %2$s। इसे बैकअप फ़ाइल के रूप में सेव किया जा सकता है या डिलीट किया जा सकता है।</string>
+    <string name="other_data_save">बैकअप के रूप में सेव करें</string>
+    <string name="other_data_delete">यह डेटा डिलीट करें</string>
+    <string name="other_data_delete_title">दूसरे खाते का डेटा डिलीट करें?</string>
+    <string name="other_data_delete_message">उसके वॉलेट, लेन-देन, उधार, बजट, नियमित लेन-देन और कैटेगरी इस डिवाइस से हमेशा के लिए डिलीट हो जाएँगे। आपका अपना डेटा बना रहेगा।</string>
+    <string name="other_data_deleted">दूसरे खाते का डेटा डिलीट हो गया</string>
+    <string name="other_data_delete_failed">दूसरे खाते का डेटा डिलीट नहीं हो सका।</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">अगर आप Google Drive के बैकअप रखते हैं, तो Google Drive के लिए ऐप की अनुमति भी बनी रहेगी, क्योंकि उसके बिना Google उन्हें डिलीट कर सकता है।</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">आपका डेटा और बैकअप डिलीट हो गए। हो सकता है कि Google Drive के लिए ऐप की अनुमति अब भी आपके Google खाते में दर्ज हो। आप उसे myaccount.google.com/permissions पर हटा सकते हैं।</string>
+</resources>

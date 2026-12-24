@@ -29,6 +29,14 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.NOT_SIGNED_IN -> R.string.error_not_signed_in
     DomainError.GOOGLE_ACCOUNT_REQUIRED -> R.string.error_google_account_required
     DomainError.SIGN_IN_INCOMPLETE -> R.string.error_sign_in_incomplete
+    DomainError.NO_INTERNET -> R.string.error_network
+    DomainError.DRIVE_NOT_CONNECTED -> R.string.error_drive_not_connected
+    DomainError.DRIVE_PERMISSION_NEEDED -> R.string.error_drive_permission
+    DomainError.DRIVE_FULL -> R.string.error_drive_full
+    DomainError.DRIVE_NO_ANSWER -> R.string.error_drive
+    DomainError.DRIVE_NOT_SET_UP -> R.string.error_drive_not_set_up
+    DomainError.NO_GOOGLE_SERVICES -> R.string.error_no_google_services
+    DomainError.BACKUP_GONE -> R.string.error_backup_gone
     DomainError.BACKUP_FROM_NEWER_VERSION -> R.string.error_backup_newer_version
     DomainError.NOT_A_BACKUP_FILE -> R.string.error_not_a_backup_file
     DomainError.NOTHING_TO_UNDO -> R.string.error_nothing_to_undo
