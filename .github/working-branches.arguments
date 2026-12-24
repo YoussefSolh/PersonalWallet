@@ -1,0 +1,4 @@
+testDebugUnitTest
+lintDebug
+assembleDebugAndroidTest
+--continue
