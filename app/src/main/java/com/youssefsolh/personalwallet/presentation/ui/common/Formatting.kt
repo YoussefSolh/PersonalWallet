@@ -27,11 +27,14 @@ fun formatMoney(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.fo
 /** Nobody reads more names than that in one sentence, and all it says has to fit on a screen or into the widget. */
 private const val MOST_NAMES = 20
 
-/** Several names the way the language writes a list, such as "Cash, Trip, and Bank". Of very many only the first ones. */
+/**
+ * Several names the way the language of the texts writes a list, such as "Cash, Trip, and Bank".
+ * Of very many only the first ones.
+ */
 fun formatList(names: List<String>, locale: Locale = formatLocale()): String {
     val shown = if (names.size > MOST_NAMES) names.take(MOST_NAMES) + "…" else names
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        ListFormatter.getInstance(locale).format(shown)
+        ListFormatter.getInstance(AppLanguage.ofTexts(locale)).format(shown)
     } else {
         shown.joinToString(", ")
     }

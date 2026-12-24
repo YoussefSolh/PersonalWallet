@@ -37,8 +37,6 @@
     <string name="budget_carried_less">Berkurang %1$s karena sebelumnya terlalu banyak terpakai</string>
     <string name="budget_load_failed">Tidak dapat memuat anggaran ini.</string>
     <string name="budget_not_found">Anggaran ini sudah tidak ada.</string>
-    <string name="budget_delete_title">Hapus anggaran ini?</string>
-    <string name="budget_delete_message">Transaksi Anda tetap ada.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
     <string name="bills_title">Tagihan dan transaksi berulang</string>

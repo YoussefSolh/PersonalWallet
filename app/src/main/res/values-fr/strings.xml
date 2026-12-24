@@ -190,7 +190,7 @@
     <string name="wallet_no_results_message">Essayez une autre recherche ou modifiez les filtres.</string>
     <string name="wallet_clear_filters">Effacer la recherche et les filtres</string>
     <string name="wallet_delete_title">Supprimer le portefeuille ?</string>
-    <string name="wallet_delete_message">« %1$s » ainsi que ses revenus et dépenses seront supprimés. Les transferts avec d\'autres portefeuilles sont conservés pour que leurs soldes restent exacts.</string>
+    <string name="wallet_delete_message">« %1$s » ainsi que ses revenus et dépenses seront définitivement supprimés. Les transferts avec d\'autres portefeuilles sont conservés pour que leurs soldes restent exacts.</string>
     <string name="wallet_delete_failed">Impossible de supprimer le portefeuille.</string>
     <string name="wallet_deleted_name">Portefeuille supprimé</string>
     <string name="wallet_filter_title">Filtrer les transactions</string>
@@ -414,9 +414,6 @@
     <string name="categories_load_failed">Impossible de charger vos catégories.</string>
     <string name="cd_category_edit">Modifier %1$s</string>
     <string name="cd_category_delete">Supprimer %1$s</string>
-    <string name="category_delete_title">Supprimer la catégorie ?</string>
-    <string name="category_delete_message">« %1$s » ne pourra plus être choisie. Les transactions qui l\'utilisent la conservent.</string>
-    <string name="category_deleted">Catégorie supprimée</string>
     <string name="category_delete_failed">Impossible de supprimer la catégorie.</string>
     <string name="category_add_title">Ajouter une catégorie</string>
     <string name="category_edit_title">Modifier la catégorie</string>
@@ -465,9 +462,6 @@
     <string name="currency_make_default_message">Les totaux et les rapports seront affichés en %1$s. Les taux de change sont recalculés en conséquence : les conversions restent donc les mêmes.</string>
     <string name="currency_default_changed">%1$s est désormais la devise par défaut</string>
     <string name="currency_default_failed">Impossible de changer la devise par défaut.</string>
-    <string name="currency_delete_title">Supprimer %1$s ?</string>
-    <string name="currency_delete_message">Si un portefeuille, un objectif d\'épargne, un budget ou une dette utilise cette devise, elle ne peut pas être supprimée.</string>
-    <string name="currency_deleted">Devise %1$s supprimée</string>
     <string name="currency_delete_failed">Impossible de supprimer la devise.</string>
     <string name="currency_add_title">Ajouter une devise</string>
     <string name="currency_edit_title">Modifier la devise</string>
@@ -510,12 +504,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">On vous doit</string>
     <string name="debts_total_you_owe">Vous devez</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Afficher %1$d dette réglée</item>
-        <item quantity="many">Afficher %1$d dettes réglées</item>
-        <item quantity="other">Afficher %1$d dettes réglées</item>
-    </plurals>
-    <string name="debts_hide_settled">Masquer les dettes réglées</string>
     <string name="debt_owes_you">Vous doit</string>
     <string name="debt_you_owe">Vous devez</string>
     <string name="debt_settled">Réglée</string>
@@ -546,8 +534,6 @@
     <string name="debt_payment_saved">Paiement enregistré</string>
     <string name="debt_payment_failed">Impossible d\'enregistrer le paiement.</string>
     <string name="cd_debt_payment_delete">Supprimer le paiement de %1$s du %2$s</string>
-    <string name="debt_payment_delete_title">Supprimer ce paiement ?</string>
-    <string name="debt_payment_delete_message">Le montant restant dû augmente à nouveau et le solde du portefeuille est corrigé.</string>
     <string name="debt_payment_deleted">Paiement supprimé</string>
     <string name="debt_payment_delete_failed">Impossible de supprimer le paiement.</string>
     <string name="error_person_required">Saisissez un nom.</string>
@@ -590,8 +576,6 @@
     <string name="recurring_next">Prochaine : %1$s</string>
     <string name="recurring_paused">En pause</string>
     <string name="recurring_pause">Mettre en pause</string>
-    <string name="recurring_delete_title">Supprimer cette transaction récurrente ?</string>
-    <string name="recurring_delete_message">Elle ne se répète plus. Les transactions déjà ajoutées sont conservées.</string>
     <string name="recurring_save_failed">Impossible d\'enregistrer la transaction récurrente.</string>
     <string name="recurring_delete_failed">Impossible de supprimer la transaction récurrente.</string>
     <string name="error_wallet_required">Choisissez un portefeuille.</string>

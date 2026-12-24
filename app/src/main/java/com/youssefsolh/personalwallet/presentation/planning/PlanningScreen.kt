@@ -4,14 +4,12 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Notifications
@@ -51,6 +49,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
@@ -98,44 +97,42 @@ fun PlanningContent(
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Part(
-                title = R.string.budgets_title,
-                part = state.budgets,
-                start = R.string.planning_start_budget,
-                onStart = { onOpen(EditBudgetRoute()) },
-                // Without budgets there is nothing more to see. The other two may have some that are paused or paid
-                onShowAll = if (state.budgets.items.isEmpty()) null else ({ onOpen(BudgetsRoute) })
-            ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(EditBudgetRoute(it.budget.id)) }) }
+        PageInTwoParts(
+            modifier = Modifier.padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            first = {
+                Part(
+                    title = R.string.budgets_title,
+                    part = state.budgets,
+                    start = R.string.planning_start_budget,
+                    onStart = { onOpen(EditBudgetRoute()) },
+                    // Without budgets there is nothing more to see. The other two may have some that are paused or paid
+                    onShowAll = if (state.budgets.items.isEmpty()) null else ({ onOpen(BudgetsRoute) })
+                ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(EditBudgetRoute(it.budget.id)) }) }
 
-            Part(
-                title = R.string.bills_title,
-                part = state.bills,
-                start = R.string.planning_start_bill,
-                onStart = { onOpen(AddRecurringRoute) },
-                onShowAll = { onOpen(RecurringRoute) }
-            ) { row ->
-                val isWaiting = row.openDates > 0
-                BillLine(row, onClick = { onOpen(if (isWaiting) BillRoute(row.rule.id) else EditRecurringRoute(row.rule.id)) })
+                Part(
+                    title = R.string.bills_title,
+                    part = state.bills,
+                    start = R.string.planning_start_bill,
+                    onStart = { onOpen(AddRecurringRoute) },
+                    onShowAll = { onOpen(RecurringRoute) }
+                ) { row ->
+                    val isWaiting = row.openDates > 0
+                    BillLine(row, onClick = { onOpen(if (isWaiting) BillRoute(row.rule.id) else EditRecurringRoute(row.rule.id)) })
+                }
+            },
+            second = {
+                Part(
+                    title = R.string.debts_title,
+                    part = state.debts,
+                    start = R.string.planning_start_debt,
+                onStart = { onOpen(AddPersonDebtRoute()) },
+                    onShowAll = { onOpen(DebtsRoute) }
+                ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
+
+                goals()
             }
-
-            Part(
-                title = R.string.debts_title,
-                part = state.debts,
-                start = R.string.planning_start_debt,
-                onStart = { onOpen(AddPersonDebtRoute) },
-                onShowAll = { onOpen(DebtsRoute) }
-            ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
-
-            goals()
-        }
+        )
     }
 }
 

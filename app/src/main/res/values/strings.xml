@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">Try a different search or change the filters.</string>
     <string name="wallet_clear_filters">Clear search and filters</string>
     <string name="wallet_delete_title">Delete wallet?</string>
-    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted. Transfers to and from other wallets are kept so their balances stay correct.</string>
+    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted for good. Transfers to and from other wallets are kept so their balances stay correct.</string>
     <string name="wallet_delete_failed">Couldn\'t delete the wallet.</string>
     <string name="wallet_deleted_name">Deleted wallet</string>
     <string name="wallet_filter_title">Filter transactions</string>
@@ -296,6 +296,7 @@
     <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at the saved exchange rates.</string>
     <string name="reports_load_failed">Couldn\'t load the report.</string>
     <string name="chart_axis_thousands">%1$sK</string>
+    <!-- Hindi and Bengali have no such words. There these two say lakh and crore, see chart_counts_in_lakhs -->
     <string name="chart_axis_millions">%1$sM</string>
     <string name="chart_axis_billions">%1$sB</string>
     <!-- Chinese counts in ten thousands. Only used where chart_counts_in_ten_thousands is true -->
@@ -427,9 +428,6 @@
     <string name="categories_load_failed">Couldn\'t load your categories.</string>
     <string name="cd_category_edit">Edit %1$s</string>
     <string name="cd_category_delete">Delete %1$s</string>
-    <string name="category_delete_title">Delete category?</string>
-    <string name="category_delete_message">“%1$s” can no longer be chosen. Transactions that use it keep it.</string>
-    <string name="category_deleted">Category deleted</string>
     <string name="category_delete_failed">Couldn\'t delete the category.</string>
     <string name="category_add_title">Add category</string>
     <string name="category_edit_title">Edit category</string>
@@ -478,9 +476,6 @@
     <string name="currency_make_default_message">Totals and reports will be shown in %1$s. Exchange rates are recalculated to match, so amounts still convert the same way.</string>
     <string name="currency_default_changed">%1$s is now the default currency</string>
     <string name="currency_default_failed">Couldn\'t change the default currency.</string>
-    <string name="currency_delete_title">Delete %1$s?</string>
-    <string name="currency_delete_message">If a wallet, a savings goal, a budget or a debt uses this currency, it can\'t be deleted.</string>
-    <string name="currency_deleted">%1$s deleted</string>
     <string name="currency_delete_failed">Couldn\'t delete the currency.</string>
     <string name="currency_add_title">Add currency</string>
     <string name="currency_edit_title">Edit currency</string>
@@ -524,11 +519,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Owed to you</string>
     <string name="debts_total_you_owe">You owe</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Show %1$d settled debt</item>
-        <item quantity="other">Show %1$d settled debts</item>
-    </plurals>
-    <string name="debts_hide_settled">Hide settled debts</string>
     <string name="debt_owes_you">Owes you</string>
     <string name="debt_you_owe">You owe</string>
     <string name="debt_settled">Settled</string>
@@ -559,8 +549,6 @@
     <string name="debt_payment_saved">Payment recorded</string>
     <string name="debt_payment_failed">Couldn\'t record the payment.</string>
     <string name="cd_debt_payment_delete">Delete payment of %1$s made on %2$s</string>
-    <string name="debt_payment_delete_title">Delete this payment?</string>
-    <string name="debt_payment_delete_message">The debt goes up again, and the wallet balance is corrected.</string>
     <string name="debt_payment_deleted">Payment deleted</string>
     <string name="debt_payment_delete_failed">Couldn\'t delete the payment.</string>
     <string name="error_person_required">Enter a name.</string>
@@ -602,8 +590,6 @@
     <string name="recurring_next">Next: %1$s</string>
     <string name="recurring_paused">Paused</string>
     <string name="recurring_pause">Pause</string>
-    <string name="recurring_delete_title">Delete this recurring transaction?</string>
-    <string name="recurring_delete_message">It stops repeating. Transactions that were already added stay.</string>
     <string name="recurring_save_failed">Couldn\'t save the recurring transaction.</string>
     <string name="recurring_delete_failed">Couldn\'t delete the recurring transaction.</string>
     <string name="error_wallet_required">Choose a wallet.</string>

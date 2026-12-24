@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="other">%1$d utang belum lunas</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">Impas</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">tanpa %1$s</string>
+    <plurals name="people_show_settled">
+        <item quantity="other">Tampilkan %1$d orang yang sudah lunas</item>
+    </plurals>
+    <string name="people_hide_settled">Sembunyikan orang yang sudah lunas</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">memakai nama ini</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">Semua utang dengan %1$s</string>
+    <string name="person_difference_owes_you">Selisih: berutang kepada Anda</string>
+    <string name="person_difference_you_owe">Selisih: Anda berutang</string>
+    <string name="person_nothing_open">Semua sudah lunas</string>
+    <string name="person_open_title">Belum lunas</string>
+    <string name="person_settled_title">Lunas</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="other">%1$d pembayaran sebelumnya</item>
+    </plurals>
+    <string name="person_gone_title">Tidak ada utang dengan %1$s</string>
+    <string name="person_gone_message">Uang yang Anda pinjamkan atau pinjam mulai sekarang akan tampil di sini.</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">Perbaiki nama</string>
+    <string name="person_rename_message">Nama akan berubah di semua utang dengan orang ini.</string>
+    <string name="person_join_title">Gabungkan keduanya?</string>
+    <string name="person_join_message">Sudah ada utang dengan %1$s. Jika ini orang yang sama, semua utangnya akan berada di satu halaman. Setelah itu tidak dapat dipisahkan lagi.</string>
+    <string name="person_join">Gabungkan</string>
+    <string name="person_renamed">Nama diperbaiki</string>
+    <string name="person_rename_failed">Tidak dapat mengubah nama.</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">Apa yang dibayar?</string>
+    <string name="person_payment_open">Sisa: %1$s</string>
+    <string name="error_person_payment_too_large">Jumlah ini melebihi sisa utang sebesar %1$s.</string>
+    <string name="person_payment_preview">Yang dibayar dengan ini</string>
+    <string name="person_payment_order">Utang yang lebih dulu jatuh tempo dibayar lebih dulu.</string>
+    <string name="person_payment_left">Sisa %1$s</string>
+    <string name="person_payment_undo_failed">Tidak dapat mengurungkan pembayaran.</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+    <string name="debt_payment_restore_failed">Tidak dapat mengembalikan pembayaran.</string>
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">Selesaikan utang</string>
+    <string name="settle_up_message">Utang Anda berdua saling mengurangi. Hanya selisihnya yang dibayar.</string>
+    <string name="settle_up_difference">Selisih</string>
+    <string name="settle_up_person_pays">%1$s membayar %2$s kepada Anda.</string>
+    <string name="settle_up_you_pay">Anda membayar %2$s kepada %1$s.</string>
+    <string name="settle_up_even">Utang Anda berdua sama besar, jadi tidak ada yang perlu membayar.</string>
+    <string name="settle_up_done">Utang diselesaikan</string>
+    <string name="settle_up_failed">Tidak dapat menyelesaikan utang.</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">Kirim ringkasan</string>
+    <string name="statement_title">Ringkasan untuk %1$s</string>
+    <string name="statement_message">Hanya ini yang dikirim. Dompet Anda dan utang Anda dengan orang lain tidak ada di dalamnya.</string>
+    <string name="statement_as_text">Teks</string>
+    <string name="statement_as_picture">Gambar</string>
+    <string name="statement_with_settled">Utang lunas</string>
+    <string name="statement_with_settled_hint">Tampilkan juga yang sudah dibayar penuh</string>
+    <string name="statement_with_descriptions">Keterangan</string>
+    <string name="statement_with_descriptions_hint">Yang Anda tulis tentang setiap utang</string>
+    <string name="statement_share">Kirim</string>
+    <string name="statement_picture_failed">Tidak dapat membuat gambar.</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">Per %1$s</string>
+    <string name="statement_total_lent">Masih harus dibayar oleh %1$s</string>
+    <string name="statement_total_borrowed">Masih harus dibayar kepada %1$s</string>
+    <string name="statement_difference">Selisih antara %1$s dan %2$s</string>
+    <string name="statement_nothing_open">Semua sudah dibayar</string>
+    <string name="statement_even">Utang keduanya sama besar, jadi tidak ada yang perlu membayar</string>
+    <string name="statement_lent">Dipinjamkan kepada %1$s</string>
+    <string name="statement_borrowed">Dipinjam dari %1$s</string>
+    <string name="statement_paid_back">Dibayar tanggal %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">Sisa</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="other">%1$d utang sebelumnya, sisa</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="other">%1$d utang sebelumnya, lunas</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Ringkasan utang</string>
+    <string name="privacy_statement_text">Ringkasan yang Anda kirim hanya masuk ke aplikasi yang Anda pilih. Jika berupa gambar, aplikasi ini menyimpan salinannya selama satu hari di tempat yang tidak dapat dijangkau aplikasi lain. Nama di dalamnya adalah yang Anda tulis sendiri: aplikasi ini tidak membaca kontak Anda.</string>
+</resources>

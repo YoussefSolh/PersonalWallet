@@ -12,7 +12,9 @@ object ChartScale {
         ONES(BigDecimal.ONE),
         THOUSANDS(BigDecimal(1_000)),
         TEN_THOUSANDS(BigDecimal(10_000)),
+        LAKHS(BigDecimal(100_000)),
         MILLIONS(BigDecimal(1_000_000)),
+        CRORES(BigDecimal(10_000_000)),
         HUNDRED_MILLIONS(BigDecimal(100_000_000)),
         BILLIONS(BigDecimal(1_000_000_000))
     }
@@ -38,12 +40,15 @@ object ChartScale {
     /**
      * The size to count in for an axis whose largest value is [largest]: plain numbers below
      * ten thousand. Chinese has words for ten thousand and a hundred million, not for a
-     * thousand times a thousand: that is what [inTenThousands] is for.
+     * thousand times a thousand: that is what [inTenThousands] is for. In India and Bangladesh
+     * people count in lakhs, a hundred thousand each, and in crores, a hundred lakhs each.
      */
-    fun magnitudeFor(largest: BigDecimal, inTenThousands: Boolean = false): Magnitude = when {
+    fun magnitudeFor(largest: BigDecimal, inTenThousands: Boolean = false, inLakhs: Boolean = false): Magnitude = when {
         largest < COMPACT_FROM -> Magnitude.ONES
         inTenThousands ->
             if (largest < Magnitude.HUNDRED_MILLIONS.divisor) Magnitude.TEN_THOUSANDS else Magnitude.HUNDRED_MILLIONS
+        inLakhs && largest >= Magnitude.LAKHS.divisor ->
+            if (largest < Magnitude.CRORES.divisor) Magnitude.LAKHS else Magnitude.CRORES
         largest < Magnitude.MILLIONS.divisor -> Magnitude.THOUSANDS
         largest < Magnitude.BILLIONS.divisor -> Magnitude.MILLIONS
         else -> Magnitude.BILLIONS

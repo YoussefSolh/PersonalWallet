@@ -39,7 +39,7 @@ class GoalPicturesTest : ScreenPictures() {
     }
 
     private fun money(state: GoalMoneyUiState): @Composable () -> Unit = {
-        GoalMoneyContent(state = state, actions = GoalMoneyActions(), onNavigateBack = {})
+        GoalMoneyContent(state = state, actions = GoalMoneyActions(), onNavigateBack = {}, onAddWallet = {})
     }
 
     @Test

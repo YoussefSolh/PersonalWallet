@@ -135,7 +135,6 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
     var choosingCategory by rememberSaveable { mutableStateOf(false) }
     var choosingDate by rememberSaveable { mutableStateOf(false) }
     var choosingEnd by rememberSaveable { mutableStateOf(false) }
-    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
 
     FormPage(
         title = stringResource(if (state.isEditMode) R.string.recurring_edit else R.string.recurring_add),
@@ -150,7 +149,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
         loadError = state.loadError,
         actions = {
             if (state.isEditMode && !state.isLoading && state.loadError == null) {
-                IconButton(onClick = { confirmingDelete = true }) {
+                IconButton(onClick = actions.onDelete) {
                     Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
                 }
             }
@@ -282,19 +281,6 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
             confirmLabel = stringResource(R.string.recurring_backlog_confirm),
             onConfirm = { actions.onBacklogAnswered(true) },
             onDismiss = { actions.onBacklogAnswered(false) }
-        )
-    }
-    if (confirmingDelete) {
-        ConfirmDialog(
-            title = stringResource(R.string.recurring_delete_title),
-            message = stringResource(R.string.recurring_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                confirmingDelete = false
-                actions.onDelete()
-            },
-            onDismiss = { confirmingDelete = false }
         )
     }
 }

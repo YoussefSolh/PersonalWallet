@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,11 +47,25 @@ class AddWalletViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val addCurrency: AddCurrencyUseCase,
     private val getOnlineRate: GetOnlineRateUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddWalletUiState())
     val uiState: StateFlow<AddWalletUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isSaved }?.let {
+            mapOf(
+                "name" to it.name,
+                "balance" to it.balance,
+                "currency" to it.currencyCode,
+                "rate" to it.newCurrency?.rate?.text,
+                "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
+                "inTotal" to it.isInTotal.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private var started = false
     private var walletId: String? = null
@@ -64,7 +79,7 @@ class AddWalletViewModel @Inject constructor(
         if (started) return
         started = true
         this.walletId = walletId
-        _uiState.update { it.copy(isEditMode = walletId != null, isLoading = walletId != null) }
+        form.filledIn { _uiState.update { it.copy(isEditMode = walletId != null, isLoading = walletId != null) } }
 
         viewModelScope.launch {
             currencyRepository.getAllCurrencies()
@@ -77,29 +92,17 @@ class AddWalletViewModel @Inject constructor(
         } else {
             loadWallet(walletId)
         }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
-                mapOf(
-                    "name" to it.name,
-                    "balance" to it.balance.takeIf { text -> text != loadedBalance },
-                    "currency" to it.currencyCode,
-                    "rate" to it.newCurrency?.rate?.text,
-                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
-                    "inTotal" to it.isInTotal.toString()
-                )
-            }
-        }
     }
 
     private fun restoreForm() {
-        val form = savedState.keptForm() ?: return
+        val kept = form.kept() ?: return
         _uiState.update {
             it.copy(
-                name = form["name"].orEmpty(),
-                balance = form["balance"] ?: it.balance,
-                currencyCode = form["currency"] ?: it.currencyCode,
-                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"]),
-                isInTotal = form["inTotal"]?.toBoolean() ?: it.isInTotal
+                name = kept["name"].orEmpty(),
+                balance = kept["balance"].orEmpty(),
+                currencyCode = kept["currency"],
+                newCurrency = NewCurrency.restored(kept["currency"], kept["rate"], kept["fetched"]),
+                isInTotal = kept["inTotal"]?.toBoolean() ?: it.isInTotal
             )
         }
     }
@@ -114,7 +117,7 @@ class AddWalletViewModel @Inject constructor(
                 null
             }
             // Keep the user's choice if they were quicker than the lookup
-            _uiState.update { if (it.currencyCode == null) it.copy(currencyCode = default?.code) else it }
+            form.filledIn { _uiState.update { if (it.currencyCode == null) it.copy(currencyCode = default?.code) else it } }
         }
     }
 
@@ -126,15 +129,17 @@ class AddWalletViewModel @Inject constructor(
                 val balance = MoneyFormatter.plain(wallet.balance, wallet.unit.decimals)
                 loadedBalance = balance
                 loadedCurrency = wallet.currency
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        name = wallet.name,
-                        balance = balance,
-                        currencyCode = wallet.currency,
-                        currencyLocked = locked,
-                        isInTotal = wallet.isInTotal
-                    )
+                form.filledIn {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            name = wallet.name,
+                            balance = balance,
+                            currencyCode = wallet.currency,
+                            currencyLocked = locked,
+                            isInTotal = wallet.isInTotal
+                        )
+                    }
                 }
                 restoreForm()
             } catch (e: CancellationException) {

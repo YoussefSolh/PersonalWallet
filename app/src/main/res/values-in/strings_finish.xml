@@ -4,4 +4,7 @@
     <string name="discard_message">Yang Anda masukkan di sini belum disimpan.</string>
     <string name="discard_confirm">Buang</string>
     <string name="discard_keep">Lanjut mengedit</string>
+
+    <string name="deleted_notice">Dihapus: %1$s</string>
+    <string name="undo_failed">Tidak dapat mengurungkan. Mungkin ada yang sudah berubah sejak itu.</string>
 </resources>

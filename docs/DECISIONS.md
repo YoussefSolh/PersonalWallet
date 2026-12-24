@@ -37,6 +37,28 @@ fine, but it should be made on purpose.
 
 - A debt with a person is a record of its own, with part payments, and is never counted as
   income or spending. Its amount, wallet and date are fixed after saving: delete and add it again.
+- **People are known by their names alone.** There is no list of them, and the app does not read the
+  contacts. Spaces, upper and lower case, and characters nobody can see make no difference. Nothing
+  else is guessed: accents and initials count, because two people must never be thrown together.
+- **A name can be corrected in all debts at once.** That also puts two spellings together. The app
+  asks before it does so with somebody who has debts already, because it can't be taken apart again.
+- **The sum with a person** is the difference of both directions. Debts in one currency are added up
+  as they are. Several are converted at the saved exchange rates, and what has no rate is left out and
+  named.
+- **One payment for several debts** goes to what is due first, then to what has no due date, the
+  oldest first. Each currency and each direction is on its own. What goes to which debt is shown
+  before it is saved, and more than what is open is refused.
+- **Each debt gets a transaction of its own** for its part of such a payment, so the part can still be
+  deleted alone. They are saved together or not at all, and "Undo" takes back all of them.
+- **Settling up** sets off what both owe each other, only when the user asks for it and only within
+  one currency. That part is recorded as paid without a wallet. Only the difference goes through
+  one, because only that money has changed hands.
+- **The summary for the other person** says neither "you" nor "I", so it is right for whoever reads it,
+  and no language has to choose between a polite and a familiar "you". Amounts stay in their own
+  currency: which one the user counts in, and at which rates, is nobody else's business. It is short
+  enough for a messenger: about thirty lines, with what is older summed up at the beginning.
+- **The user sees the summary before it leaves**, and can leave out settled debts and descriptions. The
+  picture of it is drawn the same way on every phone, on white.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
@@ -93,10 +115,35 @@ fine, but it should be made on purpose.
   could be wrong: when some of the day is not loaded yet, or an amount has no exchange rate.
 - **The list behind a number** in a report or a budget shows just what the number counts, without
   balance adjustments and debts. It is a screen of its own, so Back leads to the number.
-- **Deleting a transaction** does not ask first, because it can be undone.
 - **The balance check** runs about once a month. It never changes a balance: the user says which of
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.
+
+## Forms and deleting
+
+- **A form asks before it is closed** only when something the user has entered would be lost. What
+  the app has filled in is no change, and neither is something that is as it was again. A dialog
+  with something typed in it asks the same after Back and after a tap beside it; its button
+  "Cancel" is an answer already.
+- **After a break** in which Android closed the app, a form puts back only what the user had
+  changed. For everything else it shows what holds now.
+- **What a notification opens** comes on top of an open form, which is there again after Back.
+- **Where deleting can be undone, nobody is asked first**: transactions, photos, categories,
+  currencies, budgets and recurring transactions. The message with "Undo" stays for ten seconds, on
+  whatever screen the user goes to, and for two minutes while a screen reader is on. There is a
+  question before anything that can't be brought back or that takes other things along: wallets,
+  savings goals, debts, backups and all data.
+- **Undo gives way** to what was done since: a budget does not come back when its category has got
+  another one, nor a currency when there is another default currency, because its rate would be wrong.
+- **The button that saves** stands below the last field. Where less than 480 dp of height are there,
+  it is in the top bar, because the keyboard leaves room for one field.
+- **Wide windows**: fields are at most 560 dp wide, lists, cards and texts 640 dp, in the middle.
+  Reports and Planning have two columns from 840 dp on. There is no list with its details beside it:
+  the details of a transaction are a sheet that covers little of a wide window anyway.
+- **Saving and deleting can be felt**, through Android's own feedback, so whoever has switched that
+  off feels nothing.
+- **With a keyboard** Enter goes to the next field and saves in the last one, and Esc goes back. On
+  Home it does nothing: no key press closes the app.
 
 ## Data and copies
 

@@ -6,6 +6,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
 
 /** A sheet from below that opens to its full height at once, so that nothing of it is easily missed. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -15,6 +16,8 @@ fun WholeBottomSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() 
     sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-    ),
-    content = content
-)
+    )
+) {
+    OnEscape(onDismiss)
+    content()
+}

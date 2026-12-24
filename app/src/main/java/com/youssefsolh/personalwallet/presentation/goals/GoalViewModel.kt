@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.goals
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -22,10 +23,13 @@ import com.youssefsolh.personalwallet.domain.util.decimalsNeeded
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
+import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -50,7 +54,9 @@ class GoalViewModel @Inject constructor(
     private val listTransactions: ListTransactionsUseCase,
     private val recurringRepository: RecurringTransactionRepository,
     private val currencyRepository: CurrencyRepository,
-    private val goalUseCase: SavingsGoalUseCase
+    private val goalUseCase: SavingsGoalUseCase,
+    private val savedEntries: SavedEntries,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GoalUiState())
@@ -58,6 +64,22 @@ class GoalViewModel @Inject constructor(
 
     private var watchJob: Job? = null
     private var wallets: List<Wallet> = emptyList()
+
+    /** The question that was open when Android closed the app, with what was filled in there. */
+    private var keptClosing: Map<String, String?>? = savedState.keptForm()
+
+    init {
+        savedState.keepForm {
+            _uiState.value.closing?.let {
+                mapOf(
+                    "deletion" to it.isDeletion.toString(),
+                    "wallet" to it.transfer.toWalletId,
+                    "amount" to it.transfer.amount,
+                    "received" to it.transfer.receivedInput
+                )
+            } ?: keptClosing
+        }
+    }
 
     /** Reads the goal again. The screen calls it each time it comes to the front, because the plan depends on the day. */
     fun refresh(goalId: String) {
@@ -108,28 +130,38 @@ class GoalViewModel @Inject constructor(
                 loadError = null
             )
         }
+        val kept = keptClosing
+        if (goal != null && kept != null) {
+            keptClosing = null
+            startClosing(kept["deletion"].toBoolean(), kept)
+        }
     }
 
     fun startFinishing() = startClosing(isDeletion = false)
 
     fun startDeleting() = startClosing(isDeletion = true)
 
-    /** Asks before the goal is closed, and where its money goes. The wallet used last is chosen already. */
-    private fun startClosing(isDeletion: Boolean) {
+    /**
+     * Asks before the goal is closed, and where its money goes. The wallet used last is chosen
+     * already, unless there is something [kept] from before.
+     */
+    private fun startClosing(isDeletion: Boolean, kept: Map<String, String?>? = null) {
         val state = _uiState.value
         val goal = state.goal ?: return
         if (state.isBusy) return
         viewModelScope.launch {
             val currencies = resultOf { currencyRepository.getAllCurrencies().first() }.getOrDefault(emptyList())
             val everyday = wallets.everyday()
-            val lastUsed = state.history.lastWalletAmong(everyday)
+            val suggestedId = (state.history.lastWalletAmong(everyday) ?: everyday.firstOrNull())?.id
             val transfer = TransferUiState(
                 currencies = currencies,
                 fromWalletId = goal.id,
-                toWalletId = (lastUsed ?: everyday.firstOrNull())?.id,
+                toWalletId = if (kept != null) kept["wallet"] else suggestedId,
+                amount = kept?.get("amount").orEmpty(),
+                receivedInput = kept?.get("received"),
                 isLoading = false
             )
-            _uiState.update { it.copy(closing = GoalClosing(isDeletion, transfer).about(goal, wallets)) }
+            _uiState.update { it.copy(closing = GoalClosing(isDeletion, transfer, suggestedId).about(goal, wallets)) }
         }
     }
 
@@ -168,7 +200,10 @@ class GoalViewModel @Inject constructor(
             val arrived = (received as? MoneyParser.Result.Ok)?.value
             if (closing.isDeletion) {
                 goalUseCase.delete(goal.id, walletId, arrived).fold(
-                    onSuccess = { _uiState.update { it.copy(isBusy = false, isDeleted = true, closing = null) } },
+                    onSuccess = {
+                        savedEntries.announce(uiText(R.string.deleted_notice, goal.wallet.name))
+                        _uiState.update { it.copy(isBusy = false, isDeleted = true, closing = null) }
+                    },
                     onFailure = { fail(it, R.string.goal_delete_failed) }
                 )
             } else {
@@ -223,8 +258,13 @@ data class RegularTransfer(val rule: RecurringTransaction, val wallet: Wallet?)
 data class GoalClosing(
     val isDeletion: Boolean,
     /** Everything there is, from the goal into a wallet. */
-    val transfer: TransferUiState
+    val transfer: TransferUiState,
+    /** The wallet that the app had chosen. */
+    val suggestedWalletId: String? = null
 ) {
+    /** Whether the user has filled in something that would be lost with the question. */
+    val hasChanges: Boolean get() = transfer.toWalletId != suggestedWalletId || transfer.receivedInput != null
+
     private val balance: BigDecimal get() = transfer.fromWallet?.balance ?: BigDecimal.ZERO
 
     /** There is something in the goal, so somebody has to say where it goes. */

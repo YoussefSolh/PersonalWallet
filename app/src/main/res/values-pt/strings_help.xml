@@ -32,7 +32,7 @@
     <string name="help_delete_question">Como apago tudo?</string>
     <string name="help_delete_answer">Escolha “%2$s” em %1$s e digite a palavra que o app pedir. Isso remove tudo deste dispositivo e, se você quiser, também seus backups do Google Drive. Desinstalar o app também remove tudo deste dispositivo, mas não os backups e arquivos que você salvou em outro lugar. Só um backup traz de volta os dados apagados.</string>
     <string name="help_where_question">Onde estão meus dados e quem pode vê-los?</string>
-    <string name="help_where_answer">Seus dados estão neste dispositivo, em um banco de dados criptografado que outros apps não conseguem abrir. Não há conta nem servidor, e quem faz o app não consegue ver seus dados. Eles só saem deste dispositivo com os backups que você configurar e com os arquivos e relatórios que você mesmo enviar.</string>
+    <string name="help_where_answer">Seus dados estão neste dispositivo, em um banco de dados criptografado que outros apps não conseguem abrir. Não há cadastro nem servidor, e quem faz o app não consegue ver seus dados. Eles só saem deste dispositivo com os backups que você configurar e com os arquivos e relatórios que você mesmo enviar.</string>
     <string name="help_more_title">Sua pergunta não está aqui?</string>
     <string name="help_website">Mais ajuda no site</string>
 
@@ -51,8 +51,9 @@
         <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
         <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
         <item>Fotos de recibos, até cinco por transação ou dívida. Elas ficam criptografadas no seu celular.</item>
+        <item>Dívidas por pessoa: tudo em uma página, um pagamento para várias dívidas e um resumo para enviar.</item>
         <item>Traga seu histórico de outro app ou do seu banco. Você vê tudo antes de ser adicionado.</item>
-        <item>Não é mais preciso ter uma conta. Seus dados pertencem ao seu celular, e o Google Drive serve só para backups, se você quiser.</item>
+        <item>Não é mais preciso fazer cadastro. Seus dados pertencem ao seu celular, e o Google Drive serve só para backups, se você quiser.</item>
         <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
         <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>
     </string-array>

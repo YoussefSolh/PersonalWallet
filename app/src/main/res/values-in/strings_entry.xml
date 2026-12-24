@@ -28,7 +28,4 @@
     <string name="category_parent_none">Tidak ada, ini kategori utama</string>
     <string name="category_parent_locked_hint">Kategori ini punya subkategori, jadi tidak bisa menjadi bagian dari kategori lain.</string>
     <string name="error_category_parent">Kategori ini tidak bisa menjadi bagian dari kategori yang Anda pilih. Pilih yang lain.</string>
-    <plurals name="category_delete_children">
-        <item quantity="other">%1$d subkategori akan menjadi kategori utama.</item>
-    </plurals>
 </resources>

@@ -32,9 +32,4 @@
     <string name="category_parent_none">None, it is a main category</string>
     <string name="category_parent_locked_hint">This category has subcategories, so it can\'t belong to another one.</string>
     <string name="error_category_parent">This category can\'t belong to the one you chose. Choose another one.</string>
-    <!-- Added to the question whether to delete a category that has subcategories -->
-    <plurals name="category_delete_children">
-        <item quantity="one">%1$d subcategory becomes a main category.</item>
-        <item quantity="other">%1$d subcategories become main categories.</item>
-    </plurals>
 </resources>

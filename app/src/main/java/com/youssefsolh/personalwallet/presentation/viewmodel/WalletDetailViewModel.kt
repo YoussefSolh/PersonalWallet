@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.home.SearchActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearch
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
@@ -35,6 +36,7 @@ class WalletDetailViewModel @Inject constructor(
     private val search: TransactionSearch,
     private val deleteWalletUseCase: DeleteWalletUseCase,
     private val csvExporter: CsvExporter,
+    private val savedEntries: SavedEntries,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -86,9 +88,13 @@ class WalletDetailViewModel @Inject constructor(
         val id = walletId ?: return
         if (deletingWallet) return
         deletingWallet = true
+        val name = _uiState.value.wallet?.name.orEmpty()
         viewModelScope.launch {
             deleteWalletUseCase(id).fold(
-                onSuccess = { _uiState.update { it.copy(walletDeleted = true) } },
+                onSuccess = {
+                    savedEntries.announce(uiText(R.string.deleted_notice, name))
+                    _uiState.update { it.copy(walletDeleted = true) }
+                },
                 onFailure = { e ->
                     deletingWallet = false
                     _uiState.update { it.copy(message = e.toUiText(R.string.wallet_delete_failed)) }

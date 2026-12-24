@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">कुछ और खोजें या फ़िल्टर बदलें।</string>
     <string name="wallet_clear_filters">खोज और फ़िल्टर साफ़ करें</string>
     <string name="wallet_delete_title">वॉलेट डिलीट करें?</string>
-    <string name="wallet_delete_message">“%1$s” और इसकी आय और खर्च डिलीट हो जाएँगे। दूसरे वॉलेट के साथ हुए ट्रांसफ़र रखे जाएँगे, ताकि उनका बैलेंस सही रहे।</string>
+    <string name="wallet_delete_message">“%1$s” और इसकी आय और खर्च हमेशा के लिए डिलीट हो जाएँगे। दूसरे वॉलेट के साथ हुए ट्रांसफ़र रखे जाएँगे, ताकि उनका बैलेंस सही रहे।</string>
     <string name="wallet_delete_failed">वॉलेट डिलीट नहीं हो सका।</string>
     <string name="wallet_deleted_name">डिलीट किया गया वॉलेट</string>
     <string name="wallet_filter_title">लेन-देन फ़िल्टर करें</string>
@@ -296,8 +296,8 @@
     <string name="reports_converted_note">दूसरी करेंसी की रकम सेव किए गए एक्सचेंज रेट पर %1$s में बदली गई है।</string>
     <string name="reports_load_failed">रिपोर्ट लोड नहीं हो सकी।</string>
     <string name="chart_axis_thousands">%1$s हज़ार</string>
-    <string name="chart_axis_millions">%1$s मिलियन</string>
-    <string name="chart_axis_billions">%1$s बिलियन</string>
+    <string name="chart_axis_millions">%1$s लाख</string>
+    <string name="chart_axis_billions">%1$s करोड़</string>
 
     <!-- Debts -->
     <string name="debts_title">उधार</string>
@@ -412,9 +412,6 @@
     <string name="categories_load_failed">आपकी कैटेगरी लोड नहीं हो सकीं।</string>
     <string name="cd_category_edit">%1$s में बदलाव करें</string>
     <string name="cd_category_delete">%1$s डिलीट करें</string>
-    <string name="category_delete_title">कैटेगरी डिलीट करें?</string>
-    <string name="category_delete_message">“%1$s” को अब नहीं चुना जा सकेगा। जिन लेन-देन में यह पहले से है, उनमें बनी रहेगी।</string>
-    <string name="category_deleted">कैटेगरी डिलीट हो गई</string>
     <string name="category_delete_failed">कैटेगरी डिलीट नहीं हो सकी।</string>
     <string name="category_add_title">कैटेगरी जोड़ें</string>
     <string name="category_edit_title">कैटेगरी में बदलाव करें</string>
@@ -463,9 +460,6 @@
     <string name="currency_make_default_message">कुल रकम और रिपोर्ट %1$s में दिखेंगी। एक्सचेंज रेट उसी हिसाब से फिर से निकाले जाएँगे, इसलिए रकम पहले की तरह ही बदली जाएगी।</string>
     <string name="currency_default_changed">डिफ़ॉल्ट करेंसी अब %1$s है</string>
     <string name="currency_default_failed">डिफ़ॉल्ट करेंसी नहीं बदली जा सकी।</string>
-    <string name="currency_delete_title">%1$s डिलीट करें?</string>
-    <string name="currency_delete_message">अगर कोई वॉलेट, बचत का लक्ष्य, बजट या उधार इस करेंसी का इस्तेमाल करता है, तो इसे डिलीट नहीं किया जा सकता।</string>
-    <string name="currency_deleted">%1$s को डिलीट कर दिया गया</string>
     <string name="currency_delete_failed">करेंसी डिलीट नहीं हो सकी।</string>
     <string name="currency_add_title">करेंसी जोड़ें</string>
     <string name="currency_edit_title">करेंसी में बदलाव करें</string>
@@ -508,11 +502,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">आपको मिलने हैं</string>
     <string name="debts_total_you_owe">आपको देने हैं</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">%1$d चुकता उधार दिखाएँ</item>
-        <item quantity="other">%1$d चुकता उधार दिखाएँ</item>
-    </plurals>
-    <string name="debts_hide_settled">चुकता उधार छिपाएँ</string>
     <string name="debt_owes_you">आपको मिलने हैं</string>
     <string name="debt_you_owe">आपको देने हैं</string>
     <string name="debt_settled">चुकता</string>
@@ -543,8 +532,6 @@
     <string name="debt_payment_saved">भुगतान दर्ज हो गया</string>
     <string name="debt_payment_failed">भुगतान दर्ज नहीं हो सका।</string>
     <string name="cd_debt_payment_delete">%2$s का %1$s का भुगतान डिलीट करें</string>
-    <string name="debt_payment_delete_title">यह भुगतान डिलीट करें?</string>
-    <string name="debt_payment_delete_message">उधार की रकम फिर से बढ़ जाएगी और वॉलेट का बैलेंस ठीक कर दिया जाएगा।</string>
     <string name="debt_payment_deleted">भुगतान डिलीट हो गया</string>
     <string name="debt_payment_delete_failed">भुगतान डिलीट नहीं हो सका।</string>
     <string name="error_person_required">नाम डालें।</string>
@@ -586,8 +573,6 @@
     <string name="recurring_next">अगला: %1$s</string>
     <string name="recurring_paused">रोका गया</string>
     <string name="recurring_pause">रोकें</string>
-    <string name="recurring_delete_title">यह नियमित लेन-देन डिलीट करें?</string>
-    <string name="recurring_delete_message">यह आगे नहीं दोहराया जाएगा। जो लेन-देन पहले ही जुड़ चुके हैं, वे बने रहेंगे।</string>
     <string name="recurring_save_failed">नियमित लेन-देन सेव नहीं हो सका।</string>
     <string name="recurring_delete_failed">नियमित लेन-देन डिलीट नहीं हो सका।</string>
     <string name="error_wallet_required">वॉलेट चुनें।</string>

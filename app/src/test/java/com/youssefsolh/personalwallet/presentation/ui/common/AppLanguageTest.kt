@@ -66,6 +66,14 @@ class AppLanguageTest {
         assertThat(kept.split(", ").map { it.trim('"') }).containsExactlyElementsIn(tags.map { if (it == "id") "in" else it })
     }
 
+    @Test
+    fun `a list of names has the language of the sentence it stands in`() {
+        val names = listOf("Cash", "Trip", "Bank")
+        assertThat(formatList(names, Locale.FRANCE)).isEqualTo("Cash, Trip et Bank")
+        // The app has no German, so there the sentence is an English one
+        assertThat(formatList(names, Locale.GERMANY)).isEqualTo(formatList(names, Locale.US))
+    }
+
     /** The languages in the settings of the phone, whatever the app has chosen for itself. */
     @Suppress("DEPRECATION")
     private fun phoneIn(vararg locales: String) = with(Resources.getSystem()) {
