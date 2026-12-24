@@ -33,17 +33,21 @@ class GetReportComparisonUseCase @Inject constructor(
                 previous.end
             }
             val period = reportAmounts.load(previous.start, previousEnd)
-            val rows = period.rows
-            if (rows.isEmpty()) {
-                null
-            } else {
-                PeriodTotals(
-                    income = period.sum(rows.filter { it.transaction.type == TransactionType.INCOME }),
-                    expense = period.sum(rows.filter { it.transaction.type == TransactionType.EXPENSE }),
-                    isPartial = inProgress
-                )
+            when {
+                period.rows.isEmpty() -> null
+                inProgress -> {
+                    val soFar = reportAmounts.load(start, LocalDays.end(LocalDays.number(now)))
+                    totalsOf(period, isPartial = true).copy(soFar = totalsOf(soFar, isPartial = true))
+                }
+                else -> totalsOf(period, isPartial = false)
             }
         }
+
+    private fun totalsOf(period: ReportAmounts.Period, isPartial: Boolean) = PeriodTotals(
+        income = period.sum(period.rows.filter { it.transaction.type == TransactionType.INCOME }),
+        expense = period.sum(period.rows.filter { it.transaction.type == TransactionType.EXPENSE }),
+        isPartial = isPartial
+    )
 
     private suspend fun previousRange(start: Long, end: Long, unit: ReportGranularity?): ReportBuckets.Range =
         if (unit != null) {

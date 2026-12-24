@@ -39,7 +39,12 @@ data class PeriodTotals(
     val income: BigDecimal,
     val expense: BigDecimal,
     /** True when only the first part of the period was added up. */
-    val isPartial: Boolean
+    val isPartial: Boolean,
+    /**
+     * The same days of the period that is still going on, for comparing. What is written down for a
+     * later day of that period is in its report, but not in here.
+     */
+    val soFar: PeriodTotals? = null
 )
 
 /** What was spent in one category during a report's period. */
