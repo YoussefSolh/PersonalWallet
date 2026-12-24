@@ -80,10 +80,17 @@ class ExportFolder @Inject constructor(@ApplicationContext private val context: 
                     }
                 }
             } catch (e: Throwable) {
-                runCatching { DocumentsContract.deleteDocument(context.contentResolver, place) }
+                takeBack(place)
                 throw if (e is IOException) e.orStorageFull() else e
             }
         }
+    }
+
+    /** For a place that was made for a file which is not coming. An empty document there would look like a copy. */
+    suspend fun discard(place: Uri) = withContext(Dispatchers.IO) { takeBack(place) }
+
+    private fun takeBack(place: Uri) {
+        runCatching { DocumentsContract.deleteDocument(context.contentResolver, place) }
     }
 
     /** The file that [create] made, if it is still there. [path] is what [pathOf] said about it. */

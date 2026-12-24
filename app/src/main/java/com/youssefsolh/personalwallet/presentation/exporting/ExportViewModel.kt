@@ -209,10 +209,17 @@ class ExportViewModel @Inject constructor(
         return file
     }
 
+    /** What to call the copy, or null when there is nothing to save any more. */
+    fun nameForSaving(): String? = findFile()?.name
+
     /** Puts a copy in the [place] that the user has chosen. It gets there even if the screen is closed meanwhile. */
     fun save(place: Uri) {
-        val file = findFile() ?: return
         if (_uiState.value.isSaving) return
+        val file = findFile()
+        if (file == null) {
+            afterClosing.scope.launch { folder.discard(place) }
+            return
+        }
         _uiState.update { it.copy(isSaving = true, message = null) }
         saving = afterClosing.scope.launch {
             folder.copyTo(place, file).fold(

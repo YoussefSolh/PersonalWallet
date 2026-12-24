@@ -118,7 +118,7 @@ fun ExportScreen(onNavigateBack: () -> Unit, viewModel: ExportViewModel = hiltVi
             onChoosePhotos = viewModel::choosePhotos,
             onCreate = viewModel::create,
             onStop = viewModel::stop,
-            onSave = { state.file?.let { file -> leaving { choosePlace.launch(file.name) } } },
+            onSave = { viewModel.nameForSaving()?.let { name -> leaving { choosePlace.launch(name) } } },
             onShare = {
                 viewModel.send()?.let { address ->
                     leaving { context.startActivity(Intent.createChooser(sendIntent(address, subject), shareTitle)) }

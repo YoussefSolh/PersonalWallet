@@ -336,8 +336,13 @@ class ExportViewModelTest {
         assertThat(viewModel.send()).isNull()
         assertThat(viewModel.state.message).isEqualTo(uiText(R.string.export_gone))
         assertThat(viewModel.state.step).isEqualTo(ExportStep.CHOICE)
+        assertThat(viewModel.nameForSaving()).isNull()
+        // It went while the user was choosing a place for it. No empty file stays there
         viewModel.save(SavingPlace.prepare(context))
         assertThat(viewModel.state.isSaving).isFalse()
+        runBlocking { withTimeout(20_000) { while (!SavingPlace.isDeleted) delay(5) } }
+
         viewModel.createFile()
+        assertThat(viewModel.nameForSaving()).isEqualTo("tables.zip")
     }
 }

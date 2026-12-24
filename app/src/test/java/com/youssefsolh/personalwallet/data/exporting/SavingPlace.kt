@@ -38,6 +38,7 @@ class SavingPlace : ContentProvider() {
         private var isBroken = false
         private var waitsFor: CountDownLatch? = null
         private lateinit var file: File
+        @Volatile
         var isDeleted = false
             private set
         val content: String get() = file.readText()
