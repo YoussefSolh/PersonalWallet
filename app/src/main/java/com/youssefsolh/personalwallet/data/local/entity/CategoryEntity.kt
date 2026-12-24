@@ -18,7 +18,8 @@ data class CategoryEntity(
     val isCustom: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
+    val parentId: String? = null
 )
 
 fun CategoryEntity.toDomain(): Category {
@@ -32,7 +33,8 @@ fun CategoryEntity.toDomain(): Category {
         isCustom = isCustom,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        isDeleted = isDeleted
+        isDeleted = isDeleted,
+        parentId = parentId
     )
 }
 
@@ -48,6 +50,7 @@ fun Category.toEntity(userId: String): CategoryEntity {
         isCustom = isCustom,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        isDeleted = isDeleted
+        isDeleted = isDeleted,
+        parentId = parentId
     )
 }

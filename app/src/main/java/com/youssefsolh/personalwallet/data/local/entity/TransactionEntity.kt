@@ -45,7 +45,9 @@ data class TransactionEntity(
     val exchangeRate: String = "1.0",  // Rate used for conversion (immutable, stored as String for precision)
 
     @ColumnInfo(name = "destination_amount")
-    val destinationAmount: String? = null  // Amount credited to toWalletId for transfers
+    val destinationAmount: String? = null,  // Amount credited to toWalletId for transfers
+    val importId: String? = null,
+    val isChecked: Boolean = false
 )
 
 fun TransactionEntity.toDomain(): Transaction {
@@ -68,7 +70,9 @@ fun TransactionEntity.toDomain(): Transaction {
         defaultCurrency = defaultCurrency,
         amountInDefaultCurrency = BigDecimal(amountInDefaultCurrency),
         exchangeRate = BigDecimal(exchangeRate),
-        destinationAmount = destinationAmount?.let { BigDecimal(it) }
+        destinationAmount = destinationAmount?.let { BigDecimal(it) },
+        importId = importId,
+        isChecked = isChecked
     )
 }
 
@@ -93,6 +97,8 @@ fun Transaction.toEntity(userId: String): TransactionEntity {
         defaultCurrency = defaultCurrency,
         amountInDefaultCurrency = amountInDefaultCurrency.toString(),
         exchangeRate = exchangeRate.toString(),
-        destinationAmount = destinationAmount?.toPlainString()
+        destinationAmount = destinationAmount?.toPlainString(),
+        importId = importId,
+        isChecked = isChecked
     )
 }

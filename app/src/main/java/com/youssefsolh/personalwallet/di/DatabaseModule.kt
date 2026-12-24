@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.di
 
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import android.content.Context
 import android.util.Log
@@ -76,4 +77,7 @@ object DatabaseModule {
 
     @Provides
     fun providePersonDebtDao(database: WalletDatabase): PersonDebtDao = database.personDebtDao()
+
+    @Provides
+    fun provideAttachmentDao(database: WalletDatabase): AttachmentDao = database.attachmentDao()
 }

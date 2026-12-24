@@ -27,7 +27,11 @@ data class RecurringTransaction(
     val nextIndex: Int = 0,
     val isPaused: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** The last day on which it may be due, or null when it goes on for good. */
+    val endDate: Long? = null,
+    /** True for a bill the user wants to confirm: it is not added by itself, the app asks when it is due. */
+    val asksFirst: Boolean = false
 ) {
     /** When the next transaction is due. */
     val nextDate: Long get() = Recurrence.date(startDate, frequency, nextIndex)

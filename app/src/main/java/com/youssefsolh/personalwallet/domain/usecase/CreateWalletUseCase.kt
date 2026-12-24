@@ -14,6 +14,7 @@ class CreateWalletUseCase @Inject constructor(
             id = UUID.randomUUID().toString(),
             name = name,
             balance = initialBalance,
+            openingBalance = initialBalance,
             currency = currency,
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()

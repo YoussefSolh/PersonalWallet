@@ -14,10 +14,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import android.content.Context
 import android.util.Log
+import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
+import com.youssefsolh.personalwallet.data.local.entity.AttachmentEntity
 import com.youssefsolh.personalwallet.data.local.entity.CategoryEntity
 import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
@@ -37,7 +39,8 @@ import kotlinx.coroutines.launch
         BudgetEntity::class,
         RecurringTransactionEntity::class,
         PersonDebtEntity::class,
-        DebtPaymentEntity::class
+        DebtPaymentEntity::class,
+        AttachmentEntity::class
     ],
     version = WalletDatabase.VERSION,
     exportSchema = true
@@ -50,11 +53,12 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun budgetDao(): BudgetDao
     abstract fun recurringTransactionDao(): RecurringTransactionDao
     abstract fun personDebtDao(): PersonDebtDao
+    abstract fun attachmentDao(): AttachmentDao
 
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
-        const val VERSION = 10
+        const val VERSION = 11
 
         fun buildDatabase(
             context: Context,
@@ -109,14 +113,14 @@ abstract class WalletDatabase : RoomDatabase() {
                             // USD as system currency (cannot be deleted, is default)
                             db.execSQL("""
                                 INSERT OR IGNORE INTO currencies
-                                (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update)
-                                VALUES ('USD', 'US Dollar', '$', '1.0', 1, 1, 0, $timestamp, $timestamp, $timestamp)
+                                (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update, decimals)
+                                VALUES ('USD', 'US Dollar', '$', '1.0', 1, 1, 0, $timestamp, $timestamp, $timestamp, 2)
                             """)
                             // EUR as regular currency (can be deleted)
                             db.execSQL("""
                                 INSERT OR IGNORE INTO currencies
-                                (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update)
-                                VALUES ('EUR', 'Euro', '€', '0.92', 0, 0, 0, $timestamp, $timestamp, $timestamp)
+                                (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update, decimals)
+                                VALUES ('EUR', 'Euro', '€', '0.92', 0, 0, 0, $timestamp, $timestamp, $timestamp, 2)
                             """)
 
                             Log.i(TAG, "onCreate: Successfully inserted default currencies (USD, EUR)")
@@ -126,9 +130,11 @@ abstract class WalletDatabase : RoomDatabase() {
                         }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                 .build()
         }
+
+        val MIGRATION_10_11: Migration = Migration10To11
 
         /** Adds debts with people, their payments, and the categories of their transactions. */
         val MIGRATION_9_10 = object : Migration(9, 10) {

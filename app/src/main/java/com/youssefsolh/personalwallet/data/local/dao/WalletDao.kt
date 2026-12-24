@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface WalletDao {
     @Query("""
-        SELECT w.*, c.symbol as currencySymbol
+        SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
         WHERE w.userId = :userId AND w.isDeleted = 0
@@ -17,7 +17,7 @@ interface WalletDao {
     fun getAllWallets(userId: String): Flow<List<WalletWithCurrencySymbol>>
 
     @Query("""
-        SELECT w.*, c.symbol as currencySymbol
+        SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
         WHERE w.userId = :userId AND w.isDeleted = 0
@@ -26,7 +26,7 @@ interface WalletDao {
     suspend fun getAllWalletsSync(userId: String): List<WalletWithCurrencySymbol>
 
     @Query("""
-        SELECT w.*, c.symbol as currencySymbol
+        SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
         WHERE w.id = :id AND w.userId = :userId AND w.isDeleted = 0

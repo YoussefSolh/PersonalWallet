@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteConstraintException
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
@@ -28,6 +29,7 @@ import com.youssefsolh.personalwallet.domain.util.BackupNames
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
+import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +49,7 @@ class BackupRepositoryImpl @Inject constructor(
     private val budgetDao: BudgetDao,
     private val recurringTransactionDao: RecurringTransactionDao,
     private val personDebtDao: PersonDebtDao,
+    private val attachmentDao: AttachmentDao,
     private val userDataRepository: UserDataRepository,
     private val driveService: DriveService,
     private val authService: AuthService,
@@ -92,7 +95,8 @@ class BackupRepositoryImpl @Inject constructor(
                 budgets = budgetDao.getBudgets(userId).first().map { it.toDomain() },
                 recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() },
                 personDebts = personDebtDao.getDebts(userId).first().map { it.toDomain() },
-                debtPayments = personDebtDao.getPayments(userId).first().map { it.toDomain() }
+                debtPayments = personDebtDao.getPayments(userId).first().map { it.toDomain() },
+                attachments = attachmentDao.getAll(userId).first().map { it.toDomain() }
             )
         } }
     }
@@ -188,7 +192,9 @@ class BackupRepositoryImpl @Inject constructor(
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
             val incoming = if (keptReplacedData) backupData.withFreshIds() else backupData
-            val backup = incoming.withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
+            val backup = incoming
+                .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
+                .withOpeningBalances()
 
             // Only the current user's data; other accounts on this device are untouched
             userDataRepository.deleteAllData(replacedId)
@@ -209,6 +215,7 @@ class BackupRepositoryImpl @Inject constructor(
             backup.recurring.forEach { recurringTransactionDao.insert(it.toEntity(userId)) }
             backup.personDebts.forEach { personDebtDao.insertDebt(it.toEntity(userId)) }
             backup.debtPayments.forEach { personDebtDao.insertPayment(it.toEntity(userId)) }
+            backup.attachments.forEach { attachmentDao.insert(it.toEntity(userId)) }
         }
     }
 

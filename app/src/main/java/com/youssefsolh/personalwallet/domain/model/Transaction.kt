@@ -28,7 +28,11 @@ data class Transaction(
 
     // Amount credited to toWalletId for transfers, in the destination wallet's currency.
     // Stored so edits and deletes reverse exactly what was credited.
-    val destinationAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
+    val destinationAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** The import it came with, so that an import can be undone as a whole. */
+    val importId: String? = null,
+    /** Ticked by the user after comparing it with a bank statement. */
+    val isChecked: Boolean = false
 )
 
 /**

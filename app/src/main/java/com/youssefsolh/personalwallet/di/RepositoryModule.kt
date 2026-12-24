@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.di
 
 import com.youssefsolh.personalwallet.data.local.DeviceDataCleanerImpl
+import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
@@ -13,6 +14,7 @@ import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
@@ -83,6 +85,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindPersonDebtRepository(impl: PersonDebtRepositoryImpl): PersonDebtRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDataMaintenance(impl: RoomDataMaintenance): DataMaintenance
 
     @Binds
     @Singleton

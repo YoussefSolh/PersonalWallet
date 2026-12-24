@@ -5,11 +5,17 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
 import com.youssefsolh.personalwallet.data.remote.drive.DriveService
+import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Budget
+import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
+import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
@@ -20,10 +26,14 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -32,7 +42,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /** The repositories on a real database in memory, for what only its SQL can get wrong. */
 @RunWith(RobolectricTestRunner::class)
@@ -64,11 +73,11 @@ class RoomDataTest {
     private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), users, runner)
     private val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao()
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao()
     )
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(),
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(),
         userData, mockk<DriveService>(), mockk<AuthService>(), users, runner, times
     )
 
@@ -159,6 +168,89 @@ class RoomDataTest {
         assertThat(undone.personDebts).isEqualTo(before.personDebts)
         assertThat(undone.debtPayments).isEqualTo(before.debtPayments)
         assertThat(times.restoredAt.value).isNull()
+    }
+
+    @Test
+    fun `a restore keeps goals, subcategories, periods and photos`() = runBlocking {
+        val goal = Wallet(
+            id = "g", name = "Holiday", balance = BigDecimal("40.00"), currency = "EUR", openingBalance = BigDecimal("40.00"),
+            kind = WalletKind.SAVINGS, goalAmount = BigDecimal("900"), goalDate = 5L, isInTotal = false
+        )
+        wallets.insertWallet(goal)
+        val categories = CategoryRepositoryImpl(database.categoryDao(), users)
+        categories.insertCategory(Category("food", "Food", "🍎", "#FFFFFF", TransactionType.EXPENSE, isCustom = true))
+        categories.insertCategory(Category("fruit", "Fruit", "🍐", "#FFFFFF", TransactionType.EXPENSE, isCustom = true, parentId = "food"))
+        transactions.insertTransaction(expense("t", "Pears", 1L).copy(importId = "i", isChecked = true))
+        budgets.setBudget(
+            Budget("b", "food", BigDecimal("5"), "USD", period = BudgetPeriod.TWO_WEEKS, startDate = 3L, carriesOver = true)
+        )
+        recurring.insert(
+            RecurringTransaction(
+                id = "r", amount = BigDecimal("2"), type = TransactionType.EXPENSE, description = "Bus", categoryId = "food",
+                fromWalletId = "w", toWalletId = null, frequency = RecurrenceFrequency.DAILY, startDate = 1L,
+                endDate = 9L, asksFirst = true
+            )
+        )
+        database.attachmentDao().insert(Attachment("a", "t", "photo.enc", "key", "sum", 7L, createdAt = 1L).toEntity("alex"))
+
+        // Through the text of a file, as a real backup goes
+        val backup = BackupFormat.decode(BackupFormat.encode(backups.createBackup().getOrThrow()))
+        backups.restoreBackup(backup).getOrThrow()
+
+        val restored = backups.createBackup().getOrThrow()
+        val restoredGoal = restored.wallets.single { it.name == "Holiday" }
+        assertThat(restoredGoal.copy(id = "g", currencySymbol = goal.currencySymbol, createdAt = goal.createdAt, updatedAt = goal.updatedAt))
+            .isEqualTo(goal)
+        val byName = restored.categories.filter { it.isCustom }.associateBy { it.name }
+        assertThat(byName.getValue("Fruit").parentId).isEqualTo(byName.getValue("Food").id)
+        val transaction = restored.transactions.single()
+        assertThat(transaction.importId).isEqualTo("i")
+        assertThat(transaction.isChecked).isTrue()
+        with(restored.budgets.single()) {
+            assertThat(listOf(period, startDate, carriesOver)).containsExactly(BudgetPeriod.TWO_WEEKS, 3L, true).inOrder()
+        }
+        with(restored.recurring.single()) { assertThat(listOf(endDate, asksFirst)).containsExactly(9L, true).inOrder() }
+        with(restored.attachments.single()) {
+            assertThat(recordId).isEqualTo(transaction.id)
+            // The data that was replaced refers to the same file
+            assertThat(fileName).isEqualTo("photo.enc")
+        }
+    }
+
+    @Test
+    fun `a wallet from an older backup gets its starting balance`() = runBlocking {
+        val old = BackupData(
+            wallets = listOf(Wallet(id = "x", name = "Old", balance = BigDecimal("7.50"), currency = "USD")),
+            transactions = listOf(
+                expense("t1", "Tea", 1L).copy(fromWalletId = "x", amount = BigDecimal("2.50")),
+                expense("t2", "Gone", 2L).copy(fromWalletId = "x", amount = BigDecimal("4"), isDeleted = true)
+            ),
+            categories = emptyList(),
+            version = "3"
+        )
+
+        backups.restoreBackup(old).getOrThrow()
+
+        assertThat(wallets.getAllWallets().first().single().openingBalance).isEqualTo(BigDecimal("10.00"))
+        assertThat(CheckBalancesUseCase(wallets, transactions, runner)().getOrThrow()).isEmpty()
+    }
+
+    @Test
+    fun `tidying up removes what was deleted long ago, with its photos`() = runBlocking {
+        val now = System.currentTimeMillis()
+        val day = 24L * 60 * 60 * 1000
+        transactions.insertTransaction(expense("old", "x", 1L).copy(isDeleted = true, updatedAt = now - 31 * day))
+        transactions.insertTransaction(expense("new", "x", 1L).copy(isDeleted = true, updatedAt = now - 29 * day))
+        transactions.insertTransaction(expense("kept", "x", 1L).copy(updatedAt = now - 99 * day))
+        listOf("old", "new", "kept").forEach {
+            database.attachmentDao().insert(Attachment("photo of $it", it, it, "key", "sum", 1L).toEntity("alex"))
+        }
+
+        assertThat(RoomDataMaintenance(database).tidyUp(now)).isTrue()
+
+        assertThat(database.attachmentDao().getAllFileNames()).containsExactly("new", "kept")
+        assertThat(transactions.getAllTransactions().first().map { it.id }).containsExactly("kept")
+        Unit
     }
 
     @Test

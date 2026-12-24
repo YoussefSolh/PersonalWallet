@@ -5,6 +5,7 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import java.math.BigDecimal
 
 @Entity(tableName = "wallets")
@@ -17,11 +18,16 @@ data class WalletEntity(
     val currency: String = "USD",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
+    val openingBalance: String = "0",
+    val kind: String = WalletKind.NORMAL.name,
+    val goalAmount: String? = null,
+    val goalDate: Long? = null,
+    val isInTotal: Boolean = true
 )
 
 /**
- * Data class for wallet joined with currency symbol from currencies table.
+ * A wallet with its currency's symbol and decimals from the currencies table.
  */
 data class WalletWithCurrencySymbol(
     val id: String,
@@ -31,9 +37,16 @@ data class WalletWithCurrencySymbol(
     val currency: String,
     @ColumnInfo(name = "currencySymbol")
     val currencySymbol: String?,
+    @ColumnInfo(name = "currencyDecimals")
+    val currencyDecimals: Int?,
     val createdAt: Long,
     val updatedAt: Long,
-    val isDeleted: Boolean
+    val isDeleted: Boolean,
+    val openingBalance: String,
+    val kind: String,
+    val goalAmount: String?,
+    val goalDate: Long?,
+    val isInTotal: Boolean
 )
 
 fun WalletEntity.toDomain(): Wallet {
@@ -45,7 +58,12 @@ fun WalletEntity.toDomain(): Wallet {
         currencySymbol = "$",  // Default for backward compatibility
         createdAt = createdAt,
         updatedAt = updatedAt,
-        isDeleted = isDeleted
+        isDeleted = isDeleted,
+        openingBalance = BigDecimal(openingBalance),
+        kind = WalletKind.valueOf(kind),
+        goalAmount = goalAmount?.let { BigDecimal(it) },
+        goalDate = goalDate,
+        isInTotal = isInTotal
     )
 }
 
@@ -58,7 +76,13 @@ fun WalletWithCurrencySymbol.toDomain(): Wallet {
         currencySymbol = currencySymbol ?: "$",  // Fallback to $ if null
         createdAt = createdAt,
         updatedAt = updatedAt,
-        isDeleted = isDeleted
+        isDeleted = isDeleted,
+        openingBalance = BigDecimal(openingBalance),
+        currencyDecimals = currencyDecimals ?: 2,
+        kind = WalletKind.valueOf(kind),
+        goalAmount = goalAmount?.let { BigDecimal(it) },
+        goalDate = goalDate,
+        isInTotal = isInTotal
     )
 }
 
@@ -71,6 +95,11 @@ fun Wallet.toEntity(userId: String): WalletEntity {
         currency = currency,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        isDeleted = isDeleted
+        isDeleted = isDeleted,
+        openingBalance = openingBalance.toPlainString(),
+        kind = kind.name,
+        goalAmount = goalAmount?.toPlainString(),
+        goalDate = goalDate,
+        isInTotal = isInTotal
     )
 }

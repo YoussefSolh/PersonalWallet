@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.util
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.UUID
 
@@ -38,6 +39,16 @@ fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupD
 }
 
 /**
+ * Fills in the starting balances for backups made before they were stored: whatever the
+ * transactions leave unexplained was there at the start.
+ */
+fun BackupData.withOpeningBalances(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_OPENING_BALANCES) return this
+    val changes = transactions.filterNot { it.isDeleted }.changesByWallet()
+    return copy(wallets = wallets.map { it.copy(openingBalance = it.balance - (changes[it.id] ?: BigDecimal.ZERO)) })
+}
+
+/**
  * The same data under new ids, for when another account on the device already holds rows
  * with the old ones. Built-in categories are shared by every account and keep theirs.
  */
@@ -48,7 +59,12 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
     val debtIds = personDebts.associate { it.id to newId() }
     return copy(
         wallets = wallets.map { it.copy(id = walletIds.getValue(it.id)) },
-        categories = categories.map { it.copy(id = categoryIds[it.id] ?: it.id) },
+        categories = categories.map { category ->
+            category.copy(
+                id = categoryIds[category.id] ?: category.id,
+                parentId = category.parentId?.let { categoryIds[it] ?: it }
+            )
+        },
         transactions = transactions.map { transaction ->
             transaction.copy(
                 id = transactionIds.getValue(transaction.id),
@@ -69,6 +85,13 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
                 id = newId(),
                 debtId = debtIds[payment.debtId] ?: payment.debtId,
                 transactionId = payment.transactionId?.let { transactionIds[it] ?: it }
+            )
+        },
+        attachments = attachments.map { photo ->
+            // The file keeps its name: the replaced data may still refer to the same one
+            photo.copy(
+                id = newId(),
+                recordId = transactionIds[photo.recordId] ?: debtIds[photo.recordId] ?: photo.recordId
             )
         },
         budgets = budgets.map { it.copy(id = newId(), categoryId = categoryIds[it.categoryId] ?: it.categoryId) },

@@ -22,7 +22,9 @@ data class Currency(
     val isManualRate: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    val lastRateUpdate: Long? = null
+    val lastRateUpdate: Long? = null,
+    /** How many decimals amounts are written with: 2 for most, 0 for the yen, 3 for the Kuwaiti dinar. */
+    val decimals: Int = 2
 ) {
     /** Converts [amount] expressed in this currency into the default currency. */
     fun toDefault(amount: BigDecimal): BigDecimal =

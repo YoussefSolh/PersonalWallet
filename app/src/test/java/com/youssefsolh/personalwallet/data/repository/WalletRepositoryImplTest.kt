@@ -33,9 +33,15 @@ class WalletRepositoryImplTest {
             balance = balance,
             currency = currency,
             currencySymbol = if (currency == "USD") "$" else null,
+            currencyDecimals = if (currency == "USD") 2 else null,
             createdAt = createdAt,
             updatedAt = updatedAt,
-            isDeleted = false
+            isDeleted = false,
+            openingBalance = "0",
+            kind = "NORMAL",
+            goalAmount = null,
+            goalDate = null,
+            isInTotal = true
         )
 
     private val testWalletEntity = row("wallet1", "Test Wallet", "1000.00", "USD", 1234567890L, 1234567890L)

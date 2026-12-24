@@ -24,7 +24,9 @@ data class RecurringTransactionEntity(
     val nextIndex: Int,
     val isPaused: Boolean,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val endDate: Long? = null,
+    val asksFirst: Boolean = false
 )
 
 fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
@@ -40,7 +42,9 @@ fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
     nextIndex = nextIndex,
     isPaused = isPaused,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    endDate = endDate,
+    asksFirst = asksFirst
 )
 
 fun RecurringTransaction.toEntity(userId: String) = RecurringTransactionEntity(
@@ -57,5 +61,7 @@ fun RecurringTransaction.toEntity(userId: String) = RecurringTransactionEntity(
     nextIndex = nextIndex,
     isPaused = isPaused,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    endDate = endDate,
+    asksFirst = asksFirst
 )

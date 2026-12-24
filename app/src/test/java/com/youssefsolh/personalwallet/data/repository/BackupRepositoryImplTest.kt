@@ -5,6 +5,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
@@ -57,6 +58,7 @@ class BackupRepositoryImplTest {
     private val budgetDao: BudgetDao = mockk(relaxed = true)
     private val recurringTransactionDao: RecurringTransactionDao = mockk(relaxed = true)
     private val personDebtDao: PersonDebtDao = mockk(relaxed = true)
+    private val attachmentDao: AttachmentDao = mockk(relaxed = true)
     private val driveService: DriveService = mockk()
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
     private val lastBackupTime = MutableStateFlow<Long?>(null)
@@ -95,9 +97,15 @@ class BackupRepositoryImplTest {
         balance = "1000.00",
         currency = "USD",
         currencySymbol = "$",
+        currencyDecimals = 2,
         createdAt = 1L,
         updatedAt = 1L,
-        isDeleted = false
+        isDeleted = false,
+        openingBalance = "1000.00",
+        kind = "NORMAL",
+        goalAmount = null,
+        goalDate = null,
+        isInTotal = true
     )
 
     private val transactionEntity = TransactionEntity(
@@ -155,6 +163,7 @@ class BackupRepositoryImplTest {
         every { recurringTransactionDao.getAll(any()) } returns flowOf(emptyList())
         every { personDebtDao.getDebts(any()) } returns flowOf(emptyList())
         every { personDebtDao.getPayments(any()) } returns flowOf(emptyList())
+        every { attachmentDao.getAll(any()) } returns flowOf(emptyList())
         coEvery { walletDao.countWalletsForUsers(any()) } returns 0
         repository = BackupRepositoryImpl(
             walletDao,
@@ -164,7 +173,10 @@ class BackupRepositoryImplTest {
             budgetDao,
             recurringTransactionDao,
             personDebtDao,
-            UserDataRepositoryImpl(walletDao, transactionDao, categoryDao, budgetDao, recurringTransactionDao, personDebtDao),
+            attachmentDao,
+            UserDataRepositoryImpl(
+                walletDao, transactionDao, categoryDao, budgetDao, recurringTransactionDao, personDebtDao, attachmentDao
+            ),
             driveService,
             authService,
             currentUserProvider,
