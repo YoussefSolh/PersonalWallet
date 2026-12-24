@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.lockedcopy
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,9 +16,11 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,13 +28,19 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
 import com.youssefsolh.personalwallet.domain.util.PasswordProblem
+import com.youssefsolh.personalwallet.screenshot.EXACT
+import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** The fields for a password, with a keyboard in front of them. */
 @RunWith(RobolectricTestRunner::class)
@@ -196,6 +205,30 @@ class LockedCopyScreensTest {
     }
 
     private fun contentTypes() = fields.fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentType] }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun `while a password is saved or checked something turns`() {
+        rule.mainClock.autoAdvance = false
+        state = BackupLockUiState(lock = BackupLockState.OFF, isBusy = true)
+        question = null
+        rule.setContent {
+            PersonalWalletTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
+                Surface { BackupLockContent(state, actions, onNavigateBack = {}) }
+                question?.let { UnlockDialog(it, onAnswer = { _, _ -> }, onDismiss = {}) }
+            }
+        }
+        for ((name, change) in listOf<Pair<String, () -> Unit>>(
+            "backup_password_saving_light" to { },
+            "backup_password_checking_light" to { state = BackupLockUiState(lock = BackupLockState.ON, isBusy = true) },
+            "backup_unlock_checking_light" to { question = PasswordQuestion(isChecking = true, canLockNew = true) }
+        )) {
+            change()
+            rule.mainClock.advanceTimeBy(500)
+            rule.onAllNodes(isRoot()).onLast().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = EXACT)
+        }
+    }
 
     @Test
     fun `there are no screenshots while a password is asked for, and afterwards as before`() {
