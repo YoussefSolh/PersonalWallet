@@ -1,0 +1,61 @@
+# Decisions
+
+How the app behaves where there was more than one reasonable way, and why. A change here is
+fine, but it should be made on purpose.
+
+## Money
+
+- **Amounts are exact.** `BigDecimal` in the code, text in the database, never floating point.
+- **A balance and its transaction change together** in one database transaction, or not at all.
+- **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
+- **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
+  missing ones and never overwrites a rate that is already there. A currency without a usable
+  rate is not converted.
+- **The default currency can be changed.** All rates move with it in one transaction. Reports
+  convert at today's rates; each transaction keeps the rate and the converted amount of its day
+  as a record.
+- **Transfers** store what was credited, so that an edit or a deletion takes back exactly that.
+  Changing only the amount keeps the original rate. Overdrawing a wallet is allowed, with a warning.
+- **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
+  and the other wallets keep their balances.
+- **Budgets** keep the currency they were set in.
+
+## Debts
+
+- A debt with a person is a record of its own, with part payments, and is never counted as
+  income or spending. Its amount, wallet and date are fixed after saving: delete and add it again.
+- A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
+  before its settlement.
+
+## Data and copies
+
+- **The database is encrypted**, with a random key that Android's key store protects. Android's
+  own backup is switched off, because the key can't leave the phone. That is why the app has
+  copies of its own.
+- **Backup files can be read by anyone who has them.** The app says so where they are made.
+- **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
+  that it can be undone.
+- **Automatic copies** are off until switched on, never run for an empty app, and wait after
+  data was lost, so that they can't push out the good copies. Each phone clears away only its own.
+- **Exported tables** have English headers and ISO dates in every language, so that other
+  programs can read them.
+
+## App
+
+- **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
+  and closes as soon as the app is left. It does not protect against someone who knows the
+  phone's PIN.
+- **The widget** shows no amount while app lock is on.
+- **No crash-reporting, analytics or advertising library.**
+- **A deleted category** keeps its name in the history. A category's type is fixed.
+- **Charts** use ranked bars and not a pie: thirty categories can't be told apart by colour.
+- **Reports** compare a period that is still running with the same part of the one before.
+- **Languages** were translated by machine. Each one needs a native reader before it is offered
+  in the store. Portuguese is Brazilian, Chinese is simplified.
+
+## Project
+
+- **Licence:** GPL-3.0 since 24 December 2026; versions before that were published under MIT.
+- **No accounts** (decided 24 December 2026, from version 0.2): there is no server, so the data
+  belongs to the phone. Google Drive is only a place for copies.
+- **One module.** It stays that way until build time or a second developer asks for more.
