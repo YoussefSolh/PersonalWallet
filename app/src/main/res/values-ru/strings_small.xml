@@ -52,7 +52,7 @@
         <item quantity="many">Ещё %1$d дней</item>
         <item quantity="other">Ещё %1$d дня</item>
     </plurals>
-    <string name="deleted_with_fee">с комиссией %1$s</string>
+    <string name="deleted_with_fee">С комиссией %1$s</string>
     <string name="deleted_choose_all">Выбрать все</string>
     <string name="deleted_choose_none">Снять выбор</string>
     <plurals name="deleted_chosen">
@@ -102,7 +102,7 @@
         <item quantity="other">Это %1$d раза.</item>
     </plurals>
     <string name="times_progress">Выполнено %1$d из %2$d</string>
-    <string name="times_to_pay">осталось заплатить %1$s</string>
-    <string name="times_to_come">осталось %1$s</string>
+    <string name="times_to_pay">Осталось заплатить %1$s</string>
+    <string name="times_to_come">Осталось %1$s</string>
     <string name="error_recurring_times">Введите целое число от %1$d до %2$d.</string>
 </resources>

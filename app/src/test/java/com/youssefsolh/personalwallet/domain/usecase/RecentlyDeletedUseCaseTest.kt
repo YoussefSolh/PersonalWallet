@@ -97,6 +97,7 @@ class RecentlyDeletedUseCaseTest {
         room.assertBalances("bank" to "1450.00", "cash" to "120.00")
         assertThat(page().entries).isEmpty()
         assertThat(existing()).containsExactly("shop", "pay", "moved")
+        Unit
     }
 
     @Test
@@ -116,6 +117,7 @@ class RecentlyDeletedUseCaseTest {
         delete("moved")
         assertThat(page().entries).isEmpty()
         assertThat(page().lostIds).containsExactly("before", "with", "moved")
+        Unit
     }
 
     @Test

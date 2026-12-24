@@ -38,8 +38,9 @@ class TimesTest {
         RecurringListContent(state = TimesSamples.list, actions = RecurringListActions(), onNavigateBack = {})
     }
 
-    private fun assertInList(text: String) {
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text, substring = true))
+    /** Each card is read out as one. */
+    private fun assertInList(vararg texts: String) {
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(texts.map { hasText(it) }.reduce { all, one -> all and one })
     }
 
     private fun showField(state: EditRecurringUiState, onChange: (String) -> Unit = {}) = rule.setContent { TimesField(state, onChange) }
@@ -47,17 +48,17 @@ class TimesTest {
     @Test
     fun `the list says how many are done and what is still to come`() {
         showList()
-        assertInList("23 of 24 done · $25.00 left to pay")
-        assertInList("3 of 12 done · $900.00 left to pay")
-        assertInList("0 of 6 done · $2,400.00 still to come")
-        assertInList("4 of 10 done · $900.00 still to come")
+        assertInList("Phone", "23 of 24 done", "$25.00 left to pay")
+        assertInList("Sofa", "3 of 12 done", "$900.00 left to pay")
+        assertInList("Scholarship", "0 of 6 done", "$2,400.00 still to come")
+        assertInList("Transfer to Holiday", "4 of 10 done", "$900.00 still to come")
     }
 
     @Test
     fun `hidden amounts stay hidden there`() {
         areAmountsHidden = true
         showList()
-        assertInList("3 of 12 done · ••• left to pay")
+        assertInList("Sofa", "3 of 12 done", "••• left to pay")
     }
 
     @Test

@@ -50,6 +50,8 @@ fun MoneyRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** One more line for something out of the ordinary. */
+    more: String? = null,
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     /** Something small below the amount. */
     note: String? = null,
@@ -101,9 +103,9 @@ fun MoneyRow(
                         )
                     }
                 }
-                if (!subtitle.isNullOrEmpty()) {
+                listOfNotNull(subtitle?.ifEmpty { null }, more).forEach { line ->
                     Text(
-                        text = subtitle,
+                        text = line,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (isLarge) Int.MAX_VALUE else 1,
