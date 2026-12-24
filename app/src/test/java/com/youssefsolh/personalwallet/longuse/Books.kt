@@ -59,9 +59,12 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
      */
     fun worth(amount: BigDecimal, from: String, to: String): BigDecimal? {
         if (from == to) return amount
-        val fromRate = rate(from) ?: return null
-        val toRate = rate(to) ?: return null
-        val decimals = coins.getValue(to).text("decimals").toInt()
+        return converted(amount, rate(from) ?: return null, rate(to) ?: return null, coins.getValue(to).text("decimals").toInt())
+    }
+
+    /** The same with rates of another day. */
+    fun converted(amount: BigDecimal, fromRate: BigDecimal, toRate: BigDecimal, decimals: Int): BigDecimal? {
+        if (fromRate.signum() <= 0 || toRate.signum() <= 0) return null
         val (amountUnits, amountPlaces) = whole(amount)
         val (fromUnits, fromPlaces) = whole(fromRate)
         val (toUnits, toPlaces) = whole(toRate)

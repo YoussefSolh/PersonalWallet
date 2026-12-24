@@ -96,12 +96,15 @@ class WalletBalanceUpdater @Inject constructor(
      * Fills in everything derived from the wallets and rates of the moment: the transfer's
      * credited amount and the currency record (wallet currency, default currency, rate,
      * and the amount in the default currency). Fails for income and spending in a savings goal:
-     * what is saved would count as earned or spent.
+     * what is saved would count as earned or spent. And without a wallet they would count in the
+     * reports and in no balance.
      */
     suspend fun prepare(transaction: Transaction): Transaction {
-        val isTransfer = transaction.type == TransactionType.TRANSFER
-        if (!isTransfer && listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
-            throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
+        if (transaction.type != TransactionType.TRANSFER) {
+            if (listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
+                throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
+            }
+            if (!hasWallet(transaction)) throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
         }
         return withCurrencyStamp(withDestinationAmount(transaction))
     }
