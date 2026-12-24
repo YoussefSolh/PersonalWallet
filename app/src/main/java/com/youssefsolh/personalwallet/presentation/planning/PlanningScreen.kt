@@ -235,7 +235,7 @@ private fun BillLine(row: RecurringRow, onClick: () -> Unit) = Line(onClick) {
     CategoryAvatar(icon = row.category?.icon ?: "💰", colorHex = row.category?.color, size = 40.dp)
     TitleAndAmount(
         title = row.name.asString(),
-        date = dueText(row.rule.nextDate, row.daysLeft).asString(),
+        date = nextText(row.rule, row.daysLeft).asString(),
         color = when {
             row.openDates == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
             row.daysLeft < 0 -> MaterialTheme.colorScheme.error

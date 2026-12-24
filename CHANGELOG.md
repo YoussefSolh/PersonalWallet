@@ -17,7 +17,7 @@ What each version means for the people who use the app. The form follows
 - About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
   files of ten other apps, and shows everything before it is added. The last import can be undone.
-- An expense takes an amount, a tap on a category and Done. The form opens with today's date, the
+- An expense takes an amount, a tap on a category and Save. The form opens with today's date, the
   wallet you used last and the categories you use most.
 - What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
   Your phone works this out by itself.
