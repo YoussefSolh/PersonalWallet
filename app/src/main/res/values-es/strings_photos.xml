@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">Fotos</string>
+    <string name="photos_add">Agregar foto</string>
+    <string name="photos_take">Tomar una foto</string>
+    <string name="photos_choose">Elegir una foto</string>
+    <string name="photos_adding">Agregando foto</string>
+    <string name="photos_full">Puedes agregar hasta %1$d fotos.</string>
+    <string name="photos_deleted">Foto eliminada</string>
+    <string name="photos_position">Foto %1$d de %2$d</string>
+    <string name="photos_position_damaged">Foto %1$d de %2$d, falta o está dañada</string>
+    <string name="photos_viewer_title">%1$d de %2$d</string>
+    <string name="photos_open">Abrir</string>
+    <string name="photos_share">Compartir foto</string>
+    <string name="photos_delete">Eliminar foto</string>
+    <string name="photos_zoom_in">Acercar</string>
+    <string name="photos_zoom_out">Alejar</string>
+    <string name="photos_no_camera">No hay ninguna app de cámara en este dispositivo.</string>
+    <string name="photos_add_failed">No se pudo agregar la foto.</string>
+    <string name="photos_add_failed_closed">No se pudo agregar la última foto. Agrégala de nuevo.</string>
+    <string name="photos_delete_failed">No se pudo eliminar la foto.</string>
+    <string name="photos_undo_failed">No se pudo recuperar la foto.</string>
+    <string name="error_photo_unreadable">No se puede abrir esta imagen. Prueba con otra.</string>
+    <string name="error_photo_damaged">Esta foto falta o está dañada, así que no se puede mostrar.</string>
+    <string name="error_too_many_photos">Aquí no cabe otra foto.</string>
+    <string name="error_storage_full">No hay suficiente espacio libre. Libera espacio e inténtalo de nuevo.</string>
+    <string name="restore_file_photos">Fotos en el archivo: %1$d.</string>
+    <string name="restore_done_photos_missing">Copia de seguridad restaurada. Fotos que faltan: %1$d.</string>
+    <string name="backup_file_saved_photos_missing">Archivo de copia de seguridad guardado. Fotos que no se pudieron incluir: %1$d.</string>
+    <string name="backup_drive_without_photos">Estas copias no incluyen tus fotos. Para conservarlas también, guarda una copia de seguridad en un archivo.</string>
+    <string name="backup_file_with_photos">El archivo también contiene tus fotos, así que lo mismo vale para ellas.</string>
+    <string name="privacy_photos_title">Fotos</string>
+    <string name="privacy_photos_text">Las fotos que agregas a transacciones y deudas las tomas con la app de cámara de tu teléfono o las eliges tú. La app no puede ver tus otras imágenes. Reduce el tamaño de cada foto, le quita datos ocultos como el lugar y la guarda cifrada en este dispositivo. Una foto solo sale del dispositivo cuando la compartes o guardas una copia de seguridad en un archivo. Las copias de seguridad en Google Drive no incluyen fotos. Algunas apps de cámara guardan además una copia en tu galería, que solo tú puedes eliminar.</string>
+</resources>

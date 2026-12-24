@@ -61,6 +61,7 @@ import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
+import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
@@ -94,7 +95,7 @@ class AddTransactionActions(
 
 /**
  * Adds a transaction: an empty one, for [type] and the wallet it was opened from, or a copy of
- * [repeatId]. With a [transactionId] it edits that one.
+ * [repeatId]. With a [transactionId] it edits that one. [photos] shows the pictures of the record with that id.
  */
 @Composable
 fun AddTransactionScreen(
@@ -108,7 +109,10 @@ fun AddTransactionScreen(
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
     onUntouchedChanged: (Boolean) -> Unit = {},
-    viewModel: AddTransactionViewModel = hiltViewModel()
+    viewModel: AddTransactionViewModel = hiltViewModel(),
+    photos: @Composable (recordId: String) -> Unit = { recordId ->
+        RecordPhotos(recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
+    }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
@@ -158,7 +162,8 @@ fun AddTransactionScreen(
         actions = actions,
         onNavigateBack = onNavigateBack,
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
-        onNavigateToAddWallet = onNavigateToAddWallet
+        onNavigateToAddWallet = onNavigateToAddWallet,
+        photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
     )
 }
 

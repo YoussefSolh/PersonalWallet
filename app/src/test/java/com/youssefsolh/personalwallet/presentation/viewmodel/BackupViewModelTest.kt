@@ -15,10 +15,12 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.usecase.BackupDataUseCase
@@ -55,6 +57,8 @@ class BackupViewModelTest {
     private val owner: DataOwner = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val autoBackup = MutableStateFlow(AutoBackupSettings())
+    private val photos: AttachmentRepository = mockk()
+    private val recordsWithPhotos = MutableStateFlow(emptySet<String>())
     private val address = MutableStateFlow<String?>(ALEX)
 
     private val older = DriveBackupInfo("old", "old.json", timestamp = 1_000, size = 10)
@@ -65,7 +69,7 @@ class BackupViewModelTest {
 
     private val viewModel by lazy {
         BackupViewModel(
-            backupRepository, backupDataUseCase, restoreDataUseCase, backupFiles, drive, scheduler, owner, userPreferences
+            backupRepository, backupDataUseCase, restoreDataUseCase, backupFiles, drive, scheduler, owner, userPreferences, photos
         )
     }
     private val state get() = viewModel.uiState.value
@@ -80,6 +84,11 @@ class BackupViewModelTest {
         coEvery { owner.id() } returns "u"
         every { drive.address } returns address
         every { userPreferences.autoBackup("u") } returns autoBackup
+        every { photos.observeRecordsWithPhotos() } returns recordsWithPhotos
+        coEvery { photos.countMissing() } returns 0
+        coEvery { backupFiles.restore(any(), any(), any()) } coAnswers {
+            thirdArg<suspend (BackupData) -> Result<Unit>>()(secondArg())
+        }
         coEvery { scheduler.change(DriveBackupTarget.NAME, any()) } answers {
             autoBackup.value = secondArg<(AutoBackupSettings) -> AutoBackupSettings>()(autoBackup.value)
         }
@@ -228,13 +237,48 @@ class BackupViewModelTest {
     }
 
     @Test
-    fun `where there is no data yet a file is restored right away`() = runTest(testDispatcher) {
+    fun `where there is no data yet a file is restored right away, with its photos`() = runTest(testDispatcher) {
         coEvery { backupFiles.read(file) } returns Result.success(backup)
         coEvery { backupRepository.restoreBackup(backup) } returns Result.success(Unit)
         viewModel.restoreFromFile(file)
         advanceUntilIdle()
         assertThat(state.isRestored).isTrue()
+        assertThat(state.missingPhotos).isEqualTo(0)
         assertThat(state.pickedFile).isNull()
+        // This is what reads the photos from the file
+        coVerify(exactly = 1) { backupFiles.restore(file, backup, any()) }
+    }
+
+    @Test
+    fun `the question names the photos, and afterwards the missing ones are counted`() = runTest(testDispatcher) {
+        val photo = Attachment("a", "t", "name", "key", "sum", 1L)
+        val withPhotos = backup.copy(attachments = listOf(photo, photo.copy(id = "b")))
+        coEvery { backupFiles.read(file) } returns Result.success(withPhotos)
+        coEvery { backupRepository.restoreBackup(withPhotos) } returns Result.success(Unit)
+        coEvery { photos.countMissing() } returns 1
+
+        viewModel.openFile(file)
+        advanceUntilIdle()
+        assertThat(state.pickedFile).isEqualTo(PickedBackup(7L, 0, 0, photoCount = 2))
+        viewModel.onPickedFileAnswered(true)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { backupFiles.restore(file, withPhotos, any()) }
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.restore_done_photos_missing, listOf(1)))
+        assertThat(state.missingPhotos).isEqualTo(1)
+    }
+
+    @Test
+    fun `photos that are not in the saved file are counted, too`() = runTest(testDispatcher) {
+        recordsWithPhotos.value = setOf("t")
+        coEvery { backupRepository.createBackup() } returns Result.success(backup)
+        coEvery { backupFiles.write(file, backup) } returns Result.success(Unit)
+        coEvery { photos.countMissing() } returns 3
+        viewModel.saveToFile(file)
+        advanceUntilIdle()
+
+        assertThat(state.hasPhotos).isTrue()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_file_saved_photos_missing, listOf(3)))
     }
 
     @Test

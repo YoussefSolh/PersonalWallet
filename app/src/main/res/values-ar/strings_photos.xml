@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">الصور</string>
+    <string name="photos_add">إضافة صورة</string>
+    <string name="photos_take">التقاط صورة</string>
+    <string name="photos_choose">اختيار صورة</string>
+    <string name="photos_adding">جارٍ إضافة الصورة</string>
+    <string name="photos_full">يمكنك إضافة %1$d صور كحد أقصى.</string>
+    <string name="photos_deleted">حُذفت الصورة</string>
+    <string name="photos_position">الصورة %1$d من %2$d</string>
+    <string name="photos_position_damaged">الصورة %1$d من %2$d، مفقودة أو تالفة</string>
+    <string name="photos_viewer_title">%1$d من %2$d</string>
+    <string name="photos_open">فتح</string>
+    <string name="photos_share">مشاركة الصورة</string>
+    <string name="photos_delete">حذف الصورة</string>
+    <string name="photos_zoom_in">تكبير</string>
+    <string name="photos_zoom_out">تصغير</string>
+    <string name="photos_no_camera">لا يوجد تطبيق كاميرا على هذا الجهاز.</string>
+    <string name="photos_add_failed">تعذّرت إضافة الصورة.</string>
+    <string name="photos_add_failed_closed">تعذّرت إضافة الصورة الأخيرة. أضفها مرة أخرى.</string>
+    <string name="photos_delete_failed">تعذّر حذف الصورة.</string>
+    <string name="photos_undo_failed">تعذّرت استعادة الصورة.</string>
+    <string name="error_photo_unreadable">لا يمكن فتح هذه الصورة. جرّب صورة أخرى.</string>
+    <string name="error_photo_damaged">هذه الصورة مفقودة أو تالفة، لذلك لا يمكن عرضها.</string>
+    <string name="error_too_many_photos">لا يوجد مكان لصورة أخرى هنا.</string>
+    <string name="error_storage_full">لا توجد مساحة خالية كافية. أفرغ بعض المساحة وحاول مرة أخرى.</string>
+    <string name="restore_file_photos">الصور في الملف: %1$d.</string>
+    <string name="restore_done_photos_missing">استُعيدت النسخة الاحتياطية. الصور المفقودة: %1$d.</string>
+    <string name="backup_file_saved_photos_missing">حُفظ ملف النسخة الاحتياطية. الصور التي تعذّر تضمينها: %1$d.</string>
+    <string name="backup_drive_without_photos">لا تشمل هذه النسخ صورك. للاحتفاظ بها أيضًا، احفظ نسخة احتياطية في ملف.</string>
+    <string name="backup_file_with_photos">يحتوي الملف على صورك أيضًا، وينطبق عليها الأمر نفسه.</string>
+    <string name="privacy_photos_title">الصور</string>
+    <string name="privacy_photos_text">الصور التي تضيفها إلى المعاملات والديون تلتقطها بتطبيق الكاميرا في هاتفك أو تختارها بنفسك، ولا يرى التطبيق صورك الأخرى. يصغّر التطبيق كل صورة، ويزيل منها التفاصيل المخفية مثل مكان التقاطها، ويحفظها مشفّرة على هذا الجهاز. لا تغادر الصورة الجهاز إلا إذا شاركتها أو حفظت نسخة احتياطية في ملف. ولا تشمل النسخ الاحتياطية على Google Drive الصور. وتحتفظ بعض تطبيقات الكاميرا بنسخة في معرض الصور أيضًا، ولا يستطيع حذفها غيرك.</string>
+</resources>

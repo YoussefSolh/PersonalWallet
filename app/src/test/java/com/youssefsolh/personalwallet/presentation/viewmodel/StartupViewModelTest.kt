@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
@@ -59,6 +60,7 @@ class StartupViewModelTest {
     private val chores = ChoreSignal()
     private val opener: DatabaseOpener = mockk(relaxed = true)
     private val crashNotes: CrashNotes = mockk(relaxed = true)
+    private val photos: AttachmentRepository = mockk(relaxed = true)
 
     @Before
     fun setup() {
@@ -82,7 +84,7 @@ class StartupViewModelTest {
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
             database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
-            opener, crashNotes
+            opener, crashNotes, photos
         )
         viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
@@ -175,6 +177,16 @@ class StartupViewModelTest {
         viewModel.onAppShown()
         coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
         coVerify(exactly = 1) { scheduler.scheduleAll() }
+    }
+
+    @Test
+    fun `photos that nothing needs go after the data they belonged to`() {
+        start()
+        coVerify(timeout = WAIT) { photos.clearAway(any()) }
+        coVerifyOrder {
+            backups.deleteExpiredReplacedData(any())
+            photos.clearAway(any())
+        }
     }
 
     @Test

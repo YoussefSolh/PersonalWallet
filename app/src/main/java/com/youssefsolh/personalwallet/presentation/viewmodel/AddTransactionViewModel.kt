@@ -383,6 +383,9 @@ class AddTransactionViewModel @Inject constructor(
         )
     }
 
+    /** The photos are kept elsewhere, under the id of the transaction. */
+    fun onHasPhotosChanged(hasPhotos: Boolean) = _uiState.update { it.copy(hasPhotos = hasPhotos) }
+
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
     /**
@@ -578,6 +581,7 @@ data class AddTransactionUiState(
     val isDebt: Boolean = false,
     /** The transaction being edited can be the start of a new one. */
     val canBeRepeated: Boolean = false,
+    val hasPhotos: Boolean = false,
     val amountError: UiText? = null,
     val descriptionError: UiText? = null,
     val destinationError: UiText? = null,
@@ -656,5 +660,5 @@ data class AddTransactionUiState(
 
     /** A new form that nobody has touched yet, so nothing is lost when it goes away. */
     val isUntouched: Boolean
-        get() = !isEditMode && amount.isEmpty() && description.isEmpty() && categoryId == null && !isSaving
+        get() = !isEditMode && amount.isEmpty() && description.isEmpty() && categoryId == null && !hasPhotos && !isSaving
 }

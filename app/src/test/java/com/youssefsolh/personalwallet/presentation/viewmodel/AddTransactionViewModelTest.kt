@@ -552,6 +552,12 @@ class AddTransactionViewModelTest {
         assertThat(state.sourceWallet).isEqualTo(savings)
         assertThat(state.recordId).isNotEmpty()
         assertThat(state.isUntouched).isTrue()
+
+        // A photo is something to lose, even when nothing has been typed
+        viewModel.onHasPhotosChanged(true)
+        assertThat(state.isUntouched).isFalse()
+        viewModel.onHasPhotosChanged(false)
+        assertThat(state.isUntouched).isTrue()
     }
 
     @Test
