@@ -9,7 +9,11 @@ interface DataMaintenance {
      */
     suspend fun tidyUp(now: Long): Boolean
 
+    /** Only removes what was deleted too long ago. Takes no time, but must not be done to a damaged file. */
+    suspend fun clearDeleted(now: Long)
+
     companion object {
+        /** So long the user can put back what they have deleted. */
         const val KEEP_DELETED_DAYS = 30
     }
 }

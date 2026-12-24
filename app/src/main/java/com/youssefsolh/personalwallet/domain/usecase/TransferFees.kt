@@ -46,9 +46,10 @@ internal class TransferFees(
         balanceUpdater.apply(toSave)
     }
 
-    suspend fun delete(fee: Transaction) {
+    /** [now] is the same moment as for its transfer when that goes too: so they are known to belong together. */
+    suspend fun delete(fee: Transaction, now: Long = System.currentTimeMillis()) {
         balanceUpdater.reverse(fee)
-        transactionRepository.updateTransaction(fee.copy(isDeleted = true, updatedAt = System.currentTimeMillis()))
+        transactionRepository.updateTransaction(fee.copy(isDeleted = true, updatedAt = now))
     }
 
     /** Brings a deleted [fee] back the way it was. */

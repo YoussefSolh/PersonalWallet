@@ -40,4 +40,53 @@
     <string name="fee_hint">यह रकम के अलावा %1$s से जाता है और खर्च में गिना जाता है।</string>
     <string name="fee_title">ट्रांसफ़र शुल्क</string>
     <string name="fee_edit">ट्रांसफ़र में बदलाव करें</string>
+    <string name="deleted_title">हाल ही में डिलीट किए गए</string>
+    <string name="deleted_settings_hint">लेन-देन वापस लाएँ या हमेशा के लिए डिलीट करें</string>
+    <string name="deleted_intro">आप जो लेन-देन डिलीट करते हैं, वे अपनी फ़ोटो के साथ %1$d दिन तक यहाँ रहते हैं। उसके बाद वे हमेशा के लिए डिलीट हो जाते हैं।</string>
+    <string name="deleted_empty_title">यहाँ कुछ नहीं है</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">%1$d दिन और रहेंगे</item>
+        <item quantity="other">%1$d दिन और रहेंगे</item>
+    </plurals>
+    <string name="deleted_with_fee">%1$s शुल्क के साथ</string>
+    <string name="deleted_choose_all">सभी चुनें</string>
+    <string name="deleted_choose_none">कोई न चुनें</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$d लेन-देन चुना गया</item>
+        <item quantity="other">%1$d लेन-देन चुने गए</item>
+    </plurals>
+    <string name="deleted_put_back_action">वापस लाएँ</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$d लेन-देन वापस आ गया</item>
+        <item quantity="other">%1$d लेन-देन वापस आ गए</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d लेन-देन यहीं रहेगा, क्योंकि जिस उधार को इसने चुकाया था, वह बदल चुका है।</item>
+        <item quantity="other">%1$d लेन-देन यहीं रहेंगे, क्योंकि जिन उधारों को इन्होंने चुकाया था, वे बदल चुके हैं।</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d लेन-देन वापस नहीं लाया जा सकता, क्योंकि उसका वॉलेट डिलीट हो चुका है या वह किसी उधार से जुड़ा है।</item>
+        <item quantity="other">%1$d लेन-देन वापस नहीं लाए जा सकते, क्योंकि उनका वॉलेट डिलीट हो चुका है या वे किसी उधार से जुड़े हैं।</item>
+    </plurals>
+    <string name="deleted_for_good">हमेशा के लिए डिलीट करें</string>
+    <string name="deleted_ask_title">हमेशा के लिए डिलीट करें?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$d लेन-देन अपनी फ़ोटो के साथ डिलीट हो जाएगा। इसे वापस नहीं लाया जा सकता।</item>
+        <item quantity="other">%1$d लेन-देन अपनी फ़ोटो के साथ डिलीट हो जाएँगे। इन्हें वापस नहीं लाया जा सकता।</item>
+    </plurals>
+    <string name="deleted_for_good_done">हमेशा के लिए डिलीट हो गया</string>
+    <string name="deleted_load_failed">डिलीट किए गए लेन-देन लोड नहीं हो सके।</string>
+    <string name="deleted_change_failed">यह नहीं हो सका। कुछ भी नहीं बदला।</string>
+    <string name="privacy_deleted_text">आप जो लेन-देन डिलीट करते हैं, वे अपनी फ़ोटो के साथ 30 दिन तक “हाल ही में डिलीट किए गए” में रहते हैं, ताकि आप उन्हें वापस ला सकें। वहीं आप उन्हें हमेशा के लिए डिलीट भी कर सकते हैं।</string>
+    <string name="times_label">कितनी बार (वैकल्पिक)</string>
+    <string name="times_sum">कुल %1$s</string>
+    <string name="times_done_and_to_come">अब तक हुए: %1$d। बाकी: %2$s।</string>
+    <plurals name="times_until_then">
+        <item quantity="one">यानी %1$d बार।</item>
+        <item quantity="other">यानी %1$d बार।</item>
+    </plurals>
+    <string name="times_progress">%2$d में से %1$d हो चुके</string>
+    <string name="times_to_pay">%1$s देना बाकी</string>
+    <string name="times_to_come">%1$s बाकी</string>
+    <string name="error_recurring_times">%1$d से %2$d तक की कोई पूरी संख्या लिखें।</string>
 </resources>

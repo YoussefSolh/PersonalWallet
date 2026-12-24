@@ -20,12 +20,16 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
             return false
         }
         database.withTransaction {
-            database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
+            clearDeleted(now)
             database.attachmentDao().deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
         }
         // A query only runs when its first row is asked for, also when it has none
         withContext(Dispatchers.IO) { database.openHelper.writableDatabase.query("PRAGMA optimize").use { it.moveToFirst() } }
         return true
+    }
+
+    override suspend fun clearDeleted(now: Long) {
+        database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
     }
 
     private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {

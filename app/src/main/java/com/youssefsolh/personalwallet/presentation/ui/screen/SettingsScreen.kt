@@ -74,6 +74,7 @@ class SettingsActions(
     val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
+    val onOpenDeleted: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
     /** To one of the screens behind About, by its route. */
     val onOpenAbout: (route: Any) -> Unit = {},
@@ -97,6 +98,7 @@ fun SettingsScreen(
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToImport: () -> Unit,
+    onNavigateToDeleted: () -> Unit,
     onNavigateToAbout: (route: Any) -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onDataDeleted: () -> Unit,
@@ -132,6 +134,7 @@ fun SettingsScreen(
             onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
             onOpenImport = onNavigateToImport,
+            onOpenDeleted = onNavigateToDeleted,
             onOpenPrivacy = onNavigateToPrivacy,
             onOpenAbout = onNavigateToAbout,
             onContact = rememberContact(),
@@ -259,6 +262,11 @@ fun SettingsContent(
                 title = stringResource(R.string.settings_import),
                 subtitle = stringResource(R.string.settings_import_hint),
                 onClick = actions.onOpenImport
+            )
+            SettingsRow(
+                title = stringResource(R.string.deleted_title),
+                subtitle = stringResource(R.string.deleted_settings_hint),
+                onClick = actions.onOpenDeleted
             )
             SettingsRow(
                 title = stringResource(R.string.settings_delete_data),

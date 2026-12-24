@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.presentation.deleted.DeletedMenu
 import com.youssefsolh.personalwallet.presentation.fee.FeeFact
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
@@ -55,6 +56,7 @@ fun TransactionsScreen(
     onRepeat: (transactionId: String) -> Unit,
     onOpenDebts: () -> Unit,
     onAdd: (() -> Unit)? = null,
+    onOpenDeleted: (() -> Unit)? = null,
     onNavigateBack: (() -> Unit)? = null,
     initial: ListFilters = ListFilters(),
     viewModel: TransactionsViewModel = hiltViewModel(),
@@ -68,7 +70,8 @@ fun TransactionsScreen(
         searchActions = viewModel.actions,
         transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts),
         onAdd = onAdd,
-        onNavigateBack = onNavigateBack
+        onNavigateBack = onNavigateBack,
+        onOpenDeleted = onOpenDeleted
     )
 }
 
@@ -102,7 +105,8 @@ fun TransactionsContent(
     searchActions: SearchActions,
     transactionActions: TransactionActions,
     onAdd: (() -> Unit)?,
-    onNavigateBack: (() -> Unit)?
+    onNavigateBack: (() -> Unit)?,
+    onOpenDeleted: (() -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val controls = rememberSearchControls(state)
@@ -113,7 +117,10 @@ fun TransactionsContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.wallet_transactions)) },
                 navigationIcon = { if (onNavigateBack != null) BackButton(onNavigateBack) },
-                actions = { SearchAndFilterButtons(state, controls, searchActions) }
+                actions = {
+                    SearchAndFilterButtons(state, controls, searchActions)
+                    if (onOpenDeleted != null) DeletedMenu(onOpenDeleted)
+                }
             )
         },
         floatingActionButton = {

@@ -21,8 +21,8 @@ object CompareSamples {
     /** Opened for the first time. */
     val start = stateOf(ticked = emptySet())
 
-    /** All but one are ticked, and that one is what the bank does not have yet. */
-    val difference = stateOf(ticked = days.ids() - "shop").copy(bank = "2364.50").let { state ->
+    /** Two are not ticked, and one of them is what the bank has as well. */
+    val difference = stateOf(ticked = days.ids() - "shop" - "dinner").copy(bank = "2388.00").let { state ->
         state.copy(suspect = state.rows.first { it.id == "shop" })
     }
 

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -15,6 +16,9 @@ import java.math.BigDecimal
 sealed interface UiText {
     data class Resource(@StringRes val id: Int, val args: List<Any> = emptyList()) : UiText
 
+    /** Says how many, in the form that goes with the number. */
+    data class Counted(@PluralsRes val id: Int, val count: Int) : UiText
+
     /** Only for the user's own data (a wallet name, a description). Never exception text. */
     data class Plain(val text: String) : UiText
 
@@ -27,6 +31,7 @@ sealed interface UiText {
         } else {
             context.getString(id, *args.map { if (it is UiText) it.asString(context) else it }.toTypedArray())
         }
+        is Counted -> context.resources.getQuantityString(id, count, count)
         is Plain -> text
         is Money -> formatMoney(amount, unit)
     }

@@ -58,4 +58,68 @@
     <string name="fee_title">Transfer fee</string>
     <!-- In the details of a fee, which is changed together with its transfer -->
     <string name="fee_edit">Edit transfer</string>
+
+    <!-- Transactions that were deleted in the last days, to put them back or to delete them for good -->
+    <string name="deleted_title">Recently deleted</string>
+    <string name="deleted_settings_hint">Put transactions back, or delete them for good</string>
+    <!-- %1$d is always 30 -->
+    <string name="deleted_intro">Transactions you delete stay here for %1$d days, with their photos. After that they are gone for good.</string>
+    <string name="deleted_empty_title">Nothing here</string>
+    <!-- A heading. The transactions below it are kept for so many days from now on -->
+    <plurals name="deleted_days_left">
+        <item quantity="one">Kept for %1$d more day</item>
+        <item quantity="other">Kept for %1$d more days</item>
+    </plurals>
+    <!-- Behind the wallets of a transfer. %1$s is an amount of money -->
+    <string name="deleted_with_fee">with a fee of %1$s</string>
+    <string name="deleted_choose_all">Choose all</string>
+    <string name="deleted_choose_none">Choose none</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$d transaction chosen</item>
+        <item quantity="other">%1$d transactions chosen</item>
+    </plurals>
+    <string name="deleted_put_back_action">Put back</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$d transaction put back</item>
+        <item quantity="other">%1$d transactions put back</item>
+    </plurals>
+    <!-- After putting back several. These settled a debt that was settled again or deleted since -->
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d transaction stays here, because the debt it settled has changed.</item>
+        <item quantity="other">%1$d transactions stay here, because the debts they settled have changed.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d transaction can\'t be put back, because its wallet was deleted or it belongs to a debt.</item>
+        <item quantity="other">%1$d transactions can\'t be put back, because their wallet was deleted or they belong to a debt.</item>
+    </plurals>
+    <string name="deleted_for_good">Delete for good</string>
+    <string name="deleted_ask_title">Delete for good?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$d transaction is deleted with its photos. This can\'t be undone.</item>
+        <item quantity="other">%1$d transactions are deleted with their photos. This can\'t be undone.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Deleted for good</string>
+    <string name="deleted_load_failed">Couldn\'t load the deleted transactions.</string>
+    <string name="deleted_change_failed">That didn\'t work. Nothing was changed.</string>
+    <!-- In the privacy page, below how long other data is kept -->
+    <string name="privacy_deleted_text">Transactions you delete stay under “Recently deleted” for 30 days, with their photos, so that you can put them back. There you can also delete them for good.</string>
+
+    <!-- How many times a recurring transaction runs, for instalments for example -->
+    <string name="times_label">Number of times (optional)</string>
+    <!-- What all of them come to. %1$s is an amount of money -->
+    <string name="times_sum">%1$s in all</string>
+    <!-- %1$d is how many of them, %2$s an amount of money -->
+    <string name="times_done_and_to_come">Done so far: %1$d. Still to come: %2$s.</string>
+    <!-- Below the number of times, while a last day is chosen instead -->
+    <plurals name="times_until_then">
+        <item quantity="one">That is %1$d time.</item>
+        <item quantity="other">That is %1$d times.</item>
+    </plurals>
+    <!-- In the list: how many of all the transactions there have been, such as 3 of 12 -->
+    <string name="times_progress">%1$d of %2$d done</string>
+    <!-- Behind times_progress, for an expense. %1$s is an amount of money -->
+    <string name="times_to_pay">%1$s left to pay</string>
+    <!-- The same for income and for a transfer -->
+    <string name="times_to_come">%1$s still to come</string>
+    <string name="error_recurring_times">Enter a whole number from %1$d to %2$d.</string>
 </resources>

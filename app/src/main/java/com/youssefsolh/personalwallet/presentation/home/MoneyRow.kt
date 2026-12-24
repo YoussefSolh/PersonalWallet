@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,13 +55,21 @@ fun MoneyRow(
     note: String? = null,
     /** Small signs behind the title. */
     marks: List<ImageVector> = emptyList(),
+    /** Whether it is chosen, in a list to choose several from. The line is a check box then. */
+    isChosen: Boolean? = null,
     leading: (@Composable () -> Unit)? = null
 ) {
     val isLarge = isTextLarge()
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (isChosen == null) {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier.toggleable(value = isChosen, role = Role.Checkbox) { onClick() }
+                }
+            )
             .semantics { contentDescription = description }
     ) {
         Row(
@@ -71,6 +81,7 @@ fun MoneyRow(
             verticalAlignment = if (isLarge) Alignment.Top else Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (isChosen != null) Checkbox(checked = isChosen, onCheckedChange = null, modifier = Modifier.padding(8.dp))
             leading?.invoke()
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -119,8 +119,10 @@ class AttachmentRepositoryImpl @Inject constructor(
         deleteUnneededFiles()
     }
 
-    override suspend fun discardUnsaved(recordId: String) {
-        dao.deleteUnsaved(recordId)
+    override suspend fun discardUnsaved(recordId: String) = discardUnsaved(listOf(recordId))
+
+    override suspend fun discardUnsaved(recordIds: Collection<String>) {
+        transactionRunner.runInTransaction { recordIds.forEach { dao.deleteUnsaved(it) } }
         deleteUnneededFiles()
     }
 

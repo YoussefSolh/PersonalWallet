@@ -39,4 +39,46 @@
     <string name="fee_hint">从“%1$s”额外支付，计为支出。</string>
     <string name="fee_title">转账手续费</string>
     <string name="fee_edit">编辑转账</string>
+    <string name="deleted_title">最近删除</string>
+    <string name="deleted_settings_hint">找回交易，或将其永久删除</string>
+    <string name="deleted_intro">你删除的交易及其照片会在这里保留 %1$d 天，之后将被永久删除。</string>
+    <string name="deleted_empty_title">这里没有内容</string>
+    <plurals name="deleted_days_left">
+        <item quantity="other">还会保留 %1$d 天</item>
+    </plurals>
+    <string name="deleted_with_fee">含手续费 %1$s</string>
+    <string name="deleted_choose_all">全选</string>
+    <string name="deleted_choose_none">取消全选</string>
+    <plurals name="deleted_chosen">
+        <item quantity="other">已选 %1$d 笔交易</item>
+    </plurals>
+    <string name="deleted_put_back_action">找回</string>
+    <plurals name="deleted_put_back">
+        <item quantity="other">已找回 %1$d 笔交易</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="other">%1$d 笔交易仍留在这里，因为它们结清的债务已发生变化。</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="other">%1$d 笔交易无法找回，因为其钱包已删除，或它们属于某笔债务。</item>
+    </plurals>
+    <string name="deleted_for_good">永久删除</string>
+    <string name="deleted_ask_title">要永久删除吗？</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="other">%1$d 笔交易及其照片将被删除，且无法撤销。</item>
+    </plurals>
+    <string name="deleted_for_good_done">已永久删除</string>
+    <string name="deleted_load_failed">无法加载已删除的交易。</string>
+    <string name="deleted_change_failed">操作失败。没有任何更改。</string>
+    <string name="privacy_deleted_text">你删除的交易及其照片会在“最近删除”中保留 30 天，以便你找回。你也可以在那里将其永久删除。</string>
+    <string name="times_label">次数（可选）</string>
+    <string name="times_sum">共 %1$s</string>
+    <string name="times_done_and_to_come">已完成 %1$d 次，还剩 %2$s。</string>
+    <plurals name="times_until_then">
+        <item quantity="other">即 %1$d 次。</item>
+    </plurals>
+    <string name="times_progress">已完成 %1$d/%2$d 次</string>
+    <string name="times_to_pay">还需支付 %1$s</string>
+    <string name="times_to_come">还剩 %1$s</string>
+    <string name="error_recurring_times">请输入 %1$d 到 %2$d 之间的整数。</string>
 </resources>

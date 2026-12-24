@@ -41,4 +41,60 @@
     <string name="fee_hint">Sai de %1$s além do valor e conta como despesa.</string>
     <string name="fee_title">Tarifa de transferência</string>
     <string name="fee_edit">Editar transferência</string>
+    <string name="deleted_title">Apagadas recentemente</string>
+    <string name="deleted_settings_hint">Recupere transações ou apague-as para sempre</string>
+    <string name="deleted_intro">As transações que você apaga ficam aqui por %1$d dias, com as fotos. Depois disso, somem para sempre.</string>
+    <string name="deleted_empty_title">Nada por aqui</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">Mais %1$d dia</item>
+        <item quantity="many">Mais %1$d de dias</item>
+        <item quantity="other">Mais %1$d dias</item>
+    </plurals>
+    <string name="deleted_with_fee">com tarifa de %1$s</string>
+    <string name="deleted_choose_all">Selecionar todas</string>
+    <string name="deleted_choose_none">Limpar a seleção</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$d transação selecionada</item>
+        <item quantity="many">%1$d de transações selecionadas</item>
+        <item quantity="other">%1$d transações selecionadas</item>
+    </plurals>
+    <string name="deleted_put_back_action">Recuperar</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$d transação recuperada</item>
+        <item quantity="many">%1$d de transações recuperadas</item>
+        <item quantity="other">%1$d transações recuperadas</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d transação fica aqui porque a dívida que ela quitou mudou.</item>
+        <item quantity="many">%1$d de transações ficam aqui porque as dívidas que elas quitaram mudaram.</item>
+        <item quantity="other">%1$d transações ficam aqui porque as dívidas que elas quitaram mudaram.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d transação não pode ser recuperada porque a carteira dela foi apagada ou porque ela pertence a uma dívida.</item>
+        <item quantity="many">%1$d de transações não podem ser recuperadas porque a carteira delas foi apagada ou porque elas pertencem a uma dívida.</item>
+        <item quantity="other">%1$d transações não podem ser recuperadas porque a carteira delas foi apagada ou porque elas pertencem a uma dívida.</item>
+    </plurals>
+    <string name="deleted_for_good">Apagar para sempre</string>
+    <string name="deleted_ask_title">Apagar para sempre?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$d transação será apagada com as fotos. Não é possível desfazer.</item>
+        <item quantity="many">%1$d de transações serão apagadas com as fotos. Não é possível desfazer.</item>
+        <item quantity="other">%1$d transações serão apagadas com as fotos. Não é possível desfazer.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Apagado para sempre</string>
+    <string name="deleted_load_failed">Não foi possível carregar as transações apagadas.</string>
+    <string name="deleted_change_failed">Não deu certo. Nada foi alterado.</string>
+    <string name="privacy_deleted_text">As transações que você apaga ficam em “Apagadas recentemente” por 30 dias, com as fotos, para que você possa recuperá-las. Lá você também pode apagá-las para sempre.</string>
+    <string name="times_label">Número de vezes (opcional)</string>
+    <string name="times_sum">%1$s no total</string>
+    <string name="times_done_and_to_come">Até agora: %1$d. Falta: %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="one">Isso dá %1$d vez.</item>
+        <item quantity="many">Isso dá %1$d de vezes.</item>
+        <item quantity="other">Isso dá %1$d vezes.</item>
+    </plurals>
+    <string name="times_progress">%1$d de %2$d feitas</string>
+    <string name="times_to_pay">faltam %1$s a pagar</string>
+    <string name="times_to_come">faltam %1$s</string>
+    <string name="error_recurring_times">Digite um número inteiro de %1$d a %2$d.</string>
 </resources>

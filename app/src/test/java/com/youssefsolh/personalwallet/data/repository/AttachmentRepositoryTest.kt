@@ -278,6 +278,24 @@ class AttachmentRepositoryTest {
     }
 
     @Test
+    fun `the photos of several entries that are deleted for good go at once, and no others`() = runBlocking {
+        listOf("u", "stays").forEach { transactions.insertTransaction(entry(it)) }
+        add("t")
+        add("u")
+        val kept = add("stays")
+        listOf("t", "u").forEach { transactions.updateTransaction(entry(it).copy(isDeleted = true)) }
+
+        // They can still be brought back
+        photos.discardUnsaved(listOf("t", "u"))
+        assertThat(files()).hasSize(3)
+
+        transactions.removeDeleted(listOf("t", "u", "stays"))
+        photos.discardUnsaved(listOf("t", "u", "stays"))
+        assertThat(files()).containsExactly(kept.fileName)
+        Unit
+    }
+
+    @Test
     fun `the photos of a debt go with it`() = runBlocking {
         debts.insertDebt(PersonDebt("d", "Sam", DebtDirection.LENT, BigDecimal("5"), "USD", date = 1L))
         val (ofDebt, ofEntry) = add("d") to add("t")

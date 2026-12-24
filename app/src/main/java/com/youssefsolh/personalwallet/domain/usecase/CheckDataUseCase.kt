@@ -22,7 +22,12 @@ class CheckDataUseCase @Inject constructor(
 ) {
     /** Runs the check when it is due. After a failure it is due again the next time. */
     suspend operator fun invoke(now: Long): Result<Unit> = resultOf {
-        if (!isDue(record.result.first(), now)) return@resultOf
+        val last = record.result.first()
+        if (!isDue(last, now)) {
+            // The user can see for how many days a deleted transaction is still kept, so this can't wait a month
+            if (last?.isFileDamaged != true) withContext(background) { maintenance.clearDeleted(now) }
+            return@resultOf
+        }
         withContext(background) {
             val isSound = maintenance.tidyUp(now)
             // What a damaged file adds up to proves nothing

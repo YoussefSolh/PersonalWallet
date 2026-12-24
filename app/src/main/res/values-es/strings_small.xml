@@ -41,4 +41,60 @@
     <string name="fee_hint">Se paga desde %1$s, además del importe, y cuenta como gasto.</string>
     <string name="fee_title">Comisión de transferencia</string>
     <string name="fee_edit">Editar transferencia</string>
+    <string name="deleted_title">Eliminadas recientemente</string>
+    <string name="deleted_settings_hint">Recupera transacciones o elimínalas para siempre</string>
+    <string name="deleted_intro">Las transacciones que eliminas se quedan aquí %1$d días, con sus fotos. Después desaparecen para siempre.</string>
+    <string name="deleted_empty_title">Aquí no hay nada</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">Queda %1$d día</item>
+        <item quantity="many">Quedan %1$d de días</item>
+        <item quantity="other">Quedan %1$d días</item>
+    </plurals>
+    <string name="deleted_with_fee">con comisión de %1$s</string>
+    <string name="deleted_choose_all">Elegir todas</string>
+    <string name="deleted_choose_none">Quitar la selección</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$d transacción elegida</item>
+        <item quantity="many">%1$d de transacciones elegidas</item>
+        <item quantity="other">%1$d transacciones elegidas</item>
+    </plurals>
+    <string name="deleted_put_back_action">Recuperar</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$d transacción recuperada</item>
+        <item quantity="many">%1$d de transacciones recuperadas</item>
+        <item quantity="other">%1$d transacciones recuperadas</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d transacción se queda aquí porque la deuda que saldó ha cambiado.</item>
+        <item quantity="many">%1$d de transacciones se quedan aquí porque las deudas que saldaron han cambiado.</item>
+        <item quantity="other">%1$d transacciones se quedan aquí porque las deudas que saldaron han cambiado.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d transacción no se puede recuperar porque su billetera se eliminó o porque pertenece a una deuda.</item>
+        <item quantity="many">%1$d de transacciones no se pueden recuperar porque su billetera se eliminó o porque pertenecen a una deuda.</item>
+        <item quantity="other">%1$d transacciones no se pueden recuperar porque su billetera se eliminó o porque pertenecen a una deuda.</item>
+    </plurals>
+    <string name="deleted_for_good">Eliminar para siempre</string>
+    <string name="deleted_ask_title">¿Eliminar para siempre?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">Se eliminará %1$d transacción con sus fotos. Esto no se puede deshacer.</item>
+        <item quantity="many">Se eliminarán %1$d de transacciones con sus fotos. Esto no se puede deshacer.</item>
+        <item quantity="other">Se eliminarán %1$d transacciones con sus fotos. Esto no se puede deshacer.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Se eliminó para siempre</string>
+    <string name="deleted_load_failed">No se pudieron cargar las transacciones eliminadas.</string>
+    <string name="deleted_change_failed">No se pudo hacer. No se cambió nada.</string>
+    <string name="privacy_deleted_text">Las transacciones que eliminas se quedan 30 días en “Eliminadas recientemente”, con sus fotos, para que puedas recuperarlas. Allí también puedes eliminarlas para siempre.</string>
+    <string name="times_label">Número de veces (opcional)</string>
+    <string name="times_sum">%1$s en total</string>
+    <string name="times_done_and_to_come">Hasta ahora: %1$d. Falta: %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="one">Eso es %1$d vez.</item>
+        <item quantity="many">Eso son %1$d de veces.</item>
+        <item quantity="other">Eso son %1$d veces.</item>
+    </plurals>
+    <string name="times_progress">Van %1$d de %2$d</string>
+    <string name="times_to_pay">faltan %1$s por pagar</string>
+    <string name="times_to_come">faltan %1$s</string>
+    <string name="error_recurring_times">Escribe un número entero de %1$d a %2$d.</string>
 </resources>

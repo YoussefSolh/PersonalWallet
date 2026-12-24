@@ -39,4 +39,46 @@
     <string name="fee_hint">Dibayar dari %1$s di luar jumlah itu, dan dihitung sebagai pengeluaran.</string>
     <string name="fee_title">Biaya transfer</string>
     <string name="fee_edit">Edit transfer</string>
+    <string name="deleted_title">Baru dihapus</string>
+    <string name="deleted_settings_hint">Kembalikan transaksi atau hapus secara permanen</string>
+    <string name="deleted_intro">Transaksi yang Anda hapus tetap ada di sini selama %1$d hari, beserta fotonya. Setelah itu, transaksi terhapus secara permanen.</string>
+    <string name="deleted_empty_title">Tidak ada apa pun di sini</string>
+    <plurals name="deleted_days_left">
+        <item quantity="other">Disimpan %1$d hari lagi</item>
+    </plurals>
+    <string name="deleted_with_fee">dengan biaya %1$s</string>
+    <string name="deleted_choose_all">Pilih semua</string>
+    <string name="deleted_choose_none">Batalkan pilihan</string>
+    <plurals name="deleted_chosen">
+        <item quantity="other">%1$d transaksi dipilih</item>
+    </plurals>
+    <string name="deleted_put_back_action">Kembalikan</string>
+    <plurals name="deleted_put_back">
+        <item quantity="other">%1$d transaksi dikembalikan</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="other">%1$d transaksi tetap di sini karena utang yang dilunasinya sudah berubah.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="other">%1$d transaksi tidak dapat dikembalikan karena dompetnya sudah dihapus atau merupakan bagian dari utang.</item>
+    </plurals>
+    <string name="deleted_for_good">Hapus permanen</string>
+    <string name="deleted_ask_title">Hapus permanen?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="other">%1$d transaksi akan dihapus beserta fotonya. Tindakan ini tidak dapat diurungkan.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Dihapus secara permanen</string>
+    <string name="deleted_load_failed">Tidak dapat memuat transaksi yang dihapus.</string>
+    <string name="deleted_change_failed">Tidak berhasil. Tidak ada yang berubah.</string>
+    <string name="privacy_deleted_text">Transaksi yang Anda hapus tetap ada di “Baru dihapus” selama 30 hari, beserta fotonya, agar Anda dapat mengembalikannya. Di sana Anda juga dapat menghapusnya secara permanen.</string>
+    <string name="times_label">Berapa kali (opsional)</string>
+    <string name="times_sum">Total %1$s</string>
+    <string name="times_done_and_to_come">Sudah: %1$d. Sisanya: %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="other">Itu berarti %1$d kali.</item>
+    </plurals>
+    <string name="times_progress">%1$d dari %2$d selesai</string>
+    <string name="times_to_pay">sisa %1$s belum dibayar</string>
+    <string name="times_to_come">sisa %1$s</string>
+    <string name="error_recurring_times">Masukkan bilangan bulat dari %1$d sampai %2$d.</string>
 </resources>

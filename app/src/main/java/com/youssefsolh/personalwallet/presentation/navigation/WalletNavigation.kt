@@ -60,6 +60,8 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
 import com.youssefsolh.personalwallet.presentation.compare.compareScreens
+import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
+import com.youssefsolh.personalwallet.presentation.deleted.deletedScreens
 import com.youssefsolh.personalwallet.presentation.entry.AppShortcutsEffect
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
@@ -352,6 +354,7 @@ private fun WalletNavHost(
                 onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
+                onNavigateToDeleted = { navController.from(entry) { navigate(DeletedRoute) } },
                 onDataDeleted = onDataDeleted
             )
         }
@@ -432,6 +435,8 @@ private fun WalletNavHost(
         }
 
         compareScreens(navController)
+
+        deletedScreens(navController)
 
         entryScreens(navController)
 

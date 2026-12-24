@@ -41,4 +41,60 @@
     <string name="fee_hint">Payés depuis %1$s en plus du montant. Ils comptent comme une dépense.</string>
     <string name="fee_title">Frais de transfert</string>
     <string name="fee_edit">Modifier le transfert</string>
+    <string name="deleted_title">Supprimées récemment</string>
+    <string name="deleted_settings_hint">Rétablissez des transactions ou supprimez-les définitivement</string>
+    <string name="deleted_intro">Les transactions que vous supprimez restent ici %1$d jours, avec leurs photos. Elles sont ensuite définitivement supprimées.</string>
+    <string name="deleted_empty_title">Rien ici</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">Encore %1$d jour</item>
+        <item quantity="many">Encore %1$d de jours</item>
+        <item quantity="other">Encore %1$d jours</item>
+    </plurals>
+    <string name="deleted_with_fee">avec %1$s de frais</string>
+    <string name="deleted_choose_all">Tout sélectionner</string>
+    <string name="deleted_choose_none">Tout désélectionner</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$d transaction sélectionnée</item>
+        <item quantity="many">%1$d de transactions sélectionnées</item>
+        <item quantity="other">%1$d transactions sélectionnées</item>
+    </plurals>
+    <string name="deleted_put_back_action">Rétablir</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$d transaction rétablie</item>
+        <item quantity="many">%1$d de transactions rétablies</item>
+        <item quantity="other">%1$d transactions rétablies</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d transaction reste ici, car la dette qu\'elle a réglée a changé.</item>
+        <item quantity="many">%1$d de transactions restent ici, car les dettes qu\'elles ont réglées ont changé.</item>
+        <item quantity="other">%1$d transactions restent ici, car les dettes qu\'elles ont réglées ont changé.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d transaction ne peut pas être rétablie, car son portefeuille a été supprimé ou elle est liée à une dette.</item>
+        <item quantity="many">%1$d de transactions ne peuvent pas être rétablies, car leur portefeuille a été supprimé ou elles sont liées à une dette.</item>
+        <item quantity="other">%1$d transactions ne peuvent pas être rétablies, car leur portefeuille a été supprimé ou elles sont liées à une dette.</item>
+    </plurals>
+    <string name="deleted_for_good">Supprimer définitivement</string>
+    <string name="deleted_ask_title">Supprimer définitivement ?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$d transaction sera supprimée avec ses photos. Cette action est irréversible.</item>
+        <item quantity="many">%1$d de transactions seront supprimées avec leurs photos. Cette action est irréversible.</item>
+        <item quantity="other">%1$d transactions seront supprimées avec leurs photos. Cette action est irréversible.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Supprimé définitivement</string>
+    <string name="deleted_load_failed">Impossible de charger les transactions supprimées.</string>
+    <string name="deleted_change_failed">L\'opération a échoué. Rien n\'a été modifié.</string>
+    <string name="privacy_deleted_text">Les transactions que vous supprimez restent 30 jours dans « Supprimées récemment », avec leurs photos, pour que vous puissiez les rétablir. Vous pouvez aussi les y supprimer définitivement.</string>
+    <string name="times_label">Nombre de fois (facultatif)</string>
+    <string name="times_sum">%1$s au total</string>
+    <string name="times_done_and_to_come">Fait jusqu\'ici : %1$d. Reste à venir : %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="one">Cela fait %1$d fois.</item>
+        <item quantity="many">Cela fait %1$d de fois.</item>
+        <item quantity="other">Cela fait %1$d fois.</item>
+    </plurals>
+    <string name="times_progress">%1$d sur %2$d effectuées</string>
+    <string name="times_to_pay">reste %1$s à payer</string>
+    <string name="times_to_come">encore %1$s à venir</string>
+    <string name="error_recurring_times">Saisissez un nombre entier de %1$d à %2$d.</string>
 </resources>

@@ -129,6 +129,26 @@ class HomeFlowTest {
     }
 
     @Test
+    fun `what was deleted some time ago is put back from the list's menu`() {
+        tap(line("Weekly shop"))
+        tap(button(R.string.action_delete))
+        waitFor(line("$100.00"))
+
+        tap(button(R.string.wallet_transactions))
+        tap(button(R.string.action_more))
+        tap(button(R.string.deleted_title))
+        tap(line("Weekly shop") and isOff())
+        waitFor(line("Weekly shop") and isOn())
+        tap(button(R.string.deleted_put_back_action))
+        waitFor(hasText(name(R.string.deleted_empty_title)))
+
+        tap(button(R.string.action_back))
+        waitFor(line("Weekly shop"))
+        tap(button(R.string.nav_home))
+        waitFor(line("$74.50"))
+    }
+
+    @Test
     fun `what is entered from Home is there at once, undone or repeated with a tap`() {
         tap(button(R.string.action_add))
         // The form has found the wallet by itself

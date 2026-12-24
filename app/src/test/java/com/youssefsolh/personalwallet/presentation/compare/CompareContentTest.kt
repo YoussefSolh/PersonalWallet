@@ -66,8 +66,8 @@ class CompareContentTest {
         show(CompareSamples.difference)
 
         inList(isToggleable() and hasContentDescription("Found there: Weekly shop, -$84.30")).assertIsOff().performClick()
-        inList(isToggleable() and hasContentDescription("Found there: Restaurants & bars, -$23.50")).assertIsOn().performClick()
-        assertThat(done).containsExactly("shop" to true, "dinner" to false).inOrder()
+        inList(isToggleable() and hasContentDescription("Found there: Bus pass, -$45.00")).assertIsOn().performClick()
+        assertThat(done).containsExactly("shop" to true, "bus" to false).inOrder()
 
         inList(hasContentDescription("Weekly shop, Expense $84.30, Groceries, with a photo")).performClick()
         rule.onNodeWithText("Edit").assertExists()
@@ -141,7 +141,7 @@ class CompareContentTest {
 
         rule.onNodeWithText("••• less than what you marked").assertExists()
         // What is typed stays
-        rule.onNodeWithText("2,364.50", substring = true).assertExists()
+        rule.onNodeWithText("2,388.00", substring = true).assertExists()
         rule.onNodeWithContentDescription("Show amounts").performClick()
 
         assertThat(done).containsExactly("hidden" to false)

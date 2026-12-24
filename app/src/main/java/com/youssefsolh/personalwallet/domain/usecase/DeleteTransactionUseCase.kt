@@ -50,14 +50,13 @@ class DeleteTransactionUseCase @Inject constructor(
             balanceUpdater.reverse(stored)
 
             // Mark transaction as deleted (soft delete)
-            transactionRepository.updateTransaction(
-                stored.copy(isDeleted = true, updatedAt = System.currentTimeMillis())
-            )
+            val now = System.currentTimeMillis()
+            transactionRepository.updateTransaction(stored.copy(isDeleted = true, updatedAt = now))
 
             // Deleting a settlement reopens the debt it settled
             val debt = transactionRepository.findDebtSettledBy(stored.id)
             if (debt != null) transactionRepository.reopenDebt(debt.id)
-            val fee = fees.of(stored)?.also { fees.delete(it) }
+            val fee = fees.of(stored)?.also { fees.delete(it, now) }
             DeletedTransaction(stored, reopenedDebtId = debt?.id, fee = fee)
         }
     }

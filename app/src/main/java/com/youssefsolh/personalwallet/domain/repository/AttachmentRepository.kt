@@ -37,6 +37,9 @@ interface AttachmentRepository {
     /** Throws the photos away if there is no record with this id. */
     suspend fun discardUnsaved(recordId: String)
 
+    /** The same for several, such as transactions that were just deleted for good. */
+    suspend fun discardUnsaved(recordIds: Collection<String>) = recordIds.forEach { discardUnsaved(it) }
+
     /** How many photos of the user have no file on this phone, for example after a restore from a backup without them. */
     suspend fun countMissing(): Int
 

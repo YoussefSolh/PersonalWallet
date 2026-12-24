@@ -166,7 +166,8 @@ class AddTransactionViewModelTest {
         toWalletId = to,
         isDebt = isDebt,
         debtSettled = debtSettled,
-        relatedTransactionId = "related",
+        // An expense that names another transaction would be the fee of a transfer
+        relatedTransactionId = "related".takeIf { type == TransactionType.TRANSFER },
         timestamp = 1_773_570_600_000L,
         createdAt = 1_000L,
         originalCurrency = "USD",

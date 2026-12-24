@@ -3,30 +3,18 @@ package com.youssefsolh.personalwallet.screenshot
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.fee.FeeFactContent
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsContent
 import com.youssefsolh.personalwallet.presentation.home.TransactionRow
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import org.junit.Test
-import java.math.BigDecimal
 
 /** What a transfer cost: in the form, in lists and in the details of both. */
 class FeePicturesTest : ScreenPictures() {
 
     private val transfer = HomeSamples.listed("saved")
-    private val fee = ListedTransaction(
-        item = transfer.item.copy(
-            transaction = transfer.item.transaction.copy(
-                id = "fee", type = TransactionType.EXPENSE, amount = BigDecimal("1.50"), categoryId = "expense_other",
-                toWalletId = null, relatedTransactionId = "saved"
-            ),
-            category = HomeSamples.categories.first { it.id == "expense_other" },
-            otherWalletName = null
-        ),
-        fromWalletName = transfer.fromWalletName
-    )
+    private val fee = DeletedSamples.fee
 
     @Composable
     private fun Form() =

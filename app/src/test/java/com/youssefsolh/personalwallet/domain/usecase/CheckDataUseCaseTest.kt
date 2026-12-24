@@ -27,11 +27,13 @@ class CheckDataUseCaseTest {
     }
     private var isSound = true
     private var checks = 0
+    private val cleared = mutableListOf<Long>()
     private val maintenance = object : DataMaintenance {
         override suspend fun tidyUp(now: Long): Boolean {
             checks++
             return isSound
         }
+        override suspend fun clearDeleted(now: Long) { cleared += now }
     }
     private val check = CheckDataUseCase(
         maintenance,
@@ -85,11 +87,27 @@ class CheckDataUseCaseTest {
     }
 
     @Test
+    fun `what was deleted long ago goes in between, but not out of a damaged file`() = runTest {
+        check(now).getOrThrow()
+        assertThat(cleared).isEmpty()
+        check(now + day).getOrThrow()
+        check(now + 2 * day).getOrThrow()
+        assertThat(cleared).containsExactly(now + day, now + 2 * day).inOrder()
+
+        isSound = false
+        check(now + 40 * day).getOrThrow()
+        check(now + 41 * day).getOrThrow()
+        assertThat(cleared).hasSize(2)
+        assertThat(checks).isEqualTo(2)
+    }
+
+    @Test
     fun `a check that fails is tried again the next time`() = runTest {
         store.addWallet("cash", "5.00")
         val failing = CheckDataUseCase(
             object : DataMaintenance {
                 override suspend fun tidyUp(now: Long): Boolean = throw IllegalStateException("disk full")
+                override suspend fun clearDeleted(now: Long) = Unit
             },
             CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner),
             record,
