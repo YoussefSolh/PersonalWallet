@@ -233,7 +233,11 @@ suspend fun Person.undo() {
     when (last) {
         undoable -> undoable = null
         undoableImport -> undoableImport = null
-        else -> restores -= last
+        else -> {
+            restores -= last
+            // It was in the data that has gone with it
+            undoableImport = null
+        }
     }
 }
 
@@ -244,7 +248,14 @@ suspend fun Person.settle() {
     note("${row["amount"]} between ${books.name(row["fromWalletId"])} and ${books.name(row["toWalletId"])}")
     // The money goes back the way it came
     val changes = books.wallets.associate { it.text("id") to books.effect(row, it.text("id")).negate() }
-    expect(changes = changes) { app.settleDebt(debt) }
+    val owing = books.wallet(row["toWalletId"])
+    val refusal = if (owing == null) {
+        books.refusesAmount(row.number("amount"), row.text("original_currency"), changes)
+    } else {
+        books.refusesAmount(row.number("destination_amount"), owing.text("currency"), changes)
+    }
+    expect(refusal, changes) { app.settleDebt(debt) }
+    if (refusal != null) return
     expect(DomainError.DEBT_NOT_OPEN) { app.settleDebt(debt) }
 }
 
