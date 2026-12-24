@@ -77,8 +77,8 @@ class TransactionTable(
     private fun fromEnd(transaction: Transaction) = End(
         walletId = transaction.fromWalletId,
         change = transaction.amount.negate(),
-        // The wallet may be gone for good. The transaction remembers its currency
-        currency = wallets[transaction.fromWalletId]?.currency ?: transaction.originalCurrency
+        // As everywhere in the app: what a debt is paid back with from a deleted wallet is in the currency it was lent in
+        currency = wallets[transaction.fromWalletId]?.takeUnless { it.isDeleted }?.currency ?: transaction.originalCurrency
     )
 
     private fun toEnd(transaction: Transaction): End {
