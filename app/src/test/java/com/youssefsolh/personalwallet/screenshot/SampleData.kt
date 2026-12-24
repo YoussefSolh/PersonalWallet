@@ -37,7 +37,6 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Calendar
@@ -97,17 +96,6 @@ object SampleData {
         categories = expenseCategories,
         allWallets = wallets,
         sourceWalletId = "w1"
-    )
-
-    /** A transfer between currencies, which shows the amount that will arrive. */
-    val transfer = TransferUiState(
-        wallets = wallets,
-        currencies = listOf(usd, eur),
-        fromWalletId = "w1",
-        toWalletId = "w3",
-        amount = "200",
-        description = "",
-        isLoading = false
     )
 
     private val rent = category("expense_rent", "Rent", "🏠", "#8E24AA", TransactionType.EXPENSE)

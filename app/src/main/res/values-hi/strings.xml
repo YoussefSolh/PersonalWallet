@@ -240,7 +240,6 @@
     <string name="transaction_load_failed">लेन-देन लोड नहीं हो सका।</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">पैसे ट्रांसफ़र करें</string>
     <string name="transfer_from_label">इस वॉलेट से</string>
     <string name="transfer_to_label">इस वॉलेट में</string>
     <string name="transfer_received_label">मिली हुई रकम</string>
@@ -251,11 +250,6 @@
     <string name="transfer_description_hint">जैसे: हर महीने की बचत</string>
     <string name="transfer_debt_title">उधार के रूप में मार्क करें</string>
     <string name="transfer_debt_message">उन पैसों के लिए, जिन्हें आप बाद में वापस रखना चाहते हैं। ये “उधार” में मिलेंगे।</string>
-    <string name="transfer_submit">ट्रांसफ़र करें</string>
-    <string name="transfer_need_two_wallets_title">दो वॉलेट होने चाहिए</string>
-    <string name="transfer_need_two_wallets_message">वॉलेट के बीच पैसे भेजने के लिए एक और वॉलेट जोड़ें।</string>
-    <string name="error_source_required">चुनें कि किस वॉलेट से ट्रांसफ़र करना है।</string>
-    <string name="transfer_failed">ट्रांसफ़र नहीं हो सका।</string>
 
     <!-- Reports -->
     <string name="reports_title">रिपोर्ट</string>

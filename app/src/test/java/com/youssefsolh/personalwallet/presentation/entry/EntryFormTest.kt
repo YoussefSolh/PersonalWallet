@@ -46,7 +46,9 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScree
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
@@ -54,7 +56,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.math.BigDecimal
 
 /** Using the form the way a person does, on a phone of ordinary size unless a test says otherwise. */
 @RunWith(RobolectricTestRunner::class)
@@ -94,6 +95,7 @@ class EntryFormTest {
         },
         getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits(listOf(coffee), now) },
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
         savedEntries = SavedEntries()
     )
 

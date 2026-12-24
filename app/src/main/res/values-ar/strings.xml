@@ -244,7 +244,6 @@
     <string name="transaction_load_failed">تعذّر تحميل المعاملة.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">تحويل أموال</string>
     <string name="transfer_from_label">من محفظة</string>
     <string name="transfer_to_label">إلى محفظة</string>
     <string name="transfer_received_label">المبلغ المستلم</string>
@@ -255,11 +254,6 @@
     <string name="transfer_description_hint">مثال: ادخار شهري</string>
     <string name="transfer_debt_title">تسجيله كدين</string>
     <string name="transfer_debt_message">لمال تريد إعادته لاحقًا. ستجده ضمن «الديون».</string>
-    <string name="transfer_submit">تحويل</string>
-    <string name="transfer_need_two_wallets_title">تحتاج إلى محفظتين</string>
-    <string name="transfer_need_two_wallets_message">أضف محفظة أخرى لنقل الأموال بينهما.</string>
-    <string name="error_source_required">اختر المحفظة التي تريد التحويل منها.</string>
-    <string name="transfer_failed">تعذّر إجراء التحويل.</string>
 
     <!-- Reports -->
     <string name="reports_title">التقارير</string>

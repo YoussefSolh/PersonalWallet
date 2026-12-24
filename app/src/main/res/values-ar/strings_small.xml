@@ -44,6 +44,8 @@
     <string name="fee_hint">تُدفع من %1$s إضافةً إلى المبلغ، وتُحتسب مصروفًا.</string>
     <string name="fee_title">رسوم التحويل</string>
     <string name="fee_edit">تعديل التحويل</string>
+    <string name="received_recorded_hint">بسعر هذا التحويل. غيّره إذا وصل مبلغ مختلف.</string>
+    <string name="received_recorded_rate">بسعر هذا التحويل: %1$s</string>
     <string name="deleted_title">المحذوفة مؤخرًا</string>
     <string name="deleted_settings_hint">أعد المعاملات أو احذفها نهائيًا</string>
     <string name="deleted_intro">تبقى المعاملات التي تحذفها هنا مع صورها لمدة %1$d يومًا، ثم تُحذف نهائيًا.</string>

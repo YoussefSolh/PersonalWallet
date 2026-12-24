@@ -18,7 +18,9 @@ import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +34,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /** On Robolectric for its Bundle, which is what Android keeps while an app is closed. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -173,6 +174,7 @@ class FormMemoryTest {
             getCategoryByIdUseCase = mockk { coEvery { evenIfDeleted(any()) } returns food },
             getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+            currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
             savedEntries = SavedEntries(),
             savedState = handle
         )

@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.received
 import com.youssefsolh.personalwallet.presentation.goals.GoalFormViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyMode
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyViewModel
@@ -45,6 +46,7 @@ import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -59,7 +61,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /**
  * Every form of the app: what the user has entered is never lost without a word, and nobody is
@@ -121,41 +122,38 @@ class UnsavedChangesTest {
         coEvery { getDefaultCurrencySync() } returns usd
     }
 
-    private fun openTransfer(handle: SavedStateHandle) = TransferViewModel(
-        addTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
-        getAllWalletsUseCase = getWallets,
-        currencyRepository = currencies,
-        savedEntries = SavedEntries(),
-        savedState = handle
-    ).apply { start("cash") }
+    private val trip = Wallet(id = "trip", name = "Trip", balance = BigDecimal("50"), currency = "EUR")
+
+    /** To a wallet in another currency, so that all fields are there. */
+    private fun openTransfer(handle: SavedStateHandle, wallets: List<Wallet> = listOf(cash, trip)) =
+        openEntry(handle, wallets = wallets) { start("cash", TransactionType.TRANSFER) }
 
     @Test
     fun `the form for a transfer`() = check(
         open = ::openTransfer,
         hasChanges = { hasChanges },
-        held = { uiState.value.run { listOf(fromWallet, toWallet, amount, received, fee, description, isDebt) } },
+        held = { uiState.value.run { listOf(sourceWallet, destinationWallet, amount, received, fee, description, isDebt) } },
         change = {
             onAmountChanged("25")
+            onReceivedChanged("20")
             onFeeChanged("1.50")
             onDescriptionChanged("For the trip")
             onDebtToggled(true)
         },
         takeBack = {
             onAmountChanged("")
+            onReceivedChanged("")
             onFeeChanged("")
             onDescriptionChanged("")
             onDebtToggled(false)
         },
-        save = {
-            onToWalletSelected(bank)
-            save()
-        }
+        save = { save() }
     )
 
     @Test
     fun `a wallet that was chosen counts as well`() {
-        val form = openTransfer(SavedStateHandle())
-        form.onToWalletSelected(bank)
+        val form = openTransfer(SavedStateHandle(), listOf(cash, bank, trip))
+        form.onDestinationSelected(bank)
         assertThat(runBlocking { form.hasChanges.first() }).isTrue()
     }
 
@@ -655,18 +653,25 @@ class UnsavedChangesTest {
         fromWalletId = "bank", toWalletId = null, timestamp = 1_000L
     )
 
-    private fun openEntry(handle: SavedStateHandle, transactionId: String? = null, repeatId: String? = null) = AddTransactionViewModel(
-        addTransactionUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) },
+    private fun openEntry(
+        handle: SavedStateHandle,
+        transactionId: String? = null,
+        repeatId: String? = null,
+        wallets: List<Wallet> = listOf(cash, bank),
+        open: AddTransactionViewModel.() -> Unit = { start(transactionId = transactionId, repeatId = repeatId) }
+    ) = AddTransactionViewModel(
+        addTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
         getCategoriesUseCase = getCategories,
-        getAllWalletsUseCase = getWallets,
+        getAllWalletsUseCase = mockk { coEvery { this@mockk() } returns flowOf(wallets) },
         getTransactionByIdUseCase = mockk { coEvery { this@mockk(any()) } returns lunch },
         updateTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
         getCategoryByIdUseCase = mockk { coEvery { evenIfDeleted(any()) } returns food },
         getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        currencyRepository = currencies,
         savedEntries = SavedEntries(),
         savedState = handle
-    ).apply { start(transactionId = transactionId, repeatId = repeatId) }
+    ).apply(open)
 
     private fun AddTransactionUiState.fields() = listOf(type, amount, description, categoryId, sourceWallet, destinationWallet)
 

@@ -59,6 +59,10 @@
     <!-- In the details of a fee, which is changed together with its transfer -->
     <string name="fee_edit">Edit transfer</string>
 
+    <!-- What arrives when an edited transfer goes to a wallet in another currency -->
+    <string name="received_recorded_hint">At the rate of this transfer. Change it if a different amount arrived.</string>
+    <string name="received_recorded_rate">At the rate of this transfer: %1$s</string>
+
     <!-- Transactions that were deleted in the last days, to put them back or to delete them for good -->
     <string name="deleted_title">Recently deleted</string>
     <string name="deleted_settings_hint">Put transactions back, or delete them for good</string>

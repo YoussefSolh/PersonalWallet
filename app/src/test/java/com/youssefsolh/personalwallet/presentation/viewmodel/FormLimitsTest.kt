@@ -43,6 +43,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -52,7 +53,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 /**
  * Every form where something can be typed that ends up in the database: too much of it is
@@ -127,14 +127,14 @@ class FormLimitsTest {
         coVerify(exactly = 1) { edit("cash", "Pocket", null, "USD", true) }
     }
 
-    private fun transactionForm(): AddTransactionViewModel {
+    private fun transactionForm(type: TransactionType = TransactionType.EXPENSE): AddTransactionViewModel {
         val viewModel = AddTransactionViewModel(
             addTransaction, getCategories, getWallets, mockk(), mockk(), mockk(),
             mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
-            SavedEntries()
+            currencies, SavedEntries()
         )
-        viewModel.start("cash")
+        viewModel.start("cash", type)
         idle()
         return viewModel
     }
@@ -157,10 +157,8 @@ class FormLimitsTest {
 
     @Test
     fun `a transfer, and what arrived of it`() {
-        val viewModel = TransferViewModel(addTransaction, getWallets, currencies, SavedEntries())
-        viewModel.start("cash")
-        idle()
-        viewModel.onToWalletSelected(trip)
+        val viewModel = transactionForm(TransactionType.TRANSFER)
+        viewModel.onDestinationSelected(trip)
         viewModel.onDescriptionChanged("d".repeat(5_001))
         assertThat(viewModel.uiState.value.descriptionError).isEqualTo(tooLong(5_000))
         viewModel.onAmountChanged(tooManyDigits)
@@ -184,10 +182,8 @@ class FormLimitsTest {
     fun `a transfer whose converted amount gets too large says so next to that amount`() {
         every { currencies.getAllCurrencies() } returns
             flowOf(listOf(usd, eur.copy(exchangeRateToDefault = BigDecimal("1000000"))))
-        val viewModel = TransferViewModel(addTransaction, getWallets, currencies, SavedEntries())
-        viewModel.start("cash")
-        idle()
-        viewModel.onToWalletSelected(trip)
+        val viewModel = transactionForm(TransactionType.TRANSFER)
+        viewModel.onDestinationSelected(trip)
         viewModel.onAmountChanged(mostDigits)
         viewModel.save()
         idle()

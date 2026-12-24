@@ -40,6 +40,8 @@
     <string name="fee_hint">यह रकम के अलावा %1$s से जाता है और खर्च में गिना जाता है।</string>
     <string name="fee_title">ट्रांसफ़र शुल्क</string>
     <string name="fee_edit">ट्रांसफ़र में बदलाव करें</string>
+    <string name="received_recorded_hint">इस ट्रांसफ़र के रेट पर। अगर अलग रकम मिली हो, तो इसे बदलें।</string>
+    <string name="received_recorded_rate">इस ट्रांसफ़र के रेट पर: %1$s</string>
     <string name="deleted_title">हाल ही में डिलीट किए गए</string>
     <string name="deleted_settings_hint">लेन-देन वापस लाएँ या हमेशा के लिए डिलीट करें</string>
     <string name="deleted_intro">आप जो लेन-देन डिलीट करते हैं, वे अपनी फ़ोटो के साथ %1$d दिन तक यहाँ रहते हैं। उसके बाद वे हमेशा के लिए डिलीट हो जाते हैं।</string>

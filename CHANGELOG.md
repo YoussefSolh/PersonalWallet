@@ -90,6 +90,8 @@ What each version means for the people who use the app. The form follows
 - A transaction opens with a tap and offers to edit, repeat or delete it.
 - Deleting a transaction, a category, a currency, a budget or a recurring transaction doesn't ask
   first any more; it can be undone. So can a bill that was added or skipped, and a transfer.
+- A transfer has the same form everywhere, also from the menu of a wallet. Between two currencies it
+  says what arrives. If the bank had another rate, you can put that right, also later.
 - The back gesture shows where it leads.
 - Settings are behind the gear on Home. Budgets, recurring transactions and debts are in the new
   Planning tab. When the phone is turned, the tabs are at the side.

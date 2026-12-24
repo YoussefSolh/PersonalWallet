@@ -240,7 +240,6 @@
     <string name="transaction_load_failed">লেনদেনটি লোড করা যায়নি।</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">টাকা ট্রান্সফার করুন</string>
     <string name="transfer_from_label">যে ওয়ালেট থেকে যাবে</string>
     <string name="transfer_to_label">যে ওয়ালেটে যাবে</string>
     <string name="transfer_received_label">প্রাপ্ত পরিমাণ</string>
@@ -251,11 +250,6 @@
     <string name="transfer_description_hint">যেমন: মাসিক সঞ্চয়</string>
     <string name="transfer_debt_title">ধার হিসেবে রাখুন</string>
     <string name="transfer_debt_message">যে টাকা পরে ফেরত দিতে চান, তার জন্য। এটি “ধার-দেনা”-তে পাবেন।</string>
-    <string name="transfer_submit">ট্রান্সফার করুন</string>
-    <string name="transfer_need_two_wallets_title">দুটি ওয়ালেট দরকার</string>
-    <string name="transfer_need_two_wallets_message">এক ওয়ালেট থেকে অন্যটিতে টাকা পাঠাতে আরেকটি ওয়ালেট যোগ করুন।</string>
-    <string name="error_source_required">যে ওয়ালেট থেকে ট্রান্সফার করবেন, সেটি বেছে নিন।</string>
-    <string name="transfer_failed">ট্রান্সফার করা যায়নি।</string>
 
     <!-- Reports -->
     <string name="reports_title">রিপোর্ট</string>

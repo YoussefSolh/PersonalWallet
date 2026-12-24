@@ -39,6 +39,8 @@
     <string name="fee_hint">Dibayar dari %1$s di luar jumlah itu, dan dihitung sebagai pengeluaran.</string>
     <string name="fee_title">Biaya transfer</string>
     <string name="fee_edit">Edit transfer</string>
+    <string name="received_recorded_hint">Dengan kurs transfer ini. Ubah jika jumlah yang diterima berbeda.</string>
+    <string name="received_recorded_rate">Dengan kurs transfer ini: %1$s</string>
     <string name="deleted_title">Baru dihapus</string>
     <string name="deleted_settings_hint">Kembalikan transaksi atau hapus secara permanen</string>
     <string name="deleted_intro">Transaksi yang Anda hapus tetap ada di sini selama %1$d hari, beserta fotonya. Setelah itu, transaksi terhapus secara permanen.</string>

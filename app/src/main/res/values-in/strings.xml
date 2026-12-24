@@ -239,7 +239,6 @@
     <string name="transaction_load_failed">Tidak dapat memuat transaksi.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Transfer uang</string>
     <string name="transfer_from_label">Dari dompet</string>
     <string name="transfer_to_label">Ke dompet</string>
     <string name="transfer_received_label">Jumlah diterima</string>
@@ -250,11 +249,6 @@
     <string name="transfer_description_hint">Contoh: Tabungan bulanan</string>
     <string name="transfer_debt_title">Tandai sebagai utang</string>
     <string name="transfer_debt_message">Untuk uang yang ingin Anda kembalikan nanti. Anda menemukannya di “Utang”.</string>
-    <string name="transfer_submit">Transfer</string>
-    <string name="transfer_need_two_wallets_title">Anda memerlukan dua dompet</string>
-    <string name="transfer_need_two_wallets_message">Tambahkan dompet lain untuk memindahkan uang di antara keduanya.</string>
-    <string name="error_source_required">Pilih dompet asal transfer.</string>
-    <string name="transfer_failed">Tidak dapat melakukan transfer.</string>
 
     <!-- Reports -->
     <string name="reports_title">Laporan</string>

@@ -59,6 +59,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
 import com.youssefsolh.personalwallet.presentation.compare.compareScreens
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
@@ -96,7 +97,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScr
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailScreen
 
 /** The tabs. Home is the root: Back from any other tab returns to it. */
@@ -417,7 +417,9 @@ private fun WalletNavHost(
                 walletId = route.walletId,
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onNavigateToAddTransaction = { walletId -> navController.from(entry) { navigate(AddTransactionRoute(walletId)) } },
-                onNavigateToTransfer = { walletId -> navController.from(entry) { navigate(TransferRoute(walletId)) } },
+                onNavigateToTransfer = { walletId ->
+                    navController.from(entry) { navigate(AddTransactionRoute(walletId, type = TransactionType.TRANSFER.name)) }
+                },
                 onNavigateToEditWallet = { walletId -> navController.from(entry) { navigate(EditWalletRoute(walletId)) } },
                 onNavigateToCompare = { walletId -> navController.from(entry) { navigate(CompareRoute(walletId)) } },
                 onNavigateToEditTransaction = { walletId, transactionId ->
@@ -455,15 +457,6 @@ private fun WalletNavHost(
         deletedScreens(navController)
 
         entryScreens(navController)
-
-        composable<TransferRoute> { entry ->
-            val route: TransferRoute = entry.toRoute()
-            TransferScreen(
-                fromWalletId = route.fromWalletId,
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } }
-            )
-        }
 
         composable<CurrenciesRoute> { entry ->
             ManageCurrenciesScreen(

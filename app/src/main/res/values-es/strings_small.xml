@@ -41,6 +41,8 @@
     <string name="fee_hint">Se paga desde %1$s, además del importe, y cuenta como gasto.</string>
     <string name="fee_title">Comisión de transferencia</string>
     <string name="fee_edit">Editar transferencia</string>
+    <string name="received_recorded_hint">Según el tipo de cambio de esta transferencia. Cámbialo si llegó un importe distinto.</string>
+    <string name="received_recorded_rate">Según el tipo de cambio de esta transferencia: %1$s</string>
     <string name="deleted_title">Eliminadas recientemente</string>
     <string name="deleted_settings_hint">Recupera transacciones o elimínalas para siempre</string>
     <string name="deleted_intro">Las transacciones que eliminas se quedan aquí %1$d días, con sus fotos. Después desaparecen para siempre.</string>

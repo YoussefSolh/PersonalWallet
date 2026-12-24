@@ -444,7 +444,7 @@ private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUi
                         onSelected = actions.onWalletSelected,
                         error = transfer.toError
                     )
-                    if (closing.asksWhatArrived) ReceivedField(transfer, actions.onReceivedChanged)
+                    if (closing.asksWhatArrived) GoalReceivedField(transfer, actions.onReceivedChanged)
                 }
             }
         },

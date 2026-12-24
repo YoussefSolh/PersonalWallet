@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -17,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.canBeRepeated
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -26,7 +28,6 @@ import com.youssefsolh.personalwallet.domain.usecase.GetEntryHabitsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
-import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -37,8 +38,12 @@ import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.decimals
+import com.youssefsolh.personalwallet.presentation.entry.readAmount
+import com.youssefsolh.personalwallet.presentation.entry.readFee
+import com.youssefsolh.personalwallet.presentation.entry.readReceived
+import com.youssefsolh.personalwallet.presentation.entry.receivedByHand
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
-import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -85,6 +90,7 @@ class AddTransactionViewModel @Inject constructor(
     private val getCategoryByIdUseCase: GetCategoryByIdUseCase,
     private val getEntryHabitsUseCase: GetEntryHabitsUseCase,
     private val findDescriptionsUseCase: FindDescriptionsUseCase,
+    private val currencyRepository: CurrencyRepository,
     private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
@@ -104,7 +110,9 @@ class AddTransactionViewModel @Inject constructor(
                 "wallet" to it.sourceWalletId,
                 // The one that is shown, which is only the user's choice after they have chosen
                 "destination" to (it.destinationWalletId ?: it.destinationWallet?.id).takeIf { _ -> it.type == TransactionType.TRANSFER },
+                "received" to it.receivedByHand,
                 "fee" to it.fee,
+                "debt" to it.isDebt.toString(),
                 "timestamp" to it.timestamp.toString(),
                 "found_in" to it.foundInWalletId,
                 BY_HAND to it.byHand.toText(),
@@ -121,12 +129,6 @@ class AddTransactionViewModel @Inject constructor(
     /** What is being typed as the description. Empty again once an earlier one has been taken over. */
     private val typedDescription = MutableStateFlow("")
     private var started = false
-
-    /** The row being edited, exactly as it was loaded. */
-    private var stored: Transaction? = null
-
-    /** What it cost, if it is a transfer. */
-    private var storedFee: Transaction? = null
 
     /**
      * Starts the form: empty, as a copy of [repeatId], or with [transactionId] to edit it. An
@@ -166,6 +168,7 @@ class AddTransactionViewModel @Inject constructor(
         }
 
         watchCategories()
+        watchCurrencies()
         watchWallets()
         watchDescription()
         when {
@@ -206,6 +209,15 @@ class AddTransactionViewModel @Inject constructor(
         } else {
             flow { emitAll(getCategoriesUseCase(type)) }.catch { emit(emptyList()) }
         }
+
+    /** For what arrives in a wallet with another currency. Without them the user has to say it. */
+    private fun watchCurrencies() {
+        viewModelScope.launch {
+            flow { emitAll(currencyRepository.getAllCurrencies()) }
+                .catch { Log.w(TAG, "Reading the exchange rates failed", it) }
+                .collect { currencies -> _uiState.update { it.copy(currencies = currencies) } }
+        }
+    }
 
     private fun watchWallets() {
         val readingHabits = viewModelScope.async {
@@ -255,10 +267,6 @@ class AddTransactionViewModel @Inject constructor(
                 }
                 val category = getCategoryByIdUseCase.evenIfDeleted(transaction.categoryId)
                 val fee = findFeeOf(transaction)
-                if (!asCopy) {
-                    stored = transaction
-                    storedFee = fee
-                }
                 selectedType.value = transaction.type
                 form.filledIn {
                     _uiState.update {
@@ -269,6 +277,8 @@ class AddTransactionViewModel @Inject constructor(
                         } else {
                             shown.copy(
                                 recordId = transaction.id,
+                                stored = transaction,
+                                storedFee = fee,
                                 timestamp = transaction.timestamp,
                                 isDebt = transaction.isDebt,
                                 canBeRepeated = transaction.canBeRepeated,
@@ -321,12 +331,12 @@ class AddTransactionViewModel @Inject constructor(
     private fun AddTransactionUiState.withWallet(): AddTransactionUiState {
         if (isEditMode || isLoading || !areWalletsLoaded) return this
         val form = if (sourceWallet in sourceWallets) this else withLastWallet()
-        return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null)
+        return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null, receivedInput = null)
     }
 
     private fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
         val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
-        return copy(sourceWalletId = wallet?.id, byHand = byHand.copy(wallet = false))
+        return copy(sourceWalletId = wallet?.id, receivedInput = null, byHand = byHand.copy(wallet = false))
     }
 
     private fun AddTransactionUiState.restored(kept: Map<String, String?>): AddTransactionUiState {
@@ -340,7 +350,9 @@ class AddTransactionViewModel @Inject constructor(
             categoryId = kept["category"],
             sourceWalletId = kept["wallet"],
             destinationWalletId = kept["destination"],
+            receivedInput = kept["received"],
             fee = kept["fee"].orEmpty(),
+            isDebt = kept["debt"].toBoolean(),
             timestamp = kept["timestamp"]?.toLongOrNull() ?: timestamp,
             foundInWalletId = kept["found_in"],
             byHand = ByHand.fromText(kept[BY_HAND].orEmpty()),
@@ -360,6 +372,7 @@ class AddTransactionViewModel @Inject constructor(
                 chosenSuggestion = null,
                 descriptionError = null,
                 destinationError = null,
+                receivedError = null,
                 feeError = null
             )
             // Nor does a savings wallet, which only a transfer can take from
@@ -371,12 +384,19 @@ class AddTransactionViewModel @Inject constructor(
         it.copy(
             amount = MoneyParser.shorten(amount),
             byHand = it.byHand.copy(amount = amount.isNotEmpty()),
-            amountError = null
+            amountError = null,
+            receivedError = null
         )
     }
 
+    /** What really arrived in another currency. From then on it no longer follows the rate. */
+    fun onReceivedChanged(text: String) =
+        _uiState.update { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
+
     /** What a transfer cost. */
     fun onFeeChanged(text: String) = _uiState.update { it.copy(fee = MoneyParser.shorten(text), feeError = null) }
+
+    fun onDebtToggled(isDebt: Boolean) = _uiState.update { it.copy(isDebt = isDebt, descriptionError = null) }
 
     fun onDescriptionChanged(description: String) {
         val kept = description.cutTo(Limits.DESCRIPTION_LENGTH)
@@ -429,12 +449,21 @@ class AddTransactionViewModel @Inject constructor(
             // Choosing the destination as the source swaps the two
             destinationWalletId = if (wallet.id == it.destinationWallet?.id) it.sourceWalletId else it.destinationWalletId,
             byHand = it.byHand.copy(wallet = true),
-            destinationError = null
+            destinationError = null,
+            // It was an amount in another currency, or for another one
+            receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.sourceWalletId },
+            receivedError = null
         )
     }
 
-    fun onDestinationSelected(wallet: Wallet) =
-        _uiState.update { it.copy(destinationWalletId = wallet.id, destinationError = null) }
+    fun onDestinationSelected(wallet: Wallet) = _uiState.update {
+        it.copy(
+            destinationWalletId = wallet.id,
+            destinationError = null,
+            receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.destinationWallet?.id },
+            receivedError = null
+        )
+    }
 
     /** [pickerMillis] is the value from a date picker: midnight UTC of the chosen day. */
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
@@ -456,11 +485,11 @@ class AddTransactionViewModel @Inject constructor(
     fun repeat() {
         // A new transaction is filed under a category that can still be chosen
         val lostCategoryId = _uiState.value.storedCategory?.takeUnless { it.canBeChosen }?.id
-        stored = null
-        storedFee = null
         _uiState.update {
             it.copy(
                 recordId = newId(),
+                stored = null,
+                storedFee = null,
                 isEditMode = false,
                 isDebt = false,
                 storedCategory = null,
@@ -479,11 +508,12 @@ class AddTransactionViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isSaving || state.isSaved || state.isLoading) return
 
-        val existing = stored
+        val existing = state.stored
         val isTransfer = state.type == TransactionType.TRANSFER
-        val decimals = decimalsOf(state.sourceWallet)
-        val amount = readAmount(state.amount, decimals, existing?.amountIn(state.sourceWallet, state.allWallets))
-        val fee = if (isTransfer) readFee(state) else MoneyParser.Result.Ok(BigDecimal.ZERO)
+        val decimals = state.sourceWallet.decimals
+        val amount = state.readAmount()
+        val received = state.readReceived()
+        val fee = state.readFee()
         val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         val destinationId = state.destinationWalletId ?: state.destinationWallet?.id
         val checked = state.copy(
@@ -496,6 +526,10 @@ class AddTransactionViewModel @Inject constructor(
                 destinationId == state.sourceWalletId -> uiText(R.string.error_destination_same)
                 else -> null
             },
+            // Nothing to convert yet: the amount's own error says what is missing
+            receivedError = (received as? MoneyParser.Result.Error)
+                ?.takeUnless { state.receivedInput == null && amount is MoneyParser.Result.Error }
+                ?.toUiText(state.destinationWallet.decimals),
             feeError = (fee as? MoneyParser.Result.Error)?.toUiText(decimals)
         )
         if (checked.hasErrors || amount !is MoneyParser.Result.Ok || fee !is MoneyParser.Result.Ok || state.sourceWalletId == null) {
@@ -511,6 +545,7 @@ class AddTransactionViewModel @Inject constructor(
         }
         // A form that has been open for a while is still about today
         val timestamp = if (existing == null && !state.byHand.date) System.currentTimeMillis() else state.timestamp
+        val arrived = (received as? MoneyParser.Result.Ok)?.value
         val isFound = state.foundInWalletId != null && state.foundInWalletId == state.sourceWalletId
         val entered = (existing ?: emptyTransaction(state.recordId).copy(isChecked = isFound)).copy(
             amount = amount.value,
@@ -525,8 +560,8 @@ class AddTransactionViewModel @Inject constructor(
             },
             timestamp = timestamp,
             // A debt is a transfer; it stops being one if the type changes
-            isDebt = existing?.isDebt == true && isTransfer,
-            destinationAmount = existing?.destinationAmount.takeIf { isTransfer }
+            isDebt = state.isDebt && isTransfer,
+            destinationAmount = arrived
         )
 
         _uiState.value = checked.copy(isSaving = true, timestamp = timestamp)
@@ -536,7 +571,11 @@ class AddTransactionViewModel @Inject constructor(
             val previousFee = previous?.let { resultOf { findFeeOf(it) }.getOrNull() }
             // Zero takes one away, and is only said about a transfer that has one
             val cost = fee.value.takeIf { it.signum() > 0 || previousFee != null }
-            val result = if (existing == null) addTransactionUseCase(entered, cost) else updateTransactionUseCase(existing, entered, cost)
+            val result = if (existing == null) {
+                addTransactionUseCase(entered, cost)
+            } else {
+                updateTransactionUseCase(existing, entered, cost, arrived)
+            }
             result.fold(
                 onSuccess = {
                     savedEntries.announce(
@@ -552,20 +591,11 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
-    private fun readFee(state: AddTransactionUiState): MoneyParser.Result =
-        readFee(state.fee, state.sourceWallet, storedFee?.amountIn(state.sourceWallet, state.allWallets))
-
     /** The wallet whose currency the amount is in. */
     private val Transaction.sourceId: String? get() = if (type == TransactionType.INCOME) toWalletId else fromWalletId
 
-    /** The stored amount as one in [wallet], or null when that has another currency: there the same number is another amount. */
-    private fun Transaction.amountIn(wallet: Wallet?, allWallets: List<Wallet>): BigDecimal? =
-        amount.takeIf { allWallets.find { it.id == sourceId }?.currency == wallet?.currency }
-
     /** A stored amount the way it stands in the field. */
-    private fun amountText(amount: BigDecimal, wallet: Wallet?): String = MoneyFormatter.plain(amount, decimalsOf(wallet))
-
-    private fun decimalsOf(wallet: Wallet?): Int = wallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+    private fun amountText(amount: BigDecimal, wallet: Wallet?): String = MoneyFormatter.plain(amount, wallet.decimals)
 
     private suspend fun storedNow(transaction: Transaction): Transaction =
         resultOf { getTransactionByIdUseCase(transaction.id) }.getOrNull() ?: transaction
@@ -627,6 +657,10 @@ data class AddTransactionUiState(
     /** The id of the edited transaction, or the one that the new transaction gets. */
     val recordId: String = "",
     val isEditMode: Boolean = false,
+    /** The row being edited, exactly as it was loaded. */
+    val stored: Transaction? = null,
+    /** What it cost, if it is a transfer. */
+    val storedFee: Transaction? = null,
     val type: TransactionType = TransactionType.EXPENSE,
     /** The amount as plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
@@ -634,12 +668,16 @@ data class AddTransactionUiState(
     val categoryId: String? = null,
     /** Where a transfer goes. */
     val destinationWalletId: String? = null,
+    /** What the user says has arrived in another currency, as plain text. Null while it follows the rate. */
+    val receivedInput: String? = null,
     /** What it cost, as plain text. Mostly empty. */
     val fee: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),
     val allWallets: List<Wallet> = emptyList(),
+    /** For the rate between two wallets. */
+    val currencies: List<Currency> = emptyList(),
     val areWalletsLoaded: Boolean = false,
     /** The wallet money comes from (or goes into, for income). */
     val sourceWalletId: String? = null,
@@ -654,7 +692,7 @@ data class AddTransactionUiState(
     val matches: List<EntrySuggestion> = emptyList(),
     /** The category of the edited transaction, which may be one that can't be chosen: deleted, or the app's own. */
     val storedCategory: Category? = null,
-    /** The transaction being edited is a debt. */
+    /** The transfer is a debt, to be settled later. */
     val isDebt: Boolean = false,
     /** The transaction being edited can be the start of a new one. */
     val canBeRepeated: Boolean = false,
@@ -662,6 +700,7 @@ data class AddTransactionUiState(
     val amountError: UiText? = null,
     val descriptionError: UiText? = null,
     val destinationError: UiText? = null,
+    val receivedError: UiText? = null,
     val feeError: UiText? = null,
     /** Loading the transaction to edit or to repeat. */
     val isLoading: Boolean = false,
@@ -734,5 +773,6 @@ data class AddTransactionUiState(
     /** A debt needs a description; anything else can do without. */
     val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER
 
-    val hasErrors: Boolean get() = amountError != null || descriptionError != null || destinationError != null || feeError != null
+    val hasErrors: Boolean
+        get() = listOfNotNull(amountError, descriptionError, destinationError, receivedError, feeError).isNotEmpty()
 }

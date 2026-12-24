@@ -35,7 +35,7 @@ class OpenRequestedTest {
                 composable<HomeRoute> { Text("Home") }
                 composable<TransactionsRoute> { Text("Transactions") }
                 composable<TransactionListRoute> { Text("List") }
-                composable<TransferRoute> { Text("Transfer") }
+                composable<AddTransactionRoute> { Text("Form") }
                 composable<BillRoute> { Text("Bill") }
                 composable<PersonDebtRoute> { Text("Debt") }
             }
@@ -55,7 +55,7 @@ class OpenRequestedTest {
             entry.destination.hasRoute<HomeRoute>() -> HomeRoute
             entry.destination.hasRoute<TransactionsRoute>() -> TransactionsRoute
             entry.destination.hasRoute<TransactionListRoute>() -> entry.toRoute<TransactionListRoute>()
-            entry.destination.hasRoute<TransferRoute>() -> entry.toRoute<TransferRoute>()
+            entry.destination.hasRoute<AddTransactionRoute>() -> entry.toRoute<AddTransactionRoute>()
             entry.destination.hasRoute<BillRoute>() -> entry.toRoute<BillRoute>()
             entry.destination.hasRoute<PersonDebtRoute>() -> entry.toRoute<PersonDebtRoute>()
             else -> null
@@ -73,19 +73,19 @@ class OpenRequestedTest {
     @Test
     fun `over a form the list opens on top, and Back leads to the form`() {
         val list = TransactionListRoute(onlyInReports = false)
-        go { navigate(TransferRoute("cash")) }
+        go { navigate(AddTransactionRoute("cash")) }
         go { openRequested(TransactionsRoute) }
-        assertThat(pages()).containsExactly(HomeRoute, TransferRoute("cash"), list).inOrder()
+        assertThat(pages()).containsExactly(HomeRoute, AddTransactionRoute("cash"), list).inOrder()
         go { openRequested(TransactionsRoute) }
-        assertThat(pages()).containsExactly(HomeRoute, TransferRoute("cash"), list).inOrder()
+        assertThat(pages()).containsExactly(HomeRoute, AddTransactionRoute("cash"), list).inOrder()
         go { popBackStack() }
-        assertThat(pages()).containsExactly(HomeRoute, TransferRoute("cash")).inOrder()
+        assertThat(pages()).containsExactly(HomeRoute, AddTransactionRoute("cash")).inOrder()
 
         // The transactions behind a number are another list
         val behindNumber = TransactionListRoute(type = "EXPENSE")
         go { navigate(behindNumber) }
         go { openRequested(TransactionsRoute) }
-        assertThat(pages()).containsExactly(HomeRoute, TransferRoute("cash"), behindNumber, list).inOrder()
+        assertThat(pages()).containsExactly(HomeRoute, AddTransactionRoute("cash"), behindNumber, list).inOrder()
     }
 
     @Test

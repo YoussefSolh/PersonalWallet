@@ -54,9 +54,6 @@ data class AddTransactionRoute(
 data class EditTransactionRoute(val walletId: String, val transactionId: String)
 
 @Serializable
-data class TransferRoute(val fromWalletId: String? = null)
-
-@Serializable
 data object CategoriesRoute
 
 @Serializable

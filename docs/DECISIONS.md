@@ -28,7 +28,9 @@ fine, but it should be made on purpose.
   convert at today's rates; each transaction keeps the rate and the converted amount of its day
   as a record.
 - **Transfers** store what was credited, so that an edit or a deletion takes back exactly that.
-  Changing only the amount keeps the original rate. Overdrawing a wallet is allowed, with a warning.
+  Between two currencies the form suggests what arrives at the saved rate, and the user can say what
+  it really was, also later. Changing only the amount keeps the original rate. Overdrawing a wallet
+  is allowed, with a warning.
 - **The fee of a transfer** is an expense of its own in the wallet that pays, under "Other expense".
   It goes where its transfer goes: it is changed in the form of the transfer, and is deleted and put
   back with it. Deleted by itself it leaves the transfer, which is complete without a fee. A savings
@@ -138,6 +140,9 @@ fine, but it should be made on purpose.
 
 ## Forms and deleting
 
+- **There is one form for income, expenses and transfers**, wherever it is opened from, so that
+  nothing can be entered in one place and not be put right in another. Only putting money into a
+  savings goal and taking it out has a form of its own, because the goal says how much.
 - **A form asks before it is closed** only when something the user has entered would be lost. What
   the app has filled in is no change, and neither is something that is as it was again. A dialog
   with something typed in it asks the same after Back, and a tap beside it does nothing; its button

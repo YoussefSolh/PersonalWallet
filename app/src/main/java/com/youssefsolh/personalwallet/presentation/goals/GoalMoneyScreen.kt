@@ -34,6 +34,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.entry.ReceivedField
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
@@ -49,9 +50,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
-import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 
 /** What the form for moving a goal's money can ask for. */
 class GoalMoneyActions(
@@ -195,7 +194,7 @@ private fun Fields(state: GoalMoneyUiState, goal: SavingsGoal, actions: GoalMone
             WarningText(stringResource(R.string.transfer_overdraw_warning, it.money(it.balance)))
         }
     }
-    if (state.asksWhatArrived) ReceivedField(transfer, actions.onReceivedChanged, onDone = onSave)
+    if (state.asksWhatArrived) GoalReceivedField(transfer, actions.onReceivedChanged, onDone = onSave)
     if (state.mode == GoalMoneyMode.REGULARLY) {
         FirstDateField(state, actions.onFirstDatePicked)
         Text(
@@ -225,21 +224,16 @@ private fun amountHint(state: GoalMoneyUiState, goal: SavingsGoal): String? {
 
 /** What arrives on the other side when the two have different currencies. The user can correct it. */
 @Composable
-internal fun ReceivedField(transfer: TransferUiState, onChanged: (String) -> Unit, onDone: (() -> Unit)? = null) {
+internal fun GoalReceivedField(transfer: GoalTransfer, onChanged: (String) -> Unit, onDone: (() -> Unit)? = null) {
     val to = transfer.toWallet ?: return
-    val converted = transfer.convertedAmount
-    AmountField(
-        value = transfer.received,
-        onValueChange = onChanged,
-        label = stringResource(R.string.transfer_received_label),
+    ReceivedField(
+        text = transfer.received,
+        onChanged = onChanged,
         unit = to.unit,
+        expected = transfer.convertedAmount,
+        hasRate = transfer.hasRate,
+        isTyped = transfer.receivedInput != null,
         error = transfer.receivedError,
-        hint = when {
-            converted == null -> stringResource(R.string.transfer_received_no_rate)
-            transfer.receivedInput != null -> stringResource(R.string.transfer_received_rate, formatOpenly(converted, to.unit))
-            else -> stringResource(R.string.transfer_received_hint)
-        },
-        imeAction = ImeAction.Done,
         onDone = onDone
     )
 }

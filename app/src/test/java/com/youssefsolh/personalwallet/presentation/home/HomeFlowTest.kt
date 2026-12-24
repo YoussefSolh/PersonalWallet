@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
@@ -219,6 +220,39 @@ class HomeFlowTest {
         waitFor(isToggleable() and isOn() and hasContentDescription("$2.50", substring = true))
         tap(button(R.string.action_back))
         waitFor(line("Weekly shop") and hasContentDescription(name(R.string.cd_compare_found), substring = true))
+    }
+
+    @Test
+    fun `a transfer from the menu of a wallet says what arrived in another currency, and can be put right`() {
+        runBlocking {
+            database.currencyDao().insertCurrency(
+                Currency("EUR", "Euro", "€", exchangeRateToDefault = BigDecimal("0.90")).toEntity()
+            )
+            database.walletDao().insertWallet(
+                Wallet(id = "trip", name = "Trip", balance = BigDecimal("10"), openingBalance = BigDecimal("10"), currency = "EUR").toEntity(OWNER)
+            )
+        }
+        tap(line("$74.50"))
+        tap(button(R.string.action_more))
+        tap(button(R.string.wallet_menu_transfer))
+
+        // From the wallet it was opened from, and there is only one other
+        val received = hasSetTextAction() and hasText(name(R.string.transfer_received_label))
+        waitFor(received)
+        rule.onNode(hasSetTextAction() and hasText(name(R.string.transaction_amount_label))).performTextInput("20")
+        waitFor(received and hasText("18.00"))
+        tap(button(R.string.action_save))
+        waitFor(hasText("$54.50"))
+
+        // The bank had another rate
+        tap(line("Trip"))
+        tap(button(R.string.action_edit))
+        waitFor(received and hasText("18.00"))
+        rule.onNode(received).performTextReplacement("17.40")
+        tap(button(R.string.action_save))
+        waitFor(hasText("$54.50"))
+        tap(button(R.string.action_back))
+        waitFor(line("€27.40"))
     }
 
     @Test

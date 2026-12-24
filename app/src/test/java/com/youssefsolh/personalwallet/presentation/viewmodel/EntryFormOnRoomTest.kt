@@ -2,7 +2,9 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -11,16 +13,25 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.available
+import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
+import com.youssefsolh.personalwallet.presentation.entry.hasRate
+import com.youssefsolh.personalwallet.presentation.entry.isBetweenCurrencies
+import com.youssefsolh.personalwallet.presentation.entry.overdraws
+import com.youssefsolh.personalwallet.presentation.entry.received
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.RoomWallet
+import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -35,11 +46,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /**
- * The form with the real rules and a real database behind it: what a transfer cost, and an amount that
- * the bank has and the wallet has not.
+ * The form with the real rules and a real database behind it: all that belongs to a transfer, and an
+ * amount that the bank has and the wallet has not.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -76,12 +86,13 @@ class EntryFormOnRoomTest {
         GetCategoryByIdUseCase(room.categories),
         mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        room.currencies,
         savedEntries,
         saved
     ).apply {
         opened += this
         open()
-        waitFor { !it.isLoading && it.areWalletsLoaded }
+        waitFor { !it.isLoading && it.areWalletsLoaded && it.currencies.isNotEmpty() }
     }
 
     private fun AddTransactionViewModel.waitFor(condition: (AddTransactionUiState) -> Boolean): AddTransactionUiState =
@@ -257,5 +268,293 @@ class EntryFormOnRoomTest {
             saveIt()
         }
         room.assertBalances("bank" to "900.00")
+    }
+
+    // What arrives in another currency. One dollar is 0.90 euros
+
+    private suspend fun addTrip() = room.addWallet("trip", "50.00", currency = "EUR")
+
+    private fun transferForm(from: String = "bank") = form { start(walletId = from, type = TransactionType.TRANSFER) }
+
+    @Test
+    fun `what arrives follows the saved rate, and is saved as it stands on the form`() = runBlocking {
+        addTrip()
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            assertThat(uiState.value.received).isEmpty()
+            onAmountChanged("33.33")
+            assertThat(uiState.value.received).isEqualTo("30.00")
+            onAmountChanged("100")
+            assertThat(uiState.value.received).isEqualTo("90.00")
+            saveIt()
+        }
+        assertThat(all().single().destinationAmount).isEqualTo(BigDecimal("90.00"))
+        room.assertBalances("bank" to "900.00", "trip" to "140.00")
+
+        undoLast()
+        assertThat(all()).isEmpty()
+        room.assertBalances("bank" to "1000.00", "trip" to "50.00")
+    }
+
+    @Test
+    fun `what really arrived can be said, and put right later, and both balances follow`() = runBlocking {
+        addTrip()
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            onAmountChanged("99")
+            onReceivedChanged("88.50")
+            // The user has said it, so it stays. A tap on the wallet that is chosen changes nothing either
+            onAmountChanged("100")
+            onWalletSelected(wallets.getValue("bank"))
+            onDestinationSelected(wallets.getValue("trip"))
+            assertThat(uiState.value.received).isEqualTo("88.50")
+            onFeeChanged("2")
+            saveIt()
+        }
+        room.assertBalances("bank" to "898.00", "trip" to "138.50")
+
+        val id = all().single { it.type == TransactionType.TRANSFER }.id
+        form { start(transactionId = id) }.apply {
+            assertThat(uiState.value.received).isEqualTo("88.50")
+            onReceivedChanged("88.05")
+            assertThat(hasChanges.first()).isTrue()
+            // As it was, so there is nothing to lose
+            onReceivedChanged("88.50")
+            assertThat(hasChanges.first()).isFalse()
+            onReceivedChanged("88.05")
+            saveIt()
+        }
+        room.assertBalances("bank" to "898.00", "trip" to "138.05")
+        undoLast()
+        room.assertBalances("bank" to "898.00", "trip" to "138.50")
+    }
+
+    @Test
+    fun `an edited transfer keeps the rate it has, until it goes to another wallet`() = runBlocking {
+        addTrip()
+        room.addWallet("hotel", "0.00", currency = "EUR")
+        room.add(transfer("moved", "100.00", from = "bank", to = "trip").copy(destinationAmount = BigDecimal("80.00"))).getOrThrow()
+        form { start(transactionId = "moved") }.apply {
+            onAmountChanged("50")
+            assertThat(uiState.value.received).isEqualTo("40.00")
+            onDestinationSelected(wallets.getValue("hotel"))
+            assertThat(uiState.value.received).isEqualTo("45.00")
+            onDestinationSelected(wallets.getValue("trip"))
+            assertThat(uiState.value.received).isEqualTo("40.00")
+            saveIt()
+        }
+        room.assertBalances("bank" to "950.00", "trip" to "90.00", "hotel" to "0.00")
+        undoLast()
+        room.assertBalances("bank" to "900.00", "trip" to "130.00", "hotel" to "0.00")
+
+        form { start(transactionId = "moved") }.apply {
+            onDestinationSelected(wallets.getValue("hotel"))
+            saveIt()
+        }
+        room.assertBalances("bank" to "900.00", "trip" to "50.00", "hotel" to "90.00")
+        undoLast()
+        room.assertBalances("bank" to "900.00", "trip" to "130.00", "hotel" to "0.00")
+    }
+
+    @Test
+    fun `a change to something else leaves both amounts alone`() = runBlocking {
+        addTrip()
+        // With more decimals than the currency has now, and at a rate that nobody could work out again
+        room.add(transfer("moved", "100.00", from = "bank", to = "trip").copy(destinationAmount = BigDecimal("81.2345"))).getOrThrow()
+        form { start(transactionId = "moved") }.apply {
+            onDescriptionChanged("Hotel")
+            saveIt()
+        }
+        assertThat(room.stored("moved").description).isEqualTo("Hotel")
+        assertThat(room.stored("moved").destinationAmount).isEqualTo(BigDecimal("81.2345"))
+        room.assertBalances("bank" to "900.00", "trip" to "131.2345")
+    }
+
+    @Test
+    fun `without a rate only the user knows what arrived`() = runBlocking {
+        room.currencies.insertCurrency(Currency(code = "XYZ", name = "Points", symbol = "P", exchangeRateToDefault = BigDecimal.ZERO))
+        room.addWallet("points", "0.00", currency = "XYZ")
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("points"))
+            assertThat(uiState.value.hasRate).isFalse()
+            save()
+            // There is nothing to convert yet, so one thing is missing and not two
+            assertThat(uiState.value.amountError).isNotNull()
+            assertThat(uiState.value.receivedError).isNull()
+
+            onAmountChanged("10")
+            save()
+            assertThat((uiState.value.receivedError as UiText.Resource).id).isEqualTo(R.string.error_amount_required)
+            assertThat(all()).isEmpty()
+            onReceivedChanged("77")
+            saveIt()
+        }
+        room.assertBalances("bank" to "990.00", "points" to "77.00")
+    }
+
+    @Test
+    fun `each amount has the decimals of its own wallet, whichever way the money goes`() = runBlocking {
+        room.currencies.insertCurrency(
+            Currency(code = "KWD", name = "Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.3"), decimals = 3)
+        )
+        room.addWallet("gulf", "5.000", currency = "KWD")
+        addTrip()
+        transferForm(from = "trip").apply {
+            onDestinationSelected(wallets.getValue("gulf"))
+            // Worth ten dollars
+            onAmountChanged("9")
+            assertThat(uiState.value.received).isEqualTo("3.000")
+            onReceivedChanged("2.9855")
+            save()
+            assertThat(uiState.value.receivedError).isNotNull()
+            onReceivedChanged("2.985")
+            saveIt()
+        }
+        room.assertBalances("trip" to "41.00", "gulf" to "7.985", "bank" to "1000.00")
+        undoLast()
+        room.assertBalances("trip" to "50.00", "gulf" to "5.000", "bank" to "1000.00")
+    }
+
+    @Test
+    fun `what was typed has to be an amount, and is not for another wallet`() = runBlocking {
+        addTrip()
+        room.addWallet("hotel", "0.00", currency = "EUR")
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            onAmountChanged("10")
+            for (text in listOf("", "0", "abc")) {
+                onReceivedChanged(text)
+                save()
+                assertWithMessage(text).that(uiState.value.receivedError).isNotNull()
+                assertWithMessage(text).that(uiState.value.amountError).isNull()
+            }
+            assertThat(all()).isEmpty()
+
+            onReceivedChanged("8.50")
+            onDestinationSelected(wallets.getValue("hotel"))
+            assertThat(uiState.value.received).isEqualTo("9.00")
+            saveIt()
+        }
+        room.assertBalances("bank" to "990.00", "hotel" to "9.00", "trip" to "50.00")
+    }
+
+    @Test
+    fun `within one currency nothing is asked, also after another wallet had been chosen`() = runBlocking {
+        addTrip()
+        transferForm().apply {
+            onAmountChanged("100")
+            onDestinationSelected(wallets.getValue("trip"))
+            onReceivedChanged("1")
+            onDestinationSelected(wallets.getValue("cash"))
+            assertThat(uiState.value.isBetweenCurrencies).isFalse()
+            saveIt()
+        }
+        assertThat(all().single().destinationAmount).isEqualTo(BigDecimal("100.00"))
+        room.assertBalances("bank" to "900.00", "cash" to "200.00", "trip" to "50.00")
+    }
+
+    @Test
+    fun `a copy goes at the rate of today`() = runBlocking {
+        addTrip()
+        room.add(transfer("moved", "100.00", from = "bank", to = "trip").copy(destinationAmount = BigDecimal("80.00"))).getOrThrow()
+        form { start(repeatId = "moved") }.apply {
+            assertThat(uiState.value.received).isEqualTo("90.00")
+            saveIt()
+        }
+        room.assertBalances("bank" to "800.00", "trip" to "220.00")
+    }
+
+    @Test
+    fun `all of a transfer is still known after Android has closed the app`() = runBlocking {
+        addTrip()
+        val saved = SavedStateHandle()
+        val open: AddTransactionViewModel.() -> Unit = { start(walletId = "bank", type = TransactionType.TRANSFER) }
+        form(saved, open).apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            onAmountChanged("100")
+            onReceivedChanged("88")
+            onDescriptionChanged("For the trip")
+            onDebtToggled(true)
+        }
+        form(saved.afterProcessDeath(), open).apply {
+            assertThat(uiState.value.received).isEqualTo("88")
+            saveIt()
+        }
+        assertThat(all().single().isDebt).isTrue()
+        room.assertBalances("bank" to "900.00", "trip" to "138.00")
+    }
+
+    // Debts between the user's own wallets, and what a wallet holds
+
+    @Test
+    fun `a transfer can become a debt and stop being one, until it is settled`() = runBlocking {
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("cash"))
+            onAmountChanged("100")
+            onDebtToggled(true)
+            save()
+            assertThat((uiState.value.descriptionError as UiText.Resource).id).isEqualTo(R.string.error_description_required)
+            onDescriptionChanged("Rent")
+            saveIt()
+        }
+        val id = all().single().id
+        form { start(transactionId = id) }.apply {
+            assertThat(uiState.value.isDebt).isTrue()
+            onDebtToggled(false)
+            saveIt()
+        }
+        assertThat(room.stored(id).isDebt).isFalse()
+        undoLast()
+        assertThat(room.stored(id).isDebt).isTrue()
+
+        SettleDebtUseCase(room.transactions, room.wallets, room.add, room.runner)(room.stored(id)).getOrThrow()
+        assertThat(all()).hasSize(2)
+        for (part in all()) {
+            form { start(transactionId = part.id) }.apply { assertThat(uiState.value.canBeDebt).isFalse() }
+        }
+    }
+
+    @Test
+    fun `what the wallet holds stays current while the form is open`() = runBlocking {
+        transferForm(from = "cash").apply {
+            onAmountChanged("100")
+            assertThat(uiState.value.overdraws).isFalse()
+            room.add(expense("shop", "0.01", from = "cash")).getOrThrow()
+            assertThat(waitFor { it.overdraws }.available).isEqualTo(BigDecimal("99.99"))
+        }
+    }
+
+    @Test
+    fun `more than the wallet holds is pointed out, and an edited transfer is not counted twice`() = runBlocking {
+        transferForm(from = "cash").apply {
+            onDestinationSelected(wallets.getValue("bank"))
+            onAmountChanged("100")
+            assertThat(uiState.value.overdraws).isFalse()
+            onFeeChanged("0.01")
+            assertThat(uiState.value.overdraws).isTrue()
+            onFeeChanged("")
+            saveIt()
+        }
+        room.assertBalances("cash" to "0.00", "bank" to "1100.00")
+
+        val id = all().single().id
+        form { start(transactionId = id) }.apply {
+            assertThat(uiState.value.overdraws).isFalse()
+            onAmountChanged("100.01")
+            assertThat(uiState.value.overdraws).isTrue()
+            // It is allowed all the same
+            saveIt()
+        }
+        room.assertBalances("cash" to "-0.01", "bank" to "1100.01")
+
+        // The other way round: without this transfer the bank has what it had before
+        form { start(transactionId = id) }.apply {
+            onWalletSelected(wallets.getValue("bank"))
+            assertThat(uiState.value.destinationWallet!!.id).isEqualTo("cash")
+            onAmountChanged("1000")
+            assertThat(uiState.value.overdraws).isFalse()
+            onAmountChanged("1000.01")
+            assertThat(uiState.value.overdraws).isTrue()
+        }
     }
 }

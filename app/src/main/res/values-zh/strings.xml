@@ -239,7 +239,6 @@
     <string name="transaction_load_failed">无法加载交易。</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">转账</string>
     <string name="transfer_from_label">转出钱包</string>
     <string name="transfer_to_label">转入钱包</string>
     <string name="transfer_received_label">到账金额</string>
@@ -250,11 +249,6 @@
     <string name="transfer_description_hint">例如：每月储蓄</string>
     <string name="transfer_debt_title">标记为债务</string>
     <string name="transfer_debt_message">适用于以后要转回来的钱。可在“债务”中查看。</string>
-    <string name="transfer_submit">转账</string>
-    <string name="transfer_need_two_wallets_title">需要两个钱包</string>
-    <string name="transfer_need_two_wallets_message">再添加一个钱包，即可在钱包之间转账。</string>
-    <string name="error_source_required">请选择转出钱包。</string>
-    <string name="transfer_failed">无法完成转账。</string>
 
     <!-- Reports -->
     <string name="reports_title">报表</string>

@@ -241,7 +241,6 @@
     <string name="transaction_load_failed">No se pudo cargar la transacción.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Transferir dinero</string>
     <string name="transfer_from_label">Desde la billetera</string>
     <string name="transfer_to_label">A la billetera</string>
     <string name="transfer_received_label">Importe recibido</string>
@@ -252,11 +251,6 @@
     <string name="transfer_description_hint">Por ejemplo: Ahorro mensual</string>
     <string name="transfer_debt_title">Marcar como deuda</string>
     <string name="transfer_debt_message">Para dinero que quieres devolver más adelante. Lo encuentras en “Deudas”.</string>
-    <string name="transfer_submit">Transferir</string>
-    <string name="transfer_need_two_wallets_title">Necesitas dos billeteras</string>
-    <string name="transfer_need_two_wallets_message">Agrega otra billetera para mover dinero entre ellas.</string>
-    <string name="error_source_required">Elige la billetera de origen.</string>
-    <string name="transfer_failed">No se pudo hacer la transferencia.</string>
 
     <!-- Reports -->
     <string name="reports_title">Informes</string>

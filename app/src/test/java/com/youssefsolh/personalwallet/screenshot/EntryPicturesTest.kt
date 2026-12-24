@@ -78,6 +78,24 @@ class EntryPicturesTest : ScreenPictures() {
     fun transferWithLargeText() = captureLargeText("entry_transfer") { Form(EntrySampleData.transfer) }
 
     @Test
+    fun transferBetweenCurrencies() = capture("entry_transfer_currencies") { Form(EntrySampleData.transferBetweenCurrencies) }
+
+    @Test
+    fun transferBetweenCurrenciesInArabic() = captureArabic("entry_transfer_currencies") { Form(EntrySampleData.transferBetweenCurrencies) }
+
+    @Test
+    @Config(qualifiers = "+h1000dp")
+    fun editedTransfer() = capture("entry_transfer_edited") { Form(EntrySampleData.editedTransfer) }
+
+    @Test
+    @Config(qualifiers = "+h1000dp")
+    fun editedTransferInArabic() = captureArabic("entry_transfer_edited") { Form(EntrySampleData.editedTransfer) }
+
+    @Test
+    @Config(qualifiers = "+h1800dp")
+    fun editedTransferWithLargeText() = captureLargeText("entry_transfer_edited") { Form(EntrySampleData.editedTransfer) }
+
+    @Test
     fun transferWithOneWallet() = capture("entry_transfer_one_wallet") {
         Form(EntrySampleData.transfer.copy(allWallets = SampleData.wallets.filter { it.id == "w1" }, destinationWalletId = null))
     }
