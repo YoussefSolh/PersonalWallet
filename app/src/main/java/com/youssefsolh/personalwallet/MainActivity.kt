@@ -1,0 +1,156 @@
+package com.youssefsolh.personalwallet
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
+import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
+import com.youssefsolh.personalwallet.data.local.RecoveryNotice
+import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.LockScreen
+import com.youssefsolh.personalwallet.presentation.ui.screen.RecoveryNoticeDialog
+import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
+import com.youssefsolh.personalwallet.presentation.viewmodel.StartupState
+import com.youssefsolh.personalwallet.presentation.viewmodel.StartupViewModel
+import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
+import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var userPreferences: UserPreferences
+
+    @Inject
+    lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
+
+    private val startupViewModel: StartupViewModel by viewModels()
+
+    /** Null until the settings have been read. */
+    private var lockEnabled by mutableStateOf<Boolean?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // The app has no deep links, so every start is one from the launcher icon. Whatever else came
+        // with the request is dropped here, before the navigation or a view model can look at it
+        intent = Intent.makeMainActivity(componentName)
+        super.onCreate(savedInstanceState)
+        blockScreenshots(true)
+        lifecycleScope.launch {
+            userPreferences.appLockEnabled.collect { isOn ->
+                // The window first, then what is in it: a dialog takes over how the window is when it opens
+                blockScreenshots(isOn)
+                lockEnabled = isOn
+            }
+        }
+        // Taps that went through a window of another app do not count. From Android 14 on this also
+        // keeps the content from services that are not declared as accessibility tools
+        window.decorView.filterTouchesWhenObscured = true
+        enableEdgeToEdge()
+        setContent {
+            val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+
+            val startupState by startupViewModel.state.collectAsState()
+            val unlocked by AppLock.unlocked.collectAsState()
+
+            // Remembers which screen was open, and what was typed there, while the lock screen is shown
+            val appStateHolder = rememberSaveableStateHolder()
+            var recoveryNotice by remember { mutableStateOf<RecoveryNotice?>(null) }
+
+            PersonalWalletTheme(themeMode = themeMode) {
+                // The app draws edge to edge. Screens with a top bar handle the system bars
+                // themselves; the plain ones below keep clear of them with safeDrawingPadding.
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    when {
+                        lockEnabled == null -> LoadingState(Modifier.safeDrawingPadding())
+
+                        lockEnabled == true && !unlocked -> LockScreen(
+                            activity = this@MainActivity,
+                            modifier = Modifier.safeDrawingPadding()
+                        )
+
+                        else -> when (val state = startupState) {
+                            StartupState.Loading -> LoadingState(Modifier.safeDrawingPadding())
+
+                            StartupState.Failed -> StartupFailedContent(
+                                onRetry = startupViewModel::open,
+                                onStartEmpty = startupViewModel::startEmpty,
+                                modifier = Modifier.safeDrawingPadding()
+                            )
+
+                            is StartupState.Ready -> {
+                                // Read after the database has been opened, so a recovery from this launch is included
+                                LaunchedEffect(Unit) {
+                                    recoveryNotice = DatabaseRecovery.pendingNotice(this@MainActivity)
+                                }
+                                appStateHolder.SaveableStateProvider("app") {
+                                    WalletApp(startSignedIn = state.signedIn, isFirstShow = startupViewModel::takeFirstShow)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val notice = recoveryNotice
+                if (notice != null && (lockEnabled != true || unlocked)) {
+                    RecoveryNoticeDialog(notice, onDismiss = {
+                        DatabaseRecovery.acknowledgeNotice(this@MainActivity)
+                        recoveryNotice = null
+                    })
+                }
+            }
+        }
+    }
+
+    /**
+     * Keeps wallet contents out of screenshots and the recent-apps preview while app lock is on,
+     * and from the start until it is known to be off.
+     */
+    private fun blockScreenshots(block: Boolean) {
+        val flag = WindowManager.LayoutParams.FLAG_SECURE
+        if (block) window.addFlags(flag) else window.clearFlags(flag)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppLock.onAppShown()
+        startupViewModel.onAppShown()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppLock.onAppInFront()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Not when the activity is only being rebuilt, for a rotation or another language
+        if (!isChangingConfigurations) AppLock.onAppHidden()
+        balanceWidgetUpdater.updateSoon()
+    }
+}

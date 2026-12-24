@@ -1,0 +1,59 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import javax.inject.Inject
+
+/** A transaction as it was before it was deleted, so that the deletion can be undone. */
+data class DeletedTransaction(
+    val transaction: Transaction,
+    /** The debt that was opened again because this transaction had settled it. */
+    val reopenedDebtId: String? = null
+)
+
+class DeleteTransactionUseCase @Inject constructor(
+    private val transactionRepository: TransactionRepository,
+    private val balanceUpdater: WalletBalanceUpdater,
+    private val transactionRunner: TransactionRunner
+) {
+    /**
+     * Returns what was deleted, or null when it already was. [fromDebt] is for a debt with a
+     * person, which deletes its own transactions; nobody else may.
+     */
+    suspend operator fun invoke(transaction: Transaction, fromDebt: Boolean = false): Result<DeletedTransaction?> = resultOf {
+        transactionRunner.runInTransaction {
+            // Reverse what is actually stored. Deleted rows are not returned, so a
+            // repeated delete is a no-op instead of reversing the balance twice.
+            val stored = transactionRepository.getTransactionById(transaction.id)
+                ?: return@runInTransaction null
+
+            if (stored.isDebt && stored.debtSettled) {
+                throw DomainException(
+                    DomainError.DEBT_SETTLED_CANNOT_DELETE,
+                    "This debt has been settled. Delete its settlement first."
+                )
+            }
+
+            if (stored.categoryId in SystemCategories.personDebtIds && !fromDebt) {
+                throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
+            }
+
+            balanceUpdater.reverse(stored)
+
+            // Mark transaction as deleted (soft delete)
+            transactionRepository.updateTransaction(
+                stored.copy(isDeleted = true, updatedAt = System.currentTimeMillis())
+            )
+
+            // Deleting a settlement reopens the debt it settled
+            val debt = transactionRepository.findDebtSettledBy(stored.id)
+            if (debt != null) transactionRepository.reopenDebt(debt.id)
+            DeletedTransaction(stored, reopenedDebtId = debt?.id)
+        }
+    }
+}

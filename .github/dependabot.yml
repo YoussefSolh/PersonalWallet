@@ -1,0 +1,36 @@
+# Weekly pull requests for newer libraries and GitHub Actions, a few at a time. They go to the
+# default branch, which is also where GitHub reads this file.
+#
+# A new version waits a week before it is proposed: when somebody slips harmful code into one, it
+# is mostly found and withdrawn within days. Updates that close a known hole don't wait.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    # Small updates come together, a new major version comes alone
+    groups:
+      libraries:
+        update-types: [ minor, patch ]
+    ignore:
+      # Version 22 no longer has GoogleSignIn, which the backups to Google Drive still use.
+      # Delete this rule once they use AuthorizationClient instead.
+      - dependency-name: com.google.android.gms:play-services-auth
+        versions: [ ">= 22" ]
+      # Its versions belong to the version of Robolectric, see gradle/libs.versions.toml
+      - dependency-name: org.robolectric:android-all-instrumented
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: [ "*" ]

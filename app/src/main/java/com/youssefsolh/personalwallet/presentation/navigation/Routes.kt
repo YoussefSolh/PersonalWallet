@@ -1,0 +1,93 @@
+package com.youssefsolh.personalwallet.presentation.navigation
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Every screen's route. A route that needs arguments is a data class, so a screen
+ * can't be opened without them and nothing is passed around as a formatted string.
+ */
+
+@Serializable
+data object LoginRoute
+
+// The four tabs of the bottom bar
+@Serializable
+data object DashboardRoute
+
+@Serializable
+data object ReportsRoute
+
+@Serializable
+data object DebtsRoute
+
+@Serializable
+data object SettingsRoute
+
+@Serializable
+data class WalletDetailRoute(val walletId: String)
+
+@Serializable
+data object AddWalletRoute
+
+@Serializable
+data class EditWalletRoute(val walletId: String)
+
+@Serializable
+data class AddTransactionRoute(val walletId: String)
+
+@Serializable
+data class EditTransactionRoute(val walletId: String, val transactionId: String)
+
+@Serializable
+data class TransferRoute(val fromWalletId: String? = null)
+
+@Serializable
+data object CategoriesRoute
+
+@Serializable
+data class AddCategoryRoute(
+    /** Name of the type to start with, when the category is for a transaction. */
+    val type: String? = null
+)
+
+@Serializable
+data class EditCategoryRoute(val categoryId: String)
+
+@Serializable
+data object BackupRoute
+
+@Serializable
+data object AddPersonDebtRoute
+
+@Serializable
+data class PersonDebtRoute(val debtId: String)
+
+@Serializable
+data class EditPersonDebtRoute(val debtId: String)
+
+@Serializable
+data object PrivacyRoute
+
+@Serializable
+data object AllTransactionsRoute
+
+@Serializable
+data object BudgetsRoute
+
+@Serializable
+data object RecurringRoute
+
+@Serializable
+data object AddRecurringRoute
+
+@Serializable
+data class EditRecurringRoute(val ruleId: String)
+
+@Serializable
+data object CurrenciesRoute
+
+@Serializable
+data object AddCurrencyRoute
+
+@Serializable
+data class EditCurrencyRoute(val currencyCode: String)

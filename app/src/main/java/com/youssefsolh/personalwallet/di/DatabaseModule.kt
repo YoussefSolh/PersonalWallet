@@ -1,0 +1,54 @@
+package com.youssefsolh.personalwallet.di
+
+import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
+import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
+import android.content.Context
+import com.youssefsolh.personalwallet.data.local.DatabaseOpener
+import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
+import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.WalletDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabaseOpener(@ApplicationContext context: Context): DatabaseOpener = DatabaseOpener.create(context)
+
+    /** The database is not open yet, so this works on the main thread and also when the key can't be read. */
+    @Provides
+    @Singleton
+    fun provideWalletDatabase(opener: DatabaseOpener): WalletDatabase = opener.database
+
+    @Provides
+    fun provideWalletDao(database: WalletDatabase): WalletDao = database.walletDao()
+
+    @Provides
+    fun provideTransactionDao(database: WalletDatabase): TransactionDao = database.transactionDao()
+
+    @Provides
+    fun provideCategoryDao(database: WalletDatabase): CategoryDao = database.categoryDao()
+
+    @Provides
+    fun provideCurrencyDao(database: WalletDatabase): CurrencyDao = database.currencyDao()
+
+    @Provides
+    fun provideBudgetDao(database: WalletDatabase): BudgetDao = database.budgetDao()
+
+    @Provides
+    fun provideRecurringTransactionDao(database: WalletDatabase): RecurringTransactionDao =
+        database.recurringTransactionDao()
+
+    @Provides
+    fun providePersonDebtDao(database: WalletDatabase): PersonDebtDao = database.personDebtDao()
+}

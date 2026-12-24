@@ -1,0 +1,48 @@
+# Changelog
+
+What each version means for the people who use the app. The form follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.1.1] - 2026-12-24
+
+A safer version for the phone that already has the app. It keeps all data.
+
+### Changed
+
+- New versions are under the GNU General Public License, version 3, instead of the MIT license.
+- If the app can't open its data, it changes nothing and offers to try again. Starting with an
+  empty app is your choice, and your data comes back if it can be opened later.
+- Backup files and exchange rates are checked more strictly before they are used. A rate that
+  has jumped is only used after you have looked at it.
+- App lock is stricter, and taps through another app's window don't count.
+- On Android 16 and later the widget can't be placed on the lock screen.
+- The privacy page says exactly what is kept, where, and for how long.
+
+## [0.1.0] - 2026-12-24
+
+The first complete version. It was not published in a store.
+
+### Added
+
+- Wallets in any currency, and their total in the currency you choose.
+- Income, expenses and transfers with categories, search and filters, for one wallet or all of them.
+- Transfers between currencies, with the amount that really arrived.
+- Undo after deleting a transaction.
+- Recurring transactions, such as rent or a salary.
+- A monthly budget for each category.
+- Reports for a week, a month, a year or any dates, compared with the period before.
+- Debts with other people, with part payments and due dates, and between your own wallets.
+- Categories and currencies of your own. Exchange rates can be updated once a day.
+- Backups to your own Google Drive, by hand or automatically, and to a file.
+- Undo for 7 days after restoring a backup.
+- Export of transactions to CSV.
+- App lock with fingerprint, face or the phone's PIN.
+- "Delete all my data" in the settings.
+- A home-screen widget with the total balance.
+- Ten languages, light and dark theme, and labels for screen readers.
+
+[Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2
+[0.1.0]: https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db

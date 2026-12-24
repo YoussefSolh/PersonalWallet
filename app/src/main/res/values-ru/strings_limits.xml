@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">Не больше %1$d цифр до запятой.</string>
+    <string name="error_text_too_long">Не больше %1$d символов. Остальное не вошло.</string>
+    <string name="error_amount_too_large">Сохранить нельзя: сумма или баланс станут слишком большими.</string>
+    <string name="error_recurring_too_long_ago">С этой даты пришлось бы добавить больше %1$d операций. Выберите дату позже.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">Эта копия слишком большая для приложения.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">С этой основной валютой один из курсов станет слишком большим или слишком маленьким. Сначала проверьте курсы.</string>
+    <string name="rates_updated_except_skipped">Не обновлено, потому что новый курс сильно отличается: %1$s</string>
+    <string name="rates_skipped_title">Проверьте курсы</string>
+    <string name="rates_skipped_message">Курс из интернета сильно отличается от сохранённого, поэтому используется сохранённый. Проверьте, какой из них верный.</string>
+    <string name="rates_skipped_saved">Сохранённый: %1$s</string>
+    <string name="rates_skipped_online">Из интернета: %1$s</string>
+    <string name="rates_skipped_use">Взять курс из интернета для %1$s</string>
+    <string name="rates_skipped_used">Теперь для %1$s используется курс из интернета</string>
+</resources>

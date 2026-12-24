@@ -1,2 +1,121 @@
-# PersonalWallet
-Personal Multi Wallet Android App
+# Personal Wallet
+
+An Android app for keeping track of your own money: wallets in several currencies, income and
+expenses, budgets, reports and debts. It works without an account, has no ads and no tracking,
+and keeps your data in an encrypted database on your phone.
+
+<p>
+  <img src="app/src/test/screenshots/dashboard_light.png" width="24%" alt="Home: the total balance and four wallets, one of them in euros">
+  <img src="app/src/test/screenshots/wallet_detail_light.png" width="24%" alt="A wallet: its balance and its latest income, expenses and transfers">
+  <img src="app/src/test/screenshots/reports_light.png" width="24%" alt="Reports: the income and expenses of a month as numbers and as a chart">
+  <img src="app/src/test/screenshots/budgets_light.png" width="24%" alt="Budgets: what is spent and what is left in three categories">
+</p>
+
+The app is not in a store yet. [CHANGELOG.md](CHANGELOG.md) says what each version brings,
+[docs/ROADMAP.md](docs/ROADMAP.md) what comes next, and [docs/DECISIONS.md](docs/DECISIONS.md) why
+the app behaves the way it does.
+
+## What it does
+
+- **Wallets** in any currency, and their total in the currency you choose.
+- **Income, expenses and transfers** with categories, search and filters. Deleting one can be undone.
+- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
+  the next time you open the app.
+- **Budgets**: a monthly limit for a category, with what is spent and what is left.
+- **Reports** for a week, a month, a year or any dates, compared with the period before.
+- **Debts** with other people, with part payments and due dates.
+- **Exchange rates** you enter yourself, or updated once a day if you turn that on.
+- **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
+  A restore can be undone for 7 days. Google is involved only if you use Drive.
+- **Export** of transactions to CSV.
+- **Privacy**: app lock with fingerprint, face or the phone's PIN, and a button that deletes all your
+  data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone, and when.
+- **Home-screen widget** with the total balance. It shows no amount while app lock is on.
+- **Ten languages**: Arabic, Bengali, Chinese, English, French, Hindi, Indonesian, Portuguese,
+  Russian and Spanish. Light and dark theme, labels for screen readers, right-to-left layout.
+
+## Build it
+
+You need JDK 17 or later and the Android SDK; a current Android Studio brings both. The app runs
+on Android 7 (API 24) and later.
+
+```bash
+./gradlew assembleDebug                  # the app, for your phone or an emulator
+./gradlew testDebugUnitTest              # unit tests, which also draw the screens
+./gradlew lintDebug                      # lint, against app/lint-baseline.xml
+./gradlew connectedDebugAndroidTest      # database upgrades and the main flow, on an emulator
+python3 scripts/check_hardcoded_text.py  # text for people belongs in the string resources
+```
+
+**Pictures of the screens.** The unit tests draw the main screens in light and dark and compare
+them with the images in `app/src/test/screenshots`. When you change a screen on purpose, look at
+the new image in `app/build/outputs/roborazzi` (or in the `screenshots` artifact of the CI run) and
+copy `NAME_actual.png` over `NAME.png`. The images come from Linux; another system may draw text
+slightly differently.
+
+**Google Drive.** Backups to Drive only work in a build that Google knows: a Google Cloud project
+with the Drive API turned on needs an Android OAuth client with the package name and the SHA-1 of
+the signing key (`./gradlew signingReport` shows it). Debug and release builds have different keys.
+Everything else works without it.
+
+## Work on it
+
+Kotlin, Jetpack Compose (Material 3), Hilt, Room with SQLCipher, DataStore and WorkManager.
+
+```
+app/src/main/java/com/youssefsolh/personalwallet/
+  data/          database, backups, Drive, exchange rates, repositories
+  domain/        models, business rules and repository interfaces, without Android classes
+  presentation/  screens, view models, navigation, app lock
+  widget/        the home-screen widget
+  di/            Hilt modules
+app/schemas/     the layout of each database version
+scripts/         checks that CI runs
+docs/            roadmap, decisions, privacy policy, how to release
+```
+
+What the code relies on:
+
+- **Amounts** are `BigDecimal`, stored as text, never `Double`.
+- **Balances** change in the same database transaction as the entry behind them. Changing a balance
+  by hand adds a "Balance adjustment" entry, so the history still adds up.
+- **Transfers** store the amount that arrived, so that editing or deleting one takes back exactly that.
+- **Totals and reports** convert at today's rates. Each entry also keeps the rate of its own day.
+- **The database**: a changed table needs a higher version, a `Migration`, its schema in
+  `app/schemas/` and a test in `WalletDatabaseMigrationTest`.
+- **Texts** are in `app/src/main/res/values`, and in a `values-xx` folder for every other language;
+  lint fails when one is missing. The translations were machine-made and still need a native
+  speaker's review. A new language also needs a value in `AppLanguage`, its own name as
+  `language_xx` and a line in `res/xml/locales_config.xml`.
+
+Every pull request is checked by [Android CI](.github/workflows/android-ci.yml): the commands above,
+the images, the schemas, and the shrunk release version in use on emulators with Android 7, 14, 16
+and 17. [docs/RELEASING.md](docs/RELEASING.md) describes how a release is made.
+
+Found a security problem? Please report it privately: [SECURITY.md](SECURITY.md).
+
+## License
+
+Copyright (C) 2025-2026 Youssef Solh
+
+Versions up to commit
+[22aa9d0](https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db)
+(24 December 2026) were published under the
+[MIT license](https://github.com/YoussefSolh/PersonalWallet/blob/22aa9d044362d12c2929556f4626ea729f40a3db/LICENSE)
+and stay available under it. Newer versions are under the
+[GNU General Public License, version 3](LICENSE): you may use, study, change and share the app, and
+whoever passes it on, changed or not, has to pass on the source code under the same license. There
+is no warranty.
+
+The name "Personal Wallet" and the app's icon are not covered by the license. A changed version
+needs a name and an icon of its own.
+
+The app uses Google's client library for Play services, which is not free software. So that the app
+can still be shared together with it, this applies as well:
+
+> **Additional permission under GNU GPL version 3 section 7**
+>
+> If you modify this Program, or any covered work, by linking or combining it with the Google Play
+> services client library (or a modified version of that library), containing parts covered by the
+> terms of the Android Software Development Kit License Agreement, the licensors of this Program
+> grant you additional permission to convey the resulting work.

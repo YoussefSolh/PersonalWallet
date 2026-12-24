@@ -1,0 +1,225 @@
+package com.youssefsolh.personalwallet.presentation.ui.common
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
+import com.youssefsolh.personalwallet.R
+
+/** Centered spinner for a screen or list that is still loading. */
+@Composable
+fun LoadingState(modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.state_loading)
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = label })
+    }
+}
+
+/** What a list shows when it has nothing in it, with an optional button for the next step. */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    message: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(56.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        action?.invoke()
+    }
+}
+
+/** A failed load, with a way to try again when there is one. */
+@Composable
+fun ErrorState(
+    message: String,
+    modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+    ) {
+        Icon(
+            imageVector = Icons.Default.ErrorOutline,
+            contentDescription = null,
+            modifier = Modifier.size(56.dp),
+            tint = MaterialTheme.colorScheme.error
+        )
+        Text(
+            text = stringResource(R.string.state_error_title),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        if (onRetry != null) {
+            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+        }
+    }
+}
+
+/** The back arrow for a top bar. */
+@Composable
+fun BackButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.action_back)
+        )
+    }
+}
+
+/**
+ * The floating button that adds something to a list. Material hides the text of this kind
+ * of button from screen readers and reads out the icon's description, so the icon has the label.
+ */
+@Composable
+fun AddButton(label: String, onClick: () -> Unit) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        icon = { Icon(Icons.Default.Add, contentDescription = label) },
+        text = { Text(label) }
+    )
+}
+
+/** A section title that screen readers announce as a heading. */
+@Composable
+fun SectionHeading(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = modifier.semantics { heading() }
+    )
+}
+
+/** A category's emoji on its colour. The emoji is decoration; the name next to it is what gets read out. */
+@Composable
+fun CategoryAvatar(
+    icon: String,
+    colorHex: String?,
+    modifier: Modifier = Modifier,
+    size: Dp = 48.dp
+) {
+    // Sized in dp so a large font setting does not push the emoji out of its box
+    val emojiSize = with(LocalDensity.current) { (size * 0.5f).toSp() }
+    Surface(
+        modifier = modifier.size(size),
+        shape = MaterialTheme.shapes.medium,
+        color = parseColorOrNull(colorHex) ?: MaterialTheme.colorScheme.primaryContainer
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = icon,
+                fontSize = emojiSize,
+                modifier = Modifier.clearAndSetSemantics { }
+            )
+        }
+    }
+}
+
+/** A "#RRGGBB" colour, or null when the text is not a colour (for example from an edited backup). */
+fun parseColorOrNull(hex: String?): Color? = try {
+    hex?.takeIf { it.isNotBlank() }?.let { Color(it.toColorInt()) }
+} catch (e: IllegalArgumentException) {
+    null
+}
+
+/**
+ * Shows [message] in a snackbar. It counts as shown, and [onConsumed] is called, only once
+ * the snackbar has gone: when the phone is turned or the app is locked meanwhile, it comes
+ * back, together with its button. A newer message takes its place at once.
+ *
+ * With an [actionLabel] the snackbar has a button, such as "Undo", that calls [onAction].
+ * [actionKey] is what the button acts on; it tells two messages with the same text apart.
+ */
+@Composable
+fun SnackbarMessageEffect(
+    message: UiText?,
+    snackbarHostState: SnackbarHostState,
+    onConsumed: () -> Unit,
+    actionLabel: String? = null,
+    actionKey: Any? = null,
+    onAction: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    LaunchedEffect(message, actionKey) {
+        if (message == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = message.asString(context),
+            actionLabel = actionLabel,
+            // With something to tap it stays longer than a plain message, but not for ever
+            duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short
+        )
+        if (result == SnackbarResult.ActionPerformed) onAction()
+        onConsumed()
+    }
+}

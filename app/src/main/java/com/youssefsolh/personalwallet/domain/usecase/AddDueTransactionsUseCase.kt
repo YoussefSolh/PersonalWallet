@@ -1,0 +1,94 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import kotlinx.coroutines.flow.first
+import java.util.UUID
+import javax.inject.Inject
+
+/**
+ * Adds the transactions of recurring rules that have come due, one for every date passed
+ * since the last time. Runs when the app comes to the front.
+ *
+ * Adding a transaction and counting it on its rule happen together or not at all, and the
+ * rule is read again each time, so running this twice at once cannot add anything twice.
+ *
+ * A rule that has fallen too far behind (see [BacklogRule]) is paused and adds nothing. When
+ * the user lets it go on, the dates that have passed are left out.
+ */
+class AddDueTransactionsUseCase @Inject constructor(
+    private val recurringRepository: RecurringTransactionRepository,
+    private val walletRepository: WalletRepository,
+    private val addTransactionUseCase: AddTransactionUseCase,
+    private val transactionRunner: TransactionRunner
+) {
+    /**
+     * Returns how many transactions were added, or the first failure. A rule that fails
+     * does not keep the others from being dealt with.
+     */
+    suspend operator fun invoke(now: Long): Result<Int> = resultOf {
+        var added = 0
+        var failure: Throwable? = null
+        for (rule in recurringRepository.getAll().first()) {
+            resultOf { while (added < MAX_PER_RUN && addNext(rule.id, now)) added++ }
+                .onFailure { failure = failure ?: it }
+        }
+        failure?.let { throw it }
+        added
+    }
+
+    /** Adds the next transaction of the rule if it is due. */
+    private suspend fun addNext(ruleId: String, now: Long): Boolean = transactionRunner.runInTransaction {
+        val rule = recurringRepository.getById(ruleId)
+        if (rule == null || rule.isPaused || rule.nextDate > now) return@runInTransaction false
+
+        if (!walletsExist(rule) || BacklogRule.isTooLong(rule.startDate, rule.frequency, rule.nextIndex, now)) {
+            // Nowhere to book it, or a flood. The rule stays, so the user can put it right
+            recurringRepository.update(rule.copy(isPaused = true, updatedAt = now))
+            return@runInTransaction false
+        }
+        addTransactionUseCase(
+            Transaction(
+                id = UUID.randomUUID().toString(),
+                amount = rule.amount,
+                type = rule.type,
+                description = rule.description,
+                categoryId = rule.categoryId,
+                fromWalletId = rule.fromWalletId,
+                toWalletId = rule.toWalletId,
+                timestamp = rule.nextDate,
+                createdAt = now,
+                updatedAt = now
+            )
+        ).getOrThrow()
+        recurringRepository.update(rule.copy(nextIndex = rule.nextIndex + 1, updatedAt = now))
+        true
+    }
+
+    private suspend fun walletsExist(rule: RecurringTransaction): Boolean =
+        listOfNotNull(rule.fromWalletId, rule.toWalletId).all { walletRepository.getWalletById(it) != null }
+
+    private companion object {
+        /** For all rules together, so that a start stays quick. The rest follows next time. */
+        const val MAX_PER_RUN = 1_000
+    }
+}
+
+/**
+ * How many dates a rule may have to catch up on. A daily rule reaches the limit when the app
+ * has not been opened for almost three years. More than that is a slip in the calendar or
+ * comes from a backup somebody else has made, and would bury the history and the balance.
+ */
+object BacklogRule {
+    const val MAX_DATES = 1_000
+
+    /** Whether more than [MAX_DATES] dates have come due by [now], from number [nextIndex] on. */
+    fun isTooLong(startDate: Long, frequency: RecurrenceFrequency, nextIndex: Int, now: Long): Boolean =
+        Recurrence.date(startDate, frequency, nextIndex + MAX_DATES) <= now
+}

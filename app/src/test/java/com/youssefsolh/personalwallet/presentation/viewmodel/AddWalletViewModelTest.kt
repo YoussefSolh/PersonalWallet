@@ -1,0 +1,304 @@
+package com.youssefsolh.personalwallet.presentation.viewmodel
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import java.math.BigDecimal
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AddWalletViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var viewModel: AddWalletViewModel
+    private val createWalletUseCase: CreateWalletUseCase = mockk()
+    private val getWalletByIdUseCase: GetWalletByIdUseCase = mockk()
+    private val editWalletUseCase: EditWalletUseCase = mockk()
+    private val currencyRepository: CurrencyRepository = mockk()
+
+    private val usd = Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true)
+    private val eur = Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.92"))
+    private val wallet = Wallet(id = "w1", name = "Bank", balance = BigDecimal("100.50"), currency = "EUR", currencySymbol = "€")
+
+    @Before
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+        every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, eur))
+        coEvery { currencyRepository.getDefaultCurrencySync() } returns usd
+        viewModel = AddWalletViewModel(createWalletUseCase, getWalletByIdUseCase, editWalletUseCase, currencyRepository)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun idle() = testDispatcher.scheduler.advanceUntilIdle()
+
+    @Test
+    fun `a new wallet starts with the default currency selected`() = runTest {
+        viewModel.start(null)
+        idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.isEditMode).isFalse()
+        assertThat(state.isLoading).isFalse()
+        assertThat(state.currencies).containsExactly(usd, eur).inOrder()
+        assertThat(state.selectedCurrency).isEqualTo(usd)
+    }
+
+    @Test
+    fun `a second tap on save after it worked does not create a second wallet`() = runTest {
+        coEvery { createWalletUseCase("Cash", BigDecimal("5.00"), "USD") } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Cash")
+        viewModel.onBalanceChanged("5")
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+
+        // The screen is closing, but the button can still be hit
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { createWalletUseCase(any(), any(), any()) }
+    }
+
+    @Test
+    fun `create passes the exact amount`() = runTest {
+        coEvery { createWalletUseCase("Cash", BigDecimal("0.10"), "USD") } returns Unit
+        viewModel.start(null)
+        idle()
+
+        viewModel.onNameChanged("  Cash ")
+        viewModel.onBalanceChanged("0.10")
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { createWalletUseCase("Cash", BigDecimal("0.10"), "USD") }
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        assertThat(viewModel.uiState.value.isSaving).isFalse()
+    }
+
+    @Test
+    fun `a new wallet with no balance typed starts at zero`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+
+        viewModel.onNameChanged("Cash")
+        viewModel.save()
+        idle()
+
+        coVerify { createWalletUseCase("Cash", BigDecimal("0.00"), "USD") }
+    }
+
+    @Test
+    fun `a negative starting balance is accepted`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+
+        viewModel.onNameChanged("Credit card")
+        viewModel.onBalanceChanged("-250,75")
+        viewModel.onCurrencySelected(eur)
+        viewModel.save()
+        idle()
+
+        coVerify { createWalletUseCase("Credit card", BigDecimal("-250.75"), "EUR") }
+    }
+
+    @Test
+    fun `problems are reported per field and nothing is saved`() = runTest {
+        viewModel.start(null)
+        idle()
+
+        viewModel.onNameChanged(" ")
+        viewModel.onBalanceChanged("12x")
+        viewModel.save()
+        idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.nameError).isEqualTo(UiText.Resource(R.string.error_wallet_name_required))
+        assertThat(state.balanceError).isEqualTo(UiText.Resource(R.string.error_amount_invalid))
+        assertThat(state.currencyError).isNull()
+        assertThat(state.isSaved).isFalse()
+        coVerify(exactly = 0) { createWalletUseCase(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a one-letter name is too short`() = runTest {
+        viewModel.start(null)
+        idle()
+
+        viewModel.onNameChanged("A")
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.nameError).isEqualTo(UiText.Resource(R.string.error_wallet_name_short, listOf(2)))
+    }
+
+    @Test
+    fun `typing in a field clears its error`() = runTest {
+        viewModel.start(null)
+        idle()
+        viewModel.save()
+        assertThat(viewModel.uiState.value.nameError).isNotNull()
+
+        viewModel.onNameChanged("Cash")
+
+        assertThat(viewModel.uiState.value.nameError).isNull()
+    }
+
+    @Test
+    fun `a failed create shows a message and keeps the form`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any()) } throws IllegalStateException("disk full")
+        viewModel.start(null)
+        idle()
+
+        viewModel.onNameChanged("Cash")
+        viewModel.save()
+        idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.isSaved).isFalse()
+        assertThat(state.isSaving).isFalse()
+        assertThat(state.name).isEqualTo("Cash")
+        // The exception's own text is never shown
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.wallet_save_failed))
+    }
+
+    @Test
+    fun `editing fills the form from the stored wallet`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+
+        viewModel.start("w1")
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.isEditMode).isTrue()
+        assertThat(state.isLoading).isFalse()
+        assertThat(state.name).isEqualTo("Bank")
+        assertThat(state.balance).isEqualTo("100.50")
+        assertThat(state.selectedCurrency).isEqualTo(eur)
+        assertThat(state.currencyLocked).isTrue()
+    }
+
+    @Test
+    fun `saving an edit goes through the edit use case`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns false
+        coEvery { editWalletUseCase("w1", "Main bank", BigDecimal("80.00"), "EUR") } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+
+        viewModel.onNameChanged("Main bank")
+        viewModel.onBalanceChanged("80")
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", BigDecimal("80.00"), "EUR") }
+        coVerify(exactly = 0) { createWalletUseCase(any(), any(), any()) }
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+    }
+
+    @Test
+    fun `clearing the balance of an existing wallet is an error, not zero`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns false
+        viewModel.start("w1")
+        idle()
+
+        viewModel.onBalanceChanged("")
+        viewModel.save()
+        idle()
+
+        assertThat(viewModel.uiState.value.balanceError).isEqualTo(UiText.Resource(R.string.error_amount_required))
+        coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a refused edit shows the reason`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns false
+        coEvery { editWalletUseCase(any(), any(), any(), any()) } returns
+            Result.failure(DomainException(DomainError.WALLET_CURRENCY_LOCKED))
+        viewModel.start("w1")
+        idle()
+
+        viewModel.save()
+        idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.isSaved).isFalse()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_wallet_currency_locked))
+
+        viewModel.clearMessage()
+        assertThat(viewModel.uiState.value.message).isNull()
+    }
+
+    @Test
+    fun `a wallet that no longer exists shows an error instead of the form`() = runTest {
+        coEvery { getWalletByIdUseCase("gone") } returns null
+
+        viewModel.start("gone")
+        idle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.isLoading).isFalse()
+        assertThat(state.loadError).isEqualTo(UiText.Resource(R.string.error_wallet_not_found))
+    }
+
+    @Test
+    fun `start is only acted on once`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns false
+        viewModel.start("w1")
+        idle()
+        viewModel.onNameChanged("Typed by the user")
+
+        viewModel.start("w1")
+        idle()
+
+        assertThat(viewModel.uiState.value.name).isEqualTo("Typed by the user")
+        coVerify(exactly = 1) { getWalletByIdUseCase("w1") }
+    }
+
+    @Test
+    fun `renaming a wallet leaves its balance alone`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+        coEvery { editWalletUseCase(any(), any(), any(), any()) } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+
+        viewModel.onNameChanged("Main bank")
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", null, "EUR") }
+    }
+}
