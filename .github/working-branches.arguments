@@ -1,0 +1,10 @@
+testDebugUnitTest
+--tests
+*WalkPicturesTest*
+--tests
+*NamesInTextsTest*
+--tests
+*HelpTextsTest*
+--tests
+*ErrorMessagesTest*
+--continue
