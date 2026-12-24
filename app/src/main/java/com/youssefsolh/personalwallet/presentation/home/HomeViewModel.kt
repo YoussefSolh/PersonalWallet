@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
 import com.youssefsolh.personalwallet.domain.util.Background
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -58,7 +59,8 @@ class HomeViewModel @Inject constructor(
     private val getTightBudgets: GetTightBudgetsUseCase,
     private val getUpcoming: GetUpcomingUseCase,
     private val noticeSources: Set<@JvmSuppressWildcards HomeNoticeSource>,
-    @Background private val background: CoroutineDispatcher
+    @Background private val background: CoroutineDispatcher,
+    private val firstContent: FirstContent
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -92,7 +94,10 @@ class HomeViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeOverview() {
         viewModelScope.launch {
-            asked.filter { it > 0 }.flatMapLatest { overview(now()) }.collect { change -> _uiState.update(change) }
+            asked.filter { it > 0 }.flatMapLatest { overview(now()) }.collect { change ->
+                _uiState.update(change)
+                firstContent.onReady()
+            }
         }
     }
 
