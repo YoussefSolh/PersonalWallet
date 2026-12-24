@@ -76,6 +76,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.screen.leaving
 
 /** What the export screen can ask for. */
@@ -263,7 +264,7 @@ private fun WalletCard(state: ExportUiState, actions: ExportActions, onPickWalle
                 label = stringResource(R.string.export_wallets_some),
                 selected = chosen != null,
                 onClick = onPickWallets,
-                detail = chosen?.let { wallets -> formatList(wallets.map { it.name }) }
+                detail = chosen?.let { wallets -> formatList(wallets.map { ownDirection(it.name) }) }
             )
         }
         if (chosen != null) Note(stringResource(R.string.export_wallets_note))
@@ -350,8 +351,10 @@ private fun ReadyStep(file: ReadyFile, isSaving: Boolean, actions: ExportActions
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = file.name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             val count = pluralStringResource(R.plurals.transactions_found, file.transactionCount, file.transactionCount)
+            // No line ends between the number and its unit
+            val size = Formatter.formatShortFileSize(LocalContext.current, file.size).replace(' ', '\u00A0')
             Text(
-                text = "$count · ${Formatter.formatShortFileSize(LocalContext.current, file.size)}",
+                text = "$count · $size",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )

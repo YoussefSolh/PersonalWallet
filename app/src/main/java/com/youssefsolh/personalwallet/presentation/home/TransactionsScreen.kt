@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -113,7 +114,8 @@ fun TransactionsContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.wallet_transactions)) },
+                // Next to three buttons there is little room for large text
+                title = { FittingText(stringResource(R.string.wallet_transactions), LocalTextStyle.current) },
                 navigationIcon = { if (onNavigateBack != null) BackButton(onNavigateBack) },
                 actions = {
                     SearchAndFilterButtons(state, controls, searchActions)
