@@ -9,6 +9,14 @@
     <string name="open_source_title">Lisensi sumber terbuka</string>
     <string name="open_source_hint">Perangkat lunak di dalam aplikasi ini</string>
 
+    <string name="help_mistake_question">Saya salah memasukkan sesuatu. Bagaimana memperbaikinya?</string>
+    <string name="help_mistake_answer">Ketuk transaksi itu di daftar. Anda lalu dapat mengedit atau menghapusnya. Tepat setelah menyimpan atau menghapus, “%1$s” di bagian bawah layar membatalkannya.</string>
+    <string name="help_balance_question">Saldo dompet tidak benar. Apa yang dapat saya lakukan?</string>
+    <string name="help_balance_answer">Buka dompetnya, pilih “%1$s” di menunya, lalu masukkan jumlah yang sebenarnya ada. Aplikasi mencatat selisihnya sebagai penyesuaian saldo. Selisih itu tidak dihitung sebagai pemasukan maupun pengeluaran.</string>
+    <string name="help_budget_question">Apa gunanya anggaran, dan bagaimana memulainya?</string>
+    <string name="help_budget_answer">Anggaran adalah batas untuk pengeluaran Anda, di satu kategori atau di semuanya. Tambahkan di “%1$s”. Aplikasi menunjukkan berapa sisanya dan berapa itu per hari. Jika terlampaui, Anda melihat kelebihannya. Tidak ada yang diblokir.</string>
+    <string name="help_bill_question">Apa bedanya tagihan dan transaksi berulang?</string>
+    <string name="help_bill_answer">Keduanya datang berulang kali, seperti sewa atau gaji, dan cukup Anda tambahkan sekali di “%1$s”. Transaksi berulang ditambahkan sendiri pada tanggalnya. Jika “%2$s” aktif, itu adalah tagihan: pada hari itu aplikasi bertanya kepada Anda, dan Anda dapat mengubah jumlahnya atau melewatinya.</string>
     <string name="help_backup_question">Bagaimana cara menjaga data saya tetap aman?</string>
     <string name="help_backup_answer">Data Anda hanya ada di perangkat ini, jadi buatlah cadangan. Melalui “%2$s” di %1$s, Anda dapat menyimpannya ke folder, ke file, atau ke Google Drive Anda sendiri. Aplikasi juga membuat cadangan sendiri setelah Anda mengaktifkannya di sana. Cadangan yang hanya ada di perangkat ini tidak membantu jika perangkat hilang, jadi simpan juga satu di tempat lain.</string>
     <string name="help_phone_question">Bagaimana cara pindah ke ponsel baru?</string>

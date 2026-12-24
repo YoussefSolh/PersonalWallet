@@ -46,8 +46,8 @@ What each version means for the people who use the app. The form follows
   on, they show no names and no amounts.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
   a backup to a file contains them.
-- Help in the settings: answers to common questions, what is new in each version, and a way to write
-  to the maker of the app.
+- Help in the settings: answers to common questions, from a wrong entry to a new phone, what is new
+  in each version, and a way to write to the maker of the app.
 - If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
   itself.
 - The licenses of all open-source software in the app.
