@@ -148,11 +148,19 @@ private fun NavHostController.showFirstStart() {
     clearBackStack<PlanningRoute>()
 }
 
-/** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
-private fun NavHostController.openRequested(route: Any) = when (route) {
+/**
+ * Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. One of
+ * the same kind that is open gives way to it: it may show another bill, or have done what it was opened for.
+ */
+internal fun NavHostController.openRequested(route: Any) = when (route) {
     TransactionsRoute -> openTab(TopLevelTab.TRANSACTIONS)
     is AddTransactionRoute -> openForm(route)
-    else -> navigate(route) { launchSingleTop = true }
+    else -> {
+        val sameKind = currentDestination?.takeIf { it.hasRoute(route::class) }
+        navigate(route) {
+            if (sameKind != null) popUpTo(sameKind.id) { inclusive = true }
+        }
+    }
 }
 
 /** The app: the navigation graph inside [WalletAppScaffold]. With [needsSetUp] it begins on the first screen. */

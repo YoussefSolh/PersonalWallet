@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.GoalsOverview
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.presentation.goals.GoalFormUiState
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyMode
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyUiState
@@ -62,7 +63,7 @@ object GoalSampleData {
     )
 
     private fun goal(wallet: Wallet, history: List<Transaction> = emptyList()) =
-        SavingsGoal(wallet, GoalPlanner.plan(wallet, history, NOW, utc))
+        SavingsGoal(wallet, GoalPlanner.plan(wallet, history, NOW, Periods(zone = utc)))
 
     private fun transfer(id: String, amount: String, from: String, to: String, daysAgo: Int) = Transaction(
         id = id,

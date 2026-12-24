@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -10,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.RateJumpRule
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -80,7 +82,12 @@ class CurrencyViewModel @Inject constructor(
 
     /** Turning it on also updates right away, so that the switch visibly does something. */
     fun setAutoRates(enabled: Boolean) {
-        viewModelScope.launch { userPreferences.setAutoRates(enabled) }
+        viewModelScope.launch {
+            resultOf { userPreferences.setAutoRates(enabled) }.onFailure { e ->
+                Log.w(TAG, "Saving a setting failed", e)
+                _uiState.update { it.copy(message = e.toUiText(R.string.reminders_save_failed)) }
+            }
+        }
         if (enabled) updateRates()
     }
 
@@ -91,7 +98,9 @@ class CurrencyViewModel @Inject constructor(
             val now = System.currentTimeMillis()
             val message = updateExchangeRatesUseCase(now).fold(
                 onSuccess = { outcome ->
-                    userPreferences.setRatesUpdatedAt(now, outcome.skipped)
+                    // The rates themselves are saved
+                    resultOf { userPreferences.setRatesUpdatedAt(now, outcome.skipped) }
+                        .onFailure { Log.w(TAG, "Saving when the rates were updated failed", it) }
                     when {
                         // They are listed on the screen as well, with a way to take them over
                         outcome.skipped.isNotEmpty() ->
@@ -140,6 +149,10 @@ class CurrencyViewModel @Inject constructor(
     }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
+
+    private companion object {
+        const val TAG = "CurrencyViewModel"
+    }
 }
 
 data class CurrencyUiState(

@@ -21,6 +21,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Calendar
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GoalFormViewModelTest {
@@ -29,11 +30,12 @@ class GoalFormViewModelTest {
     private val data = GoalTestData()
     private val store = data.store
     private val getOnlineRate: GetOnlineRateUseCase = mockk()
-    private val viewModel by lazy {
-        GoalFormViewModel(
-            store.walletRepository, store.transactionRepository, store.currencyRepository, data.goals, data.addCurrency, getOnlineRate
-        )
-    }
+    private val viewModel by lazy(::newViewModel)
+
+    private fun newViewModel() = GoalFormViewModel(
+        store.walletRepository, store.transactionRepository, store.currencyRepository, data.goals, data.addCurrency, getOnlineRate,
+        data.getPeriods
+    )
     private val state get() = viewModel.uiState.value
 
     @Before
@@ -93,6 +95,21 @@ class GoalFormViewModelTest {
             assertThat(balance).isEqualTo(BigDecimal("200.00"))
         }
         assertThat(data.check().getOrThrow()).isEmpty()
+    }
+
+    @Test
+    fun `what it takes is counted in the months of the user`() = runTest(testDispatcher) {
+        // In a month that starts today something can be saved, in one that ends today no more
+        for ((startsIn, isPartNow) in listOf(0 to true, 1 to false)) {
+            val start = Calendar.getInstance().apply { add(Calendar.DATE, startsIn) }
+            data.periodSettings.setMonthStartDay(start.get(Calendar.DAY_OF_MONTH))
+            val form = newViewModel()
+            form.start(null)
+            advanceUntilIdle()
+            form.onTargetChanged("1200")
+            form.onDatePicked(picked(400))
+            assertThat(form.uiState.value.preview!!.leftNow != null).isEqualTo(isPartNow)
+        }
     }
 
     @Test

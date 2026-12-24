@@ -51,12 +51,9 @@ class BillViewModel @Inject constructor(
 
     private var shownRule: String? = null
 
-    /** Shows the bill. Another one can take its place, when a second notification is tapped. */
     fun start(ruleId: String) {
-        if (shownRule == ruleId) return
-        val isFirst = shownRule == null
+        if (shownRule != null) return
         shownRule = ruleId
-        if (!isFirst) _uiState.value = BillUiState()
         savedState.keepForm {
             _uiState.value.takeIf { it.row != null && !it.isDone }?.let {
                 mapOf("index" to it.index.toString(), "amount" to it.amount, "date" to it.date.toString())
@@ -64,7 +61,7 @@ class BillViewModel @Inject constructor(
         }
         viewModelScope.launch {
             resultOf { load(ruleId) }.fold(
-                onSuccess = { state -> _uiState.value = if (isFirst) state.restored() else state },
+                onSuccess = { state -> _uiState.value = state.restored() },
                 onFailure = { e ->
                     Log.w(TAG, "Loading a bill failed", e)
                     _uiState.value = BillUiState(isLoading = false, loadError = e.toUiText(R.string.recurring_load_failed))

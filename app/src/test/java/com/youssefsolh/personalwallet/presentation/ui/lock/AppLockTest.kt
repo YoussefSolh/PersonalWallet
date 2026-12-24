@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.lock
 
+import android.content.ActivityNotFoundException
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Before
@@ -51,6 +52,18 @@ class AppLockTest {
         // That was for one time only
         leaveFor(1)
         assertThat(AppLock.unlocked.value).isFalse()
+    }
+
+    @Test
+    fun `nobody is expected back from an app that is not there`() {
+        assertThat(leaving { throw ActivityNotFoundException() }).isFalse()
+        leaveFor(1)
+        assertThat(AppLock.unlocked.value).isFalse()
+
+        AppLock.markUnlocked()
+        assertThat(leaving { }).isTrue()
+        leaveFor(1)
+        assertThat(AppLock.unlocked.value).isTrue()
     }
 
     @Test

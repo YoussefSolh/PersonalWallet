@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.BuildConfig
@@ -11,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveAccount
 import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -61,13 +63,19 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch { userPreferences.setThemeMode(mode) }
-    }
+    fun setThemeMode(mode: ThemeMode) = change { userPreferences.setThemeMode(mode) }
 
     /** Call only after the user has passed the device's lock prompt. */
-    fun setAppLockEnabled(enabled: Boolean) {
-        viewModelScope.launch { userPreferences.setAppLockEnabled(enabled) }
+    fun setAppLockEnabled(enabled: Boolean) = change { userPreferences.setAppLockEnabled(enabled) }
+
+    /** A phone that is full can't take a new setting. */
+    private fun change(setting: suspend () -> Unit) {
+        viewModelScope.launch {
+            resultOf { setting() }.onFailure { e ->
+                Log.w("Settings", "Saving a setting failed", e)
+                _uiState.update { it.copy(message = e.toUiText(R.string.reminders_save_failed)) }
+            }
+        }
     }
 
     /** [message] is the system's own explanation of why its unlock prompt failed. */

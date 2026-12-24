@@ -41,7 +41,7 @@ class GoalPlannerTest {
     /** The goal with these transfers in its balance. */
     private fun planWith(goal: Wallet, now: Long, vararg history: Transaction): GoalPlan? {
         val changes = history.asList().changesByWallet()["g"] ?: BigDecimal.ZERO
-        return GoalPlanner.plan(goal.copy(balance = goal.balance + changes), history.asList(), now, utc)
+        return GoalPlanner.plan(goal.copy(balance = goal.balance + changes), history.asList(), now, Periods(zone = utc))
     }
 
     @Test
@@ -234,18 +234,13 @@ class GoalPlannerTest {
 
     @Test
     fun `a month can start on pay day`() {
-        // From the 27th to the 26th
-        val monthOf = { moment: Long ->
-            val shifted = ReportBuckets.unitContaining(moment - 26 * DAY, ReportGranularity.MONTH, utc)
-            val next = ReportBuckets.unitContaining(shifted.end + 1, ReportGranularity.MONTH, utc)
-            ReportBuckets.Range(shifted.start + 26 * DAY, next.start + 26 * DAY - 1)
-        }
+        val periods = Periods(monthStartDay = 27, zone = utc)
         val goal = goal("600", at(2027, 1, 27), until(2027, 7, 27))
         val paid = goal.copy(balance = BigDecimal("100"))
         val history = listOf(transfer("100", at(2027, 1, 28)))
         // Still the same month on 26 February, a new one on the 27th
-        assertThat(GoalPlanner.plan(paid, history, at(2027, 2, 26), utc, monthOf)!!.isDoneForNow).isTrue()
-        assertThat(GoalPlanner.plan(paid, history, at(2027, 2, 27), utc, monthOf)!!.leftNow).isEqualTo(BigDecimal("100.00"))
+        assertThat(GoalPlanner.plan(paid, history, at(2027, 2, 26), periods)!!.isDoneForNow).isTrue()
+        assertThat(GoalPlanner.plan(paid, history, at(2027, 2, 27), periods)!!.leftNow).isEqualTo(BigDecimal("100.00"))
     }
 
     @Test
@@ -265,7 +260,7 @@ class GoalPlannerTest {
         val history = mutableListOf<Transaction>()
         var now = start
         while (now <= date) {
-            val plan = GoalPlanner.plan(goal, history, now, utc) ?: break
+            val plan = GoalPlanner.plan(goal, history, now, Periods(zone = utc)) ?: break
             assertWithMessage("on track at $now, $what").that(plan.isOnTrack).isTrue()
             val unit = if (plan.step == GoalStep.MONTH) ReportGranularity.MONTH else ReportGranularity.WEEK
             val isLastDay = now + DAY > minOf(ReportBuckets.unitContaining(now, unit, utc).end, date)

@@ -74,7 +74,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailViewModel
 
@@ -120,8 +120,7 @@ fun WalletDetailScreen(
             putExtra(Intent.EXTRA_SUBJECT, shareSubject)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        AppLock.expectReturn()
-        context.startActivity(Intent.createChooser(send, shareTitle))
+        leaving { context.startActivity(Intent.createChooser(send, shareTitle)) }
     }
 
     val actions = remember(viewModel) {

@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.math.BigDecimal
 import java.net.UnknownHostException
 
@@ -73,6 +74,21 @@ class CurrencyViewModelTest {
         coVerify { userPreferences.setRatesUpdatedAt(any(), emptyList()) }
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.rates_updated))
         assertThat(state.isUpdatingRates).isFalse()
+    }
+
+    @Test
+    fun `on a phone that is full the rates count, and only the switch can not be turned`() = runTest(testDispatcher) {
+        coEvery { updateRates(any()) } returns Result.success(UpdateExchangeRatesUseCase.Outcome(2, emptyList()))
+        coEvery { userPreferences.setRatesUpdatedAt(any(), any()) } throws IOException("No space left on device")
+        coEvery { userPreferences.setAutoRates(any()) } throws IOException("No space left on device")
+        viewModel.updateRates()
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.rates_updated))
+        assertThat(state.isUpdatingRates).isFalse()
+
+        viewModel.setAutoRates(false)
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.reminders_save_failed))
     }
 
     @Test

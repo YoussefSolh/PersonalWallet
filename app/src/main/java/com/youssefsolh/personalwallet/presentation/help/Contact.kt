@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.help
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -24,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** Something to write to the maker of the app. */
 data class Message(val subject: String, val text: String)
@@ -94,14 +93,7 @@ fun Context.openPage(address: String) {
     open(Intent(Intent.ACTION_VIEW, address.toUri()))
 }
 
-private fun Context.open(intent: Intent): Boolean = try {
-    startActivity(intent)
-    // The user comes back from there, so there is no reason to lock the app at once
-    AppLock.expectReturn()
-    true
-} catch (_: ActivityNotFoundException) {
-    false
-}
+private fun Context.open(intent: Intent): Boolean = leaving { startActivity(intent) }
 
 /** What the button "Contact" does, or null as long as there is no address to write to. */
 @Composable

@@ -9,7 +9,6 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets.Range
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.util.TimeZone
 import kotlin.math.roundToInt
 
 /**
@@ -30,10 +29,8 @@ object GoalPlanner {
         /** What went into the goal and out of it. */
         history: List<Transaction>,
         now: Long,
-        zone: TimeZone = TimeZone.getDefault(),
-        /** The month that a moment is in, and the week. */
-        monthOf: (Long) -> Range = { ReportBuckets.unitContaining(it, ReportGranularity.MONTH, zone) },
-        weekOf: (Long) -> Range = { ReportBuckets.unitContaining(it, ReportGranularity.WEEK, zone) }
+        /** The months and weeks as the user counts them. */
+        periods: Periods
     ): GoalPlan? {
         val target = goal.goalAmount ?: return null
         val date = goal.goalDate ?: return null
@@ -44,12 +41,12 @@ object GoalPlanner {
         fun savedSince(moment: Long): BigDecimal =
             history.filter { it.timestamp >= moment }.changesByWallet()[goal.id] ?: BigDecimal.ZERO
 
-        val day = ReportBuckets.unitContaining(date, ReportGranularity.DAY, zone).start
+        val day = periods.containing(date, ReportGranularity.DAY).start
         val isShort = date - goal.createdAt <= LAST_WEEKS
         val lastWeeksStart = if (isShort) goal.createdAt else date - LAST_WEEKS
         val isClose = isShort || now >= lastWeeksStart
-        val months = if (isShort) emptyList() else stepsBetween(goal.createdAt, day, monthOf)
-        val weeks = if (isClose) stepsBetween(lastWeeksStart, day, weekOf) else emptyList()
+        val months = if (isShort) emptyList() else stepsBetween(goal.createdAt, day, periods::month)
+        val weeks = if (isClose) stepsBetween(lastWeeksStart, day, periods::week) else emptyList()
 
         val steps = if (isClose) weeks else months
         val stepsStart = if (isClose) lastWeeksStart else goal.createdAt
@@ -91,7 +88,7 @@ object GoalPlanner {
     }
 
     /**
-     * The calendar months (or weeks) from [start] to the beginning of the goal's [day] in which
+     * The months (or weeks) from [start] to the beginning of the goal's [day] in which
      * something is put aside.
      *
      * The first and the last are usually not whole. Together they count for as many as they add
