@@ -24,7 +24,11 @@ class DriveStorage @Inject constructor(
     override suspend fun backups(): List<StoredBackup> {
         val installationId = owner.installationId()
         return connection.use { files.list(it) }
-            .map { StoredBackup(it.id, it.name, it.timestamp, it.size, isOwn = BackupNames.mayBeFrom(it.name, installationId)) }
+            .map {
+                // Google knows when it arrived. What was entered while it was on its way is not in it
+                val time = BackupNames.timeOf(it.name) ?: it.timestamp
+                StoredBackup(it.id, it.name, time, it.size, isOwn = BackupNames.mayBeFrom(it.name, installationId))
+            }
     }
 
     /** A locked backup has the same name as any other: earlier versions of the app take a name they don't know for one of their own. */
