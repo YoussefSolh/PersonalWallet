@@ -1,0 +1,15 @@
+testDebugUnitTest
+--tests
+*RecordPhotosTest
+--tests
+*AddTransactionViewModelTest
+--tests
+*PhotoViewerTest
+--tests
+*RecordPhotosViewModelTest
+--tests
+*AppShortcutsTest
+--tests
+*MainActivityTest
+--tests
+*AttachmentRepositoryTest
