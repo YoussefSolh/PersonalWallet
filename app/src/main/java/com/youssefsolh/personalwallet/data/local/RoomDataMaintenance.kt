@@ -32,6 +32,17 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
         return true
     }
 
+    /**
+     * When all data is deleted, the records are gone, but the file is as large as before, and the statistics
+     * that [tidyUp] has SQLite make still hold how many there were, with samples of their ids and dates.
+     */
+    suspend fun forgetSizes() = withContext(Dispatchers.IO) {
+        with(database.openHelper.writableDatabase) {
+            execSQL("ANALYZE")
+            execSQL("VACUUM")
+        }
+    }
+
     private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {
         try {
             // Once SQLCipher has read a damaged page, it neither reads nor writes anything until the app is
