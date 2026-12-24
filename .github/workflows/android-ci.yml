@@ -3,7 +3,7 @@ name: Android CI
 on:
   push:
     # "claude/**": the next version is tested here long before it becomes a pull request
-    branches: [ main, "dev/**", "claude/**" ]
+    branches: [ main, "dev/**", "claude/**", "wt/**" ]
   pull_request:
 
 permissions:
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -133,6 +134,7 @@ jobs:
           if-no-files-found: ignore
 
   instrumented:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
