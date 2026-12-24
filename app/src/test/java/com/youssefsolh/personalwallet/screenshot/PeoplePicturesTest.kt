@@ -70,6 +70,10 @@ class PeoplePicturesTest : ScreenPictures() {
     fun personWithSeveralCurrencies() = capture("person_currencies") { Person(PeopleSamples.personSeveralCurrencies) }
 
     @Test
+    @Config(qualifiers = "+h900dp")
+    fun personWithSeveralCurrenciesInArabic() = captureArabic("person_currencies") { Person(PeopleSamples.personSeveralCurrencies) }
+
+    @Test
     fun personWithNothingOpen() = capture("person_settled") { Person(PeopleSamples.personSettled) }
 
     @Test
@@ -78,10 +82,13 @@ class PeoplePicturesTest : ScreenPictures() {
     // Correcting the name
 
     @Composable
-    private fun Rename(form: RenameForm) = RenameDialogs(form, isBusy = false, actions = PersonActions())
+    private fun Rename(form: RenameForm) = RenameDialogs(form, hasNewName = true, isBusy = false, actions = PersonActions())
 
     @Test
     fun rename() = capture("person_rename") { Rename(PeopleSamples.rename) }
+
+    @Test
+    fun renameInArabic() = captureArabic("person_rename") { Rename(PeopleSamples.rename) }
 
     @Test
     fun renameWithoutName() = captureLargeText("person_rename_wrong") { Rename(PeopleSamples.renameWrong) }
@@ -151,7 +158,9 @@ class PeoplePicturesTest : ScreenPictures() {
 
     @Test
     @Config(qualifiers = "+h1300dp")
-    fun statementAsTextInArabic() = captureArabic("statement_text") { Statement(PeopleSamples.statementInArabic.copy(settledChoice = true)) }
+    fun statementAsTextInArabic() = captureArabic("statement_text") {
+        Statement(PeopleSamples.statementInArabic.copy(settledChoice = true))
+    }
 
     @Test
     @Config(qualifiers = "+h2300dp")
@@ -165,6 +174,12 @@ class PeoplePicturesTest : ScreenPictures() {
     @Config(qualifiers = "+h1200dp")
     fun statementAsPictureInArabic() = captureArabic("statement_picture") {
         Statement(PeopleSamples.statementInArabic.copy(asPicture = true))
+    }
+
+    @Test
+    @Config(qualifiers = "+h1800dp")
+    fun statementAsPictureInLargeText() = captureLargeText("statement_picture") {
+        Statement(PeopleSamples.statement.copy(asPicture = true))
     }
 
     /** A name in another script than the language around it. */
@@ -191,13 +206,22 @@ class PeoplePicturesTest : ScreenPictures() {
 
     // The form for a debt suggests names
 
+    @Composable
+    private fun NewDebt(typed: String = "", known: List<String> = listOf("Sam", "Maya", "Omar", "Lena", "Kim")) = EditPersonDebtContent(
+        state = SampleData.editPersonDebt.copy(person = typed, amount = "", knownPeople = known),
+        actions = EditPersonDebtActions(),
+        onNavigateBack = {},
+        onChooseCurrency = {}
+    )
+
     @Test
-    fun namesToChoose() = capture("edit_person_debt_names") {
-        EditPersonDebtContent(
-            state = SampleData.editPersonDebt.copy(person = "", amount = "", knownPeople = listOf("Sam", "Maya", "Omar", "Lena", "Kim")),
-            actions = EditPersonDebtActions(),
-            onNavigateBack = {},
-            onChooseCurrency = {}
-        )
+    fun namesToChoose() = capture("edit_person_debt_names") { NewDebt() }
+
+    @Test
+    fun namesToChooseInArabic() = captureArabic("edit_person_debt_names") {
+        NewDebt(typed = "س", known = listOf("سامي", "Omar", "سارة", "يوسف", "حسن"))
     }
+
+    @Test
+    fun namesToChooseInLargeText() = captureLargeText("edit_person_debt_names") { NewDebt() }
 }

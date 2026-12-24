@@ -31,6 +31,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.math.BigDecimal
+import java.text.Bidi
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -83,14 +84,14 @@ class StatementTest {
 
             Lent to Sam
             • Dec 30, 2025: ${'$'}200.00
-               Due Apr 4, 2026
+               Due on Apr 4, 2026
                2 earlier payments: ${'$'}30.00
                Paid back on Feb 3, 2026: ${'$'}20.00
                Paid back on Feb 17, 2026: ${'$'}20.00
                Paid back on Mar 3, 2026: ${'$'}20.00
                Open: ${'$'}110.00
             • Feb 13, 2026 · Concert tickets: ${'$'}120.00
-               Due Mar 13, 2026
+               Due on Mar 13, 2026
                Paid back on Mar 10, 2026: ${'$'}45.00
                Open: ${'$'}75.00
             • Mar 12, 2026 · Lunch: ${'$'}15.50
@@ -140,15 +141,30 @@ class StatementTest {
         use(AppLanguage.ARABIC)
         val lines = textOf(PeopleSamples.statement).lines().filter { it.isNotEmpty() }
         assertThat(lines.all { it.startsWith("\u200F") }).isTrue()
-        assertThat(lines.first()).isEqualTo("\u200F\u2068Sam\u2069")
-        assertThat(lines.single { "Taxi" in it }).contains("\u2068Taxi home\u2069")
+        assertThat(lines.first()).isEqualTo("\u200F\u200ESam\u200E\u200F")
+        assertThat(lines.single { "Taxi" in it }).contains(" – \u200ETaxi home\u200E\u200F: ")
+    }
+
+    /** Android, and with it many messengers, puts pieces in the wrong order when one direction is inside another. */
+    @Test
+    fun `no line needs more than two directions at once`() {
+        AppLanguage.entries.forEach { language ->
+            use(language)
+            listOf(PeopleSamples.statement, PeopleSamples.statementInArabic, PeopleSamples.statementSeveralCurrencies).forEach { state ->
+                textOf(state).lines().filter { it.isNotEmpty() }.forEach { line ->
+                    val bidi = Bidi(line, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT)
+                    assertWithMessage("$language: $line").that(line.indices.maxOf(bidi::getLevelAt)).isAtMost(2)
+                    assertWithMessage("$language: $line").that(line.none { it in '\u2066'..'\u2069' }).isTrue()
+                }
+            }
+        }
     }
 
     @Test
     fun `an Arabic name does not turn an English line around, and plain English has no hidden signs`() {
         val lines = textOf(PeopleSamples.statementInArabic).lines()
-        assertThat(lines.first()).isEqualTo("\u200E\u2068سامي\u2069")
-        assertThat(lines).contains("\u200ELent to \u2068سامي\u2069")
+        assertThat(lines.first()).isEqualTo("\u200E\u200Fسامي\u200F\u200E")
+        assertThat(lines).contains("\u200ELent to \u200Fسامي\u200F\u200E")
         assertThat(textOf(PeopleSamples.statement).none { it.category == CharCategory.FORMAT }).isTrue()
     }
 
@@ -184,7 +200,7 @@ class StatementTest {
             val lines = words().linesOf(PeopleSamples.statement.copy(settledChoice = true).statement!!)
             assertWithMessage("$language").that(lines).hasSize(english.size)
             // Only the name and the days with a description can be the same
-            val same = lines.map { it.text }.filter { it in english && it != "Sam" && " · " !in it }
+            val same = lines.filter { it.kind != StatementLine.Kind.DEBT }.map { it.text }.filter { it in english && it != "Sam" }
             assertWithMessage("$language").that(same).isEmpty()
         }
     }

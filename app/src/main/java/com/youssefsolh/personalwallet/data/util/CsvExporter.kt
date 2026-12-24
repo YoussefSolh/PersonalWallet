@@ -58,8 +58,8 @@ class CsvExporter @Inject constructor(
         context.getExternalFilesDir(null)?.let { File(it, EXPORT_DIRECTORY).deleteRecursively() }
     }
 
-    companion object {
-        internal const val EXPORT_DIRECTORY = "exports"
-        private const val KEEP_EXPORTS_MILLIS = 24L * 60 * 60 * 1000
+    private companion object {
+        const val EXPORT_DIRECTORY = "exports"
+        const val KEEP_EXPORTS_MILLIS = 24L * 60 * 60 * 1000
     }
 }
