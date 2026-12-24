@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 
 /** Looks at the list the build has really made. */
 @RunWith(RobolectricTestRunner::class)
@@ -19,8 +20,17 @@ class OpenSourceTest {
 
     @Test
     fun `the app itself is under the GPL`() {
-        assertThat(list.textOfAppLicense).startsWith("GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007")
+        assertThat(list.textOfAppLicense).contains("\n\nGNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007")
         assertThat(list.textOfAppLicense).contains("END OF TERMS AND CONDITIONS")
+    }
+
+    @Test
+    fun `above the GPL stands the permission that the README adds to it, word for word`() {
+        fun String.words() = replace(Regex("\\s+"), " ").trim()
+        val permission = File("../README.md").readLines().filter { it.startsWith(">") }
+            .joinToString(" ") { it.removePrefix(">").trim().removeSurrounding("**") }
+        assertThat(permission).contains("grant you additional permission")
+        assertThat(list.textOfAppLicense.substringBefore("GNU GENERAL PUBLIC LICENSE").words()).contains(permission.words())
     }
 
     @Test
