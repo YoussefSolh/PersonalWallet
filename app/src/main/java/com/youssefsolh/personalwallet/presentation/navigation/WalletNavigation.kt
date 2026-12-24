@@ -16,15 +16,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -39,15 +43,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
+import com.youssefsolh.personalwallet.presentation.entry.entryScreens
+import com.youssefsolh.personalwallet.presentation.entry.openForm
+import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
@@ -92,10 +97,7 @@ private fun NavHostController.openTab(tab: TopLevelTab) {
     }
 }
 
-/** Under this name a transaction's form finds the category that was created from it. */
-private const val NEW_CATEGORY = "new_category"
-
-/** And under this one a form finds the user's own currency that was added from it. */
+/** Under this name a form finds the user's own currency that was added from it. */
 private const val NEW_CURRENCY = "new_currency"
 
 /**
@@ -125,7 +127,8 @@ private fun NavHostController.showSignIn() {
 }
 
 /** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
-private fun NavHostController.openRequested(route: Any) = navigate(route) { launchSingleTop = true }
+private fun NavHostController.openRequested(route: Any) =
+    if (route is AddTransactionRoute) openForm(route) else navigate(route) { launchSingleTop = true }
 
 /** The signed-in app: the navigation graph inside [WalletAppScaffold]. */
 @Composable
@@ -139,16 +142,21 @@ fun WalletApp(
     val currentDestination = backStackEntry?.destination
     val currentTab = TopLevelTab.entries.firstOrNull { currentDestination?.isTab(it) == true }
 
-    WalletAppScaffold(
-        currentTab = currentTab,
-        onTabSelected = { navController.openTab(it) },
-        modifier = modifier
-    ) { contentModifier ->
-        WalletNavHost(
-            navController = navController,
-            startSignedIn = startSignedIn,
-            modifier = contentModifier
-        )
+    val savedEntry: SavedEntryViewModel = hiltViewModel()
+    val messages = remember { SnackbarHostState() }
+    CompositionLocalProvider(LocalFrameMessages provides messages) {
+        WalletAppScaffold(
+            currentTab = currentTab,
+            onTabSelected = { navController.openTab(it) },
+            modifier = modifier,
+            snackbarHost = { SavedEntryMessage(savedEntry, messages, isAboveBar = currentTab != null) }
+        ) { contentModifier ->
+            WalletNavHost(
+                navController = navController,
+                startSignedIn = startSignedIn,
+                modifier = contentModifier
+            )
+        }
     }
 
     // When Android had closed the app in the background, the screens come back as they were,
@@ -165,9 +173,7 @@ fun WalletApp(
     LaunchedEffect(request, hasScreen) {
         if (request == null || !hasScreen) return@LaunchedEffect
         val route = OpenRequests.take() ?: return@LaunchedEffect
-        // While the app is being set up there is nothing to open yet
-        val isSetUp = navController.currentDestination?.hasRoute<LoginRoute>() == false
-        if (isSetUp) navController.openRequested(route)
+        if (navController.currentDestination?.hasRoute<LoginRoute>() == false) navController.openRequested(route)
     }
     // The app leaves the screen while it is locked and gets a new controller afterwards. The
     // old one would go on listening to the activity
@@ -193,10 +199,12 @@ fun WalletAppScaffold(
     currentTab: TopLevelTab?,
     onTabSelected: (TopLevelTab) -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHost: @Composable () -> Unit = {},
     content: @Composable (Modifier) -> Unit
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = snackbarHost,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (currentTab != null) {
@@ -367,59 +375,11 @@ private fun WalletNavHost(
             )
         }
 
-        composable<AddTransactionRoute> { entry ->
-            val route: AddTransactionRoute = entry.toRoute()
-            val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
-            AddTransactionScreen(
-                walletId = route.walletId,
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                newCategoryId = newCategoryId,
-                onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },
-                onNavigateToAddCategory = { type -> navController.from(entry) { navigate(AddCategoryRoute(type.name)) } }
-            )
-        }
-
-        composable<EditTransactionRoute> { entry ->
-            val route: EditTransactionRoute = entry.toRoute()
-            val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
-            AddTransactionScreen(
-                walletId = route.walletId,
-                transactionId = route.transactionId,
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                newCategoryId = newCategoryId,
-                onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },
-                onNavigateToAddCategory = { type -> navController.from(entry) { navigate(AddCategoryRoute(type.name)) } }
-            )
-        }
+        entryScreens(navController)
 
         composable<TransferRoute> { entry ->
             val route: TransferRoute = entry.toRoute()
             TransferScreen(fromWalletId = route.fromWalletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<CategoriesRoute> { entry ->
-            CategoryListScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onNavigateToAddCategory = { navController.from(entry) { navigate(AddCategoryRoute()) } },
-                onNavigateToEditCategory = { categoryId -> navController.from(entry) { navigate(EditCategoryRoute(categoryId)) } }
-            )
-        }
-
-        composable<AddCategoryRoute> { entry ->
-            val route: AddCategoryRoute = entry.toRoute()
-            AddCategoryScreen(
-                initialType = route.type?.let { TransactionType.valueOf(it) },
-                onCreated = { id, type ->
-                    // Opened from a transaction: choose the new category there, unless it is of another type
-                    if (type.name == route.type) navController.previousBackStackEntry?.savedStateHandle?.set(NEW_CATEGORY, id)
-                },
-                onNavigateBack = { navController.from(entry) { popBackStack() } }
-            )
-        }
-
-        composable<EditCategoryRoute> { entry ->
-            val route: EditCategoryRoute = entry.toRoute()
-            AddCategoryScreen(categoryId = route.categoryId, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
         composable<CurrenciesRoute> { entry ->

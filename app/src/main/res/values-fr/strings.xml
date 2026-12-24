@@ -230,7 +230,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Ajouter une transaction</string>
     <string name="edit_transaction_title">Modifier la transaction</string>
-    <string name="transaction_wallet">Portefeuille : %1$s</string>
     <string name="transaction_type_label">Type</string>
     <string name="transaction_amount_label">Montant</string>
     <string name="transaction_category_label">Catégorie</string>
@@ -244,7 +243,6 @@
     <string name="transaction_description_optional_label">Description (facultatif)</string>
     <string name="transaction_description_hint">Par exemple : Courses alimentaires</string>
     <string name="transaction_date_label">Date</string>
-    <string name="add_transaction_submit">Ajouter la transaction</string>
     <string name="error_category_required">Choisissez une catégorie.</string>
     <string name="error_destination_required">Choisissez le portefeuille de destination.</string>
     <string name="error_destination_same">Choisissez un autre portefeuille.</string>
