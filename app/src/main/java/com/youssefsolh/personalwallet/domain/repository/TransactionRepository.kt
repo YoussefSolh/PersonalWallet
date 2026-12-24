@@ -29,6 +29,12 @@ interface TransactionRepository {
 
     suspend fun deleteTransaction(id: String)
 
+    /**
+     * For a wallet that gets another currency, which one without transactions can. To those that were
+     * deleted from it, it is gone from then on, so that no amount is put back into the wrong currency.
+     */
+    suspend fun partDeletedFrom(walletId: String)
+
     /** Removes transactions that were deleted before, so that nothing can bring them back. */
     suspend fun removeDeleted(ids: Collection<String>)
     suspend fun getDebtTransactions(): Flow<List<Transaction>>

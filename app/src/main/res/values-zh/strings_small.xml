@@ -60,7 +60,7 @@
         <item quantity="other">%1$d 笔交易仍留在这里，因为它们结清的债务已发生变化。</item>
     </plurals>
     <plurals name="deleted_lost">
-        <item quantity="other">%1$d 笔交易无法找回，因为其钱包已删除，或它们属于某笔债务。</item>
+        <item quantity="other">%1$d 笔交易无法找回，因为其钱包已删除或更改，或它们属于某笔债务。</item>
     </plurals>
     <string name="deleted_for_good">永久删除</string>
     <string name="deleted_ask_title">要永久删除吗？</string>

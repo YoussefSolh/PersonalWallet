@@ -70,9 +70,9 @@
         <item quantity="other">%1$d transactions restent ici, car les dettes qu\'elles ont réglées ont changé.</item>
     </plurals>
     <plurals name="deleted_lost">
-        <item quantity="one">%1$d transaction ne peut pas être rétablie, car son portefeuille a été supprimé ou elle est liée à une dette.</item>
-        <item quantity="many">%1$d de transactions ne peuvent pas être rétablies, car leur portefeuille a été supprimé ou elles sont liées à une dette.</item>
-        <item quantity="other">%1$d transactions ne peuvent pas être rétablies, car leur portefeuille a été supprimé ou elles sont liées à une dette.</item>
+        <item quantity="one">%1$d transaction ne peut pas être rétablie, car son portefeuille a été supprimé ou modifié, ou car elle est liée à une dette.</item>
+        <item quantity="many">%1$d de transactions ne peuvent pas être rétablies, car leur portefeuille a été supprimé ou modifié, ou car elles sont liées à une dette.</item>
+        <item quantity="other">%1$d transactions ne peuvent pas être rétablies, car leur portefeuille a été supprimé ou modifié, ou car elles sont liées à une dette.</item>
     </plurals>
     <string name="deleted_for_good">Supprimer définitivement</string>
     <string name="deleted_ask_title">Supprimer définitivement ?</string>

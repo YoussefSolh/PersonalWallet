@@ -70,9 +70,9 @@
         <item quantity="other">%1$d transações ficam aqui porque as dívidas que elas quitaram mudaram.</item>
     </plurals>
     <plurals name="deleted_lost">
-        <item quantity="one">%1$d transação não pode ser recuperada porque a carteira dela foi apagada ou porque ela pertence a uma dívida.</item>
-        <item quantity="many">%1$d de transações não podem ser recuperadas porque a carteira delas foi apagada ou porque elas pertencem a uma dívida.</item>
-        <item quantity="other">%1$d transações não podem ser recuperadas porque a carteira delas foi apagada ou porque elas pertencem a uma dívida.</item>
+        <item quantity="one">%1$d transação não pode ser recuperada porque a carteira dela foi apagada ou mudou, ou porque ela pertence a uma dívida.</item>
+        <item quantity="many">%1$d de transações não podem ser recuperadas porque a carteira delas foi apagada ou mudou, ou porque elas pertencem a uma dívida.</item>
+        <item quantity="other">%1$d transações não podem ser recuperadas porque a carteira delas foi apagada ou mudou, ou porque elas pertencem a uma dívida.</item>
     </plurals>
     <string name="deleted_for_good">Apagar para sempre</string>
     <string name="deleted_ask_title">Apagar para sempre?</string>

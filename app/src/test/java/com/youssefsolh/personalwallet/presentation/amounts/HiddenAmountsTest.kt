@@ -27,6 +27,11 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.presentation.compare.CompareActions
+import com.youssefsolh.personalwallet.presentation.compare.CompareContent
+import com.youssefsolh.personalwallet.presentation.deleted.DeletedActions
+import com.youssefsolh.personalwallet.presentation.deleted.DeletedContent
+import com.youssefsolh.personalwallet.presentation.fee.FeeFactContent
 import com.youssefsolh.personalwallet.presentation.goals.GoalActions
 import com.youssefsolh.personalwallet.presentation.goals.GoalContent
 import com.youssefsolh.personalwallet.presentation.goals.GoalNavigation
@@ -65,10 +70,13 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
+import com.youssefsolh.personalwallet.screenshot.CompareSamples
+import com.youssefsolh.personalwallet.screenshot.DeletedSamples
 import com.youssefsolh.personalwallet.screenshot.GoalSampleData
 import com.youssefsolh.personalwallet.screenshot.HomeSamples
 import com.youssefsolh.personalwallet.screenshot.PlanningSampleData
 import com.youssefsolh.personalwallet.screenshot.SampleData
+import com.youssefsolh.personalwallet.screenshot.TimesSamples
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.ShownAmounts
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
@@ -147,12 +155,19 @@ class HiddenAmountsTest {
         "What a search finds" to { Transactions(HomeSamples.found) },
         "An expense" to { Details("shop") },
         "A transfer" to { Details("rest") },
+        "A transfer with a fee" to {
+            TransactionDetailsContent(HomeSamples.listed("saved"), {}, {}, {}, {}, fee = { FeeFactContent(DeletedSamples.fee) })
+        },
         "A wallet" to {
             WalletDetailContent(
                 state = HomeSamples.walletDetail, actions = WalletDetailActions(), searchActions = SearchActions(),
                 transactionActions = TransactionActions(), onNavigateBack = {}, onAddTransaction = {}, onTransfer = {}, onEditWallet = {}
             )
         },
+        "A comparison with the bank" to {
+            CompareContent(CompareSamples.difference, CompareActions(), TransactionActions(), onNavigateBack = {})
+        },
+        "What was deleted" to { DeletedContent(DeletedSamples.chosen, DeletedActions(), onNavigateBack = {}) },
         "The balance check" to { BalanceCheckContent(HomeSamples.balanceCheck, BalanceCheckActions(), onNavigateBack = {}) },
         "Reports" to { Reports(HomeSamples.reports) },
         "Reports of a year" to { Reports(SampleData.reportsYear) },
@@ -165,6 +180,7 @@ class HiddenAmountsTest {
         },
         "Budgets" to { BudgetsContent(PlanningSampleData.budgets, BudgetsActions(), onNavigateBack = {}) },
         "Bills" to { RecurringListContent(PlanningSampleData.recurring, RecurringListActions(), onNavigateBack = {}) },
+        "Instalments" to { RecurringListContent(TimesSamples.list, RecurringListActions(), onNavigateBack = {}) },
         "Debts" to {
             DebtListContent(
                 state = SampleData.debts, people = SampleData.personDebts, actions = DebtListActions(),
@@ -346,7 +362,7 @@ class HiddenAmountsTest {
             """$MONTH \d{1,2}( – ($MONTH )?\d{1,2})?(, 20\d\d)?""",
             """^20\d\d$""",
             """\d{1,2}:\d{2}""",
-            """\b\d+ (transactions?|days?|active|settled|finished|more)\b""",
+            """\b\d+ (of \d+ done|transactions?|days?|active|settled|finished|more( days?)?)\b""",
             // On the button for the filters
             """^\d$"""
             // The spaces around the dash of a date are narrower than others
