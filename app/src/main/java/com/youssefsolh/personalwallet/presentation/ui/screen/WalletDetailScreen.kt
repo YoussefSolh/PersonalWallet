@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -342,7 +341,7 @@ private fun BalanceCard(wallet: Wallet) {
             Text(text = stringResource(R.string.wallet_balance), style = MaterialTheme.typography.titleSmall)
             FittingText(
                 text = formatMoney(wallet.balance, wallet.unit),
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.headlineLarge
             )
             Text(text = wallet.currency, style = MaterialTheme.typography.bodyMedium)
             if (!wallet.isInTotal) {

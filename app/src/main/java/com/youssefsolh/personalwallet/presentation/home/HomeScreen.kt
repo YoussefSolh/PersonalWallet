@@ -47,7 +47,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -256,7 +255,7 @@ private fun TotalCard(state: HomeUiState, onOpen: (route: Any) -> Unit) {
                 Text(text = stringResource(R.string.dashboard_total_balance), style = MaterialTheme.typography.titleSmall)
                 FittingText(
                     text = formatMoney(total.amount, state.unit),
-                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.headlineLarge
                 )
                 if (state.isTotalConverted) {
                     Text(
@@ -355,7 +354,7 @@ private fun SpendingCard(spending: MonthSpending, onOpen: () -> Unit) {
             Text(text = stringResource(R.string.home_spent_this_month), style = MaterialTheme.typography.titleSmall)
             FittingText(
                 text = formatMoney(spending.spent, spending.unit),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
+                style = MaterialTheme.typography.headlineMedium
             )
             spending.spentBefore?.let { before ->
                 val change = spending.spent - before

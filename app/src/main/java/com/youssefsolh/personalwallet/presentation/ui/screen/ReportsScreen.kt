@@ -65,7 +65,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -329,7 +328,7 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?, onOpenTransacti
             )
             FittingText(
                 text = formatMoney(report.net, unit),
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold)
+                style = MaterialTheme.typography.headlineMedium
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -407,7 +406,7 @@ private fun NameAndAmount(name: String, amount: String, modifier: Modifier = Mod
     val content: @Composable (Modifier, Alignment.Horizontal) -> Unit = { nameModifier, amountAlignment ->
         Text(text = name, modifier = nameModifier, style = MaterialTheme.typography.bodyLarge)
         Column(horizontalAlignment = amountAlignment) {
-            Text(text = amount, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(text = amount, style = MaterialTheme.typography.titleMedium)
             if (note != null) {
                 Text(
                     text = note,

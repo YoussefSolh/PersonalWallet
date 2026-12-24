@@ -36,7 +36,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -252,8 +251,7 @@ private fun DebtTotals(people: PersonDebtsUiState) {
                     Text(text = stringResource(label), style = MaterialTheme.typography.titleSmall)
                     Text(
                         text = formatMoney(amount, people.totalsUnit),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
             }
@@ -303,8 +301,7 @@ private fun PersonDebtCard(row: PersonDebtRow, onClick: () -> Unit) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = formatMoney(if (row.item.isSettled) debt.amount else row.item.remaining, row.unit),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    style = MaterialTheme.typography.titleMedium
                 )
                 Text(
                     text = stringResource(
@@ -367,8 +364,7 @@ private fun DebtCard(row: DebtRow, settleEnabled: Boolean, onSettle: () -> Unit)
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = formatMoney(debt.amount, row.sentUnit),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleMedium
                     )
                     if (row.isCrossCurrency) {
                         // The other wallet's currency: this is the amount that goes back

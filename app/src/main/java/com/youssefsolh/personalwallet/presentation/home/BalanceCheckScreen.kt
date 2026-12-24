@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -140,6 +139,6 @@ private fun MismatchCard(mismatch: BalanceMismatch, enabled: Boolean, actions: B
 private fun Amount(label: String, amount: String) {
     Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
         Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text = amount, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+        Text(text = amount, style = MaterialTheme.typography.titleLarge)
     }
 }
