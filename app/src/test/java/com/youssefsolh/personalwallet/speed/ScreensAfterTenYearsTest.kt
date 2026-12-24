@@ -25,6 +25,8 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -83,6 +85,13 @@ class ScreensAfterTenYearsTest {
         return runBlocking { result.await() }
     }
 
+    /** What the app clears away after its start is no question of a screen. It would count for whichever is open just then. */
+    private fun waitForTheChores() = run {
+        withTimeout(30_000) {
+            while (recorded.take().none { LAST_CHORE in it.sql }) delay(20)
+        }
+    }
+
     /**
      * How many questions each place asks the database until it has what it shows. The numbers are what it takes today
      * and a few more. A screen that reads the currencies for each row of a list asks hundreds.
@@ -104,6 +113,7 @@ class ScreensAfterTenYearsTest {
     fun `no screen asks the database more than it has to`() {
         val limits = limits()
         assertThat(limits.keys).containsExactlyElementsIn(places.all)
+        waitForTheChores()
         for (place in places.all) {
             // What is only done once in the life of the app does not count
             run { places.visit(place) }
@@ -123,5 +133,8 @@ class ScreensAfterTenYearsTest {
 
     private companion object {
         const val OWNER = "alex"
+
+        /** Looks for files of photos that nothing needs any more. */
+        const val LAST_CHORE = "SELECT DISTINCT fileName FROM attachments"
     }
 }
