@@ -99,7 +99,8 @@ fun NumberField(
     label: String,
     modifier: Modifier = Modifier,
     decimals: Int? = null,
-    symbol: String = "",
+    /** Null when there never is one, empty while the currency is not known yet. */
+    symbol: String? = null,
     placeholder: String? = null,
     error: UiText? = null,
     hint: String? = null,
@@ -114,6 +115,8 @@ fun NumberField(
     val state = remember { NumberFieldState(value) }
     state.follow(value)
 
+    // The place for the symbol is there from the start. One that is added to a text field later stays invisible
+    val besideNumber: (@Composable () -> Unit)? = symbol?.let { { Text(if (it.isBlank()) "" else style.besideNumber(it)) } }
     val changeSign = stringResource(R.string.cd_amount_change_sign)
     val clipboard = LocalClipboard.current
     CompositionLocalProvider(LocalClipboard provides remember(clipboard, style) { clipboard.forNumbers(style) }) {
@@ -138,8 +141,8 @@ fun NumberField(
                 imeAction = if (onDone != null) ImeAction.Done else imeAction
             ),
             keyboardActions = KeyboardActions(onDone = onDone?.let { act -> { act() } }),
-            prefix = symbol.takeIf { it.isNotBlank() && style.symbolFirst }?.let { { Text(style.besideNumber(it)) } },
-            suffix = symbol.takeIf { it.isNotBlank() && !style.symbolFirst }?.let { { Text(style.besideNumber(it)) } },
+            prefix = besideNumber.takeIf { style.symbolFirst },
+            suffix = besideNumber.takeUnless { style.symbolFirst },
             placeholder = placeholder?.let { { Text(it) } },
             trailingIcon = if (allowNegative) {
                 {

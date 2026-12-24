@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -36,7 +37,8 @@ class PlansComeTrueTest {
         val answerBill = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
         val debts = PersonDebtUseCase(
             store.personDebtRepository, store.transactionRepository, store.walletRepository, add,
-            DeleteTransactionUseCase(store.transactionRepository, updater, store.runner), store.runner
+            DeleteTransactionUseCase(store.transactionRepository, updater, store.runner),
+            UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner), store.runner
         )
 
         /** Says yes to every bill that waits, date by date. */

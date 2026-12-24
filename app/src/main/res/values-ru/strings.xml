@@ -191,7 +191,7 @@
     <string name="wallet_no_results_message">Измените запрос или фильтры.</string>
     <string name="wallet_clear_filters">Сбросить поиск и фильтры</string>
     <string name="wallet_delete_title">Удалить кошелёк?</string>
-    <string name="wallet_delete_message">Кошелёк «%1$s», его доходы и расходы будут удалены. Переводы между ним и другими кошельками останутся, чтобы их балансы не изменились.</string>
+    <string name="wallet_delete_message">Кошелёк «%1$s», его доходы и расходы будут удалены навсегда. Переводы между ним и другими кошельками останутся, чтобы их балансы не изменились.</string>
     <string name="wallet_delete_failed">Не удалось удалить кошелёк.</string>
     <string name="wallet_deleted_name">Удалённый кошелёк</string>
     <string name="wallet_filter_title">Фильтр операций</string>
