@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /**
  * The questions people ask, in the order in which they usually come up. An answer that names a
@@ -92,6 +93,7 @@ fun HelpContent(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .inTheMiddle()
         ) {
             HelpTopic.entries.forEach { topic ->
                 Question(topic = topic, isOpen = topic in open, onToggle = { onToggle(topic) })

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.entry
 
+import androidx.annotation.StringRes
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
@@ -19,12 +20,15 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** A message about what was saved. With an [entry] it can be undone. */
-data class SavedEntryNotice(val text: UiText, val entry: SavedEntry? = null)
+/** Takes back what was just done. [act] returns whether that was still possible; if not, the user reads [failure]. */
+class Undo(@param:StringRes val failure: Int = R.string.undo_failed, val act: suspend () -> Boolean)
+
+/** A message about what was just done. With an [entry] or an [undo] it can be taken back. */
+data class SavedEntryNotice(val text: UiText, val entry: SavedEntry? = null, val undo: Undo? = null)
 
 /**
- * What the form saved last. The form is gone by the time this is read: the frame of the app shows
- * it, on whatever screen the user comes back to.
+ * What was done last: an entry was saved, a bill skipped, a budget deleted. The screen it was done on
+ * is often gone by the time this is read: the frame of the app shows it, wherever the user is then.
  */
 @Singleton
 class SavedEntries @Inject constructor() {
@@ -33,6 +37,14 @@ class SavedEntries @Inject constructor() {
 
     fun announce(text: UiText, entry: SavedEntry? = null) {
         _notice.value = SavedEntryNotice(text, entry)
+    }
+
+    /**
+     * For everything that is not an entry. [undo] outlives the screen, so it works with repositories
+     * and use cases, never with what the screen holds.
+     */
+    fun announce(text: UiText, undo: Undo) {
+        _notice.value = SavedEntryNotice(text, undo = undo)
     }
 
     /** [notice] has been shown. A newer one stays. */

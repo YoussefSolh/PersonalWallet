@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.entry
 
 import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import java.math.BigDecimal
 
 /** The message about what the form has saved, which appears once the form is gone. */
@@ -111,6 +113,43 @@ class SavedEntryMessageTest {
         rule.onNodeWithText(context.getString(R.string.action_undo)).performClick()
         rule.onNodeWithText(context.getString(R.string.entry_undo_failed)).assertIsDisplayed()
         assertThat(store.balanceOf("cash")).isEqualTo(BigDecimal("6.50"))
+    }
+
+    /** A bill that was skipped, a budget that was deleted: whatever knows how to take itself back. */
+    @Test
+    fun `other things can be undone from the same place`() {
+        var isUndone = false
+        showFrame()
+        savedEntries.announce(UiText.Plain("Deleted: Food"), Undo { isUndone = true; true })
+        rule.onNodeWithText("Deleted: Food").assertIsDisplayed()
+        rule.onNodeWithText(context.getString(R.string.action_undo)).performClick()
+        rule.waitForIdle()
+        assertThat(isUndone).isTrue()
+        assertThat(savedEntries.notice.value).isNull()
+        assertThat(chores.finished.value).isEqualTo(1)
+
+        savedEntries.announce(UiText.Plain("Deleted: Fuel"), Undo { false })
+        rule.onNodeWithText(context.getString(R.string.action_undo)).performClick()
+        rule.onNodeWithText(context.getString(R.string.undo_failed)).assertIsDisplayed()
+        assertThat(chores.finished.value).isEqualTo(1)
+    }
+
+    @Test
+    fun `there is time to undo, and more of it when the screen is read out`() {
+        rule.mainClock.autoAdvance = false
+        showFrame()
+        fun isShownAfter(millis: Long): Boolean {
+            rule.mainClock.advanceTimeBy(millis)
+            return savedEntries.notice.value != null
+        }
+        save()
+        assertThat(isShownAfter(9_000)).isTrue()
+        assertThat(isShownAfter(3_000)).isFalse()
+
+        shadowOf(context.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+        savedEntries.announce(UiText.Plain("Deleted: Food"), Undo { true })
+        assertThat(isShownAfter(110_000)).isTrue()
+        assertThat(isShownAfter(15_000)).isFalse()
     }
 
     @Test

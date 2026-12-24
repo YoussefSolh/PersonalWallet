@@ -156,7 +156,7 @@ class FormLimitsTest {
 
     @Test
     fun `a transfer, and what arrived of it`() {
-        val viewModel = TransferViewModel(addTransaction, getWallets, currencies)
+        val viewModel = TransferViewModel(addTransaction, getWallets, currencies, SavedEntries())
         viewModel.start("cash")
         idle()
         viewModel.onToWalletSelected(trip)
@@ -183,7 +183,7 @@ class FormLimitsTest {
     fun `a transfer whose converted amount gets too large says so next to that amount`() {
         every { currencies.getAllCurrencies() } returns
             flowOf(listOf(usd, eur.copy(exchangeRateToDefault = BigDecimal("1000000"))))
-        val viewModel = TransferViewModel(addTransaction, getWallets, currencies)
+        val viewModel = TransferViewModel(addTransaction, getWallets, currencies, SavedEntries())
         viewModel.start("cash")
         idle()
         viewModel.onToWalletSelected(trip)
@@ -239,7 +239,7 @@ class FormLimitsTest {
         val getStatus: GetBudgetStatusUseCase = mockk()
         coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), emptyList()))
         val viewModel = EditBudgetViewModel(
-            getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), SaveBudgetUseCase(budgets), budgets
+            getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), SaveBudgetUseCase(budgets), mockk(), SavedEntries()
         )
         viewModel.start(null)
         idle()
@@ -305,7 +305,7 @@ class FormLimitsTest {
         val save = SaveRecurringTransactionUseCase(
             rules, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
         )
-        val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, save, addDue, FakeReminderStore())
+        val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, save, addDue, FakeReminderStore(), SavedEntries())
         viewModel.start(null)
         idle()
         viewModel.onCategorySelected(food)

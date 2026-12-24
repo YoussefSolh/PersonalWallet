@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,11 +43,18 @@ class AddCategoryViewModel @Inject constructor(
     private val updateCategoryUseCase: UpdateCategoryUseCase,
     private val getCategoryByIdUseCase: GetCategoryByIdUseCase,
     private val getCategoriesUseCase: GetCategoriesUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddCategoryUiState())
     val uiState: StateFlow<AddCategoryUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isSaved }?.let {
+            mapOf("name" to it.name, "icon" to it.icon, "color" to it.color, "type" to it.type.name, "parent" to it.parentId)
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private var started = false
     private var existing: Category? = null
@@ -60,28 +68,28 @@ class AddCategoryViewModel @Inject constructor(
         started = true
         watchParents(categoryId)
         if (categoryId == null) {
-            _uiState.update { it.copy(type = initialType ?: it.type, name = initialName) }
+            form.filledIn { _uiState.update { it.copy(type = initialType ?: it.type, name = initialName) } }
             restoreForm()
-            keepForm()
             return
         }
 
-        keepForm()
         _uiState.update { it.copy(isEditMode = true, isLoading = true) }
         viewModelScope.launch {
             try {
                 val category = getCategoryByIdUseCase(categoryId)
                     ?: throw DomainException(DomainError.CATEGORY_NOT_FOUND)
                 existing = category
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        name = category.name,
-                        icon = category.icon,
-                        color = category.color,
-                        type = category.type,
-                        parentId = category.parentId
-                    )
+                form.filledIn {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            name = category.name,
+                            icon = category.icon,
+                            color = category.color,
+                            type = category.type,
+                            parentId = category.parentId
+                        )
+                    }
                 }
                 restoreForm()
             } catch (e: CancellationException) {
@@ -109,21 +117,15 @@ class AddCategoryViewModel @Inject constructor(
         }
     }
 
-    private fun keepForm() = savedState.keepForm {
-        _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
-            mapOf("name" to it.name, "icon" to it.icon, "color" to it.color, "type" to it.type.name, "parent" to it.parentId)
-        }
-    }
-
     private fun restoreForm() {
-        val form = savedState.keptForm() ?: return
+        val kept = form.kept() ?: return
         _uiState.update {
             it.copy(
-                name = form["name"].orEmpty(),
-                icon = form["icon"] ?: it.icon,
-                color = form["color"] ?: it.color,
-                type = form["type"]?.let { name -> TransactionType.valueOf(name) } ?: it.type,
-                parentId = form["parent"]
+                name = kept["name"].orEmpty(),
+                icon = kept["icon"] ?: it.icon,
+                color = kept["color"] ?: it.color,
+                type = kept["type"]?.let { name -> TransactionType.valueOf(name) } ?: it.type,
+                parentId = kept["parent"]
             )
         }
     }

@@ -2,35 +2,24 @@ package com.youssefsolh.personalwallet.presentation.planning
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -44,19 +33,17 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
-import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -83,11 +70,9 @@ fun EditBudgetScreen(
     viewModel: EditBudgetViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     LaunchedEffect(budgetId) { viewModel.start(budgetId) }
-    LaunchedEffect(state.isDone) {
-        if (state.isDone) currentOnNavigateBack()
-    }
+    GoOnWhenSaved(state.isDone, onNavigateBack)
 
     val actions = remember(viewModel) {
         EditBudgetActions(
@@ -102,74 +87,57 @@ fun EditBudgetScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    EditBudgetContent(state = state.copy(isEditMode = budgetId != null), actions = actions, onNavigateBack = onNavigateBack)
+    EditBudgetContent(
+        state = state.copy(isEditMode = budgetId != null),
+        actions = actions,
+        onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack)
+    )
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var choosingCategory by rememberSaveable { mutableStateOf(false) }
     var choosingStart by rememberSaveable { mutableStateOf(false) }
-    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (state.isEditMode) R.string.budget_edit else R.string.budget_add)) },
-                navigationIcon = { BackButton(onNavigateBack) },
-                actions = {
-                    if (state.existing != null) {
-                        IconButton(onClick = { confirmingDelete = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
-                        }
-                    }
+    FormPage(
+        title = stringResource(if (state.isEditMode) R.string.budget_edit else R.string.budget_add),
+        onNavigateBack = onNavigateBack,
+        button = FormButton(
+            text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.budget_add),
+            onClick = actions.onSave,
+            isBusy = state.isSaving || state.isDone
+        ),
+        messages = snackbarHostState,
+        isLoading = state.isLoading,
+        loadError = state.loadError,
+        actions = {
+            if (state.existing != null) {
+                IconButton(onClick = actions.onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
                 }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        when {
-            state.loadError != null -> ErrorState(message = state.loadError.asString(), modifier = Modifier.padding(padding))
-
-            state.isLoading -> LoadingState(Modifier.padding(padding))
-
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Purpose(state, actions, onChooseCategory = { choosingCategory = true })
-                AmountField(
-                    value = state.amount,
-                    onValueChange = actions.onAmountChanged,
-                    label = stringResource(state.period.limitLabelRes()),
-                    unit = state.unit,
-                    error = state.amountError,
-                    imeAction = ImeAction.Done
-                )
-                PeriodChoice(state, actions, onChooseStart = { choosingStart = true })
-                SwitchRow(
-                    title = stringResource(R.string.budget_carry_title),
-                    subtitle = stringResource(R.string.budget_carry_message),
-                    checked = state.carriesOver,
-                    onCheckedChange = actions.onCarriesOverChanged,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-                SubmitButton(
-                    text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.budget_add),
-                    onClick = actions.onSave,
-                    busy = state.isSaving || state.isDone
-                )
             }
         }
+    ) {
+        Purpose(state, actions, onChooseCategory = { choosingCategory = true })
+        AmountField(
+            value = state.amount,
+            onValueChange = actions.onAmountChanged,
+            label = stringResource(state.period.limitLabelRes()),
+            unit = state.unit,
+            error = state.amountError,
+            imeAction = ImeAction.Done
+        )
+        PeriodChoice(state, actions, onChooseStart = { choosingStart = true })
+        SwitchRow(
+            title = stringResource(R.string.budget_carry_title),
+            subtitle = stringResource(R.string.budget_carry_message),
+            checked = state.carriesOver,
+            onCheckedChange = actions.onCarriesOverChanged,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
     }
 
     if (choosingCategory) {
@@ -185,19 +153,6 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
     }
     if (choosingStart) {
         DayPickerDialog(initial = state.startDate, onPicked = actions.onStartPicked, onDismiss = { choosingStart = false })
-    }
-    if (confirmingDelete) {
-        ConfirmDialog(
-            title = stringResource(R.string.budget_delete_title),
-            message = stringResource(R.string.budget_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                confirmingDelete = false
-                actions.onDelete()
-            },
-            onDismiss = { confirmingDelete = false }
-        )
     }
 }
 

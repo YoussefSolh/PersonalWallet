@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,18 +15,20 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
@@ -125,6 +126,19 @@ class FormPageTest {
         field(7).performScrollTo()
         rule.waitForIdle()
         field(7).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a field that opens a chooser is as wide and as high as one to type into`() {
+        open()
+        val typed = field(0).getUnclippedBoundsInRoot()
+        val chosen = rule.onNode(hasText("Choice") and hasClickAction()).getUnclippedBoundsInRoot()
+        assertThat(chosen.width).isEqualTo(typed.width)
+        // Without real letters, as here, a text to type into is measured a little differently
+        assertThat(chosen.height.value).isWithin(3f).of(typed.height.value)
+        // The frame itself, too: what is in it has all the room up to the arrow
+        val shown = rule.onNodeWithText("None", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertThat(shown.width).isGreaterThan(typed.width * 0.7f)
     }
 
     @Test

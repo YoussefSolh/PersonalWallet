@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.ui.common.calendarFits
 
 /** A calendar to pick the first and the last day of a period. With one day picked, the second value is null. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,6 +33,7 @@ fun DateRangeDialog(
         initialSelectedEndDateMillis = initialEnd?.let { PickerDates.toPickerMillis(it) }
     )
     DatePickerDialog(
+        modifier = Modifier.calendarFits(),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
