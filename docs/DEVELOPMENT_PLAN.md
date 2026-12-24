@@ -182,10 +182,10 @@ Milestones are named M0 to M5. Each phase ends when its acceptance criteria hold
 | # | Task | Files or area | Effort | Depends on |
 |---|---|---|---|---|
 | 4.1 | Signing: upload keystore kept outside the repo, `signingConfigs.release` reading from environment or `keystore.properties`, Play App Signing. | `app/build.gradle.kts`, GitHub secrets | S | owner |
-| 4.2 | Register the SHA-1 of the upload key and of the Play signing key on the OAuth client. Without both, Google sign-in fails in release with status 10. Publish the OAuth consent screen and confirm how the `drive.appdata` scope is classified. | Google Cloud console | S | 4.1 |
+| 4.2 | Register the SHA-1 of the upload key and of the Play signing key on the OAuth client. Without both, connecting Google Drive fails in release with status 10. Publish the OAuth consent screen and confirm how the `drive.appdata` scope is classified. | Google Cloud console | S | 4.1 |
 | 4.3 | R8 review: replace the blanket keeps (`androidx.compose.**`, `androidx.lifecycle.**`, `com.google.android.gms.**`, `androidx.room.**`) with what the libraries' own consumer rules do not cover; fix the SQLCipher package; strip `Log.d` and `Log.v` in release (they print the account email today). Run the full manual test pass on the minified build. | `proguard-rules.pro` | M | 0.7 |
 | 4.4 | Versioning: `versionName` is `1.0` while the branch is `v0.1`, and Settings shows a hardcoded "Version 1.0.0". Read it from `BuildConfig`; derive `versionCode` in CI. | `app/build.gradle.kts`, `SettingsScreen.kt` | S | none |
-| 4.5 | Privacy policy (hosted URL), Play Data safety form, in-app link. State: data stays on the device and in the user's own Drive; what Google sign-in collects; how to delete. | new `docs/PRIVACY.md`, Play Console | M | 2.7, Q9 |
+| 4.5 | Privacy policy (hosted URL), Play Data safety form, in-app link. State: data stays on the device and in the user's own Drive; what connecting Google Drive stores; how to delete. | new `docs/PRIVACY.md`, Play Console | M | 2.7, Q9 |
 | 4.6 | Crash reporting, per Q9. Options: Android vitals only (no SDK), Sentry, or Firebase Crashlytics. Scrub amounts, descriptions and emails from anything sent. | `WalletApplication.kt`, build files | M | Q9 |
 | 4.7 | Release workflow: tag builds a signed AAB, uploads the mapping file and attaches both to a GitHub release; optional upload to the internal track. | new `.github/workflows/release.yml` | M | 4.1 |
 | 4.8 | Store listing: icon, feature graphic, screenshots, short and full description, content rating, finance-app declarations if Play asks for them. | Play Console | M | 3.x |
@@ -194,7 +194,7 @@ Milestones are named M0 to M5. Each phase ends when its acceptance criteria hold
 
 **Acceptance.**
 - A tagged commit produces a signed, minified AAB from CI with no manual step.
-- Google sign-in, backup and restore work on the Play-signed build from the internal track.
+- Connecting Google Drive, backup and restore work on the Play-signed build from the internal track.
 - Play pre-launch report shows no crashes; the Data safety form and privacy policy are accepted.
 
 ### Phase 5: later features (after 1.0, unordered)
@@ -241,8 +241,8 @@ Use one mocking library. The build has both Mockito and MockK; keep whichever th
 
 ### 3.3 UI tests (instrumented)
 
-- Hilt test runner plus a test module that replaces `AuthRepository` and `DriveService` with fakes, so no test needs a Google account.
-- Flows: guest sign-in, create wallet, add expense, edit it, delete it, transfer between currencies, settle a debt, change theme. Rewrite `CreateWalletFlowTest` on this base.
+- Hilt test runner plus a test module that replaces `GoogleAuthorization` and `DriveFiles` with fakes, so no test needs a Google account.
+- Flows: first start, create wallet, add expense, edit it, delete it, transfer between currencies, settle a debt, change theme. Rewrite `CreateWalletFlowTest` on this base.
 - Screenshot tests (Compose preview screenshot testing or Roborazzi on the JVM) for the main screens. Roborazzi runs without an emulator, which keeps most UI checks in the fast job.
 
 ### 3.4 CI changes (`.github/workflows/android-ci.yml`)
@@ -260,7 +260,7 @@ Also: protect `dev/v0.1` and `main` with required checks, add Dependabot or Reno
 
 ### 3.5 Manual test pass before each release
 
-Upgrade over real data, Google sign-in on a Play-signed build, backup on device A and restore on device B, airplane mode during backup, app lock after backgrounding, process death on the add-transaction screen, font scale 200%, dark mode.
+Upgrade over real data, connecting Google Drive on a Play-signed build, backup on device A and restore on device B, airplane mode during backup, app lock after backgrounding, process death on the add-transaction screen, font scale 200%, dark mode.
 
 ---
 
@@ -281,7 +281,7 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 | A9 | Repository methods that return a `Flow` are `suspend` and resolve the user id once. | The flow keeps the old user's data after an account switch in the same process. Use `flatMapLatest` on the current user. | P1 | 1 (with 1.1) |
 | A10 | `MIGRATION_2_3` and `MIGRATION_3_4` carry two 45-line copies of the category list. | Noise only. Leave as is unless Q7 allows a new baseline. | P2 | none |
 | A11 | `androidx.security:security-crypto` `1.1.0-alpha06`. The library is deprecated upstream. | The database key depends on it. Plan a move to a Keystore-wrapped key with a tested upgrade path; do not change it casually. | P1 | 4 |
-| A12 | Legacy Google Sign-In (`play-services-auth` `GoogleSignIn`, `GoogleAccountCredential`). Deprecated in favor of Credential Manager and `AuthorizationClient`. | Check the current removal timeline before release; migrate if it falls inside the support window. | P1 | 4 |
+| A12 | Done. The app has no sign-in any more. `AuthorizationClient` (`play-services-auth` 22) gives the permission for the Drive folder, and `DriveClient` makes the requests without Google's client libraries. | Google removed the old sign-in classes from version 22 on. | done | 4 |
 | A13 | kapt for Hilt and Room. | Slower builds; KSP is supported by both. | P2 | any |
 | A14 | Library versions from late 2024 (Compose BOM 2024.09.02, Navigation 2.8.0, Lifecycle 2.8.5, Hilt 2.52), `android.enableJetifier=true`, versions written inline in `app/build.gradle.kts` next to the catalog. | Routine. Update in one PR after Phase 0, with the instrumented job as the safety net. | P2 | after 0 |
 | A15 | Timestamps and `UUID`s are generated inside models and use cases (`System.currentTimeMillis()` defaults). | Tests cannot control time. Inject a clock where a test needs it. | P2 | as needed |
@@ -301,7 +301,7 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 | `MIGRATION_6_7` estimates for old cross-currency transfers are wrong by more than rounding. | Low to medium | Low: only on delete or edit of those rows | Covered in the 0.5 test; mention in release notes; A8 gives a real repair later. |
 | Losing the Keystore key (device restore, some OEM updates) makes the database unreadable. | Low | High without a Drive backup | Already quarantined, not deleted. Add a backup reminder and scheduled backup (Phase 5). |
 | First minified build breaks at run time (Hilt, serialization, SQLCipher JNI, Drive client reflection). | Medium | Medium | Task 0.7 early, 4.3 before release. |
-| Google sign-in fails on the Play-signed build. | High if 4.2 is skipped | High | Task 4.2. |
+| Connecting Google Drive fails on the Play-signed build. | High if 4.2 is skipped | High | Task 4.2. |
 | Play review asks for account deletion, a privacy policy, or OAuth verification. | High | Schedule | Tasks 2.7, 4.5, 4.2. Start the consent-screen step early; it can take weeks. |
 | No Android SDK in the agent environment. | Certain | Slower feedback | Everything is validated in CI. Keep CI fast, and keep the emulator job reliable (cache the AVD, one API level per PR). |
 
@@ -333,7 +333,7 @@ Work on this branch went ahead using the defaults below. Each one is the safer o
 |---|---|---|
 | Q1 | Answered: debts also cover other people. They are records of their own, with part payments. The flagged transfer between two of your own wallets stays as it was. | 2.8 |
 | Q2 | The default currency **can** be changed. Every rate is re-based in one transaction. Reports and the dashboard convert at **current** rates from each transaction's own currency. The stored `amount_in_default_currency` is a record of the value at the time the transaction was written. | 1.9, 2.3 |
-| Q3 | On Google sign-in, if the device has guest data (or rows left as `ORPHANED_DATA` by migration 1→2), the app asks whether to move it to the account. Nothing moves without a yes. | 1.2, 2.9 |
+| Q3 | No longer applies: there are no accounts. The data belongs to the phone and has one owner (`DataOwner`). An update goes on with the data that was shown before, and rows left as `ORPHANED_DATA` by migration 1→2 join it. Data of another account stays and can be saved or deleted on the backup screen. | 1.2, 2.9 |
 | Q4 | Currencies and rates are per device. Backups include currencies. A restore adds the ones that are missing and never overwrites a local rate. | 1.11 |
 | Q5 | Changing a wallet's balance on the edit screen writes an **adjustment** transaction (income or expense, category "Balance adjustment"). It never overwrites the balance silently. | 1.6 |
 | Q6 | Deleting a wallet soft-deletes the wallet and its own income and expense rows. Transfers to or from wallets that remain are kept, and the remaining wallet's balance is unchanged. The confirmation dialog says this. | 2.1 |
@@ -356,12 +356,18 @@ them is not what you want.
   different countries. A transfer that overdraws a wallet shows a warning but is allowed.
 - **Transfers.** Editing only the amount keeps the rate the transfer was made at. The
   description is optional, except for a debt.
-- **Restore.** After sign-in a restore is offered only if the account had no wallets on the
-  device. If the wallets came from guest mode a moment ago, the offer says they would be
-  replaced. Settings always offers it, with a warning.
-- **Guest data.** Someone who is already signed in and has ownerless wallets on the device is
-  asked about them once, on Home.
-- **Signing out** always ends the session on the device, even if Google can't be reached.
+- **First start.** The currency of the phone's region is suggested. "Start" makes it the default
+  and creates a wallet with the name "Cash". A new database has no currency of its own, and that
+  is how the app knows that it was not set up yet.
+- **Restore.** The first screen offers it for an app without data, without a warning because
+  nothing can be replaced. The currencies then come from the backup. Later the backup screen
+  offers it, with a warning.
+- **Google Drive.** The app asks for permission when "Connect Google Drive" is tapped, and never
+  before. Disconnecting makes it forget the account and leaves the permission, because Google may
+  delete the backups of an app that has none. Only "Delete all my data" gives the permission
+  back, and only after deleting the backups there.
+- **Delete all my data** keeps the theme, the language and the app lock, and ends on the first
+  screen.
 - **Categories.** The type of a category can't be changed after it is created. A deleted
   category keeps its name in history and in backups.
 - **Currencies.** A currency with no usable rate is left unconverted in totals.
@@ -382,10 +388,11 @@ them is not what you want.
 - **Widget.** One size-adjustable widget with the total, updated whenever the app is left. It has no
   button for adding a transaction.
 - **Languages.** The app follows the device unless a language is chosen in Settings. Portuguese is
-  Brazilian and Chinese is simplified. Names the user typed, and the names of the two built-in
-  currencies, are not translated. The translations need a native speaker's review (O12).
-- **App lock.** Leaving the app locks it at once. Only the screens the app itself opens (sign-in,
-  sharing, a file picker) leave 30 seconds to come back.
+  Brazilian and Chinese is simplified. Names the user typed are not translated, and the name of
+  a currency stays in the language it was added in. The translations need a native speaker's
+  review (O12).
+- **App lock.** Leaving the app locks it at once. Only the screens the app itself opens (Google's
+  permission, sharing, a file picker) leave 30 seconds to come back.
 - **Backups of several phones.** Each phone clears away only its own old backups on Drive.
 - **After lost data.** When the database could not be read and a new one was started, automatic
   backups wait until a backup is restored or made by hand.
@@ -425,11 +432,11 @@ These need your accounts, keys or device. Nothing here was attempted on the bran
 | O3 | Build the branch on your machine and install it over your real data. Check balances, a cross-currency transfer, a debt and its settlement. | A CI-built APK has a different signing key and can't update the installed app. Migrations 6→7 and 7→8 run on first open. | 0.8, 4.10 |
 | O4 | Answer the questions in 5.2, or confirm the defaults in 5.3. | Q1 and Q14 are answered. | 5.2 |
 | O5 | Create an upload keystore, keep it outside the repo, and add the four release secrets to GitHub (`RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`). | `release.yml` refuses to build without them. | 4.1, 4.7 |
-| O6 | In Google Cloud, add the SHA-1 of the upload key and (after the first Play upload) of the Play app-signing key to the Android OAuth client. Publish the OAuth consent screen. | Without both, Google sign-in fails in release builds with status 10. | 4.2 |
+| O6 | In Google Cloud, add the SHA-1 of the upload key and (after the first Play upload) of the Play app-signing key to the Android OAuth client. Publish the OAuth consent screen. | Without both, connecting Google Drive fails in release builds with status 10. | 4.2 |
 | O7 | Create the Play Console listing: icon, screenshots, descriptions, content rating, Data safety form (answers follow `docs/PRIVACY.md`). | Play requirement. | 4.8, 4.5 |
 | O8 | Review `docs/PRIVACY.md`, add a contact email, and host it at a public URL. | Play needs a privacy policy URL. | 4.5 |
 | O9 | Merge: open the PR from `claude/focused-babbage-olncfo` into `dev/v0.1` when you're happy. | Nothing is merged on your behalf (Q10). | 0.9 |
-| O11 | With TalkBack on, and again with the largest font size: sign in, create a wallet, add an expense, transfer, back up. | The labels are in the code, but nobody has listened to them on a device. | 3.6 |
+| O11 | With TalkBack on, and again with the largest font size: start for the first time, create a wallet, add an expense, transfer, back up. | The labels are in the code, but nobody has listened to them on a device. | 3.6 |
 | O12 | Have a native speaker read each translation you publish. | They were machine-made; a wrong word in a finance app costs trust. | none |
 | O10 | Choose a license. | README says "not yet chosen". | none |
 
@@ -443,9 +450,9 @@ Nothing has been tried on a physical device.
 |---|---|---|
 | 0 | 0.3 schemas (4 to 8 committed; 4 to 6 rebuilt from the migrations), 0.4 instrumented setup, 0.5 migration tests (5→8, 6→7, 7→8, open with Room), 0.6 emulator job, 0.7 lint and minified release in CI, 0.10 README and archive | 0.1, 0.2, 0.8, 0.9 need the owner (section 7). The old `CreateWalletFlowTest` was removed: it drove the real app and could not pass on CI. A new UI test should use fakes. |
 | 1 | 1.1 to 1.16 | The two-user instrumented test from the acceptance list is not written yet; the unit tests cover the identity logic. A Double-ban lint rule is not added. |
-| 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.8 debts with people, 2.9 and 2.10 dead code | 2.7 does not call Google `revokeAccess`; the privacy policy explains how to revoke. |
+| 2 | 2.1 delete wallet, 2.2 app lock, 2.3 default currency change, 2.4 received amount on transfers, 2.5 filters (type, period, category), 2.6 backup management, 2.7 delete all data, 2.8 debts with people, 2.9 and 2.10 dead code | 2.7 gives the permission back (`revokeAccess`) only together with deleting the Drive backups. |
 | 3 | 3.1 all text in string resources, checked by CI; dates and amounts in the device's format. 3.2 one place turns errors into messages; exception text is never shown. 3.3 bottom navigation. 3.4 charts and custom date range. 3.5 loading, empty and error states. 3.6 labels, headings, touch targets, landscape. 3.7 typed routes. Screenshot tests in light and dark; one emulator test of the main flow | Decimal places per currency (Q8 default). The TalkBack pass and font scale 200% need a person with a device (section 7, O11). |
-| 4 | 4.3 shrinker rules reduced to what the libraries do not cover, and the minified app is used on an emulator in CI (guest sign-in, a wallet, a restart). 4.4 version from `BuildConfig` and `VERSION_CODE`. 4.5 draft privacy policy and a short version inside the app. 4.6 no SDK (Q9). 4.7 release workflow. 4.9 security pass, see below. Actions are pinned to commits; Dependabot is set up | 4.1, 4.2, 4.8 need the owner. 4.10 needs the owner's phone. Google sign-in and Drive in a minified build can't be tested in CI. |
+| 4 | 4.3 shrinker rules reduced to what the libraries do not cover, and the minified app is used on an emulator in CI (the first start, a wallet, a restart). 4.4 version from `BuildConfig` and `VERSION_CODE`. 4.5 draft privacy policy and a short version inside the app. 4.6 no SDK (Q9). 4.7 release workflow. 4.9 security pass, see below. Actions are pinned to commits; Dependabot is set up | 4.1, 4.2, 4.8 need the owner. 4.10 needs the owner's phone. Google Drive in a minified build can't be tested in CI. |
 | 5 | Scheduled backup, backup files (save and restore), budgets, recurring transactions, all-wallet transaction list, comparison with the period before, online exchange rates, ten languages with right-to-left layout, balance widget | Import from other apps' CSV files: which format. Opening balance as a transaction and multi-device sync: not started. |
 
 ### Review after Phase 3
@@ -484,10 +491,11 @@ compared pixel by pixel.
 
 | Checked | Result |
 |---|---|
-| Exported components | Of the app's own, only `MainActivity`. Libraries add a few more (WorkManager, Google sign-in, profile installer), each limited by a permission. The `FileProvider` is not exported and shares only the export folder in the cache. |
+| Exported components | Of the app's own, only `MainActivity`. Libraries add a few more (WorkManager, Google Play services, profile installer), each limited by a permission. The `FileProvider` is not exported and shares only the export folder in the cache. |
 | Android device backup | Off, and so is the transfer to a new phone. Settings without their data only did harm. |
-| Logs | Release builds have no debug logs, which name the account. What is left names no accounts, amounts or descriptions. |
+| Logs | Release builds have no debug logs. What is left names no accounts, amounts or descriptions, and no address of a request to Google Drive. |
+| Google Drive | The permission covers the app's own hidden folder only. The tokens are neither stored nor logged. Requests follow no redirects, and what is read has a size limit. |
 | Files | CSV exports live in the private cache and are deleted after a day, or with all data. Backup files are written only where the user says. |
 | Screens | Screenshots and the recent-apps preview are blocked while app lock is on. |
 | Workflows | The CI workflow has no secrets and may only read the repository. The release workflow needs four secrets and creates the release with GitHub's own tool. |
-| Still open | `security-crypto`, which protects the database key, is no longer developed (A11). Replacing it needs a tested way to carry existing keys over. Legacy Google Sign-In (A12) should move to Credential Manager. Both need testing on a real phone with a real account. |
+| Still open | `security-crypto`, which protects the database key, is no longer developed (A11). Replacing it needs a tested way to carry existing keys over, and a test on a real phone. |

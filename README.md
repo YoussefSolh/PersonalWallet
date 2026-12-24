@@ -1,14 +1,16 @@
 # Personal Wallet
 
 An Android app for tracking personal money across several wallets and currencies.
-Data stays on the device in an encrypted database; signed-in users can back up to the
-private app folder of their own Google Drive.
+Data stays on the device in an encrypted database. There are no accounts; whoever wants to can
+connect their own Google Drive and keep backups in a private folder there.
 
 Kotlin · Jetpack Compose (Material 3) · Hilt · Room + SQLCipher · DataStore · WorkManager ·
-Google Sign-In · Drive API · minSdk 24, compileSdk 36.
+Google Drive · minSdk 24, compileSdk 36.
 
 ## Features
 
+- **First start**: one screen that suggests the currency of the phone's region. "Start" creates
+  a first wallet; a backup can be restored instead.
 - **Wallets** in any currency, with balances kept exact (`BigDecimal`, never `Double`).
   Editing a balance records a "Balance adjustment" transaction so history still adds up;
   a wallet's currency is locked once it has transactions. Deleting a wallet removes its
@@ -26,19 +28,16 @@ Google Sign-In · Drive API · minSdk 24, compileSdk 36.
   totals of who owes whom. It can go through a wallet, and is never counted as income or
   spending. A **transfer between your own wallets** can be marked as a debt too, and settled
   later; a settled debt can't be deleted before its settlement.
-- **Currencies**: add your own with manual rates, and change the default currency
-  (all rates are re-based so cross rates don't move). A rate is shown in both directions
-  while you type it.
+- **Currencies**: the first one is chosen at the start. Add others with manual rates, and change
+  the default currency (all rates are re-based so cross rates don't move). A rate is shown in
+  both directions while you type it.
   Rates can be updated online, once a day or on request (off by default, no account needed);
   rates you set yourself are never changed.
 - **Reports** for a week, month, year or any date range: income against expenses as a
   chart or a table, and spending ranked by category, converted to the default currency at
   current rates, and compared with the period before.
-- **Accounts**: guest mode, or Google sign-in. On first Google sign-in the app offers to
-  move guest data to the account, and to restore a backup if that can't replace anything
-  without saying so. The session is remembered across restarts.
-- **Backups** to Google Drive (`drive.appdata` scope): the newest 5 are kept, each can be
-  restored (after confirmation) or deleted. They can be made automatically every day or
+- **Backups** to a connected Google Drive (`drive.appdata` scope): the newest 5 are kept, each
+  can be restored (after confirmation) or deleted. They can be made automatically every day or
   week. A backup can also be saved to, and restored from, a file. What a restore replaced is
   kept for 7 days, so a restore can be undone.
 - **Privacy and security**: encrypted database (key in the Android Keystore), optional
@@ -76,8 +75,9 @@ the `screenshots` artifact of the CI run (or `app/build/outputs/roborazzi`), che
 copy `NAME_actual.png` over `NAME.png`. The images are recorded on CI's Linux machines;
 another system may draw text slightly differently.
 
-Google sign-in needs an OAuth client in Google Cloud with this app's package name and the
-SHA-1 of the signing key (debug and release are different keys).
+Connecting Google Drive needs a Google Cloud project with the Drive API turned on and an Android
+OAuth client for this app's package name and the SHA-1 of the signing key (debug and release are
+different keys). Nothing of it is in the code: Google recognises the app by its signature.
 
 ### Release signing
 
@@ -126,7 +126,7 @@ were rebuilt from the migrations, since they were never exported at the time.
 
 ```
 app/src/main/java/com/youssefsolh/personalwallet/
-  data/          Room entities, DAOs, repositories, Drive and auth services
+  data/          Room entities, DAOs, repositories, Google Drive, automatic backups
   domain/        models, repository interfaces, use cases, MoneyParser
   presentation/  Compose screens, view models, navigation, app lock
   di/            Hilt modules

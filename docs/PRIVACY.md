@@ -1,9 +1,11 @@
 # Personal Wallet privacy policy
 
-_Draft for the owner to review before publishing. Last updated: 23 December 2026._
+_Draft for the owner to review before publishing. Last updated: 24 December 2026._
 
 Personal Wallet is a personal finance app for Android. It keeps track of your wallets,
-transactions, transfers and debts. This policy explains what the app does with your data.
+transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
+your data stays on your device unless you make a backup or an export yourself. This policy
+explains what the app does with your data.
 
 ## What the app stores
 
@@ -11,28 +13,37 @@ transactions, transfers and debts. This policy explains what the app does with y
   recurring transactions, currencies and exchange rates you enter. A debt holds the name you type for the other person; the app does
   not read your contacts. They are stored only on your device, in a database encrypted
   with a key held in the Android Keystore.
-- **Your Google account details** (only if you sign in with Google): your account id, email
-  address, name and profile photo. The app uses them to keep your records separate from
-  other accounts on the same device and to show who is signed in.
+- **The email address of your Google account** (only if you connect Google Drive): to show
+  which account holds your backups, and to ask Google for the same one again. It is kept on
+  your device only, and forgotten when you disconnect Google Drive. The app does not ask
+  for your name, your photo or anything else about you.
 - **App settings**: theme, language, app lock on or off, automatic backup choices, daily
   exchange rates on or off, when rates, backups and restores last happened, and a random id
-  for this installation, under which guest data is kept.
+  for this installation.
+  At the first start the app looks at the country of your SIM card, or of your device's
+  language, to suggest a currency. It does not keep it.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. Then they are deleted, the
   next time the app is opened.
+- **What an earlier version stored**: versions with a Google sign-in kept your name, your
+  photo and your account's id number as well. The first start of this version deletes the name
+  and the photo. The number stays on your device as the label of the records you already had,
+  and is used for nothing else. Records of other accounts that were used on the device stay
+  too, until you save or delete them in **Settings > Backup and restore**.
 
 ## What leaves your device
 
-- **Google Drive backups.** If you sign in with Google and back up, the app uploads a copy
-  of your financial records to the hidden app folder of **your own** Google Drive
-  (the `drive.appdata` scope). The app cannot see any other files in your Drive, and
-  the developer cannot see your backups. The newest five backups of each
-  device are kept; their file names hold a short code made from the random id, which tells
-  your devices apart. Automatic
-  backups are off until you turn them on.
-- **Google Sign-In.** Signing in goes through Google Play services under Google's own
-  privacy policy.
-
+- **Google Drive backups.** Only if you connect Google Drive. When you back up, or if you turn
+  on automatic backups, the app uploads a copy of all your financial records to a hidden folder
+  in **your own** Google Drive. It asks Google for permission for that folder and nothing else
+  (the `drive.appdata` scope), so it cannot see any other files in your Drive, and the developer
+  cannot see your backups. Google stores them with your account, under Google's own privacy
+  policy. The app does not encrypt them, so anyone who can use your Google account can read
+  them. The newest five backups of each device are kept; their file names hold a short code
+  made from the random id, which tells your devices apart.
+- **Permission from Google.** Google Play services on your device ask you which account to use
+  and whether the app may use its folder. They give the app a key that is good for about an
+  hour. The app does not store it.
 - **Exchange rates.** If you turn on daily updates or tap "Update now", the app downloads a
   public list of rates from exchangerate-api.com. The request is the same for everyone and
   contains nothing about you, your currencies or your records. As with any website, the
@@ -60,14 +71,19 @@ encrypted database could not be read there. Use the in-app Google Drive backup i
 
 ## Deleting your data
 
-- **Settings > Delete all my data** permanently removes your wallets, transactions, debts,
-  budgets, recurring transactions and custom categories from the device, with exported files
-  and the settings kept for your account, and, if you tick the option, your Google Drive backups.
+- **Settings > Delete all my data** permanently removes everything the app has on the device:
+  wallets, transactions, debts, budgets, recurring transactions, custom categories, currencies,
+  exported files, data of other accounts, and the settings except for theme, language and app
+  lock. If you tick the option, it first deletes your Google Drive backups, those of your other
+  devices included, and then gives the app's permission back to Google.
 - Individual backups can be deleted in **Settings > Backup and restore**.
-- Uninstalling the app removes everything stored on the device.
-- You can also remove the app's Drive data from Google Drive settings
-  (Settings > Manage apps > Personal Wallet > Delete hidden app data), and revoke the app's
-  access at <https://myaccount.google.com/permissions>.
+- **Disconnecting Google Drive** there makes the app forget your address. The backups and the
+  permission stay, because Google may delete the backups of an app that has no permission.
+- You can take the permission back yourself at <https://myaccount.google.com/permissions>, and
+  delete the backups in the settings of Google Drive
+  (Settings > Manage apps > Personal Wallet > Delete hidden app data).
+- Uninstalling the app removes everything stored on the device, but not your backups in Google
+  Drive.
 
 ## Children
 
