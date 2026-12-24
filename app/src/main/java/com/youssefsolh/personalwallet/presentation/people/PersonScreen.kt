@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Edit
@@ -70,6 +72,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -96,7 +99,6 @@ class PersonActions(
     val onStopRenaming: () -> Unit = {},
     val onJoin: () -> Unit = {},
     val onDontJoin: () -> Unit = {},
-    val onUndoPayment: (RecordedPayment) -> Unit = {},
     val onMessageShown: () -> Unit = {},
     val onRetry: () -> Unit = {}
 )
@@ -114,7 +116,6 @@ fun PersonScreen(name: String, navigation: PersonNavigation, viewModel: PersonVi
             onStopRenaming = viewModel::stopRenaming,
             onJoin = viewModel::join,
             onDontJoin = viewModel::dontJoin,
-            onUndoPayment = viewModel::undoPayment,
             onMessageShown = viewModel::onMessageShown,
             onRetry = viewModel::retry
         )
@@ -133,15 +134,9 @@ fun PersonContent(
     hasNewName: Boolean = false
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarMessageEffect(
-        message = state.message,
-        snackbarHostState = snackbarHostState,
-        onConsumed = actions.onMessageShown,
-        actionLabel = state.undoable?.let { stringResource(R.string.action_undo) },
-        actionKey = state.undoable,
-        onAction = { state.undoable?.let(actions.onUndoPayment) }
-    )
+    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     val person = state.person
+    TickWhenChanged(person?.name)
 
     Scaffold(
         topBar = {
@@ -173,7 +168,8 @@ fun PersonContent(
                 person == null -> EmptyState(
                     icon = Icons.Default.Handshake,
                     title = stringResource(R.string.person_gone_title, state.name),
-                    message = stringResource(R.string.person_gone_message)
+                    message = stringResource(R.string.person_gone_message),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
                 )
 
                 else -> MoneyList {

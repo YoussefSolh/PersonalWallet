@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,8 +42,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
-import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListViewModel
@@ -82,11 +81,7 @@ fun CategoryListContent(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
-    val view = LocalView.current
-    val deleteWithTick = { categoryId: String ->
-        view.confirmTick()
-        onDelete(categoryId)
-    }
+    TickWhenChanged(if (state.isLoading) null else state.expense.size + state.income.size)
 
     Scaffold(
         topBar = {
@@ -117,8 +112,8 @@ fun CategoryListContent(
                     // Room at the bottom so the last category is not hidden behind the button
                     contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
                 ) {
-                    categorySection(R.string.categories_expense, expense, onEdit, deleteWithTick)
-                    categorySection(R.string.categories_income, income, onEdit, deleteWithTick)
+                    categorySection(R.string.categories_expense, expense, onEdit, onDelete)
+                    categorySection(R.string.categories_income, income, onEdit, onDelete)
                 }
             }
         }

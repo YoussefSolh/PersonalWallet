@@ -53,10 +53,8 @@
     <string name="person_payment_preview">इससे क्या चुकता होगा</string>
     <string name="person_payment_order">जिसकी चुकाने की तारीख पहले है, वह पहले चुकता होगा।</string>
     <string name="person_payment_left">%1$s बाकी रहेंगे</string>
-    <string name="person_payment_undo_failed">भुगतान वापस नहीं लिया जा सका।</string>
 
     <!-- After "Undo" for a payment that was deleted -->
-    <string name="debt_payment_restore_failed">डिलीट किया गया भुगतान वापस नहीं लाया जा सका।</string>
 
     <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
     <string name="settle_up">हिसाब बराबर करें</string>

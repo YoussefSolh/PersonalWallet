@@ -123,7 +123,7 @@ fine, but it should be made on purpose.
 
 - **A form asks before it is closed** only when something the user has entered would be lost. What
   the app has filled in is no change, and neither is something that is as it was again. A dialog
-  with something typed in it asks the same after Back and after a tap beside it; its button
+  with something typed in it asks the same after Back, and a tap beside it does nothing; its button
   "Cancel" is an answer already.
 - **After a break** in which Android closed the app, a form puts back only what the user had
   changed. For everything else it shows what holds now.
