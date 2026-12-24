@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.left.LeftOverview
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.compare.CompareActions
@@ -48,6 +49,10 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsContent
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
 import com.youssefsolh.personalwallet.presentation.home.TransactionsContent
+import com.youssefsolh.personalwallet.presentation.left.LeftActions
+import com.youssefsolh.personalwallet.presentation.left.LeftCard
+import com.youssefsolh.personalwallet.presentation.left.LeftContent
+import com.youssefsolh.personalwallet.presentation.left.LeftUiState
 import com.youssefsolh.personalwallet.presentation.planning.PlanningContent
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
 import com.youssefsolh.personalwallet.presentation.ui.chart.IncomeExpenseChart
@@ -74,6 +79,7 @@ import com.youssefsolh.personalwallet.screenshot.CompareSamples
 import com.youssefsolh.personalwallet.screenshot.DeletedSamples
 import com.youssefsolh.personalwallet.screenshot.GoalSampleData
 import com.youssefsolh.personalwallet.screenshot.HomeSamples
+import com.youssefsolh.personalwallet.screenshot.LeftSamples
 import com.youssefsolh.personalwallet.screenshot.PlanningSampleData
 import com.youssefsolh.personalwallet.screenshot.SampleData
 import com.youssefsolh.personalwallet.screenshot.TimesSamples
@@ -151,6 +157,13 @@ class HiddenAmountsTest {
     private val screens: Map<String, @Composable () -> Unit> = mapOf(
         "Home" to { Home(HomeSamples.home) },
         "Home with everything" to { Home(HomeSamples.homeFull) },
+        "The card about pay day" to {
+            Column {
+                listOf(LeftSamples.left, LeftSamples.missing).forEach { LeftCard(it, onOpen = {}, onPayDayChosen = {}, onDismiss = {}) }
+            }
+        },
+        "What is left until pay day" to { Left(LeftSamples.left) },
+        "What is missing until pay day" to { Left(LeftSamples.missing) },
         "Transactions" to { Transactions(HomeSamples.transactionsTab) },
         "What a search finds" to { Transactions(HomeSamples.found) },
         "An expense" to { Details("shop") },
@@ -192,6 +205,9 @@ class HiddenAmountsTest {
 
     @Composable
     private fun Home(state: HomeUiState) = HomeContent(state, HomeActions(), TransactionActions())
+
+    @Composable
+    private fun Left(overview: LeftOverview) = LeftContent(LeftUiState(overview), LeftActions(), onNavigateBack = {})
 
     @Composable
     private fun Transactions(state: TransactionSearchState) =
@@ -369,7 +385,8 @@ class HiddenAmountsTest {
             """$MONTH \d{1,2}( – ($MONTH )?\d{1,2})?(, 20\d\d)?""",
             """^20\d\d$""",
             """\d{1,2}:\d{2}""",
-            """\b\d+ (of \d+ done|transactions?|days?|active|settled|finished|more( days?)?)\b""",
+            """Days before pay day: \d+ of \d+""",
+            """\b\d+ (of \d+ done|times?|transactions?|days?|active|settled|finished|more( days?)?)\b""",
             // On the button for the filters
             """^\d$"""
             // The spaces around the dash of a date are narrower than others

@@ -49,6 +49,7 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>A new Home: what you spent this month, what is due soon, and all transactions in a tab of their own.</item>
+        <item>How much is left until pay day, after bills and budgets. Home shows it, and a tap explains it.</item>
         <item>Quicker entries: an amount, a tap on a category and Save. What you enter often is suggested.</item>
         <item>Any currency of the world. Find it by name, code or country.</item>
         <item>Savings goals: put money aside for something and see how much is still missing.</item>
