@@ -242,7 +242,7 @@
     <string name="transaction_load_failed">Не удалось загрузить операцию.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Перевод</string>
+    <string name="transfer_title">Перевести деньги</string>
     <string name="transfer_from_label">Из кошелька</string>
     <string name="transfer_to_label">В кошелёк</string>
     <string name="transfer_received_label">Полученная сумма</string>
@@ -572,7 +572,12 @@
     <string name="recurring_load_failed">Не удалось загрузить регулярные операции.</string>
     <string name="recurring_add">Добавить регулярную операцию</string>
     <string name="recurring_backlog_title">Добавить прошлые операции?</string>
-    <string name="recurring_backlog_message">Выбранная дата уже прошла. Сколько операций будет добавлено сразу за прошедшие даты: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">Выбранная дата уже прошла, поэтому сразу будет добавлена %1$d операция.</item>
+        <item quantity="few">Выбранная дата уже прошла, поэтому сразу будут добавлены %1$d операции, по одной за каждую дату с тех пор.</item>
+        <item quantity="many">Выбранная дата уже прошла, поэтому сразу будет добавлено %1$d операций, по одной за каждую дату с тех пор.</item>
+        <item quantity="other">Выбранная дата уже прошла, поэтому сразу будет добавлено %1$d операции, по одной за каждую дату с тех пор.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Добавить</string>
     <string name="recurring_edit">Изменить регулярную операцию</string>
     <string name="recurring_submit">Добавить</string>

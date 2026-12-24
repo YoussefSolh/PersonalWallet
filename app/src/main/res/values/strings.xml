@@ -582,7 +582,10 @@
     <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
     <string name="recurring_add">Add recurring transaction</string>
     <string name="recurring_backlog_title">Add past transactions?</string>
-    <string name="recurring_backlog_message">The date you chose is in the past. Transactions that are added right away for the dates since then: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">The date you chose has passed, so %1$d transaction is added right away.</item>
+        <item quantity="other">The date you chose has passed, so %1$d transactions are added right away, one for each date since then.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Add them</string>
     <string name="recurring_edit">Edit recurring transaction</string>
     <string name="recurring_submit">Add</string>

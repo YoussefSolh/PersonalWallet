@@ -150,7 +150,7 @@
     <string name="notice_bills_title">Factures à traiter : %1$d</string>
     <string name="notice_bills_text">La plus ancienne depuis le %1$s</string>
     <string name="notice_bill_action">Ajouter ou ignorer</string>
-    <string name="notice_bills_action">Afficher</string>
+    <string name="notice_bills_action">Voir</string>
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>

@@ -569,7 +569,11 @@
     <string name="recurring_load_failed">Impossible de charger vos transactions récurrentes.</string>
     <string name="recurring_add">Ajouter une transaction récurrente</string>
     <string name="recurring_backlog_title">Ajouter les transactions passées ?</string>
-    <string name="recurring_backlog_message">La date choisie est passée. Transactions ajoutées immédiatement pour les échéances écoulées depuis : %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">La date choisie est passée, %1$d transaction est donc ajoutée tout de suite.</item>
+        <item quantity="many">La date choisie est passée, %1$d de transactions sont donc ajoutées tout de suite, une pour chaque date depuis.</item>
+        <item quantity="other">La date choisie est passée, %1$d transactions sont donc ajoutées tout de suite, une pour chaque date depuis.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Les ajouter</string>
     <string name="recurring_edit">Modifier la transaction récurrente</string>
     <string name="recurring_submit">Ajouter</string>

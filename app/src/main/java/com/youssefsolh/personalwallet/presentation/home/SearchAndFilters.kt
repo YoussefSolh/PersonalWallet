@@ -58,6 +58,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionSums
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
@@ -295,7 +296,8 @@ fun FilterSheetContent(
                 onClick = { onFiltersChanged(filters.copy(type = null)) },
                 label = stringResource(R.string.filter_all)
             )
-            TransactionType.entries.forEach { type ->
+            // In the order of the form
+            ENTRY_TYPES.forEach { type ->
                 ChoiceChip(
                     selected = filters.type == type,
                     onClick = { onFiltersChanged(filters.withType(type, state.categories)) },

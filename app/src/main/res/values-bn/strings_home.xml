@@ -27,6 +27,10 @@
     <string name="home_latest">সাম্প্রতিক লেনদেন</string>
     <string name="home_first_title">আপনার প্রথম খরচ লিখুন</string>
     <string name="home_first_message">শুধু পরিমাণ আর কীসের জন্য খরচ, এটুকু লিখলেই হবে। কয়েক দিন পর এখানেই দেখতে পাবেন আপনার টাকা কোথায় যাচ্ছে।</string>
+    <string name="home_first_balance">এখন কত টাকা আছে লিখুন</string>
+    <string name="notice_below_zero_title">“%1$s”-এর ব্যালেন্স শূন্যের নিচে</string>
+    <string name="notice_below_zero_text">আপনার প্রথম লেনদেনের আগে এতে টাকা থাকলে, এখন কত আছে তা লিখুন।</string>
+    <string name="notice_below_zero_action">ব্যালেন্স লিখুন</string>
     <string name="cd_notice_close">এই বার্তা বন্ধ করুন</string>
 
     <!-- Whether a wallet counts in the total balance -->

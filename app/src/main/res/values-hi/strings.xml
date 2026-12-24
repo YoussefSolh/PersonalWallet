@@ -566,7 +566,10 @@
     <string name="recurring_load_failed">आपके नियमित लेन-देन लोड नहीं हो सके।</string>
     <string name="recurring_add">नियमित लेन-देन जोड़ें</string>
     <string name="recurring_backlog_title">पिछले लेन-देन जोड़ें?</string>
-    <string name="recurring_backlog_message">आपकी चुनी हुई तारीख बीत चुकी है। तब से अब तक की तारीखों के लिए तुरंत जोड़े जाने वाले लेन-देन: %1$d।</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">आपकी चुनी हुई तारीख बीत चुकी है, इसलिए %1$d लेन-देन अभी जुड़ जाएगा।</item>
+        <item quantity="other">आपकी चुनी हुई तारीख बीत चुकी है, इसलिए %1$d लेन-देन अभी जुड़ जाएँगे, तब से अब तक की हर तारीख के लिए एक।</item>
+    </plurals>
     <string name="recurring_backlog_confirm">जोड़ें</string>
     <string name="recurring_edit">नियमित लेन-देन में बदलाव करें</string>
     <string name="recurring_submit">जोड़ें</string>

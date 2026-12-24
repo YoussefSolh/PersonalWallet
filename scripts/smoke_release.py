@@ -27,7 +27,8 @@ def main(apk):
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
-        tap("Create wallet")
+        # The title of the form says the same; the button is the last one with these words
+        tap("Add wallet")
         look_for("Pocket", scroll=True)
         print("Created a wallet. Restarting the app.")
 

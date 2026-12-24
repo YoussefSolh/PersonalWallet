@@ -129,12 +129,13 @@ class PhotoStore(private val folder: File, private val create: (File) -> FileOut
     }
 }
 
-/** What the user can do something about, a full phone, under its own name. Java only says so in the text of the exception. */
-internal fun Exception.orStorageFull(): Exception {
-    val isFull = generateSequence<Throwable>(this) { it.cause }.any { cause ->
-        cause is SQLiteFullException || STORAGE_FULL.any { it in cause.message.orEmpty() }
-    }
-    return if (isFull) DomainException(DomainError.STORAGE_FULL, "No space left", this) else this
+/** What the user can do something about, a full phone, under its own name. */
+internal fun Exception.orStorageFull(): Exception =
+    if (isStorageFull()) DomainException(DomainError.STORAGE_FULL, "No space left", this) else this
+
+/** Java only says so in the text of the exception. */
+internal fun Throwable.isStorageFull(): Boolean = generateSequence(this) { it.cause }.any { cause ->
+    cause is SQLiteFullException || STORAGE_FULL.any { it in cause.message.orEmpty() }
 }
 
 private val STORAGE_FULL = listOf("ENOSPC", "No space left", "EDQUOT", "quota exceeded")

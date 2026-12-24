@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Metas de poupança</string>
-    <string name="goals_show_all">Todas as metas de poupança</string>
     <string name="goals_put_aside">Guardado</string>
     <string name="goals_empty_title">Nenhuma meta de poupança ainda</string>
     <string name="goals_empty_message">Guarde dinheiro para uma viagem, um celular novo ou um imprevisto. Ele continua contando no saldo total, mas fica separado das suas carteiras do dia a dia.</string>

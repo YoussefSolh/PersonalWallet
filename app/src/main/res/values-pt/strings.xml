@@ -569,7 +569,11 @@
     <string name="recurring_load_failed">Não foi possível carregar suas transações recorrentes.</string>
     <string name="recurring_add">Adicionar transação recorrente</string>
     <string name="recurring_backlog_title">Adicionar transações passadas?</string>
-    <string name="recurring_backlog_message">A data escolhida já passou. Transações que serão adicionadas agora pelas datas desde então: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">A data escolhida já passou, por isso %1$d transação é adicionada agora.</item>
+        <item quantity="many">A data escolhida já passou, por isso %1$d de transações são adicionadas agora, uma para cada data desde então.</item>
+        <item quantity="other">A data escolhida já passou, por isso %1$d transações são adicionadas agora, uma para cada data desde então.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Adicionar</string>
     <string name="recurring_edit">Editar transação recorrente</string>
     <string name="recurring_submit">Adicionar</string>
