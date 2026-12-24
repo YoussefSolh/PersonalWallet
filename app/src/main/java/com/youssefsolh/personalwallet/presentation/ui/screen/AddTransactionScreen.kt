@@ -109,7 +109,10 @@ fun AddTransactionScreen(
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
     onUntouchedChanged: (Boolean) -> Unit = {},
-    viewModel: AddTransactionViewModel = hiltViewModel()
+    viewModel: AddTransactionViewModel = hiltViewModel(),
+    photos: @Composable (recordId: String) -> Unit = { recordId ->
+        RecordPhotos(recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
+    }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
@@ -160,11 +163,7 @@ fun AddTransactionScreen(
         onNavigateBack = onNavigateBack,
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
-        photos = {
-            if (shown.recordId.isNotEmpty()) {
-                RecordPhotos(shown.recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
-            }
-        }
+        photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
     )
 }
 

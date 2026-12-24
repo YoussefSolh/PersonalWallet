@@ -113,7 +113,9 @@ class EntryFormTest {
                     transactionId = transactionId,
                     newCategoryId = newCategory,
                     onNewCategoryUsed = { newCategory = null },
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    // They have a view model of their own, and tests of their own
+                    photos = {}
                 )
             }
         }
