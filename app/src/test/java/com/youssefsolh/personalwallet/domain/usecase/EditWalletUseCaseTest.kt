@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -80,6 +81,16 @@ class EditWalletUseCaseTest {
         assertTrue(result.isFailure)
         assertEquals("USD", store.wallets.getValue("w").currency)
         assertEquals(0, BigDecimal("99").compareTo(store.balanceOf("w")))
+    }
+
+    @Test
+    fun `whether the wallet counts in the total changes only when it is said`() = runTest {
+        edit("w", "w", null, "USD", isInTotal = false).getOrThrow()
+        assertFalse(store.wallets.getValue("w").isInTotal)
+
+        edit("w", "Renamed", null, "USD").getOrThrow()
+        assertFalse(store.wallets.getValue("w").isInTotal)
+        assertTrue(store.transactions.isEmpty())
     }
 
     @Test

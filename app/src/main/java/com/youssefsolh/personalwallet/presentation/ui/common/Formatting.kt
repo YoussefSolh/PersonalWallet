@@ -32,6 +32,12 @@ fun formatList(names: List<String>, locale: Locale = formatLocale()): String =
         names.joinToString(", ")
     }
 
+/**
+ * A name that keeps its own direction and does not change that of what is beside it. Two Latin names in
+ * an Arabic line, for example, would otherwise be read from the left, against the arrow between them.
+ */
+fun ownDirection(name: String): String = "\u2068$name\u2069"
+
 /** A date like "Dec 23, 2026" in en-US, or "23.12.2026" in de-DE. */
 fun formatDate(millis: Long, locale: Locale = formatLocale()): String =
     DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(millis))

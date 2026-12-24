@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.testutil.finish
@@ -57,6 +58,7 @@ class StartupViewModelTest {
     private val preferences: UserPreferences = mockk(relaxed = true)
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val exports: CsvExporter = mockk(relaxed = true)
+    private val checkData: CheckDataUseCase = mockk()
     private val chores = ChoreSignal()
     private val opener: DatabaseOpener = mockk(relaxed = true)
     private val crashNotes: CrashNotes = mockk(relaxed = true)
@@ -69,6 +71,7 @@ class StartupViewModelTest {
         coEvery { owner.id() } returns "guest_1"
         coEvery { setUp.isNeeded() } returns false
         coEvery { addDue(any()) } returns Result.success(0)
+        coEvery { checkData(any()) } returns Result.success(Unit)
         every { preferences.autoRates } returns flowOf(false)
         every { preferences.ratesTriedAt } returns flowOf(null)
     }
@@ -83,8 +86,8 @@ class StartupViewModelTest {
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
-            opener, crashNotes, photos
+            database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores,
+            mockk(relaxed = true), opener, crashNotes, photos
         )
         viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
@@ -211,6 +214,16 @@ class StartupViewModelTest {
         coEvery { addDue(any()) } returns Result.success(1)
         start()
         runBlocking { withTimeout(WAIT) { chores.finished.first { it == 1 } } }
+    }
+
+    @Test
+    fun `the data is checked, and a check that fails does not keep the rest from running`() {
+        coEvery { checkData(any()) } returns Result.failure(IllegalStateException("disk"))
+        every { preferences.autoRates } returns flowOf(true)
+        coEvery { updateRates(any()) } returns Result.success(mockk())
+        start()
+        coVerify(timeout = WAIT) { checkData(any()) }
+        coVerify(timeout = WAIT) { updateRates(any()) }
     }
 
     @Test

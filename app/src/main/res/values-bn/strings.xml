@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">হোম</string>
     <string name="nav_reports">রিপোর্ট</string>
-    <string name="nav_debts">ধার-দেনা</string>
     <string name="nav_settings">সেটিংস</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">এখনও কোনো ওয়ালেট নেই</string>
     <string name="dashboard_empty_message">টাকার হিসাব রাখা শুরু করতে আপনার প্রথম ওয়ালেট তৈরি করুন।</string>
     <string name="dashboard_load_failed">আপনার ওয়ালেটগুলো লোড করা যায়নি।</string>
-    <string name="wallet_row_description">%1$s, %2$s, ব্যালেন্স %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">ধার দেওয়া</string>
@@ -201,12 +199,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">%1$s-এ ট্রান্সফার</string>
-    <string name="transaction_transfer_from">%1$s থেকে ট্রান্সফার</string>
     <string name="transaction_settlement_of">ধার মেটানো: %1$s</string>
     <string name="transaction_debt_open">ধার</string>
     <string name="transaction_debt_settled">ধার, মেটানো হয়েছে</string>
-    <string name="transaction_delete_title">লেনদেন মুছবেন?</string>
-    <string name="transaction_delete_message">ওয়ালেটের ব্যালেন্স আপডেট হবে।</string>
     <string name="transaction_deleted">লেনদেন মোছা হয়েছে</string>
     <string name="transaction_undo_failed">লেনদেনটি ফিরিয়ে আনা যায়নি।</string>
     <string name="transaction_delete_failed">লেনদেনটি মোছা যায়নি।</string>
@@ -306,10 +301,6 @@
 
     <!-- Debts -->
     <string name="debts_title">ধার-দেনা</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">আপনার ওয়ালেটগুলোর মধ্যে %1$dটি ধার</item>
-        <item quantity="other">আপনার ওয়ালেটগুলোর মধ্যে %1$dটি ধার</item>
-    </plurals>
     <string name="debts_untitled">ধার</string>
     <string name="debts_route">%1$s থেকে %2$s-এ</string>
     <string name="debts_received">%1$s পাওয়া গেছে</string>
@@ -334,8 +325,6 @@
     <!-- Settings -->
     <string name="settings_title">সেটিংস</string>
     <string name="settings_section_money">টাকাপয়সা</string>
-    <string name="settings_budgets_hint">ক্যাটাগরির জন্য মাসিক সীমা ঠিক করুন</string>
-    <string name="settings_recurring_hint">ভাড়া, বেতন ও নিয়মিত হওয়া অন্যান্য লেনদেন</string>
     <string name="settings_section_app">অ্যাপ</string>
     <string name="settings_section_data">ডেটা</string>
     <string name="settings_section_about">অ্যাপ সম্পর্কে</string>
@@ -579,7 +568,6 @@
     <string name="budget_delete_failed">বাজেটটি মোছা যায়নি।</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">নিয়মিত লেনদেন</string>
     <string name="recurring_empty_title">এখনও কোনো নিয়মিত লেনদেন নেই</string>
     <string name="recurring_load_failed">আপনার নিয়মিত লেনদেনগুলো লোড করা যায়নি।</string>
     <string name="recurring_add">নিয়মিত লেনদেন যোগ করুন</string>

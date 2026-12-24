@@ -52,6 +52,24 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Home and lists
+
+- **Home answers questions**, and a part that has nothing to say is not there. There is one notice
+  at a time; one that was closed comes back only for a new reason.
+- **The total** says which wallets are not in it: those the user leaves out, and those in a
+  currency without an exchange rate.
+- **"This month"** runs from the day the user's month starts on. It is compared with the same whole
+  days of the month before, today included, on Home and in Reports alike.
+- **A day's total** is what the lines with a sign in front add up to. A transfer only moves money,
+  so it has no sign and is not in it, except in the list of one wallet. There is no total where it
+  could be wrong: when some of the day is not loaded yet, or an amount has no exchange rate.
+- **The list behind a number** in a report or a budget shows just what the number counts, without
+  balance adjustments and debts. It is a screen of its own, so Back leads to the number.
+- **Deleting a transaction** does not ask first, because it can be undone.
+- **The balance check** runs about once a month. It never changes a balance: the user says which of
+  the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
+  app looks again every week.
+
 ## Data and copies
 
 - **The database is encrypted**, with a random key that Android's key store protects. Android's

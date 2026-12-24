@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,6 +55,8 @@ import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
 import com.youssefsolh.personalwallet.presentation.help.rememberContact
 import com.youssefsolh.personalwallet.presentation.planning.MonthStartSetting
+import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -67,10 +68,9 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 
 /** What the settings screen can ask for. */
 class SettingsActions(
+    val onNavigateBack: () -> Unit = {},
     val onOpenCategories: () -> Unit = {},
     val onOpenCurrencies: () -> Unit = {},
-    val onOpenBudgets: () -> Unit = {},
-    val onOpenRecurring: () -> Unit = {},
     val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
@@ -91,10 +91,9 @@ private enum class SettingsDialog { LANGUAGE, THEME, DELETE_DATA }
 
 @Composable
 fun SettingsScreen(
+    onNavigateBack: () -> Unit,
     onNavigateToCategories: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
-    onNavigateToBudgets: () -> Unit,
-    onNavigateToRecurring: () -> Unit,
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToImport: () -> Unit,
@@ -127,10 +126,9 @@ fun SettingsScreen(
         // Changing it rebuilds the activity, so it need not be watched
         language = remember { AppLanguage.current() },
         actions = SettingsActions(
+            onNavigateBack = onNavigateBack,
             onOpenCategories = onNavigateToCategories,
             onOpenCurrencies = onNavigateToCurrencies,
-            onOpenBudgets = onNavigateToBudgets,
-            onOpenRecurring = onNavigateToRecurring,
             onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
             onOpenImport = onNavigateToImport,
@@ -186,7 +184,12 @@ fun SettingsContent(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = { BackButton(actions.onNavigateBack) }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -195,16 +198,6 @@ fun SettingsContent(
                 .verticalScroll(rememberScrollState())
         ) {
             SettingsSection(stringResource(R.string.settings_section_money))
-            SettingsRow(
-                title = stringResource(R.string.budgets_title),
-                subtitle = stringResource(R.string.settings_budgets_hint),
-                onClick = actions.onOpenBudgets
-            )
-            SettingsRow(
-                title = stringResource(R.string.recurring_title),
-                subtitle = stringResource(R.string.settings_recurring_hint),
-                onClick = actions.onOpenRecurring
-            )
             SettingsRow(
                 title = stringResource(R.string.settings_categories),
                 subtitle = stringResource(R.string.settings_categories_hint),

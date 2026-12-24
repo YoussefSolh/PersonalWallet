@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">Today</string>
-    <string name="entry_yesterday">Yesterday</string>
     <string name="entry_more_categories">More</string>
-    <string name="entry_repeat">Repeat</string>
     <string name="entry_repeated">This is a copy with today\'s date. The original stays as it is.</string>
     <string name="entry_no_wallet_title">Add a wallet first</string>
     <string name="entry_no_wallet_message">Every transaction belongs to a wallet, such as your cash or a bank account.</string>

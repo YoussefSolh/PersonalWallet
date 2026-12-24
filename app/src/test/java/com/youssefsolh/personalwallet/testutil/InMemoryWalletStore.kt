@@ -6,7 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.TransactionAmount
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
@@ -97,21 +98,14 @@ class InMemoryWalletStore {
         override suspend fun getAllTransactions(): Flow<List<Transaction>> = flowOf(active())
         override suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>> =
             flowOf(active().filter { it.fromWalletId == walletId || it.toWalletId == walletId })
-        override suspend fun getTransactionsByWalletFiltered(
-            walletId: String,
-            type: TransactionType?,
-            categoryId: String?,
-            startDate: Long?,
-            endDate: Long?,
-            searchQuery: String?,
-            limit: Int?
-        ): Flow<List<Transaction>> = getTransactionsByWallet(walletId)
-        override suspend fun search(
-            type: TransactionType?,
-            startDate: Long?,
-            searchQuery: String?,
-            limit: Int?
-        ): Flow<List<Transaction>> = getAllTransactions()
+        override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> =
+            flowOf(active().filter(filter::matches).sortedByDescending { it.timestamp }.take(limit ?: Int.MAX_VALUE))
+        override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> =
+            flowOf(
+                active().filter(filter::matches).map {
+                    TransactionAmount(it.type, it.amount, it.fromWalletId, it.toWalletId, it.originalCurrency, it.destinationAmount)
+                }
+            )
         override suspend fun hasTransactions(walletId: String): Boolean =
             active().any { it.fromWalletId == walletId || it.toWalletId == walletId }
         override suspend fun getTransactionById(id: String): Transaction? = transactions[id]?.takeIf { !it.isDeleted }

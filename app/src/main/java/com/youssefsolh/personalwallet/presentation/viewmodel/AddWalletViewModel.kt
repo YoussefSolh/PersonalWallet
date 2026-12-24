@@ -84,7 +84,8 @@ class AddWalletViewModel @Inject constructor(
                     "balance" to it.balance.takeIf { text -> text != loadedBalance },
                     "currency" to it.currencyCode,
                     "rate" to it.newCurrency?.rate?.text,
-                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString()
+                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
+                    "inTotal" to it.isInTotal.toString()
                 )
             }
         }
@@ -97,7 +98,8 @@ class AddWalletViewModel @Inject constructor(
                 name = form["name"].orEmpty(),
                 balance = form["balance"] ?: it.balance,
                 currencyCode = form["currency"] ?: it.currencyCode,
-                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"])
+                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"]),
+                isInTotal = form["inTotal"]?.toBoolean() ?: it.isInTotal
             )
         }
     }
@@ -130,7 +132,8 @@ class AddWalletViewModel @Inject constructor(
                         name = wallet.name,
                         balance = balance,
                         currencyCode = wallet.currency,
-                        currencyLocked = locked
+                        currencyLocked = locked,
+                        isInTotal = wallet.isInTotal
                     )
                 }
                 restoreForm()
@@ -177,6 +180,8 @@ class AddWalletViewModel @Inject constructor(
 
     private fun updateNewCurrency(change: (NewCurrency) -> NewCurrency) =
         _uiState.update { it.copy(newCurrency = it.newCurrency?.let(change)) }
+
+    fun onInTotalChanged(isInTotal: Boolean) = _uiState.update { it.copy(isInTotal = isInTotal) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -225,9 +230,14 @@ class AddWalletViewModel @Inject constructor(
                 // It stays in the app even when the wallet cannot be saved: then it can be chosen again
                 if (newCurrency != null) add(newCurrency.toCurrency(now = System.currentTimeMillis()))
                 if (id != null) {
-                    editWalletUseCase(id, name, balance, currencyCode).getOrThrow()
+                    editWalletUseCase(id, name, balance, currencyCode, state.isInTotal).getOrThrow()
                 } else {
-                    createWalletUseCase(name = name, initialBalance = balance ?: BigDecimal.ZERO, currency = currencyCode)
+                    createWalletUseCase(
+                        name = name,
+                        initialBalance = balance ?: BigDecimal.ZERO,
+                        currency = currencyCode,
+                        isInTotal = state.isInTotal
+                    )
                 }
             }
             result.fold(
@@ -263,6 +273,8 @@ data class AddWalletUiState(
     val newCurrency: NewCurrency? = null,
     /** True when the wallet has transactions, so its currency can't change. */
     val currencyLocked: Boolean = false,
+    /** Whether the wallet counts in the total balance. */
+    val isInTotal: Boolean = true,
     val nameError: UiText? = null,
     val balanceError: UiText? = null,
     val currencyError: UiText? = null,

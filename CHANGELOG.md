@@ -7,6 +7,14 @@ What each version means for the people who use the app. The form follows
 
 ### Added
 
+- Home shows what you spent this month compared with the same days of last month, budgets that are
+  nearly used up, what is due in the next seven days, and your latest transactions.
+- A tab for all transactions. Search and filters also find categories and wallets, and show what the
+  transactions found add up to.
+- A transaction can be repeated.
+- In reports a category opens up into its subcategories, and each number leads to its transactions.
+- A wallet can be left out of the total. Wallets without an exchange rate are named under it.
+- About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
   files of ten other apps, and shows everything before it is added. The last import can be undone.
 - An expense takes an amount, a tap on a category and Done. The form opens with today's date, the
@@ -18,15 +26,15 @@ What each version means for the people who use the app. The form follows
   subcategories become main ones.
 - Categories can be searched, and stand in the order of your language with the most used ones first.
 - "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
-- Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
-  its exchange rate from the internet, from you, or none for now.
-- The symbol and the number of decimals of a currency can be changed.
 - A first screen that suggests the currency of your country. "Start" creates a first wallet, or
   you restore a backup right there.
 - Google Drive is connected when you want backups there, and can be disconnected again.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
   as spent.
+- Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
+  its exchange rate from the internet, from you, or none for now.
+- The symbol and the number of decimals of a currency can be changed.
 - Your month can start on any day, on your pay day for example.
 - Budgets for everything you spend, for a week or for two weeks, and budgets that carry over what
   is left. Each says how much there is for every day that is left.
@@ -46,6 +54,13 @@ What each version means for the people who use the app. The form follows
 
 ### Changed
 
+- Lists of transactions have one block for each day, with the day's total, and look the same everywhere.
+- A transaction opens with a tap and offers to edit, repeat or delete it. Deleting doesn't ask first
+  any more; it can be undone.
+- Settings are behind the gear on Home. Budgets, recurring transactions and debts are in the new
+  Planning tab. When the phone is turned, the tabs are at the side.
+- Debts with people are kept apart from transfers between your own wallets.
+- Screens change faster.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.

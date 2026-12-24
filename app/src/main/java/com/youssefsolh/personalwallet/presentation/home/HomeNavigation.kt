@@ -1,0 +1,86 @@
+package com.youssefsolh.personalwallet.presentation.home
+
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
+import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
+import com.youssefsolh.personalwallet.presentation.navigation.TransactionsRoute
+import com.youssefsolh.personalwallet.presentation.navigation.from
+import com.youssefsolh.personalwallet.presentation.navigation.openTab
+import kotlinx.serialization.Serializable
+
+/** The transactions behind a number: those of a type, a category and a stretch of time, as far as they are given. */
+@Serializable
+data class TransactionListRoute(
+    /** Name of the type. */
+    val type: String? = null,
+    val categoryId: String? = null,
+    /** Only what was booked on the category itself, not on the ones below it. */
+    val withoutSubcategories: Boolean = false,
+    /** The first and the last moment. */
+    val start: Long? = null,
+    val end: Long? = null
+) {
+    internal fun toFilters() = ListFilters(
+        type = type?.let { TransactionType.valueOf(it) },
+        period = if (start != null && end != null) TransactionPeriod.CUSTOM else TransactionPeriod.ALL,
+        days = if (start != null && end != null) ReportBuckets.Range(start, end) else null,
+        categoryId = categoryId,
+        withoutSubcategories = withoutSubcategories,
+        // A number comes from a report or a budget, and both count the same
+        onlyInReports = true
+    )
+}
+
+/** Wallets whose balance is not what their history adds up to. */
+@Serializable
+data object BalanceCheckRoute
+
+/** Home, the list of all transactions, and what opens from them. */
+fun NavGraphBuilder.homeScreens(navController: NavHostController) {
+    composable<HomeRoute> { entry ->
+        HomeScreen(
+            onOpen = navController.opener(entry),
+            onOpenTab = { tab -> navController.from(entry) { openTab(tab) } },
+            onEdit = navController.editor(entry),
+            onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+            onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
+        )
+    }
+
+    composable<TransactionsRoute> { entry ->
+        TransactionsScreen(
+            onAdd = { navController.from(entry) { navigate(AddTransactionRoute()) } },
+            onEdit = navController.editor(entry),
+            onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+            onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
+        )
+    }
+
+    composable<TransactionListRoute> { entry ->
+        TransactionsScreen(
+            initial = entry.toRoute<TransactionListRoute>().toFilters(),
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onEdit = navController.editor(entry),
+            onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+            onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
+        )
+    }
+
+    composable<BalanceCheckRoute> { entry ->
+        BalanceCheckScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+    }
+}
+
+private fun NavHostController.opener(entry: NavBackStackEntry): (Any) -> Unit =
+    { route -> from(entry) { navigate(route) } }
+
+private fun NavHostController.editor(entry: NavBackStackEntry): (String, String) -> Unit =
+    { walletId, transactionId -> from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) } }

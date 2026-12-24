@@ -1,0 +1,194 @@
+package com.youssefsolh.personalwallet.presentation.home
+
+import android.content.ComponentName
+import android.content.Intent
+import androidx.annotation.StringRes
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
+import com.youssefsolh.personalwallet.MainActivity
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.WalletApplication
+import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.dataStore
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+
+/**
+ * One transaction on its way through the whole app: Home, the tabs, the details and the reports. The
+ * parts are tested one by one elsewhere; this is about how they fit together, on a real database that
+ * is only not encrypted.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(application = WalletApplication::class, qualifiers = "w360dp-h1200dp-xhdpi")
+class HomeFlowTest {
+
+    @get:Rule
+    val rule = createEmptyComposeRule()
+
+    private val app: WalletApplication = ApplicationProvider.getApplicationContext()
+    private val database = WalletDatabase.buildDatabase(app)
+    private lateinit var activity: ActivityController<MainActivity>
+
+    @Before
+    fun openTheAppWithOneTransaction() {
+        mockkObject(DatabaseModule, WorkManager.Companion)
+        every { DatabaseModule.provideWalletDatabase(any()) } returns database
+        // On a phone it is started by a provider, and there is none in these tests
+        every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
+        runBlocking {
+            UserPreferences(app, app.dataStore).setAppLockEnabled(false)
+            app.dataStore.edit { it[stringPreferencesKey("data_owner")] = OWNER }
+            database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
+            database.walletDao().insertWallet(
+                Wallet(id = "pocket", name = "Pocket", balance = BigDecimal("74.50"), openingBalance = BigDecimal("100")).toEntity(OWNER)
+            )
+            database.transactionDao().insertTransaction(
+                Transaction(
+                    id = "shop", amount = BigDecimal("25.50"), type = TransactionType.EXPENSE, description = "Weekly shop",
+                    categoryId = "expense_groceries", fromWalletId = "pocket", toWalletId = null
+                ).toEntity(OWNER)
+            )
+        }
+        activity = Robolectric.buildActivity(
+            MainActivity::class.java, Intent.makeMainActivity(ComponentName(app, MainActivity::class.java))
+        ).setup()
+    }
+
+    @After
+    fun close() {
+        activity.close()
+        unmockkObject(DatabaseModule, WorkManager.Companion)
+    }
+
+    private fun name(@StringRes id: Int): String = app.getString(id)
+
+    /** A line of a list, by a part of what a screen reader says for it. */
+    private fun line(text: String) = hasContentDescription(text, substring = true) and hasClickAction()
+
+    private fun button(@StringRes id: Int) = (hasText(name(id)) or hasContentDescription(name(id))) and hasClickAction()
+
+    private fun waitFor(matcher: SemanticsMatcher) = rule.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)
+
+    private fun tap(matcher: SemanticsMatcher) {
+        waitFor(matcher)
+        rule.onNode(matcher).performClick()
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `a transaction that was deleted by mistake comes back, and so does the balance`() {
+        waitFor(line("$74.50"))
+        tap(line("Weekly shop"))
+        tap(button(R.string.action_delete))
+
+        waitFor(hasText(name(R.string.transaction_deleted)))
+        waitFor(line("$100.00"))
+        // It was the only one
+        waitFor(hasText(name(R.string.home_first_title)))
+
+        tap(button(R.string.action_undo))
+        waitFor(line("Weekly shop"))
+        waitFor(line("$74.50"))
+    }
+
+    @Test
+    fun `what is entered from Home is there at once, undone or repeated with a tap`() {
+        tap(button(R.string.action_add))
+        // The form has found the wallet by itself
+        val amount = hasSetTextAction() and hasText(name(R.string.transaction_amount_label))
+        waitFor(amount)
+        rule.onNode(amount).performTextInput("4.5")
+        tap(button(R.string.action_save))
+        waitFor(line("$4.50"))
+        waitFor(line("$70.00"))
+
+        tap(button(R.string.action_undo))
+        waitFor(line("$74.50"))
+
+        tap(line("Weekly shop"))
+        tap(button(R.string.action_repeat))
+        waitFor(hasSetTextAction() and hasText("25.5", substring = true))
+        tap(button(R.string.action_save))
+        waitFor(line("$49.00"))
+        rule.waitUntilNodeCount(line("Weekly shop"), 2, TIMEOUT_MS)
+    }
+
+    @Test
+    fun `the search and the list behind a number in the report find it, too`() {
+        tap(button(R.string.wallet_transactions))
+        waitFor(line("Weekly shop"))
+        tap(button(R.string.action_search))
+        waitFor(hasSetTextAction())
+        rule.onNode(hasSetTextAction()).performTextInput("weekly")
+        waitFor(hasText("1 transaction") and hasText("Out $25.50"))
+
+        tap(button(R.string.nav_reports))
+        val groceries = hasText(name(R.string.category_expense_groceries)) and hasClickAction()
+        waitFor(groceries)
+        rule.onNode(groceries).performScrollTo().performClick()
+        waitFor(hasText("1 transaction") and hasText("Out $25.50"))
+        waitFor(line("Weekly shop"))
+
+        tap(button(R.string.action_back))
+        waitFor(hasText(name(R.string.nav_reports)) and isSelected())
+    }
+
+    @Test
+    fun `the wallet, the plans and the settings are one tap away, and Back leads home`() {
+        val home = hasText(name(R.string.nav_home)) and isSelected()
+        // The line of the wallet
+        tap(line("$74.50"))
+        waitFor(line("Weekly shop"))
+        tap(button(R.string.action_back))
+        waitFor(home)
+
+        tap(button(R.string.nav_settings))
+        waitFor(hasText(name(R.string.settings_section_app)))
+        tap(button(R.string.action_back))
+        waitFor(home)
+
+        tap(button(R.string.planning_title))
+        waitFor(hasText(name(R.string.budgets_title)))
+        activity.get().onBackPressedDispatcher.onBackPressed()
+        waitFor(home)
+    }
+
+    private companion object {
+        const val OWNER = "alex"
+        const val TIMEOUT_MS = 60_000L
+    }
+}
