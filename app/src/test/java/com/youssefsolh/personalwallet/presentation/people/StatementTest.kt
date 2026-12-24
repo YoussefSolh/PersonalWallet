@@ -83,14 +83,14 @@ class StatementTest {
 
             Lent to Sam
             • Dec 30, 2025: ${'$'}200.00
-               Due Apr 4, 2026
+               Due on Apr 4, 2026
                2 earlier payments: ${'$'}30.00
                Paid back on Feb 3, 2026: ${'$'}20.00
                Paid back on Feb 17, 2026: ${'$'}20.00
                Paid back on Mar 3, 2026: ${'$'}20.00
                Open: ${'$'}110.00
             • Feb 13, 2026 · Concert tickets: ${'$'}120.00
-               Due Mar 13, 2026
+               Due on Mar 13, 2026
                Paid back on Mar 10, 2026: ${'$'}45.00
                Open: ${'$'}75.00
             • Mar 12, 2026 · Lunch: ${'$'}15.50

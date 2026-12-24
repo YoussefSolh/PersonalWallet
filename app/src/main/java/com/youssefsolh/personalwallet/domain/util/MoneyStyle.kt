@@ -111,7 +111,7 @@ data class MoneyStyle(
                 RIGHT_TO_LEFT_START + pieces + ISOLATE_END
             }
             else -> {
-                val shownMark = if (mark.any { isRightToLeft(it) }) ownDirection(mark) else mark
+                val shownMark = if (mark.any { it.isRightToLeft() }) ownDirection(mark) else mark
                 when {
                     !symbolFirst -> shownSign + digits + gap + shownMark
                     minusAtNumber -> shownMark + gap + shownSign + digits
@@ -193,9 +193,15 @@ data class MoneyStyle(
         private fun leftToRight(text: String) = LEFT_TO_RIGHT_START + text + ISOLATE_END
 
         private fun ownDirection(text: String) = OWN_DIRECTION_START + text + ISOLATE_END
-
-        private fun isRightToLeft(char: Char): Boolean =
-            char.directionality == CharDirectionality.RIGHT_TO_LEFT ||
-                char.directionality == CharDirectionality.RIGHT_TO_LEFT_ARABIC
     }
+}
+
+/**
+ * A letter of a script such as Arabic or Hebrew. Not by the directionality that Kotlin offers: that
+ * fails for the invisible marks around a text that keeps its own direction, which newer versions of
+ * Java and Android know.
+ */
+internal fun Char.isRightToLeft(): Boolean = when (Character.getDirectionality(this)) {
+    Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> true
+    else -> false
 }

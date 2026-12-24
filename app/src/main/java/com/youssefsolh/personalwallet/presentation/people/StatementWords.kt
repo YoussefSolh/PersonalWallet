@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.util.OpenBalance
 import com.youssefsolh.personalwallet.domain.util.Statement
 import com.youssefsolh.personalwallet.domain.util.StatementDebt
 import com.youssefsolh.personalwallet.domain.util.StatementPart
+import com.youssefsolh.personalwallet.domain.util.isRightToLeft
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import java.math.BigDecimal
@@ -128,17 +129,13 @@ class StatementWords(private val context: Context, private val units: Map<String
      */
     private fun directed(line: String): String = when {
         isRightToLeft -> RIGHT_TO_LEFT_MARK + line
-        hasRightToLeft(line) -> LEFT_TO_RIGHT_MARK + line
+        line.any { it.isRightToLeft() } -> LEFT_TO_RIGHT_MARK + line
         else -> line
     }
 
     /** What the user has written keeps its own direction, and the words around it keep theirs. */
     private fun isolated(written: String): String =
-        if (isRightToLeft || hasRightToLeft(written)) ownDirection(written) else written
-
-    private fun hasRightToLeft(text: String): Boolean = text.any {
-        it.directionality == CharDirectionality.RIGHT_TO_LEFT || it.directionality == CharDirectionality.RIGHT_TO_LEFT_ARABIC
-    }
+        if (isRightToLeft || written.any { it.isRightToLeft() }) ownDirection(written) else written
 
     /** Not with formatMoney, which is for the screens of this phone. Here somebody else has to read the amount. */
     private fun money(amount: BigDecimal, currency: String): String =

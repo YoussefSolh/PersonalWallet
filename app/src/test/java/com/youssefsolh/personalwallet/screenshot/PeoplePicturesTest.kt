@@ -78,7 +78,7 @@ class PeoplePicturesTest : ScreenPictures() {
     // Correcting the name
 
     @Composable
-    private fun Rename(form: RenameForm) = RenameDialogs(form, isBusy = false, actions = PersonActions())
+    private fun Rename(form: RenameForm) = RenameDialogs(form, hasNewName = true, isBusy = false, actions = PersonActions())
 
     @Test
     fun rename() = capture("person_rename") { Rename(PeopleSamples.rename) }
@@ -151,7 +151,9 @@ class PeoplePicturesTest : ScreenPictures() {
 
     @Test
     @Config(qualifiers = "+h1300dp")
-    fun statementAsTextInArabic() = captureArabic("statement_text") { Statement(PeopleSamples.statementInArabic.copy(settledChoice = true)) }
+    fun statementAsTextInArabic() = captureArabic("statement_text") {
+        Statement(PeopleSamples.statementInArabic.copy(settledChoice = true))
+    }
 
     @Test
     @Config(qualifiers = "+h2300dp")

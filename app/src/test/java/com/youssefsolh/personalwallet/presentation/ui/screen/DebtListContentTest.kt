@@ -76,7 +76,7 @@ class DebtListContentTest {
     fun `a single debt says what it was for`() {
         show(DebtUiState(isLoading = false), PeopleSamples.list)
         rule.onNodeWithContentDescription("Omar, Owes you, $15.50, Lunch").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Maya, You owe, $300.00, Due Apr 4, 2026").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Maya, You owe, $300.00, Due on Apr 4, 2026").assertIsDisplayed()
     }
 
     @Test
