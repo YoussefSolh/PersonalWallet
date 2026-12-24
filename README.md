@@ -19,12 +19,15 @@ the app behaves the way it does.
 
 - **Home** answers what you open the app for: how much there is, what you spent this month compared
   with the last one, which budgets are nearly used up, what is due, and what you entered last.
-- **Wallets** in any currency, and their total in the currency you choose.
+- **Wallets** in any currency, and their total in the currency you choose. One can be compared with
+  the balance at the bank or with the cash you counted.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
   expense takes an amount, a tap on a category and Save, and what you enter often is suggested.
-  Saving and deleting can be undone.
-- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due. A
-  bill can ask first, and reminders come if you want them.
+  A transfer can have a fee. Saving and deleting can be undone, and what was deleted can be put back
+  for 30 days.
+- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
+  for good, until a day or a number of times. A bill can ask first, and reminders come if you want
+  them.
 - **Budgets** for a category or for everything you spend, for a month, a week or two weeks, with what
   is left for each day.
 - **Savings goals** with an amount and, if you like, a date. The app says what to put aside each month
@@ -39,10 +42,11 @@ the app behaves the way it does.
   A restore can be undone for 7 days. Google is involved only if you use Drive.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
 - **Export** of transactions to CSV.
-- **Privacy**: app lock with fingerprint, face or the phone's PIN, and a button that deletes all your
-  data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone, and when.
+- **Privacy**: app lock with fingerprint, face or the phone's PIN, an eye that hides all amounts, and
+  a button that deletes all your data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone,
+  and when.
 - **Home-screen widget** with the total balance and a button for a new expense. It shows no amount
-  while app lock is on. A long press on the app's icon adds an expense or income, too.
+  while app lock is on or amounts are hidden. A long press on the app's icon adds an expense or income, too.
 - **Ten languages**: Arabic, Bengali, Chinese, English, French, Hindi, Indonesian, Portuguese,
   Russian and Spanish. Light and dark theme, labels for screen readers, right-to-left layout.
 

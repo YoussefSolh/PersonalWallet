@@ -70,9 +70,9 @@
         <item quantity="other">%1$d transacciones se quedan aquí porque las deudas que saldaron han cambiado.</item>
     </plurals>
     <plurals name="deleted_lost">
-        <item quantity="one">%1$d transacción no se puede recuperar porque su billetera se eliminó o porque pertenece a una deuda.</item>
-        <item quantity="many">%1$d de transacciones no se pueden recuperar porque su billetera se eliminó o porque pertenecen a una deuda.</item>
-        <item quantity="other">%1$d transacciones no se pueden recuperar porque su billetera se eliminó o porque pertenecen a una deuda.</item>
+        <item quantity="one">%1$d transacción no se puede recuperar porque su billetera se eliminó o cambió, o porque pertenece a una deuda.</item>
+        <item quantity="many">%1$d de transacciones no se pueden recuperar porque su billetera se eliminó o cambió, o porque pertenecen a una deuda.</item>
+        <item quantity="other">%1$d transacciones no se pueden recuperar porque su billetera se eliminó o cambió, o porque pertenecen a una deuda.</item>
     </plurals>
     <string name="deleted_for_good">Eliminar para siempre</string>
     <string name="deleted_ask_title">¿Eliminar para siempre?</string>

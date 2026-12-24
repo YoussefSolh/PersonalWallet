@@ -60,7 +60,7 @@
         <item quantity="other">%1$d transaksi tetap di sini karena utang yang dilunasinya sudah berubah.</item>
     </plurals>
     <plurals name="deleted_lost">
-        <item quantity="other">%1$d transaksi tidak dapat dikembalikan karena dompetnya sudah dihapus atau merupakan bagian dari utang.</item>
+        <item quantity="other">%1$d transaksi tidak dapat dikembalikan karena dompetnya sudah dihapus atau diubah, atau karena merupakan bagian dari utang.</item>
     </plurals>
     <string name="deleted_for_good">Hapus permanen</string>
     <string name="deleted_ask_title">Hapus permanen?</string>

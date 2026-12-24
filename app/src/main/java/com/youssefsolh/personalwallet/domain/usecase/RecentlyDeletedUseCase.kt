@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
@@ -14,8 +15,8 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** A deleted transaction that can be put back. */
@@ -40,8 +41,9 @@ data class RecentlyDeleted(
  * What was deleted in the last days, to put it back or to delete it for good.
  *
  * Two kinds can't be put back. Income and expenses of a wallet that is gone would count nowhere; a
- * transfer can, as long as one of its wallets is there. And money that was lent to somebody, or paid
- * back, belongs to a debt, which books it by itself.
+ * transfer can, as long as one of its wallets is there. A wallet that has got another currency is gone
+ * for them, too, see [TransactionRepository.partDeletedFrom]. And money that was lent to somebody, or
+ * paid back, belongs to a debt, which books it by itself.
  */
 class RecentlyDeletedUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
@@ -53,13 +55,15 @@ class RecentlyDeletedUseCase @Inject constructor(
 ) {
     /** Follows every change. */
     suspend fun observe(now: Long): Flow<RecentlyDeleted> =
-        listTransactions(TransactionFilter(deletedSince = now - KEPT_MILLIS)).map { list ->
-            val (possible, lost) = list.rows.toList().partition { it.belongsSomewhere }
+        combine(
+            listTransactions(TransactionFilter(deletedSince = now - KEPT_MILLIS)), walletRepository.getAllWallets()
+        ) { list, wallets ->
+            val (possible, lost) = list.rows.toList().partition { it.item.transaction.belongsInto(wallets) }
             RecentlyDeleted(entries = entries(possible, now), lostIds = lost.map { it.id })
         }
 
-    private val ListedTransaction.belongsSomewhere: Boolean
-        get() = (fromWalletName != null || toWalletName != null) && item.transaction.categoryId !in SystemCategories.personDebtIds
+    private fun Transaction.belongsInto(wallets: List<Wallet>): Boolean =
+        categoryId !in SystemCategories.personDebtIds && wallets.any { it.id == fromWalletId || it.id == toWalletId }
 
     private fun entries(rows: List<ListedTransaction>, now: Long): List<DeletedEntry> {
         val byId = rows.associateBy { it.id }
@@ -85,18 +89,16 @@ class RecentlyDeletedUseCase @Inject constructor(
     suspend fun putBack(ids: Set<String>): Result<Int> = resultOf {
         transactionRunner.runInTransaction {
             val deleted = findDeleted()
-            deleted.filter { it.id in ids }
-                // A debt before what settled it, and a transfer before its fee
-                .sortedBy { if (it.isDebt) 0 else if (it.isTransferFee) 2 else 1 }
-                .count { !putBack(it, deleted) }
+            val wallets = walletRepository.getAllWallets().first()
+            val (possible, lost) = deleted.filter { it.id in ids }.partition { it.belongsInto(wallets) }
+            // A debt before what settled it, and a transfer before its fee
+            val inOrder = possible.sortedBy { if (it.isDebt) 0 else if (it.isTransferFee) 2 else 1 }
+            lost.size + inOrder.count { !putBack(it, deleted) }
         }
     }
 
     /** Returns false if it has to stay. */
     private suspend fun putBack(transaction: Transaction, deleted: List<Transaction>): Boolean {
-        val hasWallet = listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { walletRepository.getWalletById(it) != null }
-        if (!hasWallet || transaction.categoryId in SystemCategories.personDebtIds) return false
-
         val settledDebtId = transaction.relatedTransactionId.takeIf { transaction.categoryId == SystemCategories.SETTLEMENT }
         if (settledDebtId != null) {
             val debt = transactionRepository.getTransactionById(settledDebtId)

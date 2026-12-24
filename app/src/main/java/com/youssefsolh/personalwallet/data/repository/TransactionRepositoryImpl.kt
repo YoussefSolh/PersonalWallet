@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -75,6 +76,10 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun deleteTransaction(id: String) {
         transactionDao.deleteTransaction(id, owner.id())
     }
+
+    override suspend fun partDeletedFrom(walletId: String) =
+        // Nobody knows a wallet with this id, as after deleting it
+        transactionDao.moveDeleted(walletId, newWalletId = UUID.randomUUID().toString(), userId = owner.id())
 
     override suspend fun removeDeleted(ids: Collection<String>) {
         val userId = owner.id()

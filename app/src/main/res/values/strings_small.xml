@@ -88,9 +88,10 @@
         <item quantity="one">%1$d transaction stays here, because the debt it settled has changed.</item>
         <item quantity="other">%1$d transactions stay here, because the debts they settled have changed.</item>
     </plurals>
+    <!-- A wallet that was changed has got another currency -->
     <plurals name="deleted_lost">
-        <item quantity="one">%1$d transaction can\'t be put back, because its wallet was deleted or it belongs to a debt.</item>
-        <item quantity="other">%1$d transactions can\'t be put back, because their wallet was deleted or they belong to a debt.</item>
+        <item quantity="one">%1$d transaction can\'t be put back, because its wallet was deleted or changed, or because it belongs to a debt.</item>
+        <item quantity="other">%1$d transactions can\'t be put back, because their wallet was deleted or changed, or because they belong to a debt.</item>
     </plurals>
     <string name="deleted_for_good">Delete for good</string>
     <string name="deleted_ask_title">Delete for good?</string>

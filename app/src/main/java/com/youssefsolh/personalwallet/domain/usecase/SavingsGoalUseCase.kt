@@ -74,6 +74,7 @@ class SavingsGoalUseCase @Inject constructor(
             if (stored.currency != details.currency && transactionRepository.hasTransactions(goalId)) {
                 throw DomainException(DomainError.WALLET_CURRENCY_LOCKED, "This goal already has transfers")
             }
+            if (stored.currency != details.currency) transactionRepository.partDeletedFrom(goalId)
             val now = System.currentTimeMillis()
             // Another amount or another day is a new plan, which starts today with what is there
             val isSamePlan = stored.goalAmount?.compareTo(details.target) == 0 && stored.goalDate == details.date
