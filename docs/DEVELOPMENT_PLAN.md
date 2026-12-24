@@ -280,7 +280,7 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 | A8 | Balances are stored, not derived, and the opening balance is not a transaction. | A wrong balance cannot be detected or repaired from history. | P2 | 5 |
 | A9 | Repository methods that return a `Flow` are `suspend` and resolve the user id once. | The flow keeps the old user's data after an account switch in the same process. Use `flatMapLatest` on the current user. | P1 | 1 (with 1.1) |
 | A10 | `MIGRATION_2_3` and `MIGRATION_3_4` carry two 45-line copies of the category list. | Noise only. Leave as is unless Q7 allows a new baseline. | P2 | none |
-| A11 | `androidx.security:security-crypto` `1.1.0-alpha06`. The library is deprecated upstream. | The database key depends on it. Plan a move to a Keystore-wrapped key with a tested upgrade path; do not change it casually. | P1 | 4 |
+| A11 | `androidx.security:security-crypto` `1.1.0-alpha06`. The library is deprecated upstream. | Done: the database key lies in a file of its own, encrypted with a Keystore key. The library only reads the key of older installs, which is then copied to such a file. It can go once no install depends on the old copy alone. | P1 | 4 |
 | A12 | Legacy Google Sign-In (`play-services-auth` `GoogleSignIn`, `GoogleAccountCredential`). Deprecated in favor of Credential Manager and `AuthorizationClient`. | Check the current removal timeline before release; migrate if it falls inside the support window. | P1 | 4 |
 | A13 | kapt for Hilt and Room. | Slower builds; KSP is supported by both. | P2 | any |
 | A14 | Library versions from late 2024 (Compose BOM 2024.09.02, Navigation 2.8.0, Lifecycle 2.8.5, Hilt 2.52), `android.enableJetifier=true`, versions written inline in `app/build.gradle.kts` next to the catalog. | Routine. Update in one PR after Phase 0, with the instrumented job as the safety net. | P2 | after 0 |
@@ -296,10 +296,10 @@ Priority: **P0** blocks merge or risks data, **P1** before 1.0, **P2** when conv
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| The rebuilt currency entity differs from the table on the owner's device, and Room refuses to open the database. | Medium | High for the owner's data | Tasks 0.1, 0.2, 0.8. Back up to Drive first. `DatabaseRecovery` does not cover this case: a schema mismatch is not a decryption error, so the app would crash at start rather than quarantine. |
+| The rebuilt currency entity differs from the table on the owner's device, and Room refuses to open the database. | Medium | High for the owner's data | Tasks 0.1, 0.2, 0.8. Back up to Drive first. The app would then show its "couldn't open its data" page and change nothing. |
 | Defect 1 has already put real data under a guest id. | Medium, if Google sign-in was ever used | Medium: data is hidden, not lost | Task 1.2. Do not ship a fix for 1.1 without it. |
 | `MIGRATION_6_7` estimates for old cross-currency transfers are wrong by more than rounding. | Low to medium | Low: only on delete or edit of those rows | Covered in the 0.5 test; mention in release notes; A8 gives a real repair later. |
-| Losing the Keystore key (device restore, some OEM updates) makes the database unreadable. | Low | High without a Drive backup | Already quarantined, not deleted. Add a backup reminder and scheduled backup (Phase 5). |
+| Losing the Keystore key (device restore, some OEM updates) makes the database unreadable. | Low | High without a Drive backup | The app changes nothing by itself; see "Encryption key" in 5.3. Add a backup reminder and scheduled backup (Phase 5). |
 | First minified build breaks at run time (Hilt, serialization, SQLCipher JNI, Drive client reflection). | Medium | Medium | Task 0.7 early, 4.3 before release. |
 | Google sign-in fails on the Play-signed build. | High if 4.2 is skipped | High | Task 4.2. |
 | Play review asks for account deletion, a privacy policy, or OAuth verification. | High | Schedule | Tasks 2.7, 4.5, 4.2. Start the consent-screen step early; it can take weeks. |
@@ -365,8 +365,10 @@ them is not what you want.
 - **Categories.** The type of a category can't be changed after it is created. A deleted
   category keeps its name in history and in backups.
 - **Currencies.** A currency with no usable rate is left unconverted in totals.
-- **Encryption key.** If the key can't be read, it is tried again, and the unreadable file is
-  kept before a new one is made.
+- **Encryption key.** If the key can't be read or does not fit, the app changes nothing and offers to
+  try again. Only the user can decide to start with an empty app. The old database and its key are
+  then kept as a pair. As long as the app has no wallet and no debt, it tries at each start to open
+  that pair, and brings it back if that works.
 - **Automatic backups** are off until turned on, use Wi-Fi only unless changed, and never run
   for an app without wallets, so they can't push out good backups.
 - **Backup files** are not encrypted. The screen says so.
@@ -388,7 +390,7 @@ them is not what you want.
   sharing, a file picker) leave 30 seconds to come back.
 - **Backups of several phones.** Each phone clears away only its own old backups on Drive.
 - **After lost data.** When the database could not be read and a new one was started, automatic
-  backups wait until a backup is restored or made by hand.
+  backups wait until a backup is restored or made by hand, or the old data has come back.
 - **Recurring transactions from the past.** A first date that makes more than one transaction due
   asks before it adds them.
 - **CSV export** uses English headers and ISO dates in every language, so files stay
