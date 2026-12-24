@@ -72,7 +72,10 @@ interface TransactionDao {
     suspend fun findDebtSettledBy(userId: String, settlementId: String): TransactionEntity?
 
     /** An expense that names a transfer is its fee. What settles a debt names it as well, but is a transfer. */
-    @Query("SELECT * FROM transactions WHERE userId = :userId AND relatedTransactionId = :transferId AND type = 'EXPENSE' AND isDeleted = 0 LIMIT 1")
+    @Query("""
+        SELECT * FROM transactions INDEXED BY index_transactions_relatedTransactionId
+        WHERE userId = :userId AND relatedTransactionId = :transferId AND type = 'EXPENSE' AND isDeleted = 0 LIMIT 1
+    """)
     suspend fun findFeeOf(userId: String, transferId: String): TransactionEntity?
 
     @Query("UPDATE transactions SET userId = :toUserId WHERE userId IN (:fromUserIds)")

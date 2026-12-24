@@ -52,6 +52,7 @@ class QueryPlansTest {
         "ImportDao.getUsedCategoryIds" to "only when an import is undone",
         "EntryHistoryDao.getDescriptions" to "with the first letter of a description, and then it is kept",
         "OwnerDao.lastChanges" to "at the first start after an update from an old version, and when all data is deleted",
+        "OwnerDao.observeUse" to "not really: it stops after a few, because it only counts up to a number",
         "CategoryDao.deleteForGood" to "once a month, in the background"
     )
 
