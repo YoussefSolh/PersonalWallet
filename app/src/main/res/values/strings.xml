@@ -59,7 +59,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
-    <string name="startup_failed_message">Close the app and open it again. If this keeps happening, your data is still on this device; restoring a Google Drive backup after reinstalling brings it back.</string>
     <string name="recovery_title">Wallet data couldn\'t be unlocked</string>
     <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
     <string name="lock_title">Personal Wallet is locked</string>

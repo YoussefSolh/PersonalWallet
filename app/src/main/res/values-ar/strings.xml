@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">تعذّر على المحفظة الشخصية فتح بياناتها</string>
-    <string name="startup_failed_message">أغلق التطبيق وافتحه من جديد. إذا تكرر ذلك، فبياناتك ما زالت على هذا الجهاز، ويمكنك استرجاعها بإعادة تثبيت التطبيق ثم استعادة نسخة احتياطية من Google Drive.</string>
     <string name="recovery_title">تعذّر فتح بيانات المحفظة</string>
     <string name="recovery_message">تعذّر فك تشفير بيانات محفظتك المحفوظة على هذا الجهاز، لذلك بدأ التطبيق بمحفظة فارغة. احتُفظ بالبيانات القديمة ولم تُحذف. إذا كانت لديك نسخة احتياطية على Google Drive، فاستعدها من الإعدادات.</string>
     <string name="lock_title">المحفظة الشخصية مقفلة</string>

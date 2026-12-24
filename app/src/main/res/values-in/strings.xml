@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Dompet Pribadi tidak dapat membuka datanya</string>
-    <string name="startup_failed_message">Tutup aplikasi, lalu buka lagi. Jika ini terus terjadi, data Anda masih ada di perangkat ini; memulihkan cadangan Google Drive setelah menginstal ulang akan mengembalikannya.</string>
     <string name="recovery_title">Data dompet tidak dapat dibuka</string>
     <string name="recovery_message">Data dompet yang tersimpan tidak dapat didekripsi di perangkat ini, jadi aplikasi dimulai dengan dompet kosong. Data lama tetap disimpan, tidak dihapus. Jika Anda memiliki cadangan Google Drive, pulihkan dari Pengaturan.</string>
     <string name="lock_title">Dompet Pribadi terkunci</string>

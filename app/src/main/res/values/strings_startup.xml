@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- When the app can't open its data. The title is startup_failed_title, the button action_retry -->
+    <string name="startup_failed_message">Your data is still on this device, but the app can\'t read it right now. Wait a moment and try again. If that doesn\'t help, restart the device.</string>
+    <string name="startup_failed_keep_app">Don\'t uninstall the app. That would delete your data.</string>
+    <string name="startup_start_empty">Start with an empty app</string>
+    <string name="startup_start_empty_title">Start with an empty app?</string>
+    <string name="startup_start_empty_message">You start without wallets. Your data isn\'t deleted, but the app no longer shows it. As long as the app is empty, it tries to bring your data back each time it is opened. If you have a backup, you can restore it in Settings.</string>
+
+    <!-- Shown once, in a dialog without a title, when that data could be opened later after all -->
+    <string name="recovery_brought_back">Your earlier data could be read again, so the app brought it back.</string>
+</resources>

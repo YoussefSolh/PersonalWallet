@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Billetera Personal no pudo abrir sus datos</string>
-    <string name="startup_failed_message">Cierra la app y vuelve a abrirla. Si sigue ocurriendo, tus datos continúan en este dispositivo; también puedes recuperarlos si reinstalas la app y restauras una copia de seguridad de Google Drive.</string>
     <string name="recovery_title">No se pudieron desbloquear los datos de la billetera</string>
     <string name="recovery_message">No se pudieron descifrar en este dispositivo los datos guardados de tu billetera, así que la app se inició con una billetera vacía. Los datos anteriores se conservaron, no se eliminaron. Si tienes una copia de seguridad en Google Drive, restáurala desde Ajustes.</string>
     <string name="lock_title">Billetera Personal está bloqueada</string>
