@@ -1,16 +1,12 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import kotlinx.coroutines.Dispatchers
@@ -48,12 +44,6 @@ class UserPreferences @Inject constructor(
     private val context: Context
 ) : BackupTimeStore {
     companion object {
-        private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-            name = "user_preferences",
-            // An unreadable file would otherwise fail every start of the app. The settings are
-            // lost, the data is not: the guest id is kept a second time, see readGuestIdCopy
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
-        )
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val RESTORE_PROMPTED_EMAIL_KEY = stringPreferencesKey("restore_prompted_email")
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
