@@ -67,11 +67,9 @@ class PersonDebtUseCase @Inject constructor(
         }
     }
 
-    /** Records that a part, or all, of the debt was paid back. */
-    suspend fun addPayment(debtId: String, amount: BigDecimal, date: Long, walletId: String?): Result<Unit> = resultOf {
-        transactionRunner.runInTransaction { pay(debtId, amount, date, walletId) }
-        Unit
-    }
+    /** Records that a part, or all, of the debt was paid back. [undoPayments] takes what it returns. */
+    suspend fun addPayment(debtId: String, amount: BigDecimal, date: Long, walletId: String?): Result<DebtPayment> =
+        resultOf { transactionRunner.runInTransaction { pay(debtId, amount, date, walletId) } }
 
     /**
      * Records one payment for several debts, all of it or nothing. The [parts] are those the user has
@@ -84,7 +82,7 @@ class PersonDebtUseCase @Inject constructor(
         }
     }
 
-    /** Takes back everything [addPayments] has recorded. What is gone already is no obstacle. */
+    /** Takes back what [addPayment] or [addPayments] has recorded. What is gone already is no obstacle. */
     suspend fun undoPayments(payments: List<DebtPayment>): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             payments.forEach { payment -> debtRepository.getById(payment.debtId)?.takeBack(payment.id) }

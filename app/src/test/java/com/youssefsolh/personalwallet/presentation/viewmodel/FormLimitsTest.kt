@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -280,8 +281,9 @@ class FormLimitsTest {
     fun `a payment of a debt`() {
         val debt = PersonDebt("d", "Sam", DebtDirection.LENT, mostAmount, "USD", date = 1)
         val repository: PersonDebtRepository = mockk { coEvery { getAll() } returns flowOf(listOf(PersonDebtWithPayments(debt))) }
-        val debts: PersonDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(Unit) }
-        val viewModel = PersonDebtViewModel(repository, currencies, getWallets, debts)
+        val payment = DebtPayment("p", "d", mostAmount, date = 2)
+        val debts: PersonDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(payment) }
+        val viewModel = PersonDebtViewModel(repository, currencies, getWallets, debts, SavedEntries())
         viewModel.start("d")
         idle()
         viewModel.startPayment()

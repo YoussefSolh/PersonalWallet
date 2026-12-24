@@ -9,4 +9,7 @@
     <!-- What was deleted, next to the button "Undo" -->
     <string name="deleted_notice">Deleted: %1$s</string>
     <string name="undo_failed">Couldn\'t undo this. Something may have changed since.</string>
+
+    <!-- Under the form for a debt that exists already -->
+    <string name="debt_correct_hint">To correct the amount, the wallet or the date, delete the debt and add it again.</string>
 </resources>

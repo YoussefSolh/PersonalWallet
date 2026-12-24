@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -176,6 +177,13 @@ fun EditPersonDebtContent(
             TextButton(onClick = { actions.onDueDatePicked(null) }) {
                 Text(stringResource(R.string.debt_due_remove))
             }
+        }
+        if (state.isEditMode) {
+            Text(
+                text = stringResource(R.string.debt_correct_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 

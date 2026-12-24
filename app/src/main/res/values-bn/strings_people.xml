@@ -53,10 +53,8 @@
     <string name="person_payment_preview">এতে যা শোধ হবে</string>
     <string name="person_payment_order">যেটির শোধের তারিখ আগে, সেটি আগে শোধ হবে।</string>
     <string name="person_payment_left">%1$s বাকি থাকবে</string>
-    <string name="person_payment_undo_failed">পরিশোধটি ফিরিয়ে নেওয়া যায়নি।</string>
 
     <!-- After "Undo" for a payment that was deleted -->
-    <string name="debt_payment_restore_failed">মুছে ফেলা পরিশোধটি ফিরিয়ে আনা যায়নি।</string>
 
     <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
     <string name="settle_up">হিসাব মেটান</string>

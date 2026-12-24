@@ -47,6 +47,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewM
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -74,6 +75,10 @@ class EntryFormTest {
     )
     private val add: AddTransactionUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) }
 
+    private val wallets = MutableStateFlow(
+        listOf("cash", "bank").map { Wallet(id = it, name = it, balance = BigDecimal.TEN, currencySymbol = "$") }
+    )
+
     private val viewModel = AddTransactionViewModel(
         addTransactionUseCase = add,
         getCategoriesUseCase = mockk {
@@ -81,9 +86,7 @@ class EntryFormTest {
                 flowOf(DefaultCategories.getDefaultCategories().filter { it.type == firstArg<TransactionType>() })
             }
         },
-        getAllWalletsUseCase = mockk {
-            coEvery { this@mockk() } returns flowOf(listOf("cash", "bank").map { Wallet(id = it, name = it, balance = BigDecimal.TEN, currencySymbol = "$") })
-        },
+        getAllWalletsUseCase = mockk { coEvery { this@mockk() } returns wallets },
         getTransactionByIdUseCase = mockk { coEvery { this@mockk(any()) } returns lunch },
         updateTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
         getCategoryByIdUseCase = mockk {
@@ -96,6 +99,7 @@ class EntryFormTest {
 
     private var closed = 0
     private var wantedCategory: Pair<TransactionType, String>? = null
+    private var wantsWallet = false
     private var newCategory by mutableStateOf<String?>(null)
 
     private fun text(@StringRes id: Int): String = context.getString(id)
@@ -109,7 +113,7 @@ class EntryFormTest {
                 AddTransactionScreen(
                     onNavigateBack = { closed++ },
                     onNavigateToAddCategory = { type, name -> wantedCategory = type to name },
-                    onNavigateToAddWallet = {},
+                    onNavigateToAddWallet = { wantsWallet = true },
                     transactionId = transactionId,
                     newCategoryId = newCategory,
                     onNewCategoryUsed = { newCategory = null },
@@ -207,6 +211,27 @@ class EntryFormTest {
         rule.waitForIdle()
         assertThat(viewModel.uiState.value.type).isEqualTo(TransactionType.INCOME)
         button(R.string.category_income_salary).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a transfer with only one wallet leads to a second one, which is then chosen`() {
+        val both = wallets.value
+        wallets.value = both.take(1)
+        open()
+        amount.performTextInput("20")
+        rule.onNode(hasContentDescription(text(R.string.transaction_type_label)) and hasText(text(R.string.type_expense))).performClick()
+        rule.onNode(hasText(text(R.string.type_transfer)) and hasClickAction()).performClick()
+        rule.onNodeWithText(text(R.string.transaction_no_other_wallets)).assertIsDisplayed()
+        rule.onNodeWithText(text(R.string.transaction_destination_label)).assertDoesNotExist()
+        button(R.string.add_wallet_title).performClick()
+        assertThat(wantsWallet).isTrue()
+
+        wallets.value = both
+        rule.waitForIdle()
+        rule.onNodeWithText(text(R.string.transaction_no_other_wallets)).assertDoesNotExist()
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+        assertThat(savedOne().toWalletId).isEqualTo("bank")
     }
 
     @Test

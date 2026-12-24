@@ -66,13 +66,14 @@ class EditBudgetActions(
 @Composable
 fun EditBudgetScreen(
     onNavigateBack: () -> Unit,
+    onDeleted: () -> Unit,
     budgetId: String? = null,
     viewModel: EditBudgetViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     LaunchedEffect(budgetId) { viewModel.start(budgetId) }
-    GoOnWhenSaved(state.isDone, onNavigateBack)
+    GoOnWhenSaved(state.isDone) { if (state.isDeleted) onDeleted() else onNavigateBack() }
 
     val actions = remember(viewModel) {
         EditBudgetActions(

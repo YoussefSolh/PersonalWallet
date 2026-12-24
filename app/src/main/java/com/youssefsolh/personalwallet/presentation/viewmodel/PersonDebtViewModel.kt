@@ -8,13 +8,14 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
-import com.youssefsolh.personalwallet.domain.usecase.DeletedPayment
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.everyday
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -36,6 +37,7 @@ class PersonDebtViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val personDebtUseCase: PersonDebtUseCase,
+    private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -150,46 +152,53 @@ class PersonDebtViewModel @Inject constructor(
             return
         }
         run(R.string.debt_payment_failed) {
-            personDebtUseCase.addPayment(item.debt.id, amount.value, form.date, form.walletId).map {
+            personDebtUseCase.addPayment(item.debt.id, amount.value, form.date, form.walletId).map { payment ->
                 closePayment()
-                uiText(R.string.debt_payment_saved)
+                savedEntries.announce(
+                    uiText(R.string.debt_payment_saved),
+                    Undo { personDebtUseCase.undoPayments(listOf(payment)).isSuccess }
+                )
             }
         }
     }
 
-    /** Deletes the payment without a question, because [restorePayment] can bring it back. */
+    /** Deletes the payment without a question, because the message about it can bring it back. */
     fun deletePayment(paymentId: String) {
         val id = debtId ?: return
         run(R.string.debt_payment_delete_failed) {
             personDebtUseCase.deletePayment(id, paymentId).map { deleted ->
-                _uiState.update { it.copy(undoable = deleted) }
-                uiText(R.string.debt_payment_deleted)
+                val text = uiText(R.string.debt_payment_deleted)
+                if (deleted == null) {
+                    // It was gone already
+                    savedEntries.announce(text)
+                } else {
+                    savedEntries.announce(text, Undo { personDebtUseCase.restorePayment(deleted).isSuccess })
+                }
             }
         }
     }
-
-    fun restorePayment(deleted: DeletedPayment) =
-        run(R.string.debt_payment_restore_failed) { personDebtUseCase.restorePayment(deleted).map { null } }
 
     fun delete() {
         val id = debtId ?: return
+        val debt = _uiState.value.row?.item?.debt
         run(R.string.debt_delete_failed) {
             personDebtUseCase.delete(id).map {
+                val name = listOfNotNull(debt?.person, debt?.description?.ifEmpty { null }).joinToString(" · ")
+                savedEntries.announce(uiText(R.string.deleted_notice, name))
                 _uiState.update { it.copy(isDeleted = true) }
-                null
             }
         }
     }
 
-    fun clearMessage() = _uiState.update { it.copy(message = null, undoable = null) }
+    fun clearMessage() = _uiState.update { it.copy(message = null) }
 
     /** One change at a time, so that a second tap cannot record a payment twice. */
-    private fun run(@StringRes failure: Int, work: suspend () -> Result<UiText?>) {
+    private fun run(@StringRes failure: Int, work: suspend () -> Result<Unit>) {
         if (_uiState.value.isBusy || _uiState.value.isDeleted) return
         _uiState.update { it.copy(isBusy = true) }
         viewModelScope.launch {
             work().fold(
-                onSuccess = { message -> _uiState.update { it.copy(isBusy = false, message = message) } },
+                onSuccess = { _uiState.update { it.copy(isBusy = false) } },
                 onFailure = { e ->
                     _uiState.update {
                         it.copy(isBusy = false, payment = null, message = e.toUiText(failure))
@@ -218,7 +227,5 @@ data class PersonDebtUiState(
     val isDeleted: Boolean = false,
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
-    val message: UiText? = null,
-    /** Comes with the message that a payment was deleted, for its Undo button. */
-    val undoable: DeletedPayment? = null
+    val message: UiText? = null
 )

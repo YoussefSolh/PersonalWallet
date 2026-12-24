@@ -56,10 +56,8 @@
     <string name="person_payment_preview">Qué se paga con esto</string>
     <string name="person_payment_order">Primero se paga lo que vence antes.</string>
     <string name="person_payment_left">Queda pendiente: %1$s</string>
-    <string name="person_payment_undo_failed">No se pudo deshacer el pago.</string>
 
     <!-- After "Undo" for a payment that was deleted -->
-    <string name="debt_payment_restore_failed">No se pudo recuperar el pago.</string>
 
     <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
     <string name="settle_up">Liquidar cuentas</string>
