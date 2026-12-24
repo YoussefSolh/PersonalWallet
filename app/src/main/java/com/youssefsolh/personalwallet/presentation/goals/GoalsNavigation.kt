@@ -1,0 +1,104 @@
+package com.youssefsolh.personalwallet.presentation.goals
+
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
+import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.from
+import kotlinx.serialization.Serializable
+
+/** The list of savings goals. */
+@Serializable
+data object GoalsRoute
+
+@Serializable
+data class GoalRoute(val goalId: String)
+
+@Serializable
+data object AddGoalRoute
+
+@Serializable
+data class EditGoalRoute(val goalId: String)
+
+@Serializable
+data class PutAsideRoute(val goalId: String)
+
+@Serializable
+data class TakeOutRoute(val goalId: String)
+
+/** Sets up a recurring transfer into the goal. */
+@Serializable
+data class RegularTransferRoute(val goalId: String)
+
+/** Every screen of the savings goals. */
+fun NavGraphBuilder.goals(navController: NavHostController) {
+    composable<GoalsRoute> { entry ->
+        GoalsScreen(
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onAddGoal = { navController.from(entry) { navigate(AddGoalRoute) } },
+            onOpenGoal = { goalId -> navController.from(entry) { navigate(GoalRoute(goalId)) } }
+        )
+    }
+
+    composable<GoalRoute> { entry ->
+        val goalId = entry.toRoute<GoalRoute>().goalId
+        GoalScreen(
+            goalId = goalId,
+            navigation = GoalNavigation(
+                onBack = { navController.from(entry) { popBackStack() } },
+                onEdit = { navController.from(entry) { navigate(EditGoalRoute(goalId)) } },
+                onPutAside = { navController.from(entry) { navigate(PutAsideRoute(goalId)) } },
+                onTakeOut = { navController.from(entry) { navigate(TakeOutRoute(goalId)) } },
+                onAddRegularTransfer = { navController.from(entry) { navigate(RegularTransferRoute(goalId)) } },
+                onOpenRegularTransfer = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } },
+                onOpenTransaction = { transactionId ->
+                    navController.from(entry) { navigate(EditTransactionRoute(goalId, transactionId)) }
+                }
+            )
+        )
+    }
+
+    composable<AddGoalRoute> { entry ->
+        GoalFormScreen(
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            // On to the new goal, where the first money can be put aside
+            onSaved = { goalId ->
+                navController.from(entry) { navigate(GoalRoute(goalId)) { popUpTo<AddGoalRoute> { inclusive = true } } }
+            }
+        )
+    }
+
+    composable<EditGoalRoute> { entry ->
+        GoalFormScreen(
+            goalId = entry.toRoute<EditGoalRoute>().goalId,
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onSaved = { navController.from(entry) { popBackStack() } }
+        )
+    }
+
+    composable<PutAsideRoute> { entry ->
+        GoalMoneyScreen(
+            goalId = entry.toRoute<PutAsideRoute>().goalId,
+            mode = GoalMoneyMode.PUT_ASIDE,
+            onNavigateBack = { navController.from(entry) { popBackStack() } }
+        )
+    }
+
+    composable<TakeOutRoute> { entry ->
+        GoalMoneyScreen(
+            goalId = entry.toRoute<TakeOutRoute>().goalId,
+            mode = GoalMoneyMode.TAKE_OUT,
+            onNavigateBack = { navController.from(entry) { popBackStack() } }
+        )
+    }
+
+    composable<RegularTransferRoute> { entry ->
+        GoalMoneyScreen(
+            goalId = entry.toRoute<RegularTransferRoute>().goalId,
+            mode = GoalMoneyMode.REGULARLY,
+            onNavigateBack = { navController.from(entry) { popBackStack() } }
+        )
+    }
+}

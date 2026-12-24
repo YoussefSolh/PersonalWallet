@@ -40,6 +40,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
@@ -446,5 +447,7 @@ private fun WalletNavHost(
             val route: EditCurrencyRoute = entry.toRoute()
             AddCurrencyScreen(currencyCode = route.currencyCode, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
+
+        goals(navController)
     }
 }
