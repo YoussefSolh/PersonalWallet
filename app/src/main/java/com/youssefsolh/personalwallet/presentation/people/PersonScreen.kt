@@ -422,7 +422,7 @@ internal fun LineWithAmount(amount: @Composable () -> Unit, text: @Composable ()
 }
 
 @Composable
-private fun RenameDialogs(form: RenameForm, isBusy: Boolean, actions: PersonActions) {
+internal fun RenameDialogs(form: RenameForm, isBusy: Boolean, actions: PersonActions) {
     val other = form.joinsWith
     if (other != null) {
         ConfirmDialog(

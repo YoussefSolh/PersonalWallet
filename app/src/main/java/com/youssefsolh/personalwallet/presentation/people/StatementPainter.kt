@@ -29,7 +29,7 @@ object StatementPainter {
     /** Between a text and its amount. */
     private const val GAP = 32
 
-    /** An amount gets this much of the line at most. A longer one takes two lines. */
+    /** An amount gets this much of the line at most. */
     private const val MOST_FOR_AMOUNT = 0.6f
 
     private class Look(val size: Float, val color: Int, val isBold: Boolean = false, val spaceAbove: Int, val indent: Int = 0)
@@ -67,18 +67,21 @@ object StatementPainter {
             // The side where the line begins has the indent
             val left = if (isRightToLeft) MARGIN else MARGIN + look.indent
             if (line.amount == null || line.kind == Kind.TOTAL) {
-                for ((text, itsLook) in listOf(line.text to look, line.amount to totalAmount)) {
-                    if (text == null) continue
-                    val layout = layOut(text, itsLook, inside, isRightToLeft)
+                val layouts = listOfNotNull(
+                    layOut(line.text, paintFor(look), inside, isRightToLeft),
+                    line.amount?.let { layOut(it, paintFor(totalAmount).fitting(it, inside), inside, isRightToLeft) }
+                )
+                for (layout in layouts) {
                     pieces += Piece(layout, left, bottom)
                     bottom += layout.height
                 }
             } else {
-                val amountWidth = widthOf(line.amount, look).coerceAtMost((inside * MOST_FOR_AMOUNT).toInt())
+                val paint = paintFor(look).fitting(line.amount, (inside * MOST_FOR_AMOUNT).toInt())
+                val amountWidth = widthOf(line.amount, paint)
                 val textWidth = inside - amountWidth - GAP
                 // At the far end, so that all amounts are below each other
-                val amount = layOut(line.amount, look, amountWidth, isRightToLeft, Layout.Alignment.ALIGN_OPPOSITE)
-                val text = layOut(line.text, look, textWidth, isRightToLeft)
+                val amount = layOut(line.amount, paint, amountWidth, isRightToLeft, Layout.Alignment.ALIGN_OPPOSITE)
+                val text = layOut(line.text, paintFor(look), textWidth, isRightToLeft)
                 pieces += Piece(amount, if (isRightToLeft) left else left + textWidth + GAP, bottom)
                 pieces += Piece(text, if (isRightToLeft) left + amountWidth + GAP else left, bottom)
                 bottom += maxOf(text.height, amount.height)
@@ -109,15 +112,22 @@ object StatementPainter {
         fontFeatureSettings = "tnum"
     }
 
-    private fun widthOf(text: String, look: Look): Int = ceil(Layout.getDesiredWidth(text, paintFor(look))).toInt() + 1
+    private fun widthOf(text: String, paint: TextPaint): Int = ceil(Layout.getDesiredWidth(text, paint)).toInt() + 1
+
+    /** An amount that is broken in two can be misread. A very long one gets smaller instead. */
+    private fun TextPaint.fitting(amount: String, width: Int): TextPaint = apply {
+        val wanted = Layout.getDesiredWidth(amount, this)
+        // A little less than there is, because letters don't shrink evenly
+        if (wanted > width) textSize *= width / wanted * 0.98f
+    }
 
     private fun layOut(
         text: String,
-        look: Look,
+        paint: TextPaint,
         width: Int,
         isRightToLeft: Boolean,
         alignment: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL
-    ): StaticLayout = StaticLayout.Builder.obtain(text, 0, text.length, paintFor(look), width)
+    ): StaticLayout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
         .setTextDirection(if (isRightToLeft) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
         .setAlignment(alignment)
         .setLineSpacing(0f, 1.1f)
