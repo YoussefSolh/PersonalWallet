@@ -520,7 +520,7 @@ class EntryFormOnRoomTest {
     }
 
     @Test
-    fun `a wallet can be overdrawn, a savings goal can not`() = runBlocking {
+    fun `a wallet can be overdrawn, a savings goal can not`() = runBlocking<Unit> {
         addGoal("40.00")
         fun AddTransactionViewModel.assertTooMuch() {
             // Nothing is said about a balance below zero, because there will be none
@@ -561,7 +561,7 @@ class EntryFormOnRoomTest {
     }
 
     @Test
-    fun `what the wallet holds stays current while the form is open`() = runBlocking {
+    fun `what the wallet holds stays current while the form is open`() = runBlocking<Unit> {
         transferForm(from = "cash").apply {
             onAmountChanged("100")
             assertThat(uiState.value.overdraws).isFalse()
@@ -571,7 +571,7 @@ class EntryFormOnRoomTest {
     }
 
     @Test
-    fun `more than the wallet holds is pointed out, and an edited transfer is not counted twice`() = runBlocking {
+    fun `more than the wallet holds is pointed out, and an edited transfer is not counted twice`() = runBlocking<Unit> {
         transferForm(from = "cash").apply {
             onDestinationSelected(wallets.getValue("bank"))
             onAmountChanged("100")
