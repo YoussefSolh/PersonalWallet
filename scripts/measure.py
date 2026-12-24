@@ -44,7 +44,7 @@ def places():
         if "done" in lines:
             return [line.split("|")[1:] for line in lines if line.startswith("place|")]
         time.sleep(3)
-    raise RuntimeError("Measuring the places took too long")
+    raise RuntimeError("\n".join(lines + ["Measuring the places took too long"]))
 
 
 def starts():
