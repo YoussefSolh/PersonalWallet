@@ -70,6 +70,13 @@ jobs:
           python3 scripts/check_16kb.py --self-test
           python3 scripts/check_16kb.py app/build/outputs/apk/release/app-release.apk
 
+      # Every library adds a little, and nobody notices except people with a slow connection or a full phone
+      - name: Check the size of the app
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/app_size.py --self-test
+          python3 scripts/app_size.py app/build/outputs/apk/release/app-release.apk --limit 5500
+
       - name: Compile instrumented tests
         if: ${{ !cancelled() }}
         run: ./gradlew assembleDebugAndroidTest --stacktrace
