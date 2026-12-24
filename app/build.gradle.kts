@@ -137,7 +137,7 @@ ksp {
 // knows, with which it reads the app's resources. It would download them by itself during the tests,
 // past Gradle's cache and without a second try when the server is busy.
 // They are two versions of one library, so each has a configuration of its own.
-val robolectricAndroids = listOf(libs.robolectric.android, libs.robolectric.android.resources).map {
+val robolectricAndroids = listOf(libs.robolectric.android.tests, libs.robolectric.android.resources).map {
     configurations.detachedConfiguration(dependencies.create(it.get())).apply { isTransitive = false }
 }
 

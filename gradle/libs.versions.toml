@@ -116,7 +116,7 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 # The Android systems for these tests. 14 is the sdk in robolectric.properties; 17 is the newest one that
 # Robolectric 4.18 knows, with Java 21. When either changes, all these tests fail and name the file they miss
 #noinspection NewerVersionAvailable
-robolectric-android = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
+robolectric-android-tests = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
 #noinspection NewerVersionAvailable
 robolectric-android-resources = { group = "org.robolectric", name = "android-all-instrumented", version = "17-robolectric-16653203-i7" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
