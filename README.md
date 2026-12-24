@@ -12,7 +12,8 @@ and keeps your data in an encrypted database on your phone.
 </p>
 
 The app is not in a store yet. [CHANGELOG.md](CHANGELOG.md) says what each version brings,
-[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) what is planned.
+[docs/ROADMAP.md](docs/ROADMAP.md) what comes next, and [docs/DECISIONS.md](docs/DECISIONS.md) why
+the app behaves the way it does.
 
 ## What it does
 
@@ -70,7 +71,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   di/            Hilt modules
 app/schemas/     the layout of each database version
 scripts/         checks that CI runs
-docs/            plan, privacy policy, how to release
+docs/            roadmap, decisions, privacy policy, how to release
 ```
 
 What the code relies on:
