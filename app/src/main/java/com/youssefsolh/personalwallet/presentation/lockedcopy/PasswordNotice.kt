@@ -42,7 +42,7 @@ class PasswordNotice @Inject constructor(
         when (state) {
             BackupLockState.OFF -> null
             BackupLockState.ON -> DO_YOU_KNOW.takeIf { askAgainAt != null && isOver(askAgainAt) }
-            // This can't wait for long: meanwhile there are no backups
+            // Another week without a backup is reason enough to say it again
             BackupLockState.NEEDS_PASSWORD -> LOST.takeIf { lostClosedAt == null || isOver(lostClosedAt + LOST_AGAIN_MS) }
         }
     }.distinctUntilChanged()
@@ -61,7 +61,7 @@ class PasswordNotice @Inject constructor(
     private companion object {
         val LOST_CLOSED_AT = longPreferencesKey("backup_password_lost_closed_at")
         const val DAY_MS = 24 * 60 * 60 * 1000L
-        const val LOST_AGAIN_MS = 3 * DAY_MS
+        const val LOST_AGAIN_MS = 7 * DAY_MS
         const val LONGEST_MS = 366 * DAY_MS
 
         val DO_YOU_KNOW = HomeNotice(

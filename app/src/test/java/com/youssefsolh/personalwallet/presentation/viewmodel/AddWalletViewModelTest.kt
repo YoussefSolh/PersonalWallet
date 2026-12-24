@@ -227,7 +227,7 @@ class AddWalletViewModelTest {
     fun `saving an edit goes through the edit use case`() = runTest {
         coEvery { getWalletByIdUseCase("w1") } returns wallet
         coEvery { editWalletUseCase.hasTransactions("w1") } returns false
-        coEvery { editWalletUseCase("w1", "Main bank", BigDecimal("80.00"), "EUR") } returns Result.success(Unit)
+        coEvery { editWalletUseCase("w1", "Main bank", BigDecimal("80.00"), "EUR", true) } returns Result.success(Unit)
         viewModel.start("w1")
         idle()
 
@@ -236,9 +236,40 @@ class AddWalletViewModelTest {
         viewModel.save()
         idle()
 
-        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", BigDecimal("80.00"), "EUR") }
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", BigDecimal("80.00"), "EUR", true) }
         coVerify(exactly = 0) { createWalletUseCase(any(), any(), any()) }
         assertThat(viewModel.uiState.value.isSaved).isTrue()
+    }
+
+    @Test
+    fun `whether a wallet counts in the total is saved with it`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        assertThat(viewModel.uiState.value.isInTotal).isTrue()
+
+        viewModel.onNameChanged("Shop till")
+        viewModel.onInTotalChanged(false)
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { createWalletUseCase("Shop till", BigDecimal("0.00"), "USD", false) }
+    }
+
+    @Test
+    fun `a wallet that does not count in the total can be counted again`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet.copy(isInTotal = false)
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+        coEvery { editWalletUseCase(any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+        assertThat(viewModel.uiState.value.isInTotal).isFalse()
+
+        viewModel.onInTotalChanged(true)
+        viewModel.save()
+        idle()
+
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Bank", null, "EUR", true) }
     }
 
     @Test
@@ -253,14 +284,14 @@ class AddWalletViewModelTest {
         idle()
 
         assertThat(viewModel.uiState.value.balanceError).isEqualTo(UiText.Resource(R.string.error_amount_required))
-        coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any(), any()) }
     }
 
     @Test
     fun `a refused edit shows the reason`() = runTest {
         coEvery { getWalletByIdUseCase("w1") } returns wallet
         coEvery { editWalletUseCase.hasTransactions("w1") } returns false
-        coEvery { editWalletUseCase(any(), any(), any(), any()) } returns
+        coEvery { editWalletUseCase(any(), any(), any(), any(), any()) } returns
             Result.failure(DomainException(DomainError.WALLET_CURRENCY_LOCKED))
         viewModel.start("w1")
         idle()
@@ -307,7 +338,7 @@ class AddWalletViewModelTest {
     fun `renaming a wallet leaves its balance alone`() = runTest {
         coEvery { getWalletByIdUseCase("w1") } returns wallet
         coEvery { editWalletUseCase.hasTransactions("w1") } returns true
-        coEvery { editWalletUseCase(any(), any(), any(), any()) } returns Result.success(Unit)
+        coEvery { editWalletUseCase(any(), any(), any(), any(), any()) } returns Result.success(Unit)
         viewModel.start("w1")
         idle()
 
@@ -315,7 +346,7 @@ class AddWalletViewModelTest {
         viewModel.save()
         idle()
 
-        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", null, "EUR") }
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Main bank", null, "EUR", true) }
     }
 
     @Test
@@ -353,7 +384,7 @@ class AddWalletViewModelTest {
 
         assertThat(viewModel.uiState.value.balanceError)
             .isEqualTo(UiText.Resource(R.string.error_amount_whole_only, listOf("1,250")))
-        coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any(), any()) }
     }
 
     private val dinar = CurrencyCatalog.find("KWD", Locale.US)!!

@@ -3,8 +3,9 @@ package com.youssefsolh.personalwallet.domain.repository
 /** Keeps the database small and healthy over the years. */
 interface DataMaintenance {
     /**
-     * Removes for good what was deleted more than [KEEP_DELETED_DAYS] days before [now], and
-     * checks the database file. Returns false when the file is damaged.
+     * Checks the database file, and removes for good what was deleted more than
+     * [KEEP_DELETED_DAYS] days before [now]. Returns false when the file is damaged; it is then
+     * left as it is.
      */
     suspend fun tidyUp(now: Long): Boolean
 

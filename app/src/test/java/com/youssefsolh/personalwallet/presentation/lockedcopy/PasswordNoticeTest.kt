@@ -61,7 +61,7 @@ class PasswordNoticeTest {
     }
 
     @Test
-    fun `a lost key is more than a hint, and comes back after some days`() = runBlocking {
+    fun `a lost key is more than a hint, and comes back after another week without backups`() = runBlocking {
         lock.turnOn("a password".toCharArray())
         lock.askAgainAt.value = time + 60 * day
         lock.loseKey()
@@ -71,7 +71,7 @@ class PasswordNoticeTest {
         assertThat(shown()).isNull()
         // Closing it does not put off the other question
         assertThat(lock.askAgainAt.value).isEqualTo(time + 60 * day)
-        time += 3 * day
+        time += 7 * day
         assertThat(shown()).isNotNull()
 
         lock.confirm("a password".toCharArray())

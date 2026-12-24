@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">Hari ini</string>
-    <string name="entry_yesterday">Kemarin</string>
     <string name="entry_more_categories">Lainnya</string>
-    <string name="entry_repeat">Catat lagi</string>
     <string name="entry_repeated">Ini salinan dengan tanggal hari ini. Transaksi aslinya tidak berubah.</string>
     <string name="entry_no_wallet_title">Tambahkan dompet dulu</string>
     <string name="entry_no_wallet_message">Setiap transaksi masuk ke sebuah dompet, misalnya uang tunai atau rekening bank Anda.</string>

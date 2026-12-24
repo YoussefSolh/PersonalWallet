@@ -21,19 +21,19 @@ def main(apk):
         adb("logcat", "-c")
         start()
         tap("Start")
-        # The first wallet, which the first start creates
-        look_for("Cash")
-        tap("Add wallet")
+        # The first wallet, which the first start creates. The wallets are at the end of Home
+        look_for("Cash", scroll=True)
+        tap("Add wallet", scroll=True)
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
         tap("Create wallet")
-        look_for("Pocket")
+        look_for("Pocket", scroll=True)
         print("Created a wallet. Restarting the app.")
 
         close_app()
         start()
-        look_for("Pocket")
+        look_for("Pocket", scroll=True)
         print("The wallet is still there. The release build works.")
         return 0
     except (RuntimeError, subprocess.TimeoutExpired) as error:

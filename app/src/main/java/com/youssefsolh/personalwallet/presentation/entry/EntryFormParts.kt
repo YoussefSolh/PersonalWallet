@@ -259,8 +259,8 @@ private fun dayLabel(timestamp: Long): String {
     val day = PickerDates.toPickerMillis(timestamp)
     val today = PickerDates.toPickerMillis(System.currentTimeMillis())
     return when (day) {
-        today -> stringResource(R.string.entry_today)
-        today - DAY_MILLIS -> stringResource(R.string.entry_yesterday)
+        today -> stringResource(R.string.day_today)
+        today - DAY_MILLIS -> stringResource(R.string.day_yesterday)
         else -> formatDate(timestamp)
     }
 }

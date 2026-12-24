@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">今天</string>
-    <string name="entry_yesterday">昨天</string>
     <string name="entry_more_categories">更多</string>
-    <string name="entry_repeat">再记一笔</string>
     <string name="entry_repeated">这是一份日期为今天的副本，原来的交易保持不变。</string>
     <string name="entry_no_wallet_title">请先添加钱包</string>
     <string name="entry_no_wallet_message">每笔交易都属于某个钱包，例如现金或银行账户。</string>

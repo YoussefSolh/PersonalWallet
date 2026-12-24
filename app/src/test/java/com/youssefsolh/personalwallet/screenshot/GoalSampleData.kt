@@ -2,17 +2,20 @@ package com.youssefsolh.personalwallet.screenshot
 
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
+import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.GoalsOverview
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.goals.GoalFormUiState
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyMode
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyUiState
@@ -119,40 +122,51 @@ object GoalSampleData {
         startDate = NOW + 17 * DAY
     )
 
-    private fun rows(goal: SavingsGoal, history: List<Transaction>, otherName: String) = history.map {
-        TransactionWithCategory(
-            transaction = it,
-            category = SystemCategories.all().first { category -> category.id == it.categoryId },
-            currentWalletId = goal.id,
-            unit = goal.wallet.unit,
-            otherWalletName = otherName
+    /** Each of these transfers was on a day of its own. */
+    private fun days(goal: SavingsGoal, history: List<Transaction>) = history.map { transfer ->
+        val row = ListedTransaction(
+            item = TransactionWithCategory(
+                transaction = transfer,
+                category = SystemCategories.all().first { it.id == transfer.categoryId },
+                currentWalletId = goal.id,
+                unit = goal.wallet.unit
+            ),
+            fromWalletName = if (transfer.fromWalletId == goal.id) goal.wallet.name else everyday.name,
+            toWalletName = if (transfer.toWalletId == goal.id) goal.wallet.name else everyday.name
+        )
+        TransactionDay(
+            start = LocalDays.start(LocalDays.number(transfer.timestamp, utc), utc),
+            rows = listOf(row),
+            total = if (row.item.isIncoming) transfer.amount else transfer.amount.negate()
         )
     }
 
     val detail = GoalUiState(
         goal = holiday,
-        history = rows(holiday, holidayHistory, everyday.name),
+        history = days(holiday, holidayHistory),
+        today = NOW,
         regularTransfers = listOf(RegularTransfer(monthly, everyday)),
         isLoading = false
     )
 
     val reached = GoalUiState(
         goal = presents,
-        history = rows(presents, listOf(transfer("t4", "300.00", from = "w1", to = "presents", daysAgo = 1)), everyday.name),
+        history = days(presents, listOf(transfer("t4", "300.00", from = "w1", to = "presents", daysAgo = 1))),
+        today = NOW,
         regularTransfers = listOf(RegularTransfer(monthly.copy(toWalletId = "presents"), everyday)),
         isLoading = false
     )
 
     val finished = GoalUiState(
         goal = bicycle,
-        history = rows(
+        history = days(
             bicycle,
             listOf(
                 transfer("t5", "450.00", from = "bicycle", to = "w1", daysAgo = 5),
                 transfer("t6", "450.00", from = "w1", to = "bicycle", daysAgo = 90)
-            ),
-            everyday.name
+            )
         ),
+        today = NOW,
         isLoading = false
     )
 
@@ -204,9 +218,19 @@ object GoalSampleData {
     private fun SavingsGoal.inArabic() =
         copy(wallet = wallet.copy(name = GoalLabel(symbol, arabicNames.getValue(name)).text))
 
+    private fun TransactionDay.inArabic(goal: SavingsGoal) = copy(
+        rows = rows.map { row ->
+            fun name(walletId: String?) = if (walletId == goal.id) goal.inArabic().wallet.name else "الحساب اليومي"
+            row.copy(
+                fromWalletName = name(row.item.transaction.fromWalletId),
+                toWalletName = name(row.item.transaction.toWalletId)
+            )
+        }
+    )
+
     fun GoalUiState.inArabic() = copy(
         goal = goal?.inArabic(),
-        history = history.map { it.copy(otherWalletName = "الحساب اليومي") },
+        history = history.map { it.inArabic(goal!!) },
         regularTransfers = regularTransfers.map { it.copy(wallet = it.wallet?.copy(name = "الحساب اليومي")) }
     )
 

@@ -17,7 +17,7 @@ data class Report(
     val unit: MoneyUnit,
     val totalIncome: BigDecimal,
     val totalExpense: BigDecimal,
-    /** Spending per category, largest first. */
+    /** Spending per main category, with its subcategories, largest first. */
     val categories: List<CategorySpending>,
     /** The period cut into equal steps of [granularity], oldest first, including empty ones. */
     val buckets: List<ReportBucket>,
@@ -50,7 +50,12 @@ data class CategorySpending(
     val totalAmount: BigDecimal,
     val transactionCount: Int,
     /** This category's part of all spending in the period, from 0 to 1. */
-    val share: Double
+    val share: Double,
+    /**
+     * What a main category is made of, largest first: its subcategories, and under its own id what
+     * was booked on none of them. Empty when there is nothing to open up.
+     */
+    val parts: List<CategorySpending> = emptyList()
 )
 
 /** Income and spending during one step of a report's period. */

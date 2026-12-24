@@ -66,6 +66,7 @@ class CurrencyPicturesTest : ScreenPictures() {
             onChooseCurrency = {},
             onRateChanged = {},
             onFetchRate = {},
+            onInTotalChanged = {},
             onSave = {},
             onMessageShown = {}
         )

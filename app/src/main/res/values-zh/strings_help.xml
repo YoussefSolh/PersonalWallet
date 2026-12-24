@@ -35,6 +35,7 @@
 
     <string name="about_version">版本 %1$s</string>
     <string-array name="whats_new_0_3_0">
+        <item>全新首页：本月花了多少、近期有哪些到期，所有交易也有了单独的标签页。</item>
         <item>世界上的任何货币。可按名称、代码或国家查找。</item>
         <item>储蓄目标：为想要的东西存钱，并查看还差多少。</item>
         <item>可以为一周、两周或全部支出设置预算。每月可以从发薪日开始。</item>

@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_reports">Reports</string>
-    <string name="nav_debts">Debts</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">No wallets yet</string>
     <string name="dashboard_empty_message">Create your first wallet to start tracking your money.</string>
     <string name="dashboard_load_failed">Your wallets couldn\'t be loaded.</string>
-    <string name="wallet_row_description">%1$s, %2$s, balance %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Money lent</string>
@@ -201,12 +199,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transfer to %1$s</string>
-    <string name="transaction_transfer_from">Transfer from %1$s</string>
     <string name="transaction_settlement_of">Settlement: %1$s</string>
     <string name="transaction_debt_open">Debt</string>
     <string name="transaction_debt_settled">Debt, settled</string>
-    <string name="transaction_delete_title">Delete transaction?</string>
-    <string name="transaction_delete_message">The wallet balance will be updated.</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="transaction_undo_failed">Couldn\'t bring the transaction back.</string>
     <string name="transaction_delete_failed">Couldn\'t delete the transaction.</string>
@@ -309,10 +304,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Debts</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d debt between your wallets</item>
-        <item quantity="other">%1$d debts between your wallets</item>
-    </plurals>
     <string name="debts_untitled">Debt</string>
     <string name="debts_route">From %1$s to %2$s</string>
     <string name="debts_received">%1$s received</string>
@@ -349,8 +340,6 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_money">Money</string>
-    <string name="settings_budgets_hint">Set a monthly limit for a category</string>
-    <string name="settings_recurring_hint">Rent, salary and other things that repeat</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_section_about">About</string>
@@ -595,7 +584,6 @@
     <string name="budget_delete_failed">Couldn\'t delete the budget.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Recurring transactions</string>
     <string name="recurring_empty_title">Nothing repeats yet</string>
     <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
     <string name="recurring_add">Add recurring</string>

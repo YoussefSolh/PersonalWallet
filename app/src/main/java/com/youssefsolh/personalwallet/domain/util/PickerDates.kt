@@ -64,4 +64,13 @@ object PickerDates {
             set(picked.get(Calendar.YEAR), picked.get(Calendar.MONTH), picked.get(Calendar.DAY_OF_MONTH) + 1, 0, 0, 0)
         }.timeInMillis - 1
     }
+
+    /**
+     * From the start of the first picked day to the end of the last one, in whichever order they
+     * were picked. Without a second one it is the one day.
+     */
+    fun range(picked: Long, alsoPicked: Long?, zone: TimeZone = TimeZone.getDefault()): ReportBuckets.Range {
+        val other = alsoPicked ?: picked
+        return ReportBuckets.Range(startOfDay(minOf(picked, other), zone), endOfDay(maxOf(picked, other), zone))
+    }
 }

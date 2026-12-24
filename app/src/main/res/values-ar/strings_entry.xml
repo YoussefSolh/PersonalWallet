@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">اليوم</string>
-    <string name="entry_yesterday">أمس</string>
     <string name="entry_more_categories">المزيد</string>
-    <string name="entry_repeat">إضافة مرة أخرى</string>
     <string name="entry_repeated">هذه نسخة بتاريخ اليوم. تبقى المعاملة الأصلية كما هي.</string>
     <string name="entry_no_wallet_title">أضف محفظة أولًا</string>
     <string name="entry_no_wallet_message">كل معاملة تنتمي إلى محفظة، مثل النقود التي معك أو حساب بنكي.</string>

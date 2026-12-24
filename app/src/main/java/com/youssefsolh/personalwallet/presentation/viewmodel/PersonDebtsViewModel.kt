@@ -65,6 +65,9 @@ class PersonDebtsViewModel @Inject constructor(
                         owedToUser = total(open, DebtDirection.LENT, byCode),
                         owedByUser = total(open, DebtDirection.BORROWED, byCode),
                         totalsUnit = currencies.firstOrNull { it.isDefault }?.unit ?: MoneyUnit(symbol = ""),
+                        convertedTo = currencies.firstOrNull { it.isDefault }?.code?.takeIf { default ->
+                            open.any { it.item.debt.currency != default && byCode[it.item.debt.currency]?.hasRate == true }
+                        },
                         withoutRate = open.map { it.item.debt.currency }.distinct().sorted()
                             .filterNot { byCode[it]?.hasRate == true },
                         isLoading = false
@@ -112,6 +115,8 @@ data class PersonDebtsUiState(
     val owedByUser: BigDecimal = BigDecimal.ZERO,
     /** How the two totals are written. */
     val totalsUnit: MoneyUnit = MoneyUnit(symbol = ""),
+    /** The code of the default currency when debts in other currencies are in the totals, converted to it. */
+    val convertedTo: String? = null,
     /** The codes of currencies whose debts are missing in the totals, because they have no exchange rate. */
     val withoutRate: List<String> = emptyList(),
     val isLoading: Boolean = true,

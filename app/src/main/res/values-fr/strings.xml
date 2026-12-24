@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Accueil</string>
     <string name="nav_reports">Rapports</string>
-    <string name="nav_debts">Dettes</string>
     <string name="nav_settings">Paramètres</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">Aucun portefeuille</string>
     <string name="dashboard_empty_message">Créez votre premier portefeuille pour commencer à suivre votre argent.</string>
     <string name="dashboard_load_failed">Impossible de charger vos portefeuilles.</string>
-    <string name="wallet_row_description">%1$s, %2$s, solde %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Argent prêté</string>
@@ -202,12 +200,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transfert vers %1$s</string>
-    <string name="transaction_transfer_from">Transfert depuis %1$s</string>
     <string name="transaction_settlement_of">Règlement : %1$s</string>
     <string name="transaction_debt_open">Dette</string>
     <string name="transaction_debt_settled">Dette, réglée</string>
-    <string name="transaction_delete_title">Supprimer la transaction ?</string>
-    <string name="transaction_delete_message">Le solde du portefeuille sera mis à jour.</string>
     <string name="transaction_deleted">Transaction supprimée</string>
     <string name="transaction_undo_failed">Impossible de rétablir la transaction.</string>
     <string name="transaction_delete_failed">Impossible de supprimer la transaction.</string>
@@ -308,11 +303,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Dettes</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d dette entre vos portefeuilles</item>
-        <item quantity="many">%1$d dettes entre vos portefeuilles</item>
-        <item quantity="other">%1$d dettes entre vos portefeuilles</item>
-    </plurals>
     <string name="debts_untitled">Dette</string>
     <string name="debts_route">De %1$s vers %2$s</string>
     <string name="debts_received">Reçu : %1$s</string>
@@ -337,8 +327,6 @@
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
     <string name="settings_section_money">Argent</string>
-    <string name="settings_budgets_hint">Fixez une limite mensuelle pour une catégorie</string>
-    <string name="settings_recurring_hint">Loyer, salaire et autres opérations qui se répètent</string>
     <string name="settings_section_app">Application</string>
     <string name="settings_section_data">Données</string>
     <string name="settings_section_about">À propos</string>
@@ -583,7 +571,6 @@
     <string name="budget_delete_failed">Impossible de supprimer le budget.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Transactions récurrentes</string>
     <string name="recurring_empty_title">Aucune transaction récurrente</string>
     <string name="recurring_load_failed">Impossible de charger vos transactions récurrentes.</string>
     <string name="recurring_add">Ajouter une récurrence</string>

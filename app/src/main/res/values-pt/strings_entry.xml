@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The form of a transaction -->
-    <string name="entry_today">Hoje</string>
-    <string name="entry_yesterday">Ontem</string>
     <string name="entry_more_categories">Mais</string>
-    <string name="entry_repeat">Repetir</string>
     <string name="entry_repeated">Esta é uma cópia com a data de hoje. A original continua como está.</string>
     <string name="entry_no_wallet_title">Adicione uma carteira primeiro</string>
     <string name="entry_no_wallet_message">Toda transação pertence a uma carteira, como seu dinheiro ou uma conta bancária.</string>

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.local.dao
 
 import androidx.room.*
+import androidx.sqlite.db.SupportSQLiteQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -12,46 +13,12 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND (fromWalletId = :walletId OR toWalletId = :walletId) AND isDeleted = 0 ORDER BY timestamp DESC")
     fun getTransactionsByWallet(userId: String, walletId: String): Flow<List<TransactionEntity>>
 
-    @Query("""
-        SELECT * FROM transactions
-        WHERE userId = :userId
-        AND (fromWalletId = :walletId OR toWalletId = :walletId)
-        AND isDeleted = 0
-        AND (:type IS NULL OR type = :type)
-        AND (:categoryId IS NULL OR categoryId = :categoryId)
-        AND (:startDate IS NULL OR timestamp >= :startDate)
-        AND (:endDate IS NULL OR timestamp <= :endDate)
-        AND (:searchPattern IS NULL OR description LIKE :searchPattern ESCAPE '\')
-        ORDER BY timestamp DESC
-        LIMIT :limit
-    """)
-    fun getTransactionsByWalletFiltered(
-        userId: String,
-        walletId: String,
-        type: String? = null,
-        categoryId: String? = null,
-        startDate: Long? = null,
-        endDate: Long? = null,
-        searchPattern: String? = null,
-        limit: Int = NO_LIMIT
-    ): Flow<List<TransactionEntity>>
+    /** The transactions a [TransactionQuery] asks for. */
+    @RawQuery(observedEntities = [TransactionEntity::class])
+    fun search(query: SupportSQLiteQuery): Flow<List<TransactionEntity>>
 
-    @Query("""
-        SELECT * FROM transactions
-        WHERE userId = :userId AND isDeleted = 0
-        AND (:type IS NULL OR type = :type)
-        AND (:startDate IS NULL OR timestamp >= :startDate)
-        AND (:searchPattern IS NULL OR description LIKE :searchPattern ESCAPE '\')
-        ORDER BY timestamp DESC
-        LIMIT :limit
-    """)
-    fun search(
-        userId: String,
-        type: String?,
-        startDate: Long?,
-        searchPattern: String?,
-        limit: Int
-    ): Flow<List<TransactionEntity>>
+    @RawQuery(observedEntities = [TransactionEntity::class])
+    fun amounts(query: SupportSQLiteQuery): Flow<List<TransactionAmountRow>>
 
     @Query("""
         SELECT EXISTS(
@@ -117,9 +84,4 @@ interface TransactionDao {
         AND (fromWalletId = :walletId OR toWalletId = :walletId)
     """)
     suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
-
-    companion object {
-        /** SQLite reads a negative limit as no limit. */
-        const val NO_LIMIT = -1
-    }
 }

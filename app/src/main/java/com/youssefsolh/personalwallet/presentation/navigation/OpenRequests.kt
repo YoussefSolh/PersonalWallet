@@ -26,7 +26,7 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
 
     /** The same list, after "Later" was tapped while app lock is on. */
     BILLS_LATER({ BillsLaterRoute }),
-    TRANSACTIONS({ AllTransactionsRoute }),
+    TRANSACTIONS({ TransactionsRoute }),
 
     /** One debt with a person. */
     DEBT({ id -> id?.let { PersonDebtRoute(it) } }),

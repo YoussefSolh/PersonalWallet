@@ -32,7 +32,7 @@ class GoalViewModelTest {
     private val data = GoalTestData()
     private val store = data.store
     private val viewModel = GoalViewModel(
-        data.observe, store.walletRepository, store.transactionRepository, store.recurringRepository, store.currencyRepository, data.goals
+        data.observe, store.walletRepository, data.list, store.recurringRepository, store.currencyRepository, data.goals
     )
     private val state get() = viewModel.uiState.value
 
@@ -70,7 +70,7 @@ class GoalViewModelTest {
 
         assertThat(state.isLoading).isFalse()
         assertThat(state.goal?.percent).isEqualTo(40)
-        with(state.history.single()) {
+        with(state.history.single().rows.single().item) {
             assertThat(isIncoming).isTrue()
             assertThat(amountInWallet.compareTo(BigDecimal("40"))).isEqualTo(0)
             assertThat(otherWalletName).isEqualTo("euros")
@@ -108,7 +108,7 @@ class GoalViewModelTest {
 
         assertThat(state.goal?.isFinished).isTrue()
         assertThat(state.hasRunningTransfer).isFalse()
-        assertThat(state.history).hasSize(2)
+        assertThat(state.history.flatMap { it.rows }).hasSize(2)
         assertThat(data.balance("euros").compareTo(BigDecimal("529"))).isEqualTo(0)
         assertThat(data.check().getOrThrow()).isEmpty()
     }

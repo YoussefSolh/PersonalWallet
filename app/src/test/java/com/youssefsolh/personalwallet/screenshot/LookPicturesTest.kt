@@ -41,12 +41,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.splashscreen.R.drawable as SplashDrawables
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.presentation.home.HomeActions
+import com.youssefsolh.personalwallet.presentation.home.HomeContent
+import com.youssefsolh.personalwallet.presentation.home.SearchActions
+import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
@@ -57,7 +62,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.lock.LockContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
@@ -70,7 +74,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.util.Locale
-import androidx.core.splashscreen.R.drawable as SplashDrawables
 
 /** The app's look as a whole: its parts next to each other, and what the system draws of it. */
 class LookPicturesTest : ScreenPictures() {
@@ -265,18 +268,16 @@ class LookPicturesTest : ScreenPictures() {
     }
 
     @Test
-    fun homeLargeText() = captureLargeText("dashboard") { Home() }
-
-    @Test
     fun walletLargeText() = captureLargeText("wallet_detail") {
         WalletDetailContent(
-            state = SampleData.walletDetail,
+            state = HomeSamples.walletDetail,
             actions = WalletDetailActions(),
+            searchActions = SearchActions(),
+            transactionActions = TransactionActions(),
             onNavigateBack = {},
             onAddTransaction = {},
             onTransfer = {},
-            onEditWallet = {},
-            onEditTransaction = {}
+            onEditWallet = {}
         )
     }
 
@@ -292,7 +293,7 @@ class LookPicturesTest : ScreenPictures() {
 
     @Composable
     private fun Home() = TabScreen(TopLevelTab.HOME) {
-        DashboardContent(state = SampleData.dashboard, onOpenWallet = {}, onAddWallet = {}, onRetry = {})
+        HomeContent(state = HomeSamples.home, actions = HomeActions(), transactionActions = TransactionActions())
     }
 
     @Composable

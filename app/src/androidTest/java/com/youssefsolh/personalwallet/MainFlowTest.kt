@@ -5,11 +5,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -51,6 +53,11 @@ class MainFlowTest {
 
     private fun waitFor(matcher: SemanticsMatcher) = rule.waitFor(matcher, TIMEOUT_MS)
 
+    /** Home can be longer than the screen, and what is further down in it is only there after scrolling. */
+    private fun scrollTo(matcher: SemanticsMatcher) = rule.waitUntil(TIMEOUT_MS) {
+        runCatching { rule.onNode(hasScrollToNodeAction()).performScrollToNode(matcher) }.isSuccess
+    }
+
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)
         rule.onNode(matcher).performClick()
@@ -65,13 +72,15 @@ class MainFlowTest {
     fun aNewUserCanCreateAWalletAndSpendFromIt() {
         tap(button(R.string.first_start_begin))
         // The first wallet is there already
-        waitFor(wallet(text(R.string.first_wallet_name)))
+        scrollTo(wallet(text(R.string.first_wallet_name)))
 
+        scrollTo(button(R.string.dashboard_add_wallet))
         tap(button(R.string.dashboard_add_wallet))
         type(field(R.string.wallet_name_label), "Pocket")
         type(field(R.string.wallet_starting_balance_label), "100")
         rule.onNode(button(R.string.add_wallet_submit)).performScrollTo().performClick()
 
+        scrollTo(wallet("Pocket"))
         tap(wallet("Pocket"))
 
         tap(button(R.string.wallet_add_transaction))
@@ -86,10 +95,16 @@ class MainFlowTest {
         tap(button(R.string.action_save))
 
         waitFor(hasText("74.50", substring = true))
-        waitFor(hasText("25.50", substring = true))
+        // A line of a list is one sentence for a screen reader
+        waitFor(hasContentDescription("25.50", substring = true))
 
         // Deleting everything ends on the first screen, as if the app had just been installed
         tap(button(R.string.action_back))
+        // Home tells what was spent, and the Transactions tab has it too
+        scrollTo(hasText(text(R.string.home_spent_this_month)))
+        tap(button(R.string.wallet_transactions))
+        waitFor(hasContentDescription("25.50", substring = true))
+        tap(button(R.string.nav_home))
         tap(button(R.string.nav_settings))
         waitFor(button(R.string.settings_delete_data))
         rule.onNode(button(R.string.settings_delete_data)).performScrollTo().performClick()
@@ -98,7 +113,9 @@ class MainFlowTest {
         tap(button(R.string.delete_data_confirm))
 
         tap(button(R.string.first_start_begin))
-        waitFor(wallet(text(R.string.first_wallet_name)))
+        scrollTo(wallet(text(R.string.first_wallet_name)))
+        // After the last wallet, so there is no other one between them
+        scrollTo(button(R.string.dashboard_add_wallet))
         rule.onNode(wallet("Pocket")).assertDoesNotExist()
     }
 

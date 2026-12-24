@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Inicio</string>
     <string name="nav_reports">Informes</string>
-    <string name="nav_debts">Deudas</string>
     <string name="nav_settings">Ajustes</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">Aún no hay billeteras</string>
     <string name="dashboard_empty_message">Crea tu primera billetera para empezar a controlar tu dinero.</string>
     <string name="dashboard_load_failed">No se pudieron cargar tus billeteras.</string>
-    <string name="wallet_row_description">%1$s, %2$s, saldo %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Dinero que prestaste</string>
@@ -202,12 +200,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transferencia a %1$s</string>
-    <string name="transaction_transfer_from">Transferencia desde %1$s</string>
     <string name="transaction_settlement_of">Liquidación: %1$s</string>
     <string name="transaction_debt_open">Deuda</string>
     <string name="transaction_debt_settled">Deuda, liquidada</string>
-    <string name="transaction_delete_title">¿Eliminar la transacción?</string>
-    <string name="transaction_delete_message">Se actualizará el saldo de la billetera.</string>
     <string name="transaction_deleted">Transacción eliminada</string>
     <string name="transaction_undo_failed">No se pudo recuperar la transacción.</string>
     <string name="transaction_delete_failed">No se pudo eliminar la transacción.</string>
@@ -308,11 +303,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Deudas</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d deuda entre tus billeteras</item>
-        <item quantity="many">%1$d deudas entre tus billeteras</item>
-        <item quantity="other">%1$d deudas entre tus billeteras</item>
-    </plurals>
     <string name="debts_untitled">Deuda</string>
     <string name="debts_route">De %1$s a %2$s</string>
     <string name="debts_received">Recibido: %1$s</string>
@@ -337,8 +327,6 @@
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_section_money">Dinero</string>
-    <string name="settings_budgets_hint">Fija un límite mensual para una categoría</string>
-    <string name="settings_recurring_hint">Alquiler, salario y otras cosas que se repiten</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Datos</string>
     <string name="settings_section_about">Acerca de</string>
@@ -583,7 +571,6 @@
     <string name="budget_delete_failed">No se pudo eliminar el presupuesto.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Transacciones recurrentes</string>
     <string name="recurring_empty_title">Aún no hay nada recurrente</string>
     <string name="recurring_load_failed">No se pudieron cargar tus transacciones recurrentes.</string>
     <string name="recurring_add">Agregar recurrente</string>

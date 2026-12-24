@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Главная</string>
     <string name="nav_reports">Отчёты</string>
-    <string name="nav_debts">Долги</string>
     <string name="nav_settings">Настройки</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">Кошельков пока нет</string>
     <string name="dashboard_empty_message">Создайте первый кошелёк, чтобы начать учёт денег.</string>
     <string name="dashboard_load_failed">Не удалось загрузить кошельки.</string>
-    <string name="wallet_row_description">%1$s, %2$s, баланс %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Дано в долг</string>
@@ -203,12 +201,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Перевод в %1$s</string>
-    <string name="transaction_transfer_from">Перевод из %1$s</string>
     <string name="transaction_settlement_of">Погашение: %1$s</string>
     <string name="transaction_debt_open">Долг</string>
     <string name="transaction_debt_settled">Долг погашен</string>
-    <string name="transaction_delete_title">Удалить операцию?</string>
-    <string name="transaction_delete_message">Баланс кошелька изменится.</string>
     <string name="transaction_deleted">Операция удалена</string>
     <string name="transaction_undo_failed">Не удалось вернуть операцию.</string>
     <string name="transaction_delete_failed">Не удалось удалить операцию.</string>
@@ -310,12 +305,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Долги</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d долг между вашими кошельками</item>
-        <item quantity="few">%1$d долга между вашими кошельками</item>
-        <item quantity="many">%1$d долгов между вашими кошельками</item>
-        <item quantity="other">%1$d долга между вашими кошельками</item>
-    </plurals>
     <string name="debts_untitled">Долг</string>
     <string name="debts_route">Из %1$s в %2$s</string>
     <string name="debts_received">Получено %1$s</string>
@@ -340,8 +329,6 @@
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
     <string name="settings_section_money">Деньги</string>
-    <string name="settings_budgets_hint">Месячный лимит для категории</string>
-    <string name="settings_recurring_hint">Аренда, зарплата и всё, что повторяется</string>
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_data">Данные</string>
     <string name="settings_section_about">О приложении</string>
@@ -587,7 +574,6 @@
     <string name="budget_delete_failed">Не удалось удалить бюджет.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Регулярные операции</string>
     <string name="recurring_empty_title">Пока ничего не повторяется</string>
     <string name="recurring_load_failed">Не удалось загрузить регулярные операции.</string>
     <string name="recurring_add">Добавить регулярную</string>

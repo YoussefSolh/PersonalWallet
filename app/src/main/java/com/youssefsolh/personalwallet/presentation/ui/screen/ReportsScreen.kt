@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,31 +28,29 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.TableRows
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DateRangePickerDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -57,13 +58,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -75,8 +77,13 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
-import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.home.DateRangeDialog
+import com.youssefsolh.personalwallet.presentation.home.FittingText
+import com.youssefsolh.personalwallet.presentation.home.MAX_LINE_WIDTH
+import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
+import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartScale
 import com.youssefsolh.personalwallet.presentation.ui.chart.IncomeExpenseChart
@@ -106,24 +113,31 @@ class ReportsActions(
     val onCustomRangeSelected: (startPickerMillis: Long, endPickerMillis: Long?) -> Unit = { _, _ -> },
     val onPreviousPeriod: () -> Unit = {},
     val onNextPeriod: () -> Unit = {},
-    val onRetry: () -> Unit = {}
+    val onRetry: () -> Unit = {},
+    /** Shows or hides the subcategories of a main category. */
+    val onCategoryToggled: (categoryId: String) -> Unit = {},
+    /** Opens the list of the transactions behind a number. */
+    val onOpenTransactions: (TransactionListRoute) -> Unit = {}
 )
 
 @Composable
-fun ReportsScreen(viewModel: ReportsViewModel = hiltViewModel()) {
+fun ReportsScreen(onOpenTransactions: (TransactionListRoute) -> Unit, viewModel: ReportsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // A report is read once, not watched: read it again on every visit, because
     // transactions may have changed while another screen was open
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
+    val currentOnOpenTransactions by rememberUpdatedState(onOpenTransactions)
     val actions = remember(viewModel) {
         ReportsActions(
             onPeriodSelected = viewModel::onPeriodSelected,
             onCustomRangeSelected = viewModel::onCustomRangeSelected,
             onPreviousPeriod = viewModel::onPreviousPeriod,
             onNextPeriod = viewModel::onNextPeriod,
-            onRetry = viewModel::refresh
+            onRetry = viewModel::refresh,
+            onCategoryToggled = viewModel::onCategoryToggled,
+            onOpenTransactions = { currentOnOpenTransactions(it) }
         )
     }
     ReportsContent(state = state, actions = actions)
@@ -162,7 +176,7 @@ fun ReportsContent(state: ReportsUiState, actions: ReportsActions) {
                     message = stringResource(R.string.reports_empty_message)
                 )
 
-                else -> ReportBody(report, state.previous)
+                else -> ReportBody(report, state, actions)
             }
         }
     }
@@ -258,17 +272,19 @@ private fun StepButton(shown: Boolean, enabled: Boolean, icon: ImageVector, desc
 }
 
 @Composable
-private fun ReportBody(report: Report, previous: PeriodTotals?) {
+private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsActions) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .wrapContentWidth()
+            .widthIn(max = MAX_LINE_WIDTH)
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        SummaryCard(report, previous)
+        SummaryCard(report, state.previous, actions.onOpenTransactions)
         TrendCard(report)
-        CategoriesCard(report)
+        CategoriesCard(report, state.openCategories, actions)
         if (report.hasConvertedAmounts) {
             Text(
                 text = stringResource(R.string.reports_converted_note, report.currencyCode),
@@ -280,13 +296,10 @@ private fun ReportBody(report: Report, previous: PeriodTotals?) {
     }
 }
 
-/** The card the parts of a report sit on. The chart colours were chosen for this card colour. */
+/** The card the parts of a report sit on. */
 @Composable
 private fun ReportCard(content: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -297,8 +310,10 @@ private fun ReportCard(content: @Composable ColumnScope.() -> Unit) {
 
 /** The period in three numbers: what is left, what came in and what went out. */
 @Composable
-private fun SummaryCard(report: Report, previous: PeriodTotals?) {
+private fun SummaryCard(report: Report, previous: PeriodTotals?, onOpenTransactions: (TransactionListRoute) -> Unit) {
     val unit = report.unit
+    fun transactionsOf(type: TransactionType) =
+        TransactionListRoute(type = type.name, start = report.startDate, end = report.endDate)
     ReportCard {
         Column(
             modifier = Modifier
@@ -311,10 +326,9 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
+            FittingText(
                 text = formatMoney(report.net, unit),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.headlineMedium
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -322,14 +336,16 @@ private fun SummaryCard(report: Report, previous: PeriodTotals?) {
             color = MaterialTheme.chartColors.income,
             label = stringResource(R.string.reports_income),
             amount = formatMoney(report.totalIncome, unit),
-            note = previous?.let { changeNote(report.totalIncome, it.income) }
+            note = previous?.let { changeNote(report.totalIncome, it.income) },
+            onClick = { onOpenTransactions(transactionsOf(TransactionType.INCOME)) }
         )
         AmountRow(
             color = MaterialTheme.chartColors.expense,
             label = stringResource(R.string.reports_expenses),
             amount = formatMoney(report.totalExpense, unit),
             note = previous?.let { changeNote(report.totalExpense, it.expense) },
-            hollow = true
+            hollow = true,
+            onClick = { onOpenTransactions(transactionsOf(TransactionType.EXPENSE)) }
         )
         if (previous != null) {
             Text(
@@ -356,39 +372,55 @@ private fun changeNote(current: BigDecimal, before: BigDecimal): String? {
     }
 }
 
-/** A name with the dot of its chart colour, and its amount. The amount stays in the text colour. */
+/** A name with the dot of its chart colour, and its amount. The amount stays in the text colour. Opens what it is made of. */
 @Composable
-private fun AmountRow(color: Color, label: String, amount: String, note: String? = null, hollow: Boolean = false) {
+private fun AmountRow(color: Color, label: String, amount: String, onClick: () -> Unit, note: String? = null, hollow: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { },
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClickLabel = stringResource(R.string.reports_show_transactions), role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LegendDot(color, hollow = hollow)
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = label,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp),
-            style = MaterialTheme.typography.bodyLarge
+        NameAndAmount(
+            name = label,
+            amount = amount,
+            note = note,
+            modifier = Modifier.weight(1f)
         )
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = amount,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.End
-            )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Next to each other, or below each other when the text is large. */
+@Composable
+private fun NameAndAmount(name: String, amount: String, modifier: Modifier = Modifier, note: String? = null) {
+    val isLarge = isTextLarge()
+    val content: @Composable (Modifier, Alignment.Horizontal) -> Unit = { nameModifier, amountAlignment ->
+        Text(text = name, modifier = nameModifier, style = MaterialTheme.typography.bodyLarge)
+        Column(horizontalAlignment = amountAlignment) {
+            Text(text = amount, style = MaterialTheme.typography.titleMedium)
             if (note != null) {
                 Text(
                     text = note,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+    if (isLarge) {
+        Column(modifier = modifier) { content(Modifier, Alignment.Start) }
+    } else {
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+            content(Modifier.weight(1f).padding(end = 8.dp), Alignment.End)
         }
     }
 }
@@ -526,21 +558,24 @@ private fun TrendTable(report: Report, names: List<String>) {
 private fun TrendTableRow(name: String, income: String, expense: String, modifier: Modifier, heading: Boolean) {
     val style = if (heading) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall
     val color = if (heading) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(text = name, modifier = Modifier.weight(1.2f), style = style, color = color)
-        Text(text = income, modifier = Modifier.weight(1f), style = style, color = color, textAlign = TextAlign.End)
-        Text(text = expense, modifier = Modifier.weight(1f), style = style, color = color, textAlign = TextAlign.End)
+    val isLarge = isTextLarge()
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        // Three columns are too narrow for large text: an amount that is broken in two can be misread
+        if (isLarge) Text(text = name, style = style, color = color)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!isLarge) Text(text = name, modifier = Modifier.weight(1.2f), style = style, color = color)
+            Text(text = income, modifier = Modifier.weight(1f), style = style, color = color, textAlign = TextAlign.End)
+            Text(text = expense, modifier = Modifier.weight(1f), style = style, color = color, textAlign = TextAlign.End)
+        }
     }
 }
 
-/** Where the money went: one bar per category, the largest first. */
+/**
+ * Where the money went: one bar per main category, the largest first. One with subcategories opens
+ * up, any other leads to its transactions.
+ */
 @Composable
-private fun CategoriesCard(report: Report) {
+private fun CategoriesCard(report: Report, openCategories: Set<String>, actions: ReportsActions) {
     ReportCard {
         SectionHeading(stringResource(R.string.reports_categories_title))
         if (report.categories.isEmpty()) {
@@ -553,19 +588,101 @@ private fun CategoriesCard(report: Report) {
             // Bars are measured against the largest category, which comes first
             val largest = report.categories.first().totalAmount
             report.categories.forEach { spending ->
-                CategoryRow(spending = spending, largest = largest, unit = report.unit)
+                CategoryPart(
+                    spending = spending,
+                    largest = largest,
+                    unit = report.unit,
+                    isOpen = spending.categoryId in openCategories,
+                    onToggle = { actions.onCategoryToggled(spending.categoryId) },
+                    onOpen = { categoryId, withoutSubcategories ->
+                        actions.onOpenTransactions(
+                            TransactionListRoute(
+                                type = TransactionType.EXPENSE.name,
+                                categoryId = categoryId,
+                                withoutSubcategories = withoutSubcategories,
+                                start = report.startDate,
+                                end = report.endDate
+                            )
+                        )
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CategoryRow(spending: CategorySpending, largest: BigDecimal, unit: MoneyUnit) {
+private fun CategoryPart(
+    spending: CategorySpending,
+    largest: BigDecimal,
+    unit: MoneyUnit,
+    isOpen: Boolean,
+    onToggle: () -> Unit,
+    onOpen: (categoryId: String, withoutSubcategories: Boolean) -> Unit
+) {
+    val canOpenUp = spending.parts.isNotEmpty()
+    Column {
+        CategoryRow(
+            spending = spending,
+            largest = largest,
+            unit = unit,
+            isOpen = isOpen.takeIf { canOpenUp },
+            onClick = { if (canOpenUp) onToggle() else onOpen(spending.categoryId, false) }
+        )
+        if (canOpenUp && isOpen) {
+            Column(modifier = Modifier.padding(start = 52.dp)) {
+                spending.parts.forEach { part ->
+                    val isRest = part.categoryId == spending.categoryId
+                    SubcategoryRow(
+                        name = if (isRest) {
+                            stringResource(R.string.reports_category_rest)
+                        } else {
+                            categoryDisplayName(part.categoryId, part.category?.name)
+                        },
+                        spending = part,
+                        unit = unit,
+                        onClick = { onOpen(part.categoryId, isRest) }
+                    )
+                }
+                TextButton(onClick = { onOpen(spending.categoryId, false) }) {
+                    Text(stringResource(R.string.reports_show_transactions))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryRow(
+    spending: CategorySpending,
+    largest: BigDecimal,
+    unit: MoneyUnit,
+    /** Null when there are no subcategories to show. */
+    isOpen: Boolean?,
+    onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
             // Read out as one item: "Food, $420.00, 34.5% of spending, 12 transactions"
-            .semantics(mergeDescendants = true) { },
+            .clickable(
+                onClickLabel = stringResource(R.string.reports_show_transactions).takeIf { isOpen == null },
+                role = Role.Button,
+                onClick = onClick
+            )
+            .semantics {
+                val toggle = {
+                    onClick()
+                    true
+                }
+                when (isOpen) {
+                    true -> collapse(action = toggle)
+                    false -> expand(action = toggle)
+                    null -> Unit
+                }
+            }
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -578,22 +695,10 @@ private fun CategoryRow(spending: CategorySpending, largest: BigDecimal, unit: M
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = categoryDisplayName(spending.categoryId, spending.category?.name),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = formatMoney(spending.totalAmount, unit),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-            }
+            NameAndAmount(
+                name = categoryDisplayName(spending.categoryId, spending.category?.name),
+                amount = formatMoney(spending.totalAmount, unit)
+            )
             // One colour for every category: the length says how much, the row says which
             Box(
                 modifier = Modifier
@@ -605,72 +710,48 @@ private fun CategoryRow(spending: CategorySpending, largest: BigDecimal, unit: M
                         shape = RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)
                     )
             )
-            Text(
-                text = pluralStringResource(
-                    R.plurals.reports_category_detail,
-                    spending.transactionCount,
-                    formatPercent(spending.share),
-                    spending.transactionCount
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SpendingDetail(spending)
         }
+        Icon(
+            imageVector = when (isOpen) {
+                true -> Icons.Default.ExpandLess
+                false -> Icons.Default.ExpandMore
+                null -> Icons.AutoMirrored.Filled.KeyboardArrowRight
+            },
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
-/** A calendar to pick the first and the last day of a custom period. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** A part of a category that is opened up. Leads to its transactions. */
 @Composable
-private fun DateRangeDialog(
-    initialStart: Long?,
-    initialEnd: Long?,
-    onConfirm: (startPickerMillis: Long, endPickerMillis: Long?) -> Unit,
-    onDismiss: () -> Unit
-) {
-    // The picker counts days in UTC, the report in the device's time zone
-    val pickerState = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = initialStart?.let { PickerDates.toPickerMillis(it) },
-        initialSelectedEndDateMillis = initialEnd?.let { PickerDates.toPickerMillis(it) }
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    pickerState.selectedStartDateMillis?.let { start ->
-                        onConfirm(start, pickerState.selectedEndDateMillis)
-                    }
-                },
-                enabled = pickerState.selectedStartDateMillis != null
-            ) {
-                Text(stringResource(R.string.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
+private fun SubcategoryRow(name: String, spending: CategorySpending, unit: MoneyUnit, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClickLabel = stringResource(R.string.reports_show_transactions), role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.Center
     ) {
-        // The picker's own header leaves room for a close button, which a dialog does not have
-        val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
-        DateRangePicker(
-            state = pickerState,
-            dateFormatter = dateFormatter,
-            title = {
-                DateRangePickerDefaults.DateRangePickerTitle(
-                    displayMode = pickerState.displayMode,
-                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)
-                )
-            },
-            headline = {
-                DateRangePickerDefaults.DateRangePickerHeadline(
-                    selectedStartDateMillis = pickerState.selectedStartDateMillis,
-                    selectedEndDateMillis = pickerState.selectedEndDateMillis,
-                    displayMode = pickerState.displayMode,
-                    dateFormatter = dateFormatter,
-                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp)
-                )
-            }
-        )
+        NameAndAmount(name = name, amount = formatMoney(spending.totalAmount, unit))
+        SpendingDetail(spending)
     }
+}
+
+/** "34.5% of spending · 12 transactions" */
+@Composable
+private fun SpendingDetail(spending: CategorySpending) {
+    Text(
+        text = pluralStringResource(
+            R.plurals.reports_category_detail,
+            spending.transactionCount,
+            formatPercent(spending.share),
+            spending.transactionCount
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

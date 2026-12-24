@@ -5,7 +5,7 @@ expenses, budgets, reports and debts. It works without an account, has no ads an
 and keeps your data in an encrypted database on your phone.
 
 <p>
-  <img src="app/src/test/screenshots/dashboard_light.png" width="24%" alt="Home: the total balance and four wallets, one of them in euros">
+  <img src="app/src/test/screenshots/home_light.png" width="24%" alt="Home: the total balance, what was spent this month, and the latest transactions">
   <img src="app/src/test/screenshots/wallet_detail_light.png" width="24%" alt="A wallet: its balance and its latest income, expenses and transfers">
   <img src="app/src/test/screenshots/reports_light.png" width="24%" alt="Reports: the income and expenses of a month as numbers and as a chart">
   <img src="app/src/test/screenshots/budgets_light.png" width="24%" alt="Budgets: what is spent and what is left in three categories">
@@ -17,16 +17,20 @@ the app behaves the way it does.
 
 ## What it does
 
+- **Home** answers what you open the app for: how much there is, what you spent this month compared
+  with the last one, which budgets are nearly used up, what is due, and what you entered last.
 - **Wallets** in any currency, and their total in the currency you choose.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
   expense takes an amount, a tap on a category and Done, and what you enter often is suggested.
   Saving and deleting can be undone.
-- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
-  the next time you open the app.
-- **Budgets**: a monthly limit for a category, with what is spent and what is left.
+- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due. A
+  bill can ask first, and reminders come if you want them.
+- **Budgets** for a category or for everything you spend, for a month, a week or two weeks, with what
+  is left for each day.
 - **Savings goals** with an amount and, if you like, a date. The app says what to put aside each month
   and whether you are on track. The money stays part of your total, apart from your everyday wallets.
-- **Reports** for a week, a month, a year or any dates, compared with the period before.
+- **Reports** for a week, a month, a year or any dates, compared with the period before. A category
+  opens up into its subcategories, and each number leads to its transactions.
 - **Debts** with other people, with part payments and due dates.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
   backups to a file.

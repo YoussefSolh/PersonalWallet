@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">首页</string>
     <string name="nav_reports">报表</string>
-    <string name="nav_debts">债务</string>
     <string name="nav_settings">设置</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">还没有钱包</string>
     <string name="dashboard_empty_message">创建第一个钱包，开始记录你的收支。</string>
     <string name="dashboard_load_failed">无法加载你的钱包。</string>
-    <string name="wallet_row_description">%1$s，%2$s，余额 %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">借出款项</string>
@@ -200,12 +198,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">转账至 %1$s</string>
-    <string name="transaction_transfer_from">来自 %1$s 的转账</string>
     <string name="transaction_settlement_of">结清：%1$s</string>
     <string name="transaction_debt_open">债务</string>
     <string name="transaction_debt_settled">债务，已结清</string>
-    <string name="transaction_delete_title">删除交易？</string>
-    <string name="transaction_delete_message">钱包余额将随之更新。</string>
     <string name="transaction_deleted">交易已删除</string>
     <string name="transaction_undo_failed">无法找回这笔交易。</string>
     <string name="transaction_delete_failed">无法删除交易。</string>
@@ -304,9 +299,6 @@
 
     <!-- Debts -->
     <string name="debts_title">债务</string>
-    <plurals name="debts_open_count">
-        <item quantity="other">你的钱包之间有 %1$d 笔债务</item>
-    </plurals>
     <string name="debts_untitled">债务</string>
     <string name="debts_route">从 %1$s 到 %2$s</string>
     <string name="debts_received">到账 %1$s</string>
@@ -331,8 +323,6 @@
     <!-- Settings -->
     <string name="settings_title">设置</string>
     <string name="settings_section_money">财务</string>
-    <string name="settings_budgets_hint">为分类设置每月限额</string>
-    <string name="settings_recurring_hint">房租、工资等重复发生的收支</string>
     <string name="settings_section_app">应用</string>
     <string name="settings_section_data">数据</string>
     <string name="settings_section_about">关于</string>
@@ -575,7 +565,6 @@
     <string name="budget_delete_failed">无法删除预算。</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">定期交易</string>
     <string name="recurring_empty_title">还没有定期交易</string>
     <string name="recurring_load_failed">无法加载你的定期交易。</string>
     <string name="recurring_add">添加定期交易</string>

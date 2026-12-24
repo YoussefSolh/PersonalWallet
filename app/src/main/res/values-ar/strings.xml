@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">الرئيسية</string>
     <string name="nav_reports">التقارير</string>
-    <string name="nav_debts">الديون</string>
     <string name="nav_settings">الإعدادات</string>
 
     <!-- Actions used on more than one screen -->
@@ -70,7 +69,6 @@
     <string name="dashboard_empty_title">لا توجد محافظ بعد</string>
     <string name="dashboard_empty_message">أنشئ محفظتك الأولى لتبدأ بمتابعة أموالك.</string>
     <string name="dashboard_load_failed">تعذّر تحميل محافظك.</string>
-    <string name="wallet_row_description">%1$s، %2$s، الرصيد %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">مال أقرضته</string>
@@ -205,12 +203,9 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">تحويل إلى %1$s</string>
-    <string name="transaction_transfer_from">تحويل من %1$s</string>
     <string name="transaction_settlement_of">تسوية: %1$s</string>
     <string name="transaction_debt_open">دين</string>
     <string name="transaction_debt_settled">دين تمت تسويته</string>
-    <string name="transaction_delete_title">حذف المعاملة؟</string>
-    <string name="transaction_delete_message">سيُحدَّث رصيد المحفظة.</string>
     <string name="transaction_deleted">حُذفت المعاملة</string>
     <string name="transaction_undo_failed">تعذّرت إعادة المعاملة.</string>
     <string name="transaction_delete_failed">تعذّر حذف المعاملة.</string>
@@ -314,14 +309,6 @@
 
     <!-- Debts -->
     <string name="debts_title">الديون</string>
-    <plurals name="debts_open_count">
-        <item quantity="zero">لا ديون بين محافظك (%1$d)</item>
-        <item quantity="one">دين واحد بين محافظك (%1$d)</item>
-        <item quantity="two">دينان بين محافظك (%1$d)</item>
-        <item quantity="few">%1$d ديون بين محافظك</item>
-        <item quantity="many">%1$d دينًا بين محافظك</item>
-        <item quantity="other">%1$d دين بين محافظك</item>
-    </plurals>
     <string name="debts_untitled">دين</string>
     <string name="debts_route">من %1$s إلى %2$s</string>
     <string name="debts_received">وصل %1$s</string>
@@ -346,8 +333,6 @@
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_section_money">المال</string>
-    <string name="settings_budgets_hint">حدّد سقفًا شهريًا لفئة</string>
-    <string name="settings_recurring_hint">الإيجار والراتب وغيرهما مما يتكرر</string>
     <string name="settings_section_app">التطبيق</string>
     <string name="settings_section_data">البيانات</string>
     <string name="settings_section_about">حول التطبيق</string>
@@ -595,7 +580,6 @@
     <string name="budget_delete_failed">تعذّر حذف الميزانية.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">المعاملات المتكررة</string>
     <string name="recurring_empty_title">لا شيء يتكرر بعد</string>
     <string name="recurring_load_failed">تعذّر تحميل معاملاتك المتكررة.</string>
     <string name="recurring_add">إضافة معاملة متكررة</string>

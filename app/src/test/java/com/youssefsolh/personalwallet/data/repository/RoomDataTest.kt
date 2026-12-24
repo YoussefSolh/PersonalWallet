@@ -23,6 +23,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -101,7 +102,7 @@ class RoomDataTest {
     fun close() = database.close()
 
     private suspend fun search(text: String, limit: Int? = null) =
-        transactions.search(type = null, startDate = null, searchQuery = text, limit = limit).first().map { it.id }
+        transactions.search(TransactionFilter(text = text), limit).first().map { it.id }
 
     @Test
     fun `search takes the text as it is`() = runBlocking {
@@ -116,7 +117,7 @@ class RoomDataTest {
         assertThat(search("КОФЕ")).containsExactly("t5", "t7").inOrder()
         assertThat(search("кофе", limit = 1)).containsExactly("t5")
         assertThat(search("épi")).containsExactly("t6")
-        val inWallet = transactions.getTransactionsByWalletFiltered("w", null, null, null, null, "КОФЕ", null).first()
+        val inWallet = transactions.search(TransactionFilter(text = "КОФЕ", walletId = "w")).first()
         assertThat(inWallet.map { it.id }).containsExactly("t5", "t7")
         Unit
     }
