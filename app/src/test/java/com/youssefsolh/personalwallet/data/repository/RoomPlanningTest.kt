@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +52,7 @@ class RoomPlanningTest {
     private fun addTransaction() = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
 
     /** The worker and the open app each have their own. */
-    private fun addDue() = AddDueTransactionsUseCase(recurring, wallets, addTransaction(), runner)
+    private fun addDue() = AddDueTransactionsUseCase(recurring, wallets, addTransaction(), runner, FakeDailyWork())
     private fun answerBill() = AnswerBillUseCase(recurring, wallets, addTransaction(), runner)
 
     @Before

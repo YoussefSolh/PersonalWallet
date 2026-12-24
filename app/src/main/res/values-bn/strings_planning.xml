@@ -150,4 +150,19 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">নোটিফিকেশন</string>
     <string name="privacy_reminders_text">আপনার ফোন অনুমতি দিলে রিমাইন্ডার নোটিফিকেশনে বিল ও ধারের নাম ও পরিমাণ দেখায়। অ্যাপ লক চালু থাকলে শুধু জানায় যে কিছুর সময় হয়েছে। এগুলো এই ডিভাইসেই তৈরি হয়; কিছুই কোথাও পাঠানো হয় না।</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$sটি নিয়মিত লেনদেন অপেক্ষায় আছে</item>
+        <item quantity="other">%1$sটি নিয়মিত লেনদেন অপেক্ষায় আছে</item>
+    </plurals>
+    <string name="backlog_message">অ্যাপটি শেষবার ব্যবহার হয়েছিল %1$s তারিখের কাছাকাছি, আর এই ফোনে আজকের তারিখ %2$s। এটি ঠিক হলে যা বাকি হয়েছে তা যোগ করুন বা বাদ দিন। ঠিক না হলে ফোনের তারিখ ঠিক করুন, তাহলে এখানে আর কিছু করতে হবে না।</string>
+    <string name="backlog_add_all">সব যোগ করুন</string>
+    <string name="backlog_skip_all">সব বাদ দিন</string>
+    <string name="backlog_added">যা বাকি ছিল তা যোগ করা হয়েছে।</string>
+    <string name="backlog_add_failed">সব যোগ করা যায়নি। যা বাকি আছে তা এখনও অপেক্ষায় আছে।</string>
+    <string name="backlog_skipped">যা বাকি ছিল তার সব বাদ দেওয়া হয়েছে।</string>
+    <string name="bill_lacks_money">এর জন্য সঞ্চয়ের লক্ষ্যে যথেষ্ট টাকা নেই।</string>
+    <string name="notice_backlog_title">নিয়মিত লেনদেন অপেক্ষায় আছে</string>
+    <string name="notice_backlog_text">অনেক দিন অ্যাপটি ব্যবহার হয়নি, অথবা এই ফোনের তারিখ ভুল।</string>
 </resources>

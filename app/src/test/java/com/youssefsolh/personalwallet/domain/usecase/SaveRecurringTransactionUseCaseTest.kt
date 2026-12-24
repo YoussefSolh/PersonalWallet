@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -21,7 +22,8 @@ class SaveRecurringTransactionUseCaseTest {
         store.recurringRepository,
         store.walletRepository,
         AddTransactionUseCase(store.transactionRepository, updater, store.runner),
-        store.runner
+        store.runner,
+        FakeDailyWork()
     )
     private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
 

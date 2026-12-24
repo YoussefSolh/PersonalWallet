@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.domain.model
 
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 import java.util.UUID
@@ -62,8 +63,16 @@ data class RecurringTransaction(
      */
     fun isDue(now: Long): Boolean = !isPaused && !hasEnded && LocalDays.number(nextDate) <= LocalDays.number(now)
 
-    /** Whether it is a bill that needs an answer. */
-    fun isWaiting(now: Long): Boolean = asksFirst && isDue(now)
+    /** Whether it takes more out of the savings goal [from] than there is in it. A goal can't be overdrawn. */
+    fun lacksMoneyIn(from: Wallet?): Boolean = from != null && from.isGoal && amount > from.balance
+
+    /**
+     * Whether its date has come and needs an answer. That is so for every bill. Anything else is added by
+     * the app, unless there is too little in the savings goal [from] that it takes the money out of, or
+     * the daily [work] was done so long ago that the clock may be wrong.
+     */
+    fun isWaiting(now: Long, from: Wallet?, work: DailyWorkTimes): Boolean =
+        isDue(now) && (asksFirst || work.isLongAgo(now) || lacksMoneyIn(from))
 
     /**
      * The dates from the next one up to the day of [until], with their numbers, oldest first. At

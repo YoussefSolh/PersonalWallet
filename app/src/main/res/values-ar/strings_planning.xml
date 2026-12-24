@@ -170,4 +170,23 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">الإشعارات</string>
     <string name="privacy_reminders_text">تُظهر التذكيرات في الإشعارات أسماء الفواتير والديون ومبالغها، إذا سمح هاتفك بذلك. وما دام قفل التطبيق مفعّلًا فهي تقول فقط إن هناك شيئًا مستحقًا. تُنشأ على هذا الجهاز، ولا يُرسل أي شيء.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="zero">لا معاملات متكررة في الانتظار</item>
+        <item quantity="one">معاملة متكررة واحدة في الانتظار</item>
+        <item quantity="two">معاملتان متكررتان في الانتظار</item>
+        <item quantity="few">%1$s معاملات متكررة في الانتظار</item>
+        <item quantity="many">%1$s معاملة متكررة في الانتظار</item>
+        <item quantity="other">%1$s معاملة متكررة في الانتظار</item>
+    </plurals>
+    <string name="backlog_message">آخر استخدام للتطبيق كان نحو %1$s، وتاريخ اليوم على هذا الهاتف هو %2$s. إذا كان ذلك صحيحًا، فأضف ما حان موعده أو تخطَّه. وإلا فصحّح التاريخ على الهاتف، ولن يلزم فعل شيء آخر هنا.</string>
+    <string name="backlog_add_all">إضافة الكل</string>
+    <string name="backlog_skip_all">تخطي الكل</string>
+    <string name="backlog_added">تمت إضافة ما حان موعده.</string>
+    <string name="backlog_add_failed">تعذرت إضافة كل شيء. ما لم يُضف لا يزال في الانتظار.</string>
+    <string name="backlog_skipped">تم تخطي كل ما حان موعده.</string>
+    <string name="bill_lacks_money">لا يوجد ما يكفي في هدف الادخار لهذه المعاملة.</string>
+    <string name="notice_backlog_title">معاملات متكررة في الانتظار</string>
+    <string name="notice_backlog_text">لم يُستخدم التطبيق منذ مدة طويلة، أو أن التاريخ على هذا الهاتف غير صحيح.</string>
 </resources>

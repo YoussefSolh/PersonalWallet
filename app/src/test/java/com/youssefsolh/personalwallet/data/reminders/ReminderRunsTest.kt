@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -63,7 +64,8 @@ class ReminderRunsTest {
             AddTransactionUseCase(
                 store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
             ),
-            store.runner
+            store.runner,
+            FakeDailyWork()
         ),
         GetRemindersUseCase(store.recurringRepository, store.personDebtRepository),
         WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),

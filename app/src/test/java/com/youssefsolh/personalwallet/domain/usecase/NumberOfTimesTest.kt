@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.RuleSchedule
 import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.runBlocking
@@ -27,7 +28,7 @@ class NumberOfTimesTest {
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
-    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
+    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
     private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
     private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
 

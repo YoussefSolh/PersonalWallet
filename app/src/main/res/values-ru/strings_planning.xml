@@ -160,4 +160,21 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Уведомления</string>
     <string name="privacy_reminders_text">Напоминания показывают в уведомлениях названия и суммы счетов и долгов, если телефон это разрешает. Когда включена блокировка приложения, они сообщают только, что чему-то подошёл срок. Они создаются на этом устройстве, ничего никуда не отправляется.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">Ждёт %1$s регулярная операция</item>
+        <item quantity="few">Ждут %1$s регулярные операции</item>
+        <item quantity="many">Ждут %1$s регулярных операций</item>
+        <item quantity="other">Ждут %1$s регулярной операции</item>
+    </plurals>
+    <string name="backlog_message">Последний раз приложение работало примерно %1$s, а на этом телефоне сегодня %2$s. Если это верно, добавьте то, чему подошёл срок, или пропустите. Если нет, исправьте дату на телефоне, и больше здесь ничего делать не нужно.</string>
+    <string name="backlog_add_all">Добавить все</string>
+    <string name="backlog_skip_all">Пропустить все</string>
+    <string name="backlog_added">Всё, чему подошёл срок, добавлено.</string>
+    <string name="backlog_add_failed">Не удалось добавить всё. Остальное по-прежнему ждёт.</string>
+    <string name="backlog_skipped">Всё, чему подошёл срок, пропущено.</string>
+    <string name="bill_lacks_money">В цели накоплений недостаточно денег для этого.</string>
+    <string name="notice_backlog_title">Ждут регулярные операции</string>
+    <string name="notice_backlog_text">Приложением давно не пользовались, или на этом телефоне неверная дата.</string>
 </resources>

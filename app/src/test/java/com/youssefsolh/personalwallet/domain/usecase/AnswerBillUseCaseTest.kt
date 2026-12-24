@@ -3,9 +3,11 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
@@ -23,7 +25,7 @@ class AnswerBillUseCaseTest {
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     private val addTransaction = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner)
-    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner)
+    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner, FakeDailyWork())
 
     private val now get() = time.at("2026-03-15T09:00")
 
@@ -44,7 +46,7 @@ class AnswerBillUseCaseTest {
     fun `a bill is not added by itself`() = runTest {
         assertThat(addDue(now).getOrThrow()).isEqualTo(0)
         assertThat(store.transactions).isEmpty()
-        assertThat(rule.isWaiting(now)).isTrue()
+        assertThat(rule.isWaiting(now, from = null, work = DailyWorkTimes())).isTrue()
     }
 
     @Test
@@ -55,7 +57,7 @@ class AnswerBillUseCaseTest {
         assertThat(added.timestamp).isEqualTo(time.at("2026-03-10T18:00"))
         assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("920"))
         assertThat(rule.nextDate).isEqualTo(time.at("2026-04-10T18:00"))
-        assertThat(rule.isWaiting(now)).isFalse()
+        assertThat(rule.isWaiting(now, from = null, work = DailyWorkTimes())).isFalse()
     }
 
     @Test
@@ -93,7 +95,7 @@ class AnswerBillUseCaseTest {
         assertThat(rule.nextDate).isEqualTo(time.at("2026-04-10T18:00"))
 
         assertThat(answer.undoSkip("power", index = 0, now = now).getOrThrow()).isTrue()
-        assertThat(rule.isWaiting(now)).isTrue()
+        assertThat(rule.isWaiting(now, from = null, work = DailyWorkTimes())).isTrue()
     }
 
     @Test

@@ -145,4 +145,18 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">通知</string>
     <string name="privacy_reminders_text">如果手机允许，提醒会在通知中显示账单和债务的名称与金额。应用锁开启时，只会提示有事项到期。提醒在此设备上生成，不会发送任何内容。</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="other">%1$s 笔定期交易待处理</item>
+    </plurals>
+    <string name="backlog_message">应用上次使用大约在 %1$s，而这部手机显示今天是 %2$s。如果日期正确，请添加已到期的交易，或跳过它们。如果不正确，请更正手机日期，这里就不用再做什么了。</string>
+    <string name="backlog_add_all">全部添加</string>
+    <string name="backlog_skip_all">全部跳过</string>
+    <string name="backlog_added">已到期的交易已添加。</string>
+    <string name="backlog_add_failed">未能全部添加。剩下的仍待处理。</string>
+    <string name="backlog_skipped">已到期的交易已全部跳过。</string>
+    <string name="bill_lacks_money">储蓄目标里的钱不够。</string>
+    <string name="notice_backlog_title">有定期交易待处理</string>
+    <string name="notice_backlog_text">应用已很久没有使用，或者这部手机的日期不对。</string>
 </resources>

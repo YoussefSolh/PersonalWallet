@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
@@ -22,6 +23,7 @@ import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.FirstContent
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.eventually
 import com.youssefsolh.personalwallet.testutil.finish
 import dagger.Lazy
@@ -71,6 +73,7 @@ class StartupViewModelTest {
     private val photos: AttachmentRepository = mockk(relaxed = true)
     private val deletion: DeleteAllUserDataUseCase = mockk()
     private val note: DeletionNote = mockk()
+    private val dailyWork = FakeDailyWork()
 
     @Before
     fun setup() {
@@ -99,7 +102,7 @@ class StartupViewModelTest {
         val viewModel = StartupViewModel(database, owner, setUp, opener, crashNotes, note, { deletion }) {
             StartupChores(
                 addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores, mockk(relaxed = true), photos, opener,
-                firstContent
+                firstContent, dailyWork
             )
         }
         viewModels += viewModel
@@ -387,5 +390,17 @@ class StartupViewModelTest {
 
     private companion object {
         const val WAIT = 5_000L
+    }
+
+    @Test
+    fun `nothing is cleared away on the day of a gap that may come from a wrong clock`() {
+        dailyWork.times.value = DailyWorkTimes(gapSeenAt = System.currentTimeMillis() - 1_000)
+        start()
+        // The backups are planned right before
+        coVerify(timeout = WAIT) { opener.replacePassword() }
+        coVerify(timeout = WAIT) { preferences.autoRates }
+        coVerify(exactly = 0) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(exactly = 0) { checkData(any()) }
+        coVerify(exactly = 0) { photos.clearAway(any()) }
     }
 }

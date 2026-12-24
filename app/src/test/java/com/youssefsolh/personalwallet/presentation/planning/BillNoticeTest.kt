@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.planning
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -12,6 +13,7 @@ import com.youssefsolh.personalwallet.presentation.home.HomeNotice
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
@@ -36,12 +38,14 @@ class BillNoticeTest {
     val folder = TemporaryFolder()
 
     private val store = InMemoryWalletStore()
+    private val dailyWork = FakeDailyWork()
     private val categories: CategoryRepository = mockk()
     private var now = time.at("2026-03-15T10:00")
     private val notice by lazy {
         BillNotice(
-            GetUpcomingUseCase(store.recurringRepository, categories, store.walletRepository),
-            PreferenceDataStoreFactory.create { File(folder.root, "settings.preferences_pb") }
+            GetUpcomingUseCase(store.recurringRepository, categories, store.walletRepository, dailyWork),
+            PreferenceDataStoreFactory.create { File(folder.root, "settings.preferences_pb") },
+            dailyWork
         ).apply { now = { this@BillNoticeTest.now } }
     }
 
@@ -107,5 +111,15 @@ class BillNoticeTest {
         store.recurring["Rent"] = store.recurring.getValue("Rent").copy(nextIndex = 1)
         now = time.at("2026-04-15T10:00")
         assertThat(notice.observe().first()?.title).isEqualTo(uiText(R.string.notice_bill_title, UiText.Plain("Rent")))
+    }
+
+    @Test
+    fun `after a long time it leads to the question about everything`() = runBlocking {
+        rule("salary", "2026-03-15", asksFirst = false)
+        dailyWork.times.value = DailyWorkTimes(last = time.at("2025-03-15"))
+        with(notice.observe().first()!!) {
+            assertThat(title).isEqualTo(uiText(R.string.notice_backlog_title))
+            assertThat(destination).isEqualTo(RecurringRoute)
+        }
     }
 }

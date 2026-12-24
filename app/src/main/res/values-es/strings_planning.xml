@@ -155,4 +155,20 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notificaciones</string>
     <string name="privacy_reminders_text">Los recordatorios muestran en notificaciones los nombres e importes de facturas y deudas, si tu teléfono lo permite. Con el bloqueo de la app activado, solo dicen que algo vence. Se crean en este dispositivo; no se envía nada.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s transacción recurrente pendiente</item>
+        <item quantity="many">%1$s transacciones recurrentes pendientes</item>
+        <item quantity="other">%1$s transacciones recurrentes pendientes</item>
+    </plurals>
+    <string name="backlog_message">La app se usó por última vez alrededor del %1$s, y en este teléfono hoy es %2$s. Si es correcto, agrega lo que ha vencido u omítelo. Si no, corrige la fecha del teléfono y no tendrás que hacer nada más aquí.</string>
+    <string name="backlog_add_all">Agregar todo</string>
+    <string name="backlog_skip_all">Omitir todo</string>
+    <string name="backlog_added">Se agregó lo que había vencido.</string>
+    <string name="backlog_add_failed">No se pudo agregar todo. Lo que falta sigue pendiente.</string>
+    <string name="backlog_skipped">Se omitió todo lo que había vencido.</string>
+    <string name="bill_lacks_money">No hay suficiente en la meta de ahorro para esto.</string>
+    <string name="notice_backlog_title">Hay transacciones recurrentes pendientes</string>
+    <string name="notice_backlog_text">La app no se ha usado durante mucho tiempo, o la fecha de este teléfono es incorrecta.</string>
 </resources>

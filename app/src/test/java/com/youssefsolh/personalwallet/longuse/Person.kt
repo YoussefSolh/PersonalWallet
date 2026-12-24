@@ -124,6 +124,9 @@ class Person(val app: AppWithoutScreens, val clock: PhoneClock) {
 
     suspend fun books() = Books.of(app)
 
+    /** When the app last did what it does every day, by the clock of the phone. */
+    var lastDailyWork: Long? = null
+
     // What is expected of a deed
 
     /**
@@ -136,6 +139,7 @@ class Person(val app: AppWithoutScreens, val clock: PhoneClock) {
         work: suspend () -> Result<T?>
     ): T? {
         val before = books()
+        val refusal = refusal ?: DomainError.MORE_THAN_IN_GOAL.takeIf { before.overdrawsGoal(changes) }
         val result = endingHalfWay(before, work) ?: work()
         val after = books()
         if (refusal != null) {
@@ -148,6 +152,12 @@ class Person(val app: AppWithoutScreens, val clock: PhoneClock) {
         val value = result.getOrElse { throw AssertionError("This should have worked", it) }
         requireChanges(before, after, changes)
         return value
+    }
+
+    /** There can't be less than nothing in a savings goal. */
+    fun Books.overdrawsGoal(changes: Map<String, BigDecimal>): Boolean = goals().any { goal ->
+        val change = changes[goal["id"]] ?: BigDecimal.ZERO
+        change.signum() < 0 && (goal.number("balance") + change).signum() < 0
     }
 
     fun requireChanges(before: Books, after: Books, changes: Map<String, BigDecimal>) {

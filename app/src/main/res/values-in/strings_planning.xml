@@ -145,4 +145,18 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifikasi</string>
     <string name="privacy_reminders_text">Jika ponsel Anda mengizinkan, pengingat menampilkan nama dan jumlah tagihan serta utang dalam notifikasi. Saat kunci aplikasi aktif, pengingat hanya memberi tahu bahwa ada yang jatuh tempo. Pengingat dibuat di perangkat ini; tidak ada yang dikirim.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="other">%1$s transaksi berulang menunggu</item>
+    </plurals>
+    <string name="backlog_message">Aplikasi terakhir dipakai sekitar %1$s, dan di ponsel ini hari ini tanggal %2$s. Jika itu benar, tambahkan yang sudah jatuh tempo atau lewati. Jika tidak, perbaiki tanggal di ponsel, lalu tidak ada lagi yang perlu dilakukan di sini.</string>
+    <string name="backlog_add_all">Tambah semua</string>
+    <string name="backlog_skip_all">Lewati semua</string>
+    <string name="backlog_added">Yang sudah jatuh tempo telah ditambahkan.</string>
+    <string name="backlog_add_failed">Tidak semua dapat ditambahkan. Yang belum masih menunggu.</string>
+    <string name="backlog_skipped">Semua yang sudah jatuh tempo telah dilewati.</string>
+    <string name="bill_lacks_money">Isi target tabungan tidak cukup untuk ini.</string>
+    <string name="notice_backlog_title">Transaksi berulang menunggu</string>
+    <string name="notice_backlog_text">Aplikasi sudah lama tidak dipakai, atau tanggal di ponsel ini salah.</string>
 </resources>

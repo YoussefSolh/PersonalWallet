@@ -175,6 +175,7 @@ private fun BillHeader(row: RecurringRow) {
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium
             )
+            if (row.lacksMoney) Text(text = stringResource(R.string.bill_lacks_money), style = MaterialTheme.typography.bodyMedium, color = quiet)
             if (row.openDates > 1) {
                 Text(
                     text = pluralStringResource(R.plurals.bill_more_dates, row.openDates - 1, row.openDates - 1),

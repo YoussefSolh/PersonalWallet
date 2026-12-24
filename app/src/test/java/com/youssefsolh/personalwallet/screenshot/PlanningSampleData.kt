@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -119,7 +120,7 @@ object PlanningSampleData {
         val wallets = listOf(account, holiday).associateBy { it.id }
         return RecurringRow(
             rule = rule, category = category, fromWallet = wallets[rule.fromWalletId], toWallet = wallets[rule.toWalletId],
-            openDates = if (rule.isWaiting(NOW)) rule.openDates(until = NOW).size else 0,
+            openDates = if (rule.isWaiting(NOW, from = null, work = DailyWorkTimes())) rule.openDates(until = NOW).size else 0,
             daysLeft = (LocalDays.number(rule.nextDate, utc) - LocalDays.number(NOW, utc)).toInt()
         )
     }

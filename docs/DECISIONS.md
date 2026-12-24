@@ -68,6 +68,16 @@ fine, but it should be made on purpose.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
+## A clock that may be wrong
+
+- **When the last daily work is more than 92 days ago**, nothing that recurs is added by itself
+  (`DailyWorkTimes`). Either nobody has used the phone or its clock has jumped ahead, and only the user can
+  tell which. All dates wait, with one answer for all of them: "Add all" or "Skip all". Bills that ask each
+  time are not among them. When the clock is put right, the question goes away by itself.
+- **On the day on which that is found out nothing is cleared away**: no deleted transactions, and nothing
+  that a restore has replaced. It happens a day later at the earliest, by the clock of that day.
+- When the app last did its work belongs to the phone and is in no backup.
+
 ## Savings goals
 
 - **A goal is a wallet of its own kind** that money reaches and leaves only by transfers. So saving
@@ -78,7 +88,11 @@ fine, but it should be made on purpose.
   the last eight of them. They are the user's months, as in budgets and reports. A goal is on track
   when there is at least as much as an even pace would have brought by now. Another amount or date
   starts a new plan with what is there.
-- **No more can be taken out than there is**, unlike a wallet, which can be overdrawn.
+- **A goal never goes below zero**, unlike a wallet, which can be overdrawn. That holds for every way:
+  taking money out, correcting or deleting an earlier transfer, and putting a deleted one back. A
+  recurring transfer that finds too little waits like a bill, and is added by itself once there is enough.
+- **Money for a goal is no debt** between one's own wallets. When the goal is reached and closed, nothing
+  would be left to pay it back with.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
@@ -224,6 +238,9 @@ fine, but it should be made on purpose.
 - **Records come first, their photos after them**, one by one and in the background: there can be hundreds.
   A photo goes when no backup needs it any more. While another phone has backups in the same place, all
   photos stay, because only that phone knows what its backups need.
+- **A backup without its photos holds at most 30 MB**, which is a little over 60,000 transactions: 20,000 of
+  them came to 9.7 MB. A phone has to have it in its memory as a whole. Beyond that the app says that the
+  backup is too large.
 - **When the data file is damaged, backups go on**, but they are kept besides the five good ones and never
   push one out.
 - **"Delete all my data" waits for a backup that is on its way**, and none begins before it is done

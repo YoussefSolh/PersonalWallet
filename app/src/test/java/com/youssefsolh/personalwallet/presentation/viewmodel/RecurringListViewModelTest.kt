@@ -6,17 +6,21 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AnswerBacklogUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
@@ -68,6 +72,9 @@ class RecurringListViewModelTest {
     private val planner: ReminderPlanner = mockk(relaxed = true)
     private var now = time.at("2026-03-15T10:00")
 
+    private val dailyWork = FakeDailyWork()
+    private val addDue = AddDueTransactionsUseCase(rules, store.walletRepository, addTransaction, store.runner, dailyWork)
+
     private val savedState = SavedStateHandle()
 
     private fun newViewModel() = RecurringListViewModel(
@@ -77,6 +84,9 @@ class RecurringListViewModelTest {
         AnswerBillUseCase(rules, store.walletRepository, addTransaction, store.runner),
         notifier,
         planner,
+        AnswerBacklogUseCase(rules, addDue, store.runner, dailyWork),
+        dailyWork,
+        ChoreSignal(),
         savedState
     ).apply { now = { this@RecurringListViewModelTest.now } }
 
@@ -221,5 +231,32 @@ class RecurringListViewModelTest {
         advanceUntilIdle()
         coVerify(exactly = 0) { planner.remindLater(any(), any(), any()) }
         assertThat(state.message).isNull()
+    }
+
+    @Test
+    fun `after a long time one answer is for everything that waits`() = runTest(testDispatcher) {
+        dailyWork.times.value = DailyWorkTimes(last = time.at("2025-06-01"))
+        rules.all.value = listOf(rule("rent", "2026-01-10", asksFirst = false), rule("power", "2026-03-10"))
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(state.due.map { it.rule.id }).containsExactly("rent", "power").inOrder()
+        assertThat(state.backlog).isEqualTo(Backlog(dates = 3, lastWork = time.at("2025-06-01"), today = now))
+
+        viewModel.skipAll()
+        advanceUntilIdle()
+        assertThat(state.due.map { it.rule.id }).containsExactly("power")
+        assertThat(state.backlog).isNull()
+        assertThat(state.message).isEqualTo(uiText(R.string.backlog_skipped))
+
+        viewModel.undoSkip()
+        advanceUntilIdle()
+        assertThat(state.backlog?.dates).isEqualTo(3)
+
+        viewModel.addAll()
+        advanceUntilIdle()
+        assertThat(store.transactions).hasSize(3)
+        assertThat(state.backlog).isNull()
+        assertThat(state.message).isEqualTo(uiText(R.string.backlog_added))
+        assertThat(state.skippedDates).isNull()
     }
 }

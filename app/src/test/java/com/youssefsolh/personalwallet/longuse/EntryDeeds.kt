@@ -47,14 +47,27 @@ private suspend fun Person.requireRecordOf(entryId: String, before: Books, coin:
     assertWithMessage("Rate of its day").that(stored.number("exchange_rate")).isEquivalentAccordingToCompareTo(rate)
 }
 
+private fun Transaction.effectOn(walletId: String): BigDecimal {
+    val leaves = if (type != TransactionType.INCOME && fromWalletId == walletId) amount else BigDecimal.ZERO
+    val arrives = if (type != TransactionType.EXPENSE && toWalletId == walletId) destinationAmount ?: amount else BigDecimal.ZERO
+    return arrives - leaves
+}
+
 suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?, previousFee: Transaction? = null) {
     val saved = SavedEntry(app.transactions.getTransactionById(entryId)!!, previous, previousFee)
     fun refusal(books: Books): DomainError? {
         val row = books.entries.firstOrNull { it["id"] == entryId }
+        val changes = when {
+            row == null -> emptyMap()
+            previous == null -> books.withoutEntry(listOf(entryId))
+            else -> books.wallets.associate { it.text("id") to previous.effectOn(it.text("id")) - books.effect(row, it.text("id")) }
+        }
         return when {
-            previous == null -> if (row?.isSet("debtSettled") == true) DomainError.DEBT_SETTLED_CANNOT_DELETE else null
+            previous == null && row?.isSet("debtSettled") == true -> DomainError.DEBT_SETTLED_CANNOT_DELETE
+            previous == null -> DomainError.MORE_THAN_IN_GOAL.takeIf { books.overdrawsGoal(changes) }
             row?.time("updatedAt") != saved.transaction.updatedAt -> DomainError.UNDO_NOT_POSSIBLE
-            previous.hasPlaceIn(books) || previous.isIn(saved.transaction) -> null
+            previous.hasPlaceIn(books) || previous.isIn(saved.transaction) ->
+                DomainError.MORE_THAN_IN_GOAL.takeIf { books.overdrawsGoal(changes) }
             else -> DomainError.UNDO_NOT_POSSIBLE
         }
     }
@@ -88,7 +101,9 @@ suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
     if (fee != null) note(", and a fee of $fee")
     val entry = Transaction(
         id = newId(), amount = amount, type = TransactionType.TRANSFER, description = anyText(), categoryId = SystemCategories.TRANSFER,
-        fromWalletId = from.text("id"), toWalletId = to.text("id"), isDebt = isDebt, timestamp = anyMoment(),
+        fromWalletId = from.text("id"), toWalletId = to.text("id"),
+        // Money for a goal is nobody's debt
+        isDebt = isDebt && from["kind"] == "NORMAL" && to["kind"] == "NORMAL", timestamp = anyMoment(),
         createdAt = clock.now, updatedAt = clock.now, destinationAmount = typed
     )
     val changes = mapOf(from.text("id") to amount.negate() - (fee ?: BigDecimal.ZERO), to.text("id") to (arrives ?: BigDecimal.ZERO))
@@ -256,7 +271,8 @@ suspend fun Person.deleteEntry() {
         val debt = books.entries.firstOrNull { it["id"] == debtId }
         val hasPlace = !hadPlace || entry.hasPlaceIn(books)
         val isOpen = debtId == null || debt != null && debt.isSet("isDebt") && !debt.isSet("debtSettled")
-        return DomainError.UNDO_NOT_POSSIBLE.takeUnless { isKept && hasPlace && isOpen }
+        if (!isKept || !hasPlace || !isOpen) return DomainError.UNDO_NOT_POSSIBLE
+        return DomainError.MORE_THAN_IN_GOAL.takeIf { books.overdrawsGoal(books.wallets.associate { it.text("id") to entry.effectOn(it.text("id")) }) }
     }
     undoable = Undoable("the deletion", books, clock.now, ::refusal) { app.undoDelete(deleted) }
 }
@@ -308,8 +324,7 @@ suspend fun Person.settle() {
     } else {
         books.refusesAmount(row.number("destination_amount"), owing.text("currency"), changes)
     }
-    expect(refusal, changes) { app.settleDebt(debt) }
-    if (refusal != null) return
+    expect(refusal, changes) { app.settleDebt(debt) } ?: return
     expect(DomainError.DEBT_NOT_OPEN) { app.settleDebt(debt) }
 }
 

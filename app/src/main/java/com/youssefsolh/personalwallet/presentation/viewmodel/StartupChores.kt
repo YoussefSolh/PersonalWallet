@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.repository.DailyWorkStore
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
@@ -42,7 +43,8 @@ class StartupChores @Inject constructor(
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val attachmentRepository: AttachmentRepository,
     private val databaseOpener: DatabaseOpener,
-    private val firstContent: FirstContent
+    private val firstContent: FirstContent,
+    private val dailyWork: DailyWorkStore
 ) {
     private var areBackupsScheduled = false
 
@@ -62,6 +64,15 @@ class StartupChores @Inject constructor(
         }
         resultOf { withContext(Dispatchers.IO) { databaseOpener.replacePassword() } }
             .onFailure { Log.w(TAG, "Making the next start quicker failed", it) }
+        // With a clock that has jumped ahead everything would seem to be old
+        if (resultOf { dailyWork.times.first().mayClearAway(now) }.getOrDefault(false)) clearAway(now)
+
+        // Last, because it can take as long as the network does
+        resultOf { updateRates(now) }
+            .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
+    }
+
+    private suspend fun clearAway(now: Long) {
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }
@@ -71,10 +82,6 @@ class StartupChores @Inject constructor(
         // After the data that restores replaced and what the user deleted long ago, whose photos go with them
         resultOf { attachmentRepository.clearAway(now) }
             .onFailure { Log.w(TAG, "Clearing away photos failed", it) }
-
-        // Last, because it can take as long as the network does
-        resultOf { updateRates(now) }
-            .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
     }
 
     private suspend fun addDueTransactions(now: Long) {

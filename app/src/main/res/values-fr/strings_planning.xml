@@ -155,4 +155,20 @@
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>
     <string name="privacy_reminders_text">Les rappels affichent dans des notifications les noms et les montants des factures et des dettes, si votre téléphone l\'autorise. Quand le verrouillage de l\'application est activé, ils disent seulement que quelque chose arrive à échéance. Ils sont créés sur cet appareil ; rien n\'est envoyé.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s transaction récurrente en attente</item>
+        <item quantity="many">%1$s transactions récurrentes en attente</item>
+        <item quantity="other">%1$s transactions récurrentes en attente</item>
+    </plurals>
+    <string name="backlog_message">L\'application a été utilisée pour la dernière fois vers le %1$s, et ce téléphone indique la date du %2$s. Si elle est juste, ajoutez ce qui est arrivé à échéance ou ignorez-le. Sinon, corrigez la date du téléphone : il n\'y aura rien d\'autre à faire ici.</string>
+    <string name="backlog_add_all">Tout ajouter</string>
+    <string name="backlog_skip_all">Tout ignorer</string>
+    <string name="backlog_added">Ce qui était dû a été ajouté.</string>
+    <string name="backlog_add_failed">Impossible de tout ajouter. Ce qui manque est toujours en attente.</string>
+    <string name="backlog_skipped">Tout ce qui était dû a été ignoré.</string>
+    <string name="bill_lacks_money">Il n\'y a pas assez dans l\'objectif d\'épargne pour cela.</string>
+    <string name="notice_backlog_title">Des transactions récurrentes sont en attente</string>
+    <string name="notice_backlog_text">L\'application n\'a pas été utilisée depuis longtemps, ou la date de ce téléphone est fausse.</string>
 </resources>

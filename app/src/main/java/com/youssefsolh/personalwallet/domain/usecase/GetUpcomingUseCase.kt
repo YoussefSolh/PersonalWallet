@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.DailyWorkStore
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -23,7 +24,7 @@ data class UpcomingEntry(
     val toWallet: Wallet?,
     /** In the past for a bill that is still waiting. */
     val date: Long,
-    /** A bill whose day has come: the user is asked whether to add it. */
+    /** Its day has come, and the user is asked whether to add it: a bill, or what the app can't add by itself. */
     val isWaiting: Boolean
 )
 
@@ -31,7 +32,8 @@ data class UpcomingEntry(
 class GetUpcomingUseCase @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val categoryRepository: CategoryRepository,
-    private val walletRepository: WalletRepository
+    private val walletRepository: WalletRepository,
+    private val dailyWork: DailyWorkStore
 ) {
     /**
      * One entry for each rule that has a date up to the end of the day in [days] days: first the
@@ -42,8 +44,9 @@ class GetUpcomingUseCase @Inject constructor(
             combine(
                 recurringRepository.getAll(),
                 categoryRepository.getAllCategoriesIncludingDeleted(),
-                walletRepository.getAllWallets()
-            ) { rules, categories, wallets ->
+                walletRepository.getAllWallets(),
+                dailyWork.times
+            ) { rules, categories, wallets, work ->
                 val moment = now()
                 val lastDay = LocalDays.number(moment) + days
                 val categoriesById = categories.associateBy { it.id }
@@ -56,7 +59,7 @@ class GetUpcomingUseCase @Inject constructor(
                             fromWallet = rule.fromWalletId?.let { walletsById[it] },
                             toWallet = rule.toWalletId?.let { walletsById[it] },
                             date = rule.nextDate,
-                            isWaiting = rule.isWaiting(moment)
+                            isWaiting = rule.isWaiting(moment, rule.fromWalletId?.let { walletsById[it] }, work)
                         )
                     }
                     .sortedWith(compareByDescending<UpcomingEntry> { it.isWaiting }.thenBy { it.date }.thenBy { it.rule.id })

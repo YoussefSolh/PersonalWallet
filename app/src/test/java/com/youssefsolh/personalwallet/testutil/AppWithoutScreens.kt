@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.youssefsolh.personalwallet.data.exporting.ExportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.ImportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.LastImportStoreImpl
+import com.youssefsolh.personalwallet.data.local.DailyWorkSettings
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.FormerAccounts
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
@@ -35,6 +36,7 @@ import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AnswerBacklogUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CompareBalanceUseCase
@@ -149,7 +151,9 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val deleteCurrency = DeleteCurrencyUseCase(currencies, runner)
 
     val saveRule = SaveRecurringTransactionUseCase(recurring, runner, balances)
-    val addDue = AddDueTransactionsUseCase(recurring, wallets, addTransaction, runner)
+    val dailyWork = DailyWorkSettings(settings)
+    val addDue = AddDueTransactionsUseCase(recurring, wallets, addTransaction, runner, dailyWork)
+    val answerBacklog = AnswerBacklogUseCase(recurring, addDue, runner, dailyWork)
     val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner)
     val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner)
 
