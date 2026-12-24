@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
@@ -43,12 +44,12 @@ class CheckBalancesUseCase @Inject constructor(
 
     /** The history is right: the wallet gets the balance it adds up to. */
     suspend fun useHistory(walletId: String): Result<Unit> = correct(walletId) { wallet, unexplained ->
-        wallet.copy(balance = wallet.balance - unexplained)
+        wallet.copy(balance = (wallet.balance - unexplained).requireStorable())
     }
 
     /** The balance is right: what the history can't explain was there from the start. */
     suspend fun keepBalance(walletId: String): Result<Unit> = correct(walletId) { wallet, unexplained ->
-        wallet.copy(openingBalance = wallet.openingBalance + unexplained)
+        wallet.copy(openingBalance = (wallet.openingBalance + unexplained).requireStorable())
     }
 
     private suspend fun correct(walletId: String, change: (Wallet, BigDecimal) -> Wallet): Result<Unit> = resultOf {

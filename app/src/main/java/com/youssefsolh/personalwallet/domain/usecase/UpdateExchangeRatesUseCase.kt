@@ -100,4 +100,17 @@ object RateJumpRule {
     fun isJump(saved: BigDecimal, online: BigDecimal): Boolean =
         // With no usable rate so far there is nothing to compare with
         saved.signum() > 0 && (online > saved * FACTOR || online * FACTOR < saved)
+
+    /**
+     * The skipped rates the user should still look at, each with its currency. Those are gone
+     * whose currency has been deleted or given another rate since, and all of them when there
+     * is another default currency, because the rates were counted from the old one.
+     */
+    fun stillToCheck(skipped: List<SkippedRate>, currencies: List<Currency>): List<Pair<Currency, SkippedRate>> {
+        val default = currencies.firstOrNull { it.isDefault } ?: return emptyList()
+        return skipped.filter { it.baseCode == default.code }.mapNotNull { rate ->
+            currencies.find { it.code == rate.code && !it.isManualRate && isJump(it.exchangeRateToDefault, rate.rate) }
+                ?.let { it to rate }
+        }
+    }
 }
