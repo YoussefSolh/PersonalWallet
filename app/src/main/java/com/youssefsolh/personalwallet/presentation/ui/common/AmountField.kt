@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import android.annotation.SuppressLint
+import android.content.ClipData
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -15,8 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipboardManager
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.AndroidClipboard
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -110,8 +114,8 @@ fun NumberField(
     state.follow(value)
 
     val changeSign = stringResource(R.string.cd_amount_change_sign)
-    val clipboard = LocalClipboardManager.current
-    CompositionLocalProvider(LocalClipboardManager provides remember(clipboard, style) { NumberClipboard(clipboard, style) }) {
+    val clipboard = LocalClipboard.current
+    CompositionLocalProvider(LocalClipboard provides remember(clipboard, style) { clipboard.forNumbers(style) }) {
         OutlinedTextField(
             value = state.field,
             onValueChange = { state.change(it, input)?.let(onValueChange) },
@@ -198,15 +202,22 @@ private class NumberFieldState(value: String) {
     }
 }
 
-/** Copies what is seen, "1.234,50", so that it is read the same way wherever it is pasted. */
-private class NumberClipboard(private val clipboard: ClipboardManager, private val style: MoneyStyle) :
-    ClipboardManager by clipboard {
-    override fun setText(annotatedString: AnnotatedString) = clipboard.setText(annotatedString.shownIn(style))
-}
+/** The same clipboard, but amounts are copied as they are seen. */
+@SuppressLint("VisibleForTests") // Text fields refuse any other kind of clipboard on Android
+private fun Clipboard.forNumbers(style: MoneyStyle): Clipboard =
+    if (this is AndroidClipboard) NumberClipboard(this, style) else this
 
-/** Plain text with the digits and separators of [style]. What is not a number stays as it was pasted. */
-private fun AnnotatedString.shownIn(style: MoneyStyle): AnnotatedString =
-    if (MoneyParser.isPlain(text)) AnnotatedString(style.show(text).text) else this
+/** Copies what is seen, "1.234,50", so that it is read the same way wherever it is pasted. */
+@SuppressLint("VisibleForTests")
+private class NumberClipboard(private val clipboard: AndroidClipboard, private val style: MoneyStyle) :
+    AndroidClipboard by clipboard {
+    override suspend fun setClipEntry(clipEntry: ClipEntry?) {
+        val text = clipEntry?.clipData?.getItemAt(0)?.text?.toString()
+        // What is not a number stays as it was pasted
+        if (text == null || !MoneyParser.isPlain(text)) return clipboard.setClipEntry(clipEntry)
+        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, style.show(text).text)))
+    }
+}
 
 /** Shows plain text with the digits and separators of [style]. */
 private data class NumberTransformation(private val style: MoneyStyle) : VisualTransformation {

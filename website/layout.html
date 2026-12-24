@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+{{head}}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230B5E45'/%3E%3Cg transform='translate(2 2) scale(.8333)'%3E%3Cpath fill='%23FFFFFF' d='M7.0718,11 A1,1 0 0 1 6.0821,9.8571 A8,8 0 0 1 21.9179,9.8571 A1,1 0 0 1 20.9282,11 Z'/%3E%3Cpath fill='%238CDCB9' d='M3.0718,13 A1,1 0 0 0 2.0821,14.1429 A8,8 0 0 0 17.9179,14.1429 A1,1 0 0 0 16.9282,13 Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body>
+<a class="skip" href="#content">{{skip}}</a>
+{{notice}}
+<header>
+<a class="name" href="index.html">{{name}}</a>
+<nav aria-label="{{menu_label}}">
+<ul>
+{{menu}}
+</ul>
+</nav>
+<nav aria-label="{{languages_label}}">
+<ul>
+{{languages}}
+</ul>
+</nav>
+</header>
+<main id="content" class="{{page}}">
+{{content}}
+</main>
+<footer>
+<p>{{footer}}</p>
+<p>{{mail}}</p>
+<p>{{marks}}</p>
+</footer>
+</body>
+</html>

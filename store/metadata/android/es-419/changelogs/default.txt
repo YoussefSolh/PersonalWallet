@@ -1,0 +1,1 @@
+Esta es la primera versión. Tiene billeteras en todas las monedas, registro rápido de gastos, presupuestos, facturas con recordatorio, deudas, metas de ahorro, informes, fotos de recibos y copias de seguridad donde tú quieras.

@@ -19,7 +19,7 @@ class AuthRepositoryImplTest {
     private val authService: AuthService = mockk()
     private val userPreferences: UserPreferences = mockk()
     private val account: GoogleSignInAccount = mockk()
-    private val alex = User(id = "google-1", email = "alex@example.com", displayName = "Alex", photoUrl = null)
+    private val alex = User(id = "google-1", email = "alex@example.com", displayName = "Alex")
 
     /** The stored session mode, as DataStore would keep it between runs. */
     private var mode: String? = null

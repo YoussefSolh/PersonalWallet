@@ -1,0 +1,337 @@
+package com.youssefsolh.personalwallet
+
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.Window
+import android.view.WindowManager
+import android.widget.FrameLayout
+import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.navigation.NavController
+import androidx.navigation.NavDeepLinkBuilder
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
+import androidx.navigation.createGraph
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
+import com.youssefsolh.personalwallet.presentation.navigation.DashboardRoute
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.widget.BalanceWidgetState
+import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
+import java.io.File
+import java.math.BigDecimal
+
+/**
+ * The app's one activity, started the way Android and other apps start it. Everything behind it
+ * is real, except that the database is not encrypted: that is native code, which can't run here.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(application = WalletApplication::class)
+class MainActivityTest {
+
+    @get:Rule
+    val rule = createEmptyComposeRule()
+
+    private val app: WalletApplication = ApplicationProvider.getApplicationContext()
+    private val database = WalletDatabase.buildDatabase(app)
+    private val preferences = UserPreferences(app)
+    private val launcherIcon = Intent.makeMainActivity(ComponentName(app, MainActivity::class.java))
+    private val started = mutableListOf<ActivityController<MainActivity>>()
+
+    @Before
+    fun signInAsGuest() {
+        mockkObject(DatabaseModule)
+        every { DatabaseModule.provideWalletDatabase(any()) } returns database
+        runBlocking {
+            preferences.setSessionMode(UserPreferences.SESSION_GUEST)
+            preferences.setAppLockEnabled(false)
+        }
+    }
+
+    @After
+    fun tearDown() {
+        started.forEach { it.close() }
+        unmockkObject(DatabaseModule)
+    }
+
+    private fun prepare(request: Intent): ActivityController<MainActivity> =
+        Robolectric.buildActivity(MainActivity::class.java, request).also { started += it }
+
+    private fun start(request: Intent): ActivityController<MainActivity> = prepare(request).setup()
+
+    /** A request for the backup screen as the navigation library writes them for apps with deep links. */
+    private fun deepLink(): Intent {
+        val controller = NavController(app).apply { navigatorProvider.addNavigator(ComposeNavigator()) }
+        controller.graph = controller.createGraph(startDestination = DashboardRoute) {
+            composable<DashboardRoute> { }
+            composable<BackupRoute> { }
+        }
+        val request = NavDeepLinkBuilder(app)
+            .setGraph(controller.graph)
+            .setDestination(controller.graph.first { it.hasRoute<BackupRoute>() }.id)
+            .setComponentName(MainActivity::class.java)
+            .createTaskStackBuilder()
+            .editIntentAt(0)!!
+        // The library itself would follow it
+        assertThat(controller.handleDeepLink(request)).isTrue()
+        assertThat(controller.currentDestination!!.hasRoute<BackupRoute>()).isTrue()
+        return request
+    }
+
+    private fun name(@StringRes id: Int): String = app.getString(id)
+    private fun tab(@StringRes id: Int): SemanticsMatcher = hasText(name(id)) and isSelected()
+    private val home get() = tab(R.string.nav_home)
+    private val settings get() = tab(R.string.nav_settings)
+    private val lockScreen get() = hasText(name(R.string.lock_title))
+    private val walletName get() = hasText(name(R.string.wallet_name_label)) and hasSetTextAction()
+
+    private fun waitFor(matcher: SemanticsMatcher) = rule.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)
+
+    private fun tap(@StringRes id: Int) {
+        val button = (hasText(name(id)) or hasContentDescription(name(id))) and hasClickAction()
+        waitFor(button)
+        rule.onNode(button).performClick()
+    }
+
+    /** Goes from Home to the form for a new wallet and types a name. */
+    private fun beginWallet(name: String) {
+        tap(R.string.dashboard_add_wallet)
+        waitFor(walletName)
+        rule.onNode(walletName).performTextInput(name)
+        rule.waitForIdle()
+    }
+
+    /** The prompt is Android's. After it the app is in front again. */
+    private fun ActivityController<MainActivity>.unlock() {
+        waitFor(lockScreen)
+        AppLock.markUnlocked()
+        pause().resume()
+    }
+
+    /** What Android does when it needs the memory while the app is in the background. */
+    private fun ActivityController<MainActivity>.closedByAndroid(): Bundle =
+        Bundle().also { pause().stop().saveInstanceState(it).destroy() }
+
+    private fun Window.blocksScreenshots(): Boolean = attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+    private fun ActivityController<MainActivity>.blocksScreenshots(): Boolean = get().window.blocksScreenshots()
+
+    /** Through a scenario, as the tests on the emulator do. It waits for an activity with the very request it sent. */
+    @Test
+    fun `the launcher icon opens Home`() {
+        ActivityScenario.launch(MainActivity::class.java).use { waitFor(home) }
+    }
+
+    @Test
+    fun `an address in the start request is ignored`() {
+        val address = "android-app://androidx.navigation/" + BackupRoute::class.java.name
+        start(Intent(app, MainActivity::class.java).setData(Uri.parse(address)))
+        waitFor(home)
+    }
+
+    @Test
+    fun `a deep link in the start request is ignored`() {
+        start(deepLink())
+        waitFor(home)
+    }
+
+    @Test
+    fun `a request that comes while the app is open changes nothing`() {
+        val activity = start(launcherIcon)
+        tap(R.string.nav_settings)
+        waitFor(settings)
+        activity.pause().newIntent(deepLink()).resume()
+        rule.waitForIdle()
+        waitFor(settings)
+    }
+
+    @Test
+    fun `after a rotation or a change of language the screen is the same, with what was typed`() {
+        val activity = start(deepLink())
+        beginWallet("Holiday")
+        activity.recreate()
+        waitFor(walletName and hasText("Holiday"))
+    }
+
+    /** Android then starts the app with the state it had, and with the request it was first started with. */
+    @Test
+    fun `when Android had closed the app it comes back where it was, with what was typed`() {
+        val activity = start(deepLink())
+        beginWallet("Holiday")
+        prepare(deepLink()).setup(activity.closedByAndroid())
+        waitFor(walletName and hasText("Holiday"))
+    }
+
+    @Test
+    fun `the same behind the app lock`() {
+        runBlocking { preferences.setAppLockEnabled(true) }
+        val activity = start(deepLink())
+        activity.unlock()
+        beginWallet("Holiday")
+        prepare(deepLink()).setup(activity.closedByAndroid()).unlock()
+        waitFor(walletName and hasText("Holiday"))
+    }
+
+    /** With the same request Android brings the running app back instead of opening it a second time. */
+    @Test
+    fun `the widget asks for the same as the launcher icon`() {
+        BalanceWidgetViews.build(app, BalanceWidgetState.OpenApp).apply(app, FrameLayout(app)).performClick()
+        assertThat(shadowOf(app).nextStartedActivity.filterEquals(launcherIcon)).isTrue()
+    }
+
+    @Test
+    fun `activities of other apps have no way into the task`() {
+        val activity = app.packageManager.getActivityInfo(launcherIcon.component!!, 0)
+        assertThat(activity.taskAffinity.orEmpty()).isEmpty()
+    }
+
+    @Test
+    fun `screenshots are blocked until the app lock is known to be off`() {
+        val activity = prepare(launcherIcon)
+        var blockedAtFirst = false
+        // Right after onCreate, when there was no chance yet to hear what the settings say
+        activity.get().lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_CREATE) blockedAtFirst = activity.blocksScreenshots()
+        })
+        activity.setup()
+        assertThat(blockedAtFirst).isTrue()
+        waitFor(home)
+        assertThat(activity.blocksScreenshots()).isFalse()
+    }
+
+    @Test
+    fun `with the app lock off a dialog that a rotation brings back allows them too`() {
+        val activity = start(launcherIcon)
+        tap(R.string.nav_settings)
+        waitFor(settings)
+        rule.onNode(hasText(name(R.string.settings_theme)) and hasClickAction()).performScrollTo().performClick()
+        waitFor(hasText(name(R.string.theme_dark)))
+        activity.recreate()
+        waitFor(hasText(name(R.string.theme_dark)))
+        assertThat(ShadowDialog.getLatestDialog().window!!.blocksScreenshots()).isFalse()
+    }
+
+    @Test
+    fun `with the app lock on they are blocked all the time`() {
+        runBlocking { preferences.setAppLockEnabled(true) }
+        val activity = start(launcherIcon)
+        fun waitBlockedFor(matcher: SemanticsMatcher) = rule.waitUntil(TIMEOUT_MS) {
+            assertThat(activity.blocksScreenshots()).isTrue()
+            rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitBlockedFor(lockScreen)
+        AppLock.markUnlocked()
+        waitBlockedFor(home)
+        activity.recreate()
+        waitBlockedFor(home)
+    }
+
+    @Test
+    fun `once a share sheet is closed, leaving the app locks it at once again`() {
+        runBlocking { preferences.setAppLockEnabled(true) }
+        val activity = start(launcherIcon)
+        activity.unlock()
+        waitFor(home)
+
+        // A share sheet covers the activity and pauses it, but does not stop it
+        AppLock.expectReturn()
+        activity.pause().resume()
+        activity.pause().stop().start().resume()
+        waitFor(lockScreen)
+    }
+
+    @Test
+    fun `a tap that went through another app's window does not count`() {
+        val activity = start(launcherIcon)
+        waitFor(home)
+        val settingsTab = rule.onNode(hasText(name(R.string.nav_settings)) and hasClickAction())
+            .fetchSemanticsNode().boundsInWindow.center
+
+        repeat(2) { activity.get().touch(settingsTab, MotionEvent.FLAG_WINDOW_IS_OBSCURED) }
+        rule.waitForIdle()
+        waitFor(home)
+        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(name(R.string.screen_covered))
+        activity.get().touch(settingsTab, flags = 0)
+        waitFor(settings)
+        assertThat(ShadowToast.shownToastCount()).isEqualTo(1)
+    }
+
+    private fun MainActivity.touch(at: Offset, flags: Int) {
+        val finger = MotionEvent.PointerProperties().apply { toolType = MotionEvent.TOOL_TYPE_FINGER }
+        val place = MotionEvent.PointerCoords().apply { x = at.x; y = at.y; pressure = 1f; size = 1f }
+        listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEachIndexed { index, action ->
+            val event = MotionEvent.obtain(
+                0L, index * 50L, action, 1, arrayOf(finger), arrayOf(place), 0, 0, 1f, 1f, 0, 0,
+                InputDevice.SOURCE_TOUCHSCREEN, flags
+            )
+            window.decorView.dispatchTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun `an old export and data replaced long ago are deleted although nobody is signed in`() {
+        val export = File(app.cacheDir, "exports/transactions.csv").apply {
+            parentFile!!.mkdirs()
+            writeText("Date,Amount")
+            setLastModified(System.currentTimeMillis() - 2L * 24 * 60 * 60 * 1000)
+        }
+        val replaced = "replaced_by_restore:alex"
+        runBlocking {
+            preferences.setSessionMode(UserPreferences.SESSION_SIGNED_OUT)
+            database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity(replaced))
+        }
+        start(launcherIcon)
+        waitFor(hasText(name(R.string.login_guest)))
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.waitForIdle()
+            !export.exists() && runBlocking { database.personDebtDao().ownersStartingWith(replaced) }.isEmpty()
+        }
+    }
+
+    private companion object {
+        /** The first start loads the whole app, which takes long on a busy machine. */
+        const val TIMEOUT_MS = 60_000L
+    }
+}

@@ -26,6 +26,14 @@ class AppLockTest {
         AppLock.onAppHidden()
         now += millis
         AppLock.onAppShown()
+        AppLock.onAppInFront()
+    }
+
+    /** A share sheet or an account chooser: the app stays visible behind it and is not stopped. */
+    private fun openAndCloseSheetFor(millis: Long) {
+        AppLock.expectReturn()
+        now += millis
+        AppLock.onAppInFront()
     }
 
     @Test
@@ -50,5 +58,27 @@ class AppLockTest {
         AppLock.expectReturn()
         leaveFor(AppLock.RELOCK_AFTER_MS + 1)
         assertThat(AppLock.unlocked.value).isFalse()
+    }
+
+    @Test
+    fun `closing a share sheet does not lock the app`() {
+        openAndCloseSheetFor(AppLock.RELOCK_AFTER_MS + 1)
+        assertThat(AppLock.unlocked.value).isTrue()
+    }
+
+    @Test
+    fun `once a share sheet is closed, leaving the app locks it at once again`() {
+        openAndCloseSheetFor(1_000)
+        now += 600_000
+        leaveFor(1)
+        assertThat(AppLock.unlocked.value).isFalse()
+    }
+
+    @Test
+    fun `an app chosen in the share sheet leaves time to come back, however long choosing took`() {
+        AppLock.expectReturn()
+        now += 600_000
+        leaveFor(AppLock.RELOCK_AFTER_MS)
+        assertThat(AppLock.unlocked.value).isTrue()
     }
 }
