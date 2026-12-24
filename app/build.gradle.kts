@@ -256,3 +256,36 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// Only for a look at the finished app, not part of the project
+tasks.register("resolvedVersions") {
+    val target = layout.buildDirectory.file("finished/resolved.txt")
+    val wanted = listOf(
+        "releaseRuntimeClasspath", "releaseUnitTestRuntimeClasspath", "debugUnitTestRuntimeClasspath",
+        "debugAndroidTestRuntimeClasspath", "kspReleaseKotlinProcessorClasspath", "kotlinCompilerPluginClasspathRelease"
+    )
+    doLast {
+        val text = StringBuilder()
+        for (name in wanted) {
+            val configuration = configurations.findByName(name) ?: continue
+            text.append("== ").append(name).append('\n')
+            configuration.incoming.resolutionResult.allComponents.map { it.id.displayName }.sorted().forEach { text.append(it).append('\n') }
+        }
+        text.append("== buildscript root\n")
+        rootProject.buildscript.configurations.getByName("classpath").incoming.resolutionResult.allComponents
+            .map { it.id.displayName }.sorted().forEach { text.append(it).append('\n') }
+        text.append("== buildscript app\n")
+        buildscript.configurations.getByName("classpath").incoming.resolutionResult.allComponents
+            .map { it.id.displayName }.sorted().forEach { text.append(it).append('\n') }
+        target.get().asFile.apply { parentFile.mkdirs() }.writeText(text.toString())
+    }
+}
+tasks.register<Zip>("finishedApp") {
+    dependsOn("assembleRelease", "resolvedVersions")
+    archiveFileName.set("finished_actual.png")
+    destinationDirectory.set(layout.buildDirectory.dir("outputs/roborazzi"))
+    from(layout.buildDirectory.dir("outputs/apk/release")) { into("apk") }
+    from(layout.buildDirectory.dir("outputs/mapping/release")) { into("mapping") }
+    from(layout.buildDirectory.dir("outputs/logs")) { into("logs") }
+    from(layout.buildDirectory.dir("finished")) { into("finished") }
+}
