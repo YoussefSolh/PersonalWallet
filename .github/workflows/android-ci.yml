@@ -58,6 +58,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew assembleRelease --stacktrace
 
+      # Google Play refuses updates that don't, and any library update can bring this in
+      - name: Check that native libraries work with 16 KB memory pages
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/check_16kb.py --self-test
+          python3 scripts/check_16kb.py app/build/outputs/apk/release/app-release.apk
+
       - name: Compile instrumented tests
         if: ${{ !cancelled() }}
         run: ./gradlew assembleDebugAndroidTest --stacktrace
