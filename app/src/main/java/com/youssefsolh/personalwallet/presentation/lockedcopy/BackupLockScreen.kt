@@ -159,7 +159,8 @@ private fun NewPassword(state: BackupLockUiState, actions: BackupLockActions, me
         button = FormButton(
             text = stringResource(if (isFirst) R.string.backup_password_turn_on else R.string.backup_password_change_action),
             onClick = { if (!state.isBusy) actions.onChoose(password.password(), again.password()) },
-            isBusy = state.isBusy
+            isBusy = state.isBusy,
+            goesOnAlone = true
         ),
         messages = messages,
         spacing = 16.dp

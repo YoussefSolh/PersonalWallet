@@ -36,7 +36,9 @@ class FormButton(
     val text: String,
     val onClick: () -> Unit,
     val isBusy: Boolean = false,
-    val shortText: String? = null
+    val shortText: String? = null,
+    /** What it does goes on when the page is closed, so nobody has to stay for it. */
+    val goesOnAlone: Boolean = false
 )
 
 /** The fields of a [FormPage]. */
@@ -77,7 +79,7 @@ fun FormPage(
         problems.onTryToSave()
         button.onClick()
     }
-    val leave = stayWhileSaving(button.isBusy, onNavigateBack)
+    val leave = stayWhileSaving(button.isBusy && !button.goesOnAlone, onNavigateBack)
     val hasForm = loadError == null && !isLoading && insteadOfForm == null
     val isLow = isWindowLow()
     Scaffold(
