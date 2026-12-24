@@ -132,9 +132,9 @@ class BudgetAndComparisonUseCaseTest {
         // 0.67 XYZ are 0.335 USD
         for (id in listOf("a", "b", "c")) spend(id, "0.67", id, march1, wallet = "xyz")
 
-        val rows = amounts.load(march1, march15).rows
+        val period = amounts.load(march1, march15)
 
-        val perCategory = rows.groupBy { it.transaction.categoryId }.values.map { ReportAmounts.sum(it) }
-        assertThat(perCategory.reduce { a, b -> a + b }).isEqualTo(ReportAmounts.sum(rows))
+        val perCategory = period.rows.groupBy { it.transaction.categoryId }.values.map { period.sum(it) }
+        assertThat(perCategory.reduce { a, b -> a + b }).isEqualTo(period.sum(period.rows))
     }
 }

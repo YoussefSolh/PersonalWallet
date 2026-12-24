@@ -230,7 +230,7 @@ class BudgetStatusTest {
         spend("50", "2026-02-10T12:00")
         spend("10", "2026-03-10T12:00")
 
-        assertThat(status("2026-01-25T12:00").limit).isEqualTo(BigDecimal("100.00"))
+        assertThat(status("2026-01-25T12:00").limit).isEqualTo(BigDecimal("100"))
         assertThat(status("2026-02-25T12:00").limit).isEqualTo(BigDecimal("130.00"))
         with(status("2026-03-15T12:00")) {
             assertThat(carriedOver).isEqualTo(BigDecimal("80.00"))
@@ -260,7 +260,7 @@ class BudgetStatusTest {
         budget("100")
         spend("340", "2026-01-15T12:00")
         with(status("2026-02-01T00:00")) {
-            assertThat(limit).isEqualTo(BigDecimal("100.00"))
+            assertThat(limit).isEqualTo(BigDecimal("100"))
             assertThat(carriedOver).isEqualTo(BigDecimal.ZERO)
         }
     }
@@ -366,7 +366,7 @@ class BudgetStatusTest {
         val tight = GetTightBudgetsUseCase(getStatus)(time.at("2026-03-15T12:00")).getOrThrow()
 
         assertThat(tight.budgets.map { it.budget.categoryId }).containsExactly("fuel", "food").inOrder()
-        assertThat(tight.currencySymbol).isEqualTo("USD")
+        assertThat(tight.unit.symbol).isEqualTo("USD")
     }
 
     @Test

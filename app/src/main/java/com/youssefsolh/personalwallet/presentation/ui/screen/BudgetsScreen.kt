@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -44,6 +45,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
@@ -122,9 +124,10 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
                         )
                     }
                     items(group.budgets, key = { it.budget.id }) { status ->
-                        BudgetRow(status, overview.currencySymbol, onClick = { actions.onEdit(status.budget.id) })
+                        BudgetRow(status, overview.unit, onClick = { actions.onEdit(status.budget.id) })
                     }
                 }
+                item(key = "without_rate") { WithoutRateNote(overview.withoutRate) }
             }
         }
     }
@@ -140,10 +143,10 @@ fun budgetColor(status: BudgetStatus): Color = when {
 
 /** How much of a budget is left, or how much it is over. */
 @Composable
-fun budgetRemainder(status: BudgetStatus, symbol: String): String = if (status.isOver) {
-    stringResource(R.string.budget_over, formatMoney(status.remaining.negate(), symbol))
+fun budgetRemainder(status: BudgetStatus, unit: MoneyUnit): String = if (status.isOver) {
+    stringResource(R.string.budget_over, formatMoney(status.remaining.negate(), unit))
 } else {
-    stringResource(R.string.budget_left, formatMoney(status.remaining, symbol))
+    stringResource(R.string.budget_left, formatMoney(status.remaining, unit))
 }
 
 @Composable
@@ -161,7 +164,7 @@ fun BudgetBar(status: BudgetStatus, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BudgetRow(status: BudgetStatus, symbol: String, onClick: () -> Unit) {
+private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit) {
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -192,24 +195,24 @@ private fun BudgetRow(status: BudgetStatus, symbol: String, onClick: () -> Unit)
                 Text(
                     text = stringResource(
                         R.string.budget_spent_of,
-                        formatMoney(status.spent, symbol),
-                        formatMoney(status.limit, symbol)
+                        formatMoney(status.spent, unit),
+                        formatMoney(status.limit, unit)
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = quiet
                 )
                 Text(
-                    text = budgetRemainder(status, symbol),
+                    text = budgetRemainder(status, unit),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = budgetDays(status, symbol),
+                    text = budgetDays(status, unit),
                     style = MaterialTheme.typography.bodyMedium,
                     color = quiet
                 )
-                carriedText(status, symbol)?.let { text ->
+                carriedText(status, unit)?.let { text ->
                     Text(text = text, style = MaterialTheme.typography.bodySmall, color = quiet)
                 }
             }
@@ -223,18 +226,18 @@ fun BudgetAvatar(status: BudgetStatus) =
 
 /** How long the budget has to last and how much that is a day, as long as there is something left. */
 @Composable
-fun budgetDays(status: BudgetStatus, symbol: String): String {
+fun budgetDays(status: BudgetStatus, unit: MoneyUnit): String {
     val perDay = status.perDay
     return if (perDay != null) {
-        pluralStringResource(R.plurals.budget_days_per_day, status.daysLeft, status.daysLeft, formatMoney(perDay, symbol))
+        pluralStringResource(R.plurals.budget_days_per_day, status.daysLeft, status.daysLeft, formatMoney(perDay, unit))
     } else {
         pluralStringResource(R.plurals.budget_days, status.daysLeft, status.daysLeft)
     }
 }
 
 @Composable
-private fun carriedText(status: BudgetStatus, symbol: String): String? = when (status.carriedOver.signum()) {
-    1 -> stringResource(R.string.budget_carried_more, formatMoney(status.carriedOver, symbol))
-    -1 -> stringResource(R.string.budget_carried_less, formatMoney(status.carriedOver.negate(), symbol))
+private fun carriedText(status: BudgetStatus, unit: MoneyUnit): String? = when (status.carriedOver.signum()) {
+    1 -> stringResource(R.string.budget_carried_more, formatMoney(status.carriedOver, unit))
+    -1 -> stringResource(R.string.budget_carried_less, formatMoney(status.carriedOver.negate(), unit))
     else -> null
 }

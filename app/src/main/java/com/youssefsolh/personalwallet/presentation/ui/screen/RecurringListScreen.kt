@@ -42,6 +42,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -268,11 +269,11 @@ private fun RowContent(row: RecurringRow, name: String, details: @Composable () 
 @Composable
 fun ruleAmount(row: RecurringRow): String {
     val rule = row.rule
-    val symbol = row.ownWallet?.currencySymbol.orEmpty()
+    val unit = row.ownWallet?.unit ?: MoneyUnit(symbol = "")
     return if (rule.type == TransactionType.TRANSFER) {
-        formatMoney(rule.amount, symbol)
+        formatMoney(rule.amount, unit)
     } else {
-        MoneyFormatter.formatSigned(rule.amount, symbol, rule.type == TransactionType.INCOME)
+        MoneyFormatter.formatSigned(rule.amount, unit, rule.type == TransactionType.INCOME)
     }
 }
 

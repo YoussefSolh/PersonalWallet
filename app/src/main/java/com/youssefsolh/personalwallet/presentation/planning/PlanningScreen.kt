@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.AddPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.BudgetsRoute
@@ -116,7 +117,7 @@ fun PlanningContent(
                 onStart = { onOpen(EditBudgetRoute()) },
                 // Without budgets there is nothing more to see. The other two may have some that are paused or paid
                 onShowAll = if (state.budgets.items.isEmpty()) null else ({ onOpen(BudgetsRoute) })
-            ) { BudgetLine(it, state.budgetSymbol, onClick = { onOpen(EditBudgetRoute(it.budget.id)) }) }
+            ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(EditBudgetRoute(it.budget.id)) }) }
 
             Part(
                 title = R.string.bills_title,
@@ -216,13 +217,13 @@ private fun Line(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) 
 )
 
 @Composable
-private fun BudgetLine(status: BudgetStatus, symbol: String, onClick: () -> Unit) = Line(onClick) {
+private fun BudgetLine(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit) = Line(onClick) {
     BudgetAvatar(status)
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(text = budgetName(status).asString(), style = MaterialTheme.typography.bodyLarge)
         BudgetBar(status)
         Text(
-            text = budgetRemainder(status, symbol),
+            text = budgetRemainder(status, unit),
             style = MaterialTheme.typography.bodyMedium,
             color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -258,7 +259,7 @@ private fun DebtLine(debt: PlanningDebt, onClick: () -> Unit) = Line(onClick) {
             debt.daysLeft < 0 -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.tertiary
         },
-        amount = formatMoney(debt.item.remaining, debt.currencySymbol)
+        amount = formatMoney(debt.item.remaining, debt.unit)
     )
 }
 

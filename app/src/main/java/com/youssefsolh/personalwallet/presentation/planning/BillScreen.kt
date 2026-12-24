@@ -148,7 +148,7 @@ fun BillContent(state: BillUiState, actions: BillActions, onNavigateBack: () -> 
                     value = state.amount,
                     onValueChange = actions.onAmountChanged,
                     label = stringResource(R.string.transaction_amount_label),
-                    currencySymbol = row.ownWallet?.currencySymbol.orEmpty(),
+                    unit = row.ownWallet?.unit,
                     error = state.amountError,
                     imeAction = ImeAction.Done
                 )

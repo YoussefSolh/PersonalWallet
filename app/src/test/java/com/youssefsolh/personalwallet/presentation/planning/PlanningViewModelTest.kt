@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -82,7 +83,7 @@ class PlanningViewModelTest {
         store.addCurrency("USD", "1", isDefault = true)
         coEvery { categories.getAllCategoriesIncludingDeleted() } returns flowOf(emptyList())
         coEvery { getStatus(any()) } returns
-            Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", listOf("a", "b", "c", "d").map(::budget)))
+            Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), listOf("a", "b", "c", "d").map(::budget)))
     }
 
     @After
@@ -104,7 +105,7 @@ class PlanningViewModelTest {
         advanceUntilIdle()
 
         assertThat(state.budgets.items.map { it.budget.id }).containsExactly("a", "b", "c").inOrder()
-        assertThat(state.budgetSymbol).isEqualTo("$")
+        assertThat(state.budgetUnit.symbol).isEqualTo("$")
 
         // The bill that waits, then what comes next, however far away it is
         assertThat(state.bills.items.map { it.rule.id }).containsExactly("power", "phone", "rent").inOrder()
@@ -114,7 +115,7 @@ class PlanningViewModelTest {
         assertThat(state.debts.items.map { it.item.debt.id }).containsExactly("late", "next month", "no date").inOrder()
         assertThat(state.debts.items.map { it.daysLeft }).containsExactly(-3, 26, null).inOrder()
         assertThat(state.debts.items.first().item.remaining).isEqualTo(BigDecimal("30"))
-        assertThat(state.debts.items.first().currencySymbol).isEqualTo("EUR")
+        assertThat(state.debts.items.first().unit.symbol).isEqualTo("EUR")
         assertThat(listOf(state.budgets, state.bills, state.debts).any { it.isLoading || it.hasFailed }).isFalse()
     }
 
@@ -131,7 +132,7 @@ class PlanningViewModelTest {
         assertThat(state.debts.hasFailed).isFalse()
         assertThat(state.debts.items).hasSize(1)
 
-        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", emptyList()))
+        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), emptyList()))
         viewModel.refresh()
         advanceUntilIdle()
         assertThat(state.budgets.hasFailed).isFalse()

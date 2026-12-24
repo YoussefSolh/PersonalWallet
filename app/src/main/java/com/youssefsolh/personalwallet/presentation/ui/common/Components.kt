@@ -151,6 +151,27 @@ fun AddButton(label: String, onClick: () -> Unit) {
     )
 }
 
+/**
+ * Says what is missing in a total because it has no exchange rate: the [names] of wallets or
+ * currencies. Nothing is shown when there are none.
+ */
+@Composable
+fun WithoutRateNote(
+    names: List<String>,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign: TextAlign? = null
+) {
+    if (names.isEmpty()) return
+    Text(
+        text = stringResource(R.string.without_rate_note, formatList(names)),
+        modifier = modifier,
+        style = MaterialTheme.typography.bodySmall,
+        color = color,
+        textAlign = textAlign
+    )
+}
+
 /** A section title that screen readers announce as a heading. */
 @Composable
 fun SectionHeading(text: String, modifier: Modifier = Modifier) {

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /** Who owes the user, and whom the user owes. */
@@ -52,7 +52,7 @@ class PersonDebtsViewModel @Inject constructor(
                 combine(debtRepository.getAll(), currencyRepository.getAllCurrencies()) { debts, currencies ->
                     val byCode = currencies.associateBy { it.code }
                     val now = System.currentTimeMillis()
-                    val rows = debts.map { PersonDebtRow(it, byCode.symbolOf(it.debt.currency), it.isOverdue(now)) }
+                    val rows = debts.map { PersonDebtRow(it, byCode.unitOf(it.debt.currency), it.isOverdue(now)) }
                     val (settled, open) = rows.partition { it.item.isSettled }
                     PersonDebtsUiState(
                         // What needs attention first: overdue, then by due date, then the newest
@@ -64,7 +64,9 @@ class PersonDebtsViewModel @Inject constructor(
                         settled = settled,
                         owedToUser = total(open, DebtDirection.LENT, byCode),
                         owedByUser = total(open, DebtDirection.BORROWED, byCode),
-                        totalsSymbol = currencies.firstOrNull { it.isDefault }?.symbol.orEmpty(),
+                        totalsUnit = currencies.firstOrNull { it.isDefault }?.unit ?: MoneyUnit(symbol = ""),
+                        withoutRate = open.map { it.item.debt.currency }.distinct().sorted()
+                            .filterNot { byCode[it]?.hasRate == true },
                         isLoading = false
                     )
                 }.collect { _uiState.value = it }
@@ -77,30 +79,29 @@ class PersonDebtsViewModel @Inject constructor(
         }
     }
 
-    /** What is left of the open debts in one direction, in the default currency at today's rates. */
-    private fun total(rows: List<PersonDebtRow>, direction: DebtDirection, currencies: Map<String, Currency>): BigDecimal =
-        rows.filter { it.item.debt.direction == direction }
-            .fold(BigDecimal.ZERO) { sum, row ->
-                val currency = currencies[row.item.debt.currency]
-                val left = row.item.remaining
-                sum + if (currency == null || currency.isDefault || currency.exchangeRateToDefault.signum() <= 0) {
-                    left
-                } else {
-                    currency.toDefault(left)
-                }
-            }.setScale(2, RoundingMode.HALF_UP)
+    /**
+     * What is left of the open debts in one direction, in the default currency at today's rates.
+     * The ones in a currency without a rate are not in it, see [PersonDebtsUiState.withoutRate].
+     */
+    private fun total(rows: List<PersonDebtRow>, direction: DebtDirection, currencies: Map<String, Currency>): BigDecimal {
+        val default = currencies.values.firstOrNull { it.isDefault } ?: return BigDecimal.ZERO
+        return rows.filter { it.item.debt.direction == direction }
+            .mapNotNull { currencies[it.item.debt.currency]?.convert(it.item.remaining, default) }
+            .fold(BigDecimal.ZERO, BigDecimal::add)
+    }
 
     private companion object {
         const val TAG = "PersonDebtsViewModel"
     }
 }
 
-/** The symbol of a currency, or its code when the currency has been deleted since. */
-internal fun Map<String, Currency>.symbolOf(code: String): String = this[code]?.symbol ?: "$code "
+/** How amounts in a currency are written, also when it has been deleted since. */
+internal fun Map<String, Currency>.unitOf(code: String): MoneyUnit = this[code]?.unit ?: MoneyUnit.ofCode(code)
 
 data class PersonDebtRow(
     val item: PersonDebtWithPayments,
-    val currencySymbol: String,
+    /** How the amounts are written. */
+    val unit: MoneyUnit,
     val isOverdue: Boolean = false
 )
 
@@ -109,7 +110,10 @@ data class PersonDebtsUiState(
     val settled: List<PersonDebtRow> = emptyList(),
     val owedToUser: BigDecimal = BigDecimal.ZERO,
     val owedByUser: BigDecimal = BigDecimal.ZERO,
-    val totalsSymbol: String = "",
+    /** How the two totals are written. */
+    val totalsUnit: MoneyUnit = MoneyUnit(symbol = ""),
+    /** The codes of currencies whose debts are missing in the totals, because they have no exchange rate. */
+    val withoutRate: List<String> = emptyList(),
     val isLoading: Boolean = true,
     val loadError: UiText? = null
 )

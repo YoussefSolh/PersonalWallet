@@ -11,7 +11,9 @@ import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -20,6 +22,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
+import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +30,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /** One bill that is due: add it, with another amount or day if need be, or skip it. */
@@ -81,17 +83,18 @@ class BillViewModel @Inject constructor(
         }
         val wallets = walletRepository.getAllWallets().first().associateBy { it.id }
         val categories = categoryRepository.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
+        val row = RecurringRow(
+            rule = rule,
+            category = categories[rule.categoryId],
+            fromWallet = wallets[rule.fromWalletId],
+            toWallet = wallets[rule.toWalletId],
+            openDates = rule.openDates(until = moment).size,
+            daysLeft = daysLeft
+        )
         return BillUiState(
-            row = RecurringRow(
-                rule = rule,
-                category = categories[rule.categoryId],
-                fromWallet = wallets[rule.fromWalletId],
-                toWallet = wallets[rule.toWalletId],
-                openDates = rule.openDates(until = moment).size,
-                daysLeft = daysLeft
-            ),
+            row = row,
             index = rule.nextIndex,
-            amount = rule.amount.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+            amount = MoneyFormatter.plain(rule.amount, row.decimals),
             // One that is paid early leaves the wallet today
             date = minOf(rule.nextDate, moment),
             isLoading = false
@@ -104,7 +107,8 @@ class BillViewModel @Inject constructor(
         return copy(amount = form["amount"].orEmpty(), date = form["date"]?.toLongOrNull() ?: date)
     }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
         it.copy(date = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.date))
@@ -114,9 +118,10 @@ class BillViewModel @Inject constructor(
 
     fun add() {
         val state = _uiState.value
-        val amount = MoneyParser.parse(state.amount)
+        val row = state.row ?: return
+        val amount = readAmount(state.amount, row.decimals, stored = row.rule.amount)
         if (amount !is MoneyParser.Result.Ok) {
-            _uiState.update { it.copy(amountError = (amount as? MoneyParser.Result.Error)?.toUiText()) }
+            _uiState.update { it.copy(amountError = (amount as? MoneyParser.Result.Error)?.toUiText(row.decimals)) }
             return
         }
         answer(R.string.bill_add_failed) { ruleId -> answerBill.add(ruleId, state.index, now(), amount.value, state.date) }
@@ -144,6 +149,8 @@ class BillViewModel @Inject constructor(
         }
     }
 
+    private val RecurringRow.decimals: Int get() = ownWallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+
     private companion object {
         const val TAG = "BillViewModel"
     }
@@ -153,6 +160,7 @@ data class BillUiState(
     val row: RecurringRow? = null,
     /** The number of the date that is answered here. */
     val index: Int = 0,
+    /** As plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val date: Long = 0L,
     val amountError: UiText? = null,

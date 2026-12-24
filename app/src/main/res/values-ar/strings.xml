@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">تعذّر على المحفظة الشخصية فتح بياناتها</string>
-    <string name="startup_failed_message">أغلق التطبيق وافتحه من جديد. إذا تكرر ذلك، فبياناتك ما زالت على هذا الجهاز، ويمكنك استرجاعها بإعادة تثبيت التطبيق ثم استعادة نسخة احتياطية من Google Drive.</string>
     <string name="recovery_title">تعذّر فتح بيانات المحفظة</string>
     <string name="recovery_message">تعذّر فك تشفير بيانات محفظتك المحفوظة على هذا الجهاز، لذلك بدأ التطبيق بمحفظة فارغة. احتُفظ بالبيانات القديمة ولم تُحذف. إذا كانت لديك نسخة احتياطية على Google Drive، فاستعدها من الإعدادات.</string>
     <string name="lock_title">المحفظة الشخصية مقفلة</string>
@@ -148,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">أدخل مبلغًا.</string>
-    <string name="error_amount_invalid">أدخل رقمًا صحيحًا.</string>
     <string name="error_amount_decimals">الحد الأقصى لعدد المنازل العشرية: %1$d.</string>
     <string name="cd_amount_change_sign">التبديل بين الموجب والسالب</string>
-    <string name="error_amount_ambiguous">اكتب الآلاف بلا فاصلة، مثل %1$d.</string>
     <string name="error_amount_not_positive">أدخل مبلغًا أكبر من صفر.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -540,8 +537,6 @@
     <string name="currencies_load_failed">تعذّر تحميل عملاتك.</string>
     <string name="currency_default">العملة الافتراضية</string>
     <string name="currency_no_rate">لم يُحدَّد سعر صرف</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">⁦%4$d %1$s = %2$s %3$s⁩</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s، %2$s</string>
     <string name="cd_currency_more">خيارات أخرى لعملة %1$s</string>
@@ -576,7 +571,6 @@
     <string name="rates_nothing_to_update">لا شيء لتحديثه. أنت من حدّد كل الأسعار.</string>
     <string name="rates_update_failed">تعذّر تحديث أسعار الصرف. ما زالت الأسعار القديمة مستخدمة.</string>
     <string name="error_no_online_rate">لا توجد أسعار على الإنترنت لعملتك الافتراضية.</string>
-    <string name="currency_online_label">سعر من الإنترنت</string>
     <string name="currency_online_on">يُستبدل عند تحديث الأسعار</string>
     <string name="currency_online_off">سعرك الخاص. لا يتغيّر أبدًا.</string>
     <string name="currency_submit">إضافة العملة</string>
@@ -694,9 +688,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">على جهازك</string>
-    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتُحذف بعد أسبوع البيانات التي حلّت محلها نسخة مستعادة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني وصورتك الشخصية، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>
+    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>
     <string name="privacy_drive_title">النسخ الاحتياطية على Google Drive</string>
-    <string name="privacy_drive_text">تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. لا يرى التطبيق ملفاتك الأخرى هناك، ولا يرى أحد غيرك نسخك الاحتياطية.</string>
+    <string name="privacy_drive_text">تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. لا يرى التطبيق ملفاتك الأخرى هناك. تخزّن Google النسخ الاحتياطية ضمن حسابك، ولا يشفّرها التطبيق، لذلك كل من يستطيع استخدام حسابك على Google يمكنه قراءتها.</string>
     <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>
     <string name="privacy_files_text">لا يذهب ملف CSV أو ملف النسخة الاحتياطية إلا إلى حيث ترسله أو تحفظه. هذه الملفات غير مشفّرة، فاحفظها في مكان آمن.</string>
     <string name="privacy_rates_title">أسعار الصرف</string>
@@ -704,5 +698,5 @@
     <string name="privacy_nothing_title">لا شيء آخر</string>
     <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال. لا تُباع بياناتك ولا تُشارَك.</string>
     <string name="privacy_delete_title">حذف بياناتك</string>
-    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل بياناتك من هذا الجهاز، ونسخك الاحتياطية على Google Drive إن اخترت ذلك. إلغاء تثبيت التطبيق يزيل كل ما على الجهاز.</string>
+    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل بياناتك من هذا الجهاز، ونسخك الاحتياطية على Google Drive إن اخترت ذلك. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive والملفات التي حفظتها فلا تُحذف.</string>
 </resources>

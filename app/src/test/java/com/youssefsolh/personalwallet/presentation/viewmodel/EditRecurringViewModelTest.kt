@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -48,7 +49,10 @@ class EditRecurringViewModelTest {
     private val getCategories: GetCategoriesUseCase = mockk()
     private val getWallets: GetAllWalletsUseCase = mockk()
     private val addDue: AddDueTransactionsUseCase = mockk()
-    private val save = SaveRecurringTransactionUseCase(repository, InMemoryWalletStore().runner)
+    private val store = InMemoryWalletStore()
+    private val save = SaveRecurringTransactionUseCase(
+        repository, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+    )
     private val reminders = FakeReminderStore()
     private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue, reminders) }
     private val state get() = viewModel.uiState.value

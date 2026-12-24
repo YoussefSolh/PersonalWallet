@@ -16,13 +16,18 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.BacklogRule
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -40,7 +45,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -133,10 +137,10 @@ class EditRecurringViewModel @Inject constructor(
         val isTransfer = rule.type == TransactionType.TRANSFER
         return copy(
             type = rule.type,
-            amount = rule.amount.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+            amount = MoneyFormatter.plain(rule.amount, wallets.find { it.id == rule.ownWalletId }.decimals),
             description = rule.description,
             categoryId = if (isTransfer) null else rule.categoryId,
-            walletId = if (rule.type == TransactionType.INCOME) rule.toWalletId else rule.fromWalletId,
+            walletId = rule.ownWalletId,
             destinationId = if (isTransfer) rule.toWalletId else null,
             frequency = rule.frequency,
             nextDate = rule.nextDate,
@@ -152,9 +156,15 @@ class EditRecurringViewModel @Inject constructor(
         _uiState.update { it.copy(type = type, categoryId = null, categoryError = null, destinationError = null) }
     }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
-    fun onDescriptionChanged(description: String) = _uiState.update { it.copy(description = description) }
+    fun onDescriptionChanged(description: String) = _uiState.update {
+        it.copy(
+            description = description.cutTo(Limits.DESCRIPTION_LENGTH),
+            descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+        )
+    }
 
     fun onCategorySelected(category: Category) = _uiState.update { it.copy(categoryId = category.id, categoryError = null) }
 
@@ -164,13 +174,18 @@ class EditRecurringViewModel @Inject constructor(
 
     fun onDestinationSelected(wallet: Wallet) = _uiState.update { it.copy(destinationId = wallet.id, destinationError = null) }
 
-    fun onFrequencySelected(frequency: RecurrenceFrequency) = _uiState.update { it.copy(frequency = frequency) }
+    fun onFrequencySelected(frequency: RecurrenceFrequency) =
+        _uiState.update { it.copy(frequency = frequency, dateError = null) }
 
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
-        it.copy(nextDate = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.nextDate), endError = null)
+        it.copy(
+            nextDate = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.nextDate),
+            dateError = null,
+            endError = null
+        )
     }
 
-    fun onAsksFirstChanged(asksFirst: Boolean) = _uiState.update { it.copy(asksFirst = asksFirst) }
+    fun onAsksFirstChanged(asksFirst: Boolean) = _uiState.update { it.copy(asksFirst = asksFirst, dateError = null) }
 
     /** Whether the app would remind of this bill, so that Android has to be asked for the permission. */
     suspend fun remindsOfBills(): Boolean = reminderStore.settings.first().bills
@@ -181,11 +196,12 @@ class EditRecurringViewModel @Inject constructor(
     fun onEndPicked(pickerMillis: Long?) = _uiState.update {
         it.copy(
             endDate = pickerMillis?.let { day -> PickerDates.fromPickerMillis(day, timeOfDayFrom = it.nextDate) },
+            dateError = null,
             endError = null
         )
     }
 
-    fun onPausedChanged(paused: Boolean) = _uiState.update { it.copy(isPaused = paused) }
+    fun onPausedChanged(paused: Boolean) = _uiState.update { it.copy(isPaused = paused, dateError = null) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -196,14 +212,29 @@ class EditRecurringViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isLoading || state.isSaving || state.isDone) return
 
-        val amount = MoneyParser.parse(state.amount)
+        val now = System.currentTimeMillis()
+        val existing = stored
+        val keepSchedule = existing != null &&
+            existing.frequency == state.frequency && existing.nextDate == state.nextDate
+
+        val decimals = state.wallet.decimals
+        val amount = readAmount(
+            state.amount,
+            decimals,
+            stored = existing?.takeIf { it.ownWalletId == state.walletId }?.amount
+        )
         val isTransfer = state.type == TransactionType.TRANSFER
         val checked = state.copy(
-            amountError = (amount as? MoneyParser.Result.Error)?.toUiText(),
+            amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals),
             walletError = if (state.wallet == null) uiText(R.string.error_wallet_required) else null,
             categoryError = if (!isTransfer && state.categoryId == null) uiText(R.string.error_category_required) else null,
             destinationError = if (isTransfer && state.destination == null) {
                 uiText(R.string.error_destination_required)
+            } else {
+                null
+            },
+            dateError = if (isTooLongAgo(state, keepSchedule, now)) {
+                uiText(R.string.error_recurring_too_long_ago, BacklogRule.MAX_DATES)
             } else {
                 null
             },
@@ -214,10 +245,6 @@ class EditRecurringViewModel @Inject constructor(
             return
         }
 
-        val now = System.currentTimeMillis()
-        val existing = stored
-        val keepSchedule = existing != null &&
-            existing.frequency == state.frequency && existing.nextDate == state.nextDate
         val dueNow = countAddedRightAway(state, keepSchedule, now)
         // One that is due today is what people expect; a date years ago may be a slip in the calendar
         if (dueNow > 1 && !backlogConfirmed) {
@@ -231,7 +258,7 @@ class EditRecurringViewModel @Inject constructor(
             id = existing?.id ?: UUID.randomUUID().toString(),
             amount = amount.value,
             type = state.type,
-            description = state.description.trim(),
+            description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH),
             categoryId = if (isTransfer) SystemCategories.TRANSFER else state.categoryId.orEmpty(),
             fromWalletId = if (outOf) state.walletId else null,
             toWalletId = if (isTransfer) state.destinationId else if (outOf) null else state.walletId,
@@ -264,14 +291,24 @@ class EditRecurringViewModel @Inject constructor(
         return !isUnchanged && LocalDays.number(end) < LocalDays.number(state.nextDate)
     }
 
+    /** Whether saving would add far too many transactions. A bill starts with the last date that has come. */
+    private fun isTooLongAgo(state: EditRecurringUiState, keepSchedule: Boolean, now: Long): Boolean =
+        !keepSchedule && !state.isPaused && !state.asksFirst &&
+            BacklogRule.isTooLong(state.nextDate, state.frequency, nextIndex = 0, now, state.endDate)
+
     /** How many transactions saving would add at once. A bill is asked about instead. */
     private fun countAddedRightAway(state: EditRecurringUiState, keepSchedule: Boolean, now: Long): Int {
         val existing = stored
         return when {
             state.isPaused || state.asksFirst -> 0
-            !keepSchedule -> Recurrence.firstIndexAfter(now, state.nextDate, state.frequency, from = 0)
+            !keepSchedule -> {
+                val today = LocalDays.number(now)
+                val lastDay = state.endDate?.let { minOf(LocalDays.number(it), today) } ?: today
+                Recurrence.firstIndexAfter(LocalDays.end(lastDay), state.nextDate, state.frequency, from = 0)
+            }
             // Its dates have not been answered yet, and nobody is asked any more
-            existing != null && existing.asksFirst -> existing.openDates(until = now).size
+            existing != null && existing.asksFirst ->
+                existing.copy(endDate = state.endDate).openDates(until = now, limit = BacklogRule.MAX_DATES).size
             else -> 0
         }
     }
@@ -299,6 +336,12 @@ class EditRecurringViewModel @Inject constructor(
         }
     }
 
+    private val Wallet?.decimals: Int get() = this?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+
+    /** The wallet the money comes out of, or goes into for income. The amount is in its currency. */
+    private val RecurringTransaction.ownWalletId: String?
+        get() = if (type == TransactionType.INCOME) toWalletId else fromWalletId
+
     private companion object {
         const val TAG = "EditRecurringViewModel"
     }
@@ -307,6 +350,7 @@ class EditRecurringViewModel @Inject constructor(
 data class EditRecurringUiState(
     val isEditMode: Boolean = false,
     val type: TransactionType = TransactionType.EXPENSE,
+    /** As plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val description: String = "",
     val categoryId: String? = null,
@@ -327,6 +371,9 @@ data class EditRecurringUiState(
     val categoryError: UiText? = null,
     val walletError: UiText? = null,
     val destinationError: UiText? = null,
+    val descriptionError: UiText? = null,
+    /** The date is so long ago that saving would add far too many transactions. */
+    val dateError: UiText? = null,
     val endError: UiText? = null,
     /** Set while asking whether to add the transactions of dates that have passed: how many there are. */
     val backlog: Int? = null,
@@ -341,6 +388,6 @@ data class EditRecurringUiState(
     val destination: Wallet? get() = wallets.firstOrNull { it.id == destinationId }
     val otherWallets: List<Wallet> get() = wallets.filterNot { it.id == walletId }
     val hasErrors: Boolean
-        get() = amountError != null || categoryError != null || walletError != null || destinationError != null ||
-            endError != null
+        get() = amountError != null || categoryError != null || walletError != null ||
+            destinationError != null || dateError != null || endError != null
 }

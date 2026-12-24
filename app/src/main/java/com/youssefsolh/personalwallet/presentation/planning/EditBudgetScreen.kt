@@ -151,7 +151,7 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
                     value = state.amount,
                     onValueChange = actions.onAmountChanged,
                     label = stringResource(state.period.limitLabelRes()),
-                    currencySymbol = state.currencySymbol,
+                    unit = state.unit,
                     error = state.amountError,
                     imeAction = ImeAction.Done
                 )

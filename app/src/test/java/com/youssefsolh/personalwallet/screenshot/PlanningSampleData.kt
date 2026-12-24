@@ -53,8 +53,12 @@ object PlanningSampleData {
     private val salary = category("income_salary", "Salary", "💼", "#2E7D32", TransactionType.INCOME)
     private val transfer = category("transfer", "Transfer", "🔁", "#607D8B", TransactionType.TRANSFER)
 
-    private val account = Wallet(id = "w1", name = "Everyday account", balance = BigDecimal("2450.75"), createdAt = NOW, updatedAt = NOW)
-    private val holiday = Wallet(id = "w2", name = "Holiday", balance = BigDecimal("640.00"), createdAt = NOW, updatedAt = NOW)
+    private val usd = SampleData.usd.unit
+    private fun wallet(id: String, name: String, balance: String) = Wallet(
+        id = id, name = name, balance = BigDecimal(balance), currencySymbol = usd.symbol, createdAt = NOW, updatedAt = NOW
+    )
+    private val account = wallet("w1", "Everyday account", "2450.75")
+    private val holiday = wallet("w2", "Holiday", "640.00")
 
     private fun budget(
         category: Category?,
@@ -82,16 +86,16 @@ object PlanningSampleData {
         budget(hobbies, "20.00", spent = "0.00", period = BudgetPeriod.WEEK, carriedOver = "-4.80")
     )
 
-    val budgets = BudgetsUiState(overview = GetBudgetStatusUseCase.Budgets("USD", "$", statuses))
+    val budgets = BudgetsUiState(overview = GetBudgetStatusUseCase.Budgets("USD", usd, statuses))
 
     val newBudget = EditBudgetUiState(
         category = groceries, categories = listOf(groceries), amount = "400", period = BudgetPeriod.TWO_WEEKS,
-        startDate = NOW + 5 * DAY, carriesOver = true, currencySymbol = "$", periods = periods, now = NOW, isLoading = false
+        startDate = NOW + 5 * DAY, carriesOver = true, unit = usd, periods = periods, now = NOW, isLoading = false
     )
 
     val editBudget = EditBudgetUiState(
         isEditMode = true, existing = statuses[3].budget, isForAllSpending = true, amount = "1800.00",
-        currencySymbol = "$", periods = periods, now = NOW, isLoading = false
+        unit = usd, periods = periods, now = NOW, isLoading = false
     )
 
     private fun rule(
@@ -159,14 +163,14 @@ object PlanningSampleData {
                 date = NOW - 30 * DAY, dueDate = daysLeft?.let { NOW + it * DAY }, createdAt = NOW, updatedAt = NOW
             )
         ),
-        currencySymbol = "$",
+        unit = usd,
         daysLeft = daysLeft
     )
 
     val planning by lazy {
         PlanningUiState(
             budgets = PlanningPart(statuses.take(3), isLoading = false),
-            budgetSymbol = "$",
+            budgetUnit = usd,
             bills = PlanningPart(recurring.rows.take(3), isLoading = false),
             debts = PlanningPart(
                 listOf(

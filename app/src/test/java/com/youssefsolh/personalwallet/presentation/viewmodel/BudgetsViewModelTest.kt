@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
@@ -47,7 +48,7 @@ class BudgetsViewModelTest {
     )
 
     private fun answer(vararg budgets: BudgetStatus) =
-        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", budgets.toList()))
+        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), budgets.toList()))
 
     @Test
     fun `budgets are grouped by their period, the longest first, with the one for everything on top`() =

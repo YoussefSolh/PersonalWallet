@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -463,10 +465,65 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
-    fun `without a usable rate a transfer arrives as it was sent, not as nothing`() = runTest {
+    fun `without a rate only the user can say what arrived`() = runTest {
         store.addCurrency("XYZ", "0")
         store.addWallet("xyz", "0.00", "XYZ")
-        add(tx("t", TransactionType.TRANSFER, "10", from = "usd", to = "xyz")).getOrThrow()
-        assertBalance("10", "xyz")
+
+        val error = add(tx("t", TransactionType.TRANSFER, "10", from = "usd", to = "xyz")).exceptionOrNull() as DomainException
+        assertEquals(DomainError.NO_RATE_FOR_TRANSFER, error.error)
+        assertBalance("100.00", "usd")
+        assertBalance("0.00", "xyz")
+
+        add(tx("t", TransactionType.TRANSFER, "10", from = "usd", to = "xyz").copy(destinationAmount = BigDecimal("77"))).getOrThrow()
+        assertBalance("77", "xyz")
+        val stored = store.transactions.getValue("t")
+        assertEquals("USD", stored.originalCurrency)
+    }
+
+    @Test
+    fun `an entry in a currency without a rate is not recorded as so many dollars`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "50.00", "XYZ")
+        add(tx("t", TransactionType.EXPENSE, "10", from = "xyz")).getOrThrow()
+
+        assertBalance("40.00", "xyz")
+        val stored = store.transactions.getValue("t")
+        assertEquals("XYZ", stored.originalCurrency)
+        assertEquals(BigDecimal.ZERO, stored.exchangeRate)
+        assertEquals(BigDecimal.ZERO, stored.amountInDefaultCurrency)
+    }
+
+    @Test
+    fun `what arrives has the decimals of the currency it arrives in`() = runTest {
+        store.addCurrency("JPY", "151.37", decimals = 0)
+        store.addCurrency("KWD", "0.30715", decimals = 3)
+        store.addWallet("jpy", "0", "JPY")
+        store.addWallet("kwd", "0.000", "KWD")
+
+        // 10.01 USD are 1515.2137 JPY and 3.07457... KWD
+        add(tx("a", TransactionType.TRANSFER, "10.01", from = "usd", to = "jpy")).getOrThrow()
+        assertEquals(BigDecimal("1515"), store.transactions.getValue("a").destinationAmount)
+        add(tx("b", TransactionType.TRANSFER, "10.01", from = "usd", to = "kwd")).getOrThrow()
+        assertEquals(BigDecimal("3.075"), store.transactions.getValue("b").destinationAmount)
+        // 1000 JPY are 2.02913... KWD, and that is 6.61 USD
+        add(tx("c", TransactionType.TRANSFER, "1000", from = "jpy", to = "kwd")).getOrThrow()
+        assertEquals(BigDecimal("2.029"), store.transactions.getValue("c").destinationAmount)
+        assertEquals(BigDecimal("6.61"), store.transactions.getValue("c").amountInDefaultCurrency)
+
+        assertBalance("515", "jpy")
+        assertBalance("5.104", "kwd")
+    }
+
+    @Test
+    fun `a changed transfer keeps the rate it was made at, to the decimals of the other currency`() = runTest {
+        store.addCurrency("KWD", "0.30715", decimals = 3)
+        store.addWallet("kwd", "0.000", "KWD")
+        val transfer = tx("t", TransactionType.TRANSFER, "30.00", from = "usd", to = "kwd").copy(destinationAmount = BigDecimal("9.100"))
+        add(transfer).getOrThrow()
+
+        update(transfer, transfer.copy(amount = BigDecimal("40.00"))).getOrThrow()
+
+        assertEquals(BigDecimal("12.133"), store.transactions.getValue("t").destinationAmount)
+        assertBalance("12.133", "kwd")
     }
 }

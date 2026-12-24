@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
@@ -13,7 +14,7 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
-import com.youssefsolh.personalwallet.presentation.viewmodel.symbolOf
+import com.youssefsolh.personalwallet.presentation.viewmodel.unitOf
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -60,7 +61,7 @@ class PlanningViewModel @Inject constructor(
                 _uiState.update { state ->
                     state.copy(
                         budgets = part(budgets.map { it.budgets }),
-                        budgetSymbol = budgets.getOrNull()?.currencySymbol ?: state.budgetSymbol
+                        budgetUnit = budgets.getOrNull()?.unit ?: state.budgetUnit
                     )
                 }
             }
@@ -97,7 +98,7 @@ class PlanningViewModel @Inject constructor(
                     .map { item ->
                         PlanningDebt(
                             item = item,
-                            currencySymbol = byCode.symbolOf(item.debt.currency),
+                            unit = byCode.unitOf(item.debt.currency),
                             daysLeft = item.debt.dueDate?.let { (LocalDays.number(it) - today).toInt() }
                         )
                     }
@@ -137,7 +138,8 @@ data class PlanningPart<out T>(
 /** A debt that is not paid back yet. */
 data class PlanningDebt(
     val item: PersonDebtWithPayments,
-    val currencySymbol: String,
+    /** How amounts in its currency are written. */
+    val unit: MoneyUnit,
     /** Until it is due: 0 today, below that when the day has passed. Null without a due date. */
     val daysLeft: Int?
 )
@@ -145,7 +147,8 @@ data class PlanningDebt(
 data class PlanningUiState(
     /** The most used-up first. */
     val budgets: PlanningPart<BudgetStatus> = PlanningPart(),
-    val budgetSymbol: String = "",
+    /** How the amounts of the budgets are written. */
+    val budgetUnit: MoneyUnit = MoneyUnit(symbol = ""),
     /** Bills that are due, then what comes next. */
     val bills: PlanningPart<RecurringRow> = PlanningPart(),
     val debts: PlanningPart<PlanningDebt> = PlanningPart()

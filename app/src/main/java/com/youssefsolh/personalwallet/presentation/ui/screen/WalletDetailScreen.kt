@@ -535,7 +535,7 @@ private fun BalanceCard(wallet: Wallet) {
         ) {
             Text(text = stringResource(R.string.wallet_balance), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = formatMoney(wallet.balance, wallet.currencySymbol),
+                text = formatMoney(wallet.balance, wallet.unit),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )

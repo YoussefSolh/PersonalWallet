@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
@@ -72,7 +73,7 @@ class EditBudgetViewModelTest {
     @Before
     fun setup() {
         coEvery { getCategories(TransactionType.EXPENSE) } returns flowOf(listOf(food, fuel))
-        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", listOf(status)))
+        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), listOf(status)))
         coEvery { repository.getBudgets() } returns flowOf(listOf(stored))
     }
 
@@ -87,7 +88,7 @@ class EditBudgetViewModelTest {
     @Test
     fun `there is one budget for all spending`() = runTest(testDispatcher) {
         val all = status.copy(budget = stored.copy(categoryId = Budget.ALL_SPENDING), category = null)
-        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", listOf(all)))
+        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), listOf(all)))
         viewModel.start(null)
         advanceUntilIdle()
         assertThat(state.canBeForAllSpending).isFalse()

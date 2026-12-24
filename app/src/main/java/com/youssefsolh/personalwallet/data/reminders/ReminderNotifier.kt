@@ -10,6 +10,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -21,7 +22,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.planning.entryName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
-import com.youssefsolh.personalwallet.presentation.viewmodel.symbolOf
+import com.youssefsolh.personalwallet.presentation.viewmodel.unitOf
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
@@ -76,7 +77,7 @@ class ReminderNotifier @Inject constructor(
             isFirst = false
         }
         for (debt in debts) {
-            val amount = money(debt.debt.remaining, currencies.symbolOf(debt.debt.debt.currency))
+            val amount = money(debt.debt.remaining, currencies.unitOf(debt.debt.debt.currency))
             post(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst))
             isFirst = false
         }
@@ -131,16 +132,16 @@ class ReminderNotifier @Inject constructor(
 
         fun of(entry: Transaction): UiText = entryName(entry, categories[entry.categoryId], wallets[entry.toWalletId])
 
-        fun amountOf(rule: RecurringTransaction): String = money(rule.amount, symbolOf(rule.fromWalletId ?: rule.toWalletId))
+        fun amountOf(rule: RecurringTransaction): String = money(rule.amount, unitOf(rule.fromWalletId ?: rule.toWalletId))
 
-        fun amountOf(entry: Transaction): String = money(entry.amount, symbolOf(entry.fromWalletId ?: entry.toWalletId))
+        fun amountOf(entry: Transaction): String = money(entry.amount, unitOf(entry.fromWalletId ?: entry.toWalletId))
 
-        private fun symbolOf(walletId: String?): String = wallets[walletId]?.currencySymbol.orEmpty()
+        private fun unitOf(walletId: String?): MoneyUnit = wallets[walletId]?.unit ?: MoneyUnit(symbol = "")
     }
 
-    private fun money(amount: BigDecimal, symbol: String): String {
+    private fun money(amount: BigDecimal, unit: MoneyUnit): String {
         val locale = ContextCompat.getContextForLanguage(context).resources.configuration.locales[0]
-        return MoneyFormatter.format(amount, symbol, locale)
+        return MoneyFormatter.format(amount, unit, locale)
     }
 
     private companion object {

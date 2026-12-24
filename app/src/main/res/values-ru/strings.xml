@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Не удалось открыть данные приложения</string>
-    <string name="startup_failed_message">Закройте приложение и откройте снова. Если это повторяется, ваши данные всё ещё на этом устройстве. Их также можно вернуть, если переустановить приложение и восстановить копию с Google Диска.</string>
     <string name="recovery_title">Не удалось открыть данные кошелька</string>
     <string name="recovery_message">Сохранённые данные не удалось расшифровать на этом устройстве, поэтому приложение начало с пустого кошелька. Старые данные сохранены, а не удалены. Если у вас есть копия на Google Диске, восстановите её в настройках.</string>
     <string name="lock_title">Приложение заблокировано</string>
@@ -148,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Введите сумму.</string>
-    <string name="error_amount_invalid">Введите правильное число.</string>
     <string name="error_amount_decimals">Не больше %1$d знаков после запятой.</string>
     <string name="cd_amount_change_sign">Сменить знак: плюс или минус</string>
-    <string name="error_amount_ambiguous">Пишите тысячи без разделителя, например %1$d.</string>
     <string name="error_amount_not_positive">Введите сумму больше нуля.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -530,8 +527,6 @@
     <string name="currencies_load_failed">Не удалось загрузить валюты.</string>
     <string name="currency_default">Основная валюта</string>
     <string name="currency_no_rate">Курс не задан</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s; %2$s</string>
     <string name="cd_currency_more">Другие действия: %1$s</string>
@@ -566,7 +561,6 @@
     <string name="rates_nothing_to_update">Обновлять нечего. Все курсы задали вы.</string>
     <string name="rates_update_failed">Не удалось обновить курсы. Используются прежние.</string>
     <string name="error_no_online_rate">Для вашей основной валюты нет курсов в интернете.</string>
-    <string name="currency_online_label">Курс из интернета</string>
     <string name="currency_online_on">Заменяется при обновлении курсов</string>
     <string name="currency_online_off">Ваш курс. Он никогда не меняется.</string>
     <string name="currency_submit">Добавить валюту</string>
@@ -682,9 +676,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">На вашем устройстве</string>
-    <string name="privacy_device_text">Кошельки, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Данные, которые заменила восстановленная копия, удаляются через неделю. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. Если вы входите через Google, приложение хранит также идентификатор аккаунта, имя, адрес почты и фото профиля, чтобы различать аккаунты и показывать, кто вошёл.</string>
+    <string name="privacy_device_text">Кошельки, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. Если вы входите через Google, приложение хранит также идентификатор аккаунта, имя и адрес почты, чтобы различать аккаунты и показывать, кто вошёл.</string>
     <string name="privacy_drive_title">Копии на Google Диске</string>
-    <string name="privacy_drive_text">Копии попадают в скрытую папку приложения на вашем Google Диске, когда вы создаёте их сами или включаете автоматическое копирование. Других ваших файлов приложение там не видит, а ваши копии не видит никто другой.</string>
+    <string name="privacy_drive_text">Копии попадают в скрытую папку приложения на вашем Google Диске, когда вы создаёте их сами или включаете автоматическое копирование. Других ваших файлов приложение там не видит. Google хранит копии вместе с вашим аккаунтом. Приложение их не шифрует, поэтому прочитать их может любой, у кого есть доступ к вашему аккаунту Google.</string>
     <string name="privacy_files_title">Экспорт и файлы с копиями</string>
     <string name="privacy_files_text">CSV-файл или файл с копией попадает только туда, куда вы его отправите или сохраните. Эти файлы не зашифрованы, храните их в надёжном месте.</string>
     <string name="privacy_rates_title">Курсы валют</string>
@@ -692,5 +686,5 @@
     <string name="privacy_nothing_title">Больше ничего</string>
     <string name="privacy_nothing_text">Нет рекламы, слежки и отчётов о сбоях. Ваши данные не продаются и не передаются.</string>
     <string name="privacy_delete_title">Удаление данных</string>
-    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет данные с этого устройства и, по вашему выбору, копии на Google Диске. Удаление приложения стирает всё, что есть на устройстве.</string>
+    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет данные с этого устройства и, по вашему выбору, копии на Google Диске. Удаление приложения стирает всё, что оно хранит на этом устройстве. Копии на Google Диске и сохранённые вами файлы не удаляются.</string>
 </resources>

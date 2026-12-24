@@ -8,12 +8,15 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveBudgetUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.PickerDates
@@ -33,7 +36,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -57,7 +59,7 @@ class EditBudgetViewModel @Inject constructor(
     private var started = false
     private var currencyCode = ""
 
-    /** What the amount field showed at first. While it still does, the limit stays as it is stored. */
+    /** What the amount field showed at first, for a budget that exists. */
     private var shownAmount: String? = null
 
     /** Loads the form for a new budget, or for [budgetId]. Safe to call again. */
@@ -96,11 +98,11 @@ class EditBudgetViewModel @Inject constructor(
                     category = status?.category,
                     categories = getCategories(TransactionType.EXPENSE).first().filterNot { it.id in taken },
                     // In the default currency, which is what the list shows and what a new limit is in
-                    amount = status?.let { plain(it.limit - it.carriedOver) }.orEmpty(),
+                    amount = status?.let { MoneyFormatter.plain(it.limit - it.carriedOver, overview.unit.decimals) }.orEmpty(),
                     period = status?.budget?.period ?: BudgetPeriod.MONTH,
                     startDate = status?.budget?.startDate ?: now(),
                     carriesOver = status?.budget?.carriesOver ?: false,
-                    currencySymbol = overview.currencySymbol,
+                    unit = overview.unit,
                     periods = periods,
                     now = now(),
                     isLoading = false
@@ -113,8 +115,6 @@ class EditBudgetViewModel @Inject constructor(
             }
         }
     }
-
-    private fun plain(amount: BigDecimal): String = amount.setScale(2, RoundingMode.HALF_UP).toPlainString()
 
     private fun EditBudgetUiState.restored(): EditBudgetUiState {
         val form = savedState.keptForm() ?: return this
@@ -132,7 +132,8 @@ class EditBudgetViewModel @Inject constructor(
 
     fun onCategorySelected(category: Category) = _uiState.update { it.copy(category = category, categoryError = null) }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     fun onPeriodSelected(period: BudgetPeriod) = _uiState.update { it.copy(period = period) }
 
@@ -150,23 +151,25 @@ class EditBudgetViewModel @Inject constructor(
         if (state.isLoading || state.isSaving || state.isDone) return
 
         val existing = state.existing
-        val amount = MoneyParser.parse(state.amount)
+        val decimals = state.unit?.decimals ?: CurrencyDecimals.DEFAULT
+        // A limit that nobody has touched keeps the currency it was set in
+        val kept = existing?.takeIf { state.amount == shownAmount }
+        val amount = if (kept != null) MoneyParser.Result.Ok(kept.amount) else MoneyParser.parsePlain(state.amount, decimals)
         val categoryId = existing?.categoryId ?: if (state.isForAllSpending) Budget.ALL_SPENDING else state.category?.id
         if (categoryId == null || amount !is MoneyParser.Result.Ok) {
             _uiState.update {
                 it.copy(
                     categoryError = if (categoryId == null) uiText(R.string.error_category_required) else null,
-                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText()
+                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals)
                 )
             }
             return
         }
-        val isSameAmount = existing != null && state.amount == shownAmount
         val budget = Budget(
             id = existing?.id ?: UUID.randomUUID().toString(),
             categoryId = categoryId,
-            amount = if (isSameAmount) existing!!.amount else amount.value,
-            currency = if (isSameAmount) existing!!.currency else currencyCode,
+            amount = amount.value,
+            currency = kept?.currency ?: currencyCode,
             period = state.period,
             startDate = state.startDate,
             carriesOver = state.carriesOver
@@ -209,12 +212,14 @@ data class EditBudgetUiState(
     val category: Category? = null,
     /** The ones that have no budget yet. */
     val categories: List<Category> = emptyList(),
+    /** As plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val period: BudgetPeriod = BudgetPeriod.MONTH,
     /** A day on which the two weeks start. */
     val startDate: Long = 0L,
     val carriesOver: Boolean = false,
-    val currencySymbol: String = "",
+    /** How the limit is written. */
+    val unit: MoneyUnit? = null,
     val periods: Periods? = null,
     /** When the form was opened. */
     val now: Long = 0L,

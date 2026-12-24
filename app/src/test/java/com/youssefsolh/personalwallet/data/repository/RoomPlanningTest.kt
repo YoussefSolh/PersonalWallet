@@ -45,14 +45,14 @@ class RoomPlanningTest {
         WalletDatabase::class.java
     ).allowMainThreadQueries().build()
 
-    private val session = MutableStateFlow<User?>(User(id = "alex", email = "", displayName = null, photoUrl = null))
+    private val session = MutableStateFlow<User?>(User(id = "alex", email = "", displayName = null))
     private val auth: AuthRepository = mockk {
         every { getCurrentUser() } returns session
         coEvery { getDeviceGuestId() } returns "guest_1"
     }
     private val users = CurrentUserProvider(auth)
     private val runner = RoomTransactionRunner(database, users)
-    private val wallets = WalletRepositoryImpl(database.walletDao(), users)
+    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), users)
     private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
     private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), users)
@@ -136,7 +136,7 @@ class RoomPlanningTest {
         suspend fun found() = transactions.getEnteredBetween(1_000, 1_999).map { it.id }
         assertThat(found()).containsExactly("dated", "typed in")
 
-        session.value = User(id = "somebody else", email = "", displayName = null, photoUrl = null)
+        session.value = User(id = "somebody else", email = "", displayName = null)
         assertThat(found()).isEmpty()
     }
 

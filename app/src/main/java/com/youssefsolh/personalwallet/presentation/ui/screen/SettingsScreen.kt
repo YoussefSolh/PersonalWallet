@@ -123,7 +123,7 @@ fun SettingsScreen(
             onOpenBackup = onNavigateToBackup,
             onOpenPrivacy = onNavigateToPrivacy,
             onThemeSelected = viewModel::setThemeMode,
-            onLanguageSelected = AppLanguage::choose,
+            onLanguageSelected = { AppLanguage.choose(context, it) },
             onAppLockToggled = { enable ->
                 // Turning it off needs the device lock as well, so nobody else can do it
                 if (activity != null) {

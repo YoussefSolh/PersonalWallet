@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
@@ -56,7 +57,7 @@ class FormMemoryTest {
         try {
             val food = Category(id = "food", name = "Food", icon = "x", color = "#000000", type = TransactionType.EXPENSE)
             val getStatus: GetBudgetStatusUseCase = mockk()
-            coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", emptyList()))
+            coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), emptyList()))
             val getCategories: GetCategoriesUseCase = mockk()
             coEvery { getCategories(any()) } returns flowOf(listOf(food))
             fun open(handle: SavedStateHandle) =
