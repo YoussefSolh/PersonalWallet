@@ -138,11 +138,11 @@ class ScreenshotTest {
     fun debts() = capture("debts") {
         DebtListContent(
             state = SampleData.debts,
-            people = SampleData.personDebts,
+            people = PeopleSamples.list,
             actions = DebtListActions(),
             onNavigateBack = {},
             onAddDebt = {},
-            onOpenDebt = {}
+            onOpenPerson = {}
         )
     }
 
