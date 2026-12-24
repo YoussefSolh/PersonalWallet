@@ -1,0 +1,36 @@
+{
+  "language": "English",
+  "direction": "ltr",
+  "app_texts": "values",
+  "date": "{day} {month} {year}",
+  "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  "digits": "0123456789",
+  "skip": "Skip to the text",
+  "menu_label": "Pages",
+  "languages_label": "Languages",
+  "footer": "{{name}} is made by {{developer}}.",
+  "play_ready": "Open in Google Play",
+  "play_testing": "The app is being tested and will come to Google Play after that.",
+  "pages": {
+    "home": {
+      "menu": "The app",
+      "title": "{{name}}: what you spend stays on your phone",
+      "description": "An app for Android phones that shows what comes in, what goes out and who owes whom. No account, no advertising, no tracking."
+    },
+    "support": {
+      "menu": "Help",
+      "title": "Help with {{name}}",
+      "description": "How to delete your data, how to move to a new phone, and answers to eight questions."
+    },
+    "privacy": {
+      "menu": "Privacy",
+      "title": "Privacy policy of {{name}}",
+      "description": "What the app keeps on your phone, what leaves it and when, and how to delete it."
+    },
+    "terms": {
+      "menu": "Terms",
+      "title": "Terms of {{name}}",
+      "description": "No financial advice, no warranty, and what stays free."
+    }
+  }
+}
