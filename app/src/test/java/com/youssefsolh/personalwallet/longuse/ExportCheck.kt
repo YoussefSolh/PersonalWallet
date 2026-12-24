@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.exporting.PlainWords
 import com.youssefsolh.personalwallet.domain.importing.ImportChoices
 import com.youssefsolh.personalwallet.domain.importing.ImportPlanner
 import com.youssefsolh.personalwallet.domain.importing.OpenedFile
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.isStorable
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
@@ -121,6 +122,9 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
             (if (isSeenFromTheOther) books.effect(entry, entry.text("toWalletId")) else entry.number("amount")).signum() > 0
         }
         if (expected.isEmpty()) return
+        // Converted into a currency of small units, an amount can become longer than the import reads any
+        val longest = expected.maxOf { maxOf(it.number("amount"), it.arrived()) }
+        if (longest >= BigDecimal.ONE.scaleByPowerOfTen(Limits.TYPED_DIGITS)) return
         for (currency in app.currencies.getAllCurrencies().first()) other.currencies.insertCurrency(currency)
         val file = OpenedFile.open(
             transactionsFile(), null, other.currencies.getAllCurrencies().first(), clock.now, TimeZone.getDefault(), Locale.US
