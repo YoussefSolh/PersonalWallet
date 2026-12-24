@@ -1,7 +1,9 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
+import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.util.CsvExporter
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -13,11 +15,16 @@ import javax.inject.Singleton
 class DeviceDataCleanerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userPreferences: UserPreferences,
-    private val csvExporter: CsvExporter
+    private val csvExporter: CsvExporter,
+    private val pictureInbox: PictureInbox,
+    private val attachmentRepository: AttachmentRepository
 ) : DeviceDataCleaner {
     override suspend fun forget(userId: String) = withContext(Dispatchers.IO) {
         csvExporter.deleteAll()
         DatabaseRecovery.deleteQuarantined(context)
+        // After the databases that were set aside, because those could still need their photos
+        pictureInbox.clear()
+        attachmentRepository.clearAway(System.currentTimeMillis())
         DatabaseKeyStore.deleteUnreadableCopies(context)
         userPreferences.forget(userId)
     }

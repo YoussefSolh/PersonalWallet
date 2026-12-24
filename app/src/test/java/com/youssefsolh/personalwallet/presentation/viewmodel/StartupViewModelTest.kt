@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.User
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
@@ -17,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import dagger.Lazy
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -48,6 +50,7 @@ class StartupViewModelTest {
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val exports: CsvExporter = mockk(relaxed = true)
     private val chores = ChoreSignal()
+    private val photos: AttachmentRepository = mockk(relaxed = true)
 
     private val alex = User(id = "alex", email = "", displayName = null)
     private val weekly = AutoBackupSettings(AutoBackupInterval.WEEKLY)
@@ -70,7 +73,7 @@ class StartupViewModelTest {
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true)
+            database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true), photos
         )
         runBlocking { withTimeout(WAIT) { viewModel.state.first { it != StartupState.Loading } } }
         return viewModel
@@ -110,6 +113,16 @@ class StartupViewModelTest {
         session.value = alex
         coVerify(timeout = WAIT, exactly = 3) { backups.deleteExpiredReplacedData(any()) }
         coVerify(timeout = WAIT, exactly = 3) { exports.deleteOld() }
+    }
+
+    @Test
+    fun `photos that nothing needs go after the data they belonged to, whether or not someone is signed in`() {
+        start()
+        coVerify(timeout = WAIT) { photos.clearAway(any()) }
+        coVerifyOrder {
+            backups.deleteExpiredReplacedData(any())
+            photos.clearAway(any())
+        }
     }
 
     @Test

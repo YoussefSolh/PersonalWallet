@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.util.Log
 import androidx.room.withTransaction
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,7 +15,7 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
     override suspend fun tidyUp(now: Long): Boolean {
         database.withTransaction {
             database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
-            database.attachmentDao().deleteWithoutRecord()
+            database.attachmentDao().deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
         }
         return withContext(Dispatchers.IO) {
             val db = database.openHelper.writableDatabase

@@ -45,6 +45,7 @@ class PersonDebtRepositoryImpl @Inject constructor(
         val userId = currentUserProvider.getCurrentUserId()
         transactionRunner.runInTransaction {
             dao.deletePaymentsOf(id, userId)
+            dao.deletePhotosOf(id, userId)
             dao.deleteDebt(id, userId)
         }
     }
