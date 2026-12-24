@@ -493,14 +493,12 @@ class BackupRepositoryImplTest {
 
     @Test
     fun `running out of memory is a failure that can be shown, and changes nothing`() = runTest {
-        every { googleSignInAccount.email } returns EMAIL
-        every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
         fun error(result: Result<*>) = (result.exceptionOrNull() as DomainException).error
 
-        coEvery { driveService.downloadBackup(EMAIL, "file") } throws OutOfMemoryError()
+        coEvery { driveFiles.download(TOKEN, "file") } throws OutOfMemoryError()
         assertThat(error(repository.downloadBackupFromDrive("file"))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
 
-        coEvery { driveService.uploadBackup(EMAIL, backupData, DEVICE) } throws OutOfMemoryError()
+        coEvery { driveFiles.upload(TOKEN, any(), any()) } throws OutOfMemoryError()
         assertThat(error(repository.uploadBackupToDrive(backupData))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
         assertThat(lastBackupTime.value).isNull()
 
@@ -530,8 +528,9 @@ class BackupRepositoryImplTest {
         coVerify(exactly = 0) { walletDao.insertWallet(any()) }
 
         // The device knows one of the two at another rate, so the other one is counted from there
-        coEvery { currencyDao.getCurrencyByCode("AAA") } returns
-            CurrencyEntity(code = "AAA", name = "", symbol = "", exchangeRateToDefault = "1")
+        val known = CurrencyEntity(code = "AAA", name = "", symbol = "", exchangeRateToDefault = "1", isDefault = true)
+        coEvery { currencyDao.getDefaultCurrencySync() } returns known
+        coEvery { currencyDao.getCurrencyByCode("AAA") } returns known
         assertThat(repository.restoreBackup(backup.copy(transactions = emptyList())).isFailure).isTrue()
         coVerify(exactly = 0) { walletDao.insertWallet(any()) }
     }

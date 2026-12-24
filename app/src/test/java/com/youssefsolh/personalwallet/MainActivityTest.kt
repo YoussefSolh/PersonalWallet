@@ -22,8 +22,6 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import androidx.navigation.NavDeepLinkBuilder
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -32,12 +30,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.createGraph
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.di.PreferencesModule
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
@@ -46,8 +46,12 @@ import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.spyk
 import io.mockk.unmockkObject
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -85,8 +89,10 @@ class MainActivityTest {
     /** An app that was set up already. */
     @Before
     fun setUp() {
-        mockkObject(DatabaseModule)
+        mockkObject(DatabaseModule, WorkManager.Companion)
         every { DatabaseModule.provideWalletDatabase(any()) } returns database
+        // On a phone it is started by a provider, and there is none in these tests
+        every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
         runBlocking {
             database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             preferences.setAppLockEnabled(false)
@@ -98,7 +104,7 @@ class MainActivityTest {
     @After
     fun tearDown() {
         started.forEach { it.close() }
-        unmockkObject(DatabaseModule)
+        unmockkObject(DatabaseModule, WorkManager.Companion, PreferencesModule)
     }
 
     private fun prepare(request: Intent): ActivityController<MainActivity> =
@@ -270,14 +276,16 @@ class MainActivityTest {
 
     @Test
     fun `screenshots are blocked until the app lock is known to be off`() {
-        val activity = prepare(launcherIcon)
-        var blockedAtFirst = false
-        // Right after onCreate, when there was no chance yet to hear what the settings say
-        activity.get().lifecycle.addObserver(LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_CREATE) blockedAtFirst = activity.blocksScreenshots()
-        })
-        activity.setup()
-        assertThat(blockedAtFirst).isTrue()
+        val isLockOn = CompletableDeferred<Boolean>()
+        mockkObject(PreferencesModule)
+        every { PreferencesModule.provideUserPreferences(any(), any()) } returns spyk(preferences) {
+            every { appLockEnabled } returns flow { emit(isLockOn.await()) }
+        }
+        val activity = start(launcherIcon)
+        rule.waitForIdle()
+        assertThat(activity.blocksScreenshots()).isTrue()
+
+        isLockOn.complete(false)
         waitFor(home)
         assertThat(activity.blocksScreenshots()).isFalse()
     }

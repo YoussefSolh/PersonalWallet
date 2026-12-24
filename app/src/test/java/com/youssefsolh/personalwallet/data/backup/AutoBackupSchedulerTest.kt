@@ -13,8 +13,8 @@ import com.youssefsolh.personalwallet.domain.model.BackupData
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -51,7 +51,7 @@ class AutoBackupSchedulerTest {
 
     @Before
     fun setup() {
-        mockkStatic(WorkManager::class)
+        mockkObject(WorkManager.Companion)
         every { WorkManager.getInstance(context) } returns workManager
         every { workManager.enqueueUniquePeriodicWork(any(), ExistingPeriodicWorkPolicy.UPDATE, any()) } answers {
             periodic[firstArg()] = thirdArg()
@@ -69,7 +69,7 @@ class AutoBackupSchedulerTest {
     }
 
     @After
-    fun tearDown() = unmockkStatic(WorkManager::class)
+    fun tearDown() = unmockkObject(WorkManager.Companion)
 
     private val driveSettings get() = settings.value.getValue("owner of auto_backup")
 
