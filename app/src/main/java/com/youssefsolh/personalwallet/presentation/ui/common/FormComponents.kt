@@ -75,13 +75,15 @@ internal fun supportingLine(error: UiText?, hint: String?): (@Composable () -> U
  * Enter on a real keyboard goes on to the next part of the form, whether that is a field to type
  * into or not. The keyboard on the screen has a key of its own, which does something else in the
  * last field: it closes the keyboard.
+ *
+ * It goes on when the key is let go: a menu that has the focus by then would open at that moment.
  */
 @Composable
 internal fun Modifier.goesOnWithEnter(): Modifier {
     val focus = LocalFocusManager.current
     return onPreviewKeyEvent { event ->
         val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
-        if (isEnter && event.type == KeyEventType.KeyDown) focus.moveFocus(FocusDirection.Next)
+        if (isEnter && event.type == KeyEventType.KeyUp) focus.moveFocus(FocusDirection.Next)
         isEnter
     }
 }

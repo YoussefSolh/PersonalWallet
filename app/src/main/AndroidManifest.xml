@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- enableOnBackInvokedCallback: the back gesture shows where it leads, which is always so from Android 16 on -->
     <application
         android:name=".WalletApplication"
         android:allowBackup="false"
@@ -21,6 +22,7 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.PersonalWallet"
         android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true"
         tools:targetApi="33">
 
         <!-- The empty taskAffinity keeps activities of other apps out of this app's task -->

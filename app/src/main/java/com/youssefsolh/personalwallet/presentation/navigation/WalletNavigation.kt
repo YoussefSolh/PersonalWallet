@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -76,6 +77,7 @@ import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
 import com.youssefsolh.personalwallet.presentation.start.startScreens
 import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
+import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
@@ -166,6 +168,10 @@ fun WalletApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val currentTab = TopLevelTab.entries.firstOrNull { currentDestination?.isTab(it) == true }
+
+    // On Home there is nothing to go back to, and Esc does not close an app
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    OnEscape { if (back?.hasEnabledCallbacks() == true) back.onBackPressed() }
 
     val savedEntry: SavedEntryViewModel = hiltViewModel()
     val messages = remember { SnackbarHostState() }
