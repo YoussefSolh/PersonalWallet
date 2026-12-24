@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">Try a different search or change the filters.</string>
     <string name="wallet_clear_filters">Clear search and filters</string>
     <string name="wallet_delete_title">Delete wallet?</string>
-    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted. Transfers to and from other wallets are kept so their balances stay correct.</string>
+    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted for good. Transfers to and from other wallets are kept so their balances stay correct.</string>
     <string name="wallet_delete_failed">Couldn\'t delete the wallet.</string>
     <string name="wallet_deleted_name">Deleted wallet</string>
     <string name="wallet_filter_title">Filter transactions</string>

@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">অন্য কিছু লিখে খুঁজুন বা ফিল্টার বদলান।</string>
     <string name="wallet_clear_filters">সার্চ ও ফিল্টার সরান</string>
     <string name="wallet_delete_title">ওয়ালেট মুছবেন?</string>
-    <string name="wallet_delete_message">“%1$s” এবং এর আয় ও খরচ মুছে যাবে। অন্য ওয়ালেটের সঙ্গে করা ট্রান্সফারগুলো থাকবে, যাতে সেগুলোর ব্যালেন্স ঠিক থাকে।</string>
+    <string name="wallet_delete_message">“%1$s” এবং এর আয় ও খরচ স্থায়ীভাবে মুছে যাবে। অন্য ওয়ালেটের সঙ্গে করা ট্রান্সফারগুলো থাকবে, যাতে সেগুলোর ব্যালেন্স ঠিক থাকে।</string>
     <string name="wallet_delete_failed">ওয়ালেটটি মোছা যায়নি।</string>
     <string name="wallet_deleted_name">মুছে ফেলা ওয়ালেট</string>
     <string name="wallet_filter_title">লেনদেন ফিল্টার করুন</string>

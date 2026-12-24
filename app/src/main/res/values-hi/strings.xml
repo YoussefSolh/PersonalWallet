@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">कुछ और खोजें या फ़िल्टर बदलें।</string>
     <string name="wallet_clear_filters">खोज और फ़िल्टर साफ़ करें</string>
     <string name="wallet_delete_title">वॉलेट डिलीट करें?</string>
-    <string name="wallet_delete_message">“%1$s” और इसकी आय और खर्च डिलीट हो जाएँगे। दूसरे वॉलेट के साथ हुए ट्रांसफ़र रखे जाएँगे, ताकि उनका बैलेंस सही रहे।</string>
+    <string name="wallet_delete_message">“%1$s” और इसकी आय और खर्च हमेशा के लिए डिलीट हो जाएँगे। दूसरे वॉलेट के साथ हुए ट्रांसफ़र रखे जाएँगे, ताकि उनका बैलेंस सही रहे।</string>
     <string name="wallet_delete_failed">वॉलेट डिलीट नहीं हो सका।</string>
     <string name="wallet_deleted_name">डिलीट किया गया वॉलेट</string>
     <string name="wallet_filter_title">लेन-देन फ़िल्टर करें</string>

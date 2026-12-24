@@ -190,7 +190,7 @@
     <string name="wallet_no_results_message">Essayez une autre recherche ou modifiez les filtres.</string>
     <string name="wallet_clear_filters">Effacer la recherche et les filtres</string>
     <string name="wallet_delete_title">Supprimer le portefeuille ?</string>
-    <string name="wallet_delete_message">« %1$s » ainsi que ses revenus et dépenses seront supprimés. Les transferts avec d\'autres portefeuilles sont conservés pour que leurs soldes restent exacts.</string>
+    <string name="wallet_delete_message">« %1$s » ainsi que ses revenus et dépenses seront définitivement supprimés. Les transferts avec d\'autres portefeuilles sont conservés pour que leurs soldes restent exacts.</string>
     <string name="wallet_delete_failed">Impossible de supprimer le portefeuille.</string>
     <string name="wallet_deleted_name">Portefeuille supprimé</string>
     <string name="wallet_filter_title">Filtrer les transactions</string>
