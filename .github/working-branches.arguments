@@ -1,0 +1,7 @@
+testDebugUnitTest
+--tests
+*RecordPhotosTest
+--tests
+*PhotoViewerTest
+--tests
+*RecordPhotosViewModelTest
