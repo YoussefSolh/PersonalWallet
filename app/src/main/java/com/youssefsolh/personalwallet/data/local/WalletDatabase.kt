@@ -66,6 +66,12 @@ abstract class WalletDatabase : RoomDatabase() {
         const val DATABASE_NAME = "wallet_database"
         const val VERSION = 11
 
+        /**
+         * What was read stays in memory up to this size. SQLite's own 2 MB are less than some years of transactions, so
+         * each look at them would decrypt every page again.
+         */
+        private const val CACHE_KILOBYTES = 8_000
+
         fun buildDatabase(
             context: Context,
             factory: androidx.sqlite.db.SupportSQLiteOpenHelper.Factory? = null,
@@ -119,6 +125,11 @@ abstract class WalletDatabase : RoomDatabase() {
                             Log.e(TAG, "onCreate FAILED: ${e.message}", e)
                             throw e
                         }
+                    }
+
+                    override fun onOpen(db: SupportSQLiteDatabase) {
+                        // It only runs when its first row is asked for, although there is none
+                        db.query("PRAGMA cache_size = -$CACHE_KILOBYTES").use { it.moveToFirst() }
                     }
                 })
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
