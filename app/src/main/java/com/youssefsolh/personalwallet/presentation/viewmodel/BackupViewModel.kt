@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -46,7 +47,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -72,11 +72,14 @@ class BackupViewModel @Inject constructor(
     private val scheduler: AutoBackupScheduler,
     private val owner: DataOwner,
     private val userPreferences: UserPreferences,
-    private val attachmentRepository: AttachmentRepository
+    private val attachmentRepository: AttachmentRepository,
+    private val afterClosing: AfterClosing
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
+
+    private var isClosed = false
 
     init {
         observe(watch.health()) { copy(health = it) }
@@ -89,32 +92,31 @@ class BackupViewModel @Inject constructor(
         observe(backupFolder.chosen) { copy(chosenFolder = it) }
         observe(userPreferences.autoBackup(FolderStorage.RECORD_ID)) { copy(folder = folder.copy(settings = it)) }
         observe(records.times(FolderStorage.RECORD_ID)) { copy(folder = folder.copy(times = it)) }
-        viewModelScope.launch { if (backupFolder.chosen.first() != null) lookAtFolder() }
+        load { if (backupFolder.chosen.first() != null) lookAtFolder() }
 
-        viewModelScope.launch {
+        load {
             val id = owner.id()
             observe(userPreferences.autoBackup(id)) { copy(drive = drive.copy(settings = it)) }
             observe(records.times(id)) { copy(drive = drive.copy(times = it)) }
         }
         observe(driveConnection.address) { copy(driveAccount = it) }
-        viewModelScope.launch { if (driveConnection.address.first() != null) lookAtDrive() }
+        load { if (driveConnection.address.first() != null) lookAtDrive() }
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isAutoBackupHeld = userPreferences.isAutoBackupHeld()) }
-            loadOtherAccounts()
-        }
+        load { _uiState.update { it.copy(isAutoBackupHeld = userPreferences.isAutoBackupHeld()) } }
+        load { loadOtherAccounts() }
     }
 
-    private fun <T> observe(flow: Flow<T>, change: BackupUiState.(T) -> BackupUiState) {
-        viewModelScope.launch {
-            flow.catch { Log.w(TAG, "A part of the backup screen can't be shown", it) }.collect { value -> _uiState.update { it.change(value) } }
-        }
+    /** One part of the screen that can't be shown is no reason to show none of the others. */
+    private fun load(part: suspend () -> Unit) {
+        viewModelScope.launch { resultOf { part() }.onFailure { Log.w(TAG, "A part of the backup screen can't be shown", it) } }
     }
+
+    private fun <T> observe(flow: Flow<T>, change: BackupUiState.(T) -> BackupUiState) =
+        load { flow.collect { value -> _uiState.update { it.change(value) } } }
 
     private suspend fun loadOtherAccounts() {
-        resultOf { backupRepository.otherAccounts() }
-            .onSuccess { accounts -> _uiState.update { it.copy(otherAccounts = accounts) } }
-            .onFailure { Log.w(TAG, "Looking for other accounts failed", it) }
+        val accounts = backupRepository.otherAccounts()
+        _uiState.update { it.copy(otherAccounts = accounts) }
     }
 
     /** What is wrong with a place is shown right away, and not only when the next backup fails. */
@@ -224,13 +226,21 @@ class BackupViewModel @Inject constructor(
     private fun AutoBackupSettings.withInterval(interval: AutoBackupInterval) = copy(interval = interval, lastFailed = false, problem = null)
 
     /** [name] is that of an [AutoBackupTarget]. */
-    private fun changeAutoBackup(name: String, change: (AutoBackupSettings) -> AutoBackupSettings) {
-        viewModelScope.launch {
-            scheduler.change(name, change)
-            // What waits for Wi-Fi may not have to wait any more
-            if (name == DriveBackupTarget.NAME) {
-                if (records.times(owner.id()).first().photosToCome > 0) scheduler.copyPhotosSoon(name)
-                if (photoReturn.state.first().toCome > 0) photoReturn.start()
+    private fun changeAutoBackup(name: String, change: (AutoBackupSettings) -> AutoBackupSettings) = save {
+        scheduler.change(name, change)
+        // What waits for Wi-Fi may not have to wait any more
+        if (name == DriveBackupTarget.NAME) {
+            if (records.times(owner.id()).first().photosToCome > 0) scheduler.copyPhotosSoon(name)
+            if (photoReturn.state.first().toCome > 0) photoReturn.start()
+        }
+    }
+
+    /** Settings are kept in a file, and there may be no room for it. */
+    private fun save(change: suspend () -> Unit) {
+        afterClosing.scope.launch {
+            resultOf { change() }.onFailure { e ->
+                Log.w(TAG, "A setting could not be saved", e)
+                _uiState.update { it.copy(message = e.toUiText(R.string.reminders_save_failed)) }
             }
         }
     }
@@ -263,13 +273,11 @@ class BackupViewModel @Inject constructor(
     }
 
     /** Again, after something kept the photos of a restored backup from coming back. */
-    fun returnPhotos() {
-        viewModelScope.launch { photoReturn.start() }
-    }
+    fun returnPhotos() = save { photoReturn.start() }
 
     fun deleteOtherData(otherOwner: String) = run(BackupJob.DELETING_DATA, R.string.other_data_delete_failed) {
         backupRepository.deleteDataOf(otherOwner).getOrThrow()
-        loadOtherAccounts()
+        load { loadOtherAccounts() }
         uiText(R.string.other_data_deleted)
     }
 
@@ -278,29 +286,32 @@ class BackupViewModel @Inject constructor(
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
-    /** One job at a time. [work] returns what to tell the user, or null when the screen shows the result itself. */
+    /**
+     * One job at a time. [work] returns what to tell the user, or null when the screen shows the result itself. It goes
+     * on when the screen is closed: nobody should find a file later that was written only in part.
+     */
     private fun run(job: BackupJob, @StringRes failure: Int, work: suspend () -> UiText?) {
         if (_uiState.value.job != null) return
         _uiState.update { it.copy(job = job, message = null) }
-        viewModelScope.launch {
-            resultOf { work() }.fold(
-                onSuccess = { message ->
-                    _uiState.update {
-                        it.copy(job = null, message = message, isAutoBackupHeld = userPreferences.isAutoBackupHeld())
-                    }
-                },
-                onFailure = { e ->
-                    Log.w(TAG, "$job failed", e)
-                    _uiState.update {
-                        it.copy(
-                            job = null,
-                            message = e.toUiText(failure),
-                            needsPermission = it.needsPermission || e.isAboutPermission()
-                        )
-                    }
-                }
-            )
+        afterClosing.scope.launch {
+            val result = resultOf { work() }
+            val problem = result.exceptionOrNull()
+            if (problem != null) Log.w(TAG, "$job failed", problem)
+            val message = if (problem == null) result.getOrNull() else problem.toUiText(failure)
+            _uiState.update {
+                it.copy(
+                    job = null,
+                    message = message,
+                    isAutoBackupHeld = userPreferences.isAutoBackupHeld(),
+                    needsPermission = it.needsPermission || problem?.isAboutPermission() == true
+                )
+            }
+            if (isClosed && message != null) afterClosing.tell(message)
         }
+    }
+
+    override fun onCleared() {
+        isClosed = true
     }
 
     private companion object {

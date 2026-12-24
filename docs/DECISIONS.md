@@ -101,6 +101,8 @@ fine, but it should be made on purpose.
   something has changed since, and when automatic ones have been missing for two of their periods. The
   clock decides, and not whether something has failed: a phone that never lets the app work in the
   background reports nothing. A notice that was closed comes back after a week, a different one at once.
+- **A backup on the phone itself is not called safe.** Such a folder is allowed, and the app says at the
+  top that the backups would be lost with the phone, unless another app copies them or there are others.
 - **A folder and Google Drive follow the same rules** (`BackupKeeper`), and both can be on. The newest
   five of each phone stay, and each phone clears away only its own. Automatic backups never run for an
   empty app, and wait after data was lost, so that they can't push out the good ones.
@@ -108,17 +110,18 @@ fine, but it should be made on purpose.
   count, or there would be a new one every day and five days of history.
 - **A folder needs no account and no permission for the storage.** The user picks it, and the app gets
   that one and nothing else. Choosing it turns on a daily backup and makes the first one at once, so
-  that everybody sees that it works. A folder on the phone itself is allowed, with a warning.
+  that everybody sees that it works.
 - **A backup in a folder counts when it was read back.** On the phone and on a memory card it is written
   under another name, and gets its own when it is known to be right. The app of a cloud service may send
   a file on before that, so there it has its name from the beginning. The length is in the name: a file
-  that is shorter is no backup. If the last one has not arrived as a whole, the next one doesn't count
-  before it was seen there, and the user hears of it.
+  that is shorter is no backup. If the last one has not arrived as a whole after half a day, the next one
+  doesn't count before it was seen there, and the user hears of it.
 - **The app deletes only what it has named itself** on this phone. The times in the names are UTC, so
   that they stay in order on a journey.
 - **It looks every day whether a backup is due**, for weekly and monthly ones too. One that did not work,
-  because the memory card was out, is made up for on the next day. A month has 28 days here, so that the
-  reminder after 30 days is never a false alarm.
+  because the memory card was out, is made up for on the next day, and one that the phone did not let run
+  when the app is opened. A month has 28 days here, so that the reminder after 30 days is never a false
+  alarm.
 - **Records come first, their photos after them**, one by one and in the background: there can be hundreds.
   A photo goes when no backup needs it any more. While another phone has backups in the same place, all
   photos stay, because only that phone knows what its backups need.

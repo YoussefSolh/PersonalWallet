@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.start
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -132,12 +133,15 @@ fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActi
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(if (state.isDone) null else state.message, snackbarHostState, actions.onMessageShown)
     val enabled = state.job == null && state.finished == null && !state.isDone
+    // It takes a moment, and who leaves would undo it without knowing
+    val isRestoring = state.job == RestoreJob.RESTORING
+    BackHandler(enabled = isRestoring) {}
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.restore_start_title)) },
-                navigationIcon = { BackButton(onNavigateBack) }
+                navigationIcon = { BackButton { if (!isRestoring) onNavigateBack() } }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }

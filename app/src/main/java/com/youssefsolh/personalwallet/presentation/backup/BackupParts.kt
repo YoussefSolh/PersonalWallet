@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -55,11 +56,18 @@ internal fun leaving(onNothingThere: () -> Unit = {}, open: () -> Unit) {
     }
 }
 
-/** For choosing a folder in the system's picker. The result opens it, where it was the last time or at the folder given. */
+/**
+ * For choosing a folder in the system's picker. The result opens it, in the folder given if that is still there. The
+ * user can then choose the same one again with a single tap.
+ */
 @Composable
 internal fun rememberFolderPicker(onChosen: (Uri) -> Unit, onNoPicker: () -> Unit): (startIn: Uri?) -> Unit {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> if (uri != null) onChosen(uri) }
-    return { startIn -> leaving(onNoPicker) { picker.launch(startIn) } }
+    return { startIn ->
+        // The address of a folder that was chosen is not one that the picker can start in
+        val start = startIn?.let { DocumentsContract.buildDocumentUriUsingTree(it, DocumentsContract.getTreeDocumentId(it)) }
+        leaving(onNoPicker) { picker.launch(start) }
+    }
 }
 
 /** Opens the screen on which Google asks for permission, when there is one, and passes its answer on. */

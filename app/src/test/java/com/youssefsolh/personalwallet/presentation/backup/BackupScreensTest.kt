@@ -25,6 +25,7 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.BackupHealth
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.presentation.start.RestoreActions
@@ -69,6 +70,7 @@ class BackupScreensTest {
                 onDriveIntervalSelected = { done += "Drive $it" },
                 onDisconnectDrive = { done += "disconnect Drive" },
                 onSaveToFile = { done += "to file" },
+                onOpenLock = { done += "password" },
                 onRestore = { done += "restore" },
                 onReturnPhotos = { done += "photos again" }
             ),
@@ -91,7 +93,7 @@ class BackupScreensTest {
                 onGoOnAnswered = { done += "go on $it" },
                 onFinish = { done += "finish" }
             ),
-            onNavigateBack = {}
+            onNavigateBack = { done += "back" }
         )
     }
 
@@ -117,12 +119,12 @@ class BackupScreensTest {
         tapFirst("Choose the folder again")
 
         // Trying again is all there is to do
-        backup = BackupSampleData.allWell.copy(
-            health = BackupSampleData.folderGone.health?.copy(
-                warning = BackupWarning.NotWorking(BackupPlace.FOLDER, SampleData.NOW, DomainError.BACKUPS_NOT_RUN)
-            )
-        )
+        backup = BackupSampleData.allWell.copy(health = notWorking(DomainError.BACKUPS_NOT_RUN))
         tapFirst("Back up now")
+
+        // And here it would not help
+        backup = BackupSampleData.allWell.copy(health = notWorking(DomainError.BACKUP_LOCK_NEEDS_PASSWORD))
+        tapFirst("Enter password")
 
         backup = BackupSampleData.notConnectedAnyMore
         tapFirst("Connect Google Drive")
@@ -131,9 +133,12 @@ class BackupScreensTest {
         tapFirst("Allow access")
 
         assertThat(done).containsExactly(
-            "choose folder", "choose folder", "choose folder", "to folder", "connect Drive", "connect Drive"
+            "choose folder", "choose folder", "choose folder", "to folder", "password", "connect Drive", "connect Drive"
         ).inOrder()
     }
+
+    private fun notWorking(problem: DomainError) =
+        BackupHealth(warning = BackupWarning.NotWorking(BackupPlace.FOLDER, SampleData.NOW, problem))
 
     @Test
     fun `the sentence about the last backup is a heading, and is read out again when it changes`() {
@@ -186,8 +191,14 @@ class BackupScreensTest {
         val hint = "This folder is on this device. If the device gets lost, so do the backups, unless another app copies the folder to another place."
         showBackup()
         rule.onAllNodesWithText(hint).assertCountEquals(0)
+        // With another backup in Google Drive it is only a hint at the folder
         backup = backup.copy(chosenFolder = backup.chosenFolder?.copy(isOnThisPhone = true))
-        rule.onNodeWithText(hint).assertExists()
+        rule.onNodeWithText(hint).performScrollTo().assertIsDisplayed()
+
+        // Without one it is said at the top, and only there
+        backup = backup.copy(driveAccount = null)
+        rule.onNodeWithText("Last backup: today, in the folder “Documents”.").performScrollTo()
+        rule.onNodeWithText(hint).assertIsDisplayed()
     }
 
     @Test
@@ -218,6 +229,17 @@ class BackupScreensTest {
         hasData = false
         rule.onAllNodesWithText("Disconnect").assertCountEquals(1)
         rule.onNodeWithContentDescription("Delete backup from Mar 6, 2026", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `nobody leaves in the middle of a restore`() {
+        restore = BackupSampleData.restoring
+        showRestore()
+        rule.onNodeWithContentDescription("Back").performClick()
+        assertThat(done).isEmpty()
+        restore = BackupSampleData.restoreFound
+        rule.onNodeWithContentDescription("Back").performClick()
+        assertThat(done).containsExactly("back")
     }
 
     @Test

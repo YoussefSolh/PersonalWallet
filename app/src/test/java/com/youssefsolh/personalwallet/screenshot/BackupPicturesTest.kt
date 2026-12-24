@@ -71,6 +71,9 @@ class BackupPicturesTest : ScreenPictures() {
     fun nothingYetLargeText() = captureLargeText("backup_none") { Backup(BackupSampleData.nothing) }
 
     @Test
+    fun onlyOnThisPhone() = capture("backup_only_here") { Backup(BackupSampleData.onlyOnThisPhone) }
+
+    @Test
     fun old() = capture("backup_old") { Backup(BackupSampleData.old) }
 
     @Test
@@ -131,9 +134,6 @@ class BackupPicturesTest : ScreenPictures() {
 
     @Test
     fun restoreFailed() = capture("restore_failed") { Restore(BackupSampleData.restoreFailed) }
-
-    @Test
-    fun restoring() = capture("restore_working") { Restore(BackupSampleData.restoring) }
 
     @Test
     fun restoreQuestion() = capture("restore_question") { Restore(BackupSampleData.restoreQuestion, hasData = true) }

@@ -62,6 +62,7 @@ import com.youssefsolh.personalwallet.presentation.backup.HealthAction
 import com.youssefsolh.personalwallet.presentation.backup.HealthCard
 import com.youssefsolh.personalwallet.presentation.backup.leaving
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
+import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRow
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -95,6 +96,8 @@ class BackupActions(
     val onWifiOnlyChanged: (Boolean) -> Unit = {},
     val onDisconnectDrive: () -> Unit = {},
     val onSaveToFile: () -> Unit = {},
+    /** The page about the password that backups can be locked with. */
+    val onOpenLock: () -> Unit = {},
     val onRestore: () -> Unit = {},
     val onReturnPhotos: () -> Unit = {},
     val onUndoRestore: () -> Unit = {},
@@ -107,8 +110,7 @@ class BackupActions(
 fun BackupScreen(
     onNavigateBack: () -> Unit,
     onRestore: () -> Unit,
-    /** The one row about the password that backups can be locked with. */
-    lockRow: @Composable () -> Unit,
+    onOpenLock: () -> Unit,
     viewModel: BackupViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -137,9 +139,8 @@ fun BackupScreen(
         state = state,
         now = System.currentTimeMillis(),
         onNavigateBack = onNavigateBack,
-        lockRow = lockRow,
+        lockRow = { BackupLockRow(onOpen = onOpenLock) },
         actions = BackupActions(
-            // Where the folder is, or was. The system ignores it when there is no such place any more
             onChooseFolder = { pickFolder(state.chosenFolder?.uri) },
             onBackUpToFolder = viewModel::backUpToFolder,
             onFolderIntervalSelected = viewModel::setFolderInterval,
@@ -152,6 +153,7 @@ fun BackupScreen(
             onSaveToFile = {
                 leaving(viewModel::onNoPicker) { saveFile.launch(backupFileName(System.currentTimeMillis(), fileType)) }
             },
+            onOpenLock = onOpenLock,
             onRestore = onRestore,
             onReturnPhotos = viewModel::returnPhotos,
             onUndoRestore = viewModel::undoRestore,
@@ -210,10 +212,12 @@ fun BackupContent(
         ) {
             state.job?.let { ProgressRow(stringResource(it.progressRes())) }
 
+            val isOnlyOnThisPhone = state.isOnlyOnThisPhone(now)
             state.health?.let { health ->
                 HealthCard(
                     health = health,
                     folderName = state.chosenFolder?.name,
+                    isOnlyOnThisPhone = isOnlyOnThisPhone,
                     isAutomatic = state.chosenFolder != null && state.folder.isAutomatic || state.driveAccount != null && state.drive.isAutomatic,
                     now = now,
                     enabled = enabled,
@@ -223,7 +227,7 @@ fun BackupContent(
             UndoCard(state, enabled, actions.onUndoRestore)
             PhotoReturnCard(state, actions.onReturnPhotos)
 
-            FolderCard(state, enabled, actions)
+            FolderCard(state, isOnlyOnThisPhone, enabled, actions)
             DriveCard(state, enabled, actions)
             FileCard(state, enabled, actions.onSaveToFile)
             lockRow()
@@ -240,6 +244,15 @@ fun BackupContent(
     }
 }
 
+/** Nobody should take a backup for safe that would be lost together with the phone. That is said at the top then. */
+private fun BackupUiState.isOnlyOnThisPhone(now: Long): Boolean {
+    if (chosenFolder?.isOnThisPhone != true || health?.newest?.place != BackupPlace.FOLDER) return false
+    val others = listOfNotNull(lastFile, drive.times.madeAt.takeIf { driveAccount != null })
+    return others.none { now - it <= RECENT_MILLIS }
+}
+
+private const val RECENT_MILLIS = 30L * 24 * 60 * 60 * 1000
+
 /** What the button of the first card does about a [warning]. */
 private fun helpFor(warning: BackupWarning?, state: BackupUiState, actions: BackupActions): HealthAction? {
     val toFolder = HealthAction(uiText(R.string.backup_now), actions.onBackUpToFolder)
@@ -247,6 +260,8 @@ private fun helpFor(warning: BackupWarning?, state: BackupUiState, actions: Back
     return when (warning) {
         null -> null
         is BackupWarning.NotWorking -> when {
+            warning.problem == DomainError.BACKUP_LOCK_NEEDS_PASSWORD ->
+                HealthAction(uiText(R.string.backup_password_lost_notice_action), actions.onOpenLock)
             warning.problem in SOLVED_BY_CHOOSING_AGAIN -> HealthAction(uiText(R.string.backup_folder_choose_again), actions.onChooseFolder)
             warning.place == BackupPlace.FOLDER -> toFolder
             state.driveAccount == null -> HealthAction(uiText(R.string.drive_connect), actions.onConnectDrive)
@@ -316,7 +331,7 @@ private fun PhotoReturnCard(state: BackupUiState, onTryAgain: () -> Unit) {
 }
 
 @Composable
-private fun FolderCard(state: BackupUiState, enabled: Boolean, actions: BackupActions) {
+private fun FolderCard(state: BackupUiState, isOnlyOnThisPhone: Boolean, enabled: Boolean, actions: BackupActions) {
     BackupCard(stringResource(R.string.backup_folder_title)) {
         val folder = state.chosenFolder
         if (folder == null) {
@@ -326,13 +341,13 @@ private fun FolderCard(state: BackupUiState, enabled: Boolean, actions: BackupAc
                 Text(stringResource(R.string.backup_folder_choose))
             }
         } else {
-            FolderInUse(folder, state, enabled, actions)
+            FolderInUse(folder, state, hasHint = folder.isOnThisPhone && !isOnlyOnThisPhone, enabled, actions)
         }
     }
 }
 
 @Composable
-private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, enabled: Boolean, actions: BackupActions) {
+private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boolean, enabled: Boolean, actions: BackupActions) {
     var stopping by rememberSaveable { mutableStateOf(false) }
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -352,7 +367,7 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, enabled: Boo
         Text(stringResource(R.string.backup_now))
     }
     IntervalChoice(state.folder.settings.interval, actions.onFolderIntervalSelected)
-    if (folder.isOnThisPhone) Hint(stringResource(R.string.backup_folder_on_device))
+    if (hasHint) Hint(stringResource(R.string.backup_folder_on_device))
     Column {
         TextButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.backup_folder_change))

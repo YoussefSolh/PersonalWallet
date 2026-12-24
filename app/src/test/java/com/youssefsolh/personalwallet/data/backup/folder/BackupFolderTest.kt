@@ -129,6 +129,7 @@ class BackupFolderTest {
         folder().borrow(cloud.tree)
         folder().giveBack()
         assertThat(allowed).containsExactly(cloud.tree)
+        Unit
     }
 
     private companion object {

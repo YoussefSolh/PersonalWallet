@@ -41,10 +41,13 @@ interface OwnerDao {
     """)
     fun observeUse(owner: String, enough: Int): Flow<OwnerUse>
 
-    /** Wallets first: they change with nearly everything else, and there are few of them to look at. */
+    /**
+     * Wallets first: they change with nearly everything else, and there are few of them to look at. The plus sign keeps
+     * SQLite from looking up the owner of the transactions in an index: that would find all of them.
+     */
     @Query("""
         SELECT EXISTS (SELECT 1 FROM wallets WHERE userId = :owner AND updatedAt > :time)
-            OR EXISTS (SELECT 1 FROM transactions WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM transactions WHERE +userId = :owner AND updatedAt > :time)
             OR EXISTS (SELECT 1 FROM categories WHERE userId = :owner AND updatedAt > :time)
             OR EXISTS (SELECT 1 FROM budgets WHERE userId = :owner AND updatedAt > :time)
             OR EXISTS (SELECT 1 FROM recurring_transactions WHERE userId = :owner AND updatedAt > :time)

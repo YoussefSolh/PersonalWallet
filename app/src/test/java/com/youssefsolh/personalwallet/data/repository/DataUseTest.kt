@@ -67,7 +67,7 @@ class DataUseTest {
     fun `money in it, a second one, a transaction or a debt is`() = runBlocking {
         add(wallet(balance = "0.50"))
         assertThat(use().isEmpty).isFalse()
-        add(wallet(balance = "0.00"))
+        database.walletDao().updateWallet(wallet(balance = "0.00").toEntity(ALEX))
         assertThat(use().isEmpty).isTrue()
         add(wallet("second", at = 9))
         assertThat(use()).isEqualTo(DataUse(entries = 0, since = 5, isEmpty = false))

@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
+import androidx.lifecycle.ViewModelStore
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
@@ -32,6 +33,7 @@ import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import io.mockk.coEvery
@@ -39,8 +41,11 @@ import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -54,6 +59,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BackupViewModelTest {
@@ -76,6 +82,10 @@ class BackupViewModelTest {
     private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val attachmentRepository: AttachmentRepository = mockk()
 
+    /** What was said on another screen, because this one was closed. */
+    private val toldLater = mutableListOf<UiText>()
+    private val afterClosing = AfterClosing(CoroutineScope(SupervisorJob() + testDispatcher), tell = { toldLater += it })
+
     /** By the name of the target, which is also the id its settings have here. */
     private val automatic = MutableStateFlow(mapOf("u" to AutoBackupSettings(), FolderStorage.RECORD_ID to AutoBackupSettings()))
     private val address = MutableStateFlow<String?>(null)
@@ -91,7 +101,7 @@ class BackupViewModelTest {
     private val viewModel by lazy {
         BackupViewModel(
             backupRepository, keeper, watch, records, restorer, photoReturn, backupFiles, lock, folder, drive, driveStorage,
-            scheduler, owner, userPreferences, attachmentRepository
+            scheduler, owner, userPreferences, attachmentRepository, afterClosing
         )
     }
     private val state get() = viewModel.uiState.value
@@ -299,6 +309,14 @@ class BackupViewModelTest {
         }
     }
 
+    @Test
+    fun `a setting that can't be kept says so, and does not close the app`() = runTest(testDispatcher) {
+        coEvery { scheduler.change(any(), any()) } throws IOException("No space left on device")
+        viewModel.setFolderInterval(AutoBackupInterval.WEEKLY)
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.reminders_save_failed))
+    }
+
     // Google Drive
 
     @Test
@@ -439,6 +457,24 @@ class BackupViewModelTest {
         viewModel.saveToFile(file)
         advanceUntilIdle()
         assertThat(state.lastFile).isEqualTo(7L)
+    }
+
+    @Test
+    fun `a file is written to its end although the screen is closed, and the user hears of it`() = runTest(testDispatcher) {
+        val isWritten = CompletableDeferred<Result<Unit>>()
+        coEvery { backupFiles.write(file, backup) } coAnswers { isWritten.await() }
+        viewModel.saveToFile(file)
+        advanceUntilIdle()
+        ViewModelStore().run {
+            put("backup", viewModel)
+            clear()
+        }
+        assertThat(toldLater).isEmpty()
+
+        isWritten.complete(Result.success(Unit))
+        advanceUntilIdle()
+        assertThat(toldLater).containsExactly(UiText.Resource(R.string.backup_file_saved))
+        assertThat(records.times(BackupRecords.FILE).first().madeAt).isEqualTo(7L)
     }
 
     @Test

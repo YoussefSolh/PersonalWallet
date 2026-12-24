@@ -112,8 +112,14 @@ class BackupNoticeTest {
     }
 
     @Test
-    fun `a damaged file is told by the check that has found it`() = runTest {
+    fun `what another notice tells is not told twice`() = runTest {
+        // The check that has found it leads here, too
         health.value = BackupHealth(warning = BackupWarning.DamagedFile)
+        assertThat(notice()).isNull()
+        // The one about the password leads to where it can be entered
+        health.value = BackupHealth(
+            warning = BackupWarning.NotWorking(BackupPlace.FOLDER, now - 3 * DAY, DomainError.BACKUP_LOCK_NEEDS_PASSWORD)
+        )
         assertThat(notice()).isNull()
     }
 

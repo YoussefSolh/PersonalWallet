@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.BackupWatch
 import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.util.BackupHealthRule
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
@@ -61,7 +62,9 @@ class BackupNotice @Inject constructor(
     }
 
     private fun BackupWarning.toNotice(folderName: String?): HomeNotice? = when (this) {
+        // These two have notices of their own, which lead to where they can be solved
         BackupWarning.DamagedFile -> null
+        is BackupWarning.NotWorking if problem == DomainError.BACKUP_LOCK_NEEDS_PASSWORD -> null
         BackupWarning.None -> notice(
             title = uiText(R.string.notice_backup_none_title),
             text = uiText(R.string.backup_health_none_text),

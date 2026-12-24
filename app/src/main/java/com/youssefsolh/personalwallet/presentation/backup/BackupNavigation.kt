@@ -4,7 +4,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRoute
-import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRow
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.start.RestoreScreen
@@ -20,7 +19,7 @@ fun NavGraphBuilder.backupScreens(navController: NavHostController) {
         BackupScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onRestore = { navController.from(entry) { navigate(RestoreBackupRoute) } },
-            lockRow = { BackupLockRow(onOpen = { navController.from(entry) { navigate(BackupLockRoute) } }) }
+            onOpenLock = { navController.from(entry) { navigate(BackupLockRoute) } }
         )
     }
 

@@ -369,6 +369,7 @@ class FolderStorageTest {
         // Other pictures in there are not the app's
         documents.add("holiday.jpg", "beach", parent = documents.find("wallet-backup-photos")!!.id)
         assertThat(again.photos().map { it.name }).containsExactly(second)
+        Unit
     }
 
     @Test

@@ -57,6 +57,13 @@ object BackupSampleData {
         lastFile = NOW - 80 * DAY
     )
 
+    /** The folder is on the phone itself, and there is nothing else. */
+    val onlyOnThisPhone = BackupUiState(
+        health = BackupHealth(newest = record(BackupPlace.FOLDER, NOW - 2 * HOUR)),
+        chosenFolder = folder("Download", isOnThisPhone = true),
+        folder = place(madeAt = NOW - 2 * HOUR)
+    )
+
     /** A backup by hand a long time ago, and nothing since. */
     val old = BackupUiState(
         health = BackupHealth(

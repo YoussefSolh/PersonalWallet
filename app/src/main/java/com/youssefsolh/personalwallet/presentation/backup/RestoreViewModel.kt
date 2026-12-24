@@ -93,19 +93,24 @@ class RestoreViewModel @Inject constructor(
         }
 
     init {
-        viewModelScope.launch {
+        load {
             photoReturn.state.collect { photos ->
                 _uiState.update { it.copy(photosToCome = photos.toCome, photosWaitForWifi = photos.isOnlyOverWifi) }
             }
         }
-        viewModelScope.launch { backupFolder.chosen.first()?.let { openFolder(it.uri) } }
-        viewModelScope.launch {
+        load { backupFolder.chosen.first()?.let { openFolder(it.uri) } }
+        load {
             driveConnection.address.collect { address ->
                 val isNew = address != null && address != _uiState.value.driveAccount
                 _uiState.update { it.copy(driveAccount = address) }
                 if (isNew) loadDriveBackups()
             }
         }
+    }
+
+    /** One part of the screen that can't be shown is no reason to show none of the others. */
+    private fun load(part: suspend () -> Unit) {
+        viewModelScope.launch { resultOf { part() }.onFailure { Log.w(TAG, "A part of the screen for restoring can't be shown", it) } }
     }
 
     // What there is to restore

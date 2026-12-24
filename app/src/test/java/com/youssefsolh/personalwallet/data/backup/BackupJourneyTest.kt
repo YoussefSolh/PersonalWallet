@@ -135,6 +135,7 @@ class BackupJourneyTest {
         assertThat(new.restoreNewest("my dog eats blue socks".toCharArray()).getOrThrow()).isEqualTo(3)
         new.photoReturn.run(isLastTry = true)
         assertThat(new.pictures()).containsExactlyElementsIn(pictures.asLists())
+        Unit
     }
 
     @Test

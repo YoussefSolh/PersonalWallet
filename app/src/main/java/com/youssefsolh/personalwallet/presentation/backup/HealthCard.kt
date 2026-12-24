@@ -36,12 +36,14 @@ internal class HealthAction(val label: UiText, val onClick: () -> Unit)
 
 /**
  * The first thing on the backup screen: one sentence that says whether the user's data would survive the loss of the
- * phone, and what to do when it would not. [isAutomatic] is whether the app makes the next backup by itself.
+ * phone, and what to do when it would not. [isAutomatic] is whether the app makes the next backup by itself, and
+ * [isOnlyOnThisPhone] whether the phone would take all its backups with it.
  */
 @Composable
 internal fun HealthCard(
     health: BackupHealth,
     folderName: String?,
+    isOnlyOnThisPhone: Boolean,
     isAutomatic: Boolean,
     now: Long,
     enabled: Boolean,
@@ -71,6 +73,7 @@ internal fun HealthCard(
                     modifier = Modifier.semantics { heading() }
                 )
                 details(health, folderName, isAutomatic, now).forEach { Text(it.asString()) }
+                if (isOnlyOnThisPhone) Text(stringResource(R.string.backup_folder_on_device))
                 if (action != null) {
                     Button(onClick = action.onClick, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) { Text(action.label.asString()) }
                 }
