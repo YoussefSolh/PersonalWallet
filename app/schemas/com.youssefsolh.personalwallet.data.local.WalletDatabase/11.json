@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 11,
-    "identityHash": "8477bed7a96d94db774a8cc598ee5478",
+    "identityHash": "4c6ad33b9bd42a37b33a9b90a1069326",
     "entities": [
       {
         "tableName": "wallets",
@@ -71,14 +71,12 @@
           {
             "fieldPath": "goalAmount",
             "columnName": "goalAmount",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "goalDate",
             "columnName": "goalDate",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "isInTotal",
@@ -92,9 +90,7 @@
           "columnNames": [
             "id"
           ]
-        },
-        "indices": [],
-        "foreignKeys": []
+        }
       },
       {
         "tableName": "transactions",
@@ -139,14 +135,12 @@
           {
             "fieldPath": "fromWalletId",
             "columnName": "fromWalletId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "toWalletId",
             "columnName": "toWalletId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "isDebt",
@@ -163,8 +157,7 @@
           {
             "fieldPath": "relatedTransactionId",
             "columnName": "relatedTransactionId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "timestamp",
@@ -217,14 +210,12 @@
           {
             "fieldPath": "destinationAmount",
             "columnName": "destination_amount",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "importId",
             "columnName": "importId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "isChecked",
@@ -251,25 +242,53 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_userId_timestamp` ON `${TABLE_NAME}` (`userId`, `timestamp`)"
           },
           {
-            "name": "index_transactions_fromWalletId",
+            "name": "index_transactions_fromWalletId_timestamp",
             "unique": false,
             "columnNames": [
-              "fromWalletId"
+              "fromWalletId",
+              "timestamp"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_fromWalletId` ON `${TABLE_NAME}` (`fromWalletId`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_fromWalletId_timestamp` ON `${TABLE_NAME}` (`fromWalletId`, `timestamp`)"
           },
           {
-            "name": "index_transactions_toWalletId",
+            "name": "index_transactions_toWalletId_timestamp",
             "unique": false,
             "columnNames": [
-              "toWalletId"
+              "toWalletId",
+              "timestamp"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_toWalletId` ON `${TABLE_NAME}` (`toWalletId`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_toWalletId_timestamp` ON `${TABLE_NAME}` (`toWalletId`, `timestamp`)"
+          },
+          {
+            "name": "index_transactions_relatedTransactionId",
+            "unique": false,
+            "columnNames": [
+              "relatedTransactionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_relatedTransactionId` ON `${TABLE_NAME}` (`relatedTransactionId`)"
+          },
+          {
+            "name": "index_transactions_importId",
+            "unique": false,
+            "columnNames": [
+              "importId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_importId` ON `${TABLE_NAME}` (`importId`)"
+          },
+          {
+            "name": "index_transactions_isDebt",
+            "unique": false,
+            "columnNames": [
+              "isDebt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_isDebt` ON `${TABLE_NAME}` (`isDebt`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "categories",
@@ -344,8 +363,7 @@
           {
             "fieldPath": "parentId",
             "columnName": "parentId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -353,9 +371,7 @@
           "columnNames": [
             "id"
           ]
-        },
-        "indices": [],
-        "foreignKeys": []
+        }
       },
       {
         "tableName": "currencies",
@@ -418,8 +434,7 @@
           {
             "fieldPath": "lastRateUpdate",
             "columnName": "last_rate_update",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "decimals",
@@ -433,9 +448,7 @@
           "columnNames": [
             "code"
           ]
-        },
-        "indices": [],
-        "foreignKeys": []
+        }
       },
       {
         "tableName": "budgets",
@@ -492,8 +505,7 @@
           {
             "fieldPath": "startDate",
             "columnName": "startDate",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "carriesOver",
@@ -518,8 +530,7 @@
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_budgets_userId` ON `${TABLE_NAME}` (`userId`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "recurring_transactions",
@@ -564,14 +575,12 @@
           {
             "fieldPath": "fromWalletId",
             "columnName": "fromWalletId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "toWalletId",
             "columnName": "toWalletId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "frequency",
@@ -612,8 +621,7 @@
           {
             "fieldPath": "endDate",
             "columnName": "endDate",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "asksFirst",
@@ -638,8 +646,7 @@
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_recurring_transactions_userId` ON `${TABLE_NAME}` (`userId`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "person_debts",
@@ -696,14 +703,12 @@
           {
             "fieldPath": "dueDate",
             "columnName": "dueDate",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "transactionId",
             "columnName": "transactionId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "createdAt",
@@ -734,8 +739,7 @@
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_person_debts_userId` ON `${TABLE_NAME}` (`userId`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "debt_payments",
@@ -774,8 +778,7 @@
           {
             "fieldPath": "transactionId",
             "columnName": "transactionId",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "createdAt",
@@ -809,8 +812,7 @@
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_debt_payments_debtId` ON `${TABLE_NAME}` (`debtId`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "attachments",
@@ -890,14 +892,12 @@
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_attachments_recordId` ON `${TABLE_NAME}` (`recordId`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       }
     ],
-    "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8477bed7a96d94db774a8cc598ee5478')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c6ad33b9bd42a37b33a9b90a1069326')"
     ]
   }
 }

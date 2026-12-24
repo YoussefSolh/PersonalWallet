@@ -1,13 +1,15 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
-import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -24,7 +26,7 @@ class ReportAmounts @Inject constructor(
     private val walletRepository: WalletRepository,
     private val currencyRepository: CurrencyRepository
 ) {
-    data class Row(val transaction: Transaction, val amountInDefault: BigDecimal)
+    data class Row(val transaction: ReportEntry, val amountInDefault: BigDecimal)
 
     data class Period(
         val rows: List<Row>,
@@ -41,7 +43,8 @@ class ReportAmounts @Inject constructor(
             rows.fold(BigDecimal.ZERO.setScale(unit.decimals)) { acc, row -> acc + row.amountInDefault }
     }
 
-    suspend fun load(startDate: Long, endDate: Long): Period {
+    /** Can be called from the main thread, although there may be ten thousands of rows. */
+    suspend fun load(startDate: Long, endDate: Long): Period = withContext(Dispatchers.Default) {
         val walletCurrency = walletRepository.getAllWallets().first().associate { it.id to it.currency }
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }
         val default = currencies.values.firstOrNull { it.isDefault }
@@ -67,7 +70,7 @@ class ReportAmounts @Inject constructor(
                 }
             }
 
-        return Period(
+        Period(
             rows = rows,
             defaultCurrencyCode = default?.code.orEmpty(),
             unit = default?.unit ?: MoneyUnit(symbol = ""),

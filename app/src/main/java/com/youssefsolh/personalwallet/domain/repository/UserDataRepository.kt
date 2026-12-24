@@ -16,6 +16,9 @@ interface UserDataRepository {
     /** Every owner in the database, with the time when something of theirs was changed last. */
     suspend fun lastChanges(): Map<String, Long>
 
+    /** Under whose names there is data that a restore has replaced. Quick, and asked for at every start. */
+    suspend fun ownersOfReplacedData(): List<String>
+
     /** Moves everything of [fromOwners] to [toOwner]. Call inside a transaction. */
     suspend fun moveData(fromOwners: List<String>, toOwner: String)
 

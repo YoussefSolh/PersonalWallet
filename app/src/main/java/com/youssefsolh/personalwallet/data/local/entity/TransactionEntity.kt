@@ -10,8 +10,12 @@ import java.math.BigDecimal
 
 @Entity(
     tableName = "transactions",
-    // For the lists (one wallet, newest first; everything, newest first) and the reports
-    indices = [Index("userId", "timestamp"), Index("fromWalletId"), Index("toWalletId")]
+    indices = [
+        // For the lists, the newest first, of everything and of one wallet, and for the reports
+        Index("userId", "timestamp"), Index("fromWalletId", "timestamp"), Index("toWalletId", "timestamp"),
+        // For what belongs together. Most rows have nothing here, which takes hardly any room
+        Index("relatedTransactionId"), Index("importId"), Index("isDebt")
+    ]
 )
 data class TransactionEntity(
     @PrimaryKey

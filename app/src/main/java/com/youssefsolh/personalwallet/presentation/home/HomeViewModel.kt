@@ -155,6 +155,8 @@ class HomeViewModel @Inject constructor(
                         }
                 }
             ) { notices -> notices.filterNotNull().minByOrNull { (notice, _) -> notice.importance } }
+                // What the parts look at is theirs, and none of it may hold up the screen
+                .flowOn(background)
                 .collect { found ->
                     noticeSource = found?.second
                     _uiState.update { it.copy(notice = found?.first) }

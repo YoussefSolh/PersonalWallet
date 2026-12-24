@@ -1,12 +1,14 @@
 package com.youssefsolh.personalwallet.data.repository
 
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.dao.ReportEntryRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionAmountRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
@@ -16,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -85,9 +88,9 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.findDebtSettledBy(owner.id(), settlementTransactionId)?.toDomain()
     }
 
-    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> {
-        return transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
-            .map { it.toDomain() }
+    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<ReportEntry> {
+        val rows = transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
+        return withContext(Dispatchers.Default) { rows.map { it.toDomain() } }
     }
 
     override suspend fun getEnteredBetween(startDate: Long, endDate: Long): List<Transaction> =
@@ -100,6 +103,16 @@ class TransactionRepositoryImpl @Inject constructor(
     /** Off the main thread, where the screens collect: a long history takes a while to convert. */
     private fun Flow<List<TransactionEntity>>.toDomain(): Flow<List<Transaction>> =
         map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
+
+    private fun ReportEntryRow.toDomain() = ReportEntry(
+        type = TransactionType.valueOf(type),
+        amount = BigDecimal(amount),
+        categoryId = categoryId,
+        fromWalletId = fromWalletId,
+        toWalletId = toWalletId,
+        timestamp = timestamp,
+        originalCurrency = originalCurrency
+    )
 
     private fun TransactionAmountRow.toDomain() = TransactionAmount(
         type = TransactionType.valueOf(type),
