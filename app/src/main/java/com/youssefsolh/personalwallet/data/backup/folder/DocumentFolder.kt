@@ -8,6 +8,7 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import com.youssefsolh.personalwallet.data.photos.isStorageFull
 import com.youssefsolh.personalwallet.data.util.readUpTo
+import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import kotlinx.coroutines.CancellationException
@@ -118,13 +119,21 @@ class DocumentFolder(
 
         fun create(name: String, type: String, inside: FolderEntry? = null): Uri {
             val parent = inside?.uri ?: DocumentsContract.buildDocumentUriUsingTree(uri, rootId)
-            return (DocumentsContract.createDocument(resolver, parent, type, name) ?: throw FileNotFoundException("Nothing was created"))
-                .also { moved() }
+            val file = DocumentsContract.createDocument(resolver, parent, type, name) ?: throw FileNotFoundException("Nothing was created")
+            return file.requireInside().also { moved() }
+        }
+
+        /**
+         * For an address that the app of the folder has answered with. It could be any, also that of a file of this app,
+         * and what is written there must not end up anywhere but in the folder.
+         */
+        private fun Uri.requireInside(): Uri = apply {
+            if (requirePicked().authority != this@DocumentFolder.uri.authority) throw IOException("This is not an address in the folder")
         }
 
         /** Into a file that was just created. */
         fun write(file: Uri, content: ByteArray) {
-            val out = resolver.openOutputStream(file) ?: throw FileNotFoundException("No output stream")
+            val out = resolver.openOutputStream(file.requirePicked()) ?: throw FileNotFoundException("No output stream")
             out.use {
                 for (start in content.indices step PIECE_BYTES) {
                     it.write(content, start, minOf(PIECE_BYTES, content.size - start))
@@ -147,13 +156,13 @@ class DocumentFolder(
 
         /** Null when there is more than [maxBytes]. */
         fun read(file: Uri, maxBytes: Int): ByteArray? {
-            val stream = resolver.openInputStream(file) ?: throw FileNotFoundException("No input stream")
+            val stream = resolver.openInputStream(file.requirePicked()) ?: throw FileNotFoundException("No input stream")
             return stream.use { it.readUpTo(maxBytes, beforeEachPiece = moved) }?.toByteArray()
         }
 
         /** Null when the folder can't do that. */
         fun rename(file: Uri, name: String): Uri? = try {
-            DocumentsContract.renameDocument(resolver, file, name).also { moved() }
+            DocumentsContract.renameDocument(resolver, file, name)?.requireInside().also { moved() }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

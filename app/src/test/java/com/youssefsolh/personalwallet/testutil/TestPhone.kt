@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupRun
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
@@ -14,6 +15,7 @@ import com.youssefsolh.personalwallet.data.backup.BackupKeeper
 import com.youssefsolh.personalwallet.data.backup.BackupRecords
 import com.youssefsolh.personalwallet.data.backup.BackupRestorer
 import com.youssefsolh.personalwallet.data.backup.BackupWatch
+import com.youssefsolh.personalwallet.data.backup.DriveBackupTarget
 import com.youssefsolh.personalwallet.data.backup.FolderBackupTarget
 import com.youssefsolh.personalwallet.data.backup.PhotoReturn
 import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
@@ -27,6 +29,8 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.photos.PhotoFilesImpl
+import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
+import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.data.repository.BackupRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
@@ -38,6 +42,9 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
+import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
@@ -46,8 +53,8 @@ import java.math.BigDecimal
 
 /**
  * A phone with the app on it, and everything about backups put together as in the app: a real database, photo files,
- * settings and a folder outside the app. Its files are in [space]. What it asks WorkManager for is not done; call
- * [backUp] and [PhotoReturn.run] instead.
+ * settings, a folder outside the app and a Google Drive. Its files are in [space]. What it asks WorkManager for is not
+ * done; call [backUp], [backUpToDrive] and [PhotoReturn.run] instead.
  */
 class TestPhone(private val name: String, private val space: File, startsAt: Long) {
 
@@ -78,22 +85,26 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
     )
+    val drive = FakeDrive()
+    private val driveConnection = DriveConnection(FakeDrive.OpenDoor, drive, owner, preferences)
+    private val driveStorage = DriveStorage(drive, driveConnection, owner)
     private val realRepository = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(),
-        userData, mockk(), mockk(), owner, runner, preferences
+        userData, drive, driveConnection, owner, runner, preferences
     )
     val repository = object : BackupRepository by realRepository {
         // By the clock of this phone
         override suspend fun createBackup() = realRepository.createBackup().map { it.copy(timestamp = now) }
     }
 
+    private val traffic = BackupTraffic()
     val folder = BackupFolder(context.contentResolver, settings, records, owner, Patience(5_000))
     val keeper = BackupKeeper(records, preferences, checkRecord, lock, photoFiles).also { it.now = { now } }
     val watch = BackupWatch(records, preferences, owner, userData, checkRecord).also { it.now = { now } }
-    val photoReturn = PhotoReturn(context, settings, database.attachmentDao(), owner, photoFiles, mockk(), folder, preferences)
+    val photoReturn = PhotoReturn(context, settings, database.attachmentDao(), owner, photoFiles, driveStorage, folder, preferences, traffic)
     val restorer = BackupRestorer(BackupFiles(context, photoFiles, lock), repository, records, photoReturn).also { it.now = { now } }
-    private val run = AutoBackupRun(owner, userData, repository, preferences, records, keeper)
+    private val run = AutoBackupRun(owner, userData, repository, preferences, records, keeper, traffic)
 
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
     private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
@@ -133,6 +144,27 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
 
     /** What the phone does every night. */
     suspend fun backUp(isLastTry: Boolean = true): AutoBackupRun.Outcome = run(FolderBackupTarget(folder), now, isLastTry)
+
+    /** The user connects a Google Drive for daily backups. */
+    suspend fun connectDrive() {
+        assertThat(driveConnection.connect()).isNull()
+        preferences.setAutoBackup(owner.id(), AutoBackupSettings(AutoBackupInterval.DAILY, since = now))
+    }
+
+    suspend fun backUpToDrive(isLastTry: Boolean = true): AutoBackupRun.Outcome =
+        run(DriveBackupTarget(owner, driveStorage), now, isLastTry)
+
+    /** "Delete all my data" in the settings. */
+    suspend fun deleteEverything(alsoInDrive: Boolean): Result<Boolean> {
+        val cleaner = object : DeviceDataCleaner {
+            override suspend fun forgetEverything() {
+                photoReturn.cancel()
+                folder.forget()
+                preferences.forgetEverything()
+            }
+        }
+        return DeleteAllUserDataUseCase(userData, repository, driveConnection, cleaner, runner, traffic)(alsoInDrive)
+    }
 
     suspend fun folderProblem() = preferences.autoBackup(FolderStorage.RECORD_ID).first().problem
 }

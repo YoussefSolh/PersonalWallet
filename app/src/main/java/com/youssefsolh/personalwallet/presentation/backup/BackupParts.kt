@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.backup
 
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -39,26 +38,12 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.StoredBackup
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
-
-/**
- * Opens a screen of the system that comes back with an answer, without locking the app meanwhile. Some devices, such
- * as those for a television, have none for folders and files; then [onNothingThere] is called.
- */
-internal fun leaving(onNothingThere: () -> Unit = {}, open: () -> Unit) {
-    AppLock.expectReturn()
-    try {
-        open()
-    } catch (e: ActivityNotFoundException) {
-        // Nothing has covered the app
-        AppLock.onAppInFront()
-        onNothingThere()
-    }
-}
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /**
  * For choosing a folder in the system's picker. The result opens it, in the folder given if that is still there. The
- * user can then choose the same one again with a single tap.
+ * user can then choose the same one again with a single tap. Some devices, such as those for a television, have no
+ * picker; then [onNoPicker] is called.
  */
 @Composable
 internal fun rememberFolderPicker(onChosen: (Uri) -> Unit, onNoPicker: () -> Unit): (startIn: Uri?) -> Unit {
@@ -66,7 +51,7 @@ internal fun rememberFolderPicker(onChosen: (Uri) -> Unit, onNoPicker: () -> Uni
     return { startIn ->
         // The address of a folder that was chosen is not one that the picker can start in
         val start = startIn?.let { DocumentsContract.buildDocumentUriUsingTree(it, DocumentsContract.getTreeDocumentId(it)) }
-        leaving(onNoPicker) { picker.launch(start) }
+        if (!leaving { picker.launch(start) }) onNoPicker()
     }
 }
 

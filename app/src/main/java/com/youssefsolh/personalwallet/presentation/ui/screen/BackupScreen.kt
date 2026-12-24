@@ -59,7 +59,6 @@ import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
 import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
 import com.youssefsolh.personalwallet.presentation.backup.HealthAction
 import com.youssefsolh.personalwallet.presentation.backup.HealthCard
-import com.youssefsolh.personalwallet.presentation.backup.leaving
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRow
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -73,6 +72,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
@@ -151,7 +151,7 @@ fun BackupScreen(
             onWifiOnlyChanged = viewModel::setWifiOnly,
             onDisconnectDrive = viewModel::disconnectDrive,
             onSaveToFile = {
-                leaving(viewModel::onNoPicker) { saveFile.launch(backupFileName(System.currentTimeMillis(), fileType)) }
+                if (!leaving { saveFile.launch(backupFileName(System.currentTimeMillis(), fileType)) }) viewModel.onNoPicker()
             },
             onOpenLock = onOpenLock,
             onRestore = onRestore,
@@ -159,9 +159,8 @@ fun BackupScreen(
             onUndoRestore = viewModel::undoRestore,
             onSaveOtherData = { owner ->
                 savedOwner = owner
-                leaving(viewModel::onNoPicker) {
-                    saveOtherData.launch(backupFileName(System.currentTimeMillis(), otherFileType, "other-account-"))
-                }
+                val name = backupFileName(System.currentTimeMillis(), otherFileType, "other-account-")
+                if (!leaving { saveOtherData.launch(name) }) viewModel.onNoPicker()
             },
             onDeleteOtherData = viewModel::deleteOtherData,
             onMessageShown = viewModel::clearMessage

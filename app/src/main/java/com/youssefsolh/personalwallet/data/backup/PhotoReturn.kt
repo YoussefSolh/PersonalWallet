@@ -26,6 +26,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -58,7 +59,8 @@ class PhotoReturn @Inject constructor(
     private val photoFiles: PhotoFiles,
     private val driveStorage: DriveStorage,
     private val folder: BackupFolder,
-    private val preferences: UserPreferences
+    private val preferences: UserPreferences,
+    private val traffic: BackupTraffic
 ) {
     data class State(
         /** How many photos have not come back yet. */
@@ -131,9 +133,12 @@ class PhotoReturn @Inject constructor(
     }
 
     /** Returns whether it should be tried again a little later. */
-    suspend fun run(isLastTry: Boolean): Boolean = turn.withLock {
+    suspend fun run(isLastTry: Boolean): Boolean = traffic.move { turn.withLock { bringAll(isLastTry) } }
+
+    private suspend fun bringAll(isLastTry: Boolean): Boolean {
         val source = settings.data.first()[SOURCE] ?: return false
         val problem = resultWithinMemory { bringBack(if (source == DRIVE) driveStorage else folder.storageOf(Uri.parse(source))) }.exceptionOrNull()
+        if (traffic.isStopping) return true
         if (problem == null) {
             finish()
             return false
@@ -152,6 +157,7 @@ class PhotoReturn @Inject constructor(
             var toCome = intake.wanted.count { it in there }
             noteToCome(toCome)
             for (name in intake.wanted) {
+                if (traffic.isStopping) break
                 val photo = there[name] ?: continue
                 val content = storage.readPhoto(photo)
                 if (!intake.add(name, content.inputStream())) Log.w(TAG, "A photo in the backup is damaged")

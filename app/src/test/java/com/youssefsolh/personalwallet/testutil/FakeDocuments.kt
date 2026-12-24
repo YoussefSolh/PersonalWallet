@@ -53,6 +53,9 @@ class FakeDocuments : DocumentsProvider() {
     /** Set for a cloud that can't reach its server: what it tells its user next to what it remembers. */
     var trouble: String? = null
 
+    /** Set for an app that answers with this address instead of that of the file it has made or renamed. */
+    var leadsTo: Uri? = null
+
     /** Takes the place of the way into a new file, for one that breaks on the way. */
     var outputFor: ((Entry) -> OutputStream)? = null
 
@@ -140,6 +143,13 @@ class FakeDocuments : DocumentsProvider() {
                 }
         }
         return entry.id
+    }
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? = super.call(method, arg, extras).also { answer ->
+        // The names of the calls for creating and renaming, which Android does not publish
+        if (leadsTo != null && method in listOf("android:createDocument", "android:renameDocument")) {
+            answer?.putParcelable("uri", leadsTo)
+        }
     }
 
     override fun renameDocument(documentId: String, displayName: String): String? {

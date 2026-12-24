@@ -48,7 +48,6 @@ import com.youssefsolh.personalwallet.presentation.backup.PickedBackup
 import com.youssefsolh.personalwallet.presentation.backup.RestoreJob
 import com.youssefsolh.personalwallet.presentation.backup.RestoreUiState
 import com.youssefsolh.personalwallet.presentation.backup.RestoreViewModel
-import com.youssefsolh.personalwallet.presentation.backup.leaving
 import com.youssefsolh.personalwallet.presentation.backup.placeName
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
@@ -60,6 +59,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** What the screen for restoring can ask for. */
 class RestoreActions(
@@ -116,7 +116,7 @@ fun RestoreScreen(
             onReloadDrive = viewModel::loadDriveBackups,
             onRestoreFromDrive = viewModel::restoreFromDrive,
             onDeleteFromDrive = viewModel::deleteDriveBackup,
-            onOpenFile = { leaving(viewModel::onNoPicker) { openFile.launch(arrayOf("*/*")) } },
+            onOpenFile = { if (!leaving { openFile.launch(arrayOf("*/*")) }) viewModel.onNoPicker() },
             onPassword = viewModel::onPassword,
             onPasswordDismissed = viewModel::onPasswordDismissed,
             onReplaceAnswered = viewModel::onReplaceAnswered,
