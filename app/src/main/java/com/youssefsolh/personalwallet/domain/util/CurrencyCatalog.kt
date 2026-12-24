@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.util
 import java.text.Collator
 import java.util.Currency
 import java.util.Locale
+import com.youssefsolh.personalwallet.domain.model.Currency as AppCurrency
 
 /** A currency of the world, before the user has added it. */
 data class CatalogCurrency(
@@ -30,6 +31,17 @@ object CurrencyCatalog {
     fun find(code: String, locale: Locale = Locale.getDefault()): CatalogCurrency? =
         code.takeIf { it in codesInUse }?.let { describe(it, locale, codeForCountry(locale.country)) }
 
+    /**
+     * A currency of the app the way it stands in a list. The name of one of the world's is in the
+     * language of [locale], whatever it was when it was added.
+     */
+    fun describe(currency: AppCurrency, locale: Locale = Locale.getDefault()) = CatalogCurrency(
+        code = currency.code,
+        name = find(currency.code, locale)?.name ?: currency.name,
+        symbol = currency.shownSymbol,
+        decimals = currency.decimals
+    )
+
     /** What people pay with in a country, given as its two-letter code, or null when that is not known. */
     fun codeForCountry(country: String?): String? {
         val code = country?.takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: return null
@@ -52,7 +64,8 @@ object CurrencyCatalog {
 
     private fun describe(code: String, locale: Locale, local: String?): CatalogCurrency = CatalogCurrency(
         code = code,
-        name = Currency.getInstance(code).getDisplayName(locale),
+        // Some languages write names of currencies in small letters, which looks odd in a list
+        name = Currency.getInstance(code).getDisplayName(locale).replaceFirstChar { it.titlecase(locale) },
         symbol = CurrencySymbols.of(code, locale, local),
         decimals = CurrencyDecimals.of(code)
     )

@@ -147,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Ingresa un importe.</string>
-    <string name="error_amount_invalid">Ingresa un número válido.</string>
     <string name="error_amount_decimals">Usa como máximo %1$d decimales.</string>
     <string name="cd_amount_change_sign">Cambiar entre más y menos</string>
-    <string name="error_amount_ambiguous">Escribe los miles sin separador, por ejemplo, %1$d.</string>
     <string name="error_amount_not_positive">Ingresa un importe mayor que cero.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -524,8 +522,6 @@
     <string name="currencies_load_failed">No se pudieron cargar tus monedas.</string>
     <string name="currency_default">Moneda predeterminada</string>
     <string name="currency_no_rate">Sin tipo de cambio</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Más opciones para %1$s</string>
@@ -560,7 +556,6 @@
     <string name="rates_nothing_to_update">No hay nada que actualizar. Todos los tipos de cambio los fijaste tú.</string>
     <string name="rates_update_failed">No se pudieron actualizar los tipos de cambio. Se siguen usando los anteriores.</string>
     <string name="error_no_online_rate">No hay tipos de cambio en línea para tu moneda predeterminada.</string>
-    <string name="currency_online_label">Tipo de cambio en línea</string>
     <string name="currency_online_on">Se reemplaza al actualizar los tipos de cambio</string>
     <string name="currency_online_off">Tu propio tipo de cambio. Nunca se modifica.</string>
     <string name="currency_submit">Agregar moneda</string>

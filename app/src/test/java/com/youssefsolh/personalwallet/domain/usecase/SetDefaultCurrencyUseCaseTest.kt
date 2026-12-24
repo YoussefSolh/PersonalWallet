@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -58,5 +59,37 @@ class SetDefaultCurrencyUseCaseTest {
 
         assertTrue(result.isFailure)
         assertTrue(store.currencies.getValue("USD").isDefault)
+    }
+
+    @Test
+    fun `where a rate is from goes with it`() = runTest {
+        val store = InMemoryWalletStore()
+        store.addCurrency("USD", "1", isDefault = true)
+        store.addCurrency("EUR", "0.8")
+        store.addCurrency("GBP", "0.7")
+        store.addCurrency("EGP", "50")
+        fun change(code: String, change: (Currency) -> Currency) {
+            store.currencies[code] = change(store.currencies.getValue(code).copy(createdAt = 1L))
+        }
+        change("EUR") { it.copy(lastRateUpdate = 20L) }
+        change("GBP") { it.copy(lastRateUpdate = 10L) }
+        change("EGP") { it.copy(isManualRate = true) }
+        val setDefault = SetDefaultCurrencyUseCase(store.currencyRepository, store.runner)
+
+        // Both are from the internet, so what comes of them is too, as old as the older one
+        setDefault("EUR").getOrThrow()
+        assertEquals(20L, store.currencies.getValue("USD").onlineSince)
+        assertEquals(10L, store.currencies.getValue("GBP").onlineSince)
+        assertTrue(store.currencies.getValue("EGP").isManualRate)
+
+        // The user has typed what a pound is worth. Seen from the other side it is still their rate
+        setDefault("EGP").getOrThrow()
+        val euro = store.currencies.getValue("EUR")
+        assertTrue(euro.isManualRate)
+        assertEquals(null, euro.onlineSince)
+        // This one is worked out with it, so nobody can call it an online rate until the next update
+        val gbp = store.currencies.getValue("GBP")
+        assertFalse(gbp.isManualRate)
+        assertEquals(null, gbp.onlineSince)
     }
 }

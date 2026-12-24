@@ -134,8 +134,8 @@ fun NumberField(
                 imeAction = if (onDone != null) ImeAction.Done else imeAction
             ),
             keyboardActions = KeyboardActions(onDone = onDone?.let { act -> { act() } }),
-            prefix = symbol.takeIf { it.isNotEmpty() && style.symbolFirst }?.let { { Text(it) } },
-            suffix = symbol.takeIf { it.isNotEmpty() && !style.symbolFirst }?.let { { Text(it) } },
+            prefix = symbol.takeIf { it.isNotBlank() && style.symbolFirst }?.let { { Text(style.besideNumber(it)) } },
+            suffix = symbol.takeIf { it.isNotBlank() && !style.symbolFirst }?.let { { Text(style.besideNumber(it)) } },
             placeholder = placeholder?.let { { Text(it) } },
             trailingIcon = if (allowNegative) {
                 {

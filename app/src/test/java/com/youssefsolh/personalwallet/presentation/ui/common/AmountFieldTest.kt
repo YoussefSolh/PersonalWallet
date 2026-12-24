@@ -4,14 +4,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,11 +22,13 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextRange
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +49,7 @@ class AmountFieldTest {
     private var value by mutableStateOf("")
     private var unit by mutableStateOf(MoneyUnit("$"))
     private var done = 0
-    private lateinit var clipboard: ClipboardManager
+    private lateinit var clipboard: Clipboard
 
     @After
     fun restoreLocale() = Locale.setDefault(previousLocale)
@@ -57,7 +60,7 @@ class AmountFieldTest {
         value = initial
         this.unit = unit
         rule.setContent {
-            clipboard = LocalClipboardManager.current
+            clipboard = LocalClipboard.current
             Column {
                 AmountField(
                     value = value,
@@ -158,7 +161,7 @@ class AmountFieldTest {
         type("7")
         assertThat(value).isEqualTo("15007")
         assertThat(shown).isEqualTo("١٥٬٠٠٧")
-        rule.onNodeWithText("ج.م", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("ج.م", substring = true, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -215,9 +218,16 @@ class AmountFieldTest {
         input.performTextInputSelection(TextRange(0, 6))
         input.performSemanticsAction(SemanticsActions.CopyText)
         rule.waitForIdle()
-        assertThat(clipboard.getText()?.text).isEqualTo("1.234,5")
+        val copied = runBlocking { clipboard.getClipEntry() }?.clipData?.getItemAt(0)?.text.toString()
+        assertThat(copied).isEqualTo("1.234,5")
 
-        input.performTextReplacement(clipboard.getText()!!.text)
+        input.performTextReplacement("")
+        input.performSemanticsAction(SemanticsActions.PasteText)
+        rule.waitForIdle()
+        assertThat(value).isEqualTo("1234.5")
+        // The menu of a long press asks the clipboard whether there is something to paste
+        input.performTouchInput { longClick() }
+        rule.waitForIdle()
         assertThat(value).isEqualTo("1234.5")
     }
 }

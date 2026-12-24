@@ -147,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">请输入金额。</string>
-    <string name="error_amount_invalid">请输入有效的数字。</string>
     <string name="error_amount_decimals">最多保留 %1$d 位小数。</string>
     <string name="cd_amount_change_sign">切换正负号</string>
-    <string name="error_amount_ambiguous">请勿使用千位分隔符，例如直接输入 %1$d。</string>
     <string name="error_amount_not_positive">请输入大于零的金额。</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -514,8 +512,6 @@
     <string name="currencies_load_failed">无法加载你的货币。</string>
     <string name="currency_default">默认货币</string>
     <string name="currency_no_rate">未设置汇率</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s，%2$s</string>
     <string name="cd_currency_more">%1$s 的更多选项</string>
@@ -550,7 +546,6 @@
     <string name="rates_nothing_to_update">无需更新。所有汇率都是你自己设置的。</string>
     <string name="rates_update_failed">无法更新汇率。仍使用原来的汇率。</string>
     <string name="error_no_online_rate">你的默认货币没有在线汇率。</string>
-    <string name="currency_online_label">在线汇率</string>
     <string name="currency_online_on">更新汇率时会被替换</string>
     <string name="currency_online_off">你自己设置的汇率，不会被更改。</string>
     <string name="currency_submit">添加货币</string>

@@ -80,9 +80,19 @@ data class MoneyStyle(
         groupingSeparator != null && digits >= lastGroup + firstGroup &&
             left >= lastGroup && (left - lastGroup) % otherGroups == 0
 
+    /** The symbol for a place of its own next to a number, with the gap that belongs between them. */
+    fun besideNumber(symbol: String): String =
+        symbol.trim().let { mark -> if (symbolFirst) mark + gapBeside(mark) else gapBeside(mark) + mark }
+
+    /** Only a sign like "$" stands right next to the number: "$5", but "Rp 5" and "S/ 5". */
+    private fun gapBeside(mark: String): String {
+        val side = if (symbolFirst) mark.last() else mark.first()
+        return if (hasGap || side.category != CharCategory.CURRENCY_SYMBOL) NO_BREAK_SPACE else ""
+    }
+
     /**
      * Puts an amount together from its [number] (a plain one without a minus), a [sign] and the
-     * [symbol]. Only a sign like "$" stands right next to the number: "$5", but "Rp 5" and "S/ 5".
+     * [symbol].
      */
     fun compose(number: String, sign: Char?, symbol: String): String {
         val digits = show(number).text
@@ -90,11 +100,11 @@ data class MoneyStyle(
         val mark = symbol.trim()
         if (mark.isEmpty()) return if (rightToLeft) leftToRight(shownSign + digits) else shownSign + digits
 
-        val side = if (symbolFirst) mark.last() else mark.first()
-        val gap = if (hasGap || side.category != CharCategory.CURRENCY_SYMBOL) NO_BREAK_SPACE else ""
+        val gap = gapBeside(mark)
         return when {
             // Each piece keeps its own direction. Without that the sign, the symbol and the number
-            // would each find a place of their own: "-$84.30" becomes "$84.30-"
+            // would each find a place of their own: "-$84.30" becomes "$84.30-". One direction for
+            // the whole amount is not enough: Android then mixes up the second amount in a line
             rightToLeft -> {
                 val amount = leftToRight(shownSign + digits)
                 val pieces = if (symbolFirst) ownDirection(mark) + gap + amount else amount + gap + ownDirection(mark)
