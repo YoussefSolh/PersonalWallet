@@ -37,7 +37,7 @@ object LockedCopy {
 
     /**
      * How many rounds it takes to make a key from a password. OWASP asks for 210,000 to 220,000 with SHA-512. This is a
-     * little more: about a second and a half on the emulators of the tests, but ten times that on the slowest phones.
+     * little more: one to one and a half seconds on the emulators of the tests, but ten times that on the slowest phones.
      * It can be raised at any time, because each file has its number.
      */
     const val ROUNDS = 250_000
