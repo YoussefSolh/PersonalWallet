@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsViewModel
+import com.youssefsolh.personalwallet.ui.theme.chartColors
 import kotlin.math.floor
 
 /** What the budgets screen can ask for. */
@@ -169,7 +170,7 @@ fun BudgetBar(status: BudgetStatus, modifier: Modifier = Modifier) {
             .height(8.dp)
             // The text next to it says the same in words
             .clearAndSetSemantics { },
-        color = budgetColor(status),
+        color = if (status.isCloseToLimit && !status.isOver) MaterialTheme.chartColors.attention else budgetColor(status),
         drawStopIndicator = {}
     )
 }

@@ -200,15 +200,19 @@ val DarkMoneyColors = MoneyColors(
 @Immutable
 data class ChartColors(
     val income: Color,
-    val expense: Color
+    val expense: Color,
+    /** The bar of a budget that is nearly used up. As dark as its text has to be, amber would be brown. */
+    val attention: Color
 )
 
 val LightChartColors = ChartColors(
     income = Brand,
-    expense = Color(0xFFCB5A08)
+    expense = Color(0xFFCB5A08),
+    attention = Color(0xFFB87400)
 )
 
 val DarkChartColors = ChartColors(
     income = Color(0xFF87D6B3),
-    expense = Color(0xFFE0783A)
+    expense = Color(0xFFE0783A),
+    attention = Color(0xFFF2BF6B)
 )

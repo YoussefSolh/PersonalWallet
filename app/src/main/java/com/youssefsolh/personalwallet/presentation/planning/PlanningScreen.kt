@@ -51,6 +51,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
+import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
@@ -127,7 +128,7 @@ fun PlanningContent(
                     title = R.string.debts_title,
                     part = state.debts,
                     start = R.string.planning_start_debt,
-                onStart = { onOpen(AddPersonDebtRoute()) },
+                    onStart = { onOpen(AddPersonDebtRoute()) },
                     onShowAll = { onOpen(DebtsRoute) }
                 ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
 
@@ -226,7 +227,8 @@ private fun BillLine(row: RecurringRow, onClick: () -> Unit) = Line(onClick) {
             row.daysLeft < 0 -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.tertiary
         },
-        amount = ruleAmount(row)
+        amount = ruleAmount(row),
+        amountColor = amountColor(row.rule.type)
     )
 }
 
@@ -249,8 +251,16 @@ private fun DebtLine(debt: PlanningDebt, onClick: () -> Unit) = Line(onClick) {
 }
 
 @Composable
-private fun RowScope.TitleAndAmount(title: String, date: String, color: Color, amount: String) = LabelsAndAmount(
-    amount = { Text(text = amount, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+private fun RowScope.TitleAndAmount(
+    title: String,
+    date: String,
+    color: Color,
+    amount: String,
+    amountColor: Color = MaterialTheme.colorScheme.onSurface
+) = LabelsAndAmount(
+    amount = {
+        Text(text = amount, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = amountColor)
+    }
 ) {
     Text(text = title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Text(text = date, style = MaterialTheme.typography.bodyMedium, color = color)

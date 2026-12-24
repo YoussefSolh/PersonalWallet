@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -65,7 +66,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
-import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 /** What the list of bills and recurring transactions can ask for. */
 class RecurringListActions(
@@ -252,11 +252,7 @@ private fun RowContent(row: RecurringRow, name: String, details: @Composable () 
                     text = ruleAmount(row),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = when (row.rule.type) {
-                        TransactionType.INCOME -> MaterialTheme.moneyColors.income
-                        TransactionType.EXPENSE -> MaterialTheme.moneyColors.expense
-                        TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer
-                    }
+                    color = amountColor(row.rule.type)
                 )
             }
         ) {
