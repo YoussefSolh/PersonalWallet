@@ -614,9 +614,9 @@
     <string name="privacy_files_title">Exportações e arquivos de backup</string>
     <string name="privacy_files_text">Uma exportação CSV ou um arquivo de backup só vai para onde você enviar ou salvar. Estes arquivos não são criptografados, por isso guarde-os em um lugar seguro.</string>
     <string name="privacy_rates_title">Taxas de câmbio</string>
-    <string name="privacy_rates_text">Se você atualizar as taxas de câmbio online, o app pede a exchangerate-api.com a lista pública de taxas. O pedido é igual para todos e não contém nada sobre você ou suas moedas. Como em qualquer site, o serviço pode ver seu endereço IP.</string>
+    <string name="privacy_rates_text">Se você atualizar as taxas de câmbio online, o app pede a open.er-api.com, um serviço de exchangerate-api.com, a lista pública de taxas. O pedido é igual para todos e não contém nada sobre você ou suas moedas. Como em qualquer site, o serviço pode ver seu endereço IP.</string>
     <string name="privacy_nothing_title">Nada mais</string>
     <string name="privacy_nothing_text">Não há publicidade, rastreamento nem relatórios automáticos de falhas. Seus dados não são vendidos nem compartilhados.</string>
     <string name="privacy_delete_title">Como apagar seus dados</string>
-    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups do Google Drive e os arquivos que você salvou não são apagados.</string>
+    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Só ficam os ajustes de tema, idioma e bloqueio do app. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups do Google Drive e os arquivos que você salvou não são apagados.</string>
 </resources>

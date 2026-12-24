@@ -194,7 +194,7 @@ class ScreenshotTest {
 
     /** Tall enough to show every section. */
     @Test
-    @Config(qualifiers = "+h1500dp")
+    @Config(qualifiers = "+h1800dp")
     fun privacy() = capture("privacy") {
         PrivacyScreen(onNavigateBack = {})
     }
