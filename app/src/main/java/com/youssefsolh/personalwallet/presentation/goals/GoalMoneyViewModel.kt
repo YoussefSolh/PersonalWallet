@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
@@ -128,7 +129,7 @@ class GoalMoneyViewModel @Inject constructor(
         val own = transactionRepository.getTransactionsByWallet(goalId).first().firstOrNull()
         if (own != null) return own
         val goals = observeGoals().first().let { it.open + it.finished }.map { it.id }.toSet()
-        return transactionRepository.search(type = TransactionType.TRANSFER, limit = RECENT).first()
+        return transactionRepository.search(TransactionFilter(type = TransactionType.TRANSFER), RECENT).first()
             .firstOrNull { it.toWalletId in goals || it.fromWalletId in goals }
     }
 
