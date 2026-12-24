@@ -4,14 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +29,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.presentation.help.ReportAndContact
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.StateIcon
 
 /**
  * Shown when the database could not be opened. Nothing has been changed then, so trying again is the main way out.
@@ -54,7 +53,7 @@ fun StartupFailedContent(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.Default.ErrorOutline, contentDescription = null, modifier = Modifier.size(48.dp))
+        StateIcon(Icons.Default.ErrorOutline, isError = true)
         Text(
             text = stringResource(R.string.startup_failed_title),
             style = MaterialTheme.typography.titleMedium,

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+  <title>A coin cut by an even line</title>
+  <path fill="#8CDCB9" d="M13.2,28.5 a24,24,0,0,1,45.6,0 Z"/>
+  <path fill="#FFFFFF" d="M12,33.5 H60 a24,24,0,1,1,-48,0 Z"/>
+</svg>

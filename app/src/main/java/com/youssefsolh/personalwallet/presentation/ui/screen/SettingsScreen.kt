@@ -156,7 +156,8 @@ fun SettingsScreen(
             onDeleteAllData = viewModel::deleteAllData,
             onMessageShown = viewModel::clearMessage
         ),
-        monthStart = { MonthStartSetting() }
+        monthStart = { MonthStartSetting() },
+        wallpaperColorsRow = { WallpaperColorsRow() }
     )
 }
 
@@ -168,7 +169,8 @@ fun SettingsContent(
     lockAvailable: Boolean,
     actions: SettingsActions,
     language: AppLanguage? = null,
-    monthStart: @Composable () -> Unit = {}
+    monthStart: @Composable () -> Unit = {},
+    wallpaperColorsRow: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
@@ -241,6 +243,7 @@ fun SettingsContent(
                 subtitle = stringResource(themeLabel(state.themeMode)),
                 onClick = { dialog = SettingsDialog.THEME }
             )
+            wallpaperColorsRow()
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_lock),
                 subtitle = stringResource(
@@ -423,7 +426,7 @@ internal fun SettingsRow(
 }
 
 @Composable
-private fun SettingsSwitchRow(
+internal fun SettingsSwitchRow(
     title: String,
     subtitle: String,
     checked: Boolean,

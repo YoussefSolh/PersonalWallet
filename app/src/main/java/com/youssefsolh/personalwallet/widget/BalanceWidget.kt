@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
@@ -134,7 +135,8 @@ object BalanceWidgetViews {
 @Singleton
 class BalanceWidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val loader: BalanceWidgetLoader
+    private val loader: BalanceWidgetLoader,
+    private val lookSettings: LookSettings
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -148,11 +150,12 @@ class BalanceWidgetUpdater @Inject constructor(
         val ids = manager.getAppWidgetIds(ComponentName(context, BalanceWidgetProvider::class.java))
         if (ids.isEmpty()) return
         val state = loader.load()
+        val fromWallpaper = lookSettings.wallpaperColors.first()
         ids.forEach { id ->
             // Zero where the home screen does not tell
             val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
             val hasRoom = width == 0 || width >= BalanceWidgetViews.WIDTH_WITH_BUTTON
-            manager.updateAppWidget(id, BalanceWidgetViews.build(context, state, hasRoom))
+            manager.updateAppWidget(id, BalanceWidgetViews.build(context, state, hasRoom).paint(fromWallpaper))
         }
     }
 

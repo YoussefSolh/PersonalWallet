@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wallpaper_colors">वॉलपेपर के रंग</string>
+    <string name="settings_wallpaper_colors_hint">अपने वॉलपेपर के रंग इस्तेमाल करें</string>
+</resources>

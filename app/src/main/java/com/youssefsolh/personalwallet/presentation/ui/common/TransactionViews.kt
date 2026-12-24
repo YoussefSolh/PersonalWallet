@@ -132,7 +132,7 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
 private const val CALENDAR_HEIGHT = 580
 private const val CALENDAR_TEXT = 1.5f
 
-/** The colour of an amount: blue for a transfer, otherwise green for money in and red for money out. */
+/** The colour of an amount: neutral for a transfer, otherwise green for money in and orange for money out. */
 @Composable
 fun amountColor(row: TransactionWithCategory) = when {
     row.transaction.type == TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer

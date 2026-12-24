@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+  <title>A lever: a heavy coin near the point and a light one far out, and the beam is level</title>
+  <path fill="#FFFFFF" d="M13.5,37 h45 a3.5,3.5,0,0,1,3.5,3.5 v0 a3.5,3.5,0,0,1,-3.5,3.5 h-45 a3.5,3.5,0,0,1,-3.5,-3.5 v-0 a3.5,3.5,0,0,1,3.5,-3.5 Z"/>
+  <path fill="#FFFFFF" d="M14.5,22.5 a12.5,12.5,0,1,1,25,0 a12.5,12.5,0,1,1,-25,0 Z"/>
+  <path fill="#8CDCB9" d="M47.8,30 a6.2,6.2,0,1,1,12.4,0 a6.2,6.2,0,1,1,-12.4,0 Z"/>
+  <path fill="#8CDCB9" d="M36,48 L45,60 H27 Z"/>
+</svg>

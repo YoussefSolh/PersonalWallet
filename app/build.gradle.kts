@@ -176,6 +176,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
 
     implementation(libs.androidx.core)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
