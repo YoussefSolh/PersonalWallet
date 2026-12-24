@@ -17,7 +17,9 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.GoalsOverview
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.decimalsNeeded
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -114,7 +116,7 @@ class GoalViewModel @Inject constructor(
             transaction = transaction,
             category = TRANSFERS[transaction.categoryId],
             currentWalletId = goal.id,
-            currencySymbol = goal.currencySymbol,
+            unit = goal.unit,
             otherWalletName = otherId?.let { wallets[it]?.name }
         )
     }
@@ -148,7 +150,7 @@ class GoalViewModel @Inject constructor(
 
     /** What arrived in the wallet, when it differs from the saved rate. */
     fun onClosingReceivedChanged(text: String) = updateClosing {
-        it.copy(transfer = it.transfer.copy(receivedInput = text, receivedError = null))
+        it.copy(transfer = it.transfer.copy(receivedInput = MoneyParser.shorten(text), receivedError = null))
     }
 
     fun stopClosing() = _uiState.update { if (it.isBusy) it else it.copy(closing = null) }
@@ -163,10 +165,10 @@ class GoalViewModel @Inject constructor(
         if (state.isBusy || state.isDeleted) return
 
         val transfer = closing.transfer
-        val received = if (closing.asksWhatArrived) readAmount(transfer.received) else null
+        val received = if (closing.asksWhatArrived) MoneyParser.parsePlain(transfer.received, transfer.receivedDecimals) else null
         val toError = if (closing.needsWallet && transfer.toWallet == null) uiText(R.string.error_wallet_required) else null
         if (toError != null || received is MoneyParser.Result.Error) {
-            val receivedError = (received as? MoneyParser.Result.Error)?.toUiText()
+            val receivedError = (received as? MoneyParser.Result.Error)?.toUiText(transfer.receivedDecimals)
             updateClosing { it.copy(transfer = it.transfer.copy(toError = toError, receivedError = receivedError)) }
             return
         }
@@ -251,10 +253,12 @@ data class GoalClosing(
     val hasNoWallet: Boolean get() = needsWallet && transfer.destinationChoices.isEmpty()
 
     internal fun about(goal: SavingsGoal, wallets: List<Wallet>): GoalClosing {
-        val amount = fieldText(goal.saved.abs())
+        // All of it is moved, also what has more decimals than the currency has now
+        val decimals = maxOf(goal.wallet.currencyDecimals, goal.saved.decimalsNeeded())
+        val amount = MoneyFormatter.plain(goal.saved.abs(), decimals)
         return copy(
             transfer = transfer.copy(
-                wallets = (wallets.forTransfers() + goal.wallet).distinctBy { it.id },
+                wallets = wallets.forTransfers().filterNot { it.id == goal.id } + goal.wallet.copy(currencyDecimals = decimals),
                 amount = amount,
                 receivedInput = transfer.receivedInput.takeIf { amount == transfer.amount }
             )

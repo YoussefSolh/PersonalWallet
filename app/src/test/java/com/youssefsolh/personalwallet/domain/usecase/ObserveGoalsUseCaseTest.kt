@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -74,6 +75,29 @@ class ObserveGoalsUseCaseTest {
         }
         store.wallets.remove("euros")
         assertThat(overview().isConverted).isFalse()
+    }
+
+    @Test
+    fun `a goal in a currency without a rate is named instead of counted`() = runTest {
+        store.addCurrency("XXX", "0")
+        goal("dollars", "40", "100")
+        goal("strange", "30", "100", currency = "XXX")
+        with(overview()) {
+            assertThat(putAside.compareTo(BigDecimal("40"))).isEqualTo(0)
+            assertThat(leftOut.map { it.name }).containsExactly("strange")
+        }
+    }
+
+    @Test
+    fun `the total says the same about what is put aside`() = runTest {
+        goal("open", "40", "100")
+        goal("done", "60", "50")
+        goals.finish("done", "cash").getOrThrow()
+        // As when the transfer that emptied it is deleted
+        store.wallets["done"] = store.wallets.getValue("done").copy(balance = BigDecimal("60"))
+        val total = TotalBalance.of(store.wallets.values.toList(), store.currencies.values.toList(), store.currencies["USD"])
+        assertThat(total.putAside.compareTo(BigDecimal("100"))).isEqualTo(0)
+        assertThat(overview().putAside).isEqualTo(total.putAside)
     }
 
     @Test

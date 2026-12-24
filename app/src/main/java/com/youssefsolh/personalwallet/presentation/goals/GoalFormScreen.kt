@@ -163,7 +163,7 @@ fun GoalFormContent(state: GoalFormUiState, actions: GoalFormActions, onNavigate
                     value = state.target,
                     onValueChange = actions.onTargetChanged,
                     label = stringResource(R.string.goal_target_label),
-                    currencySymbol = state.currency?.symbol.orEmpty(),
+                    unit = state.currency?.unit,
                     error = state.targetError
                 )
                 CurrencyDropdown(
@@ -194,7 +194,7 @@ fun GoalFormContent(state: GoalFormUiState, actions: GoalFormActions, onNavigate
                     value = state.alreadySaved,
                     onValueChange = actions.onAlreadySavedChanged,
                     label = stringResource(R.string.goal_start_label),
-                    currencySymbol = state.currency?.symbol.orEmpty(),
+                    unit = state.currency?.unit,
                     error = state.alreadySavedError,
                     hint = stringResource(R.string.goal_start_hint),
                     imeAction = ImeAction.Done

@@ -23,6 +23,7 @@ import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.everyday
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -159,7 +161,10 @@ class GoalMoneyViewModel @Inject constructor(
         val amount = planned?.let(::inWallet)
             // Without a plan the same as last time is the best guess
             ?: last?.takeIf { mode != GoalMoneyMode.TAKE_OUT && it.fromWalletId == transfer.fromWalletId }?.amount
-        return copy(transfer = transfer.copy(amount = amount?.let(::fieldText).orEmpty(), receivedInput = null))
+        val decimals = transfer.sentDecimals
+        // Never more decimals than the field takes, and never a little short
+        val text = amount?.setScale(decimals, RoundingMode.CEILING)?.let { MoneyFormatter.plain(it, decimals) }
+        return copy(transfer = transfer.copy(amount = text.orEmpty(), receivedInput = null))
     }
 
     fun onWalletSelected(wallet: Wallet) = _uiState.update {
@@ -170,11 +175,12 @@ class GoalMoneyViewModel @Inject constructor(
     }
 
     fun onAmountChanged(amount: String) = _uiState.update {
-        it.copy(isSuggested = false, transfer = it.transfer.copy(amount = amount, amountError = null))
+        it.copy(isSuggested = false, transfer = it.transfer.copy(amount = MoneyParser.shorten(amount), amountError = null))
     }
 
     /** What actually arrived, when it differs from the saved rate. */
-    fun onReceivedChanged(text: String) = updateTransfer { it.copy(receivedInput = text, receivedError = null) }
+    fun onReceivedChanged(text: String) =
+        updateTransfer { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
 
     fun onFrequencySelected(frequency: RecurrenceFrequency) =
         _uiState.update { it.copy(frequency = frequency).withSuggestion() }
@@ -200,8 +206,8 @@ class GoalMoneyViewModel @Inject constructor(
         if (transfer.isLoading || transfer.isSaving || state.isSaved) return
 
         val wallet = state.wallet
-        val amount = readAmount(transfer.amount)
-        val received = if (state.asksWhatArrived) readAmount(transfer.received) else null
+        val amount = MoneyParser.parsePlain(transfer.amount, transfer.sentDecimals)
+        val received = if (state.asksWhatArrived) MoneyParser.parsePlain(transfer.received, transfer.receivedDecimals) else null
         val now = System.currentTimeMillis()
         val isPast = PickerDates.toPickerMillis(state.firstDate) < PickerDates.toPickerMillis(now)
         val checked = state.copy(
@@ -215,14 +221,15 @@ class GoalMoneyViewModel @Inject constructor(
             firstDateError = if (state.mode == GoalMoneyMode.REGULARLY && isPast) uiText(R.string.error_goal_first_date) else null,
             transfer = transfer.copy(
                 amountError = when {
-                    amount is MoneyParser.Result.Error -> amount.toUiText()
+                    amount is MoneyParser.Result.Error -> amount.toUiText(transfer.sentDecimals)
                     amount is MoneyParser.Result.Ok && state.mode == GoalMoneyMode.TAKE_OUT && amount.value > goal.saved ->
                         uiText(R.string.error_goal_more_than_in_it)
                     else -> null
                 },
                 // Without an amount there is nothing to convert yet
                 receivedError = (received as? MoneyParser.Result.Error)
-                    ?.takeUnless { transfer.receivedInput == null && amount is MoneyParser.Result.Error }?.toUiText()
+                    ?.takeUnless { transfer.receivedInput == null && amount is MoneyParser.Result.Error }
+                    ?.toUiText(transfer.receivedDecimals)
             )
         )
         if (checked.hasErrors || wallet == null || amount !is MoneyParser.Result.Ok || received is MoneyParser.Result.Error) {
@@ -324,7 +331,8 @@ data class GoalMoneyUiState(
         val goal = goal ?: return null
         val wallet = wallet ?: return amount
         if (wallet.currency == goal.wallet.currency) return amount
-        return transfer.copy(fromWalletId = goal.id, toWalletId = wallet.id, amount = fieldText(amount)).convertedAmount
+        val byCode = transfer.currencies.associateBy { it.code }
+        return byCode[wallet.currency]?.let { byCode[goal.wallet.currency]?.convert(amount, it) }
     }
 
     val hasErrors: Boolean

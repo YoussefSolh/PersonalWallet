@@ -146,21 +146,23 @@ class GoalFormViewModelTest {
         advanceUntilIdle()
         viewModel.onNameChanged("a".repeat(500))
         assertThat(state.name).hasLength(GoalLabel.MAX_NAME_LENGTH)
+        assertThat(state.nameError).isEqualTo(UiText.Resource(R.string.error_text_too_long, listOf(GoalLabel.MAX_NAME_LENGTH)))
         viewModel.onNameChanged("a".repeat(GoalLabel.MAX_NAME_LENGTH - 1) + "🎯")
         assertThat(state.name).isEqualTo("a".repeat(GoalLabel.MAX_NAME_LENGTH - 1))
     }
 
     @Test
     fun `editing starts from the goal and changes only what was changed`() = runTest(testDispatcher) {
-        // More decimals than the field shows, from an old conversion, and a date that has passed
-        data.goal("Trip", saved = "10.005", date = 5L, currency = "EUR", created = 3L)
+        // More decimals than the currency has now, and a date that has passed
+        data.goal("Trip", saved = "10.005", target = "1200.505", date = 5L, currency = "EUR", created = 3L)
         viewModel.start("Trip")
         advanceUntilIdle()
 
         assertThat(state.isEditMode).isTrue()
         assertThat(state.symbol).isEqualTo("🏖️")
         assertThat(state.name).isEqualTo("Trip")
-        assertThat(state.target).isEqualTo("1200.00")
+        assertThat(state.target).isEqualTo("1200.505")
+        assertThat(state.alreadySaved).isEqualTo("10.005")
         assertThat(state.currencyCode).isEqualTo("EUR")
         assertThat(state.isCurrencyLocked).isFalse()
 
@@ -173,9 +175,32 @@ class GoalFormViewModelTest {
             assertThat(name).isEqualTo("🏖️ Journey")
             assertThat(balance).isEqualTo(BigDecimal("10.005"))
             assertThat(openingBalance).isEqualTo(BigDecimal("10.005"))
+            assertThat(goalAmount).isEqualTo(BigDecimal("1200.505"))
             assertThat(goalDate).isEqualTo(5L)
             assertThat(createdAt).isEqualTo(3L)
         }
+    }
+
+    @Test
+    fun `an amount has as many decimals as its currency`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onNameChanged("Trip")
+        viewModel.onCurrencySelected(store.currencies.getValue("KWD"))
+        viewModel.onTargetChanged("10.125")
+        viewModel.onAlreadySavedChanged("0.5")
+        assertThat(state.hasErrors).isFalse()
+        // The amounts stay as they were typed, and are looked at again
+        viewModel.onCurrencySelected(store.currencies.getValue("JPY"))
+        viewModel.save()
+        assertThat((state.targetError as UiText.Resource).id).isEqualTo(R.string.error_amount_whole_only)
+        assertThat((state.alreadySavedError as UiText.Resource).id).isEqualTo(R.string.error_amount_whole_only)
+
+        viewModel.onCurrencySelected(store.currencies.getValue("KWD"))
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(created().goalAmount).isEqualTo(BigDecimal("10.125"))
+        assertThat(created().balance).isEqualTo(BigDecimal("0.500"))
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -68,6 +69,27 @@ class GoalMoneyViewModelTest {
         assertThat(state.isSaved).isTrue()
         assertThat(data.balance("Trip").compareTo(BigDecimal("90"))).isEqualTo(0)
         assertThat(data.balance("cash").compareTo(BigDecimal("410"))).isEqualTo(0)
+    }
+
+    @Test
+    fun `the amount offered has as many decimals as the currency of the wallet`() = runTest(testDispatcher) {
+        data.everyday("yen", "50000", "JPY")
+        data.everyday("dinars", "500", "KWD")
+        // One tenth of a cent too much, from before the currency had two decimals
+        data.goal("Trip", target = "90.001", date = now + GoalTestData.DAY, created = now)
+        viewModel.start("Trip", GoalMoneyMode.PUT_ASIDE)
+        advanceUntilIdle()
+        viewModel.onWalletSelected(wallet("yen"))
+        assertThat(state.transfer.amount).isEqualTo("9000")
+        viewModel.onWalletSelected(wallet("dinars"))
+        assertThat(state.transfer.amount).isEqualTo("22.500")
+        viewModel.onWalletSelected(wallet("cash"))
+        // Rounded up, so that the goal is reached
+        assertThat(state.transfer.amount).isEqualTo("90.01")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.isSaved).isTrue()
+        assertThat(data.observe().first().open.single().isReached).isTrue()
     }
 
     @Test

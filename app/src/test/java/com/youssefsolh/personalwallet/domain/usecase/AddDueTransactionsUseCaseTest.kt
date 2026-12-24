@@ -85,6 +85,70 @@ class AddDueTransactionsUseCaseTest {
     }
 
     @Test
+    fun `a transfer into a currency without a rate is paused, and other rules go on`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "0.00", "XYZ")
+        store.recurring["trip"] = rent.copy(id = "trip", type = TransactionType.TRANSFER, toWalletId = "xyz")
+
+        assertThat(addDue(start).getOrThrow()).isEqualTo(1)
+
+        assertThat(store.recurring.getValue("trip").isPaused).isTrue()
+        assertThat(store.balanceOf("xyz")).isEquivalentAccordingToCompareTo(BigDecimal("0"))
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("900"))
+    }
+
+    private val daily = rent.copy(id = "coffee", amount = BigDecimal("1.00"), frequency = RecurrenceFrequency.DAILY)
+    private fun day(index: Int) = Recurrence.date(start, RecurrenceFrequency.DAILY, index)
+
+    @Test
+    fun `a rule with as much to catch up on as is allowed gets all of it`() = runTest {
+        store.recurring.clear()
+        store.recurring["coffee"] = daily
+
+        assertThat(addDue(day(BacklogRule.MAX_DATES - 1)).getOrThrow()).isEqualTo(1_000)
+
+        assertThat(store.recurring.getValue("coffee").isPaused).isFalse()
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("0"))
+    }
+
+    @Test
+    fun `a rule that has fallen too far behind is paused, and floods nothing at this start or a later one`() = runTest {
+        store.recurring["coffee"] = daily.copy(startDate = -2_208_988_800_000L) // 1900
+
+        repeat(3) { round -> assertThat(addDue(start).getOrThrow()).isEqualTo(if (round == 0) 1 else 0) }
+
+        assertThat(store.recurring.getValue("coffee").isPaused).isTrue()
+        assertThat(store.transactions.values.map { it.description }).containsExactly("Rent")
+    }
+
+    @Test
+    fun `when the user lets a paused rule go on, the dates that passed are left out`() = runTest {
+        store.recurring["coffee"] = daily.copy(startDate = -2_208_988_800_000L)
+        addDue(start).getOrThrow()
+        val paused = store.recurring.getValue("coffee")
+
+        SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
+            .update(paused.copy(isPaused = false), keepSchedule = true, now = start).getOrThrow()
+        addDue(start).getOrThrow()
+
+        assertThat(store.recurring.getValue("coffee").nextDate).isGreaterThan(start)
+        assertThat(store.transactions).hasSize(1)
+    }
+
+    @Test
+    fun `however many rules there are, one start adds a limited number`() = runTest {
+        repeat(5) { store.recurring["coffee$it"] = daily.copy(id = "coffee$it", amount = BigDecimal("0.01")) }
+
+        val now = day(599)
+        val added = List(4) { addDue(now).getOrThrow() }
+
+        assertThat(added.max()).isEqualTo(1_000)
+        // Nothing is lost: the rest came at the next starts
+        assertThat(added.sum()).isEqualTo(5 * 600 + 20)
+        assertThat(addDue(now).getOrThrow()).isEqualTo(0)
+    }
+
+    @Test
     fun `a transaction that fails is not counted on its rule`() = runTest {
         store.failNextWalletUpdate = true
 

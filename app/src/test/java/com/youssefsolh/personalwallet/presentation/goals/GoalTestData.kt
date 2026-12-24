@@ -23,6 +23,8 @@ class GoalTestData {
         addCurrency("EUR", "0.5")
         // Nobody has set a rate for this one
         addCurrency("XXX", "0")
+        addCurrency("JPY", "100", decimals = 0)
+        addCurrency("KWD", "0.25", decimals = 3)
     }
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
@@ -31,21 +33,22 @@ class GoalTestData {
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner
     )
     val observe = ObserveGoalsUseCase(store.walletRepository, store.transactionRepository, store.currencyRepository)
-    val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner)
+    val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
     val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
     val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
 
     fun everyday(id: String, balance: String, currency: String = "USD") {
         store.wallets[id] = Wallet(
             id = id, name = id, balance = BigDecimal(balance), openingBalance = BigDecimal(balance),
-            currency = currency, currencySymbol = currency
+            currency = currency, currencySymbol = currency, currencyDecimals = store.currencies.getValue(currency).decimals
         )
     }
 
     fun goal(id: String, saved: String = "0", target: String = "1200", date: Long? = null, currency: String = "USD", created: Long = 0L) {
         store.wallets[id] = Wallet(
             id = id, name = "🏖️ $id", balance = BigDecimal(saved), openingBalance = BigDecimal(saved), currency = currency,
-            currencySymbol = currency, kind = WalletKind.SAVINGS, goalAmount = BigDecimal(target), goalDate = date, createdAt = created
+            currencySymbol = currency, currencyDecimals = store.currencies.getValue(currency).decimals,
+            kind = WalletKind.SAVINGS, goalAmount = BigDecimal(target), goalDate = date, createdAt = created
         )
     }
 

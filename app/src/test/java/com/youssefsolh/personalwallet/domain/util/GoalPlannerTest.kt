@@ -216,8 +216,7 @@ class GoalPlannerTest {
         assertThat(part("100", 2)).isEqualTo(BigDecimal("33.34"))
         assertThat(part("100", 0)).isEqualTo(BigDecimal("34"))
         assertThat(part("10000000", 0)).isEqualTo(BigDecimal("3333334"))
-        // Three decimals would be nothing one could hand over
-        assertThat(part("100", 3)).isEqualTo(BigDecimal("33.34"))
+        assertThat(part("100", 3)).isEqualTo(BigDecimal("33.334"))
     }
 
     @Test

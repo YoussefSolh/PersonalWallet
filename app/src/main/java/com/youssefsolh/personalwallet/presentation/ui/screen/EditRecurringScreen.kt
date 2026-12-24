@@ -17,11 +17,12 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -172,7 +173,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     value = state.amount,
                     onValueChange = actions.onAmountChanged,
                     label = stringResource(R.string.transaction_amount_label),
-                    currencySymbol = state.wallet?.currencySymbol.orEmpty(),
+                    unit = state.wallet?.unit,
                     error = state.amountError
                 )
                 WalletDropdown(
@@ -214,6 +215,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     onValueChange = actions.onDescriptionChanged,
                     label = stringResource(R.string.transaction_description_optional_label),
                     placeholder = stringResource(R.string.recurring_description_hint),
+                    error = state.descriptionError,
                     imeAction = ImeAction.Done
                 )
                 FrequencyDropdown(selected = state.frequency, onSelected = actions.onFrequencySelected)
@@ -224,6 +226,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     value = formatDate(state.nextDate),
                     placeholder = "",
                     onClick = { choosingDate = true },
+                    error = state.dateError,
                     trailingIcon = Icons.Default.CalendarToday
                 )
                 if (state.isEditMode) {
@@ -303,7 +306,7 @@ private fun FrequencyDropdown(selected: RecurrenceFrequency, onSelected: (Recurr
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
-                .menuAnchor(MenuAnchorType.PrimaryNotEditable, true)
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             RecurrenceFrequency.entries.forEach { frequency ->

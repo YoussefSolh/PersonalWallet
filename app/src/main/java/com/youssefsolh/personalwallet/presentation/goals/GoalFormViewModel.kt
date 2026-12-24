@@ -16,10 +16,13 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Emoji
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.isOpenGoal
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -27,6 +30,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
+import com.youssefsolh.personalwallet.presentation.viewmodel.lengthError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -102,7 +106,7 @@ class GoalFormViewModel @Inject constructor(
                             isLoading = false,
                             symbol = label.symbol,
                             name = label.name,
-                            target = goal.goalAmount?.let(::fieldText).orEmpty(),
+                            target = targetText(goal),
                             currencyCode = goal.currency,
                             isCurrencyLocked = hasTransactions,
                             date = goal.goalDate,
@@ -116,8 +120,25 @@ class GoalFormViewModel @Inject constructor(
         }
     }
 
+    private fun targetText(goal: Wallet): String =
+        goal.goalAmount?.let { MoneyFormatter.plain(it, goal.unit.decimals) }.orEmpty()
+
     private fun startText(goal: Wallet): String =
-        if (goal.openingBalance.signum() == 0) "" else fieldText(goal.openingBalance)
+        if (goal.openingBalance.signum() == 0) "" else MoneyFormatter.plain(goal.openingBalance, goal.unit.decimals)
+
+    /**
+     * What an amount field that nobody has touched stands for. It is not read again, because it may
+     * have more decimals than its currency has now.
+     */
+    private fun GoalFormUiState.untouched(text: String, textOf: (Wallet) -> String, amountOf: (Wallet) -> BigDecimal?): MoneyParser.Result? =
+        stored?.takeIf { it.currency == currencyCode && text == textOf(it) }?.let(amountOf)?.let { MoneyParser.Result.Ok(it) }
+
+    private fun GoalFormUiState.readTarget(): MoneyParser.Result =
+        untouched(target, ::targetText) { it.goalAmount } ?: MoneyParser.parsePlain(target, decimals)
+
+    private fun GoalFormUiState.readStart(): MoneyParser.Result =
+        untouched(alreadySaved, ::startText) { it.openingBalance }
+            ?: MoneyParser.parsePlain(alreadySaved.ifBlank { "0" }, decimals, allowZero = true)
 
     private fun restoreForm() {
         val form = savedState.keptForm() ?: return
@@ -138,12 +159,12 @@ class GoalFormViewModel @Inject constructor(
         _uiState.update { state -> change(state).let { it.copy(preview = previewOf(it)) } }
 
     private fun previewOf(state: GoalFormUiState): GoalPlan? {
-        val target = (readAmount(state.target) as? MoneyParser.Result.Ok)?.value ?: return null
+        val target = (state.readTarget() as? MoneyParser.Result.Ok)?.value ?: return null
         val date = state.date ?: return null
         val goal = stored
         // A plan that is under way is on the page of the goal
         if (goal != null && goal.goalDate == date && goal.goalAmount?.compareTo(target) == 0) return null
-        val start = (readAmount(state.alreadySaved, allowZero = true) as? MoneyParser.Result.Ok)?.value ?: BigDecimal.ZERO
+        val start = (state.readStart() as? MoneyParser.Result.Ok)?.value ?: BigDecimal.ZERO
         val moved = goal?.let { it.balance - it.openingBalance } ?: BigDecimal.ZERO
         val now = System.currentTimeMillis()
         return GoalPlanner.plan(
@@ -151,7 +172,7 @@ class GoalFormViewModel @Inject constructor(
                 id = "",
                 name = "",
                 balance = start + moved,
-                currencyDecimals = state.currency?.decimals ?: 2,
+                currencyDecimals = state.decimals,
                 kind = WalletKind.SAVINGS,
                 goalAmount = target,
                 goalDate = date,
@@ -170,11 +191,10 @@ class GoalFormViewModel @Inject constructor(
     }
 
     fun onNameChanged(name: String) = change {
-        // Never half of an emoji, which counts as two
-        it.copy(name = name.take(GoalLabel.MAX_NAME_LENGTH).dropLastWhile(Char::isHighSurrogate), nameError = null)
+        it.copy(name = name.cutTo(GoalLabel.MAX_NAME_LENGTH), nameError = lengthError(name, GoalLabel.MAX_NAME_LENGTH))
     }
 
-    fun onTargetChanged(target: String) = change { it.copy(target = target, targetError = null) }
+    fun onTargetChanged(target: String) = change { it.copy(target = MoneyParser.shorten(target), targetError = null) }
 
     fun onCurrencySelected(currency: Currency) = change { it.copy(currencyCode = currency.code, currencyError = null) }
 
@@ -182,7 +202,8 @@ class GoalFormViewModel @Inject constructor(
     fun onDatePicked(pickerMillis: Long?) =
         change { it.copy(date = pickerMillis?.let { day -> PickerDates.endOfDay(day) }, dateError = null) }
 
-    fun onAlreadySavedChanged(text: String) = change { it.copy(alreadySaved = text, alreadySavedError = null) }
+    fun onAlreadySavedChanged(text: String) =
+        change { it.copy(alreadySaved = MoneyParser.shorten(text), alreadySavedError = null) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -193,15 +214,13 @@ class GoalFormViewModel @Inject constructor(
 
         val goal = stored
         val name = state.name.trim()
-        val target = readAmount(state.target)
+        val target = state.readTarget()
+        val start = state.readStart()
         val currencyCode = state.currencyCode
-        // Untouched, it is not written again: it may have more decimals than the field shows
-        val hasNewStart = state.alreadySaved.trim() != goal?.let(::startText).orEmpty()
-        val start = readAmount(state.alreadySaved.ifBlank { "0" }, allowZero = true).takeIf { hasNewStart }
         val today = PickerDates.endOfDay(PickerDates.toPickerMillis(System.currentTimeMillis()))
         val checked = state.copy(
             nameError = if (name.isEmpty()) uiText(R.string.error_goal_name) else null,
-            targetError = (target as? MoneyParser.Result.Error)?.toUiText(),
+            targetError = (target as? MoneyParser.Result.Error)?.toUiText(state.decimals),
             currencyError = if (currencyCode == null) uiText(R.string.error_currency_required) else null,
             // A date that has passed since may stay as it is
             dateError = if (state.date != null && state.date <= today && state.date != goal?.goalDate) {
@@ -209,7 +228,7 @@ class GoalFormViewModel @Inject constructor(
             } else {
                 null
             },
-            alreadySavedError = (start as? MoneyParser.Result.Error)?.toUiText()
+            alreadySavedError = (start as? MoneyParser.Result.Error)?.toUiText(state.decimals)
         )
         if (checked.hasErrors || target !is MoneyParser.Result.Ok || currencyCode == null) {
             _uiState.value = checked
@@ -238,7 +257,7 @@ data class GoalFormUiState(
     val isEditMode: Boolean = false,
     val symbol: String = GoalLabel.DEFAULT_SYMBOL,
     val name: String = "",
-    /** The amount to reach, as typed. */
+    /** The amount to reach, as plain text, see [MoneyParser.parsePlain]. */
     val target: String = "",
     val currencyCode: String? = null,
     val currencies: List<Currency> = emptyList(),
@@ -246,7 +265,7 @@ data class GoalFormUiState(
     val isCurrencyLocked: Boolean = false,
     /** The last moment of the day to reach the goal by, or null. */
     val date: Long? = null,
-    /** What was there at the start and is in no wallet of the app, as typed. */
+    /** What was there at the start and is in no wallet of the app, as plain text. */
     val alreadySaved: String = "",
     /** What the amount and the date come to for each month. */
     val preview: GoalPlan? = null,
@@ -263,6 +282,7 @@ data class GoalFormUiState(
     val message: UiText? = null
 ) {
     val currency: Currency? get() = currencies.firstOrNull { it.code == currencyCode }
+    val decimals: Int get() = currency?.decimals ?: CurrencyDecimals.DEFAULT
     val hasErrors: Boolean
         get() = listOf(nameError, targetError, currencyError, dateError, alreadySavedError).any { it != null }
 }

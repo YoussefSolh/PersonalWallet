@@ -40,6 +40,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 
 @Composable
@@ -168,6 +169,10 @@ private fun PutAsideCard(overview: GoalsOverview) {
                     style = MaterialTheme.typography.bodySmall
                 )
             }
+            WithoutRateNote(
+                names = overview.leftOut.map { "${it.name} (${it.wallet.currency})" },
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
     }
 }

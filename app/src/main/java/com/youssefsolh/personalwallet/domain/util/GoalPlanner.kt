@@ -40,7 +40,7 @@ object GoalPlanner {
         val missing = target - goal.balance
         if (missing.signum() <= 0 || now > date) return null
 
-        val decimals = decimalsOf(goal)
+        val decimals = goal.currencyDecimals
         fun savedSince(moment: Long): BigDecimal =
             history.filter { it.timestamp >= moment }.changesByWallet()[goal.id] ?: BigDecimal.ZERO
 
@@ -87,7 +87,7 @@ object GoalPlanner {
      */
     fun regularPart(goal: Wallet, missing: BigDecimal, date: Long, firstDate: Long, frequency: RecurrenceFrequency): BigDecimal? {
         val times = Recurrence.firstIndexAfter(date, firstDate, frequency, from = 0)
-        return if (times == 0) null else missing.divide(BigDecimal(times), decimalsOf(goal), RoundingMode.CEILING)
+        return if (times == 0) null else missing.divide(BigDecimal(times), goal.currencyDecimals, RoundingMode.CEILING)
     }
 
     /**
@@ -116,9 +116,6 @@ object GoalPlanner {
     }
 
     private val Range.length: Long get() = end + 1 - start
-
-    /** Two are enough for a currency that has three. */
-    private fun decimalsOf(goal: Wallet): Int = goal.currencyDecimals.coerceIn(0, 2)
 
     private const val LAST_WEEKS = 56L * 24 * 60 * 60 * 1000
 

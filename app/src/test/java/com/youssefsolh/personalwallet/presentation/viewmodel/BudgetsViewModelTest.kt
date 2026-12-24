@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
@@ -57,7 +58,7 @@ class BudgetsViewModelTest {
     fun setup() {
         coEvery { getCategories(TransactionType.EXPENSE) } returns flowOf(listOf(food, fuel))
         coEvery { getStatus(any()) } returns
-            Result.success(GetBudgetStatusUseCase.Month(0, 1, "USD", "$", listOf(status)))
+            Result.success(GetBudgetStatusUseCase.Month(0, 1, "USD", MoneyUnit("$"), listOf(status)))
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import android.database.sqlite.SQLiteConstraintException
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
@@ -18,6 +17,7 @@ import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
+import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
 import com.youssefsolh.personalwallet.data.remote.drive.DriveService
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -416,8 +416,11 @@ class BackupRepositoryImplTest {
 
         assertThat(walletSlot.captured.userId).isEqualTo(USER_ID)
         assertThat(transactionSlot.captured.userId).isEqualTo(USER_ID)
-        assertThat(categories.map { it.id }).containsExactly("custom1")
+        assertThat(categories.map { it.name }).containsExactly("Coffee")
         assertThat(categories.single().userId).isEqualTo(USER_ID)
+        // Both under new ids, and still tied together
+        assertThat(transactionSlot.captured.categoryId).isEqualTo(categories.single().id)
+        assertThat(transactionSlot.captured.fromWalletId).isEqualTo(walletSlot.captured.id)
     }
 
     @Test
@@ -433,19 +436,69 @@ class BackupRepositoryImplTest {
     }
 
     @Test
-    fun `restore uses new ids when another account on the device has the old ones`() = runTest {
+    fun `restore always uses new ids, also when there is nothing to replace`() = runTest {
+        // Another account on the device may have the old ones. And a file can hold any id, such as
+        // the name of something else in the same list on a screen
         val wallets = mutableListOf<WalletEntity>()
         val transactions = mutableListOf<TransactionEntity>()
-        coEvery { walletDao.insertWallet(capture(wallets)) } answers {
-            if (firstArg<WalletEntity>().id == "wallet1") throw SQLiteConstraintException("UNIQUE constraint failed: wallets.id")
-        }
+        coEvery { walletDao.insertWallet(capture(wallets)) } returns Unit
         coEvery { transactionDao.insertTransaction(capture(transactions)) } returns Unit
+        val prepared = backupData.copy(
+            wallets = listOf(wallet.copy(id = "header")),
+            transactions = listOf(transaction.copy(fromWalletId = "header"))
+        )
 
-        repository.restoreBackup(backupData).getOrThrow()
+        repository.restoreBackup(prepared).getOrThrow()
 
-        assertThat(transactionCount).isEqualTo(2)
-        assertThat(wallets.last().id).isNotEqualTo("wallet1")
-        assertThat(transactions.single().fromWalletId).isEqualTo(wallets.last().id)
+        assertThat(transactionCount).isEqualTo(1)
+        assertThat(wallets.single().id).isNotEqualTo("header")
+        assertThat(transactions.single().id).isNotEqualTo("tx1")
+        assertThat(transactions.single().fromWalletId).isEqualTo(wallets.single().id)
+    }
+
+    @Test
+    fun `running out of memory is a failure that can be shown, and changes nothing`() = runTest {
+        every { googleSignInAccount.email } returns EMAIL
+        every { authService.getCurrentGoogleAccount() } returns googleSignInAccount
+        fun error(result: Result<*>) = (result.exceptionOrNull() as DomainException).error
+
+        coEvery { driveService.downloadBackup(EMAIL, "file") } throws OutOfMemoryError()
+        assertThat(error(repository.downloadBackupFromDrive("file"))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
+
+        coEvery { driveService.uploadBackup(EMAIL, backupData, DEVICE) } throws OutOfMemoryError()
+        assertThat(error(repository.uploadBackupToDrive(backupData))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
+        assertThat(lastBackupTime.value).isNull()
+
+        restoreTime.value = 5L
+        coEvery { walletDao.insertWallet(any()) } throws OutOfMemoryError()
+        assertThat(error(repository.restoreBackup(backupData))).isEqualTo(DomainError.BACKUP_TOO_LARGE)
+        assertThat(restoreTime.value).isEqualTo(5L)
+
+        coEvery { walletDao.getAllWalletsSync(USER_ID) } throws OutOfMemoryError()
+        assertThat(error(repository.createBackup())).isEqualTo(DomainError.BACKUP_TOO_LARGE)
+    }
+
+    @Test
+    fun `numbers that only get too large when they are converted are refused as well`() = runTest {
+        val tiny = Currency(code = "AAA", name = "", symbol = "", exchangeRateToDefault = BigDecimal("1E-30"))
+        val huge = Currency(code = "BBB", name = "", symbol = "", exchangeRateToDefault = BigDecimal("1E+15"))
+        val backup = BackupData(
+            wallets = listOf(wallet.copy(id = "a", currency = "AAA"), wallet.copy(id = "b", currency = "BBB")),
+            transactions = listOf(transaction.copy(type = TransactionType.TRANSFER, fromWalletId = "a", toWalletId = "b")),
+            categories = emptyList(),
+            currencies = listOf(tiny, huge)
+        )
+        coEvery { currencyDao.getDefaultCurrencySync() } returns null
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns null
+
+        assertThat(repository.restoreBackup(backup).isFailure).isTrue()
+        coVerify(exactly = 0) { walletDao.insertWallet(any()) }
+
+        // The device knows one of the two at another rate, so the other one is counted from there
+        coEvery { currencyDao.getCurrencyByCode("AAA") } returns
+            CurrencyEntity(code = "AAA", name = "", symbol = "", exchangeRateToDefault = "1")
+        assertThat(repository.restoreBackup(backup.copy(transactions = emptyList())).isFailure).isTrue()
+        coVerify(exactly = 0) { walletDao.insertWallet(any()) }
     }
 
     @Test
@@ -471,6 +524,55 @@ class BackupRepositoryImplTest {
 
         // 1 GBP = 1.25 USD = 1 EUR
         assertThat(BigDecimal(inserted.captured.exchangeRateToDefault)).isEquivalentAccordingToCompareTo(BigDecimal.ONE)
+    }
+
+    @Test
+    fun `without a common currency a restored one has no rate rather than a wrong one`() = runTest {
+        coEvery { currencyDao.getDefaultCurrencySync() } returns
+            CurrencyEntity(code = "EGP", name = "Egyptian Pound", symbol = "E£", exchangeRateToDefault = "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns null
+        val inserted = mutableListOf<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+
+        repository.restoreBackup(
+            BackupData(
+                wallets = emptyList(), transactions = emptyList(), categories = emptyList(),
+                currencies = listOf(
+                    Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
+                    Currency(
+                        code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.8"), isManualRate = true
+                    )
+                )
+            )
+        ).getOrThrow()
+
+        assertThat(inserted.map { it.code }).containsExactly("USD", "EUR")
+        for (currency in inserted.map { it.toDomain() }) {
+            assertThat(currency.hasRate).isFalse()
+            assertThat(currency.isDefault).isFalse()
+            // The next update from the internet may bring one
+            assertThat(currency.isManualRate).isFalse()
+        }
+    }
+
+    @Test
+    fun `backups made before currencies had decimals get the usual ones`() = runTest {
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns null
+        val inserted = mutableListOf<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+        val yen = Currency(code = "JPY", name = "Yen", symbol = "¥", isDefault = true)
+        val dinar = Currency(code = "KWD", name = "Dinar", symbol = "KD", exchangeRateToDefault = BigDecimal("0.002"))
+        val backup = BackupData(
+            wallets = emptyList(), transactions = emptyList(), categories = emptyList(), currencies = listOf(yen, dinar)
+        )
+
+        repository.restoreBackup(backup.copy(version = "3")).getOrThrow()
+        assertThat(inserted.associate { it.code to it.decimals }).containsExactly("JPY", 0, "KWD", 3)
+
+        // From then on they are as the user has set them
+        inserted.clear()
+        repository.restoreBackup(backup.copy(version = "4", currencies = listOf(yen.copy(decimals = 2), dinar))).getOrThrow()
+        assertThat(inserted.associate { it.code to it.decimals }).containsExactly("JPY", 2, "KWD", 2)
     }
 
     @Test

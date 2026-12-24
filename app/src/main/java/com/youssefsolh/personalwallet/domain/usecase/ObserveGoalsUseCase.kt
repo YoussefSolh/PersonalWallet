@@ -30,6 +30,8 @@ data class GoalsOverview(
     val finished: List<SavingsGoal> = emptyList(),
     /** What is in the open goals, in the default currency. The total balance contains it. */
     val putAside: BigDecimal = BigDecimal.ZERO,
+    /** Open goals that are not in [putAside], because their currency has no exchange rate. */
+    val leftOut: List<SavingsGoal> = emptyList(),
     val defaultCurrency: Currency? = null
 ) {
     val isEmpty: Boolean get() = open.isEmpty() && finished.isEmpty()
@@ -73,11 +75,13 @@ class ObserveGoalsUseCase @Inject constructor(
     ): GoalsOverview {
         val (open, finished) = goals.partition { it.isOpenGoal }
         val default = currencies.firstOrNull { it.isDefault }
+        val total = TotalBalance.of(open, currencies, default)
         return GoalsOverview(
             open = open.map { progress(it, histories[it.id].orEmpty(), now) }
                 .sortedWith(compareBy({ it.isReached }, { it.wallet.goalDate ?: Long.MAX_VALUE }, { it.wallet.createdAt })),
             finished = finished.sortedByDescending { it.updatedAt }.map { SavingsGoal(it) },
-            putAside = TotalBalance.of(open, currencies, default),
+            putAside = total.amount,
+            leftOut = total.leftOut.map { SavingsGoal(it) },
             defaultCurrency = default
         )
     }

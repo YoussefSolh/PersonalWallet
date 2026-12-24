@@ -114,6 +114,21 @@ class GoalViewModelTest {
     }
 
     @Test
+    fun `everything is moved, also what has more decimals than the currency has now`() = runTest(testDispatcher) {
+        data.goal("Trip", saved = "10.005")
+        show()
+        viewModel.startFinishing()
+        advanceUntilIdle()
+        viewModel.onClosingWalletSelected(store.wallets.getValue("euros"))
+        assertThat(state.closing?.transfer?.received).isEqualTo("5.00")
+        viewModel.close()
+        advanceUntilIdle()
+        assertThat(data.balance("Trip").signum()).isEqualTo(0)
+        assertThat(data.balance("euros").compareTo(BigDecimal("505"))).isEqualTo(0)
+        assertThat(data.check().getOrThrow()).isEmpty()
+    }
+
+    @Test
     fun `deleting closes the page`() = runTest(testDispatcher) {
         data.goal("Trip", saved = "340")
         show()

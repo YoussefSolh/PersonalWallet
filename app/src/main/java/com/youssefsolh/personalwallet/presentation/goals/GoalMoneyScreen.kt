@@ -198,7 +198,7 @@ private fun Fields(state: GoalMoneyUiState, goal: SavingsGoal, actions: GoalMone
         value = transfer.amount,
         onValueChange = actions.onAmountChanged,
         label = stringResource(R.string.transaction_amount_label),
-        currencySymbol = transfer.fromWallet?.currencySymbol.orEmpty(),
+        unit = transfer.fromWallet?.unit,
         error = transfer.amountError,
         hint = amountHint(state, goal),
         imeAction = if (state.asksWhatArrived) ImeAction.Next else ImeAction.Done
@@ -245,7 +245,7 @@ internal fun ReceivedField(transfer: TransferUiState, onChanged: (String) -> Uni
         value = transfer.received,
         onValueChange = onChanged,
         label = stringResource(R.string.transfer_received_label),
-        currencySymbol = to.currencySymbol,
+        unit = to.unit,
         error = transfer.receivedError,
         hint = when {
             converted == null -> stringResource(R.string.transfer_received_no_rate)

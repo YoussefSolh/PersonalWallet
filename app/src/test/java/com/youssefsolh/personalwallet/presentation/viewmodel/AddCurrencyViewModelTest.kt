@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -18,11 +19,15 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddCurrencyViewModelTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
 
@@ -83,7 +88,7 @@ class AddCurrencyViewModelTest {
         viewModel.save()
         advanceUntilIdle()
 
-        assertThat(state.rateError).isEqualTo(UiText.Resource(R.string.error_amount_ambiguous, listOf(1500)))
+        assertThat(state.rateError).isEqualTo(UiText.Resource(R.string.error_amount_unclear, listOf("1,250.50")))
         assertThat(state.rateValue).isNull()
     }
 

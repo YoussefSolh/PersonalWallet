@@ -74,7 +74,7 @@ class RoomDataTest {
         override suspend fun releaseAutoBackup() = Unit
     }
 
-    private val wallets = WalletRepositoryImpl(database.walletDao(), users)
+    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), users)
     private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
     private val budgets = BudgetRepositoryImpl(database.budgetDao(), users, runner)
@@ -90,7 +90,7 @@ class RoomDataTest {
         userData, mockk<DriveService>(), mockk<AuthService>(), users, runner, times
     )
 
-    private fun user(id: String) = User(id = id, email = "", displayName = null, photoUrl = null)
+    private fun user(id: String) = User(id = id, email = "", displayName = null)
 
     private fun expense(id: String, description: String, time: Long) = Transaction(
         id = id, amount = BigDecimal("1.00"), type = TransactionType.EXPENSE, description = description,
