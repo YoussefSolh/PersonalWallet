@@ -25,11 +25,14 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LanguageTest {
 
-    @get:Rule(order = 0)
+    @get:Rule(order = -1)
     val hiltRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 0)
+    val lookout = Lookout()
 
     private fun choose(language: AppLanguage?) =
         InstrumentationRegistry.getInstrumentation().runOnMainSync { AppLanguage.choose(language) }
