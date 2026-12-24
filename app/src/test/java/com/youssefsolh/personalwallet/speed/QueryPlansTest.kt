@@ -45,13 +45,14 @@ class QueryPlansTest {
 
     /** These look at every transaction there is, and may. */
     private val readsAll = mapOf(
-        "getAllTransactions" to "a backup needs all of them",
-        "reassignUser" to "a restore moves all of them",
-        "deleteAllTransactionsForUser" to "all of them are to go",
-        "getUsedWalletIds" to "only when an import is undone",
-        "getUsedCategoryIds" to "only when an import is undone",
-        "getDescriptions" to "with the first letter of a description, and then it is kept",
-        "lastChanges" to "at the first start after an update from an old version, and when all data is deleted"
+        "TransactionDao.getAllTransactions" to "a backup needs all of them",
+        "TransactionDao.reassignUser" to "a restore moves all of them",
+        "TransactionDao.deleteAllTransactionsForUser" to "all of them are to go",
+        "ImportDao.getUsedWalletIds" to "only when an import is undone",
+        "ImportDao.getUsedCategoryIds" to "only when an import is undone",
+        "EntryHistoryDao.getDescriptions" to "with the first letter of a description, and then it is kept",
+        "OwnerDao.lastChanges" to "at the first start after an update from an old version, and when all data is deleted",
+        "CategoryDao.deleteForGood" to "once a month, in the background"
     )
 
     @Test
@@ -134,7 +135,7 @@ class QueryPlansTest {
     private fun queriesInTheCode(): List<Query> = File("src/main/java").walk().filter { it.extension == "kt" }.flatMap { file ->
         QUERY.findAll(file.readText()).map { found ->
             val (long, short, name) = found.destructured
-            Query(name, long.ifEmpty { short })
+            Query("${file.nameWithoutExtension}.$name", long.ifEmpty { short })
         }
     }.toList()
 
