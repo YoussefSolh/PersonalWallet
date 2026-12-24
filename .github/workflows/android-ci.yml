@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # No later step needs to talk to the repository with the job's token
           persist-credentials: false
@@ -27,17 +27,18 @@ jobs:
           python3 scripts/check_hardcoded_text.py --self-test
           python3 scripts/check_hardcoded_text.py
 
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
-          # By default only the default branch saves the cache, and main has no Gradle build
-          # yet. Without a cache every run downloads every library, and Maven Central
-          # sometimes refuses that with "429 Too Many Requests".
-          cache-read-only: false
+          # Pushes save the cache: above all those to the default branch, whose cache every run may
+          # read. Pull requests only read, because no other run could use what they save. Without
+          # a cache every run downloads every library, and Maven Central sometimes refuses that
+          # with "429 Too Many Requests".
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -57,6 +58,13 @@ jobs:
       - name: Release build (minified)
         if: ${{ !cancelled() }}
         run: ./gradlew assembleRelease --stacktrace
+
+      # Google Play refuses updates that don't, and any library update can bring this in
+      - name: Check that native libraries work with 16 KB memory pages
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/check_16kb.py --self-test
+          python3 scripts/check_16kb.py app/build/outputs/apk/release/app-release.apk
 
       - name: Compile instrumented tests
         if: ${{ !cancelled() }}
@@ -101,7 +109,7 @@ jobs:
 
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: screenshots
           path: app/build/outputs/roborazzi/
@@ -109,7 +117,7 @@ jobs:
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reports
           path: |
@@ -131,22 +139,20 @@ jobs:
           - api-level: 34
             target: google_apis
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # No later step needs to talk to the repository with the job's token
           persist-credentials: false
 
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
-          # By default only the default branch saves the cache, and main has no Gradle build
-          # yet. Without a cache every run downloads every library, and Maven Central
-          # sometimes refuses that with "429 Too Many Requests".
-          cache-read-only: false
+          # As in the job above
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Enable KVM
         run: |
@@ -158,7 +164,7 @@ jobs:
         run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
 
       - name: Instrumented tests and release smoke test
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
@@ -171,7 +177,7 @@ jobs:
 
       - name: Upload instrumented test reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: instrumented-reports-api${{ matrix.api-level }}
           path: app/build/reports/androidTests/
