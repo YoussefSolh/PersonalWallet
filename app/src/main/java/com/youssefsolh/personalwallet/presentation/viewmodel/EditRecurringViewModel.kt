@@ -26,6 +26,9 @@ import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.everyday
+import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -126,7 +129,7 @@ class EditRecurringViewModel @Inject constructor(
     }
 
     private fun EditRecurringUiState.filledFrom(rule: RecurringTransaction?, wallets: List<Wallet>): EditRecurringUiState {
-        if (rule == null) return copy(walletId = wallets.firstOrNull()?.id, nextDate = System.currentTimeMillis())
+        if (rule == null) return copy(walletId = wallets.everyday().firstOrNull()?.id, nextDate = System.currentTimeMillis())
         val isTransfer = rule.type == TransactionType.TRANSFER
         return copy(
             type = rule.type,
@@ -144,7 +147,12 @@ class EditRecurringViewModel @Inject constructor(
     fun onTypeSelected(type: TransactionType) {
         if (_uiState.value.type == type) return
         selectedType.value = type
-        _uiState.update { it.copy(type = type, categoryId = null, categoryError = null, destinationError = null) }
+        _uiState.update {
+            val changed = it.copy(type = type, categoryId = null, categoryError = null, destinationError = null)
+            // Only a transfer can come out of a savings goal
+            val hasToChange = type != TransactionType.TRANSFER && changed.wallet?.isGoal == true
+            if (hasToChange) changed.copy(walletId = changed.walletChoices.firstOrNull()?.id) else changed
+        }
     }
 
     fun onAmountChanged(amount: String) =
@@ -318,7 +326,11 @@ data class EditRecurringUiState(
 ) {
     val wallet: Wallet? get() = wallets.firstOrNull { it.id == walletId }
     val destination: Wallet? get() = wallets.firstOrNull { it.id == destinationId }
-    val otherWallets: List<Wallet> get() = wallets.filterNot { it.id == walletId }
+
+    /** What the money can come out of, or go into for income. */
+    val walletChoices: List<Wallet>
+        get() = if (type == TransactionType.TRANSFER) wallets.forTransfers() else wallets.everyday()
+    val otherWallets: List<Wallet> get() = walletChoices.filterNot { it.id == walletId }
     val hasErrors: Boolean
         get() = amountError != null || categoryError != null || walletError != null ||
             destinationError != null || dateError != null

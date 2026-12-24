@@ -331,7 +331,7 @@
     <string name="restore_failed">बैकअप रीस्टोर नहीं हो सका। इस डिवाइस पर आपका डेटा नहीं बदला गया।</string>
     <string name="restore_confirm">रीस्टोर करें</string>
     <string name="restore_confirm_title">यह बैकअप रीस्टोर करें?</string>
-    <string name="restore_confirm_message">इस डिवाइस पर मौजूद आपके वॉलेट, लेन-देन, उधार, बजट, नियमित लेन-देन और कैटेगरी की जगह %1$s का बैकअप ले लेगा। इसे %2$d दिनों तक वापस लिया जा सकता है।</string>
+    <string name="restore_confirm_message">इस डिवाइस पर मौजूद आपके वॉलेट, बचत के लक्ष्य, लेन-देन, उधार, बजट, नियमित लेन-देन और कैटेगरी की जगह %1$s का बैकअप ले लेगा। इसे %2$d दिनों तक वापस लिया जा सकता है।</string>
 
     <!-- Settings -->
     <string name="settings_title">सेटिंग</string>
@@ -401,7 +401,7 @@
     <string name="backup_file_save_failed">बैकअप फ़ाइल सेव नहीं हो सकी।</string>
     <string name="backup_file_read_failed">यह फ़ाइल पढ़ी नहीं जा सकी।</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">यह फ़ाइल %1$s की है। वॉलेट: %2$d। लेन-देन: %3$d। यह इस डिवाइस पर मौजूद आपके वॉलेट, लेन-देन, उधार, बजट, नियमित लेन-देन और कैटेगरी की जगह ले लेगी। इसे %4$d दिनों तक वापस लिया जा सकता है।</string>
+    <string name="restore_file_confirm_message">यह फ़ाइल %1$s की है। वॉलेट: %2$d। लेन-देन: %3$d। यह इस डिवाइस पर मौजूद आपके वॉलेट, बचत के लक्ष्य, लेन-देन, उधार, बजट, नियमित लेन-देन और कैटेगरी की जगह ले लेगी। इसे %4$d दिनों तक वापस लिया जा सकता है।</string>
     <string name="restore_undo_title">पिछला रीस्टोर वापस लें?</string>
     <string name="restore_undo_message">%1$s को रीस्टोर करने पर इस डिवाइस का डेटा बदल गया था। पहले वाला डेटा %2$d दिनों तक रखा जाता है।</string>
     <string name="restore_undo_action">रीस्टोर वापस लें</string>
@@ -411,7 +411,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">मेरा सारा डेटा डिलीट करें?</string>
-    <string name="delete_data_message">इस डिवाइस पर ऐप का रखा सब कुछ हमेशा के लिए डिलीट हो जाएगा: आपके वॉलेट, लेन-देन, उधार, बजट, नियमित लेन-देन और आपकी बनाई कैटेगरी।</string>
+    <string name="delete_data_message">इस डिवाइस पर ऐप का रखा सब कुछ हमेशा के लिए डिलीट हो जाएगा: आपके वॉलेट, बचत के लक्ष्य, लेन-देन, उधार, बजट, नियमित लेन-देन और आपकी बनाई कैटेगरी।</string>
     <string name="delete_data_drive">मेरे Google Drive बैकअप भी डिलीट करें</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">पुष्टि करने के लिए %1$s टाइप करें</string>
@@ -617,7 +617,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">आपके डिवाइस पर</string>
-    <string name="privacy_device_text">आपके वॉलेट, लेन-देन, बजट, कैटेगरी और उधार, उनमें लिखे गए नामों के साथ, इसी डिवाइस पर एक एन्क्रिप्ट किए गए डेटाबेस में रखे जाते हैं। होम स्क्रीन का विजेट आपका कुल बैलेंस दिखाता है, जब तक ऐप लॉक चालू न हो। ऐप में कोई खाता नहीं होता और यह कभी आपका नाम नहीं पूछता।</string>
+    <string name="privacy_device_text">आपके वॉलेट, बचत के लक्ष्य, लेन-देन, बजट, कैटेगरी और उधार, उनमें लिखे गए नामों के साथ, इसी डिवाइस पर एक एन्क्रिप्ट किए गए डेटाबेस में रखे जाते हैं। होम स्क्रीन का विजेट आपका कुल बैलेंस दिखाता है, जब तक ऐप लॉक चालू न हो। ऐप में कोई खाता नहीं होता और यह कभी आपका नाम नहीं पूछता।</string>
     <string name="privacy_drive_title">Google Drive बैकअप</string>
     <string name="privacy_drive_text">सिर्फ़ तभी, जब आप Google Drive कनेक्ट करें: जब आप बैकअप लेते हैं या ऑटोमैटिक बैकअप चालू करते हैं, तो बैकअप आपके अपने Google Drive में ऐप के एक छिपे हुए फ़ोल्डर में जाते हैं। बैकअप में वह सब होता है, जो आपने दर्ज किया है। Google इसे आपके खाते के साथ रखता है। ऐप इसे एन्क्रिप्ट नहीं करता, इसलिए जो भी आपका Google खाता इस्तेमाल कर सकता है, वह इसे पढ़ सकता है। ऐप वहाँ आपकी दूसरी फ़ाइलें नहीं देख सकता। इस डिवाइस पर उसे कनेक्ट किए गए खाते का पता याद रहता है, लेकिन आपका नाम या फ़ोटो नहीं। डिसकनेक्ट करने पर ऐप वह पता भूल जाता है। बैकअप आपके Google Drive में बने रहते हैं और ऐप की अनुमति भी। आप उसे myaccount.google.com/permissions पर वापस ले सकते हैं; तब हो सकता है कि Google बैकअप डिलीट कर दे।</string>
     <string name="privacy_files_title">एक्सपोर्ट और बैकअप फ़ाइलें</string>

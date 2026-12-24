@@ -343,7 +343,7 @@
     <string name="restore_failed">تعذّرت استعادة النسخة الاحتياطية. لم تتغيّر بياناتك على هذا الجهاز.</string>
     <string name="restore_confirm">استعادة</string>
     <string name="restore_confirm_title">استعادة هذه النسخة الاحتياطية؟</string>
-    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
+    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
@@ -413,7 +413,7 @@
     <string name="backup_file_save_failed">تعذّر حفظ ملف النسخة الاحتياطية.</string>
     <string name="backup_file_read_failed">تعذّرت قراءة هذا الملف.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
+    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
     <string name="restore_undo_title">التراجع عن آخر استعادة؟</string>
     <string name="restore_undo_message">في %1$s حلّت نسخة مستعادة محل البيانات على هذا الجهاز. يُحتفظ بالبيانات السابقة لمدة %2$d أيام.</string>
     <string name="restore_undo_action">التراجع عن الاستعادة</string>
@@ -423,7 +423,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">حذف كل بياناتي؟</string>
-    <string name="delete_data_message">سيُحذف نهائيًا كل ما يحتفظ به التطبيق على هذا الجهاز: محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك الخاصة.</string>
+    <string name="delete_data_message">سيُحذف نهائيًا كل ما يحتفظ به التطبيق على هذا الجهاز: محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك الخاصة.</string>
     <string name="delete_data_drive">حذف نسخي الاحتياطية على Google Drive أيضًا</string>
     <string name="delete_data_word">حذف</string>
     <string name="delete_data_type_word">اكتب «%1$s» للتأكيد</string>
@@ -633,7 +633,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">على جهازك</string>
-    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. لا توجد حسابات في التطبيق، ولا يسألك أبدًا عن اسمك.</string>
+    <string name="privacy_device_text">تُحفظ محافظك وأهداف ادخارك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. لا توجد حسابات في التطبيق، ولا يسألك أبدًا عن اسمك.</string>
     <string name="privacy_drive_title">النسخ الاحتياطية على Google Drive</string>
     <string name="privacy_drive_text">فقط إذا ربطت Google Drive: تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. تحتوي النسخة على كل ما أدخلته. تحفظها Google مع حسابك. ولا يشفّرها التطبيق، لذا يمكن لكل من يستطيع استخدام حسابك على Google قراءتها. لا يرى التطبيق ملفاتك الأخرى هناك. ويتذكر على هذا الجهاز عنوان الحساب المرتبط، لكن ليس اسمك ولا صورتك. إذا ألغيت الربط، ينسى العنوان. وتبقى النسخ على Google Drive الخاص بك، ويبقى إذن التطبيق أيضًا. يمكنك سحبه من myaccount.google.com/permissions، وعندها قد تحذف Google النسخ.</string>
     <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>

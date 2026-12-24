@@ -43,11 +43,11 @@ class LanguageTest {
     fun choosingALanguageChangesTheAppAndCanBeTakenBack() {
         // On the first screen, or on Home when another test has set the app up before
         val english = hasText("Personal Wallet")
-        rule.waitUntilAtLeastOneExists(english, TIMEOUT_MS)
+        rule.waitFor(english, TIMEOUT_MS)
         val country = Locale.getDefault().country
 
         choose(AppLanguage.ARABIC)
-        rule.waitUntilAtLeastOneExists(hasText("المحفظة الشخصية"), TIMEOUT_MS)
+        rule.waitFor(hasText("المحفظة الشخصية"), TIMEOUT_MS)
         assertThat(AppLanguage.current()).isEqualTo(AppLanguage.ARABIC)
         // Amounts and dates go by the default locale, and the widget finds the language by itself
         assertThat(Locale.getDefault().language).isEqualTo("ar")
@@ -55,11 +55,11 @@ class LanguageTest {
         rule.waitUntil(TIMEOUT_MS) { widgetTitle() == "إجمالي الرصيد" }
 
         choose(AppLanguage.INDONESIAN)
-        rule.waitUntilDoesNotExist(hasText("المحفظة الشخصية"), TIMEOUT_MS)
+        rule.waitUntilGone(hasText("المحفظة الشخصية"), TIMEOUT_MS)
         assertThat(AppLanguage.current()).isEqualTo(AppLanguage.INDONESIAN)
 
         choose(null)
-        rule.waitUntilAtLeastOneExists(english, TIMEOUT_MS)
+        rule.waitFor(english, TIMEOUT_MS)
         assertThat(AppLanguage.current()).isNull()
     }
 

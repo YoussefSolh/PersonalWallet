@@ -100,8 +100,11 @@ data class DebtRow(
     val fromWallet: Wallet?,
     val toWallet: Wallet?
 ) {
-    /** What settling moves back, in the currency of the wallet that received the money. */
-    val amountToReturn: BigDecimal get() = debt.destinationAmount ?: debt.amount
+    /**
+     * What settling moves back, in the currency of the wallet that received the money. Once that
+     * wallet is deleted, it is what the other one gets.
+     */
+    val amountToReturn: BigDecimal get() = debt.destinationAmount?.takeIf { toWallet != null } ?: debt.amount
 
     /** How the debt's amount and [amountToReturn] are written. */
     val sentUnit: MoneyUnit get() = fromWallet?.unit ?: MoneyUnit.ofCode(debt.originalCurrency)

@@ -328,7 +328,7 @@
     <string name="restore_failed">无法恢复备份。此设备上的数据未被更改。</string>
     <string name="restore_confirm">恢复</string>
     <string name="restore_confirm_title">恢复此备份？</string>
-    <string name="restore_confirm_message">此设备上的钱包、交易、债务、预算、定期交易和分类将被替换为 %1$s 的备份。你可以在 %2$d 天内撤销此操作。</string>
+    <string name="restore_confirm_message">此设备上的钱包、储蓄目标、交易、债务、预算、定期交易和分类将被替换为 %1$s 的备份。你可以在 %2$d 天内撤销此操作。</string>
 
     <!-- Settings -->
     <string name="settings_title">设置</string>
@@ -398,7 +398,7 @@
     <string name="backup_file_save_failed">无法保存备份文件。</string>
     <string name="backup_file_read_failed">无法读取此文件。</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">此文件的备份日期为 %1$s。钱包：%2$d。交易：%3$d。它将替换此设备上的钱包、交易、债务、预算、定期交易和分类。你可以在 %4$d 天内撤销此操作。</string>
+    <string name="restore_file_confirm_message">此文件的备份日期为 %1$s。钱包：%2$d。交易：%3$d。它将替换此设备上的钱包、储蓄目标、交易、债务、预算、定期交易和分类。你可以在 %4$d 天内撤销此操作。</string>
     <string name="restore_undo_title">撤销上次恢复？</string>
     <string name="restore_undo_message">%1$s 的恢复操作替换了此设备上的数据。被替换的数据会保留 %2$d 天。</string>
     <string name="restore_undo_action">撤销恢复</string>
@@ -408,7 +408,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">删除我的所有数据？</string>
-    <string name="delete_data_message">应用保存在此设备上的所有内容都将被永久删除：你的钱包、交易、债务、预算、定期交易和自定义分类。</string>
+    <string name="delete_data_message">应用保存在此设备上的所有内容都将被永久删除：你的钱包、储蓄目标、交易、债务、预算、定期交易和自定义分类。</string>
     <string name="delete_data_drive">同时删除我的 Google 云端硬盘备份</string>
     <string name="delete_data_word">删除</string>
     <string name="delete_data_type_word">输入“%1$s”以确认</string>
@@ -613,7 +613,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">在你的设备上</string>
-    <string name="privacy_device_text">你的钱包、交易、预算、分类和债务（包括你为债务填写的姓名）保存在此设备上的加密数据库中。主屏幕小部件会显示你的总余额，除非已开启应用锁。应用没有账号，也绝不会询问你的姓名。</string>
+    <string name="privacy_device_text">你的钱包、储蓄目标、交易、预算、分类和债务（包括你为债务填写的姓名）保存在此设备上的加密数据库中。主屏幕小部件会显示你的总余额，除非已开启应用锁。应用没有账号，也绝不会询问你的姓名。</string>
     <string name="privacy_drive_title">Google 云端硬盘备份</string>
     <string name="privacy_drive_text">仅在你连接 Google 云端硬盘后：当你手动创建备份或开启自动备份时，备份会保存到你自己的 Google 云端硬盘中的隐藏应用文件夹。备份包含你输入的所有内容。Google 会将其随你的账号一起保存。应用不会对其加密，因此任何能使用你的 Google 账号的人都可以读取。应用无法查看你云端硬盘中的其他文件。在此设备上，它会记住所连接账号的地址，但不会保存你的姓名或照片。断开连接后，应用会忘记该地址。备份仍会保留在你的 Google 云端硬盘中，应用的权限也会保留。你可以在 myaccount.google.com/permissions 收回该权限，但 Google 随后可能会删除这些备份。</string>
     <string name="privacy_files_title">导出文件和备份文件</string>

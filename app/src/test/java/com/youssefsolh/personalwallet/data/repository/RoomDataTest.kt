@@ -17,15 +17,22 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.GoalLabel
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
+import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.coEvery
@@ -207,6 +214,54 @@ class RoomDataTest {
             // The data that was replaced refers to the same file
             assertThat(fileName).isEqualTo("photo.enc")
         }
+    }
+
+    @Test
+    fun `savings goals come back from a backup with their money, history and transfers`() = runBlocking {
+        val updater = WalletBalanceUpdater(wallets, currencies)
+        val add = AddTransactionUseCase(transactions, updater, runner)
+        val goals = SavingsGoalUseCase(
+            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, runner), updater, runner
+        )
+        val observe = ObserveGoalsUseCase(wallets, transactions, currencies)
+        val check = CheckBalancesUseCase(wallets, transactions, runner)
+        wallets.deleteWallet("w")
+        CreateWalletUseCase(wallets)("Cash", BigDecimal("500.00"), "USD")
+        val cash = wallets.getAllWallets().first().single().id
+        val holiday = GoalDetails(
+            GoalLabel("🏖️", "Holiday"), "EUR", BigDecimal("900.00"), date = System.currentTimeMillis() + 400L * 24 * 60 * 60 * 1000
+        )
+        val trip = goals.create(holiday.copy(alreadySaved = BigDecimal("25.50"))).getOrThrow()
+        goals.putAside(trip, cash, BigDecimal("100.00")).getOrThrow()
+        goals.takeOut(trip, cash, BigDecimal("9.00")).getOrThrow()
+        val done = goals.create(GoalDetails(GoalLabel("🚲", "Bicycle"), "USD", BigDecimal("50.00"))).getOrThrow()
+        goals.putAside(done, cash, BigDecimal("50.00")).getOrThrow()
+        recurring.insert(
+            RecurringTransaction(
+                id = "r", amount = BigDecimal("10"), type = TransactionType.TRANSFER, description = "",
+                categoryId = SystemCategories.TRANSFER, fromWalletId = cash, toWalletId = trip,
+                frequency = RecurrenceFrequency.MONTHLY, startDate = 1L
+            )
+        )
+        goals.finish(done, cash).getOrThrow()
+        val before = observe().first()
+        // Goals are data like wallets: an app that has only goals is not empty
+        assertThat(wallets.getAllWallets().first()).hasSize(3)
+
+        backups.restoreBackup(BackupFormat.decode(BackupFormat.encode(backups.createBackup().getOrThrow()))).getOrThrow()
+
+        val after = observe().first()
+        val open = after.open.single()
+        assertThat(open.id).isNotEqualTo(trip)
+        assertThat(open.symbol + open.name).isEqualTo("🏖️Holiday")
+        assertThat(open.saved.compareTo(BigDecimal("106.50"))).isEqualTo(0)
+        assertThat(open.target.compareTo(BigDecimal("900"))).isEqualTo(0)
+        assertThat(open.plan).isEqualTo(before.open.single().plan)
+        assertThat(after.putAside.compareTo(before.putAside)).isEqualTo(0)
+        assertThat(after.finished.single().name).isEqualTo("Bicycle")
+        assertThat(transactions.getTransactionsByWallet(after.finished.single().id).first()).hasSize(2)
+        assertThat(recurring.getAll().first().single().toWalletId).isEqualTo(open.id)
+        assertThat(check().getOrThrow()).isEmpty()
     }
 
     @Test

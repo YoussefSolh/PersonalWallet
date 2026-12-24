@@ -334,7 +334,7 @@
     <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
     <string name="restore_confirm">Restore</string>
     <string name="restore_confirm_title">Restore this backup?</string>
-    <string name="restore_confirm_message">Your wallets, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
+    <string name="restore_confirm_message">Your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
 
     <!-- Every language is listed by its own name, so that people find theirs whatever the app is set to -->
     <string name="language_en" translatable="false">English</string>
@@ -416,7 +416,7 @@
     <string name="backup_file_save_failed">Couldn\'t save the backup file.</string>
     <string name="backup_file_read_failed">Couldn\'t read this file.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
+    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
     <string name="restore_undo_title">Undo the last restore?</string>
     <string name="restore_undo_message">On %1$s a restore replaced the data on this device. The replaced data is kept for %2$d days.</string>
     <string name="restore_undo_action">Undo restore</string>
@@ -426,7 +426,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Delete all my data?</string>
-    <string name="delete_data_message">Everything the app keeps on this device is deleted for good: your wallets, transactions, debts, budgets, recurring transactions and own categories.</string>
+    <string name="delete_data_message">Everything the app keeps on this device is deleted for good: your wallets, savings goals, transactions, debts, budgets, recurring transactions and own categories.</string>
     <string name="delete_data_drive">Also delete my Google Drive backups</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">Type %1$s to confirm</string>
@@ -635,7 +635,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
-    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. The app has no accounts and never asks for your name.</string>
+    <string name="privacy_device_text">Your wallets, savings goals, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. The app has no accounts and never asks for your name.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
     <string name="privacy_drive_text">Only if you connect Google Drive: backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. A backup holds everything you have entered. Google stores it with your account. The app does not encrypt it, so anyone who can use your Google account can read it. The app can\'t see your other files there. On this device it remembers the address of the connected account, but not your name or photo. If you disconnect, it forgets the address. The backups stay in your Google Drive, and so does the app\'s permission. You can take it back at myaccount.google.com/permissions; Google may then delete the backups.</string>
     <string name="privacy_files_title">Exports and backup files</string>

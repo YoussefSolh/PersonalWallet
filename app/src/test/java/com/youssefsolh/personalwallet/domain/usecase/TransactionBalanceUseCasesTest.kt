@@ -40,7 +40,7 @@ class TransactionBalanceUseCasesTest {
         update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
         delete = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
         undoDelete = UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
-        settle = SettleDebtUseCase(store.transactionRepository, add, store.runner)
+        settle = SettleDebtUseCase(store.transactionRepository, store.walletRepository, add, store.runner)
     }
 
     private fun tx(
@@ -166,6 +166,10 @@ class TransactionBalanceUseCasesTest {
 
         assertBalance("100", "usd")
         assertBalance("54.35", "usd2")
+        val stored = store.transactions.getValue("t")
+        assertEquals("EUR", stored.originalCurrency)
+        assertEquals(BigDecimal("0.92"), stored.exchangeRate)
+        assertEquals(BigDecimal("54.35"), stored.amountInDefaultCurrency)
     }
 
     @Test
@@ -229,6 +233,42 @@ class TransactionBalanceUseCasesTest {
         assertBalance("100", "usd")
         assertBalance("0", "eur")
         assertTrue(store.transactions.getValue("d").debtSettled)
+    }
+
+    @Test
+    fun `settling after the receiving wallet was deleted is recorded in the currency of the debt`() = runTest {
+        store.addCurrency("KWD", "0.30715", decimals = 3)
+        store.addWallet("kwd", "20.000", "KWD")
+        store.addWallet("kwd2", "0.000", "KWD")
+        add(tx("d", TransactionType.TRANSFER, "1.250", from = "kwd", to = "kwd2", isDebt = true)).getOrThrow()
+        store.walletRepository.deleteWallet("kwd2")
+
+        settle(store.transactions.getValue("d")).getOrThrow()
+
+        assertBalance("20.000", "kwd")
+        val settlement = store.transactions.getValue(store.transactions.getValue("d").relatedTransactionId!!)
+        assertEquals("KWD", settlement.originalCurrency)
+        assertEquals(BigDecimal("1.250"), settlement.amount)
+        assertEquals(BigDecimal("0.30715"), settlement.exchangeRate)
+        assertEquals(BigDecimal("4.07"), settlement.amountInDefaultCurrency)
+    }
+
+    @Test
+    fun `an amount never gets the currency of another wallet when the one it was in is deleted`() = runTest {
+        store.addCurrency("KWD", "0.30715", decimals = 3)
+        store.addWallet("kwd", "0.000", "KWD")
+        add(tx("d", TransactionType.TRANSFER, "10.00", from = "usd", to = "kwd", isDebt = true)).getOrThrow()
+        assertEquals(BigDecimal("3.072"), store.transactions.getValue("d").destinationAmount)
+        store.walletRepository.deleteWallet("kwd")
+
+        settle(store.transactions.getValue("d")).getOrThrow()
+
+        assertBalance("100.00", "usd")
+        val settlement = store.transactions.getValue(store.transactions.getValue("d").relatedTransactionId!!)
+        // Not 3.072, which were dinars
+        assertEquals(BigDecimal("10.00"), settlement.amount)
+        assertEquals("USD", settlement.originalCurrency)
+        assertEquals(BigDecimal("10.00"), settlement.destinationAmount)
     }
 
     @Test
