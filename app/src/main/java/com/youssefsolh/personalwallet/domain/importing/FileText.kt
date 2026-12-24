@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.util.LOCKED_BACKUP_MARK
 import java.nio.charset.Charset
 
 /**
@@ -50,6 +51,7 @@ object FileText {
                 )
             }
             bytes.startsWith(0x25, 0x50, 0x44, 0x46) -> throw ImportException(ImportFailure.PDF)
+            bytes.startsWith(*LOCKED_BACKUP_MARK.map { it.code }.toIntArray()) -> throw ImportException(ImportFailure.OWN_BACKUP)
         }
     }
 

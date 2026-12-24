@@ -1,7 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">قفل النسخ الاحتياطية بكلمة مرور</string>
+    <string name="backup_lock_row_off">متوقف. كل من تصل إليه نسخة احتياطية يمكنه قراءتها.</string>
+    <string name="backup_lock_row_on">مفعّل. لا تُقرأ النسخ الاحتياطية الجديدة إلا بكلمة مرورك.</string>
+    <string name="backup_lock_row_needs_password">لا تُنشأ نسخ احتياطية جديدة. أدخل كلمة مرورك من جديد.</string>
+    <string name="backup_file_message_locked">احفظ نسخة احتياطية حيثما تريد. وتكون مقفلة بكلمة مرورك.</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">كلمة مرور النسخ الاحتياطية</string>
+    <string name="backup_password_intro">تحتوي النسخة الاحتياطية على كل ما أدخلته. ومع كلمة مرور لا يستطيع قراءتها أحد، لا Google ولا من يعثر على الملف.</string>
+    <string name="backup_password_warning">إذا نسيت كلمة المرور فلن يستطيع أحد فتح هذه النسخ، ولا حتى صانع هذا التطبيق.</string>
+    <string name="backup_password_new">كلمة المرور</string>
+    <string name="backup_password_again">كلمة المرور مرة أخرى</string>
+    <string name="backup_password_hint">%1$d أحرف على الأقل. بضع كلمات متتالية يسهل تذكرها ويصعب تخمينها.</string>
+    <string name="backup_password_hint_number">الرقم وحده يُكتشف سريعًا بالتجربة. الكلمات أكثر أمانًا.</string>
+    <string name="backup_password_keep">اكتبها واحتفظ بها في مكان غير هذا الجهاز، أو احفظها في مدير كلمات المرور لديك.</string>
+    <string name="backup_password_turn_on">قفل النسخ الجديدة</string>
+    <string name="backup_password_show">إظهار كلمة المرور</string>
+    <string name="backup_password_hide">إخفاء كلمة المرور</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">قصيرة جدًا: سيكتشفها حاسوب سريعًا بالتجربة. استخدم %1$d أحرف على الأقل.</string>
+    <string name="backup_password_too_common">هذه من أول كلمات المرور التي يجرّبها أي شخص. اختر كلمة أخرى.</string>
+    <string name="backup_password_different">كلمتا المرور غير متطابقتين.</string>
+    <string name="backup_password_save_failed">تعذّر حفظ كلمة المرور. لم يتغيّر شيء.</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">النسخ الاحتياطية الجديدة مقفلة</string>
+    <string name="backup_password_on_text">لا تُفتح إلا بكلمة مرورك، على هذا الجهاز وعلى أي جهاز آخر. وتبقى النسخ السابقة كما كانت، ويمكنك حذفها بعد إنشاء نسخة جديدة.</string>
+    <string name="backup_password_try_title">هل ما زلت تتذكرها؟</string>
+    <string name="backup_password_try_text">جرّب كلمة المرور من حين إلى آخر، فتلاحظ في الوقت المناسب إن كنت قد نسيتها.</string>
+    <string name="backup_password_try_action">التحقق من كلمة المرور</string>
+    <string name="backup_password_right">كلمة المرور صحيحة.</string>
+    <string name="backup_password_wrong">ليست هذه كلمة المرور. تحقق من الأحرف الكبيرة ومن لغة لوحة المفاتيح. وإذا لم تعد تتذكرها فاختر كلمة جديدة، حتى تُفتح نسخك القادمة على الأقل.</string>
+    <string name="backup_password_change">اختيار كلمة مرور جديدة</string>
+    <string name="backup_password_change_text">ستُفتح النسخ الجديدة بكلمة المرور الجديدة. أما النسخ الموجودة فتبقى بالكلمة القديمة، فلا تتخلّص منها.</string>
+    <string name="backup_password_change_action">استخدام الكلمة الجديدة</string>
+    <string name="backup_password_turn_off">إيقاف القفل</string>
+    <string name="backup_password_turn_off_title">إيقاف قفل النسخ الاحتياطية؟</string>
+    <string name="backup_password_turn_off_text">عندها يستطيع كل من تصل إليه نسخة جديدة قراءتها. أما النسخ المقفلة فتبقى بحاجة إلى كلمة المرور.</string>
+    <string name="backup_password_turned_on">النسخ الاحتياطية الجديدة مقفلة من الآن</string>
+    <string name="backup_password_changed">تُفتح النسخ الجديدة بكلمة المرور الجديدة</string>
+    <string name="backup_password_turned_off">لم تعد النسخ الجديدة مقفلة</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">أدخل كلمة مرورك من جديد</string>
+    <string name="backup_password_lost_text">فقد هذا الجهاز المفتاح الذي يقفل نسخك الاحتياطية. قد يحدث ذلك بعد تحديث النظام أو إصلاح الجهاز. لن تُنشأ نسخ جديدة حتى تدخل كلمة المرور.</string>
+    <string name="backup_password_lost_action">متابعة</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">هذه النسخة الاحتياطية مقفلة</string>
+    <string name="backup_unlock_text">أدخل كلمة المرور التي أُنشئت بها.</string>
+    <string name="backup_unlock_also_new">قفل النسخ الجديدة على هذا الجهاز بهذه الكلمة أيضًا</string>
+    <string name="backup_unlock_action">فتح</string>
+    <string name="backup_unlock_checking">جارٍ التحقق من كلمة المرور…</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">هل ما زلت تتذكر كلمة مرور نسخك الاحتياطية؟</string>
+    <string name="backup_password_notice_text">من دونها لا يستطيع أحد فتح نسخك. جرّبها الآن، ما دام بإمكانك اختيار كلمة جديدة.</string>
+    <string name="backup_password_notice_action">تجربتها</string>
+    <string name="backup_password_lost_notice_title">لا تُنشأ نسخ احتياطية جديدة</string>
+    <string name="backup_password_lost_notice_text">فقد هذا الجهاز المفتاح الذي يقفلها. أدخل كلمة مرور النسخ الاحتياطية من جديد.</string>
+    <string name="backup_password_lost_notice_action">إدخال كلمة المرور</string>
+
+    <!-- Errors -->
     <string name="error_backup_password_needed">هذه النسخة الاحتياطية مقفلة، ولا تُفتح إلا بكلمة مرورها.</string>
-    <string name="error_backup_wrong_password">كلمة المرور هذه لا تفتح النسخة الاحتياطية. النسخة الأقدم تبقى بكلمة المرور التي أُنشئت بها. وإذا كنت متأكدًا من صحتها، فقد يكون الملف تالفًا.</string>
+    <string name="error_backup_wrong_password">كلمة المرور هذه لا تفتح النسخة الاحتياطية. تحقق من الأحرف الكبيرة ومن لغة لوحة المفاتيح. النسخة الأقدم تبقى بكلمة المرور التي أُنشئت بها. وإذا كنت متأكدًا من صحتها، فقد يكون الملف تالفًا.</string>
     <string name="error_backup_damaged">هذه النسخة الاحتياطية تالفة ولا يمكن فتحها. جرّب نسخة أخرى.</string>
-    <string name="error_backup_lock_needs_password">لم تُنشأ نسخة احتياطية، لأن هذا الجهاز فقد المفتاح اللازم لقفلها. أدخل كلمة مرور النسخ الاحتياطية من جديد أولًا.</string>
+    <string name="error_backup_lock_needs_password">لم تُنشأ نسخة احتياطية، لأن هذا الجهاز فقد المفتاح اللازم لقفلها. أدخل أولًا كلمة مرور النسخ الاحتياطية من جديد.</string>
 </resources>

@@ -1,8 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The lock for backups: a password that only the user knows. -->
 <resources>
+    <!-- The row on the backup screen. Its second line says whether the lock is on -->
+    <string name="backup_lock_row">Lock backups with a password</string>
+    <string name="backup_lock_row_off">Off. Anyone who gets hold of a backup can read it.</string>
+    <string name="backup_lock_row_on">On. New backups can only be read with your password.</string>
+    <string name="backup_lock_row_needs_password">No new backups are being made. Enter your password again.</string>
+    <string name="backup_file_message_locked">Save a backup wherever you like. It is locked with your password.</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">Backup password</string>
+    <string name="backup_password_intro">A backup holds everything you have entered. With a password, neither Google nor anyone who finds the file can read it.</string>
+    <string name="backup_password_warning">If you forget the password, nobody can open these backups, not even the maker of this app.</string>
+    <string name="backup_password_new">Password</string>
+    <string name="backup_password_again">Password again</string>
+    <string name="backup_password_hint">At least %1$d characters. A few words in a row are easy to remember and hard to guess.</string>
+    <string name="backup_password_hint_number">A number alone is quickly found by trying. Words are safer.</string>
+    <string name="backup_password_keep">Write it down and keep it somewhere other than on this device, or save it in your password manager.</string>
+    <string name="backup_password_turn_on">Lock new backups</string>
+    <string name="backup_password_show">Show password</string>
+    <string name="backup_password_hide">Hide password</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">Too short: a computer would soon find it by trying. Use at least %1$d characters.</string>
+    <string name="backup_password_too_common">This is one of the first passwords anyone would try. Choose another one.</string>
+    <string name="backup_password_different">The two passwords are not the same.</string>
+    <string name="backup_password_save_failed">Couldn\'t save the password. Nothing has changed.</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">New backups are locked</string>
+    <string name="backup_password_on_text">They open only with your password, on this device and on any other. Backups from before stay as they were. Once there is a new one, you can delete them.</string>
+    <string name="backup_password_try_title">Do you still know it?</string>
+    <string name="backup_password_try_text">Try the password now and then. That way you notice in time if you have forgotten it.</string>
+    <string name="backup_password_try_action">Check password</string>
+    <string name="backup_password_right">That\'s the right password.</string>
+    <string name="backup_password_wrong">That\'s not the password. Check capital letters and the language of the keyboard. If you no longer know it, choose a new one, so that at least your next backups can be opened.</string>
+    <string name="backup_password_change">Choose a new password</string>
+    <string name="backup_password_change_text">New backups will open with the new password. Those you already have keep the old one, so don\'t throw it away.</string>
+    <string name="backup_password_change_action">Use the new password</string>
+    <string name="backup_password_turn_off">Turn off the lock</string>
+    <string name="backup_password_turn_off_title">Turn off the lock for backups?</string>
+    <string name="backup_password_turn_off_text">Anyone who gets hold of a new backup can then read it. The locked ones still need the password.</string>
+    <string name="backup_password_turned_on">New backups are locked from now on</string>
+    <string name="backup_password_changed">New backups open with the new password</string>
+    <string name="backup_password_turned_off">New backups are no longer locked</string>
+
+    <!-- The same screen, when the phone has lost the key. The user has to enter the password again -->
+    <string name="backup_password_lost_title">Enter your password again</string>
+    <string name="backup_password_lost_text">This device has lost the key that locks your backups. That can happen after a system update or a repair. No new backups are made until you enter the password.</string>
+    <string name="backup_password_lost_action">Continue</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">This backup is locked</string>
+    <string name="backup_unlock_text">Enter the password it was made with.</string>
+    <string name="backup_unlock_also_new">Also lock new backups on this device with this password</string>
+    <string name="backup_unlock_action">Open</string>
+    <string name="backup_unlock_checking">Checking the password…</string>
+
+    <!-- On Home. After some time, and when the phone has lost the key -->
+    <string name="backup_password_notice_title">Do you still know your backup password?</string>
+    <string name="backup_password_notice_text">Without it, nobody can open your backups. Try it now, while you can still choose a new one.</string>
+    <string name="backup_password_notice_action">Try it</string>
+    <string name="backup_password_lost_notice_title">No new backups are being made</string>
+    <string name="backup_password_lost_notice_text">This device has lost the key that locks them. Enter your backup password again.</string>
+    <string name="backup_password_lost_notice_action">Enter password</string>
+
+    <!-- Errors -->
     <string name="error_backup_password_needed">This backup is locked. It opens with its password.</string>
-    <string name="error_backup_wrong_password">This password doesn\'t open the backup. An older backup keeps the password it was made with. If you\'re sure it\'s right, the file may be damaged.</string>
+    <string name="error_backup_wrong_password">This password doesn\'t open the backup. Check capital letters and the language of the keyboard. An older backup keeps the password it was made with. If you\'re sure it\'s right, the file may be damaged.</string>
     <string name="error_backup_damaged">This backup is damaged and can\'t be opened. Try another one.</string>
     <string name="error_backup_lock_needs_password">No backup was made, because this device has lost the key for locking it. Enter your backup password again first.</string>
 </resources>
