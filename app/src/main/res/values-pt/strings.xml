@@ -38,9 +38,9 @@
     <string name="error_debt_settled_delete">Esta dívida já foi quitada. Apague a quitação primeiro.</string>
     <string name="error_debt_settled_edit">Esta dívida já foi quitada. Apague a quitação antes de mudar o valor, o tipo ou as carteiras.</string>
     <string name="error_settlement_edit">Esta transferência quita uma dívida. Em vez de mudar o valor, o tipo ou as carteiras, apague-a e quite a dívida de novo.</string>
-    <string name="error_currency_in_use">Esta moeda ainda é usada por uma carteira, um orçamento ou uma dívida e não pode ser apagada.</string>
-    <string name="error_currency_not_deletable">Esta moeda não pode ser apagada.</string>
-    <string name="error_currency_no_rate">Esta moeda não tem taxa de câmbio.</string>
+    <string name="error_currency_in_use">Esta moeda ainda é usada por uma carteira, uma meta de poupança, um orçamento ou uma dívida e não pode ser apagada.</string>
+    <string name="error_currency_not_deletable">Esta é sua moeda padrão. Primeiro torne outra moeda padrão.</string>
+    <string name="error_currency_no_rate">Esta moeda ainda não tem taxa de câmbio. Primeiro digite uma taxa e depois torne a moeda padrão.</string>
     <string name="error_not_a_backup_file">Este arquivo não é um backup do Carteira Pessoal.</string>
     <string name="error_nothing_to_undo">Os dados de antes da restauração não estão mais guardados.</string>
     <string name="error_undo_not_possible">Não é mais possível desfazer porque a dívida mudou.</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">O Carteira Pessoal não conseguiu abrir os dados</string>
-    <string name="recovery_title">Não foi possível desbloquear os dados das carteiras</string>
-    <string name="recovery_message">Não foi possível descriptografar neste dispositivo os dados salvos das suas carteiras, por isso o app começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup no Google Drive, restaure-o em Ajustes.</string>
+    <string name="recovery_title">Não foi possível abrir seus dados</string>
+    <string name="recovery_message">O app não consegue ler os dados salvos neste dispositivo, por isso começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup, pode restaurá-lo na próxima tela.</string>
     <string name="lock_title">O Carteira Pessoal está bloqueado</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_unavailable">O bloqueio do app usa o bloqueio de tela deste dispositivo, que não está mais configurado. Configure um PIN, padrão, senha ou impressão digital para abrir o app.</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">Saldo total</string>
-    <string name="dashboard_total_balance_in">Em %1$s, pelas taxas atuais</string>
+    <string name="dashboard_total_balance_in">Em %1$s, pelas taxas de câmbio salvas</string>
     <string name="dashboard_wallets">Carteiras</string>
     <string name="dashboard_add_wallet">Adicionar carteira</string>
     <string name="dashboard_empty_title">Nenhuma carteira ainda</string>
-    <string name="dashboard_empty_message">Crie sua primeira carteira para começar a acompanhar seu dinheiro.</string>
+    <string name="dashboard_empty_message">Adicione sua primeira carteira, como seu dinheiro ou uma conta bancária.</string>
     <string name="dashboard_load_failed">Não foi possível carregar suas carteiras.</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -132,9 +132,9 @@
     <string name="action_save_changes">Salvar alterações</string>
     <string name="state_saving">Salvando</string>
     <string name="filter_all">Tudo</string>
-    <string name="wallet_select">Selecionar carteira</string>
+    <string name="wallet_select">Escolha uma carteira</string>
     <string name="wallet_balance_value">Saldo: %1$s</string>
-    <string name="currency_select">Selecionar moeda</string>
+    <string name="currency_select">Escolha uma moeda</string>
     <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
     <string name="currency_option">%1$s (%2$s) – %3$s</string>
 
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">Uma alteração é registrada como ajuste de saldo.</string>
     <string name="wallet_currency_label">Moeda</string>
     <string name="wallet_currency_locked_hint">Não pode ser mudada porque esta carteira tem transações.</string>
-    <string name="add_wallet_submit">Criar carteira</string>
+    <string name="add_wallet_submit">Adicionar carteira</string>
     <string name="error_wallet_name_required">Digite um nome para a carteira.</string>
     <string name="error_wallet_name_short">Use pelo menos %1$d caracteres.</string>
     <string name="error_currency_required">Escolha uma moeda.</string>
@@ -176,13 +176,13 @@
     <string name="cd_close_search">Fechar busca</string>
     <string name="cd_clear_search">Limpar busca</string>
     <plurals name="wallet_filters_active">
-        <item quantity="one">Filtrar, %1$d ativo</item>
-        <item quantity="many">Filtrar, %1$d ativos</item>
-        <item quantity="other">Filtrar, %1$d ativos</item>
+        <item quantity="one">Filtrar, %1$d filtro ativo</item>
+        <item quantity="many">Filtrar, %1$d filtros ativos</item>
+        <item quantity="other">Filtrar, %1$d filtros ativos</item>
     </plurals>
     <string name="wallet_menu_transfer">Transferir dinheiro</string>
     <string name="wallet_menu_edit">Editar carteira</string>
-    <string name="wallet_menu_export">Exportar para CSV</string>
+    <string name="wallet_menu_export">Exportar transações</string>
     <string name="wallet_menu_delete">Apagar carteira</string>
     <string name="wallet_empty_title">Nenhuma transação ainda</string>
     <string name="wallet_empty_message">Adicione sua primeira receita ou despesa para começar a acompanhar esta carteira.</string>
@@ -209,7 +209,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Exportar transações</string>
-    <string name="export_message">Cria um arquivo CSV com as transações exibidas, que você pode abrir em uma planilha. A versão detalhada inclui também a hora, a moeda e o ID da transação.</string>
+    <string name="export_message">Cria uma tabela (um arquivo CSV) com as transações exibidas, que você pode abrir em uma planilha. A versão detalhada inclui também a hora, a moeda e um código para cada transação.</string>
     <string name="export_basic">Básica</string>
     <string name="export_detailed">Detalhada</string>
     <string name="export_nothing">Não há transações para exportar.</string>
@@ -223,7 +223,7 @@
     <string name="transaction_type_label">Tipo</string>
     <string name="transaction_amount_label">Valor</string>
     <string name="transaction_category_label">Categoria</string>
-    <string name="transaction_category_select">Selecionar categoria</string>
+    <string name="transaction_category_select">Escolha uma categoria</string>
     <string name="transaction_category_dialog_title">Escolha uma categoria</string>
     <string name="transaction_category_add">Adicionar nova categoria</string>
     <string name="transaction_category_none">Ainda não há categorias deste tipo.</string>
@@ -251,7 +251,7 @@
     <string name="transfer_overdraw_warning">O valor é maior que o saldo da carteira (%1$s). O saldo ficará negativo.</string>
     <string name="transfer_description_hint">Por exemplo: Poupança do mês</string>
     <string name="transfer_debt_title">Marcar como dívida</string>
-    <string name="transfer_debt_message">Registre esta transferência como uma dívida para quitar depois.</string>
+    <string name="transfer_debt_message">Para dinheiro que você quer devolver depois. Ele aparece em “Dívidas”.</string>
     <string name="transfer_submit">Transferir</string>
     <string name="transfer_need_two_wallets_title">Você precisa de duas carteiras</string>
     <string name="transfer_need_two_wallets_message">Adicione outra carteira para mover dinheiro entre elas.</string>
@@ -266,7 +266,7 @@
     <string name="reports_period_custom">Datas</string>
     <string name="cd_reports_previous">Período anterior</string>
     <string name="cd_reports_next">Próximo período</string>
-    <string name="reports_net">Resultado</string>
+    <string name="reports_net">Receitas menos despesas</string>
     <string name="reports_income">Receitas</string>
     <string name="reports_expenses">Despesas</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -295,7 +295,7 @@
     </plurals>
     <string name="reports_empty_title">Nada neste período</string>
     <string name="reports_empty_message">As receitas e despesas com data neste período vão aparecer aqui.</string>
-    <string name="reports_converted_note">Os valores em outras moedas são convertidos para %1$s pelas taxas de câmbio de hoje.</string>
+    <string name="reports_converted_note">Os valores em outras moedas são convertidos para %1$s pelas taxas de câmbio salvas.</string>
     <string name="reports_load_failed">Não foi possível carregar o relatório.</string>
     <string name="chart_axis_thousands">%1$s mil</string>
     <string name="chart_axis_millions">%1$s mi</string>
@@ -344,7 +344,7 @@
     <string name="settings_categories">Categorias</string>
     <string name="settings_categories_hint">Adicione e altere suas próprias categorias</string>
     <string name="settings_currencies">Moedas</string>
-    <string name="settings_currencies_default">Padrão: %1$s. Taxas de câmbio</string>
+    <string name="settings_currencies_default">Padrão: %1$s · Taxas de câmbio</string>
     <string name="settings_currencies_hint">Moeda padrão e taxas de câmbio</string>
     <string name="settings_backup">Backup e restauração</string>
     <string name="settings_backup_auto_failed">O último backup automático não funcionou</string>
@@ -400,7 +400,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Apagar todos os meus dados?</string>
-    <string name="delete_data_message">Tudo o que o app guarda neste dispositivo será apagado para sempre: suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias próprias.</string>
+    <string name="delete_data_message">Tudo o que o app guarda neste dispositivo será apagado para sempre: suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes, categorias próprias e as fotos que você adicionou.</string>
     <string name="delete_data_drive">Apagar também meus backups do Google Drive</string>
     <string name="delete_data_word">APAGAR</string>
     <string name="delete_data_type_word">Digite %1$s para confirmar</string>
@@ -427,7 +427,7 @@
     <string name="category_icon_choose">Escolha um ícone</string>
     <string name="category_color_label">Cor</string>
     <string name="category_color_choose">Escolha uma cor</string>
-    <string name="category_submit">Criar categoria</string>
+    <string name="category_submit">Adicionar categoria</string>
     <string name="error_category_name_required">Digite um nome para a categoria.</string>
     <string name="category_save_failed">Não foi possível salvar a categoria.</string>
     <string name="category_load_failed">Não foi possível carregar esta categoria.</string>
@@ -466,7 +466,7 @@
     <string name="currency_default_changed">%1$s agora é a moeda padrão</string>
     <string name="currency_default_failed">Não foi possível mudar a moeda padrão.</string>
     <string name="currency_delete_title">Apagar %1$s?</string>
-    <string name="currency_delete_message">Se uma carteira, um orçamento ou uma dívida usar esta moeda, ela não pode ser apagada.</string>
+    <string name="currency_delete_message">Se uma carteira, uma meta de poupança, um orçamento ou uma dívida usar esta moeda, ela não pode ser apagada.</string>
     <string name="currency_deleted">Moeda %1$s apagada</string>
     <string name="currency_delete_failed">Não foi possível apagar a moeda.</string>
     <string name="currency_add_title">Adicionar moeda</string>
@@ -479,7 +479,7 @@
     <string name="currency_symbol_hint">Por exemplo: £</string>
     <string name="currency_rate_label">Taxa de câmbio para %2$d %1$s</string>
     <string name="currency_rate_hint">Quanto desta moeda você recebe por uma unidade da sua moeda padrão.</string>
-    <string name="currency_default_rate_hint">Esta é sua moeda padrão. As taxas das outras moedas são definidas em relação a ela.</string>
+    <string name="currency_default_rate_hint">Esta é sua moeda padrão. Ela não precisa de taxa de câmbio, porque as outras são comparadas com ela.</string>
     <string name="rates_auto_title">Atualizar taxas todos os dias</string>
     <string name="rates_auto_message">Quando você abre o app. As taxas que você mesmo define nunca são alteradas.</string>
     <string name="rates_last_update">Última atualização: %1$s</string>
@@ -573,12 +573,16 @@
     <!-- Recurring transactions -->
     <string name="recurring_empty_title">Nada se repete ainda</string>
     <string name="recurring_load_failed">Não foi possível carregar suas transações recorrentes.</string>
-    <string name="recurring_add">Adicionar recorrente</string>
+    <string name="recurring_add">Adicionar transação recorrente</string>
     <string name="recurring_backlog_title">Adicionar transações passadas?</string>
-    <string name="recurring_backlog_message">A data escolhida já passou. Transações que serão adicionadas agora pelas datas desde então: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">A data escolhida já passou, por isso %1$d transação é adicionada agora.</item>
+        <item quantity="many">A data escolhida já passou, por isso %1$d de transações são adicionadas agora, uma para cada data desde então.</item>
+        <item quantity="other">A data escolhida já passou, por isso %1$d transações são adicionadas agora, uma para cada data desde então.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Adicionar</string>
-    <string name="recurring_edit">Editar recorrente</string>
-    <string name="recurring_submit">Criar</string>
+    <string name="recurring_edit">Editar transação recorrente</string>
+    <string name="recurring_submit">Adicionar</string>
     <string name="recurring_description_hint">Por exemplo: Aluguel</string>
     <string name="recurring_frequency_label">Repetição</string>
     <string name="recurring_first_label">Primeira data</string>
@@ -586,8 +590,8 @@
     <string name="recurring_next">Próxima: %1$s</string>
     <string name="recurring_paused">Pausada</string>
     <string name="recurring_pause">Pausar</string>
-    <string name="recurring_delete_title">Parar de repetir esta transação?</string>
-    <string name="recurring_delete_message">As transações que já foram adicionadas continuam.</string>
+    <string name="recurring_delete_title">Apagar esta transação recorrente?</string>
+    <string name="recurring_delete_message">Ela para de se repetir. As transações que já foram adicionadas continuam.</string>
     <string name="recurring_save_failed">Não foi possível salvar a transação recorrente.</string>
     <string name="recurring_delete_failed">Não foi possível apagar a transação recorrente.</string>
     <string name="error_wallet_required">Escolha uma carteira.</string>

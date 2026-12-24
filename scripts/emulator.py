@@ -156,6 +156,36 @@ def start():
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 
 
+def android_version():
+    return int(adb("shell", "getprop", "ro.build.version.sdk"))
+
+
+def set_language(tag):
+    """As in the system's settings, from Android 13 on. Without a tag the app follows the device again."""
+    adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", tag)
+
+
+def computed():
+    """How long the app has computed so far, in hundredths of a second."""
+    pid = adb("shell", "pidof", PACKAGE).split()[0]
+    # The name of the process stands in brackets and may contain blanks
+    fields = adb("shell", "cat", f"/proc/{pid}/stat").rsplit(")", 1)[1].split()
+    return int(fields[11]) + int(fields[12])
+
+
+def comes_to_rest():
+    """While nothing happens, the app must have nothing to do: drawing the same screen again and again empties the battery."""
+    share = 1.0
+    for _ in range(6):
+        time.sleep(2)
+        before = computed()
+        time.sleep(3)
+        share = (computed() - before) / 300
+        if share < 0.1:
+            return
+    raise RuntimeError(f"Nothing happens, but the app keeps {share:.0%} of a processor busy. On screen: {labels()}")
+
+
 def close_app():
     """As when Android needs the memory: the app has no say in it."""
     adb("shell", "am", "force-stop", PACKAGE)

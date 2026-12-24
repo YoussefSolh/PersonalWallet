@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">أهداف الادخار</string>
-    <string name="goals_show_all">كل أهداف الادخار</string>
     <string name="goals_put_aside">المبلغ المدّخر</string>
     <string name="goals_empty_title">لا توجد أهداف ادخار بعد</string>
     <string name="goals_empty_message">ادّخر لعطلة أو لهاتف جديد أو لوقت الحاجة. يبقى المبلغ ضمن إجمالي رصيدك، لكنه منفصل عن محافظك اليومية.</string>
@@ -60,10 +59,11 @@
     <string name="goal_money_failed">تعذّر نقل المبلغ.</string>
     <string name="goal_regular_title">التحويل المتكرر</string>
     <string name="goal_regular_add">إعداد تحويل متكرر</string>
-    <string name="goal_regular_note">يُنقل المبلغ في كل موعد عند فتح التطبيق في المرة التالية.</string>
+    <string name="goal_regular_note">يُنقل المبلغ تلقائيًا في كل موعد.</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">بمبلغ %1$s في كل مرة تصل إلى الهدف حتى %2$s.</string>
+    <string name="goal_regular_no_rate">لا يوجد سعر صرف بين هاتين العملتين. حدّد سعرًا أولًا في الإعدادات ضمن «العملات».</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">إنهاء الهدف</string>
@@ -84,14 +84,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">إضافة هدف</string>
     <string name="goal_edit">تعديل الهدف</string>
-    <string name="goal_submit">إنشاء الهدف</string>
+    <string name="goal_submit">إضافة الهدف</string>
     <string name="goal_name_label">الاسم</string>
     <string name="goal_name_hint">مثال: عطلة</string>
-    <string name="goal_symbol_choose">اختر رمزًا</string>
+    <string name="goal_symbol_choose">اختر أيقونة</string>
     <string name="goal_symbol_own">أو اكتب رمزًا تعبيريًا</string>
     <string name="goal_target_label">المبلغ المطلوب</string>
     <string name="goal_currency_locked">لا يمكن تغييرها لأن لهذا الهدف تحويلات.</string>
-    <string name="goal_currency_no_rate">لا يوجد سعر صرف لهذه العملة، لذلك لا يُحسب الهدف في الإجمالي. يمكنك تحديد السعر في الإعدادات.</string>
+    <string name="goal_currency_no_rate">لا يوجد سعر صرف لهذه العملة، لذلك لا يُحسب الهدف في الإجمالي. يمكنك تحديد سعر في الإعدادات ضمن «العملات».</string>
     <string name="goal_date_label">الموعد (اختياري)</string>
     <string name="goal_date_none">بلا تاريخ</string>
     <string name="goal_date_remove">إزالة التاريخ</string>

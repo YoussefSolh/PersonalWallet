@@ -92,7 +92,7 @@
     <string name="import_wallet_which">是哪个钱包？</string>
     <string name="import_wallet_new">新钱包“%1$s”</string>
     <string name="import_wallet_existing">你的钱包“%1$s”</string>
-    <string name="import_wallet_create">新建钱包</string>
+    <string name="import_wallet_create">添加新钱包</string>
     <string name="import_left_out">不添加</string>
     <string name="import_leave_out_transactions">不添加这些交易</string>
     <string name="import_balance_today">今天的余额</string>
@@ -109,7 +109,7 @@
     <string name="import_category_goes">归入“%1$s”</string>
     <string name="import_category_new">新分类</string>
     <string name="import_category_new_in">新分类，属于“%1$s”</string>
-    <string name="import_category_create">新建分类</string>
+    <string name="import_category_create">添加新分类</string>
     <string name="import_currencies_title">新货币</string>
     <string name="import_currencies_message">应用会添加 %1$s，但没有汇率。在“设置”的“货币”中设置汇率之前，总额不会计入这些金额。</string>
     <plurals name="import_known_title">

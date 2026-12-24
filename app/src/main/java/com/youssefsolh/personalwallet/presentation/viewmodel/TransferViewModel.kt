@@ -22,6 +22,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,11 +47,25 @@ class TransferViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val currencyRepository: CurrencyRepository,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TransferUiState())
     val uiState: StateFlow<TransferUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isSaved }?.let {
+            mapOf(
+                "from" to it.fromWalletId,
+                "to" to it.toWalletId,
+                "amount" to it.amount,
+                "received" to it.receivedInput,
+                "description" to it.description,
+                "debt" to it.isDebt.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private var started = false
 
@@ -58,30 +73,16 @@ class TransferViewModel @Inject constructor(
     fun start(fromWalletId: String?) {
         if (started) return
         started = true
-        val form = savedState.keptForm()
-        _uiState.update {
-            if (form == null) {
-                it.copy(fromWalletId = fromWalletId)
-            } else {
+        form.filledIn { _uiState.update { it.copy(fromWalletId = fromWalletId) } }
+        form.kept()?.let { kept ->
+            _uiState.update {
                 it.copy(
-                    fromWalletId = form["from"],
-                    toWalletId = form["to"],
-                    amount = form["amount"].orEmpty(),
-                    receivedInput = form["received"],
-                    description = form["description"].orEmpty(),
-                    isDebt = form["debt"].toBoolean()
-                )
-            }
-        }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isSaved }?.let {
-                mapOf(
-                    "from" to it.fromWalletId,
-                    "to" to it.toWalletId,
-                    "amount" to it.amount,
-                    "received" to it.receivedInput,
-                    "description" to it.description,
-                    "debt" to it.isDebt.toString()
+                    fromWalletId = kept["from"],
+                    toWalletId = kept["to"],
+                    amount = kept["amount"].orEmpty(),
+                    receivedInput = kept["received"],
+                    description = kept["description"].orEmpty(),
+                    isDebt = kept["debt"].toBoolean()
                 )
             }
         }

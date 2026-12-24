@@ -2,10 +2,9 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Savings goals</string>
-    <string name="goals_show_all">All savings goals</string>
     <string name="goals_put_aside">Put aside</string>
     <string name="goals_empty_title">No savings goals yet</string>
-    <string name="goals_empty_message">Put money aside for a holiday, a new phone or a rainy day. It still counts in your total, but it is kept apart from your everyday wallets.</string>
+    <string name="goals_empty_message">Put money aside for a trip, a new phone or a rainy day. It still counts in your total, but it is kept apart from your everyday wallets.</string>
     <string name="goals_load_failed">Couldn\'t load your savings goals.</string>
     <plurals name="goals_show_finished">
         <item quantity="one">Show %1$d finished goal</item>
@@ -37,9 +36,9 @@
     <!-- One goal -->
     <string name="goal_put_aside">Put money aside</string>
     <string name="goal_take_out">Take money out</string>
-    <string name="goal_reached_title">You have it all together</string>
+    <string name="goal_reached_title">The whole amount is there</string>
     <string name="goal_reached_message">Leave the money here for as long as you like. When you need it, finish the goal and move the money into a wallet.</string>
-    <string name="goal_regular_goes_on">The recurring transfer goes on until you pause it.</string>
+    <string name="goal_regular_goes_on">The recurring transfer continues until you pause it.</string>
     <string name="goal_finished_message">This goal is finished. You can still look at its history here.</string>
     <string name="goal_history">History</string>
     <string name="goal_history_empty">Nothing put aside yet.</string>
@@ -56,10 +55,11 @@
     <string name="goal_money_failed">Couldn\'t move the money.</string>
     <string name="goal_regular_title">Recurring transfer</string>
     <string name="goal_regular_add">Set up a recurring transfer</string>
-    <string name="goal_regular_note">The money is moved on each of these days, the next time you open the app.</string>
+    <string name="goal_regular_note">The money is moved by itself on each of these days.</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">With %1$s each time you get there by %2$s.</string>
+    <string name="goal_regular_no_rate">There is no exchange rate between these currencies. Set one in Settings under “Currencies” first.</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">Finish goal</string>
@@ -80,14 +80,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">Add goal</string>
     <string name="goal_edit">Edit goal</string>
-    <string name="goal_submit">Create goal</string>
+    <string name="goal_submit">Add goal</string>
     <string name="goal_name_label">Name</string>
-    <string name="goal_name_hint">For example: Holiday</string>
-    <string name="goal_symbol_choose">Choose a symbol</string>
+    <string name="goal_name_hint">For example: Trip</string>
+    <string name="goal_symbol_choose">Choose an icon</string>
     <string name="goal_symbol_own">Or type an emoji</string>
     <string name="goal_target_label">Amount to reach</string>
     <string name="goal_currency_locked">Can\'t be changed because this goal has transfers.</string>
-    <string name="goal_currency_no_rate">This currency has no exchange rate, so the goal is left out of the total. You can set one in Settings.</string>
+    <string name="goal_currency_no_rate">This currency has no exchange rate, so the goal is left out of the total. You can set one in Settings under “Currencies”.</string>
     <string name="goal_date_label">By when (optional)</string>
     <string name="goal_date_none">No date</string>
     <string name="goal_date_remove">Remove date</string>

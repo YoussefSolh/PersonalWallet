@@ -12,7 +12,7 @@
     <string name="home_put_aside">इसमें से %1$s अलग रखे हैं</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">आपकी पसंद के अनुसार गिने नहीं गए: %1$s</string>
+    <string name="home_not_counted">आपकी पसंद के अनुसार कुल में शामिल नहीं: %1$s</string>
     <string name="home_set_rate">एक्सचेंज रेट सेट करें</string>
     <string name="home_spent_this_month">इस महीने का खर्च</string>
 
@@ -27,6 +27,10 @@
     <string name="home_latest">हाल के लेन-देन</string>
     <string name="home_first_title">अपना पहला खर्च लिखें</string>
     <string name="home_first_message">बस रकम और यह लिखें कि पैसे किस चीज़ पर खर्च हुए। कुछ दिन बाद आप यहाँ देख पाएँगे कि आपका पैसा कहाँ जाता है।</string>
+    <string name="home_first_balance">अभी कितने पैसे हैं, यह डालें</string>
+    <string name="notice_below_zero_title">“%1$s” का बैलेंस शून्य से नीचे है</string>
+    <string name="notice_below_zero_text">अगर पहले लेन-देन से पहले इसमें पैसे थे, तो लिखें कि अभी कितने हैं।</string>
+    <string name="notice_below_zero_action">बैलेंस डालें</string>
     <string name="cd_notice_close">यह सूचना बंद करें</string>
 
     <!-- Whether a wallet counts in the total balance -->

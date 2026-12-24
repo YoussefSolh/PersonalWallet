@@ -22,10 +22,10 @@
     <string name="budget_period_two_weeks">Deux semaines</string>
     <!-- The period that is going on. %1$s is a stretch of days -->
     <string name="budget_period_now">Actuellement : %1$s</string>
-    <string name="budget_period_month_hint">Le jour où commence votre mois se trouve dans les Paramètres.</string>
+    <string name="budget_period_month_hint">Vous pouvez changer le jour où commence votre mois dans les Paramètres.</string>
     <string name="budget_start_label">Les deux semaines commencent le</string>
     <string name="budget_carry_title">Reporter le reste</string>
-    <string name="budget_carry_message">Ce qui reste, ou a été dépensé en trop, passe à la période suivante ; quand vous modifiez le budget, le calcul recommence.</string>
+    <string name="budget_carry_message">Ce qui reste à la fin s\'ajoute à la période suivante, et ce qui est dépensé en trop en est retiré. Le calcul recommence quand vous modifiez le budget.</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="one">%1$d jour restant, %2$s par jour</item>
@@ -45,7 +45,7 @@
     <string name="budget_delete_message">Vos transactions sont conservées.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
-    <string name="bills_title">Factures et récurrences</string>
+    <string name="bills_title">Factures et transactions récurrentes</string>
     <string name="bills_none_message">Ajoutez une seule fois un loyer, un salaire ou un abonnement. L\'application l\'ajoute à chaque échéance, ou vous demande d\'abord.</string>
     <string name="bills_due">À traiter</string>
     <string name="bills_next">À venir</string>
@@ -152,7 +152,7 @@
     <string name="notice_bills_title">Factures à traiter : %1$d</string>
     <string name="notice_bills_text">La plus ancienne depuis le %1$s</string>
     <string name="notice_bill_action">Ajouter ou ignorer</string>
-    <string name="notice_bills_action">Afficher</string>
+    <string name="notice_bills_action">Voir</string>
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>

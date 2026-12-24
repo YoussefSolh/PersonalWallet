@@ -66,7 +66,7 @@ class CurrencyPickerTest {
     fun `the search field is ready to type in, and the currencies of the app are at the top`() {
         open()
         search.assertIsFocused()
-        rule.onNodeWithText("In the app").assertIsDisplayed()
+        rule.onNodeWithText("Your currencies").assertIsDisplayed()
         // By its name in the language of the app, not the one it was added with
         rule.onNode(hasText("Egyptian Pound") and isSelectable()).assertIsDisplayed().assertIsSelected()
         rule.onNodeWithText("Bonus points").assertIsDisplayed()
@@ -120,6 +120,6 @@ class CurrencyPickerTest {
         restoration.emulateSavedInstanceStateRestore()
         rule.onNodeWithText("Japanese Yen").assertIsDisplayed()
         rule.onNodeWithContentDescription("Clear search").performClick()
-        rule.onAllNodesWithText("In the app").assertCountEquals(1)
+        rule.onAllNodesWithText("Your currencies").assertCountEquals(1)
     }
 }

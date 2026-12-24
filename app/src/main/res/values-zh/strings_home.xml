@@ -12,7 +12,7 @@
     <string name="home_put_aside">其中已存 %1$s</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">按你的选择未计入：%1$s</string>
+    <string name="home_not_counted">按你的选择未计入总额：%1$s</string>
     <string name="home_set_rate">设置汇率</string>
     <string name="home_spent_this_month">本月支出</string>
 
@@ -20,13 +20,17 @@
     <string name="home_spent_more">比上月同期多 %1$s</string>
     <string name="home_spent_less">比上月同期少 %1$s</string>
     <string name="home_spent_same">与上月同期持平</string>
-    <string name="home_upcoming">未来 7 天到期</string>
+    <string name="home_upcoming">未来 7 天</string>
 
     <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
     <string name="home_upcoming_waiting">%1$s，尚未添加</string>
     <string name="home_latest">最近交易</string>
     <string name="home_first_title">记下第一笔支出</string>
     <string name="home_first_message">只需填写金额和用途。几天后，你就能在这里看到钱花到哪里去了。</string>
+    <string name="home_first_balance">输入你现在有多少钱</string>
+    <string name="notice_below_zero_title">“%1$s”的余额低于零</string>
+    <string name="notice_below_zero_text">如果在第一笔交易之前里面就有钱，请输入现在的余额。</string>
+    <string name="notice_below_zero_action">输入余额</string>
     <string name="cd_notice_close">关闭此提示</string>
 
     <!-- Whether a wallet counts in the total balance -->
