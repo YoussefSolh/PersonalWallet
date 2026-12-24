@@ -77,6 +77,30 @@ class MoneyParserTest {
     @Test fun `zero allowed when asked`() { assertThat(ok("0", allowZero = true)).isEqualTo(BigDecimal("0.00")) }
     @Test fun `negative rejected by default`() { assertThat(error("-5")).isEqualTo(MoneyParser.Reason.NOT_POSITIVE) }
     @Test fun `negative allowed when asked`() { assertThat(ok("-5.25", allowNegative = true)).isEqualTo(BigDecimal("-5.25")) }
+    @Test fun `an amount has at most fifteen digits before the decimal point`() {
+        assertThat(ok("999999999999999.99")).isEqualTo(BigDecimal("999999999999999.99"))
+        assertThat(ok("999,999,999,999,999.99")).isEqualTo(BigDecimal("999999999999999.99"))
+        assertThat(ok("-999999999999999", allowNegative = true)).isEqualTo(BigDecimal("-999999999999999.00"))
+        for (text in listOf("1000000000000000", "1,000,000,000,000,000", "1.000.000.000.000.000,00", "9999999999999999.5")) {
+            assertThat(error(text)).isEqualTo(MoneyParser.Reason.TOO_LARGE)
+        }
+        assertThat(error("-1000000000000000", allowNegative = true)).isEqualTo(MoneyParser.Reason.TOO_LARGE)
+        // Zeros in front are not digits of the number
+        assertThat(ok("0000000000000000000012")).isEqualTo(BigDecimal("12.00"))
+    }
+    @Test(timeout = 5_000) fun `a pasted text of a million digits is refused at once`() {
+        for (text in listOf("7".repeat(5_000_000), "0." + "0".repeat(5_000_000), " ".repeat(5_000_000) + "5")) {
+            assertThat(error(text)).isEqualTo(MoneyParser.Reason.TOO_LARGE)
+            assertThat(rateError(text)).isEqualTo(MoneyParser.Reason.TOO_LARGE)
+        }
+    }
+    @Test fun `what a form keeps of a long text is refused like all of it`() {
+        assertThat(MoneyParser.shorten("1,234.50")).isEqualTo("1,234.50")
+        // Cut anywhere else this would be read as 5
+        val pasted = "5." + "0".repeat(200) + "9"
+        assertThat(MoneyParser.shorten(pasted).length).isLessThan(150)
+        assertThat(error(MoneyParser.shorten(pasted))).isEqualTo(MoneyParser.Reason.TOO_LARGE)
+    }
     @Test fun `parseOrNull returns null on error`() { assertThat(MoneyParser.parseOrNull("abc")).isNull() }
 
     private fun rate(input: String): BigDecimal = (MoneyParser.parseRate(input) as MoneyParser.Result.Ok).value
@@ -100,5 +124,16 @@ class MoneyParserTest {
         assertThat(rateError("0,00")).isEqualTo(MoneyParser.Reason.NOT_POSITIVE)
         assertThat(rateError("-1.5")).isEqualTo(MoneyParser.Reason.NOT_POSITIVE)
         assertThat(rateError("1e5")).isEqualTo(MoneyParser.Reason.INVALID)
+    }
+    @Test fun `every rate that is accepted can be stored`() {
+        val smallest = "0." + "0".repeat(Limits.STORED_DECIMALS - 1) + "1"
+        assertThat(rate(smallest)).isEqualTo(BigDecimal(smallest))
+        assertThat(rateError("0." + "0".repeat(Limits.STORED_DECIMALS) + "1")).isEqualTo(MoneyParser.Reason.TOO_MANY_DECIMALS)
+        assertThat(rateError("1000000000000000")).isEqualTo(MoneyParser.Reason.TOO_LARGE)
+        // Pasted from a calculator
+        assertThat(rate("0.000011173184357541899441340782122905").isStorable()).isTrue()
+        val manyZeros = rate("0.5" + "0".repeat(60))
+        assertThat(manyZeros).isEquivalentAccordingToCompareTo(BigDecimal("0.5"))
+        assertThat(manyZeros.isStorable()).isTrue()
     }
 }
