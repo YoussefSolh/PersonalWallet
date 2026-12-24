@@ -19,6 +19,15 @@ val keystoreProps = Properties().apply {
 fun signingValue(key: String, env: String): String? =
     keystoreProps.getProperty(key) ?: System.getenv(env)
 
+// The open-source software in the app, for the list under Settings > About
+apply(from = "licenses.gradle.kts")
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.named("listOpenSource" + variant.name.replaceFirstChar { it.uppercase() })
+        variant.sources.res?.addGeneratedSourceDirectory(task) { it.property("output") as DirectoryProperty }
+    }
+}
+
 android {
     namespace = "com.youssefsolh.personalwallet"
     compileSdk = 36
@@ -120,6 +129,8 @@ android {
     }
     packaging {
         resources {
+            // Licence files of libraries lie where nobody finds them. The app shows their texts
+            // itself, see licenses.gradle.kts, which reads them before they are left out here
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "META-INF/INDEX.LIST"
             excludes += "META-INF/DEPENDENCIES"

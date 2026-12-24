@@ -1,0 +1,5 @@
+These libraries of Google are not open source. They are used under the terms of the Android Software Development Kit License Agreement, which can be read at
+
+https://developer.android.com/studio/terms.html
+
+The open-source software they contain is listed below.
