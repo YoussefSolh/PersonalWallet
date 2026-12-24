@@ -15,8 +15,8 @@ interface AttachmentDao {
      */
     @Query("""
         SELECT * FROM attachments WHERE userId = :userId AND (
-            recordId IN (SELECT id FROM transactions WHERE userId = :userId AND isDeleted = 0)
-            OR recordId IN (SELECT id FROM person_debts WHERE userId = :userId)
+            EXISTS (SELECT 1 FROM transactions WHERE id = attachments.recordId AND isDeleted = 0 AND +userId = :userId)
+            OR EXISTS (SELECT 1 FROM person_debts WHERE id = attachments.recordId AND +userId = :userId)
         )
         ORDER BY createdAt
     """)

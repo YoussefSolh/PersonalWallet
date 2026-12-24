@@ -28,7 +28,6 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         }
 
         filter.type?.let { add("type = ?", it.name) }
-        filter.walletId?.let { add("(fromWalletId = ? OR toWalletId = ?)", it, it) }
         if (filter.categoryIds.isNotEmpty()) add(isOneOf(filter.categoryIds), *filter.categoryIds.toTypedArray())
         if (filter.onlyInReports) {
             add("NOT " + isOneOf(SystemCategories.notInReports), *SystemCategories.notInReports.toTypedArray())
@@ -40,9 +39,24 @@ internal class TransactionQuery(private val userId: String, private val filter: 
             val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)
             add("(description GLOB ?$orCategory)", patternFor(filter.text), *names.toTypedArray())
         }
+        val where = conditions.joinToString(" AND ")
+        val walletId = filter.walletId
+            ?: return SimpleSQLiteQuery("SELECT $columns FROM transactions WHERE $where$end", arguments.toTypedArray())
+        return ofWallet(walletId, columns, where, arguments, end)
+    }
+
+    /**
+     * What left the wallet and what came into it are looked up one after the other. Each has an index in the order of
+     * the time, so no more is read than the limit says, in a wallet with ten entries as in one with ten thousand. For
+     * both in one condition, SQLite would go through everything there is.
+     */
+    private fun ofWallet(walletId: String, columns: String, where: String, arguments: List<Any>, end: String): SupportSQLiteQuery {
+        fun half(index: String, condition: String) = "SELECT $columns FROM transactions INDEXED BY $index WHERE $where AND $condition$end"
+        val out = half("index_transactions_fromWalletId_timestamp", "fromWalletId = ?")
+        val into = half("index_transactions_toWalletId_timestamp", "toWalletId = ? AND fromWalletId IS NOT ?")
         return SimpleSQLiteQuery(
-            "SELECT $columns FROM transactions WHERE ${conditions.joinToString(" AND ")}$end",
-            arguments.toTypedArray()
+            "SELECT * FROM ($out) UNION ALL SELECT * FROM ($into)$end",
+            (arguments + walletId + arguments + walletId + walletId).toTypedArray()
         )
     }
 
