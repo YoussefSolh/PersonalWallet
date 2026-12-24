@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +64,9 @@ class WalletsAndGoalsTest {
     fun `a recurring entry offers goals for a transfer only`() = runTest(testDispatcher) {
         val getCategories: GetCategoriesUseCase = mockk()
         coEvery { getCategories(any()) } returns flowOf(emptyList())
-        val viewModel = EditRecurringViewModel(store.recurringRepository, getCategories, getWallets, data.saveRecurring, data.addDue)
+        val viewModel = EditRecurringViewModel(
+            store.recurringRepository, getCategories, getWallets, data.saveRecurring, data.addDue, FakeReminderStore()
+        )
         viewModel.start(null)
         advanceUntilIdle()
         fun state() = viewModel.uiState.value
@@ -92,7 +95,9 @@ class WalletsAndGoalsTest {
             )
         )
         data.goals.finish("Done", null).getOrThrow()
-        val viewModel = EditRecurringViewModel(store.recurringRepository, mockk(), getWallets, data.saveRecurring, data.addDue)
+        val viewModel = EditRecurringViewModel(
+            store.recurringRepository, mockk(), getWallets, data.saveRecurring, data.addDue, FakeReminderStore()
+        )
         viewModel.start("r")
         advanceUntilIdle()
 
