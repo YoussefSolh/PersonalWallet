@@ -27,6 +27,19 @@ fine, but it should be made on purpose.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
+## Savings goals
+
+- **A goal is a wallet of its own kind** that money reaches and leaves only by transfers. So saving
+  never counts as spending, and currencies, history and backups work as for any wallet. Goals are
+  part of the total, but are not offered where it is about income, spending or debts with people;
+  `domain/util/WalletRoles.kt` has the rule.
+- **The plan** spreads what is missing evenly over the months that are left, and over the weeks in
+  the last eight of them. A goal is on track when there is at least as much as an even pace would
+  have brought by now. Another amount or date starts a new plan with what is there.
+- **No more can be taken out than there is**, unlike a wallet, which can be overdrawn.
+- **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
+  money goes. A finished goal keeps its history, and its recurring transfers are paused.
+
 ## Data and copies
 
 - **The database is encrypted**, with a random key that Android's key store protects. Android's

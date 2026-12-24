@@ -22,6 +22,8 @@ the app behaves the way it does.
 - **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
   the next time you open the app.
 - **Budgets**: a monthly limit for a category, with what is spent and what is left.
+- **Savings goals** with an amount and, if you like, a date. The app says what to put aside each month
+  and whether you are on track. The money stays part of your total, apart from your everyday wallets.
 - **Reports** for a week, a month, a year or any dates, compared with the period before.
 - **Debts** with other people, with part payments and due dates.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.

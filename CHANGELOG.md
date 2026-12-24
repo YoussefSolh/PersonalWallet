@@ -5,6 +5,12 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- Savings goals: what you save for, how much is there, and what to put aside each month to have it
+  in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
+  as spent.
+
 ## [0.1.1] - 2026-12-24
 
 A safer version for the phone that already has the app. It keeps all data.
