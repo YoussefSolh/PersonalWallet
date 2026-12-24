@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.testutil.finish
@@ -63,11 +64,13 @@ class StartupViewModelTest {
     private val opener: DatabaseOpener = mockk(relaxed = true)
     private val crashNotes: CrashNotes = mockk(relaxed = true)
     private val photos: AttachmentRepository = mockk(relaxed = true)
+    private val deletion: DeleteAllUserDataUseCase = mockk()
 
     @Before
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { database.get() } returns mockk(relaxed = true)
+        coEvery { deletion.finish() } returns Result.success(Unit)
         coEvery { owner.id() } returns "guest_1"
         coEvery { setUp.isNeeded() } returns false
         coEvery { addDue(any()) } returns Result.success(0)
@@ -87,7 +90,7 @@ class StartupViewModelTest {
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
             database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores,
-            mockk(relaxed = true), opener, crashNotes, photos
+            mockk(relaxed = true), opener, crashNotes, photos, { deletion }
         )
         viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
@@ -105,6 +108,21 @@ class StartupViewModelTest {
             owner.id()
             setUp.isNeeded()
         }
+    }
+
+    /** Before anybody asks whose data there is: they would hear of some that is to go. */
+    @Test
+    fun `a deletion of all data that was cut short is finished before any screen is shown`() {
+        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
+        coVerifyOrder {
+            database.get()
+            deletion.finish()
+            owner.id()
+            setUp.isNeeded()
+        }
+
+        coEvery { deletion.finish() } returns Result.failure(IOException("No space left on device"))
+        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
     }
 
     @Test

@@ -36,6 +36,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.DeletionNoteFile
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
@@ -47,6 +48,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.UnfinishedDeletion
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
@@ -215,6 +217,21 @@ class MainActivityTest {
         assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
         tap(R.string.first_start_begin)
         waitFor(firstWallet)
+    }
+
+    @Test
+    fun `closed while all data is being deleted, the app does the rest before it shows anything`() {
+        val lastImport = stringPreferencesKey("last_import_someone")
+        runBlocking {
+            database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
+            app.dataStore.edit { it[lastImport] = "{}" }
+            DeletionNoteFile(app).write(UnfinishedDeletion(givesBackPermission = false))
+        }
+        start(launcherIcon)
+        waitFor(firstScreen)
+        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
+        assertThat(runBlocking { DeletionNoteFile(app).read() }).isNull()
     }
 
     /** By way of the settings, until the first screen is there. */

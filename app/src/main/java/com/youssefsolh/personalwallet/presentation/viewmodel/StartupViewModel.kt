@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
@@ -68,7 +69,8 @@ class StartupViewModel @Inject constructor(
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val databaseOpener: DatabaseOpener,
     private val crashNotes: CrashNotes,
-    private val attachmentRepository: AttachmentRepository
+    private val attachmentRepository: AttachmentRepository,
+    private val deleteAllUserData: Lazy<DeleteAllUserDataUseCase>
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -101,6 +103,8 @@ class StartupViewModel @Inject constructor(
                     prepare()
                     // Runs the migrations as well
                     database.get().openHelper.writableDatabase
+                    // The app may have been closed in the middle of it. Nobody should see what is left
+                    deleteAllUserData.get().finish().onFailure { Log.w(TAG, "Deleting all data could not be finished", it) }
                 }
                 owner.id()
                 StartupState.Ready(needsSetUp = setUpUseCase.isNeeded())

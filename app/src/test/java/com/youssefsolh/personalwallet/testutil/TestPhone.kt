@@ -23,6 +23,7 @@ import com.youssefsolh.personalwallet.data.backup.folder.FolderStorage
 import com.youssefsolh.personalwallet.data.backup.folder.Patience
 import com.youssefsolh.personalwallet.data.local.CheckRecordStore
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.DeletionNoteFile
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
@@ -163,7 +164,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
                 preferences.forgetEverything()
             }
         }
-        return DeleteAllUserDataUseCase(userData, repository, driveConnection, cleaner, runner, traffic)(alsoInDrive)
+        return DeleteAllUserDataUseCase(userData, repository, driveConnection, cleaner, runner, traffic, DeletionNoteFile(context))(alsoInDrive)
     }
 
     suspend fun folderProblem() = preferences.autoBackup(FolderStorage.RECORD_ID).first().problem
