@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="other">%1$d 笔未结清的债务</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">刚好抵消</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">不含 %1$s</string>
+    <plurals name="people_show_settled">
+        <item quantity="other">显示 %1$d 位已全部结清的人</item>
+    </plurals>
+    <string name="people_hide_settled">隐藏已全部结清的人</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s：%2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">使用这个名字</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">与 %1$s 之间的所有债务</string>
+    <string name="person_difference_owes_you">差额：欠你</string>
+    <string name="person_difference_you_owe">差额：你欠</string>
+    <string name="person_nothing_open">没有未结清的债务</string>
+    <string name="person_open_title">未结清</string>
+    <string name="person_settled_title">已结清</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="other">更早的 %1$d 笔还款</item>
+    </plurals>
+    <string name="person_gone_title">与 %1$s 之间没有债务</string>
+    <string name="person_gone_message">今后你借出或借入的款项会显示在这里。</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">更正姓名</string>
+    <string name="person_rename_message">与此人的所有债务中的姓名都会更改。</string>
+    <string name="person_join_title">合并两者？</string>
+    <string name="person_join_message">你与 %1$s 之间已有债务。如果是同一个人，所有债务会合并到一个页面，之后无法再分开。</string>
+    <string name="person_join">合并</string>
+    <string name="person_renamed">姓名已更正</string>
+    <string name="person_rename_failed">无法更改姓名。</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">还的是哪一部分？</string>
+    <string name="person_payment_open">未还：%1$s</string>
+    <string name="error_person_payment_too_large">金额超过了未还的 %1$s。</string>
+    <string name="person_payment_preview">这笔还款用于</string>
+    <string name="person_payment_order">先还最早到期的。</string>
+    <string name="person_payment_left">还剩 %1$s</string>
+    <string name="person_payment_undo_failed">无法撤销这笔还款。</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+    <string name="debt_payment_restore_failed">无法恢复这笔还款。</string>
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">结算</string>
+    <string name="settle_up_message">双方互欠的金额相互抵消，只需支付差额。</string>
+    <string name="settle_up_difference">差额</string>
+    <string name="settle_up_person_pays">%1$s 付给你 %2$s。</string>
+    <string name="settle_up_you_pay">你付给 %1$s %2$s。</string>
+    <string name="settle_up_even">双方欠的一样多，谁都不用付钱。</string>
+    <string name="settle_up_done">已结算</string>
+    <string name="settle_up_failed">无法结算。</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">发送明细</string>
+    <string name="statement_title">给 %1$s 的明细</string>
+    <string name="statement_message">发送的就是这些内容，不包含你的钱包，也不包含你与其他人之间的债务。</string>
+    <string name="statement_as_text">文字</string>
+    <string name="statement_as_picture">图片</string>
+    <string name="statement_with_settled">已结清的债务</string>
+    <string name="statement_with_settled_hint">也显示已全部还清的款项</string>
+    <string name="statement_with_descriptions">说明</string>
+    <string name="statement_with_descriptions_hint">你为每笔债务写的内容</string>
+    <string name="statement_share">发送</string>
+    <string name="statement_picture_failed">无法生成图片。</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">截至 %1$s</string>
+    <string name="statement_total_lent">%1$s 还需归还</string>
+    <string name="statement_total_borrowed">还需归还给 %1$s</string>
+    <string name="statement_difference">%1$s 与 %2$s 的差额</string>
+    <string name="statement_nothing_open">已全部还清</string>
+    <string name="statement_even">双方欠的一样多，谁都不用付钱</string>
+    <string name="statement_lent">借给 %1$s</string>
+    <string name="statement_borrowed">向 %1$s 借入</string>
+    <string name="statement_paid_back">%1$s 还款</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">未还</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="other">更早的 %1$d 笔债务，未还</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="other">更早的 %1$d 笔债务，已结清</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">债务明细</string>
+    <string name="privacy_statement_text">你发给别人的明细只会交给你选择的应用。如果是图片，本应用会将副本保留一天，其他应用无法访问。其中的姓名是你自己输入的：应用不会读取你的通讯录。</string>
+</resources>

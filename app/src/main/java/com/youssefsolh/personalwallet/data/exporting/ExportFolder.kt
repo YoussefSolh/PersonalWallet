@@ -21,7 +21,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Where exported files wait until the user has sent or saved them.
+ * Where exported files, and the pictures of statements, wait until the user has sent or saved them.
  *
  * That is in the app's private cache, so no other app can read one unless the user shares it. The
  * FileProvider hands it out then, and goes on doing so for a day.

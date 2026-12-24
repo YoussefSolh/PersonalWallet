@@ -111,7 +111,7 @@ data class MoneyStyle(
                 RIGHT_TO_LEFT_START + pieces + ISOLATE_END
             }
             else -> {
-                val shownMark = if (mark.any { isRightToLeft(it) }) ownDirection(mark) else mark
+                val shownMark = if (mark.any { it.isRightToLeft() }) ownDirection(mark) else mark
                 when {
                     !symbolFirst -> shownSign + digits + gap + shownMark
                     minusAtNumber -> shownMark + gap + shownSign + digits
@@ -193,9 +193,5 @@ data class MoneyStyle(
         private fun leftToRight(text: String) = LEFT_TO_RIGHT_START + text + ISOLATE_END
 
         private fun ownDirection(text: String) = OWN_DIRECTION_START + text + ISOLATE_END
-
-        private fun isRightToLeft(char: Char): Boolean =
-            char.directionality == CharDirectionality.RIGHT_TO_LEFT ||
-                char.directionality == CharDirectionality.RIGHT_TO_LEFT_ARABIC
     }
 }
