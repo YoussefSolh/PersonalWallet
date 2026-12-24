@@ -7,6 +7,7 @@ import android.text.format.DateUtils
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.domain.util.MoneyStyle
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import java.math.BigDecimal
 import java.math.MathContext
@@ -52,13 +53,20 @@ fun formatNumber(value: BigDecimal, locale: Locale = formatLocale()): String =
     NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 4 }.format(value)
 
 /**
- * An exchange rate with the locale's digits. Six significant digits are plenty to read,
- * and unlike a fixed number of decimals they also work for very small rates.
+ * What one unit of the currency [base] is in the currency [code], such as "1 USD = 0.92 EUR".
+ * Six significant digits are plenty to read, and unlike a fixed number of decimals they also
+ * work for very small rates.
  */
-fun formatRate(rate: BigDecimal, locale: Locale = formatLocale()): String {
+fun formatRate(base: String, rate: BigDecimal, code: String, locale: Locale = formatLocale()): String {
     val wholeDigits = rate.precision() - rate.scale()
-    val rounded = rate.round(MathContext(maxOf(6, wholeDigits), RoundingMode.HALF_UP))
-    return NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 12 }.format(rounded)
+    val rounded = rate.round(MathContext(maxOf(6, wholeDigits), RoundingMode.HALF_UP)).stripTrailingZeros().toPlainString()
+    val style = MoneyStyle.of(locale)
+    return if (style.rightToLeft) {
+        // Every number and every code needs its own direction, just as in an amount
+        "${style.compose("1", sign = null, base)} = ${style.compose(rounded, sign = null, code)}"
+    } else {
+        "${style.show("1").text} $base = ${style.show(rounded).text} $code"
+    }
 }
 
 /**

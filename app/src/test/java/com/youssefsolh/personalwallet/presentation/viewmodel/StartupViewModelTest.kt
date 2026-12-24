@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.testutil.finish
 import dagger.Lazy
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -74,14 +75,20 @@ class StartupViewModelTest {
         every { preferences.autoBackup("alex") } returns flowOf(weekly)
     }
 
+    private val viewModels = mutableListOf<StartupViewModel>()
+
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        viewModels.forEach { it.finish() }
+        Dispatchers.resetMain()
+    }
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
             database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
             opener
         )
+        viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
     }
 

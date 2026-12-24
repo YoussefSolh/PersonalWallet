@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import java.util.Properties
 
 plugins {
@@ -31,7 +32,7 @@ android {
         //noinspection OldTargetApi
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "0.1.0"
+        versionName = "0.1.1"
 
         testInstrumentationRunner = "com.youssefsolh.personalwallet.HiltTestRunner"
         vectorDrawables {
@@ -137,7 +138,7 @@ ksp {
 // knows, with which it reads the app's resources. It would download them by itself during the tests,
 // past Gradle's cache and without a second try when the server is busy.
 // They are two versions of one library, so each has a configuration of its own.
-val robolectricAndroids = listOf(libs.robolectric.android, libs.robolectric.android.resources).map {
+val robolectricAndroids = listOf(libs.robolectric.android.tests, libs.robolectric.android.resources).map {
     configurations.detachedConfiguration(dependencies.create(it.get())).apply { isTransitive = false }
 }
 
@@ -150,6 +151,8 @@ tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectric)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
+    // Says in the log why a test has failed, for when the report can't be opened
+    testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
 
 dependencies {

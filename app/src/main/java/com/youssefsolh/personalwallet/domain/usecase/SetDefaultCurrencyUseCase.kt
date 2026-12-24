@@ -19,6 +19,10 @@ import javax.inject.Inject
  * two currencies give the same result as before. Stored transactions keep the default
  * currency they were recorded with; reports convert at current rates.
  *
+ * Where a rate is from goes with it. The rate between the old and the new default is the same one
+ * seen from the other side, so if the user has typed it, no update from the internet replaces it
+ * now either. A rate counts as fetched only while both rates it comes from were.
+ *
  * Nothing changes when one of the new rates would be too large or too small to store, which
  * takes a rate that was typed wrong.
  */
@@ -37,15 +41,31 @@ class SetDefaultCurrencyUseCase @Inject constructor(
             }
 
             val now = System.currentTimeMillis()
+            val fetched = newDefault.onlineSince
             currencyRepository.getAllCurrencies().first()
                 .map { currency ->
-                    currency.copy(
-                        exchangeRateToDefault = if (currency.code == code) BigDecimal.ONE else rebase(currency, factor),
-                        isDefault = currency.code == code,
-                        updatedAt = now
-                    )
+                    when {
+                        currency.code == code -> currency.copy(
+                            exchangeRateToDefault = BigDecimal.ONE,
+                            isDefault = true,
+                            isManualRate = false,
+                            lastRateUpdate = null
+                        )
+
+                        currency.isDefault -> currency.copy(
+                            exchangeRateToDefault = rebase(currency, factor),
+                            isDefault = false,
+                            isManualRate = newDefault.isManualRate,
+                            lastRateUpdate = fetched
+                        )
+
+                        else -> currency.copy(
+                            exchangeRateToDefault = rebase(currency, factor),
+                            lastRateUpdate = currency.onlineSince?.let { own -> fetched?.let { minOf(own, it) } }
+                        )
+                    }
                 }
-                .forEach { currencyRepository.updateCurrency(it) }
+                .forEach { currencyRepository.updateCurrency(it.copy(updatedAt = now)) }
         }
     }
 

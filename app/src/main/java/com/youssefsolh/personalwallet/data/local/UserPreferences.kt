@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
-import com.youssefsolh.personalwallet.domain.util.parseOutsideNumber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -99,20 +98,13 @@ class UserPreferences @Inject constructor(
         context.dataStore.edit {
             it[RATES_UPDATED_KEY] = time
             it[RATES_TRIED_KEY] = time
-            it[RATES_SKIPPED_KEY] = skipped.map { rate -> "${rate.code} ${rate.baseCode} ${rate.rate}" }.toSet()
+            it[RATES_SKIPPED_KEY] = skipped.map(SkippedRate::toText).toSet()
         }
     }
 
     /** The rates that the last update did not save, because they looked wrong. */
-    val skippedRates: Flow<List<SkippedRate>> = context.dataStore.data.map { preferences ->
-        preferences[RATES_SKIPPED_KEY].orEmpty().sorted().mapNotNull { text ->
-            // The settings file is the app's own, but one bad entry must not keep the screen from opening
-            runCatching {
-                val (code, baseCode, rate) = text.split(" ")
-                SkippedRate(code, baseCode, parseOutsideNumber(rate))
-            }.getOrNull()
-        }
-    }
+    val skippedRates: Flow<List<SkippedRate>> =
+        context.dataStore.data.map { it[RATES_SKIPPED_KEY].orEmpty().sorted().mapNotNull(SkippedRate::fromText) }
 
     /** When the daily update last ran, whether or not the service had the rates. */
     val ratesTriedAt: Flow<Long?> = context.dataStore.data.map { it[RATES_TRIED_KEY] }

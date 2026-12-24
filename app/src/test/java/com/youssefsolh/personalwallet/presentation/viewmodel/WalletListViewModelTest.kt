@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.ClaimGuestDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -393,6 +394,7 @@ class WalletListViewModelTest {
             viewModel = createViewModel(calculator)
             val state = runBlocking { withTimeout(5_000) { viewModel.uiState.first { !it.isLoading } } }
             assertThat(state.totalBalance.amount).isEqualTo(BigDecimal("12.50"))
+            viewModel.finish()
         }
         // With coroutine debugging on, the name of the coroutine is added to that of the thread
         assertThat(threads.map { it.substringBefore(" @") }.toSet()).containsExactly("calculator")

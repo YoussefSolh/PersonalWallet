@@ -12,12 +12,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 
 /** Chooses one of the currencies set up in the app. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,5 +76,8 @@ fun CurrencyDropdown(
 
 /** "USD ($) – US Dollar" */
 @Composable
-fun currencyLabel(currency: Currency): String =
-    stringResource(R.string.currency_option, currency.code, currency.symbol, currency.name)
+fun currencyLabel(currency: Currency): String {
+    val configuration = LocalConfiguration.current
+    val described = remember(currency, configuration) { CurrencyCatalog.describe(currency) }
+    return stringResource(R.string.currency_option, described.code, described.symbol, described.name)
+}
