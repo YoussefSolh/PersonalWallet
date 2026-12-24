@@ -308,6 +308,23 @@ class ScreenshotTest {
         )
     }
 
+    /** After an update that left one rate for the user to decide on. */
+    @Test
+    fun currenciesWithRateToCheck() = capture("currencies_rate_to_check") {
+        ManageCurrenciesContent(
+            state = SampleData.currencyListWithRateToCheck,
+            onNavigateBack = {},
+            onAdd = {},
+            onEdit = {},
+            onMakeDefault = {},
+            onDelete = {},
+            onAutoRatesChanged = {},
+            onUpdateRates = {},
+            onRetry = {},
+            onMessageShown = {}
+        )
+    }
+
     @Test
     fun addCurrency() = capture("add_currency") {
         AddCurrencyContent(state = SampleData.addCurrency, actions = AddCurrencyActions(), onNavigateBack = {})

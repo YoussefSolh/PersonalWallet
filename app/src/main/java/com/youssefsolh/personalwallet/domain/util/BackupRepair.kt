@@ -31,6 +31,7 @@ fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupD
                 transaction.amount
             } else {
                 toCurrency.fromDefault(fromCurrency.toDefault(transaction.amount)).setScale(2, RoundingMode.HALF_UP)
+                    .requireStorable()
             }
             transaction.copy(destinationAmount = credited)
         }

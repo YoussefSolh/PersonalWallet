@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import android.database.sqlite.SQLiteConstraintException
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
@@ -25,10 +24,11 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.BackupNames
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -77,7 +77,7 @@ class BackupRepositoryImpl @Inject constructor(
     override suspend fun createBackup(): Result<BackupData> {
         // One look at the database: a transaction saved half way through would be in the history
         // but not in the balance
-        return resultOf { transactionRunner.runInTransaction {
+        return resultWithinMemory { transactionRunner.runInTransaction {
             val userId = currentUserProvider.getCurrentUserId()
             val wallets = walletDao.getAllWalletsSync(userId).map { it.toDomain() }
             val transactions = transactionDao.getAllTransactions(userId).first().map { it.toDomain() }
@@ -106,7 +106,9 @@ class BackupRepositoryImpl @Inject constructor(
                 )
             )
 
-        return driveService.uploadBackup(email, backupData, currentUserProvider.getDeviceId()).onSuccess {
+        return resultWithinMemory {
+            driveService.uploadBackup(email, backupData, currentUserProvider.getDeviceId()).getOrThrow()
+        }.onSuccess {
             backupTimeStore.releaseAutoBackup()
             backupTimeStore.setLastBackupTime(currentUserProvider.getCurrentUserId(), System.currentTimeMillis())
             pruneOldBackups(email)
@@ -131,36 +133,24 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData> {
         val email = getCurrentUserEmail() ?: return Result.failure(notSignedIn())
-        return driveService.downloadBackup(email, fileId)
+        return resultWithinMemory { driveService.downloadBackup(email, fileId).getOrThrow() }
     }
 
-    override suspend fun restoreBackup(backupData: BackupData): Result<Unit> {
-        return try {
-            BackupFormat.requireReadable(backupData.version)
-            val userId = currentUserProvider.getCurrentUserId()
-            try {
-                replaceUserData(userId, backupData)
-            } catch (e: SQLiteConstraintException) {
-                // Another account on this device (often the guest) holds the same rows, and
-                // ids are unique across accounts. Nothing was changed; use new ids instead
-                Log.w(TAG, "Backup ids are taken; restoring under new ones", e)
-                replaceUserData(userId, backupData.withFreshIds())
-            }
-            backupTimeStore.releaseAutoBackup()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    override suspend fun restoreBackup(backupData: BackupData): Result<Unit> = resultWithinMemory {
+        BackupFormat.requireReadable(backupData.version)
+        replaceUserData(currentUserProvider.getCurrentUserId(), backupData)
+        backupTimeStore.releaseAutoBackup()
     }
 
     /**
      * All-or-nothing: a failure part way through leaves the existing data intact.
      *
      * The data that is there is not deleted but set aside under an owner of its own, where
-     * no screen finds it, so that the restore can be undone. The backup often has the same
-     * ids as that data, so it goes in under new ones.
+     * no screen finds it, so that the restore can be undone.
+     *
+     * The backup goes in under new ids. The data that is set aside often has the same ones, and
+     * so can another account on this device. And in a file they can be anything, while the lists
+     * on the screens rely on ids that are not used for something else.
      */
     private suspend fun replaceUserData(userId: String, backupData: BackupData) {
         val replacedId = replacedDataId(userId)
@@ -187,7 +177,7 @@ class BackupRepositoryImpl @Inject constructor(
             addMissingCurrencies(backupData.currencies)
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
-            val incoming = if (keptReplacedData) backupData.withFreshIds() else backupData
+            val incoming = backupData.withFreshIds()
             val backup = incoming.withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
 
             // Only the current user's data; other accounts on this device are untouched
@@ -273,7 +263,7 @@ class BackupRepositoryImpl @Inject constructor(
             } ?: currency.exchangeRateToDefault
             currencyDao.insertCurrency(
                 currency.copy(
-                    exchangeRateToDefault = rate.stripTrailingZeros(),
+                    exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
                     isDefault = false,
                     isSystemCurrency = false,
                     lastRateUpdate = null

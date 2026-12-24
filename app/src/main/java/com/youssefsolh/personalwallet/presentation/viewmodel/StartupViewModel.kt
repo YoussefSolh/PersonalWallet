@@ -9,17 +9,19 @@ import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.util.CsvExporter
-import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.ui.common.isConnectionProblem
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -146,14 +148,20 @@ class StartupViewModel @Inject constructor(
     }
 
     private suspend fun updateRates(now: Long) {
-        if (!RateUpdateRule.isDue(userPreferences.autoRates.first(), userPreferences.ratesTriedAt.first(), now)) return
+        val lastTry = userPreferences.ratesTriedAt.first()
+        if (!RateUpdateRule.isDue(userPreferences.autoRates.first(), lastTry, now)) return
         try {
-            updateExchangeRatesUseCase(now).getOrThrow()
-            userPreferences.setRatesUpdatedAt(now)
-            announceChanges()
-        } catch (e: DomainException) {
-            // The service has no rate for the default currency. Asking again today changes nothing
+            // Noted before there is an answer. One that ends the app must not do so at every start of the day
             userPreferences.setRatesTriedAt(now)
+            val outcome = updateExchangeRatesUseCase(now).getOrThrow()
+            userPreferences.setRatesUpdatedAt(now, outcome.skipped)
+            announceChanges()
+        } catch (e: Exception) {
+            // There was no connection, or the app was left before the answer came: ask again next time.
+            // After any other failure asking again today would change nothing
+            if (e is CancellationException || e.isConnectionProblem()) {
+                withContext(NonCancellable) { userPreferences.setRatesTriedAt(lastTry) }
+            }
             throw e
         }
     }

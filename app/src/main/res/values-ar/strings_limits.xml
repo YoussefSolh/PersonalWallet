@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">الحد الأقصى لعدد الأرقام قبل الفاصلة العشرية: %1$d.</string>
+    <string name="error_text_too_long">الحد الأقصى لعدد الأحرف: %1$d. حُذف ما زاد على ذلك.</string>
+    <string name="error_amount_too_large">لا يمكن الحفظ لأن مبلغًا أو رصيدًا سيصبح كبيرًا جدًا.</string>
+    <string name="error_recurring_too_long_ago">منذ هذا التاريخ سيزيد عدد المعاملات المطلوب إضافتها على %1$d. اختر تاريخًا أحدث.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">هذه النسخة الاحتياطية أكبر مما يستطيع التطبيق التعامل معه.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">مع هذه العملة الافتراضية سيصبح أحد أسعار الصرف كبيرًا جدًا أو صغيرًا جدًا. راجع أسعار الصرف أولًا.</string>
+    <string name="rates_updated_except_skipped">لم تُحدَّث لأن السعر الجديد مختلف جدًا: %1$s</string>
+    <string name="rates_skipped_title">أسعار تحتاج إلى مراجعة</string>
+    <string name="rates_skipped_message">السعر على الإنترنت مختلف جدًا عن السعر المحفوظ، لذلك ما زال السعر المحفوظ مستخدمًا. تحقق أيهما الصحيح.</string>
+    <string name="rates_skipped_saved">المحفوظ: %1$s</string>
+    <string name="rates_skipped_online">على الإنترنت: %1$s</string>
+    <string name="rates_skipped_use">استخدام السعر من الإنترنت لـ %1$s</string>
+    <string name="rates_skipped_used">يُستخدم الآن السعر من الإنترنت لـ %1$s</string>
+</resources>

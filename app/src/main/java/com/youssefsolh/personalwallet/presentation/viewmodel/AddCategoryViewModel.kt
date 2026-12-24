@@ -11,6 +11,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateCategoryUseCase
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -93,7 +95,9 @@ class AddCategoryViewModel @Inject constructor(
         }
     }
 
-    fun onNameChanged(name: String) = _uiState.update { it.copy(name = name, nameError = null) }
+    fun onNameChanged(name: String) = _uiState.update {
+        it.copy(name = name.cutTo(Limits.NAME_LENGTH), nameError = lengthError(name, Limits.NAME_LENGTH))
+    }
 
     /** Only for a new category: transactions already filed under it would no longer match its type. */
     fun onTypeChanged(type: TransactionType) =
@@ -110,7 +114,7 @@ class AddCategoryViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isLoading || state.isSaving || state.isSaved) return
 
-        val name = state.name.trim()
+        val name = state.name.trim().cutTo(Limits.NAME_LENGTH)
         if (name.isEmpty()) {
             _uiState.update { it.copy(nameError = uiText(R.string.error_category_name_required)) }
             return
