@@ -1,0 +1,9 @@
+testDebugUnitTest
+--tests
+*LeftFlowTest*
+--tests
+*.screenshot.*
+--tests
+*EntryFormTest*
+--continue
+-i

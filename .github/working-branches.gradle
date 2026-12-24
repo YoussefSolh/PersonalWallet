@@ -1,0 +1,36 @@
+// Only for these tests: Maven Central through the mirror of Google, because Central answers 429 now and then
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def useMirror = { repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.toString() ==~ /https:\/\/repo1?\.maven\.(apache\.)?org\/maven2\/?/) repo.url = new URI(mirror)
+    }
+}
+gradle.settingsEvaluated { settings ->
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+gradle.allprojects { project ->
+    project.tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.url', mirror
+        systemProperty 'robolectric.dependency.repo.id', 'central-mirror'
+    }
+}
+// Only for these tests: no coverage instrumentation
+gradle.allprojects { project ->
+    project.plugins.withId('com.android.application') {
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            android.buildTypes.getByName('debug') { type ->
+                type.enableUnitTestCoverage = false
+                type.enableAndroidTestCoverage = false
+            }
+        }
+    }
+}
+// Says why a test has failed
+gradle.allprojects { project ->
+    project.tasks.withType(Test).configureEach {
+        testLogging { exceptionFormat = 'full'; events 'failed' }
+        maxParallelForks = 3
+    }
+}

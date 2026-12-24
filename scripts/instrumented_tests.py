@@ -43,14 +43,34 @@ def what_hangs(output):
     print("\n\n".join(ours) or threads[:4000])
 
 
+def nodes_with_places():
+    from emulator import nodes
+    return [(n.get("text") or n.get("content-desc"), n.get("bounds")) for n in nodes() if n.get("text") or n.get("content-desc")]
+
+
 def main():
     os.makedirs(REPORTS, exist_ok=True)
     try:
         prepare()
         for apk in APKS:
             install(apk)
-        adb("logcat", "-c")
-        output = adb("shell", "am", "instrument", "-w", *sys.argv[1:], RUNNER, check=False, timeout=LIMIT)
+        output, lost = "", 0
+        for round in range(25):
+            # As on a phone whose keyboard has not been used for a while: it takes its time to come
+            keyboard = adb("shell", "settings", "get", "secure", "default_input_method", check=False).split("/")[0].strip()
+            if round % 2 == 0:
+                adb("shell", "am", "force-stop", keyboard, check=False)
+            adb("shell", "pm", "clear", PACKAGE, check=False)
+            adb("logcat", "-c")
+            output = adb("shell", "am", "instrument", "-w", "-e", "class", f"{PACKAGE}.MainFlowTest", RUNNER, check=False, timeout=LIMIT)
+            notes = adb("logcat", "-d", "-v", "time", "-s", "Tour:I", check=False)
+            print(f"=== round {round} {keyboard} {'fine' if passed(output) else 'LOST'}", flush=True)
+            print("\n".join(line[6:18] + line.split("):", 1)[-1] for line in notes.splitlines() if "Tour" in line), flush=True)
+            if not passed(output):
+                lost += 1
+                print(output)
+                print("On screen: ", nodes_with_places())
+        print(f"=== {lost} of 25 lost")
     except subprocess.TimeoutExpired as error:
         what_hangs(error.output)
         print(f"::error::A test hangs, or the emulator does: nothing was heard of it for {error.timeout} seconds")

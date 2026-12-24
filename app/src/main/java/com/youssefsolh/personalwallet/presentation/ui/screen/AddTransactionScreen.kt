@@ -42,13 +42,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -317,7 +321,7 @@ private fun EntryForm(
                         .padding(bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    EntryFields(state, actions, keyboard, onMoreCategories, onAddWallet, onSave)
+                    EntryFields(state, actions, keyboard, scroll::viewportSize, onMoreCategories, onAddWallet, onSave)
                     Box(Modifier.padding(top = 8.dp)) { photos() }
                     if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
                     keyboard.Effect()
@@ -338,6 +342,7 @@ private fun ColumnScope.EntryFields(
     state: AddTransactionUiState,
     actions: AddTransactionActions,
     keyboard: EntryKeyboard,
+    visibleHeight: () -> Int,
     onMoreCategories: () -> Unit,
     onAddWallet: () -> Unit,
     onSave: () -> Unit
@@ -396,7 +401,7 @@ private fun ColumnScope.EntryFields(
         )
     }
 
-    DescriptionField(state, actions, onSave)
+    DescriptionField(state, actions, visibleHeight, onSave)
 
     if (choosingDay) {
         DayPickerDialog(
@@ -444,11 +449,23 @@ private fun SecondWalletMissing(error: UiText?, onAddWallet: () -> Unit, modifie
 /** The description, and below it earlier ones that go with what is being typed. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DescriptionField(state: AddTransactionUiState, actions: AddTransactionActions, onSave: () -> Unit) {
+private fun DescriptionField(
+    state: AddTransactionUiState,
+    actions: AddTransactionActions,
+    visibleHeight: () -> Int,
+    onSave: () -> Unit
+) {
     val inView = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
     // The field alone stays above the keyboard by itself; what appears below it does not
-    LaunchedEffect(state.matches) { if (state.matches.isNotEmpty()) inView.bringIntoView() }
-    Column(modifier = Modifier.bringIntoViewRequester(inView)) {
+    LaunchedEffect(state.matches) {
+        if (state.matches.isEmpty()) return@LaunchedEffect
+        // By then it has been measured with them
+        withFrameNanos { }
+        // On a phone held sideways there is no room for both. Then it is the field that has to be seen
+        inView.bringIntoView(Rect(0f, 0f, size.width.toFloat(), minOf(size.height, visibleHeight()).toFloat()))
+    }
+    Column(modifier = Modifier.bringIntoViewRequester(inView).onSizeChanged { size = it }) {
         FormTextField(
             value = state.description,
             onValueChange = actions.onDescriptionChanged,

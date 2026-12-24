@@ -130,7 +130,12 @@ class LeftFlowTest {
         waitFor(line("Pocket, $860.00"))
 
         rule.onNode(hasScrollAction()).performScrollToNode(button(R.string.left_on_home_title))
+        fun look(name: String, matcher: SemanticsMatcher) = println("TOUR $name " + rule.onAllNodes(matcher).fetchSemanticsNodes().map { "${it.boundsInRoot} ${it.config}" })
+        look("switch", button(R.string.left_on_home_title))
+        look("undo", button(R.string.action_undo))
         tap(button(R.string.left_on_home_title))
+        look("switch", button(R.string.left_on_home_title))
+        look("undo", button(R.string.action_undo))
         tap(button(R.string.action_back))
         waitFor(line("Weekly shop"))
         rule.waitUntilDoesNotExist(card("$860.00"), TIMEOUT_MS)

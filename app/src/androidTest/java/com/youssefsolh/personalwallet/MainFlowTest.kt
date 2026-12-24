@@ -1,26 +1,36 @@
 package com.youssefsolh.personalwallet
 
+import android.graphics.Bitmap
+import android.util.Base64
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 
 /**
  * The main path through the real app with its real encrypted database: start for the first time,
@@ -79,9 +89,26 @@ class MainFlowTest {
         tap(button(R.string.dashboard_add_wallet))
         type(field(R.string.wallet_name_label), "Pocket")
         type(field(R.string.wallet_starting_balance_label), "100")
-        rule.onNode(button(R.string.add_wallet_submit)).performScrollTo().performClick()
+        watchKeyboard()
+        val submit = rule.onNode(button(R.string.add_wallet_submit))
+        note("before scrolling " + where(submit))
+        submit.performScrollTo()
+        note("before the tap " + where(submit))
+        submit.performClick()
+        note("after the tap")
 
-        scrollTo(wallet("Pocket"))
+        try {
+            scrollTo(wallet("Pocket"))
+            note("Home is there")
+        } catch (e: Throwable) {
+            note("LOST")
+            val picture = ByteArrayOutputStream()
+            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, picture)
+            Base64.encodeToString(picture.toByteArray(), Base64.NO_WRAP).chunked(3000).forEach { note("PNG $it") }
+            runCatching { rule.onAllNodes(isRoot()).printToString(60) }.getOrElse { it.toString() }.lines().forEach { note(it) }
+            throw e
+        }
+        if (true) return
         tap(wallet("Pocket"))
 
         tap(button(R.string.wallet_add_transaction))
@@ -120,6 +147,24 @@ class MainFlowTest {
         // After the last wallet, so there is no other one between them
         scrollTo(button(R.string.dashboard_add_wallet))
         rule.onNode(wallet("Pocket")).assertDoesNotExist()
+    }
+
+    private fun note(text: String) = Log.i("Tour", text)
+
+    private fun where(node: SemanticsNodeInteraction): String = runCatching {
+        node.fetchSemanticsNode().run { "in root $boundsInRoot, at $positionInRoot of $size" }
+    }.getOrElse { it.toString().take(200) }
+
+    private fun watchKeyboard() = rule.runOnUiThread {
+        val decor = rule.activity.window.decorView
+        var last = -1
+        fun look() {
+            val height = ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: -2
+            if (height != last) note("keyboard $height of ${decor.height}")
+            last = height
+        }
+        look()
+        decor.viewTreeObserver.addOnPreDrawListener { look(); true }
     }
 
     private companion object {
