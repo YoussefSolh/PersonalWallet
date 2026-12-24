@@ -38,9 +38,9 @@
     <string name="error_debt_settled_delete">This debt has been settled. Delete its settlement first.</string>
     <string name="error_debt_settled_edit">This debt has been settled. Delete its settlement before changing the amount, type or wallets.</string>
     <string name="error_settlement_edit">This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets.</string>
-    <string name="error_currency_in_use">This currency is still used by a wallet, a budget or a debt, so it can\'t be deleted.</string>
-    <string name="error_currency_not_deletable">This currency can\'t be deleted.</string>
-    <string name="error_currency_no_rate">This currency has no exchange rate.</string>
+    <string name="error_currency_in_use">This currency is still used by a wallet, a savings goal, a budget or a debt, so it can\'t be deleted.</string>
+    <string name="error_currency_not_deletable">This is your default currency. Make another one the default first.</string>
+    <string name="error_currency_no_rate">This currency has no exchange rate yet. Enter one first, then make it the default.</string>
     <string name="error_not_a_backup_file">This file isn\'t a Personal Wallet backup.</string>
     <string name="error_nothing_to_undo">The data from before the restore is no longer kept.</string>
     <string name="error_undo_not_possible">This can\'t be undone any more because the debt has changed.</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
-    <string name="recovery_title">Wallet data couldn\'t be unlocked</string>
-    <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
+    <string name="recovery_title">Your data couldn\'t be opened</string>
+    <string name="recovery_message">The app can\'t read the data that is saved on this device, so it has started empty. The old data is kept, not deleted. If you have a backup, you can restore it on the next screen.</string>
     <string name="lock_title">Personal Wallet is locked</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_unavailable">App lock uses this device\'s screen lock, and none is set up any more. Set up a PIN, pattern, password or fingerprint to open the app.</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">Total balance</string>
-    <string name="dashboard_total_balance_in">In %1$s at current rates</string>
+    <string name="dashboard_total_balance_in">In %1$s, at the saved exchange rates</string>
     <string name="dashboard_wallets">Wallets</string>
     <string name="dashboard_add_wallet">Add wallet</string>
     <string name="dashboard_empty_title">No wallets yet</string>
-    <string name="dashboard_empty_message">Create your first wallet to start tracking your money.</string>
+    <string name="dashboard_empty_message">Add your first wallet, such as your cash or a bank account.</string>
     <string name="dashboard_load_failed">Your wallets couldn\'t be loaded.</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -132,15 +132,15 @@
     <string name="action_save_changes">Save changes</string>
     <string name="state_saving">Saving</string>
     <string name="filter_all">All</string>
-    <string name="wallet_select">Select wallet</string>
+    <string name="wallet_select">Choose a wallet</string>
     <string name="wallet_balance_value">Balance: %1$s</string>
-    <string name="currency_select">Select currency</string>
+    <string name="currency_select">Choose a currency</string>
     <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
     <string name="currency_option">%1$s (%2$s) – %3$s</string>
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Enter an amount.</string>
-    <string name="error_amount_decimals">Use at most %1$d decimal places.</string>
+    <string name="error_amount_decimals">Use at most %1$d decimals.</string>
     <string name="cd_amount_change_sign">Switch between plus and minus</string>
     <string name="error_amount_not_positive">Enter an amount greater than zero.</string>
 
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">A change is recorded as a balance adjustment.</string>
     <string name="wallet_currency_label">Currency</string>
     <string name="wallet_currency_locked_hint">Can\'t be changed because this wallet has transactions.</string>
-    <string name="add_wallet_submit">Create wallet</string>
+    <string name="add_wallet_submit">Add wallet</string>
     <string name="error_wallet_name_required">Enter a wallet name.</string>
     <string name="error_wallet_name_short">Use at least %1$d characters.</string>
     <string name="error_currency_required">Choose a currency.</string>
@@ -181,7 +181,7 @@
     </plurals>
     <string name="wallet_menu_transfer">Transfer money</string>
     <string name="wallet_menu_edit">Edit wallet</string>
-    <string name="wallet_menu_export">Export to CSV</string>
+    <string name="wallet_menu_export">Export transactions</string>
     <string name="wallet_menu_delete">Delete wallet</string>
     <string name="wallet_empty_title">No transactions yet</string>
     <string name="wallet_empty_message">Add your first income or expense to start tracking this wallet.</string>
@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Export transactions</string>
-    <string name="export_message">Creates a CSV file of the transactions shown, which you can open in a spreadsheet. The detailed version adds the time, currency and transaction ID.</string>
+    <string name="export_message">Makes a table (a CSV file) of the transactions shown, which you can open in a spreadsheet app. The detailed version also has the time, the currency and a code for each transaction.</string>
     <string name="export_basic">Basic</string>
     <string name="export_detailed">Detailed</string>
     <string name="export_nothing">There are no transactions to export.</string>
@@ -222,7 +222,7 @@
     <string name="transaction_type_label">Type</string>
     <string name="transaction_amount_label">Amount</string>
     <string name="transaction_category_label">Category</string>
-    <string name="transaction_category_select">Select category</string>
+    <string name="transaction_category_select">Choose a category</string>
     <string name="transaction_category_dialog_title">Choose a category</string>
     <string name="transaction_category_add">Add new category</string>
     <string name="transaction_category_none">There are no categories of this type yet.</string>
@@ -250,7 +250,7 @@
     <string name="transfer_overdraw_warning">This is more than the wallet holds (%1$s). Its balance will go below zero.</string>
     <string name="transfer_description_hint">For example: Monthly savings</string>
     <string name="transfer_debt_title">Mark as debt</string>
-    <string name="transfer_debt_message">Track this transfer as a debt to be settled later.</string>
+    <string name="transfer_debt_message">For money you want to move back later. You find it under “Debts”.</string>
     <string name="transfer_submit">Transfer</string>
     <string name="transfer_need_two_wallets_title">You need two wallets</string>
     <string name="transfer_need_two_wallets_message">Add another wallet to move money between them.</string>
@@ -262,10 +262,10 @@
     <string name="reports_period_week">Week</string>
     <string name="reports_period_month">Month</string>
     <string name="reports_period_year">Year</string>
-    <string name="reports_period_custom">Custom</string>
+    <string name="reports_period_custom">Dates</string>
     <string name="cd_reports_previous">Previous period</string>
     <string name="cd_reports_next">Next period</string>
-    <string name="reports_net">Net</string>
+    <string name="reports_net">Income minus expenses</string>
     <string name="reports_income">Income</string>
     <string name="reports_expenses">Expenses</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -293,7 +293,7 @@
     </plurals>
     <string name="reports_empty_title">Nothing in this period</string>
     <string name="reports_empty_message">Income and expenses dated in this period will show up here.</string>
-    <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at today\'s exchange rates.</string>
+    <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at the saved exchange rates.</string>
     <string name="reports_load_failed">Couldn\'t load the report.</string>
     <string name="chart_axis_thousands">%1$sK</string>
     <string name="chart_axis_millions">%1$sM</string>
@@ -355,7 +355,7 @@
     <string name="settings_categories">Categories</string>
     <string name="settings_categories_hint">Add and change your own categories</string>
     <string name="settings_currencies">Currencies</string>
-    <string name="settings_currencies_default">Default: %1$s. Exchange rates</string>
+    <string name="settings_currencies_default">Default: %1$s · Exchange rates</string>
     <string name="settings_currencies_hint">Default currency and exchange rates</string>
     <string name="settings_backup">Backup and restore</string>
     <string name="settings_backup_auto_failed">The last automatic backup didn\'t work</string>
@@ -408,7 +408,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Delete all my data?</string>
-    <string name="delete_data_message">Everything the app keeps on this device is deleted for good: your wallets, savings goals, transactions, debts, budgets, recurring transactions and own categories.</string>
+    <string name="delete_data_message">Everything the app keeps on this device is deleted for good: your wallets, savings goals, transactions, debts, budgets, recurring transactions, own categories and the photos you added.</string>
     <string name="delete_data_drive">Also delete my Google Drive backups</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">Type %1$s to confirm</string>
@@ -435,7 +435,7 @@
     <string name="category_icon_choose">Choose an icon</string>
     <string name="category_color_label">Color</string>
     <string name="category_color_choose">Choose a color</string>
-    <string name="category_submit">Create category</string>
+    <string name="category_submit">Add category</string>
     <string name="error_category_name_required">Enter a category name.</string>
     <string name="category_save_failed">Couldn\'t save the category.</string>
     <string name="category_load_failed">Couldn\'t load this category.</string>
@@ -474,7 +474,7 @@
     <string name="currency_default_changed">%1$s is now the default currency</string>
     <string name="currency_default_failed">Couldn\'t change the default currency.</string>
     <string name="currency_delete_title">Delete %1$s?</string>
-    <string name="currency_delete_message">If a wallet, a budget or a debt uses this currency, it can\'t be deleted.</string>
+    <string name="currency_delete_message">If a wallet, a savings goal, a budget or a debt uses this currency, it can\'t be deleted.</string>
     <string name="currency_deleted">%1$s deleted</string>
     <string name="currency_delete_failed">Couldn\'t delete the currency.</string>
     <string name="currency_add_title">Add currency</string>
@@ -487,7 +487,7 @@
     <string name="currency_symbol_hint">For example: £</string>
     <string name="currency_rate_label">Exchange rate for %2$d %1$s</string>
     <string name="currency_rate_hint">How much of this currency you get for one unit of your default currency.</string>
-    <string name="currency_default_rate_hint">This is your default currency. Other currencies\' rates are set against it.</string>
+    <string name="currency_default_rate_hint">This is your default currency. It needs no exchange rate, because the others are compared with it.</string>
     <string name="rates_auto_title">Update rates every day</string>
     <string name="rates_auto_message">When you open the app. Rates you set yourself are never changed.</string>
     <string name="rates_last_update">Last update: %1$s</string>
@@ -527,7 +527,7 @@
     <string name="debt_owes_you">Owes you</string>
     <string name="debt_you_owe">You owe</string>
     <string name="debt_settled">Settled</string>
-    <string name="debt_due_on">Due %1$s</string>
+    <string name="debt_due_on">Due on %1$s</string>
     <string name="debt_overdue">Overdue since %1$s</string>
     <string name="debt_lent_on">Lent on %1$s</string>
     <string name="debt_borrowed_on">Borrowed on %1$s</string>
@@ -581,12 +581,12 @@
     <!-- Recurring transactions -->
     <string name="recurring_empty_title">Nothing repeats yet</string>
     <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
-    <string name="recurring_add">Add recurring</string>
+    <string name="recurring_add">Add recurring transaction</string>
     <string name="recurring_backlog_title">Add past transactions?</string>
     <string name="recurring_backlog_message">The date you chose is in the past. Transactions that are added right away for the dates since then: %1$d.</string>
     <string name="recurring_backlog_confirm">Add them</string>
-    <string name="recurring_edit">Edit recurring</string>
-    <string name="recurring_submit">Create</string>
+    <string name="recurring_edit">Edit recurring transaction</string>
+    <string name="recurring_submit">Add</string>
     <string name="recurring_description_hint">For example: Rent</string>
     <string name="recurring_frequency_label">Repeats</string>
     <string name="recurring_first_label">First date</string>
@@ -594,8 +594,8 @@
     <string name="recurring_next">Next: %1$s</string>
     <string name="recurring_paused">Paused</string>
     <string name="recurring_pause">Pause</string>
-    <string name="recurring_delete_title">Stop repeating this?</string>
-    <string name="recurring_delete_message">Transactions that were already added stay.</string>
+    <string name="recurring_delete_title">Delete this recurring transaction?</string>
+    <string name="recurring_delete_message">It stops repeating. Transactions that were already added stay.</string>
     <string name="recurring_save_failed">Couldn\'t save the recurring transaction.</string>
     <string name="recurring_delete_failed">Couldn\'t delete the recurring transaction.</string>
     <string name="error_wallet_required">Choose a wallet.</string>

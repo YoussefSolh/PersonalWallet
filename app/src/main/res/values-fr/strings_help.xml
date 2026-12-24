@@ -35,7 +35,7 @@
 
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
-        <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
+        <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
         <item>Toutes les devises du monde. Recherchez-les par nom, code ou pays.</item>
         <item>Objectifs d\'épargne : mettez de l\'argent de côté et voyez combien il manque.</item>
         <item>Des budgets pour une semaine, pour deux semaines ou pour toutes vos dépenses. Votre mois peut commencer votre jour de paie.</item>
@@ -63,7 +63,7 @@
     <string name="open_source_read_license">Lire la licence</string>
     <string name="open_source_code">Code source</string>
     <string name="open_source_others">Logiciels d\'autres auteurs</string>
-    <string name="open_source_others_text">L\'application contient les logiciels suivants. Touchez une entrée pour lire sa licence.</string>
+    <string name="open_source_others_text">L\'application contient les logiciels suivants. Appuyez sur une entrée pour lire sa licence.</string>
     <string name="open_source_inside">Fait partie de %1$s</string>
 
     <string name="privacy_full_policy">Lire la politique de confidentialité complète</string>

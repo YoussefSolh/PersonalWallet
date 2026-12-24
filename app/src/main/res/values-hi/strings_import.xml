@@ -96,7 +96,7 @@
     <string name="import_wallet_which">यह कौन सा वॉलेट है?</string>
     <string name="import_wallet_new">नया वॉलेट “%1$s”</string>
     <string name="import_wallet_existing">आपका वॉलेट “%1$s”</string>
-    <string name="import_wallet_create">नया वॉलेट बनाएँ</string>
+    <string name="import_wallet_create">नया वॉलेट जोड़ें</string>
     <string name="import_left_out">नहीं जोड़ा जाएगा</string>
     <string name="import_leave_out_transactions">ये लेन-देन न जोड़ें</string>
     <string name="import_balance_today">आज का बैलेंस</string>
@@ -113,7 +113,7 @@
     <string name="import_category_goes">“%1$s” में जाएगी</string>
     <string name="import_category_new">नई कैटेगरी</string>
     <string name="import_category_new_in">नई, “%1$s” के अंदर</string>
-    <string name="import_category_create">नई कैटेगरी बनाएँ</string>
+    <string name="import_category_create">नई कैटेगरी जोड़ें</string>
     <string name="import_currencies_title">नई करेंसी</string>
     <string name="import_currencies_message">ऐप %1$s को बिना एक्सचेंज रेट के जोड़ता है। जब तक आप सेटिंग में “करेंसी” से रेट सेट नहीं करते, तब तक कुल जोड़ में ये रकम शामिल नहीं होतीं।</string>
     <plurals name="import_known_title">

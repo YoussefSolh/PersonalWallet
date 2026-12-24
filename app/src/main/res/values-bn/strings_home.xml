@@ -12,7 +12,7 @@
     <string name="home_put_aside">এর মধ্যে %1$s জমানো</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">আপনার পছন্দ অনুযায়ী হিসাবে নেই: %1$s</string>
+    <string name="home_not_counted">আপনার পছন্দ অনুযায়ী মোট হিসাবে নেই: %1$s</string>
     <string name="home_set_rate">বিনিময় হার সেট করুন</string>
     <string name="home_spent_this_month">এই মাসে খরচ</string>
 
@@ -20,7 +20,7 @@
     <string name="home_spent_more">গত মাসের একই দিনগুলোর চেয়ে %1$s বেশি</string>
     <string name="home_spent_less">গত মাসের একই দিনগুলোর চেয়ে %1$s কম</string>
     <string name="home_spent_same">গত মাসের একই দিনগুলোর সমান</string>
-    <string name="home_upcoming">আগামী ৭ দিনে নির্ধারিত</string>
+    <string name="home_upcoming">আগামী সাত দিনে</string>
 
     <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
     <string name="home_upcoming_waiting">%1$s, এখনও যোগ করা হয়নি</string>

@@ -12,8 +12,8 @@
     <string name="backup_place_some_folder">en una carpeta</string>
     <string name="backup_place_drive">en Google Drive</string>
     <string name="backup_health_complete">Desde entonces no ha cambiado nada.</string>
-    <string name="backup_health_changed">Lo que has introducido desde entonces no está en ella.</string>
-    <string name="backup_health_changed_automatic">Lo que has introducido desde entonces estará en la próxima.</string>
+    <string name="backup_health_changed">Lo que has ingresado desde entonces no está en ella.</string>
+    <string name="backup_health_changed_automatic">Lo que has ingresado desde entonces estará en la próxima.</string>
     <string name="backup_health_none">Aún no hay ninguna copia de seguridad.</string>
     <string name="backup_health_none_text">Tus datos solo están en este dispositivo. Si se estropea o se pierde, lo pierdes todo.</string>
     <!-- The app has found out that the file with the user's data is damaged -->
@@ -77,7 +77,7 @@
     <string name="notice_backup_none_action">Hacer una copia</string>
     <!-- %1$s: a date -->
     <string name="notice_backup_old_title">Tu última copia de seguridad es del %1$s</string>
-    <string name="notice_backup_old_text">Lo que has introducido desde entonces solo está en este dispositivo.</string>
+    <string name="notice_backup_old_text">Lo que has ingresado desde entonces solo está en este dispositivo.</string>
     <string name="notice_backup_not_working_title">Las copias automáticas no funcionan</string>
     <string name="notice_backup_not_working_action">Ver qué hacer</string>
     <!-- Two whole sentences, one after the other: what does not work, and why -->
@@ -97,5 +97,5 @@
 
     <!-- On the privacy screen -->
     <string name="privacy_folder_title">Copias de seguridad en una carpeta</string>
-    <string name="privacy_folder_text">Solo si eliges una carpeta: la app guarda allí copias por sí sola, con todo lo que has introducido y tus fotos, y elimina las suyas más antiguas. No abre ni cambia ningún otro archivo de la carpeta. Cualquiera que pueda abrir la carpeta puede leer las copias, a menos que les pongas una contraseña. Si otra app copia la carpeta a la nube, allí valen las normas de esa app.</string>
+    <string name="privacy_folder_text">Solo si eliges una carpeta: la app guarda allí copias por sí sola, con todo lo que has ingresado y tus fotos, y elimina las suyas más antiguas. No abre ni cambia ningún otro archivo de la carpeta. Cualquiera que pueda abrir la carpeta puede leer las copias, a menos que les pongas una contraseña. Si otra app copia la carpeta a la nube, allí valen las normas de esa app.</string>
 </resources>

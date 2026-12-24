@@ -113,7 +113,7 @@
     <string name="import_wallet_which">Which wallet is it?</string>
     <string name="import_wallet_new">New wallet “%1$s”</string>
     <string name="import_wallet_existing">Your wallet “%1$s”</string>
-    <string name="import_wallet_create">Create a new wallet</string>
+    <string name="import_wallet_create">Add a new wallet</string>
     <string name="import_left_out">Left out</string>
     <string name="import_leave_out_transactions">Leave these transactions out</string>
     <string name="import_balance_today">Balance today</string>
@@ -131,7 +131,7 @@
     <string name="import_category_goes">Goes to “%1$s”</string>
     <string name="import_category_new">New category</string>
     <string name="import_category_new_in">New, part of “%1$s”</string>
-    <string name="import_category_create">Create a new category</string>
+    <string name="import_category_create">Add a new category</string>
     <string name="import_currencies_title">New currencies</string>
     <!-- %1$s: currency codes -->
     <string name="import_currencies_message">The app adds %1$s without an exchange rate. Until you set one in Settings under “Currencies”, totals leave these amounts out.</string>
