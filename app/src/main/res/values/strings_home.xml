@@ -27,6 +27,10 @@
     <string name="home_latest">Latest transactions</string>
     <string name="home_first_title">Write down your first expense</string>
     <string name="home_first_message">All it takes is the amount and what it was for. After a few days you can see here where your money goes.</string>
+    <string name="home_first_balance">Enter how much you have now</string>
+    <string name="notice_below_zero_title">“%1$s” is below zero</string>
+    <string name="notice_below_zero_text">If there was money in it before your first transaction, enter how much it holds now.</string>
+    <string name="notice_below_zero_action">Enter balance</string>
     <string name="cd_notice_close">Close this notice</string>
 
     <!-- Whether a wallet counts in the total balance -->

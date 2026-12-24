@@ -42,25 +42,41 @@ class EditWalletUseCaseTest {
         assertTrue(store.transactions.isEmpty())
     }
 
+    /** The app sets up the first wallet with nothing in it. What the user has is entered afterwards. */
+    @Test
+    fun `the balance entered for a wallet without transactions is what it starts with`() = runTest {
+        edit("w", "w", BigDecimal("250.00"), "USD").getOrThrow()
+
+        val wallet = store.wallets.getValue("w")
+        assertEquals(0, BigDecimal("250").compareTo(wallet.balance))
+        assertEquals(0, BigDecimal("250").compareTo(wallet.openingBalance))
+        assertTrue(store.transactions.isEmpty())
+    }
+
     @Test
     fun `raising the balance records an income adjustment`() = runTest {
+        spendOne()
+
         edit("w", "w", BigDecimal("150.00"), "USD").getOrThrow()
 
         assertEquals(0, BigDecimal("150").compareTo(store.balanceOf("w")))
-        val adjustment = store.transactions.values.single()
+        val adjustment = store.transactions.values.single { it.id != "t" }
         assertEquals(TransactionType.INCOME, adjustment.type)
         assertEquals(SystemCategories.ADJUSTMENT_INCOME, adjustment.categoryId)
-        assertEquals(0, BigDecimal("50").compareTo(adjustment.amount))
+        assertEquals(0, BigDecimal("51").compareTo(adjustment.amount))
+        assertEquals(0, BigDecimal("100").compareTo(store.wallets.getValue("w").openingBalance))
     }
 
     @Test
     fun `lowering the balance records an expense adjustment`() = runTest {
+        spendOne()
+
         edit("w", "w", BigDecimal("-20.00"), "USD").getOrThrow()
 
         assertEquals(0, BigDecimal("-20").compareTo(store.balanceOf("w")))
-        val adjustment = store.transactions.values.single()
+        val adjustment = store.transactions.values.single { it.id != "t" }
         assertEquals(TransactionType.EXPENSE, adjustment.type)
-        assertEquals(0, BigDecimal("120").compareTo(adjustment.amount))
+        assertEquals(0, BigDecimal("119").compareTo(adjustment.amount))
     }
 
     @Test
@@ -71,10 +87,7 @@ class EditWalletUseCaseTest {
 
     @Test
     fun `currency is locked once the wallet has transactions`() = runTest {
-        add(
-            Transaction(id = "t", amount = BigDecimal("1"), type = TransactionType.EXPENSE, description = "x",
-                categoryId = "c", fromWalletId = "w", toWalletId = null)
-        ).getOrThrow()
+        spendOne()
 
         val result = edit("w", "w", BigDecimal("99.00"), "EUR")
 
@@ -97,4 +110,10 @@ class EditWalletUseCaseTest {
     fun `missing wallet fails`() = runTest {
         assertTrue(edit("nope", "x", BigDecimal.ONE, "USD").isFailure)
     }
+
+    /** The wallet had 100, and from now on it has a history. */
+    private suspend fun spendOne() = add(
+        Transaction(id = "t", amount = BigDecimal("1"), type = TransactionType.EXPENSE, description = "x",
+            categoryId = "c", fromWalletId = "w", toWalletId = null)
+    ).getOrThrow()
 }

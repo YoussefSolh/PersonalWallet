@@ -19,9 +19,10 @@ import javax.inject.Inject
  * - `createdAt` and everything else not on the form is kept.
  * - The currency can only change while the wallet has no transactions, because
  *   existing amounts would otherwise be read in the wrong currency.
- * - A new balance is never written directly. The difference is recorded as a
- *   balance adjustment income or expense, so the history still adds up. Null leaves
- *   the balance alone.
+ * - In a wallet without transactions a new balance is what the wallet starts with.
+ * - Otherwise it is never written directly. The difference is recorded as a balance
+ *   adjustment income or expense, so the history still adds up.
+ * - Null leaves the balance alone.
  */
 class EditWalletUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
@@ -41,23 +42,27 @@ class EditWalletUseCase @Inject constructor(
             val stored = walletRepository.getWalletById(walletId)
                 ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
 
-            if (stored.currency != currency && hasTransactions(walletId)) {
+            val isUnused = !hasTransactions(walletId)
+            if (stored.currency != currency && !isUnused) {
                 throw DomainException(
                     DomainError.WALLET_CURRENCY_LOCKED,
                     "The currency can't be changed because this wallet already has transactions."
                 )
             }
 
+            val start = balance?.takeIf { isUnused }
             walletRepository.updateWallet(
                 stored.copy(
                     name = name,
                     currency = currency,
+                    balance = start ?: stored.balance,
+                    openingBalance = start ?: stored.openingBalance,
                     isInTotal = isInTotal ?: stored.isInTotal,
                     updatedAt = System.currentTimeMillis()
                 )
             )
 
-            val difference = if (balance != null) balance - stored.balance else BigDecimal.ZERO
+            val difference = if (balance != null && !isUnused) balance - stored.balance else BigDecimal.ZERO
             if (difference.signum() != 0) {
                 val isIncrease = difference.signum() > 0
                 addTransactionUseCase(

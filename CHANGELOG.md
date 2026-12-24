@@ -28,6 +28,8 @@ What each version means for the people who use the app. The form follows
 - "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
 - A first screen that suggests the currency of your country. "Start" creates a first wallet, or
   you restore a backup right there.
+- Home leads a new user on: to the first expense, to entering what is there already, or to importing
+  from another app. A wallet that slips below zero because its balance was never entered says so.
 - Google Drive is connected when you want backups there, and can be disconnected again.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
