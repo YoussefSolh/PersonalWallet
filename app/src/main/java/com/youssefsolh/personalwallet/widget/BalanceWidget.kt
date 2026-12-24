@@ -55,7 +55,7 @@ sealed interface BalanceWidgetState {
 class BalanceWidgetLoader @Inject constructor(
     private val userPreferences: UserPreferences,
     private val authRepository: AuthRepository,
-    // Lazy, because creating them opens the database: not while app lock is on, and not on the main thread
+    // Lazy, so that the database is not touched at all while app lock is on
     private val getAllWallets: Lazy<GetAllWalletsUseCase>,
     private val currencyRepository: Lazy<CurrencyRepository>
 ) {

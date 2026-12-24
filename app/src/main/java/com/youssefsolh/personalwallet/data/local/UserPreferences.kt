@@ -1,16 +1,12 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
@@ -50,12 +46,6 @@ class UserPreferences @Inject constructor(
     private val context: Context
 ) : BackupTimeStore {
     companion object {
-        private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-            name = "user_preferences",
-            // An unreadable file would otherwise fail every start of the app. The settings are
-            // lost, the data is not: the guest id is kept a second time, see readGuestIdCopy
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
-        )
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val RESTORE_PROMPTED_EMAIL_KEY = stringPreferencesKey("restore_prompted_email")
         private val GUEST_USER_ID_KEY = stringPreferencesKey("guest_user_id")
@@ -81,12 +71,12 @@ class UserPreferences @Inject constructor(
 
     private val guestIdMutex = Mutex()
 
-    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
-    val appLockEnabled: Flow<Boolean> = context.dataStore.data.map { it[APP_LOCK_KEY] ?: false }
+    private val appLock = AppLockSetting(context.dataStore, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
 
-    suspend fun setAppLockEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[APP_LOCK_KEY] = enabled }
-    }
+    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
+    val appLockEnabled: Flow<Boolean> = appLock.enabled
+
+    suspend fun setAppLockEnabled(enabled: Boolean) = appLock.set(enabled)
 
     /** One of the SESSION_ constants, or null when the app was never signed in to since this was added. */
     suspend fun getSessionMode(): String? = context.dataStore.data.first()[SESSION_MODE_KEY]

@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.local.dataStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,6 +23,11 @@ object PreferencesModule {
     ): UserPreferences {
         return UserPreferences(context)
     }
+
+    /** For parts of the app that keep settings of their own. There is one store for the whole app. */
+    @Provides
+    @Singleton
+    fun provideSettingsStore(@ApplicationContext context: Context): DataStore<Preferences> = context.dataStore
 
     @Provides
     fun provideBackupTimeStore(userPreferences: UserPreferences): com.youssefsolh.personalwallet.data.local.BackupTimeStore =

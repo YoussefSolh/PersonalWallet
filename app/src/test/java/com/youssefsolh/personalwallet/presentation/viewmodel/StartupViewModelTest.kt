@@ -4,8 +4,11 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.local.DatabaseKeyException
+import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
@@ -51,15 +54,17 @@ class StartupViewModelTest {
     private val updateRates: UpdateExchangeRatesUseCase = mockk()
     private val preferences: UserPreferences = mockk(relaxed = true)
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
+    private val exports: CsvExporter = mockk(relaxed = true)
     private val chores = ChoreSignal()
+    private val opener: DatabaseOpener = mockk(relaxed = true)
 
-    private val alex = User(id = "alex", email = "", displayName = null, photoUrl = null)
+    private val alex = User(id = "alex", email = "", displayName = null)
     private val weekly = AutoBackupSettings(AutoBackupInterval.WEEKLY)
 
     @Before
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        every { database.get() } returns mockk()
+        every { database.get() } returns mockk(relaxed = true)
         every { auth.getCurrentUser() } returns session
         coEvery { auth.restoreSession() } answers { session.value }
         coEvery { addDue(any()) } returns Result.success(0)
@@ -74,10 +79,14 @@ class StartupViewModelTest {
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, auth, addDue, backups, updateRates, preferences, scheduler, mockk(relaxed = true), chores, mockk(relaxed = true)
+            database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
+            opener
         )
+        return viewModel.also(::waitUntilLoaded)
+    }
+
+    private fun waitUntilLoaded(viewModel: StartupViewModel) {
         runBlocking { withTimeout(WAIT) { viewModel.state.first { it != StartupState.Loading } } }
-        return viewModel
     }
 
     @Test
@@ -86,6 +95,39 @@ class StartupViewModelTest {
         session.value = alex
         assertThat(start().state.value).isEqualTo(StartupState.Failed)
         coVerify(exactly = 0) { addDue(any()) }
+    }
+
+    @Test
+    fun `it can be tried again without starting the app anew`() {
+        every { database.get() } throws DatabaseKeyException("The Keystore does not answer")
+        session.value = alex
+        val viewModel = start()
+        viewModel.open()
+        waitUntilLoaded(viewModel)
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Failed)
+
+        every { database.get() } returns mockk(relaxed = true)
+        viewModel.open()
+        waitUntilLoaded(viewModel)
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(signedIn = true))
+        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
+        verify(exactly = 0) { opener.setAside() }
+    }
+
+    @Test
+    fun `starting empty sets the old data aside before it opens a new database`() {
+        var isSetAside = false
+        val emptyDatabase: WalletDatabase = mockk(relaxed = true)
+        every { opener.setAside() } answers { isSetAside = true }
+        every { database.get() } answers {
+            if (isSetAside) emptyDatabase else throw DatabaseKeyException("The Keystore does not answer")
+        }
+        val viewModel = start()
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Failed)
+
+        viewModel.startEmpty()
+        waitUntilLoaded(viewModel)
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(signedIn = false))
     }
 
     @Test
@@ -98,6 +140,29 @@ class StartupViewModelTest {
         coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
         viewModel.onAppShown()
         coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+    }
+
+    @Test
+    fun `old exports and replaced data are cleared away, whether or not someone is signed in`() {
+        every { preferences.autoRates } returns flowOf(true)
+        val viewModel = start()
+        coVerify(timeout = WAIT, exactly = 1) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(timeout = WAIT, exactly = 1) { exports.deleteOld() }
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { exports.deleteOld() }
+        coVerify(exactly = 0) { addDue(any()) }
+        coVerify(exactly = 0) { updateRates(any()) }
+
+        session.value = alex
+        coVerify(timeout = WAIT, exactly = 3) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(timeout = WAIT, exactly = 3) { exports.deleteOld() }
+    }
+
+    @Test
+    fun `old exports go even when clearing replaced data fails`() {
+        coEvery { backups.deleteExpiredReplacedData(any()) } throws IllegalStateException("database is locked")
+        start()
+        coVerify(timeout = WAIT) { exports.deleteOld() }
     }
 
     @Test

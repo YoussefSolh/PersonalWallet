@@ -100,7 +100,7 @@ private const val NEW_CATEGORY = "new_category"
  * that is sliding out still takes taps: a second tap on Back would close the screen below
  * it too, and a second tap on a row would open it twice.
  */
-private fun NavHostController.from(entry: NavBackStackEntry, go: NavHostController.() -> Unit) {
+internal fun NavHostController.from(entry: NavBackStackEntry, go: NavHostController.() -> Unit) {
     if (currentBackStackEntry?.id == entry.id) go()
 }
 

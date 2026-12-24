@@ -1,0 +1,1 @@
+Voici la première version, avec des portefeuilles dans toutes les devises, une saisie rapide des dépenses, des budgets, des factures avec rappel, des dettes, des objectifs d'épargne, des rapports, des photos de reçus et des sauvegardes là où vous voulez.
