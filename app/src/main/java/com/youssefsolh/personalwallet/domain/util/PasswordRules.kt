@@ -13,6 +13,9 @@ enum class PasswordProblem { TOO_SHORT, TOO_COMMON, NOT_THE_SAME }
 object PasswordRules {
     const val MIN_LENGTH = 8
 
+    /** For a number alone. One of eight digits is found within hours, and each further digit takes ten times as long. */
+    const val MIN_DIGITS = 12
+
     /** Nobody types that much. It keeps out a whole text that somebody pastes by mistake. */
     const val MAX_LENGTH = 256
 
@@ -31,10 +34,14 @@ object PasswordRules {
         return when {
             text.codePointCount(0, text.length) < MIN_LENGTH -> PasswordProblem.TOO_SHORT
             isCommon(text) -> PasswordProblem.TOO_COMMON
+            isNumber(text) && text.count { it.isDigit() } < MIN_DIGITS -> PasswordProblem.TOO_SHORT
             text != normalized(again) -> PasswordProblem.NOT_THE_SAME
             else -> null
         }
     }
+
+    /** How long one like this has to be. */
+    fun minLengthOf(password: CharSequence): Int = if (isNumber(password)) MIN_DIGITS else MIN_LENGTH
 
     /** Whether it is only a number. That is allowed, but a computer has soon tried every date and phone number. */
     fun isNumber(password: CharSequence): Boolean =

@@ -241,7 +241,8 @@ fine, but it should be made on purpose.
   it, and there is a field to try it. So people notice while they can still choose another.
 - **What is refused** is what anyone would try first: fewer than eight characters, rows and
   repetitions, and a short list of common passwords. There are no rules about capitals or digits. A
-  number alone is allowed, and the app says that words are safer.
+  number alone needs twelve digits, because eight are found within hours, and the app says that words
+  are safer.
 - **Letters count as the user sees them.** The same letters, composed in another way by another
   keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
 - **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key

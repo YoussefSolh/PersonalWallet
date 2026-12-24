@@ -16,7 +16,7 @@ class PasswordRulesTest {
             "un perro azul", "la mer est loin", "três gatos pretos", "tiga ekor kucing", "мой старый диван",
             "قطتي تحب السمك", "मेरी पुरानी साइकिल", "আমার পুরোনো সাইকেল", "我家的猫喜欢吃鱼", "🐢🎈🍋🚲🌧🎻🧦🔑",
             // Allowed, although the screen says that words are safer
-            "31415926", "0100 555 0199"
+            "314159265358", "0100 555 0199 7"
         )
         for (password in fine) assertWithMessage(password).that(problemOf(password)).isNull()
     }
@@ -77,6 +77,18 @@ class PasswordRulesTest {
     fun `numbers are told apart from words`() {
         for (number in listOf("31415926", "0100 555 0199", "٣١٤١٥٩٢٦")) assertThat(PasswordRules.isNumber(number)).isTrue()
         for (other in listOf("", "   ", "3141592six", "words")) assertThat(PasswordRules.isNumber(other)).isFalse()
+    }
+
+    @Test
+    fun `a number alone has to be longer`() {
+        for (number in listOf("31415926", "0100 555 0199", "٣١٤١٥٩٢٦")) {
+            assertWithMessage(number).that(problemOf(number)).isEqualTo(PasswordProblem.TOO_SHORT)
+            assertThat(PasswordRules.minLengthOf(number)).isEqualTo(12)
+        }
+        // Spaces make a number easier to read, but no longer
+        assertThat(problemOf("3 1 4 1 5 9 2 6")).isEqualTo(PasswordProblem.TOO_SHORT)
+        assertThat(problemOf("31415926 socks")).isNull()
+        assertThat(PasswordRules.minLengthOf("blue socks")).isEqualTo(8)
     }
 
     @Test

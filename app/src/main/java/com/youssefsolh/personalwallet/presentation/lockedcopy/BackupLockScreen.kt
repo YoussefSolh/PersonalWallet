@@ -178,7 +178,7 @@ private fun NewPassword(state: BackupLockUiState, actions: BackupLockActions, me
             onShownChange = { isShown = it },
             isNew = true,
             error = when (state.problem) {
-                PasswordProblem.TOO_SHORT -> uiText(R.string.backup_password_too_short, PasswordRules.MIN_LENGTH)
+                PasswordProblem.TOO_SHORT -> uiText(R.string.backup_password_too_short, PasswordRules.minLengthOf(password.text))
                 PasswordProblem.TOO_COMMON -> uiText(R.string.backup_password_too_common)
                 PasswordProblem.NOT_THE_SAME, null -> null
             },
