@@ -58,6 +58,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 import java.io.File
 import java.math.BigDecimal
 
@@ -287,11 +288,13 @@ class MainActivityTest {
         val settingsTab = rule.onNode(hasText(name(R.string.nav_settings)) and hasClickAction())
             .fetchSemanticsNode().boundsInWindow.center
 
-        activity.get().touch(settingsTab, MotionEvent.FLAG_WINDOW_IS_OBSCURED)
+        repeat(2) { activity.get().touch(settingsTab, MotionEvent.FLAG_WINDOW_IS_OBSCURED) }
         rule.waitForIdle()
         waitFor(home)
+        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(name(R.string.screen_covered))
         activity.get().touch(settingsTab, flags = 0)
         waitFor(settings)
+        assertThat(ShadowToast.shownToastCount()).isEqualTo(1)
     }
 
     private fun MainActivity.touch(at: Offset, flags: Int) {

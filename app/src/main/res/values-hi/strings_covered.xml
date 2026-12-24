@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_covered">कोई दूसरा ऐप स्क्रीन को ढक रहा है, इसलिए यहाँ टैप काम नहीं करते। पहले उसे बंद करें।</string>
+</resources>
