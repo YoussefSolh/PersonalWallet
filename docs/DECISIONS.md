@@ -115,6 +115,8 @@ fine, but it should be made on purpose.
   could be wrong: when some of the day is not loaded yet, or an amount has no exchange rate.
 - **The list behind a number** in a report or a budget shows just what the number counts, without
   balance adjustments and debts. It is a screen of its own, so Back leads to the number.
+- **A tap on a budget** opens what was spent from it, wherever the budget is shown. Its form is one
+  tap further, or behind the pencil in the list of budgets.
 - **The balance check** runs about once a month. It never changes a balance: the user says which of
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.
@@ -123,7 +125,7 @@ fine, but it should be made on purpose.
 
 - **A form asks before it is closed** only when something the user has entered would be lost. What
   the app has filled in is no change, and neither is something that is as it was again. A dialog
-  with something typed in it asks the same after Back and after a tap beside it; its button
+  with something typed in it asks the same after Back, and a tap beside it does nothing; its button
   "Cancel" is an answer already.
 - **After a break** in which Android closed the app, a form puts back only what the user had
   changed. For everything else it shows what holds now.
@@ -314,7 +316,8 @@ fine, but it should be made on purpose.
 - **A deleted category** keeps its name in the history. A category's type is fixed.
 - **Subcategories** go one level deep. A category that has some can't belong to another one.
   Deleting a main category makes its subcategories main ones.
-- **Without a category** a transaction goes under "Other". Writing it down matters more.
+- **Without a category** a transaction goes under "Other", and so does a recurring one or a bill.
+  Writing it down matters more.
 - **Suggestions** come from what was written down before, and are worked out on the phone. What a
   recurring transaction books is left out. It is told by its type, category and description,
   because it is not marked.

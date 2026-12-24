@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -78,11 +80,13 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LocalFormProblems
 import com.youssefsolh.personalwallet.presentation.ui.common.SaveButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formBarHeight
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
@@ -313,8 +317,8 @@ private fun EntryForm(
                         .padding(bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    EntryFields(state, actions, keyboard, onMoreCategories, onSave)
-                    photos()
+                    EntryFields(state, actions, keyboard, onMoreCategories, onAddWallet, onSave)
+                    Box(Modifier.padding(top = 8.dp)) { photos() }
                     if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
                     keyboard.Effect()
                 }
@@ -335,6 +339,7 @@ private fun ColumnScope.EntryFields(
     actions: AddTransactionActions,
     keyboard: EntryKeyboard,
     onMoreCategories: () -> Unit,
+    onAddWallet: () -> Unit,
     onSave: () -> Unit
 ) {
     val isTransfer = state.type == TransactionType.TRANSFER
@@ -377,7 +382,9 @@ private fun ColumnScope.EntryFields(
         onOpen = keyboard::stepAside
     )
 
-    if (isTransfer) {
+    if (isTransfer && state.otherWallets.isEmpty()) {
+        SecondWalletMissing(state.destinationError, onAddWallet, sides)
+    } else if (isTransfer) {
         TransferWallets(state, actions, sides)
     } else if (state.categories.isNotEmpty() && state.habits != null) {
         CategoryButtons(
@@ -415,16 +422,22 @@ private fun TransferWallets(state: AddTransactionUiState, actions: AddTransactio
         wallets = state.otherWallets,
         onSelected = actions.onDestinationSelected,
         modifier = modifier.fillMaxWidth(),
-        error = state.destinationError,
-        enabled = state.otherWallets.isNotEmpty()
+        error = state.destinationError
     )
-    if (state.otherWallets.isEmpty()) {
+}
+
+/** In place of the two wallets while there is only one. The form is as it was when the user comes back with another. */
+@Composable
+private fun SecondWalletMissing(error: UiText?, onAddWallet: () -> Unit, modifier: Modifier) {
+    Column(modifier = modifier.showsProblem(error)) {
         Text(
             text = stringResource(R.string.transaction_no_other_wallets),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier
+            // Red after trying to save without it
+            color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
         )
+        FilledTonalButton(onClick = onAddWallet, modifier = Modifier.padding(vertical = 8.dp)) {
+            Text(stringResource(R.string.add_wallet_title))
+        }
     }
 }
 

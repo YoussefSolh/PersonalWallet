@@ -31,7 +31,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,7 +50,6 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.usecase.DeletedPayment
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -59,10 +57,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -82,7 +82,6 @@ class PersonDebtActions(
     val onPaymentDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSavePayment: () -> Unit = {},
     val onDeletePayment: (paymentId: String) -> Unit = {},
-    val onRestorePayment: (DeletedPayment) -> Unit = {},
     val onDelete: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -97,11 +96,8 @@ fun PersonDebtScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasPaymentChanges by viewModel.hasPaymentChanges.collectAsStateWithLifecycle(initialValue = false)
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     LaunchedEffect(debtId) { viewModel.start(debtId) }
-    LaunchedEffect(state.isDeleted) {
-        if (state.isDeleted) currentOnNavigateBack()
-    }
+    GoOnWhenSaved(state.isDeleted, onNavigateBack)
 
     val actions = remember(viewModel) {
         PersonDebtActions(
@@ -112,7 +108,6 @@ fun PersonDebtScreen(
             onPaymentDatePicked = viewModel::onPaymentDatePicked,
             onSavePayment = viewModel::savePayment,
             onDeletePayment = viewModel::deletePayment,
-            onRestorePayment = viewModel::restorePayment,
             onDelete = viewModel::delete,
             onMessageShown = viewModel::clearMessage
         )
@@ -142,16 +137,10 @@ fun PersonDebtContent(
     photos: (@Composable () -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarMessageEffect(
-        message = state.message,
-        snackbarHostState = snackbarHostState,
-        onConsumed = actions.onMessageShown,
-        actionLabel = state.undoable?.let { stringResource(R.string.action_undo) },
-        actionKey = state.undoable,
-        onAction = { state.undoable?.let(actions.onRestorePayment) }
-    )
+    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     val row = state.row
+    TickWhenChanged(row?.item?.payments?.size)
 
     Scaffold(
         topBar = {

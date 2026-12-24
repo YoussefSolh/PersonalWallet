@@ -103,7 +103,8 @@ class HomeContentTest {
                 type = TransactionType.EXPENSE.name,
                 categoryId = "expense_food",
                 start = HomeSamples.homeFull.budgets[1].start,
-                end = HomeSamples.homeFull.budgets[1].end
+                end = HomeSamples.homeFull.budgets[1].end,
+                budgetId = HomeSamples.homeFull.budgets[1].budget.id
             ),
             BillRoute("u1"),
             TopLevelTab.TRANSACTIONS,

@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -185,7 +186,7 @@ private fun DueRow(row: RecurringRow, actions: RecurringListActions) {
     val name = row.name.asString()
     val addLabel = stringResource(R.string.cd_bill_add, name)
     val skipLabel = stringResource(R.string.cd_bill_skip, name)
-    Card(onClick = { actions.onOpenBill(row.rule.id) }, modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = { actions.onOpenBill(row.rule.id) }, modifier = Modifier.fillMaxWidth().asButton()) {
         RowContent(row, name) {
             Text(
                 text = dueText(row.rule.nextDate, row.daysLeft).asString(),
@@ -218,7 +219,7 @@ private fun DueRow(row: RecurringRow, actions: RecurringListActions) {
 @Composable
 private fun RuleRow(row: RecurringRow, onClick: () -> Unit) {
     val rule = row.rule
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().asButton()) {
         RowContent(row, row.name.asString()) {
             val frequency = stringResource(rule.frequency.labelRes())
             QuietText(if (rule.asksFirst) "$frequency · ${stringResource(R.string.bill_asks_first)}" else frequency)

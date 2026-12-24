@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.people
 
 import android.util.Log
-import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -47,7 +46,6 @@ class PersonViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val attachmentRepository: AttachmentRepository,
     private val personDebtUseCase: PersonDebtUseCase,
-    private val recordedPayments: RecordedPayments,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -72,13 +70,6 @@ class PersonViewModel @Inject constructor(
         this.name.value = savedState[CORRECTED_NAME] ?: name
         nameForm.kept()?.get(NEW_NAME)?.let { text -> _uiState.update { it.copy(rename = RenameForm(text)) } }
         watch()
-        viewModelScope.launch {
-            recordedPayments.latest.collect { payment ->
-                if (payment != null && personKey(payment.person) == personKey(this@PersonViewModel.name.value)) {
-                    _uiState.update { it.copy(message = payment.text, undoable = payment) }
-                }
-            }
-        }
     }
 
     fun retry() {
@@ -165,42 +156,26 @@ class PersonViewModel @Inject constructor(
     /** Back to the name as it was typed. */
     fun dontJoin() = _uiState.update { it.copy(rename = it.rename?.copy(joinsWith = null)) }
 
-    private fun renameTo(newName: String) = change(R.string.person_rename_failed) {
-        personDebtUseCase.rename(_uiState.value.name, newName).onSuccess {
-            savedState[CORRECTED_NAME] = newName
-            name.value = newName
-            _uiState.update { it.copy(rename = null, message = uiText(R.string.person_renamed)) }
-        }
-    }
-
-    // The last payment
-
-    fun undoPayment(payment: RecordedPayment) = change(R.string.person_payment_undo_failed) {
-        personDebtUseCase.undoPayments(payment.parts)
-    }
-
-    fun onMessageShown() {
-        _uiState.value.undoable?.let(recordedPayments::onShown)
-        _uiState.update { it.copy(message = null, undoable = null) }
-    }
-
-    /** One change at a time. */
-    private fun change(@StringRes failure: Int, work: suspend () -> Result<Unit>) {
+    private fun renameTo(newName: String) {
         if (_uiState.value.isBusy) return
         _uiState.update { it.copy(isBusy = true) }
         viewModelScope.launch {
-            val result = work()
-            _uiState.update { state ->
-                result.fold(
-                    onSuccess = { state.copy(isBusy = false) },
-                    onFailure = { e ->
-                        Log.w(TAG, "Changing the debts with a person failed", e)
-                        state.copy(isBusy = false, rename = null, message = e.toUiText(failure), undoable = null)
-                    }
-                )
-            }
+            val message = personDebtUseCase.rename(_uiState.value.name, newName).fold(
+                onSuccess = {
+                    savedState[CORRECTED_NAME] = newName
+                    name.value = newName
+                    uiText(R.string.person_renamed)
+                },
+                onFailure = { e ->
+                    Log.w(TAG, "Correcting the name of a person failed", e)
+                    e.toUiText(R.string.person_rename_failed)
+                }
+            )
+            _uiState.update { it.copy(isBusy = false, rename = null, message = message) }
         }
     }
+
+    fun onMessageShown() = _uiState.update { it.copy(message = null) }
 
     private companion object {
         const val TAG = "PersonViewModel"
@@ -234,9 +209,7 @@ data class PersonUiState(
     val isBusy: Boolean = false,
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
-    val message: UiText? = null,
-    /** Comes with the message that something was paid, for its Undo button. */
-    val undoable: RecordedPayment? = null
+    val message: UiText? = null
 ) {
     fun unitOf(currency: String): MoneyUnit = units[currency] ?: MoneyUnit.ofCode(currency)
 

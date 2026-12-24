@@ -135,4 +135,20 @@ class LeavingFormsTest {
         assertThat(left).isEqualTo(1)
         assertThat(shadowOf(view).lastHapticFeedbackPerformed()).isEqualTo(HapticFeedbackConstants.CONFIRM)
     }
+
+    @Test
+    fun `a list gives the tick when something is gone from it, not when it is loaded`() {
+        var count by mutableStateOf<Int?>(null)
+        rule.setContent {
+            view = LocalView.current
+            TickWhenChanged(count)
+        }
+        fun tick() = shadowOf(view).lastHapticFeedbackPerformed()
+        count = 3
+        rule.waitForIdle()
+        assertThat(tick()).isEqualTo(-1)
+        count = 2
+        rule.waitForIdle()
+        assertThat(tick()).isEqualTo(HapticFeedbackConstants.CONFIRM)
+    }
 }

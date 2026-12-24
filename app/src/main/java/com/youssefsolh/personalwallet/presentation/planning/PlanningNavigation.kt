@@ -1,9 +1,12 @@
 package com.youssefsolh.personalwallet.presentation.planning
 
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
+import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.BudgetsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
@@ -35,6 +38,7 @@ fun NavGraphBuilder.planningScreens(navController: NavHostController) {
         BudgetsScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onAdd = { navController.from(entry) { navigate(EditBudgetRoute()) } },
+            onOpen = { status -> navController.from(entry) { navigate(transactionsOf(status)) } },
             onEdit = { budgetId -> navController.from(entry) { navigate(EditBudgetRoute(budgetId)) } }
         )
     }
@@ -42,6 +46,14 @@ fun NavGraphBuilder.planningScreens(navController: NavHostController) {
     composable<EditBudgetRoute> { entry ->
         EditBudgetScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onDeleted = {
+                navController.from(entry) {
+                    popBackStack()
+                    // What was spent from it is the page of the budget, which is gone
+                    val below = currentBackStackEntry?.takeIf { it.destination.hasRoute<TransactionListRoute>() }
+                    if (below?.toRoute<TransactionListRoute>()?.budgetId != null) popBackStack()
+                }
+            },
             budgetId = entry.toRoute<EditBudgetRoute>().budgetId
         )
     }

@@ -33,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -55,8 +54,9 @@ import com.youssefsolh.personalwallet.presentation.ui.common.RatesCredit
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
-import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -106,7 +106,7 @@ fun ManageCurrenciesContent(
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
     var newDefaultCode by rememberSaveable { mutableStateOf<String?>(null) }
-    val view = LocalView.current
+    TickWhenChanged(if (state.isLoading) null else state.currencies.size)
 
     Scaffold(
         topBar = {
@@ -153,10 +153,7 @@ fun ManageCurrenciesContent(
                         defaultCode = state.defaultCurrency?.code,
                         onEdit = { onEdit(currency.code) },
                         onMakeDefault = { newDefaultCode = currency.code },
-                        onDelete = {
-                            view.confirmTick()
-                            onDelete(currency.code)
-                        }
+                        onDelete = { onDelete(currency.code) }
                     )
                 }
             }
@@ -253,7 +250,7 @@ private fun CurrencyRow(
     onMakeDefault: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth().asButton()) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically

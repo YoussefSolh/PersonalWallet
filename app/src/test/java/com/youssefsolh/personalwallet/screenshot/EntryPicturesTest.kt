@@ -78,6 +78,11 @@ class EntryPicturesTest : ScreenPictures() {
     fun transferWithLargeText() = captureLargeText("entry_transfer") { Form(EntrySampleData.transfer) }
 
     @Test
+    fun transferWithOneWallet() = capture("entry_transfer_one_wallet") {
+        Form(EntrySampleData.transfer.copy(allWallets = SampleData.wallets.filter { it.id == "w1" }, destinationWalletId = null))
+    }
+
+    @Test
     fun editing() = capture("entry_editing") { Form(EntrySampleData.editing) }
 
     @Test

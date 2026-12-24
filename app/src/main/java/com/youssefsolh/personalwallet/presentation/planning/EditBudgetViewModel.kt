@@ -190,6 +190,7 @@ class EditBudgetViewModel @Inject constructor(
                 uiText(R.string.deleted_notice, budgetName(budget, state.category)),
                 Undo { deleteBudget.undo(budget).getOrDefault(false) }
             )
+            _uiState.update { it.copy(isDeleted = true) }
         }
     }
 
@@ -238,6 +239,8 @@ data class EditBudgetUiState(
     val isSaving: Boolean = false,
     /** Saved or deleted: the screen should close. */
     val isDone: Boolean = false,
+    /** Comes with [isDone]: there is no budget any more to go back to. */
+    val isDeleted: Boolean = false,
     val loadError: UiText? = null,
     val message: UiText? = null
 ) {

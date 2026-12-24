@@ -103,13 +103,35 @@ class EditRecurringViewModelTest {
         advanceUntilIdle()
         viewModel.save()
         assertThat(state.amountError).isEqualTo(UiText.Resource(R.string.error_amount_required))
-        assertThat(state.categoryError).isEqualTo(UiText.Resource(R.string.error_category_required))
 
         viewModel.onTypeSelected(TransactionType.TRANSFER)
         viewModel.save()
-        assertThat(state.categoryError).isNull()
         assertThat(state.destinationError).isEqualTo(UiText.Resource(R.string.error_destination_required))
         coVerify(exactly = 0) { repository.insert(any()) }
+    }
+
+    /** As for a transaction, writing it down matters more. The form shows where it goes. */
+    @Test
+    fun `without a category it goes under Other, for a bill as well`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        assertThat(state.categoryId).isEqualTo("expense_other")
+        viewModel.onAmountChanged("12")
+        viewModel.onAsksFirstChanged(true)
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.insert(match { it.categoryId == "expense_other" && it.asksFirst }) }
+    }
+
+    @Test
+    fun `another type has another place for what has no category`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.categoryId).isEqualTo("rent")
+        viewModel.onTypeSelected(TransactionType.INCOME)
+        assertThat(state.categoryId).isEqualTo("income_other")
+        viewModel.onTypeSelected(TransactionType.EXPENSE)
+        assertThat(state.categoryId).isEqualTo("expense_other")
     }
 
     @Test

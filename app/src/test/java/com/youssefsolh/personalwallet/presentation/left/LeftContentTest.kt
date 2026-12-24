@@ -18,12 +18,12 @@ import androidx.compose.ui.test.performScrollToNode
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.left.LeftOverview
 import com.youssefsolh.personalwallet.domain.left.PayDay
+import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.CurrenciesRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
-import com.youssefsolh.personalwallet.presentation.planning.EditBudgetRoute
 import com.youssefsolh.personalwallet.screenshot.LeftSamples
 import org.junit.After
 import org.junit.Before
@@ -167,7 +167,7 @@ class LeftContentTest {
     // The page
 
     @Test
-    fun `every line of the page says what it is and leads to where it can be changed`() {
+    fun `every line of the page says what it is and leads to where there is more about it`() {
         showPage(LeftSamples.left)
 
         tap(hasContentDescription("Everyday account, $2,450.75"))
@@ -191,7 +191,7 @@ class LeftContentTest {
             EditRecurringRoute("train"),
             EditRecurringRoute("save"),
             PersonDebtRoute("maya"),
-            EditBudgetRoute("b-expense_fuel"),
+            transactionsOf(LeftSamples.left.left!!.budgets.first { it.status.budget.id == "b-expense_fuel" }.status),
             EditRecurringRoute("benefit")
         ).inOrder()
     }

@@ -24,6 +24,8 @@ import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.openBalances
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -53,7 +55,7 @@ class PersonPaymentViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val personDebtUseCase: PersonDebtUseCase,
-    private val recordedPayments: RecordedPayments,
+    private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -165,7 +167,10 @@ class PersonPaymentViewModel @Inject constructor(
             personDebtUseCase.addPayments(plan.parts, state.date, state.wallet?.id).fold(
                 onSuccess = { parts ->
                     val text = if (state.settlesUp) R.string.settle_up_done else R.string.debt_payment_saved
-                    recordedPayments.announce(RecordedPayment(state.name, parts, uiText(text)))
+                    savedEntries.announce(
+                        uiText(text),
+                        Undo { personDebtUseCase.undoPayments(parts).isSuccess }
+                    )
                     _uiState.update { it.copy(isSaving = false, isSaved = true) }
                 },
                 onFailure = { e ->
