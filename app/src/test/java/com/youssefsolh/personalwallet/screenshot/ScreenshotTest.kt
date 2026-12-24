@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.takahirom.roborazzi.RoborazziOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
@@ -279,7 +278,7 @@ class ScreenshotTest {
         )
         for ((suffix, night) in listOf("light" to "notnight", "dark" to "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            captureRoboImage(filePath = "$SCREENSHOT_DIR/widget_$suffix.png", roborazziOptions = EXACT) {
+            drawAtRest("$SCREENSHOT_DIR/widget_$suffix.png") {
                 Column(
                     modifier = Modifier
                         .background(Color(0xFF7A8FA6))
@@ -302,7 +301,7 @@ class ScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         val themes = listOf("light" to ThemeMode.LIGHT, "dark" to ThemeMode.DARK)
         for ((suffix, themeMode) in themes) {
-            captureRoboImage(filePath = "$SCREENSHOT_DIR/${name}_$suffix.png", roborazziOptions = EXACT) {
+            drawAtRest("$SCREENSHOT_DIR/${name}_$suffix.png") {
                 PersonalWalletTheme(themeMode = themeMode, dynamicColor = false) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
