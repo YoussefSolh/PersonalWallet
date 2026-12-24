@@ -3,7 +3,6 @@ package com.youssefsolh.personalwallet.presentation.exporting
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
-import android.content.pm.ProviderInfo
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
@@ -21,7 +20,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
@@ -36,6 +34,7 @@ import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import com.youssefsolh.personalwallet.testutil.startFileProvider
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
@@ -47,7 +46,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -75,9 +73,7 @@ class ExportScreenTest {
 
     @Before
     fun setUp() {
-        // It remembers the app's folders, and they are others in every test
-        val info = ProviderInfo().apply { authority = "${context.packageName}.fileprovider"; grantUriPermissions = true }
-        Robolectric.buildContentProvider(FileProvider::class.java).create(info)
+        startFileProvider(context)
         AppLock.markUnlocked()
         runBlocking { app.fill() }
     }

@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.finish
+import com.youssefsolh.personalwallet.testutil.startFileProvider
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -55,6 +56,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -91,6 +93,7 @@ class ExportViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        startFileProvider(context)
         app.addWallet("cash", "10")
         app.addWallet("holiday", "20")
         app.wallets["holiday"] = app.wallets.getValue("holiday").copy(kind = WalletKind.SAVINGS)
@@ -274,11 +277,13 @@ class ExportViewModelTest {
     fun `the file goes with the screen, but not while another app may be reading it`() {
         val saved = viewModel()
         saved.createFile()
-        saved.save(SavingPlace.prepare(context))
+        val placeIsReady = CountDownLatch(1)
+        saved.save(SavingPlace.prepare(context, waitsFor = placeIsReady))
         saved.close()
+        assertThat(files()).hasSize(1)
+        // The copy gets to its place although the screen is closed, and a message tells so
+        placeIsReady.countDown()
         awaitNoFiles()
-        // Although the screen was closed, the copy got to its place. A message tells so
-        runBlocking { withTimeout(20_000) { while (toldLater.isEmpty()) delay(5) } }
         assertThat(toldLater).containsExactly(uiText(R.string.export_saved))
         assertThat(SavingPlace.content).isEqualTo("tables")
 

@@ -83,8 +83,11 @@ internal object OwnTables {
     fun isTransactions(file: ByteArray): Boolean {
         val end = file.indexOf('\n'.code.toByte())
         if (end !in 1..MAX_HEADER_BYTES) return false
-        val header = CsvTable.read(String(file, 0, end, Charsets.UTF_8).removePrefix("\uFEFF"))
-        return header.size > 0 && KnownFormats.find(header.cells(0).map { ColumnNames.fold(it) })?.app == SourceApp.THIS_APP
+        val line = String(file, 0, end, Charsets.UTF_8).removePrefix("\uFEFF")
+        // None of the names has one of these signs in it, so none is in quotes
+        return listOf(',', ';').any { separator ->
+            KnownFormats.find(line.split(separator).map { ColumnNames.fold(it) })?.app == SourceApp.THIS_APP
+        }
     }
 
     private const val MAX_HEADER_BYTES = 2_000

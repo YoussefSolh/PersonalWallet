@@ -51,8 +51,9 @@ class TranslatedExportWordsTest {
             for ((table, names) in columns) {
                 val headings = names.map(words::of)
                 assertWithMessage("$language $table").that(headings.map { it.lowercase() }).containsNoDuplicates()
-                // Whoever looks up a column by its name must not stumble over a blank
-                assertWithMessage("$language $table").that(headings.filter { it != it.trim() || it.isEmpty() || '\n' in it }).isEmpty()
+                // Whoever looks up a column by its name must not stumble over a blank or a quotation mark
+                assertWithMessage("$language $table")
+                    .that(headings.filter { name -> name != name.trim() || name.isEmpty() || name.any { it in ",;\"\n" } }).isEmpty()
             }
         }
     }

@@ -10,12 +10,14 @@ import android.os.ParcelFileDescriptor
 import org.robolectric.Robolectric
 import java.io.File
 import java.io.FileNotFoundException
+import java.util.concurrent.CountDownLatch
 
 /** The place that a user picks for a file, a cloud drive for example. It can be made to fail. */
 class SavingPlace : ContentProvider() {
     override fun onCreate() = true
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        waitsFor?.await()
         if (isBroken) throw FileNotFoundException("No connection")
         check(mode == "wt") { "Something longer that was there before would shine through" }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode("rwt"))
@@ -34,15 +36,17 @@ class SavingPlace : ContentProvider() {
 
     companion object {
         private var isBroken = false
+        private var waitsFor: CountDownLatch? = null
         private lateinit var file: File
         var isDeleted = false
             private set
         val content: String get() = file.readText()
         val bytes: ByteArray get() = file.readBytes()
 
-        /** Returns the address of a document that was made there. */
-        fun prepare(context: Context, isBroken: Boolean = false): Uri {
+        /** Returns the address of a document that was made there. It can only be opened after [waitsFor]. */
+        fun prepare(context: Context, isBroken: Boolean = false, waitsFor: CountDownLatch? = null): Uri {
             this.isBroken = isBroken
+            this.waitsFor = waitsFor
             isDeleted = false
             file = File(context.cacheDir, "saved.zip").apply { writeText("an older and longer content") }
             Robolectric.setupContentProvider(SavingPlace::class.java, "places")

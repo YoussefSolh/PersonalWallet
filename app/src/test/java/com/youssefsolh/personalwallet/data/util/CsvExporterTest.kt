@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import com.youssefsolh.personalwallet.testutil.startFileProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -32,7 +33,10 @@ class CsvExporterTest {
     private val app = ExportExample(context, time)
 
     @Before
-    fun setUp() = runBlocking { app.fill() }
+    fun setUp() {
+        startFileProvider(context)
+        runBlocking { app.fill() }
+    }
 
     @After
     fun tearDown() {
@@ -81,7 +85,7 @@ class CsvExporterTest {
         val table = table(text)
         assertThat(table.headings).containsExactly(
             "Date", "Time", "Type", "Wallet", "Amount", "Currency", "Category", "Subcategory", "Description", "Other wallet", "Amount in other wallet",
-            "Currency of other wallet", "Amount in default currency", "Default currency", "Transaction ID"
+            "Currency of other wallet", "Amount in default currency", "Default currency", "Transaction code"
         ).inOrder()
         // Money coming in is positive, and an incoming transfer has the credited amount
         assertThat(table.rows.last().values.toList()).containsExactly(
