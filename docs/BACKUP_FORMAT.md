@@ -73,7 +73,7 @@ first day prove it.
 - **SHA-512 and not SHA-256**: a round takes a phone hardly longer, but a graphics card about three times as long.
 - **250,000 rounds** is what the app uses, a little more than
   [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) asks for with SHA-512.
-  That takes one to one and a half seconds on the emulators of the tests, with Android 7 as with Android 16, and
+  That takes one to two seconds on the emulators of the tests, with Android 7 as with Android 17, and
   several times as long on a slow phone. The number is in the file, so it can grow without a new version.
 - **No more than 2,000,000**: eight times as many are room for some years, and a file from elsewhere can't keep a
   phone busy for longer than that takes.
