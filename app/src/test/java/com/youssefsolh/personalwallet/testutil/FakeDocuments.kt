@@ -35,6 +35,7 @@ class FakeDocuments : DocumentsProvider() {
     private lateinit var space: File
     lateinit var authority: String
         private set
+    private lateinit var root: String
 
     /** Called before each step. Whatever it throws reaches the app in the way it does on a phone. */
     var before: (Step) -> Unit = {}
@@ -61,13 +62,13 @@ class FakeDocuments : DocumentsProvider() {
 
     override fun onCreate() = true
 
-    fun childrenOf(parent: String = ROOT): List<Entry> = entries.values.filter { it.parent == parent }
+    fun childrenOf(parent: String = root): List<Entry> = entries.values.filter { it.parent == parent }
     val names: List<String> get() = childrenOf().map { it.name }
     fun find(name: String): Entry? = entries.values.find { it.name == name }
 
-    fun add(name: String, content: String, parent: String = ROOT): Entry = add(name, content.toByteArray(), parent)
+    fun add(name: String, content: String, parent: String = root): Entry = add(name, content.toByteArray(), parent)
 
-    fun add(name: String, content: ByteArray, parent: String = ROOT): Entry =
+    fun add(name: String, content: ByteArray, parent: String = root): Entry =
         newEntry(parent, name, "application/octet-stream").also { it.content!!.writeBytes(content) }
 
     fun remove(name: String) {
@@ -83,7 +84,7 @@ class FakeDocuments : DocumentsProvider() {
     }
 
     private fun newEntry(parent: String?, name: String, type: String): Entry {
-        val id = if (parent == null) ROOT else "$ROOT/${++lastId}"
+        val id = if (parent == null) root else "$root/${++lastId}"
         val content = if (type == Document.MIME_TYPE_DIR) null else File(space, "$lastId").apply { createNewFile() }
         return Entry(id, parent, name, type, content).also { entries[id] = it }
     }
@@ -174,7 +175,7 @@ class FakeDocuments : DocumentsProvider() {
         generateSequence(entries[documentId]) { entry -> entry.parent?.let(entries::get) }.any { it.id == parentDocumentId }
 
     /** The address that the picker gives for the folder. */
-    val tree: Uri get() = DocumentsContract.buildTreeDocumentUri(authority, ROOT)
+    val tree: Uri get() = DocumentsContract.buildTreeDocumentUri(authority, root)
 
     companion object {
         /** Android's own provider for the phone's storage and for memory cards. */
@@ -184,10 +185,10 @@ class FakeDocuments : DocumentsProvider() {
         const val CLOUD = "org.example.cloud.documents"
 
         /** A folder on a memory card. */
-        const val ROOT = "1234-5678:Backups"
+        private const val ON_CARD = "1234-5678:Backups"
 
-        /** A provider for a folder called [name]. Its files lie in [space], a folder that is empty. */
-        fun install(space: File, authority: String = STORAGE, name: String = "Backups"): FakeDocuments {
+        /** A provider for a folder called [name], whose id there is [root]. Its files lie in [space], a folder that is empty. */
+        fun install(space: File, authority: String = STORAGE, name: String = "Backups", root: String = ON_CARD): FakeDocuments {
             val info = ProviderInfo().apply {
                 this.authority = authority
                 exported = true
@@ -198,6 +199,7 @@ class FakeDocuments : DocumentsProvider() {
             val provider = Robolectric.buildContentProvider(FakeDocuments::class.java).create(info).get()
             provider.space = space.apply { mkdirs() }
             provider.authority = authority
+            provider.root = root
             provider.newEntry(parent = null, name = name, type = Document.MIME_TYPE_DIR)
             return provider
         }

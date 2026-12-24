@@ -3,6 +3,8 @@ package com.youssefsolh.personalwallet.data.backup.folder
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.os.storage.StorageManager
+import android.os.storage.StorageVolume
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.BackupRecords
@@ -12,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.testutil.FakeDocuments
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -20,6 +23,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import java.io.File
 
 /** Which folder backups go to, and the permission for it. */
@@ -60,6 +64,29 @@ class BackupFolderTest {
         // Its name is known when nobody can be asked for it
         card.isGone = true
         assertThat(chosen()?.name).isEqualTo("Backups")
+    }
+
+    @Test
+    fun `all of a storage is called what Android calls it, and not by its number`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        fun volume(name: String, number: String?): StorageVolume = mockk {
+            every { isPrimary } returns (number == null)
+            every { uuid } returns number
+            every { getDescription(any()) } returns name
+        }
+        val phone = FakeDocuments.install(File(space.root, "phone"), name = "0", root = "primary:")
+        // As long as Android does not know better
+        assertThat(BackupFolder(context, settings, records, owner).nameOf(phone.tree)).isEqualTo("0")
+
+        val volumes = shadowOf(context.getSystemService(StorageManager::class.java))
+        volumes.addStorageVolume(volume("SD card", number = "1234-5678"))
+        volumes.addStorageVolume(volume("Internal storage", number = null))
+        assertThat(BackupFolder(context, settings, records, owner).choose(phone.tree).name).isEqualTo("Internal storage")
+
+        val all = FakeDocuments.install(File(space.root, "all"), name = "1234-5678", root = "1234-5678:")
+        assertThat(BackupFolder(context, settings, records, owner).choose(all.tree).name).isEqualTo("SD card")
+        // A folder in it has a name of its own
+        assertThat(BackupFolder(context, settings, records, owner).choose(card.tree).name).isEqualTo("Backups")
     }
 
     @Test

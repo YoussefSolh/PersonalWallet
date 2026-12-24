@@ -4,6 +4,8 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.storage.StorageManager
+import androidx.core.content.ContextCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -36,14 +38,16 @@ class BackupFolder(
     private val settings: DataStore<Preferences>,
     private val records: BackupRecords,
     private val owner: DataOwner,
-    private val patience: Patience
+    private val patience: Patience,
+    /** What Android calls a [DocumentFolder.volume]. */
+    private val nameOfVolume: (String) -> String? = { null }
 ) {
     @Inject constructor(
         @ApplicationContext context: Context,
         settings: DataStore<Preferences>,
         records: BackupRecords,
         owner: DataOwner
-    ) : this(context.contentResolver, settings, records, owner, Patience())
+    ) : this(context.contentResolver, settings, records, owner, Patience(), nameOfVolume = { askAndroidForName(context, it) })
 
     val chosen: Flow<ChosenFolder?> = settings.data.map(::read).distinctUntilChanged()
 
@@ -79,10 +83,15 @@ class BackupFolder(
     }
 
     private suspend fun describe(uri: Uri): String {
-        val description = open(uri).use { describe() } ?: throw DomainException(DomainError.FOLDER_GONE, "The folder is not there")
+        val folder = open(uri)
+        val description = folder.use { describe() } ?: throw DomainException(DomainError.FOLDER_GONE, "The folder is not there")
         if (!description.canAdd) throw DomainException(DomainError.FOLDER_NOT_USABLE, "Nothing can be saved in this folder")
-        return description.name
+        return nameOf(folder, description)
     }
+
+    /** All of a storage has no name as a folder. Android would call that of the phone "0", and a memory card by its number. */
+    private fun nameOf(folder: DocumentFolder, description: DocumentFolder.Description): String =
+        folder.volume?.let(nameOfVolume) ?: description.name
 
     /** No more backups there. Those that are there stay, and the app remembers when it made the newest. */
     suspend fun forget() {
@@ -134,7 +143,10 @@ class BackupFolder(
     suspend fun storageOf(uri: Uri): FolderStorage = FolderStorage(open(uri), owner.installationId())
 
     /** What the folder at [uri] is called. */
-    suspend fun nameOf(uri: Uri): String = open(uri).use { describe() }?.name.orEmpty()
+    suspend fun nameOf(uri: Uri): String {
+        val folder = open(uri)
+        return folder.use { describe() }?.let { nameOf(folder, it) }.orEmpty()
+    }
 
     private companion object {
         val ADDRESS = stringPreferencesKey("backup_folder")
@@ -144,5 +156,14 @@ class BackupFolder(
         val LAST_ADDRESS = stringPreferencesKey("backup_folder_last")
         val BORROWED = stringPreferencesKey("backup_folder_borrowed")
         const val READ_AND_WRITE = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+
+        /** The phone's own storage. Others have the number of their file system. */
+        const val PRIMARY = "primary"
+
+        fun askAndroidForName(context: Context, volume: String): String? =
+            context.getSystemService(StorageManager::class.java).storageVolumes
+                .firstOrNull { if (volume == PRIMARY) it.isPrimary else it.uuid.equals(volume, ignoreCase = true) }
+                // Outside an activity the language chosen in the app has to be asked for
+                ?.getDescription(ContextCompat.getContextForLanguage(context))
     }
 }
