@@ -95,7 +95,7 @@ class ListViewModelsTest {
         val wallets: GetAllWalletsUseCase = mockk()
         coEvery { wallets() } returns flowOf(listOf(Wallet(id = "cash", name = "Cash", balance = BigDecimal.ZERO)))
 
-        val viewModel = RecurringListViewModel(rules, categories, wallets)
+        val viewModel = RecurringListViewModel(rules, categories, wallets, mockk(), mockk(), mockk())
         advanceUntilIdle()
 
         val rows = viewModel.uiState.value.rows

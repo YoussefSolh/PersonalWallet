@@ -1,0 +1,43 @@
+package com.youssefsolh.personalwallet.domain.model
+
+/** What the user wants to be reminded of, and at what time of the day. */
+data class ReminderSettings(
+    /** Bills on the day they are due. */
+    val bills: Boolean = true,
+    /** Debts with people, on the due date and once more when it has passed. */
+    val debts: Boolean = true,
+    /** Another reminder of a bill or a debt so many days before. 0 for none. */
+    val daysBefore: Int = 0,
+    /** Tells quietly what was added by itself while the app was closed. */
+    val added: Boolean = true,
+    /** Asks in the evening of a day without any entry. */
+    val evening: Boolean = false,
+    /** Minutes since midnight, as the clock on the wall shows them. Bills and debts come at this time. */
+    val morningTime: Int = 9 * 60,
+    val eveningTime: Int = 20 * 60
+) {
+    companion object {
+        /** The choices for [daysBefore]. */
+        val DAYS_BEFORE = listOf(0, 1, 3, 7)
+        val MINUTES_OF_DAY = 0 until 24 * 60
+    }
+}
+
+/** A bill or a debt that has to be mentioned today. */
+sealed interface Reminder {
+    /** The day it is due. */
+    val date: Long
+
+    /** 0 when it is due today, more when it is still to come, less when its day has passed. */
+    val daysLeft: Int
+
+    /** Date number [index] of a bill that is not answered yet. */
+    data class Bill(
+        val rule: RecurringTransaction,
+        val index: Int,
+        override val date: Long,
+        override val daysLeft: Int
+    ) : Reminder
+
+    data class Debt(val debt: PersonDebtWithPayments, override val date: Long, override val daysLeft: Int) : Reminder
+}

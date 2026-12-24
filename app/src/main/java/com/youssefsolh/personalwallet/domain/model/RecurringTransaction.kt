@@ -1,13 +1,16 @@
 package com.youssefsolh.personalwallet.domain.model
 
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
+import java.util.UUID
 
 enum class RecurrenceFrequency { DAILY, WEEKLY, EVERY_TWO_WEEKS, MONTHLY, YEARLY }
 
 /**
- * A transaction the app adds by itself on a schedule: rent, a salary, a subscription.
+ * A transaction the app adds by itself on a schedule: rent, a salary, a subscription. Or a bill,
+ * when it [asksFirst]: then the app only says that its day has come, and the user adds it or skips it.
  *
  * Its dates are counted from [startDate], not from the one before, so a rule that starts
  * on the 31st goes back to the 31st after a shorter month.
@@ -28,11 +31,59 @@ data class RecurringTransaction(
     val isPaused: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    /** The last day on which it may be due, or null when it goes on for good. */
+    /** The last day on which it may be due, whatever its time of day, or null when it goes on for good. */
     val endDate: Long? = null,
     /** True for a bill the user wants to confirm: it is not added by itself, the app asks when it is due. */
     val asksFirst: Boolean = false
 ) {
     /** When the next transaction is due. */
-    val nextDate: Long get() = Recurrence.date(startDate, frequency, nextIndex)
+    val nextDate: Long get() = dateOf(nextIndex)
+
+    /** True once its last date has been dealt with: nothing comes any more. */
+    val hasEnded: Boolean get() = !isWithinEnd(nextDate)
+
+    fun dateOf(index: Int): Long = Recurrence.date(startDate, frequency, index)
+
+    /**
+     * Whether its next date has come. That is so from the start of the day on, whatever time of
+     * day the date has, so that the rent is there in the morning.
+     */
+    fun isDue(now: Long): Boolean = !isPaused && !hasEnded && LocalDays.number(nextDate) <= LocalDays.number(now)
+
+    /** Whether it is a bill that needs an answer. */
+    fun isWaiting(now: Long): Boolean = asksFirst && isDue(now)
+
+    /**
+     * The dates from the next one up to the day of [until], with their numbers, oldest first. At
+     * most [limit] of them: a daily rule may have been forgotten for years.
+     */
+    fun openDates(until: Long, limit: Int = 100): List<IndexedValue<Long>> {
+        if (isPaused) return emptyList()
+        val lastDay = LocalDays.number(until)
+        return generateSequence(nextIndex) { it + 1 }
+            .map { IndexedValue(it, dateOf(it)) }
+            .takeWhile { (_, date) -> LocalDays.number(date) <= lastDay && isWithinEnd(date) }
+            .take(limit)
+            .toList()
+    }
+
+    private fun isWithinEnd(date: Long): Boolean =
+        endDate == null || LocalDays.number(date) <= LocalDays.number(endDate)
 }
+
+/**
+ * The transaction for the next date of the rule. A bill may turn out to be more or less than
+ * usual, and may have been paid on another day.
+ */
+fun RecurringTransaction.toTransaction(now: Long, amount: BigDecimal = this.amount, date: Long = nextDate) = Transaction(
+    id = UUID.randomUUID().toString(),
+    amount = amount,
+    type = type,
+    description = description,
+    categoryId = categoryId,
+    fromWalletId = fromWalletId,
+    toWalletId = toWalletId,
+    timestamp = date,
+    createdAt = now,
+    updatedAt = now
+)
