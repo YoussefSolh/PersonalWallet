@@ -156,6 +156,7 @@ class EntryHistoryTest {
 
         // They take 10, 150 and 20 milliseconds on their own; the limits leave room for a busy machine
         println("Opening the form: $openingTheForm ms, first letter: $firstLetter ms, ten letters: $nextLetters ms")
+        assertThat("form $openingTheForm, first $firstLetter, next $nextLetters").isEmpty()
         assertThat(openingTheForm).isLessThan(1_000)
         assertThat(firstLetter).isLessThan(4_000)
         assertThat(nextLetters).isLessThan(2_000)

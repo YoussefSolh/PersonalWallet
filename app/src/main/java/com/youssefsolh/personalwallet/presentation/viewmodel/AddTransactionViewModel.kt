@@ -135,7 +135,7 @@ class AddTransactionViewModel @Inject constructor(
         when {
             editedId != null -> load(editedId, kept)
             copiedId != null -> load(copiedId, asCopy = true)
-            kept != null -> _uiState.update { it.restored(kept) }
+            kept != null -> _uiState.update { it.restored(kept).withWallet() }
         }
         savedState.keepForm { _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let(::formOf) }
     }

@@ -7,12 +7,22 @@ What each version means for the people who use the app. The form follows
 
 ### Added
 
+- An expense takes an amount, a tap on a category and Done. The form opens with today's date, the
+  wallet you used last and the categories you use most.
+- What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
+  Your phone works this out by itself.
+- After saving, the app says what was saved and offers to undo it.
+- Subcategories, also below the categories that come with the app. When you delete a category, its
+  subcategories become main ones.
+- Categories can be searched, and stand in the order of your language with the most used ones first.
+- "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
 
 ### Changed
 
+- A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
 - Thousands are separated while you type an amount, and "1,500" is understood.

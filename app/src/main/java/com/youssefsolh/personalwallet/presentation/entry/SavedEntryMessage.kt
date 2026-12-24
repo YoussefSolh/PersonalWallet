@@ -53,7 +53,9 @@ class SavedEntryViewModel @Inject constructor(
  */
 @Composable
 fun SavedEntryMessage(viewModel: SavedEntryViewModel, hostState: SnackbarHostState, isAboveBar: Boolean) {
-    val notice by viewModel.notice.collectAsStateWithLifecycle()
+    val latest by viewModel.notice.collectAsStateWithLifecycle()
+    // The one that is on the screen. Undoing it can bring the next one before it has gone
+    val notice = latest
     SnackbarMessageEffect(
         message = notice?.text,
         snackbarHostState = hostState,

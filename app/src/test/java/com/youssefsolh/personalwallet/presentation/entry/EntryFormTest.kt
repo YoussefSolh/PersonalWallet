@@ -82,7 +82,7 @@ class EntryFormTest {
             }
         },
         getAllWalletsUseCase = mockk {
-            coEvery { this@mockk() } returns flowOf(listOf("cash", "bank").map { Wallet(id = it, name = it, balance = BigDecimal.TEN) })
+            coEvery { this@mockk() } returns flowOf(listOf("cash", "bank").map { Wallet(id = it, name = it, balance = BigDecimal.TEN, currencySymbol = "$") })
         },
         getTransactionByIdUseCase = mockk { coEvery { this@mockk(any()) } returns lunch },
         updateTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },

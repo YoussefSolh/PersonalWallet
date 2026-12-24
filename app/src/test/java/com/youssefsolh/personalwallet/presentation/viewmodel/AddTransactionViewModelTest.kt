@@ -71,6 +71,7 @@ class AddTransactionViewModelTest {
     private val salary = Category(id = "salary", name = "Salary", icon = "💼", color = "#00FF00", type = TransactionType.INCOME)
 
     private val saved = slot<Transaction>()
+    private val opened = System.currentTimeMillis()
     private val previousTimeZone = TimeZone.getDefault()
 
     @Before
@@ -768,18 +769,17 @@ class AddTransactionViewModelTest {
 
     @Test
     fun `repeating starts with a copy dated today, under an id of its own`() = runTest {
-        val before = System.currentTimeMillis()
         startRepeating(stored(description = "Lunch"))
         assertThat(state.isEditMode).isFalse()
         assertThat(listOf(state.description, state.amount, state.categoryId, state.sourceWalletId))
             .containsExactly("Lunch", "12.50", "food", "w1").inOrder()
-        assertThat(state.timestamp).isAtLeast(before)
+        assertThat(state.timestamp).isAtLeast(opened)
 
         viewModel.save()
         idle()
         assertThat(saved.captured.id).isNotEqualTo("tx1")
         assertThat(saved.captured.id).isEqualTo(state.recordId)
-        assertThat(saved.captured.timestamp).isAtLeast(before)
+        assertThat(saved.captured.timestamp).isAtLeast(opened)
         assertThat(saved.captured.relatedTransactionId).isNull()
         coVerify(exactly = 0) { updateTransactionUseCase(any(), any()) }
     }
