@@ -10,7 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeleteBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
@@ -23,12 +23,14 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.of
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,12 +48,27 @@ class EditBudgetViewModel @Inject constructor(
     private val getCategories: GetCategoriesUseCase,
     private val getPeriods: GetPeriodsUseCase,
     private val saveBudget: SaveBudgetUseCase,
-    private val budgetRepository: BudgetRepository,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val deleteBudget: DeleteBudgetUseCase,
+    private val savedEntries: SavedEntries,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditBudgetUiState())
     val uiState: StateFlow<EditBudgetUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isDone }?.let {
+            mapOf(
+                "all" to it.isForAllSpending.toString(),
+                "category" to it.category?.id,
+                "amount" to it.amount,
+                "period" to it.period.name,
+                "start" to it.startDate.toString(),
+                "carries" to it.carriesOver.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
@@ -67,18 +84,6 @@ class EditBudgetViewModel @Inject constructor(
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = budgetId != null) }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isDone }?.let {
-                mapOf(
-                    "all" to it.isForAllSpending.toString(),
-                    "category" to it.category?.id,
-                    "amount" to it.amount,
-                    "period" to it.period.name,
-                    "start" to it.startDate.toString(),
-                    "carries" to it.carriesOver.toString()
-                )
-            }
-        }
         viewModelScope.launch {
             resultOf {
                 val overview = getBudgetStatus(now()).getOrThrow()
@@ -108,7 +113,8 @@ class EditBudgetViewModel @Inject constructor(
                     isLoading = false
                 )
                 shownAmount = loaded.amount.takeIf { status != null }
-                _uiState.value = loaded.restored()
+                form.filledIn { _uiState.value = loaded }
+                form.kept()?.let { kept -> _uiState.update { it.restored(kept) } }
             }.onFailure { e ->
                 Log.w(TAG, "Loading a budget failed", e)
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.budget_load_failed)) }
@@ -116,17 +122,14 @@ class EditBudgetViewModel @Inject constructor(
         }
     }
 
-    private fun EditBudgetUiState.restored(): EditBudgetUiState {
-        val form = savedState.keptForm() ?: return this
-        return copy(
-            isForAllSpending = form["all"].toBoolean(),
-            category = category ?: categories.firstOrNull { it.id == form["category"] },
-            amount = form["amount"].orEmpty(),
-            period = form["period"]?.let { BudgetPeriod.valueOf(it) } ?: period,
-            startDate = form["start"]?.toLongOrNull() ?: startDate,
-            carriesOver = form["carries"].toBoolean()
-        )
-    }
+    private fun EditBudgetUiState.restored(kept: Map<String, String?>) = copy(
+        isForAllSpending = kept["all"].toBoolean(),
+        category = category ?: categories.firstOrNull { it.id == kept["category"] },
+        amount = kept["amount"].orEmpty(),
+        period = kept["period"]?.let { BudgetPeriod.valueOf(it) } ?: period,
+        startDate = kept["start"]?.toLongOrNull() ?: startDate,
+        carriesOver = kept["carries"].toBoolean()
+    )
 
     fun onForAllSelected(forAll: Boolean) = _uiState.update { it.copy(isForAllSpending = forAll, categoryError = null) }
 
@@ -181,7 +184,13 @@ class EditBudgetViewModel @Inject constructor(
         val state = _uiState.value
         val budget = state.existing ?: return
         if (state.isSaving || state.isDone) return
-        write(R.string.budget_delete_failed) { budgetRepository.deleteBudget(budget.id) }
+        write(R.string.budget_delete_failed) {
+            deleteBudget(budget).getOrThrow()
+            savedEntries.announce(
+                uiText(R.string.deleted_notice, budgetName(budget, state.category)),
+                Undo { deleteBudget.undo(budget).getOrDefault(false) }
+            )
+        }
     }
 
     private fun write(failure: Int, work: suspend () -> Unit) {

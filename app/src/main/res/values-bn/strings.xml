@@ -412,9 +412,6 @@
     <string name="categories_load_failed">আপনার ক্যাটাগরিগুলো লোড করা যায়নি।</string>
     <string name="cd_category_edit">%1$s এডিট করুন</string>
     <string name="cd_category_delete">%1$s মুছুন</string>
-    <string name="category_delete_title">ক্যাটাগরি মুছবেন?</string>
-    <string name="category_delete_message">“%1$s” আর বেছে নেওয়া যাবে না। যেসব লেনদেনে এটি আছে, সেগুলোতে থেকে যাবে।</string>
-    <string name="category_deleted">ক্যাটাগরি মোছা হয়েছে</string>
     <string name="category_delete_failed">ক্যাটাগরিটি মোছা যায়নি।</string>
     <string name="category_add_title">ক্যাটাগরি যোগ করুন</string>
     <string name="category_edit_title">ক্যাটাগরি এডিট করুন</string>
@@ -463,9 +460,6 @@
     <string name="currency_make_default_message">মোট হিসাব ও রিপোর্ট %1$s-এ দেখানো হবে। সেই অনুযায়ী বিনিময় হার আবার হিসাব করা হবে, তাই পরিমাণের রূপান্তর আগের মতোই থাকবে।</string>
     <string name="currency_default_changed">%1$s এখন ডিফল্ট মুদ্রা</string>
     <string name="currency_default_failed">ডিফল্ট মুদ্রা বদলানো যায়নি।</string>
-    <string name="currency_delete_title">%1$s মুছবেন?</string>
-    <string name="currency_delete_message">কোনো ওয়ালেট, সঞ্চয়ের লক্ষ্য, বাজেট বা ধারে এই মুদ্রা ব্যবহার হলে এটি মোছা যায় না।</string>
-    <string name="currency_deleted">%1$s মোছা হয়েছে</string>
     <string name="currency_delete_failed">মুদ্রাটি মোছা যায়নি।</string>
     <string name="currency_add_title">মুদ্রা যোগ করুন</string>
     <string name="currency_edit_title">মুদ্রা এডিট করুন</string>
@@ -579,8 +573,6 @@
     <string name="recurring_next">পরের তারিখ: %1$s</string>
     <string name="recurring_paused">থামানো আছে</string>
     <string name="recurring_pause">থামান</string>
-    <string name="recurring_delete_title">এই নিয়মিত লেনদেন মুছবেন?</string>
-    <string name="recurring_delete_message">এটি আর যোগ হবে না। আগে যোগ হওয়া লেনদেনগুলো থেকে যাবে।</string>
     <string name="recurring_save_failed">নিয়মিত লেনদেনটি সেভ করা যায়নি।</string>
     <string name="recurring_delete_failed">নিয়মিত লেনদেনটি মোছা যায়নি।</string>
     <string name="error_wallet_required">একটি ওয়ালেট বেছে নিন।</string>

@@ -21,10 +21,13 @@ import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryNotice
 import com.youssefsolh.personalwallet.presentation.home.CategoryNames
 import com.youssefsolh.personalwallet.presentation.home.ListFilters
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearch
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.matches
 import com.youssefsolh.personalwallet.testutil.photosOf
@@ -58,6 +61,7 @@ class WalletDetailViewModelTest {
     private val categoryRepository: CategoryRepository = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
     private val deleteWalletUseCase: DeleteWalletUseCase = mockk()
+    private val savedEntries = SavedEntries()
     private val csvExporter: CsvExporter = mockk()
 
     private val wallet = Wallet(id = "wallet1", name = "Everyday", balance = BigDecimal("1000.00"), currency = "USD", currencySymbol = "$")
@@ -105,7 +109,8 @@ class WalletDetailViewModelTest {
                 categoryRepository, walletRepository, GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
             ),
             deleteWalletUseCase = deleteWalletUseCase,
-            csvExporter = csvExporter
+            csvExporter = csvExporter,
+            savedEntries = savedEntries
         )
     }
 
@@ -266,6 +271,7 @@ class WalletDetailViewModelTest {
 
         assertThat(state.walletDeleted).isTrue()
         assertThat(state.error).isNull()
+        assertThat(savedEntries.notice.value).isEqualTo(SavedEntryNotice(uiText(R.string.deleted_notice, wallet.name)))
     }
 
     @Test

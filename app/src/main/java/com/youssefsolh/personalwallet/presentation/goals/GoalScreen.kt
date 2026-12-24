@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -38,11 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,8 +68,11 @@ import com.youssefsolh.personalwallet.presentation.home.transactionActions
 import com.youssefsolh.personalwallet.presentation.home.transactionDays
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.DiscardDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
@@ -114,11 +114,8 @@ fun GoalScreen(
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentNavigation by rememberUpdatedState(navigation)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh(goalId) }
-    LaunchedEffect(state.isDeleted) {
-        if (state.isDeleted) currentNavigation.onBack()
-    }
+    GoOnWhenSaved(state.isDeleted, navigation.onBack)
 
     val actions = remember(viewModel) {
         GoalActions(
@@ -180,10 +177,8 @@ fun GoalContent(
 
             goal == null -> LoadingState(Modifier.padding(padding))
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+            else -> PageList(
+                modifier = Modifier.padding(padding),
                 contentPadding = PaddingValues(vertical = 12.dp)
             ) {
                 part(key = "progress") { ProgressCard(goal) }
@@ -414,8 +409,9 @@ private fun LazyListScope.history(goal: SavingsGoal, state: GoalUiState, onOpen:
 @Composable
 private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUiState, actions: GoalActions) {
     val transfer = closing.transfer
+    var isAsking by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
-        onDismissRequest = actions.onCancel,
+        onDismissRequest = { if (closing.hasChanges) isAsking = true else actions.onCancel() },
         title = { Text(stringResource(if (closing.isDeletion) R.string.goal_delete_title else R.string.goal_finish_title)) },
         text = {
             Column(
@@ -459,4 +455,5 @@ private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUi
             TextButton(onClick = actions.onCancel, enabled = !state.isBusy) { Text(stringResource(R.string.action_cancel)) }
         }
     )
+    if (isAsking) DiscardDialog(onDiscard = actions.onCancel, onKeep = { isAsking = false })
 }

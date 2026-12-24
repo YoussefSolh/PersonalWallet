@@ -173,6 +173,8 @@ tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectric)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
+    // Several at a time, each in a process of its own: one after the other they take a quarter of an hour
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     // Says in the log why a test has failed, for when the report can't be opened
     testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }

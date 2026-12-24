@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,7 +81,6 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.home.DateRangeDialog
 import com.youssefsolh.personalwallet.presentation.home.FittingText
-import com.youssefsolh.personalwallet.presentation.home.MAX_LINE_WIDTH
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
@@ -93,9 +92,11 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.asWideAsTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatAxisDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -173,7 +174,8 @@ fun ReportsContent(state: ReportsUiState, actions: ReportsActions) {
                 report.isEmpty -> EmptyState(
                     icon = Icons.Default.BarChart,
                     title = stringResource(R.string.reports_empty_title),
-                    message = stringResource(R.string.reports_empty_message)
+                    message = stringResource(R.string.reports_empty_message),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
                 )
 
                 else -> ReportBody(report, state, actions)
@@ -205,7 +207,7 @@ private fun ReportPeriod.labelRes(): Int = when (this) {
 /** One row of choices and, under it, the dates they stand for. Everything below shows that period. */
 @Composable
 private fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPickRange: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.asWideAsTwoParts()) {
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
@@ -272,18 +274,13 @@ private fun StepButton(shown: Boolean, enabled: Boolean, icon: ImageVector, desc
 }
 
 @Composable
-private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsActions) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .wrapContentWidth()
-            .widthIn(max = MAX_LINE_WIDTH)
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsActions) = PageInTwoParts(
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+    first = {
         SummaryCard(report, state.previous, actions.onOpenTransactions)
         TrendCard(report)
+    },
+    second = {
         CategoriesCard(report, state.openCategories, actions)
         if (report.hasConvertedAmounts) {
             Text(
@@ -294,7 +291,7 @@ private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsAc
         }
         WithoutRateNote(report.withoutRate)
     }
-}
+)
 
 /** The card the parts of a report sit on. */
 @Composable

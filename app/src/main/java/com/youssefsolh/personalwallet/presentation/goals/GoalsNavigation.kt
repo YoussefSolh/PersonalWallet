@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddCurrencyRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
@@ -98,7 +99,8 @@ fun NavGraphBuilder.goals(navController: NavHostController) {
         GoalMoneyScreen(
             goalId = entry.toRoute<PutAsideRoute>().goalId,
             mode = GoalMoneyMode.PUT_ASIDE,
-            onNavigateBack = { navController.from(entry) { popBackStack() } }
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } }
         )
     }
 
@@ -106,7 +108,8 @@ fun NavGraphBuilder.goals(navController: NavHostController) {
         GoalMoneyScreen(
             goalId = entry.toRoute<TakeOutRoute>().goalId,
             mode = GoalMoneyMode.TAKE_OUT,
-            onNavigateBack = { navController.from(entry) { popBackStack() } }
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } }
         )
     }
 
@@ -114,7 +117,8 @@ fun NavGraphBuilder.goals(navController: NavHostController) {
         GoalMoneyScreen(
             goalId = entry.toRoute<RegularTransferRoute>().goalId,
             mode = GoalMoneyMode.REGULARLY,
-            onNavigateBack = { navController.from(entry) { popBackStack() } }
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } }
         )
     }
 }

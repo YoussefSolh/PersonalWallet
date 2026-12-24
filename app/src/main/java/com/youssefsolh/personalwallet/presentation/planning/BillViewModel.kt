@@ -7,23 +7,29 @@ import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,32 +45,41 @@ class BillViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val walletRepository: WalletRepository,
     private val answerBill: AnswerBillUseCase,
+    private val undoAddedBill: UndoAddedBillUseCase,
     private val reminderNotifier: ReminderNotifier,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedEntries: SavedEntries,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BillUiState())
     val uiState: StateFlow<BillUiState> = _uiState.asStateFlow()
 
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeIf { it.row != null && !it.isDone }?.let {
+            mapOf("index" to it.index.toString(), "amount" to it.amount, "date" to it.date.toString())
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
+
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
 
-    private var shownRule: String? = null
+    private var started = false
 
-    /** Shows the bill. Another one can take its place, when a second notification is tapped. */
+    /** Shows the bill. Safe to call again. */
     fun start(ruleId: String) {
-        if (shownRule == ruleId) return
-        val isFirst = shownRule == null
-        shownRule = ruleId
-        if (!isFirst) _uiState.value = BillUiState()
-        savedState.keepForm {
-            _uiState.value.takeIf { it.row != null && !it.isDone }?.let {
-                mapOf("index" to it.index.toString(), "amount" to it.amount, "date" to it.date.toString())
-            }
-        }
+        if (started) return
+        started = true
         viewModelScope.launch {
             resultOf { load(ruleId) }.fold(
-                onSuccess = { state -> _uiState.value = if (isFirst) state.restored() else state },
+                onSuccess = { state ->
+                    form.filledIn { _uiState.value = state }
+                    // What was typed before Android closed the app, unless the bill has been answered since
+                    val kept = form.kept()?.takeIf { form.last?.get("index") == state.index.toString() }
+                    if (kept != null) {
+                        _uiState.update { it.copy(amount = kept["amount"].orEmpty(), date = kept["date"]?.toLongOrNull() ?: it.date) }
+                    }
+                },
                 onFailure = { e ->
                     Log.w(TAG, "Loading a bill failed", e)
                     _uiState.value = BillUiState(isLoading = false, loadError = e.toUiText(R.string.recurring_load_failed))
@@ -101,12 +116,6 @@ class BillViewModel @Inject constructor(
         )
     }
 
-    /** What was typed before Android closed the app, unless the bill has been answered since. */
-    private fun BillUiState.restored(): BillUiState {
-        val form = savedState.keptForm()?.takeIf { it["index"] == index.toString() } ?: return this
-        return copy(amount = form["amount"].orEmpty(), date = form["date"]?.toLongOrNull() ?: date)
-    }
-
     fun onAmountChanged(amount: String) =
         _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
@@ -124,20 +133,44 @@ class BillViewModel @Inject constructor(
             _uiState.update { it.copy(amountError = (amount as? MoneyParser.Result.Error)?.toUiText(row.decimals)) }
             return
         }
-        answer(R.string.bill_add_failed) { ruleId -> answerBill.add(ruleId, state.index, now(), amount.value, state.date) }
+        var added: Transaction? = null
+        answer(
+            failure = R.string.bill_add_failed,
+            act = { answerBill.add(row.rule.id, state.index, now(), amount.value, state.date) { added = it } },
+            announce = { added?.let { announceAdded(row, state.index, it) } }
+        )
     }
 
-    fun skip() = answer(R.string.bill_skip_failed) { ruleId -> answerBill.skip(ruleId, _uiState.value.index, now()) }
+    private fun announceAdded(row: RecurringRow, index: Int, added: Transaction) = savedEntries.announce(
+        savedEntryText(added, row.category, row.ownWallet, row.toWallet),
+        Undo { undoAddedBill(row.rule.id, index, added, now()).getOrDefault(false) }
+    )
 
-    private fun answer(failure: Int, act: suspend (ruleId: String) -> Result<Boolean>) {
+    fun skip() {
+        val state = _uiState.value
+        val row = state.row ?: return
+        answer(
+            failure = R.string.bill_skip_failed,
+            act = { answerBill.skip(row.rule.id, state.index, now()) },
+            announce = {
+                savedEntries.announce(
+                    uiText(R.string.bill_skipped, row.name),
+                    Undo { answerBill.undoSkip(row.rule.id, state.index, now()).getOrDefault(false) }
+                )
+            }
+        )
+    }
+
+    private fun answer(failure: Int, act: suspend () -> Result<Boolean>, announce: () -> Unit) {
         val state = _uiState.value
         val ruleId = state.row?.rule?.id ?: return
         if (state.isSaving || state.isDone) return
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            act(ruleId).fold(
-                onSuccess = {
-                    // Also when it had been answered already: there is nothing left to do here
+            act().fold(
+                onSuccess = { isAnswered ->
+                    // It may have been answered in its notification while this was open: then there is nothing left to do
+                    if (isAnswered) announce() else savedEntries.announce(uiText(R.string.bill_answered_already))
                     reminderNotifier.removeBill(ruleId)
                     _uiState.update { it.copy(isSaving = false, isDone = true) }
                 },

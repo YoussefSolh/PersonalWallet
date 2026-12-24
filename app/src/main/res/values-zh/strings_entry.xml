@@ -28,7 +28,4 @@
     <string name="category_parent_none">无，这是主分类</string>
     <string name="category_parent_locked_hint">此分类下已有子分类，因此不能再归入其他分类。</string>
     <string name="error_category_parent">此分类不能归入你选择的分类。请选择其他分类。</string>
-    <plurals name="category_delete_children">
-        <item quantity="other">%1$d 个子分类将变为主分类。</item>
-    </plurals>
 </resources>
