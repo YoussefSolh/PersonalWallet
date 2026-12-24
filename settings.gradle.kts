@@ -22,3 +22,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "PersonalWallet"
 include(":app")
+// Measures the app and makes its baseline profile. Nothing of it is in the app
+include(":baselineprofile")

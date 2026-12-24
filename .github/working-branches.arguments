@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*TenYearsTest
+--tests
+*ScreensAfterTenYearsTest
+--tests
+*QueryPlansTest
+-i
