@@ -367,6 +367,24 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `what was deleted comes back to where it belongs by now`() = runTest {
+        add(tx("own", TransactionType.EXPENSE, "10", from = "usd2")).getOrThrow()
+        add(tx("shared", TransactionType.TRANSFER, "20", from = "usd", to = "usd2")).getOrThrow()
+        val own = delete(store.transactions.getValue("own")).getOrThrow()!!
+        val shared = delete(store.transactions.getValue("shared")).getOrThrow()!!
+        // The wallet has got another currency since. Its deleted transactions have nothing to do with it any more
+        store.transactions["own"] = store.transactions.getValue("own").copy(fromWalletId = "nobody's")
+        store.transactions["shared"] = store.transactions.getValue("shared").copy(toWalletId = "nobody's")
+
+        val refused = undoDelete(own).exceptionOrNull() as DomainException
+        assertEquals(DomainError.UNDO_NOT_POSSIBLE, refused.error)
+        undoDelete(shared).getOrThrow()
+
+        assertBalance("80", "usd")
+        assertBalance("0", "usd2")
+    }
+
+    @Test
     fun `an entry whose wallet was gone before it was deleted comes back as well`() = runTest {
         store.transactions["old"] = tx("old", TransactionType.EXPENSE, "10", from = "gone")
         val deleted = delete(store.transactions.getValue("old")).getOrThrow()!!

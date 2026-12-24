@@ -54,7 +54,8 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.getTransactionById(userId, id)?.toDomain()
     }
 
-    override suspend fun isKeptAsDeleted(id: String): Boolean = transactionDao.isKeptAsDeleted(owner.id(), id)
+    override suspend fun getDeletedTransactionById(id: String): Transaction? =
+        transactionDao.getDeletedTransactionById(owner.id(), id)?.toDomain()
 
     override suspend fun insertTransaction(transaction: Transaction) {
         val userId = owner.id()

@@ -31,8 +31,8 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 0")
     suspend fun getTransactionById(userId: String, id: String): TransactionEntity?
 
-    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 1)")
-    suspend fun isKeptAsDeleted(userId: String, id: String): Boolean
+    @Query("SELECT * FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 1")
+    suspend fun getDeletedTransactionById(userId: String, id: String): TransactionEntity?
 
     @Query("SELECT * FROM transactions WHERE userId = :userId AND isDebt = 1 AND debtSettled = 0 AND isDeleted = 0 ORDER BY timestamp DESC")
     fun getDebtTransactions(userId: String): Flow<List<TransactionEntity>>

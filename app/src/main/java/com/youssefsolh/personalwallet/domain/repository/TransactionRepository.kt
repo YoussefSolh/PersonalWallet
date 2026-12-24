@@ -18,8 +18,8 @@ interface TransactionRepository {
     suspend fun hasTransactions(walletId: String): Boolean
     suspend fun getTransactionById(id: String): Transaction?
 
-    /** Whether this transaction was deleted and is still there, so that it can come back. */
-    suspend fun isKeptAsDeleted(id: String): Boolean
+    /** A transaction that was deleted and is still kept, so that it can come back. */
+    suspend fun getDeletedTransactionById(id: String): Transaction?
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
     suspend fun deleteTransaction(id: String)
