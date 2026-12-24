@@ -58,8 +58,8 @@
     <string name="cd_filter_remove">إزالة التصفية: %1$s</string>
     <plurals name="transactions_found">
         <item quantity="zero">%1$d معاملة</item>
-        <item quantity="one">معاملة واحدة (%1$d)</item>
-        <item quantity="two">معاملتان (%1$d)</item>
+        <item quantity="one">معاملة واحدة</item>
+        <item quantity="two">معاملتان</item>
         <item quantity="few">%1$d معاملات</item>
         <item quantity="many">%1$d معاملة</item>
         <item quantity="other">%1$d معاملة</item>

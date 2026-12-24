@@ -569,7 +569,9 @@
     <string name="recurring_load_failed">Tidak dapat memuat transaksi berulang Anda.</string>
     <string name="recurring_add">Tambah transaksi berulang</string>
     <string name="recurring_backlog_title">Tambahkan transaksi yang sudah lewat?</string>
-    <string name="recurring_backlog_message">Tanggal yang Anda pilih sudah lewat. Jumlah transaksi yang langsung ditambahkan untuk tanggal-tanggal sejak itu: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="other">Tanggal yang Anda pilih sudah lewat, jadi %1$d transaksi langsung ditambahkan, satu untuk setiap tanggal sejak itu.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Tambahkan</string>
     <string name="recurring_edit">Edit transaksi berulang</string>
     <string name="recurring_submit">Tambah</string>
