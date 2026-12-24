@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.youssefsolh.personalwallet.data.local.Look
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.ui.HoldStartScreen
 
 private val LocalMoneyColors = staticCompositionLocalOf { LightMoneyColors }
 private val LocalChartColors = staticCompositionLocalOf { LightChartColors }
@@ -44,6 +46,17 @@ internal fun wallpaperColorScheme(context: Context, darkTheme: Boolean): ColorSc
     } else {
         dynamicLightColorScheme(context).arrangedForLight()
     }
+
+/** The theme in the [look] chosen in Settings. While that is still being read (null) the start screen stays. */
+@Composable
+fun PersonalWalletTheme(look: Look?, content: @Composable () -> Unit) {
+    if (look == null) HoldStartScreen()
+    PersonalWalletTheme(
+        themeMode = look?.themeMode ?: ThemeMode.SYSTEM,
+        dynamicColor = look?.wallpaperColors ?: false,
+        content = content
+    )
+}
 
 @Composable
 fun PersonalWalletTheme(

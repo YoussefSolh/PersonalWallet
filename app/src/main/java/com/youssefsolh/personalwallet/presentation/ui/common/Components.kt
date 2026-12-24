@@ -48,10 +48,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.ui.HoldStartScreen
 
-/** Centered spinner for a screen or list that is still loading. */
+/** Centered spinner for a screen or list that is still loading. At the start of the app the start screen stays instead. */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
+    HoldStartScreen()
     val label = stringResource(R.string.state_loading)
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = label })
