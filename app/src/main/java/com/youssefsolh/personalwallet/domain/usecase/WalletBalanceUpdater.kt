@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
 import java.math.RoundingMode
 import javax.inject.Inject
@@ -106,7 +107,7 @@ class WalletBalanceUpdater @Inject constructor(
         val wallet = walletRepository.getWalletById(walletId) ?: return
         walletRepository.updateWallet(
             wallet.copy(
-                balance = wallet.balance + delta,
+                balance = (wallet.balance + delta).requireStorable(),
                 updatedAt = System.currentTimeMillis()
             )
         )

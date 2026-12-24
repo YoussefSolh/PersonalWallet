@@ -16,19 +16,32 @@ import java.math.BigDecimal
 object MoneyParser {
     const val MAX_SCALE = 2
 
+    /**
+     * Characters in the text. Nobody types a number longer than this, and working out one with
+     * a million digits, pasted by mistake, would keep the screen waiting for seconds.
+     */
+    private const val MAX_LENGTH = 100
+
     sealed class Result {
         data class Ok(val value: BigDecimal) : Result()
         data class Error(val reason: Reason) : Result()
     }
 
     /** Why the text is not an acceptable amount. The screens turn this into a message. */
-    enum class Reason { REQUIRED, INVALID, TOO_MANY_DECIMALS, AMBIGUOUS_SEPARATOR, NOT_POSITIVE }
+    enum class Reason { REQUIRED, INVALID, TOO_MANY_DECIMALS, AMBIGUOUS_SEPARATOR, NOT_POSITIVE, TOO_LARGE }
+
+    /**
+     * What a form keeps of a text in a field for a number: all of it, or of a very long one
+     * just enough to be refused as too long. It never turns into another number.
+     */
+    fun shorten(input: String): String = input.take(MAX_LENGTH + 1)
 
     fun parse(
         input: String,
         allowZero: Boolean = false,
         allowNegative: Boolean = false
     ): Result {
+        if (input.length > MAX_LENGTH) return Result.Error(Reason.TOO_LARGE)
         val text = clean(input)
         if (text.isEmpty()) return Result.Error(Reason.REQUIRED)
 
@@ -55,6 +68,7 @@ object MoneyParser {
      * still refused, because it is more likely to be thousands.
      */
     fun parseRate(input: String): Result {
+        if (input.length > MAX_LENGTH) return Result.Error(Reason.TOO_LARGE)
         val text = clean(input)
         if (text.isEmpty()) return Result.Error(Reason.REQUIRED)
 
@@ -62,10 +76,11 @@ object MoneyParser {
             is Result.Error -> return number
             is Result.Ok -> number.value
         }
-        return if (value.signum() == 0 || text.startsWith("-")) {
-            Result.Error(Reason.NOT_POSITIVE)
-        } else {
-            Result.Ok(value)
+        return when {
+            value.signum() == 0 || text.startsWith("-") -> Result.Error(Reason.NOT_POSITIVE)
+            value.stripTrailingZeros().scale() > Limits.STORED_DECIMALS -> Result.Error(Reason.TOO_MANY_DECIMALS)
+            // Zeros at the end count as decimals too
+            else -> Result.Ok(value.setScale(minOf(value.scale(), Limits.STORED_DECIMALS)))
         }
     }
 
@@ -90,7 +105,7 @@ object MoneyParser {
             return Result.Error(Reason.INVALID)
         }
         val lastSeparator = text.indexOfLast { it == '.' || it == ',' }
-        if (lastSeparator < 0) return Result.Ok(BigDecimal(text))
+        if (lastSeparator < 0) return toNumber(text)
 
         val separator = text[lastSeparator]
         val whole = text.substring(0, lastSeparator)
@@ -98,11 +113,7 @@ object MoneyParser {
 
         // The same separator twice can only be separating thousands
         if (separator in whole) {
-            return if (isGrouped(text, separator)) {
-                Result.Ok(BigDecimal(text.filter { it.isDigit() }))
-            } else {
-                Result.Error(Reason.INVALID)
-            }
+            return if (isGrouped(text, separator)) toNumber(text.filter { it.isDigit() }) else Result.Error(Reason.INVALID)
         }
 
         val otherSeparator = if (separator == '.') ',' else '.'
@@ -112,8 +123,13 @@ object MoneyParser {
             if (separator != '.' || !dotIsDecimal) return Result.Error(Reason.AMBIGUOUS_SEPARATOR)
         }
 
-        val wholeDigits = whole.filter { it.isDigit() }.ifEmpty { "0" }
-        return Result.Ok(BigDecimal(if (decimals.isEmpty()) wholeDigits else "$wholeDigits.$decimals"))
+        return toNumber(whole.filter { it.isDigit() }, decimals)
+    }
+
+    private fun toNumber(wholeDigits: String, decimals: String = ""): Result {
+        val whole = wholeDigits.trimStart('0').ifEmpty { "0" }
+        if (whole.length > Limits.TYPED_DIGITS) return Result.Error(Reason.TOO_LARGE)
+        return Result.Ok(BigDecimal(if (decimals.isEmpty()) whole else "$whole.$decimals"))
     }
 
     /**

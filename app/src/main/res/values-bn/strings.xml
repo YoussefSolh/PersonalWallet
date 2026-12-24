@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">ব্যক্তিগত ওয়ালেট নিজের ডেটা খুলতে পারেনি</string>
-    <string name="startup_failed_message">অ্যাপটি বন্ধ করে আবার খুলুন। বারবার এমন হলেও আপনার ডেটা এই ডিভাইসেই আছে; অ্যাপটি আবার ইনস্টল করে Google Drive ব্যাকআপ পুনরুদ্ধার করলে ডেটা ফিরে আসবে।</string>
     <string name="recovery_title">ওয়ালেটের ডেটা আনলক করা যায়নি</string>
     <string name="recovery_message">আপনার সেভ করা ওয়ালেটের ডেটা এই ডিভাইসে ডিক্রিপ্ট করা যায়নি, তাই অ্যাপটি খালি ওয়ালেট দিয়ে শুরু হয়েছে। পুরোনো ডেটা মোছা হয়নি, রেখে দেওয়া হয়েছে। Google Drive ব্যাকআপ থাকলে সেটিংস থেকে তা পুনরুদ্ধার করুন।</string>
     <string name="lock_title">ব্যক্তিগত ওয়ালেট লক করা আছে</string>

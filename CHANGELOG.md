@@ -8,6 +8,13 @@ What each version means for the people who use the app. The form follows
 ### Changed
 
 - New versions are under the GNU General Public License, version 3, instead of the MIT license.
+- If the app can't open its data, it changes nothing and offers to try again. Starting with an
+  empty app is your choice, and your data comes back if it can be opened later.
+- Backup files and exchange rates are checked more strictly before they are used. A rate that
+  has jumped is only used after you have looked at it.
+- App lock is stricter, and taps through another app's window don't count.
+- On Android 16 and later the widget can't be placed on the lock screen.
+- The privacy page says exactly what is kept, where, and for how long.
 
 ## [0.1.0] - 2026-12-24
 

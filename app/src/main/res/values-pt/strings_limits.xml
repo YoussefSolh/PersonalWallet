@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">Use no máximo %1$d dígitos antes da vírgula.</string>
+    <string name="error_text_too_long">Cabem no máximo %1$d caracteres. O restante foi deixado de fora.</string>
+    <string name="error_amount_too_large">Não é possível salvar, porque um valor ou um saldo ficaria grande demais.</string>
+    <string name="error_recurring_too_long_ago">Desde esta data, seria preciso adicionar mais de %1$d transações. Escolha uma data mais recente.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">Este backup é grande demais para o app.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">Com esta moeda padrão, uma taxa de câmbio ficaria grande ou pequena demais. Confira suas taxas primeiro.</string>
+    <string name="rates_updated_except_skipped">Não atualizado, porque a nova taxa é muito diferente: %1$s</string>
+    <string name="rates_skipped_title">Taxas para conferir</string>
+    <string name="rates_skipped_message">A taxa online é muito diferente da taxa salva, por isso a taxa salva continua em uso. Confira qual está certa.</string>
+    <string name="rates_skipped_saved">Salva: %1$s</string>
+    <string name="rates_skipped_online">Online: %1$s</string>
+    <string name="rates_skipped_use">Usar a taxa online para %1$s</string>
+    <string name="rates_skipped_used">A taxa online para %1$s agora está em uso</string>
+</resources>

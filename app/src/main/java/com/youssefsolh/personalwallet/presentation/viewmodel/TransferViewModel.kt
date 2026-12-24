@@ -12,7 +12,9 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -112,13 +114,19 @@ class TransferViewModel @Inject constructor(
         it.copy(toWalletId = wallet.id, receivedInput = null, toError = null, receivedError = null)
     }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     /** What actually arrived in the destination wallet, when it differs from the saved rate. */
-    fun onReceivedChanged(text: String) = _uiState.update { it.copy(receivedInput = text, receivedError = null) }
+    fun onReceivedChanged(text: String) =
+        _uiState.update { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
 
-    fun onDescriptionChanged(description: String) =
-        _uiState.update { it.copy(description = description, descriptionError = null) }
+    fun onDescriptionChanged(description: String) = _uiState.update {
+        it.copy(
+            description = description.cutTo(Limits.DESCRIPTION_LENGTH),
+            descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+        )
+    }
 
     fun onDebtToggled(isDebt: Boolean) = _uiState.update { it.copy(isDebt = isDebt, descriptionError = null) }
 
@@ -141,7 +149,7 @@ class TransferViewModel @Inject constructor(
             state.receivedInput == null && amountError != null -> null
             else -> received.toUiText()
         }
-        val description = state.description.trim()
+        val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         // A debt is found again by its description, so it needs one
         val descriptionError = if (state.isDebt && description.isEmpty()) uiText(R.string.error_description_required) else null
         val fromError = if (from == null) uiText(R.string.error_source_required) else null

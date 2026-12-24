@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Portefeuille personnel n\'a pas pu ouvrir ses données</string>
-    <string name="startup_failed_message">Fermez l\'application et rouvrez-la. Si le problème persiste, vos données sont toujours sur cet appareil ; vous pourrez les récupérer en restaurant une sauvegarde Google Drive après avoir réinstallé l\'application.</string>
     <string name="recovery_title">Les données des portefeuilles n\'ont pas pu être déverrouillées</string>
     <string name="recovery_message">Vos données enregistrées n\'ont pas pu être déchiffrées sur cet appareil. L\'application a donc démarré avec un portefeuille vide. Les anciennes données ont été conservées, pas supprimées. Si vous avez une sauvegarde Google Drive, restaurez-la depuis les Paramètres.</string>
     <string name="lock_title">Portefeuille personnel est verrouillé</string>

@@ -149,6 +149,7 @@ fun EditPersonDebtContent(state: EditPersonDebtUiState, actions: EditPersonDebtA
                     onValueChange = actions.onDescriptionChanged,
                     label = stringResource(R.string.transaction_description_optional_label),
                     placeholder = stringResource(R.string.debt_description_hint),
+                    error = state.descriptionError,
                     imeAction = ImeAction.Done
                 )
                 if (!state.isEditMode) {

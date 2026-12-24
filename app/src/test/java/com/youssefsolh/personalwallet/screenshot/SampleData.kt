@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportBucket
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -419,6 +420,14 @@ object SampleData {
         autoRates = true,
         ratesUpdatedAt = NOW,
         isLoading = false
+    )
+
+    /** The pound was saved long ago, so its online rate looks like a mistake. */
+    val currencyListWithRateToCheck = currencyList.copy(
+        currencies = currencyList.currencies.map {
+            if (it.code == "LBP") it.copy(exchangeRateToDefault = BigDecimal("1507.5")) else it
+        },
+        skippedRates = listOf(SkippedRate(code = "LBP", baseCode = "USD", rate = BigDecimal("89500")))
     )
 
     val addCurrency = AddCurrencyUiState(

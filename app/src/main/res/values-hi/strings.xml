@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">पर्सनल वॉलेट अपना डेटा नहीं खोल सका</string>
-    <string name="startup_failed_message">ऐप बंद करके फिर से खोलें। अगर ऐसा बार-बार हो, तो भी आपका डेटा इसी डिवाइस पर है; ऐप दोबारा इंस्टॉल करके Google Drive का बैकअप रीस्टोर करने से वह वापस आ जाएगा।</string>
     <string name="recovery_title">वॉलेट का डेटा अनलॉक नहीं हो सका</string>
     <string name="recovery_message">आपके वॉलेट का सेव किया गया डेटा इस डिवाइस पर डिक्रिप्ट नहीं हो सका, इसलिए ऐप खाली वॉलेट के साथ शुरू हुआ है। पुराना डेटा डिलीट नहीं किया गया, उसे रखा गया है। अगर आपके पास Google Drive का बैकअप है, तो उसे सेटिंग से रीस्टोर करें।</string>
     <string name="lock_title">पर्सनल वॉलेट लॉक है</string>

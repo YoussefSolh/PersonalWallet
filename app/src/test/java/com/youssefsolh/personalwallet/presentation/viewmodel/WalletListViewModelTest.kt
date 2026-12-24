@@ -17,19 +17,27 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.Executors
 
 /**
  * Unit tests for WalletListViewModel
@@ -50,12 +58,13 @@ class WalletListViewModelTest {
     private val claimGuestDataUseCase: ClaimGuestDataUseCase = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
 
-    private fun createViewModel() = WalletListViewModel(
+    private fun createViewModel(calculating: CoroutineDispatcher = testDispatcher) = WalletListViewModel(
         getAllWalletsUseCase,
         authRepository,
         currencyRepository,
         claimGuestDataUseCase,
-        userPreferences
+        userPreferences,
+        calculating
     )
 
     private val usd = Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true)
@@ -360,6 +369,30 @@ class WalletListViewModelTest {
         // Then
         val state = viewModel.uiState.value
         assertThat(state.totalBalance).isEqualTo(BigDecimal("-50"))
+    }
+
+    @Test
+    fun `the total is added up away from the main thread`() {
+        // Whatever runs on the main dispatcher stays on the thread of the test
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val threads = CopyOnWriteArraySet<String>()
+        val wallet: Wallet = mockk {
+            every { currency } returns "USD"
+            every { balance } answers {
+                threads += Thread.currentThread().name
+                BigDecimal("12.50")
+            }
+        }
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(wallet))
+
+        val calculator = Executors.newSingleThreadExecutor { Thread(it, "calculator") }.asCoroutineDispatcher()
+        calculator.use {
+            viewModel = createViewModel(calculator)
+            val state = runBlocking { withTimeout(5_000) { viewModel.uiState.first { !it.isLoading } } }
+            assertThat(state.totalBalance).isEqualTo(BigDecimal("12.50"))
+        }
+        // With coroutine debugging on, the name of the coroutine is added to that of the thread
+        assertThat(threads.map { it.substringBefore(" @") }.toSet()).containsExactly("calculator")
     }
 
     private val googleUser = User(id = "google-1", email = "alex@example.com", displayName = "Alex")

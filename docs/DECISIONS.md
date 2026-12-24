@@ -32,6 +32,9 @@ fine, but it should be made on purpose.
 - **The database is encrypted**, with a random key that Android's key store protects. Android's
   own backup is switched off, because the key can't leave the phone. That is why the app has
   copies of its own.
+- **If the key can't be read or doesn't fit, the app changes nothing and asks.** Only the user
+  can start with an empty app. The old data is kept, and it comes back if it can be opened while
+  the app is still empty.
 - **Backup files can be read by anyone who has them.** The app says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
   that it can be undone.

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -36,18 +37,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -56,6 +62,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatRate
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyViewModel
+import java.math.BigDecimal
 
 @Composable
 fun ManageCurrenciesScreen(
@@ -74,6 +81,7 @@ fun ManageCurrenciesScreen(
         onDelete = viewModel::delete,
         onAutoRatesChanged = viewModel::setAutoRates,
         onUpdateRates = viewModel::updateRates,
+        onUseSkippedRate = viewModel::useSkippedRate,
         onRetry = viewModel::retry,
         onMessageShown = viewModel::clearMessage
     )
@@ -92,7 +100,8 @@ fun ManageCurrenciesContent(
     onAutoRatesChanged: (Boolean) -> Unit,
     onUpdateRates: () -> Unit,
     onRetry: () -> Unit,
-    onMessageShown: () -> Unit
+    onMessageShown: () -> Unit,
+    onUseSkippedRate: (SkippedRate) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
@@ -131,7 +140,13 @@ fun ManageCurrenciesContent(
                 item(key = "rates") {
                     OnlineRatesCard(state, onAutoRatesChanged, onUpdateRates)
                 }
-                items(state.currencies, key = { it.code }) { currency ->
+                if (state.ratesToCheck.isNotEmpty()) {
+                    item(key = "rates_to_check") {
+                        RatesToCheckCard(state.ratesToCheck, onUseSkippedRate)
+                    }
+                }
+                // Not the code alone: a restored backup can bring in one that is called like a card above
+                items(state.currencies, key = { "currency_${it.code}" }) { currency ->
                     CurrencyRow(
                         currency = currency,
                         defaultCode = state.defaultCurrency?.code,
@@ -207,6 +222,51 @@ private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean
     }
 }
 
+/** Online rates that were not saved because they look wrong, next to the saved ones, for the user to decide. */
+@Composable
+private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (SkippedRate) -> Unit) {
+    OutlinedCard(
+        // It appears after an update, above what the user is looking at: read it out then
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                SectionHeading(stringResource(R.string.rates_skipped_title))
+            }
+            Text(text = stringResource(R.string.rates_skipped_message), style = MaterialTheme.typography.bodyMedium)
+            rates.forEach { (currency, skipped) ->
+                Column(modifier = Modifier.padding(top = 4.dp)) {
+                    Text(
+                        text = stringResource(
+                            R.string.rates_skipped_saved,
+                            rateText(skipped.baseCode, currency.exchangeRateToDefault, currency.code)
+                        ),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.rates_skipped_online,
+                            rateText(skipped.baseCode, skipped.rate, currency.code)
+                        ),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    TextButton(onClick = { onUse(skipped) }) {
+                        Text(stringResource(R.string.rates_skipped_use, currency.code))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** "1 USD = 0.92 EUR". */
+@Composable
+private fun rateText(baseCode: String, rate: BigDecimal, code: String): String =
+    stringResource(R.string.currency_rate_value, baseCode, formatRate(rate), code, 1)
+
 @Composable
 private fun CurrencyRow(
     currency: Currency,
@@ -235,13 +295,7 @@ private fun CurrencyRow(
                         currency.isDefault -> stringResource(R.string.currency_default)
                         currency.exchangeRateToDefault.signum() <= 0 || defaultCode == null ->
                             stringResource(R.string.currency_no_rate)
-                        else -> stringResource(
-                            R.string.currency_rate_value,
-                            defaultCode,
-                            formatRate(currency.exchangeRateToDefault),
-                            currency.code,
-                            1
-                        )
+                        else -> rateText(defaultCode, currency.exchangeRateToDefault, currency.code)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

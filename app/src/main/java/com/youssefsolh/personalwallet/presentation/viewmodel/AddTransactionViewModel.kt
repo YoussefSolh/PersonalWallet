@@ -17,8 +17,10 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -179,10 +181,15 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
-    fun onDescriptionChanged(description: String) =
-        _uiState.update { it.copy(description = description, descriptionError = null) }
+    fun onDescriptionChanged(description: String) = _uiState.update {
+        it.copy(
+            description = description.cutTo(Limits.DESCRIPTION_LENGTH),
+            descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+        )
+    }
 
     fun onCategorySelected(category: Category) =
         _uiState.update { it.copy(categoryId = category.id, categoryError = null) }
@@ -207,7 +214,7 @@ class AddTransactionViewModel @Inject constructor(
         val isTransfer = type == TransactionType.TRANSFER
         val parsedAmount = MoneyParser.parse(state.amount)
         val amountError = (parsedAmount as? MoneyParser.Result.Error)?.toUiText()
-        val description = state.description.trim()
+        val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         // A debt is found again by its description, so it needs one
         val keepsDebt = state.isDebt && isTransfer
         val descriptionError = if (keepsDebt && description.isEmpty()) uiText(R.string.error_description_required) else null

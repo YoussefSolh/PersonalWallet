@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
@@ -213,6 +214,11 @@ class ScreenshotTest {
         )
     }
 
+    @Test
+    fun startupFailed() = capture("startup_failed") {
+        StartupFailedContent(onRetry = {}, onStartEmpty = {})
+    }
+
     /** Tall enough to show every setting. */
     @Test
     @Config(qualifiers = "+h1400dp")
@@ -290,6 +296,23 @@ class ScreenshotTest {
     fun currencies() = capture("currencies") {
         ManageCurrenciesContent(
             state = SampleData.currencyList,
+            onNavigateBack = {},
+            onAdd = {},
+            onEdit = {},
+            onMakeDefault = {},
+            onDelete = {},
+            onAutoRatesChanged = {},
+            onUpdateRates = {},
+            onRetry = {},
+            onMessageShown = {}
+        )
+    }
+
+    /** After an update that left one rate for the user to decide on. */
+    @Test
+    fun currenciesWithRateToCheck() = capture("currencies_rate_to_check") {
+        ManageCurrenciesContent(
+            state = SampleData.currencyListWithRateToCheck,
             onNavigateBack = {},
             onAdd = {},
             onEdit = {},

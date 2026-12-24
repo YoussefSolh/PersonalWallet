@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app says about numbers, texts and files that are too large, and about exchange rates that look wrong. -->
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">Use at most %1$d digits before the decimal point.</string>
+    <string name="error_text_too_long">There is room for %1$d characters. The rest was left out.</string>
+    <string name="error_amount_too_large">This can\'t be saved, because an amount or a balance would get too large.</string>
+    <string name="error_recurring_too_long_ago">Since this date there would be more than %1$d transactions to add. Choose a later date.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">This backup is too large for the app.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">With this default currency, an exchange rate would get too large or too small. Check your rates first.</string>
+    <!-- %1$s: one or more currency codes -->
+    <string name="rates_updated_except_skipped">Not updated, because the new rate is very different: %1$s</string>
+    <string name="rates_skipped_title">Rates to check</string>
+    <string name="rates_skipped_message">The online rate is very different from the saved one, so the saved one is still used. Check which one is right.</string>
+    <!-- %1$s: a rate like "1 USD = 0.92 EUR" -->
+    <string name="rates_skipped_saved">Saved: %1$s</string>
+    <string name="rates_skipped_online">Online: %1$s</string>
+    <!-- %1$s: a currency code -->
+    <string name="rates_skipped_use">Use the online rate for %1$s</string>
+    <string name="rates_skipped_used">The online rate for %1$s is now used</string>
+</resources>
