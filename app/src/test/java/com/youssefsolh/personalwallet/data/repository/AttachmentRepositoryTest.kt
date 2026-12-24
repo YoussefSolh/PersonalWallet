@@ -111,7 +111,7 @@ class AttachmentRepositoryTest {
     fun setUp() = runBlocking {
         CurrencyRepositoryImpl(database.currencyDao(), runner)
             .insertCurrency(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))
-        WalletRepositoryImpl(database.walletDao(), users)
+        WalletRepositoryImpl(database.walletDao(), database.currencyDao(), users)
             .insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal("10.00"), currency = "USD"))
         transactions.insertTransaction(entry("t"))
     }
