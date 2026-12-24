@@ -23,9 +23,10 @@ the app behaves the way it does.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
   expense takes an amount, a tap on a category and Done, and what you enter often is suggested.
   Saving and deleting can be undone.
-- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
-  the next time you open the app.
-- **Budgets**: a monthly limit for a category, with what is spent and what is left.
+- **Recurring transactions**, such as rent or a salary, are added by themselves when they are due. A
+  bill can ask first, and reminders come if you want them.
+- **Budgets** for a category or for everything you spend, for a month, a week or two weeks, with what
+  is left for each day.
 - **Savings goals** with an amount and, if you like, a date. The app says what to put aside each month
   and whether you are on track. The money stays part of your total, apart from your everyday wallets.
 - **Reports** for a week, a month, a year or any dates, compared with the period before. A category
