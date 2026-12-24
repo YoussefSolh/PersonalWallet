@@ -74,6 +74,23 @@ class PasswordKeyTest {
         assertThat(keyFile.read()).isEqualTo(other)
     }
 
+    /** The first page is damaged, or was written with other settings, or by someone else just then. */
+    @Test
+    fun `a first page that does not fit changes nothing`() {
+        keyFile.write(password)
+        val before = files.key.readBytes()
+        val sound = files.database.readBytes()
+        for (position in listOf(0, 15, 16, 2_000, 4_031, 4_032, 4_095)) {
+            files.database.writeBytes(sound.copyOf().also { it[position] = (it[position] + 1).toByte() })
+            assertThrows(DatabaseKeyException::class.java) { keys.replacePassword() }
+            assertWithMessage("byte $position").that(files.key.readBytes()).isEqualTo(before)
+        }
+        files.database.writeBytes(sound.copyOf(4_095))
+        assertThrows(IOException::class.java) { keys.replacePassword() }
+        assertThat(files.key.readBytes()).isEqualTo(before)
+        assertThat(vault.keys).hasSize(1)
+    }
+
     @Test
     fun `without a database there is nothing to make a key for`() {
         files.database.delete()
