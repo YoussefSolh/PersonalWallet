@@ -71,7 +71,11 @@ internal class FormMemory<S>(
             atFirst.value = lastAtFirst
             return last
         }
-        return now + last.filter { (name, value) -> name in notes || name !in lastAtFirst || lastAtFirst[name] != value }
+        val changed = last.filter { (name, value) -> name in notes || name !in lastAtFirst || lastAtFirst[name] != value }
+        // What the app looks up later, such as the default currency, it leaves out where the user has chosen something else
+        val notYetFilledIn = lastAtFirst.filterKeys { it in changed && now[it] == null }
+        atFirst.update { it?.plus(notYetFilledIn) }
+        return now + changed
     }
 }
 

@@ -105,6 +105,23 @@ class FormMemoryTest {
         assertThat(back.hasChanges).isFalse()
     }
 
+    /** Such as the default currency. Once the user has chosen another one, it is not filled in again. */
+    @Test
+    fun `after a break it still counts what the app had looked up for the form`() {
+        val handle = SavedStateHandle()
+        Form(handle).apply {
+            fill("name" to "", "currency" to null)
+            fill("currency" to "USD")
+            type("currency" to "EUR")
+        }
+        val back = Form(handle.afterProcessDeath())
+        back.fill("name" to "", "currency" to null)
+        back.state.value = back.memory.kept()
+        assertThat(back.hasChanges).isTrue()
+        back.type("currency" to "USD")
+        assertThat(back.hasChanges).isFalse()
+    }
+
     @Test
     fun `a form that the app can't fill in again comes back as a whole`() {
         val handle = SavedStateHandle()
@@ -236,7 +253,7 @@ class FormMemoryTest {
             val getCategories: GetCategoriesUseCase = mockk()
             coEvery { getCategories(any()) } returns flowOf(listOf(food))
             fun open(handle: SavedStateHandle) =
-                EditBudgetViewModel(getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), mockk(), mockk(), handle)
+                EditBudgetViewModel(getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), mockk(), mockk(), SavedEntries(), handle)
                     .apply { start(null) }
 
             val before = SavedStateHandle()
