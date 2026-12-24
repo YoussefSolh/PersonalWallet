@@ -36,6 +36,9 @@
     <string name="about_version">版本 %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>世界上的任何货币。可按名称、代码或国家查找。</item>
+        <item>储蓄目标：为想要的东西存钱，并查看还差多少。</item>
+        <item>可以为一周、两周或全部支出设置预算。每月可以从发薪日开始。</item>
+        <item>账单和债务提醒。添加账单之前，应用也可以先询问你。</item>
         <item>帮助：在“设置”中查看常见问题解答。</item>
         <item>如果应用意外关闭，你可以发送报告。发送前你会先看到全部内容，应用不会自动发送任何信息。</item>
     </string-array>

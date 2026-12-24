@@ -36,6 +36,9 @@
     <string name="about_version">Versão %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Qualquer moeda do mundo. Busque por nome, código ou país.</item>
+        <item>Metas de poupança: guarde dinheiro para algo e veja quanto ainda falta.</item>
+        <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
+        <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
         <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
         <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>
     </string-array>

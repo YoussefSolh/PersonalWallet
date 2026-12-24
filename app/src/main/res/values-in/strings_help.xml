@@ -36,6 +36,9 @@
     <string name="about_version">Versi %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Semua mata uang di dunia. Cari menurut nama, kode, atau negara.</item>
+        <item>Target tabungan: sisihkan uang untuk sesuatu dan lihat berapa yang masih kurang.</item>
+        <item>Anggaran untuk satu minggu, dua minggu, atau semua pengeluaran. Bulan Anda dapat dimulai pada tanggal gajian.</item>
+        <item>Pengingat tagihan dan utang. Aplikasi juga dapat bertanya dulu sebelum menambahkan tagihan.</item>
         <item>Bantuan: jawaban atas pertanyaan umum, di Pengaturan.</item>
         <item>Jika aplikasi tertutup secara tak terduga, Anda dapat mengirim laporan. Anda membacanya dulu, dan tidak ada yang dikirim secara otomatis.</item>
     </string-array>

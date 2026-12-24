@@ -41,6 +41,9 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Any currency of the world. Find it by name, code or country.</item>
+        <item>Savings goals: put money aside for something and see how much is still missing.</item>
+        <item>Budgets for a week, for two weeks or for all your spending. Your month can start on your pay day.</item>
+        <item>Reminders of bills and debts. The app can also ask you before it adds a bill.</item>
         <item>Help: answers to common questions, in Settings.</item>
         <item>If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by itself.</item>
     </string-array>
