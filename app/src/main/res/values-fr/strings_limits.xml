@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">Utilisez au maximum %1$d chiffres avant la virgule.</string>
+    <string name="error_text_too_long">%1$d caractères au maximum. La suite n\'a pas été reprise.</string>
+    <string name="error_amount_too_large">Enregistrement impossible : un montant ou un solde deviendrait trop élevé.</string>
+    <string name="error_recurring_too_long_ago">Depuis cette date, il y aurait plus de %1$d transactions à ajouter. Choisissez une date plus récente.</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">Cette sauvegarde est trop volumineuse pour l\'application.</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">Avec cette devise par défaut, un taux de change deviendrait trop élevé ou trop faible. Vérifiez d\'abord vos taux.</string>
+    <string name="rates_updated_except_skipped">Non actualisé, car le nouveau taux est très différent : %1$s</string>
+    <string name="rates_skipped_title">Taux à vérifier</string>
+    <string name="rates_skipped_message">Le taux en ligne est très différent du taux enregistré, qui reste donc utilisé. Vérifiez lequel est le bon.</string>
+    <string name="rates_skipped_saved">Enregistré : %1$s</string>
+    <string name="rates_skipped_online">En ligne : %1$s</string>
+    <string name="rates_skipped_use">Utiliser le taux en ligne pour %1$s</string>
+    <string name="rates_skipped_used">Le taux en ligne est maintenant utilisé pour %1$s</string>
+</resources>

@@ -13,6 +13,8 @@ import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import java.util.UUID
@@ -127,7 +129,8 @@ class PersonDebtUseCase @Inject constructor(
         (payments.map { it.transactionId } + debt.transactionId).filterNotNull()
 
     private fun label(debt: PersonDebt): String =
-        if (debt.description.isBlank()) debt.person else "${debt.person}: ${debt.description}"
+        (if (debt.description.isBlank()) debt.person else "${debt.person}: ${debt.description}")
+            .cutTo(Limits.DESCRIPTION_LENGTH)
 
     /** Records money moving through a wallet and returns the transaction's id. */
     private suspend fun book(

@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
+import com.youssefsolh.personalwallet.domain.util.parseOutsideNumber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -57,6 +59,7 @@ class UserPreferences @Inject constructor(
         private val AUTO_RATES_KEY = booleanPreferencesKey("auto_exchange_rates")
         private val RATES_UPDATED_KEY = longPreferencesKey("exchange_rates_updated_at")
         private val RATES_TRIED_KEY = longPreferencesKey("exchange_rates_tried_at")
+        private val RATES_SKIPPED_KEY = stringSetPreferencesKey("exchange_rates_skipped")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
 
         const val SESSION_GOOGLE = "google"
@@ -68,12 +71,12 @@ class UserPreferences @Inject constructor(
 
     private val guestIdMutex = Mutex()
 
-    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
-    val appLockEnabled: Flow<Boolean> = context.dataStore.data.map { it[APP_LOCK_KEY] ?: false }
+    private val appLock = AppLockSetting(context.dataStore, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
 
-    suspend fun setAppLockEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[APP_LOCK_KEY] = enabled }
-    }
+    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
+    val appLockEnabled: Flow<Boolean> = appLock.enabled
+
+    suspend fun setAppLockEnabled(enabled: Boolean) = appLock.set(enabled)
 
     /** One of the SESSION_ constants, or null when the app was never signed in to since this was added. */
     suspend fun getSessionMode(): String? = context.dataStore.data.first()[SESSION_MODE_KEY]
@@ -91,18 +94,32 @@ class UserPreferences @Inject constructor(
 
     val ratesUpdatedAt: Flow<Long?> = context.dataStore.data.map { it[RATES_UPDATED_KEY] }
 
-    suspend fun setRatesUpdatedAt(time: Long) {
+    /** [skipped] replaces what the update before had left for the user to decide on. */
+    suspend fun setRatesUpdatedAt(time: Long, skipped: List<SkippedRate>) {
         context.dataStore.edit {
             it[RATES_UPDATED_KEY] = time
             it[RATES_TRIED_KEY] = time
+            it[RATES_SKIPPED_KEY] = skipped.map { rate -> "${rate.code} ${rate.baseCode} ${rate.rate}" }.toSet()
+        }
+    }
+
+    /** The rates that the last update did not save, because they looked wrong. */
+    val skippedRates: Flow<List<SkippedRate>> = context.dataStore.data.map { preferences ->
+        preferences[RATES_SKIPPED_KEY].orEmpty().sorted().mapNotNull { text ->
+            // The settings file is the app's own, but one bad entry must not keep the screen from opening
+            runCatching {
+                val (code, baseCode, rate) = text.split(" ")
+                SkippedRate(code, baseCode, parseOutsideNumber(rate))
+            }.getOrNull()
         }
     }
 
     /** When the daily update last ran, whether or not the service had the rates. */
     val ratesTriedAt: Flow<Long?> = context.dataStore.data.map { it[RATES_TRIED_KEY] }
 
-    suspend fun setRatesTriedAt(time: Long) {
-        context.dataStore.edit { it[RATES_TRIED_KEY] = time }
+    /** Null forgets it, so that the update is due again. */
+    suspend fun setRatesTriedAt(time: Long?) {
+        context.dataStore.edit { if (time == null) it.remove(RATES_TRIED_KEY) else it[RATES_TRIED_KEY] = time }
     }
 
     /** Automatic backups go to the Drive of one account, so each account has its own setting. */

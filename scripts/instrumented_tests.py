@@ -3,7 +3,7 @@
 
 The same tests as "gradlew connectedDebugAndroidTest", which is the easier way on your own
 machine. CI uses this because it can recover when the connection to an old emulator freezes
-(see install in smoke_release.py). The tests run once: a failing test is a failure.
+(see install in emulator.py). The tests run once: a failing test is a failure.
 
 Usage: python3 scripts/instrumented_tests.py   (after assembleDebug assembleDebugAndroidTest)
 """
@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-from smoke_release import PACKAGE, adb, install
+from emulator import PACKAGE, adb, install, prepare
 
 APKS = (
     "app/build/outputs/apk/debug/app-debug.apk",
@@ -31,9 +31,7 @@ def passed(output):
 def main():
     os.makedirs(REPORTS, exist_ok=True)
     try:
-        adb("shell", "settings", "put", "global", "package_verifier_enable", "0")
-        for name in (PACKAGE, f"{PACKAGE}.test"):
-            adb("uninstall", name, check=False)
+        prepare()
         for apk in APKS:
             install(apk)
         adb("logcat", "-c")

@@ -49,7 +49,7 @@ class SettingsViewModelTest {
     private val userPreferences: UserPreferences = mockk(relaxed = true)
 
     private val user = MutableStateFlow<User?>(
-        User(id = "google-1", email = "alex@example.com", displayName = "Alex", photoUrl = null)
+        User(id = "google-1", email = "alex@example.com", displayName = "Alex")
     )
 
     private val viewModel by lazy {

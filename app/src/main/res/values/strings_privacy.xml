@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_kept_title">How long data is kept</string>
+    <string name="privacy_kept_text">Data that a restore replaced is kept for a week, so that you can undo the restore, and a copy of each CSV export for a day. After that they are deleted the next time you open the app. If the app can\'t open its database, the encrypted file stays on this device until you delete all your data or uninstall the app.</string>
+</resources>

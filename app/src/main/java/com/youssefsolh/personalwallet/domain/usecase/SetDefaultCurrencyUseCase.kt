@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.isStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -17,6 +18,9 @@ import javax.inject.Inject
  * is worth r units of the old one, every rate is divided by r, so conversions between any
  * two currencies give the same result as before. Stored transactions keep the default
  * currency they were recorded with; reports convert at current rates.
+ *
+ * Nothing changes when one of the new rates would be too large or too small to store, which
+ * takes a rate that was typed wrong.
  */
 class SetDefaultCurrencyUseCase @Inject constructor(
     private val currencyRepository: CurrencyRepository,
@@ -33,20 +37,23 @@ class SetDefaultCurrencyUseCase @Inject constructor(
             }
 
             val now = System.currentTimeMillis()
-            currencyRepository.getAllCurrencies().first().forEach { currency ->
-                val rate = if (currency.code == code) {
-                    BigDecimal.ONE
-                } else {
-                    currency.exchangeRateToDefault.divide(factor, Currency.RATE_PRECISION).stripTrailingZeros()
-                }
-                currencyRepository.updateCurrency(
+            currencyRepository.getAllCurrencies().first()
+                .map { currency ->
                     currency.copy(
-                        exchangeRateToDefault = rate,
+                        exchangeRateToDefault = if (currency.code == code) BigDecimal.ONE else rebase(currency, factor),
                         isDefault = currency.code == code,
                         updatedAt = now
                     )
-                )
-            }
+                }
+                .forEach { currencyRepository.updateCurrency(it) }
         }
+    }
+
+    private fun rebase(currency: Currency, factor: BigDecimal): BigDecimal {
+        val rate = currency.exchangeRateToDefault.divide(factor, Currency.RATE_PRECISION).stripTrailingZeros()
+        if (!rate.isStorable()) {
+            throw DomainException(DomainError.RATES_OUT_OF_RANGE, "The rate of ${currency.code} would be out of range")
+        }
+        return rate
     }
 }

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
@@ -110,7 +111,8 @@ class AllTransactionsViewModel @Inject constructor(
                     transaction = transaction,
                     category = categoriesById[transaction.categoryId],
                     currentWalletId = own.orEmpty(),
-                    currencySymbol = wallet?.currencySymbol.orEmpty(),
+                    // Both wallets are gone, so what is left is the currency the row was made in
+                    unit = wallet?.unit ?: MoneyUnit.ofCode(transaction.originalCurrency),
                     otherWalletName = other?.let { walletsById[it]?.name }
                 ),
                 walletName = wallet?.name
