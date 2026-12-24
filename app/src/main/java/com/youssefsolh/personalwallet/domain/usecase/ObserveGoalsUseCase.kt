@@ -7,10 +7,13 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.isOpenGoal
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -42,22 +46,25 @@ data class GoalsOverview(
     fun find(id: String): SavingsGoal? = open.firstOrNull { it.id == id } ?: finished.firstOrNull { it.id == id }
 }
 
-/** Reads the savings goals with their progress, and again after every change. */
+/** Reads the savings goals with their progress, and again after every change. Can be collected on the main thread. */
 class ObserveGoalsUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val transactionRepository: TransactionRepository,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    // Tests can do without one, because they have no screen that would stand still
+    @Background private val background: CoroutineDispatcher = Dispatchers.Unconfined
 ) {
+    /** The plans need the history of each goal. Who only asks how much is there does without them. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<GoalsOverview> = flow {
+    operator fun invoke(withPlans: Boolean = true, now: () -> Long = System::currentTimeMillis): Flow<GoalsOverview> = flow {
         emitAll(
             combine(walletRepository.getAllWallets(), currencyRepository.getAllCurrencies()) { wallets, currencies ->
                 wallets.filter { it.isGoal } to currencies
             }.flatMapLatest { (goals, currencies) ->
-                histories(goals).map { overview(goals, it, currencies, now()) }
+                (if (withPlans) histories(goals) else flowOf(emptyMap())).map { overview(goals, it, currencies, now()) }
             }
         )
-    }
+    }.flowOn(background)
 
     /** Only the plans need the history, so only of goals that have a date. */
     private suspend fun histories(goals: List<Wallet>): Flow<Map<String, List<Transaction>>> {
