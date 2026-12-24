@@ -2,7 +2,8 @@ name: Android CI
 
 on:
   push:
-    branches: [ main, "dev/**" ]
+    # "claude/**": the next version is tested here long before it becomes a pull request
+    branches: [ main, "dev/**", "claude/**" ]
   pull_request:
 
 permissions:
