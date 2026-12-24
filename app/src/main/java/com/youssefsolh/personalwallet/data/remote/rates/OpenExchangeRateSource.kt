@@ -58,6 +58,8 @@ class OpenExchangeRateSource(
     }
 
     private fun download(connection: HttpURLConnection, beforeEachPiece: () -> Unit): String {
+        // The privacy policy names one service, so nothing it answers may send the app on to another
+        connection.instanceFollowRedirects = false
         // Instead of the phone's model and Android version, which are sent by default
         connection.setRequestProperty("User-Agent", "PersonalWallet")
         connection.connectTimeout = PIECE_TIMEOUT_MILLIS
