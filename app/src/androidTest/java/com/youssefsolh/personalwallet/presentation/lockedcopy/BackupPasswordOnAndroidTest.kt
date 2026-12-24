@@ -87,6 +87,8 @@ class BackupPasswordOnAndroidTest {
         tap(R.string.backup_password_try_action)
         waitFor(text(R.string.backup_password_right))
 
+        // On a small screen the message that the lock is on covers the last button for a moment
+        rule.waitUntilGone(text(R.string.backup_password_turned_on), TIMEOUT_MS)
         tap(R.string.backup_password_turn_off)
         waitFor(isDialog())
         rule.onNode(text(R.string.backup_password_turn_off) and hasAnyAncestor(isDialog())).performClick()

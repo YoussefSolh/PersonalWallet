@@ -40,13 +40,17 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.di.DatabaseModule
 import com.youssefsolh.personalwallet.di.PreferencesModule
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.testutil.put
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
@@ -205,6 +209,16 @@ class MainActivityTest {
             app.dataStore.edit { it[lastImport] = "{}" }
         }
         start(launcherIcon)
+        deleteAllData()
+
+        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
+        tap(R.string.first_start_begin)
+        waitFor(firstWallet)
+    }
+
+    /** By way of the settings, until the first screen is there. */
+    private fun deleteAllData() {
         tap(R.string.nav_settings)
         waitFor(settings)
         rule.onNode(hasText(name(R.string.settings_delete_data)) and hasClickAction()).performScrollTo().performClick()
@@ -213,12 +227,64 @@ class MainActivityTest {
         waitFor(field)
         rule.onNode(field).performTextInput(word)
         tap(R.string.delete_data_confirm)
-
         waitFor(firstScreen)
-        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
-        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
-        tap(R.string.first_start_begin)
-        waitFor(firstWallet)
+    }
+
+    /** Each file that the app has on the phone, and whether this [word] is somewhere in it. */
+    private fun filesWith(word: String): Map<String, Boolean> = listOf(app.dataDir, app.getExternalFilesDir(null)!!)
+        .flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).path to it } }
+        .associate { (path, file) -> path to (word in String(file.readBytes(), Charsets.ISO_8859_1)) }
+
+    /** The ids that records and backups of this installation are marked with. */
+    private fun ids(): List<String> = runBlocking { app.dataStore.data.first() }.let { settings ->
+        listOf("data_owner", "guest_user_id").mapNotNull { settings[stringPreferencesKey(it)] }
+    }
+
+    @Test
+    fun `after deleting all data nothing of it is left in any file`() {
+        val word = "Zanzibar"
+        val now = System.currentTimeMillis()
+        runBlocking {
+            for (owner in listOf("someone", "someone else")) {
+                database.walletDao().insertWallet(Wallet(id = "w $owner", name = word, balance = BigDecimal.TEN).toEntity(owner))
+                database.personDebtDao().insertDebt(PersonDebt("d $owner", word, DebtDirection.LENT, BigDecimal.ONE, "USD", date = 1).toEntity(owner))
+            }
+            database.attachmentDao().insert(PhotoStore(app).put(word.toByteArray(), recordId = "t").toEntity("someone"))
+            app.dataStore.edit { it[stringPreferencesKey("last_import_someone")] = word }
+        }
+        val databases = app.getDatabasePath("wallet_database").parentFile!!
+        val copies = listOf(
+            File(app.cacheDir, "exports/transactions.csv"),
+            File(databases, "wallet_database.unreadable-$now"),
+            File(databases, "wallet_database.unreadable-$now-journal"),
+            File(databases, "wallet_database.empty-$now"),
+            File(app.noBackupFilesDir, "database_key.unreadable-$now"),
+            File(app.noBackupFilesDir, "encrypted_db_prefs.unreadable-$now.xml"),
+            File(app.noBackupFilesDir, "crash/$now.txt"),
+            File(app.noBackupFilesDir, "backup_lock"),
+            // A photo that belongs to a database that was set aside
+            File(app.noBackupFilesDir, "photos/${"a".repeat(32)}.photo")
+        )
+        for (file in copies) {
+            file.parentFile!!.mkdirs()
+            file.writeText(word)
+        }
+        start(launcherIcon)
+        waitFor(home)
+        // In all of them, and in the database itself. The photo of the record is encrypted
+        assertThat(filesWith(word).values.count { it }).isEqualTo(copies.size + 1)
+        val idsBefore = ids()
+        assertThat(idsBefore).isNotEmpty()
+
+        deleteAllData()
+
+        val left = filesWith(word)
+        assertThat(left.filterValues { it }.keys).isEmpty()
+        // Only what a newly installed app has as well. A file that is new in this list has to be looked at
+        assertThat(left.keys.filterNot { it.startsWith("files/datastore/") } - FILES_OF_A_NEW_APP).isEmpty()
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().values.map { it.toString() }).doesNotContain(word)
+        assertThat(ids()).containsNoneIn(idsBefore)
+        assertThat(idsBefore.filter { id -> filesWith(id).containsValue(true) }).isEmpty()
     }
 
     @Test
@@ -399,5 +465,11 @@ class MainActivityTest {
     private companion object {
         /** The first start loads the whole app, which takes long on a busy machine. */
         const val TIMEOUT_MS = 60_000L
+
+        /** An empty database, new ids, and notes about the start that hold nothing about anyone. */
+        val FILES_OF_A_NEW_APP = setOf(
+            "databases/wallet_database", "databases/wallet_database-journal", "cache/wallet_database.lck",
+            "no_backup/data_owner", "no_backup/guest_id", "no_backup/crash/starts", "shared_prefs/db_recovery.xml"
+        )
     }
 }

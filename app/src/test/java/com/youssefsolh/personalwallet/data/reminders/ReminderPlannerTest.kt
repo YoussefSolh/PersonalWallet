@@ -36,6 +36,9 @@ class ReminderPlannerTest {
 
     /** The next time of each run that is planned now. */
     private val planned = mutableMapOf<String, Long>()
+
+    /** What can be taken back together, by the name of the run. */
+    private val tags = mutableMapOf<String, Set<String>>()
     private val workManager: WorkManager = mockk {
         every { enqueueUniquePeriodicWork(any(), any(), any<PeriodicWorkRequest>()) } answers {
             // Any other policy would stop a run that is going on, or keep an old time
@@ -52,8 +55,14 @@ class ReminderPlannerTest {
         every { enqueueUniqueWork(any(), any(), any<OneTimeWorkRequest>()) } answers {
             assertThat(secondArg<ExistingWorkPolicy>()).isEqualTo(ExistingWorkPolicy.REPLACE)
             planned[firstArg()] = thirdArg<OneTimeWorkRequest>().workSpec.initialDelay
+            tags[firstArg()] = thirdArg<OneTimeWorkRequest>().tags
             mockk()
         }
+        every { cancelAllWorkByTag(any()) } answers {
+            tags.filterValues { firstArg<String>() in it }.keys.forEach(planned::remove)
+            mockk()
+        }
+        every { pruneWork() } returns mockk()
     }
 
     private fun planner(store: ReminderStore = this.store) =
@@ -137,6 +146,17 @@ class ReminderPlannerTest {
         val evening = time.at("2026-03-15T20:00")
         assertThat(planner().remindLater("power", 2, evening)).isEqualTo(time.at("2026-03-16T09:00"))
         assertThat(planned["reminders_later:power"]).isEqualTo(TimeUnit.HOURS.toMillis(13))
+    }
+
+    @Test
+    fun `when all data is deleted, no bill is left that could come back`() = runTest {
+        planner().plan(time.at("2026-03-15T07:00"))
+        planner().remindLater("power", 2, time.at("2026-03-15T12:00"))
+        planner().remindLater("rent", 7, time.at("2026-03-15T12:00"))
+
+        planner().forgetLater()
+
+        assertThat(planned.keys).containsExactly("reminders_daily")
     }
 
     @Test
