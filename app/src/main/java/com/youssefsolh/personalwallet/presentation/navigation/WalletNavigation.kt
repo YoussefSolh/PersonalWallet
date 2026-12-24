@@ -43,23 +43,22 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
+import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.LoginScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferScreen
@@ -127,6 +126,9 @@ private fun NavHostController.showSignIn() {
     clearBackStack<SettingsRoute>()
 }
 
+/** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
+private fun NavHostController.openRequested(route: Any) = navigate(route) { launchSingleTop = true }
+
 /** The signed-in app: the navigation graph inside [WalletAppScaffold]. */
 @Composable
 fun WalletApp(
@@ -158,6 +160,16 @@ fun WalletApp(
         val onSignIn = navController.currentDestination?.hasRoute<LoginRoute>() ?: return@LaunchedEffect
         if (startSignedIn && onSignIn) navController.showHome()
         if (!startSignedIn && !onSignIn) navController.showSignIn()
+    }
+    // This runs only while the app is unlocked. The first screen is not there right away
+    val request by OpenRequests.pending.collectAsState()
+    val hasScreen = currentDestination != null
+    LaunchedEffect(request, hasScreen) {
+        if (request == null || !hasScreen) return@LaunchedEffect
+        val route = OpenRequests.take() ?: return@LaunchedEffect
+        // While the app is being set up there is nothing to open yet
+        val isSetUp = navController.currentDestination?.hasRoute<LoginRoute>() == false
+        if (isSetUp) navController.openRequested(route)
     }
     // The app leaves the screen while it is locked and gets a new controller afterwards. The
     // old one would go on listening to the activity
@@ -256,6 +268,7 @@ private fun WalletNavHost(
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
                 onNavigateToBudgets = { navController.from(entry) { navigate(BudgetsRoute) } },
                 onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
+                onNavigateToReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
@@ -278,25 +291,7 @@ private fun WalletNavHost(
             )
         }
 
-        composable<BudgetsRoute> { entry ->
-            BudgetsScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<RecurringRoute> { entry ->
-            RecurringListScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onAdd = { navController.from(entry) { navigate(AddRecurringRoute) } },
-                onEdit = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
-            )
-        }
-
-        composable<AddRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<EditRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
-        }
+        planningScreens(navController)
 
         composable<AddPersonDebtRoute> { entry ->
             val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
