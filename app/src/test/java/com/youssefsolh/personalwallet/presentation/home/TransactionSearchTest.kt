@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -96,8 +95,17 @@ class TransactionSearchTest {
 
     private fun test(body: suspend TestScope.() -> Unit) = runTest(dispatcher, testBody = body)
 
-    private fun TestScope.start(handle: SavedStateHandle = SavedStateHandle(), wallet: String? = null, initial: ListFilters = ListFilters()) =
-        search.start(backgroundScope, handle, wallet, initial)
+    private fun TestScope.start(
+        handle: SavedStateHandle = SavedStateHandle(),
+        wallet: String? = null,
+        initial: ListFilters = ListFilters()
+    ) = search.start(backgroundScope, handle, wallet, initial)
+
+    /** Long enough for the pause after typing. The scope the search runs in is not one that advanceUntilIdle waits for. */
+    private fun TestScope.settle() {
+        advanceTimeBy(1_000)
+        runCurrent()
+    }
 
     @Test
     fun `at first there is everything, without a wait and without sums`() = test {
@@ -113,14 +121,14 @@ class TransactionSearchTest {
     @Test
     fun `typing waits for a pause, clearing does not`() = test {
         start()
-        advanceUntilIdle()
+        settle()
 
         search.onTextChanged("bak")
         search.onTextChanged(" bakery ")
         assertThat(state.text).isEqualTo(" bakery ")
         advanceTimeBy(299)
         assertThat(found).hasSize(3)
-        advanceUntilIdle()
+        settle()
 
         assertThat(found).containsExactly("bread")
         coVerify(exactly = 0) { transactions.search(match { it.text == "bak" }, any()) }
@@ -135,7 +143,7 @@ class TransactionSearchTest {
     fun `the search also finds what the list shows when nothing was written`() = test {
         start()
         search.onTextChanged("CAFÉ")
-        advanceUntilIdle()
+        settle()
 
         assertThat(found).containsExactly("coffee", "dinner").inOrder()
     }
@@ -144,18 +152,18 @@ class TransactionSearchTest {
     fun `filters go together, and what they find is added up`() = test {
         start()
         search.onFiltersChanged(ListFilters(categoryId = "food", period = TransactionPeriod.THIS_MONTH))
-        advanceUntilIdle()
+        settle()
 
         assertThat(found).containsExactly("coffee", "bread").inOrder()
         assertThat(state.sums?.count).isEqualTo(2)
         assertThat(state.sums?.moneyOut?.toInt()).isEqualTo(5)
 
         search.onFiltersChanged(state.filters.copy(walletId = "bank", period = TransactionPeriod.ALL))
-        advanceUntilIdle()
+        settle()
         assertThat(found).containsExactly("dinner")
 
         search.clear()
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(3)
         assertThat(state.sums).isNull()
     }
@@ -175,12 +183,12 @@ class TransactionSearchTest {
     @Test
     fun `the list of one wallet stays with that wallet`() = test {
         start(wallet = "cash")
-        advanceUntilIdle()
+        settle()
         assertThat(found).containsExactly("coffee", "bread").inOrder()
         assertThat(state.isNarrowed).isFalse()
 
         search.clear()
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(2)
     }
 
@@ -188,23 +196,23 @@ class TransactionSearchTest {
     fun `a list behind a number begins with its filters, and is free once the user changes them`() = test {
         put("correction", "7", "", SystemCategories.ADJUSTMENT_EXPENSE, at(Calendar.MARCH, 3))
         start(initial = ListFilters(type = TransactionType.EXPENSE, onlyInReports = true))
-        advanceUntilIdle()
+        settle()
         assertThat(found).doesNotContain("correction")
 
         search.onFiltersChanged(state.filters.copy(period = TransactionPeriod.THIS_MONTH))
-        advanceUntilIdle()
+        settle()
         assertThat(found).containsExactly("coffee", "correction", "bread").inOrder()
     }
 
     @Test
     fun `this month is another one when the next has begun`() = test {
         start(initial = ListFilters(period = TransactionPeriod.THIS_MONTH))
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(2)
 
         now = at(Calendar.APRIL, 1)
         search.onShown()
-        advanceUntilIdle()
+        settle()
 
         assertThat(found).isEmpty()
         assertThat(state.today).isEqualTo(now)
@@ -215,24 +223,24 @@ class TransactionSearchTest {
         store.transactions.clear()
         (1..450).forEach { put("t$it", "1", "", "food", at(Calendar.MARCH, 14) - it) }
         start()
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(200)
         assertThat(state.hasMore).isTrue()
 
         // Reaching the end of the list is reported more than once
         search.loadMore()
         search.loadMore()
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(400)
 
         search.loadMore()
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(450)
         assertThat(state.hasMore).isFalse()
 
         // Something else is looked for from the start again
         search.onFiltersChanged(ListFilters(type = TransactionType.EXPENSE))
-        advanceUntilIdle()
+        settle()
         assertThat(found).hasSize(200)
         assertThat(state.sums?.count).isEqualTo(450)
         assertThat(search.everything().rows).hasSize(450)
@@ -242,13 +250,13 @@ class TransactionSearchTest {
     fun `a failed load can be tried again`() = test {
         coEvery { transactions.search(any(), any()) } throws IllegalStateException("disk")
         start()
-        advanceUntilIdle()
+        settle()
         assertThat(state.error).isEqualTo(UiText.Resource(R.string.transactions_load_failed))
         assertThat(state.isLoading).isFalse()
 
         coEvery { transactions.search(any(), any()) } answers { callOriginal() }
         search.retry()
-        advanceUntilIdle()
+        settle()
         assertThat(state.error).isNull()
         assertThat(found).hasSize(3)
     }
@@ -260,7 +268,7 @@ class TransactionSearchTest {
         start(before)
         search.onFiltersChanged(ListFilters(categoryId = "cafes"))
         search.onTextChanged("birth")
-        advanceUntilIdle()
+        settle()
 
         val after = search()
         after.start(
@@ -269,7 +277,7 @@ class TransactionSearchTest {
             // What the screen asks for when it opens does not take the place of what the user chose
             initial = ListFilters(type = TransactionType.INCOME)
         )
-        advanceUntilIdle()
+        settle()
 
         assertThat(after.state.value.text).isEqualTo("birth")
         assertThat(after.state.value.filters).isEqualTo(ListFilters(categoryId = "cafes"))

@@ -275,9 +275,10 @@ class HomeViewModelTest {
     @Test
     fun `coming back shows what has changed, and a new month begins at nothing`() {
         wallet("cash", "10.00")
+        spend("rent", "100", at(Calendar.MARCH, 1))
         spend("lunch", "3")
         val viewModel = home()
-        assertThat(shown(viewModel).spending?.spent).isEqualTo(BigDecimal("3.00"))
+        assertThat(shown(viewModel).spending?.spent).isEqualTo(BigDecimal("103.00"))
 
         now = at(Calendar.APRIL, 1)
         wallet("bank", "5.00")
@@ -285,6 +286,7 @@ class HomeViewModelTest {
 
         assertThat(state.wallets).hasSize(2)
         assertThat(state.spending?.spent).isEqualTo(BigDecimal("0.00"))
+        assertThat(state.spending?.spentBefore).isEqualTo(BigDecimal("100.00"))
         assertThat(state.today).isEqualTo(now)
     }
 
