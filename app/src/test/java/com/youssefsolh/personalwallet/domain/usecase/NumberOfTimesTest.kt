@@ -28,7 +28,8 @@ class NumberOfTimesTest {
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
-    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
+    private val dailyWork = FakeDailyWork()
+    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, dailyWork)
     private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
     private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
 
@@ -57,7 +58,12 @@ class NumberOfTimesTest {
 
     private val stored get() = store.recurring.getValue("r")
 
-    private suspend fun open(now: String) = addDue(time.at(now)).getOrThrow()
+    /** The app has done its daily work in the weeks before, too. Otherwise it would ask first. */
+    private suspend fun open(now: String): Int {
+        val moment = time.at(now)
+        val before = generateSequence((dailyWork.times.value.last ?: moment) + 30 * LocalDays.DAY_MILLIS) { it + 30 * LocalDays.DAY_MILLIS }
+        return before.takeWhile { it < moment }.toList().plus(moment).sumOf { addDue(it).getOrThrow() }
+    }
 
     private fun days() = store.transactions.values.map { LocalDays.number(it.timestamp) }
 

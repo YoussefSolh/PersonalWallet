@@ -162,7 +162,7 @@
         <item quantity="many">%1$s transactions récurrentes en attente</item>
         <item quantity="other">%1$s transactions récurrentes en attente</item>
     </plurals>
-    <string name="backlog_message">L\'application a été utilisée pour la dernière fois vers le %1$s, et ce téléphone indique la date du %2$s. Si elle est juste, ajoutez ce qui est arrivé à échéance ou ignorez-le. Sinon, corrigez la date du téléphone : il n\'y aura rien d\'autre à faire ici.</string>
+    <string name="backlog_message">L\'application a été utilisée pour la dernière fois vers le %1$s, et ce téléphone indique la date du %2$s. Si elle est juste, ajoutez ce qui est arrivé à échéance ou ignorez-le. Sinon, corrigez la date du téléphone : il n\'y aura rien d\'autre à faire ici.</string>
     <string name="backlog_add_all">Tout ajouter</string>
     <string name="backlog_skip_all">Tout ignorer</string>
     <string name="backlog_added">Ce qui était dû a été ajouté.</string>

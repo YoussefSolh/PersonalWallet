@@ -554,8 +554,13 @@ class EntryFormOnRoomTest {
         }
         room.assertBalances("goal" to "10.00", "bank" to "1030.00")
 
-        // One that is stored like that can still get another description, but take no more
+        // One that a backup has brought like that can still get another description, but take no more
+        suspend fun startsWith(difference: String) = room.wallets.getWalletById("goal")!!.let {
+            it.copy(balance = it.balance + BigDecimal(difference), openingBalance = it.openingBalance + BigDecimal(difference))
+        }
+        room.wallets.updateWallet(startsWith("15.00"))
         room.add(transfer("late", "25.00", from = "goal", to = "bank")).getOrThrow()
+        room.wallets.updateWallet(startsWith("-15.00"))
         form { start(transactionId = "late") }.apply {
             onDescriptionChanged("Hotel")
             saveIt()
