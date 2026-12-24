@@ -22,10 +22,10 @@
     <string name="budget_period_two_weeks">दो हफ़्ते</string>
     <!-- The period that is going on. %1$s is a stretch of days -->
     <string name="budget_period_now">अभी: %1$s</string>
-    <string name="budget_period_month_hint">आपका महीना किस दिन शुरू होता है, यह सेटिंग में है।</string>
+    <string name="budget_period_month_hint">आपका महीना किस दिन शुरू होता है, यह सेटिंग में बदला जा सकता है।</string>
     <string name="budget_start_label">दो हफ़्ते शुरू होते हैं</string>
     <string name="budget_carry_title">बची रकम आगे ले जाएँ</string>
-    <string name="budget_carry_message">जो बचता है या ज़्यादा खर्च होता है, वह अगली अवधि में चला जाता है; बजट बदलने पर यह हिसाब नए सिरे से शुरू होता है।</string>
+    <string name="budget_carry_message">अंत में जो बचता है, वह अगली अवधि में जुड़ जाता है, और जो ज़्यादा खर्च होता है, वह उसमें से घट जाता है। बजट बदलने पर यह हिसाब नए सिरे से शुरू होता है।</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="one">%1$d दिन बाकी, हर दिन %2$s</item>

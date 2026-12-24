@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">تجاهل تغييراتك؟</string>
+    <string name="discard_message">ما أدخلته هنا لم يُحفظ بعد.</string>
+    <string name="discard_confirm">تجاهل</string>
+    <string name="discard_keep">متابعة التعديل</string>
+</resources>

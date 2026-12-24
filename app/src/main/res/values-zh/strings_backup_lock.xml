@@ -16,7 +16,7 @@
     <string name="backup_password_hint">至少 %1$d 个字符。连续的几个词容易记住，也很难猜中。</string>
     <string name="backup_password_hint_number">只用数字很快就会被试出来。用词语更安全。</string>
     <string name="backup_password_keep">请把它写下来，放在此设备以外的地方，或保存到你的密码管理器中。但如果用的是 Google 的密码管理工具，Google 就能打开你在 Google 云端硬盘中的备份。</string>
-    <string name="backup_password_turn_on">锁定新备份</string>
+    <string name="backup_password_turn_on">开启锁定</string>
     <string name="backup_password_show">显示密码</string>
     <string name="backup_password_hide">隐藏密码</string>
 

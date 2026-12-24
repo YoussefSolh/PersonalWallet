@@ -38,10 +38,10 @@
     <string name="error_debt_settled_delete">Этот долг погашен. Сначала удалите его погашение.</string>
     <string name="error_debt_settled_edit">Этот долг погашен. Удалите погашение, прежде чем менять сумму, тип или кошельки.</string>
     <string name="error_settlement_edit">Этот перевод погашает долг. Чтобы изменить сумму, тип или кошельки, удалите его и погасите долг заново.</string>
-    <string name="error_currency_in_use">Эту валюту ещё использует кошелёк, бюджет или долг, поэтому её нельзя удалить.</string>
-    <string name="error_currency_not_deletable">Эту валюту нельзя удалить.</string>
-    <string name="error_currency_no_rate">У этой валюты нет курса.</string>
-    <string name="error_not_a_backup_file">Этот файл не является резервной копией «Личного кошелька».</string>
+    <string name="error_currency_in_use">Эту валюту ещё использует кошелёк, цель накоплений, бюджет или долг, поэтому её нельзя удалить.</string>
+    <string name="error_currency_not_deletable">Это ваша основная валюта. Сначала сделайте основной другую.</string>
+    <string name="error_currency_no_rate">У этой валюты пока нет курса. Сначала введите его, а затем сделайте валюту основной.</string>
+    <string name="error_not_a_backup_file">Этот файл не является копией приложения «Личный кошелёк».</string>
     <string name="error_nothing_to_undo">Данные, которые были до восстановления, уже не хранятся.</string>
     <string name="error_undo_not_possible">Отменить уже нельзя: долг изменился.</string>
     <string name="error_backup_newer_version">Эта копия создана более новой версией приложения. Обновите приложение, чтобы её восстановить.</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Не удалось открыть данные приложения</string>
-    <string name="recovery_title">Не удалось открыть данные кошелька</string>
-    <string name="recovery_message">Сохранённые данные не удалось расшифровать на этом устройстве, поэтому приложение начало с пустого кошелька. Старые данные сохранены, а не удалены. Если у вас есть копия на Google Диске, восстановите её в настройках.</string>
+    <string name="recovery_title">Не удалось открыть ваши данные</string>
+    <string name="recovery_message">Приложение не может прочитать данные, сохранённые на этом устройстве, поэтому открылось пустым. Старые данные сохранены, а не удалены. Если у вас есть копия, её можно восстановить на следующем экране.</string>
     <string name="lock_title">Приложение заблокировано</string>
     <string name="lock_unlock">Разблокировать</string>
     <string name="lock_unavailable">Приложение использует блокировку экрана устройства, а она больше не настроена. Чтобы открыть приложение, задайте PIN-код, графический ключ, пароль или отпечаток пальца.</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">Общий баланс</string>
-    <string name="dashboard_total_balance_in">В %1$s по текущим курсам</string>
+    <string name="dashboard_total_balance_in">В %1$s по сохранённым курсам</string>
     <string name="dashboard_wallets">Кошельки</string>
     <string name="dashboard_add_wallet">Добавить кошелёк</string>
     <string name="dashboard_empty_title">Кошельков пока нет</string>
-    <string name="dashboard_empty_message">Создайте первый кошелёк, чтобы начать учёт денег.</string>
+    <string name="dashboard_empty_message">Добавьте первый кошелёк, например наличные или банковский счёт.</string>
     <string name="dashboard_load_failed">Не удалось загрузить кошельки.</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -151,7 +151,7 @@
     <string name="period_this_year">Этот год</string>
 
     <!-- Add or edit a wallet -->
-    <string name="add_wallet_title">Новый кошелёк</string>
+    <string name="add_wallet_title">Добавить кошелёк</string>
     <string name="edit_wallet_title">Изменить кошелёк</string>
     <string name="wallet_name_label">Название кошелька</string>
     <string name="wallet_name_hint">Например: Наличные, Счёт в банке</string>
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">Изменение записывается как корректировка баланса.</string>
     <string name="wallet_currency_label">Валюта</string>
     <string name="wallet_currency_locked_hint">Нельзя изменить: в этом кошельке есть операции.</string>
-    <string name="add_wallet_submit">Создать кошелёк</string>
+    <string name="add_wallet_submit">Добавить кошелёк</string>
     <string name="error_wallet_name_required">Введите название кошелька.</string>
     <string name="error_wallet_name_short">Не меньше %1$d символов.</string>
     <string name="error_currency_required">Выберите валюту.</string>
@@ -183,7 +183,7 @@
     </plurals>
     <string name="wallet_menu_transfer">Перевести деньги</string>
     <string name="wallet_menu_edit">Изменить кошелёк</string>
-    <string name="wallet_menu_export">Экспорт в CSV</string>
+    <string name="wallet_menu_export">Экспорт операций</string>
     <string name="wallet_menu_delete">Удалить кошелёк</string>
     <string name="wallet_empty_title">Операций пока нет</string>
     <string name="wallet_empty_message">Добавьте первый доход или расход, чтобы начать учёт в этом кошельке.</string>
@@ -210,7 +210,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Экспорт операций</string>
-    <string name="export_message">Создаёт CSV-файл с показанными операциями, который можно открыть в таблице. В подробном варианте есть ещё время, валюта и идентификатор операции.</string>
+    <string name="export_message">Создаёт таблицу (CSV-файл) с показанными операциями, которую можно открыть в программе для таблиц. В подробном варианте есть ещё время, валюта и код каждой операции.</string>
     <string name="export_basic">Краткий</string>
     <string name="export_detailed">Подробный</string>
     <string name="export_nothing">Нет операций для экспорта.</string>
@@ -219,7 +219,7 @@
     <string name="export_share_subject">Операции: %1$s</string>
 
     <!-- Add or edit a transaction -->
-    <string name="add_transaction_title">Новая операция</string>
+    <string name="add_transaction_title">Добавить операцию</string>
     <string name="edit_transaction_title">Изменить операцию</string>
     <string name="transaction_type_label">Тип</string>
     <string name="transaction_amount_label">Сумма</string>
@@ -252,7 +252,7 @@
     <string name="transfer_overdraw_warning">Это больше, чем есть в кошельке (%1$s). Баланс станет отрицательным.</string>
     <string name="transfer_description_hint">Например: Накопления за месяц</string>
     <string name="transfer_debt_title">Отметить как долг</string>
-    <string name="transfer_debt_message">Учитывать этот перевод как долг, который погасят позже.</string>
+    <string name="transfer_debt_message">Для денег, которые вы хотите потом вернуть. Такой перевод виден в разделе «Долги».</string>
     <string name="transfer_submit">Перевести</string>
     <string name="transfer_need_two_wallets_title">Нужны два кошелька</string>
     <string name="transfer_need_two_wallets_message">Добавьте ещё один кошелёк, чтобы переводить деньги между ними.</string>
@@ -264,10 +264,10 @@
     <string name="reports_period_week">Неделя</string>
     <string name="reports_period_month">Месяц</string>
     <string name="reports_period_year">Год</string>
-    <string name="reports_period_custom">Период</string>
+    <string name="reports_period_custom">Даты</string>
     <string name="cd_reports_previous">Предыдущий период</string>
     <string name="cd_reports_next">Следующий период</string>
-    <string name="reports_net">Разница</string>
+    <string name="reports_net">Доходы минус расходы</string>
     <string name="reports_income">Доходы</string>
     <string name="reports_expenses">Расходы</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -297,7 +297,7 @@
     </plurals>
     <string name="reports_empty_title">За этот период ничего нет</string>
     <string name="reports_empty_message">Здесь появятся доходы и расходы за этот период.</string>
-    <string name="reports_converted_note">Суммы в других валютах пересчитаны в %1$s по сегодняшнему курсу.</string>
+    <string name="reports_converted_note">Суммы в других валютах пересчитаны в %1$s по сохранённым курсам.</string>
     <string name="reports_load_failed">Не удалось загрузить отчёт.</string>
     <string name="chart_axis_thousands">%1$s тыс.</string>
     <string name="chart_axis_millions">%1$s млн</string>
@@ -346,7 +346,7 @@
     <string name="settings_categories">Категории</string>
     <string name="settings_categories_hint">Добавляйте и меняйте свои категории</string>
     <string name="settings_currencies">Валюты</string>
-    <string name="settings_currencies_default">Основная: %1$s. Курсы валют</string>
+    <string name="settings_currencies_default">Основная: %1$s · Курсы валют</string>
     <string name="settings_currencies_hint">Основная валюта и курсы</string>
     <string name="settings_backup">Резервные копии</string>
     <string name="settings_backup_auto_failed">Последнее автоматическое копирование не удалось</string>
@@ -402,7 +402,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Удалить все мои данные?</string>
-    <string name="delete_data_message">Всё, что приложение хранит на этом устройстве, будет удалено навсегда: кошельки, цели накоплений, операции, долги, бюджеты, регулярные операции и ваши категории.</string>
+    <string name="delete_data_message">Всё, что приложение хранит на этом устройстве, будет удалено навсегда: кошельки, цели накоплений, операции, долги, бюджеты, регулярные операции, ваши категории и фото, которые вы добавили.</string>
     <string name="delete_data_drive">Удалить и мои копии на Google Диске</string>
     <string name="delete_data_word">УДАЛИТЬ</string>
     <string name="delete_data_type_word">Введите %1$s для подтверждения</string>
@@ -420,7 +420,7 @@
     <string name="category_delete_message">Категорию «%1$s» больше нельзя будет выбрать. В прежних операциях она останется.</string>
     <string name="category_deleted">Категория удалена</string>
     <string name="category_delete_failed">Не удалось удалить категорию.</string>
-    <string name="category_add_title">Новая категория</string>
+    <string name="category_add_title">Добавить категорию</string>
     <string name="category_edit_title">Изменить категорию</string>
     <string name="category_name_label">Название категории</string>
     <string name="category_name_hint">Например: Хобби</string>
@@ -429,7 +429,7 @@
     <string name="category_icon_choose">Выберите значок</string>
     <string name="category_color_label">Цвет</string>
     <string name="category_color_choose">Выберите цвет</string>
-    <string name="category_submit">Создать категорию</string>
+    <string name="category_submit">Добавить категорию</string>
     <string name="error_category_name_required">Введите название категории.</string>
     <string name="category_save_failed">Не удалось сохранить категорию.</string>
     <string name="category_load_failed">Не удалось загрузить эту категорию.</string>
@@ -468,10 +468,10 @@
     <string name="currency_default_changed">Теперь основная валюта — %1$s</string>
     <string name="currency_default_failed">Не удалось сменить основную валюту.</string>
     <string name="currency_delete_title">Удалить %1$s?</string>
-    <string name="currency_delete_message">Если эту валюту использует кошелёк, бюджет или долг, удалить её нельзя.</string>
+    <string name="currency_delete_message">Если эту валюту использует кошелёк, цель накоплений, бюджет или долг, удалить её нельзя.</string>
     <string name="currency_deleted">Валюта %1$s удалена</string>
     <string name="currency_delete_failed">Не удалось удалить валюту.</string>
-    <string name="currency_add_title">Новая валюта</string>
+    <string name="currency_add_title">Добавить валюту</string>
     <string name="currency_edit_title">Изменить валюту</string>
     <string name="currency_code_label">Код</string>
     <string name="currency_code_hint">Три латинские буквы, например GBP</string>
@@ -481,7 +481,7 @@
     <string name="currency_symbol_hint">Например: £</string>
     <string name="currency_rate_label">Курс за %2$d %1$s</string>
     <string name="currency_rate_hint">Сколько этой валюты дают за единицу вашей основной валюты.</string>
-    <string name="currency_default_rate_hint">Это ваша основная валюта. Курсы остальных задаются относительно неё.</string>
+    <string name="currency_default_rate_hint">Это ваша основная валюта. Курс ей не нужен: с ней сравнивают остальные.</string>
     <string name="rates_auto_title">Обновлять курсы каждый день</string>
     <string name="rates_auto_message">Когда вы открываете приложение. Курсы, которые задали вы, никогда не меняются.</string>
     <string name="rates_last_update">Последнее обновление: %1$s</string>
@@ -576,12 +576,12 @@
     <!-- Recurring transactions -->
     <string name="recurring_empty_title">Пока ничего не повторяется</string>
     <string name="recurring_load_failed">Не удалось загрузить регулярные операции.</string>
-    <string name="recurring_add">Добавить регулярную</string>
+    <string name="recurring_add">Добавить регулярную операцию</string>
     <string name="recurring_backlog_title">Добавить прошлые операции?</string>
     <string name="recurring_backlog_message">Выбранная дата уже прошла. Сколько операций будет добавлено сразу за прошедшие даты: %1$d.</string>
     <string name="recurring_backlog_confirm">Добавить</string>
-    <string name="recurring_edit">Изменить регулярную</string>
-    <string name="recurring_submit">Создать</string>
+    <string name="recurring_edit">Изменить регулярную операцию</string>
+    <string name="recurring_submit">Добавить</string>
     <string name="recurring_description_hint">Например: Аренда</string>
     <string name="recurring_frequency_label">Повтор</string>
     <string name="recurring_first_label">Первая дата</string>
@@ -589,8 +589,8 @@
     <string name="recurring_next">Следующая: %1$s</string>
     <string name="recurring_paused">На паузе</string>
     <string name="recurring_pause">Пауза</string>
-    <string name="recurring_delete_title">Больше не повторять?</string>
-    <string name="recurring_delete_message">Уже добавленные операции останутся.</string>
+    <string name="recurring_delete_title">Удалить эту регулярную операцию?</string>
+    <string name="recurring_delete_message">Она больше не будет повторяться. Уже добавленные операции останутся.</string>
     <string name="recurring_save_failed">Не удалось сохранить регулярную операцию.</string>
     <string name="recurring_delete_failed">Не удалось удалить регулярную операцию.</string>
     <string name="error_wallet_required">Выберите кошелёк.</string>

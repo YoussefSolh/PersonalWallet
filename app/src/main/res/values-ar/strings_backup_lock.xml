@@ -16,7 +16,7 @@
     <string name="backup_password_hint">%1$d أحرف على الأقل. بضع كلمات متتالية يسهل تذكرها ويصعب تخمينها.</string>
     <string name="backup_password_hint_number">الرقم وحده يُكتشف سريعًا بالتجربة. الكلمات أكثر أمانًا.</string>
     <string name="backup_password_keep">اكتبها واحتفظ بها في مكان غير هذا الجهاز، أو احفظها في مدير كلمات المرور لديك. لكن إذا كان من Google، فستستطيع Google فتح نسخك على Google Drive.</string>
-    <string name="backup_password_turn_on">قفل النسخ الجديدة</string>
+    <string name="backup_password_turn_on">تشغيل القفل</string>
     <string name="backup_password_show">إظهار كلمة المرور</string>
     <string name="backup_password_hide">إخفاء كلمة المرور</string>
 

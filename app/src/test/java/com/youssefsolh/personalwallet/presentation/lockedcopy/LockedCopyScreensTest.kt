@@ -161,7 +161,7 @@ class LockedCopyScreensTest {
         fields[0].performTextInput(password)
         fields[1].performTextInput("something else")
         rule.runOnIdle { assertThat(typing).isGreaterThan(0) }
-        rule.onNodeWithText("Lock new backups").performScrollTo().performClick()
+        rule.onNodeWithText("Turn on the lock").performScrollTo().performClick()
         assertThat(chosen).containsExactly(password to "something else")
     }
 

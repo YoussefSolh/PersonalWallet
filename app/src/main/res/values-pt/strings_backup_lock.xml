@@ -16,7 +16,7 @@
     <string name="backup_password_hint">Pelo menos %1$d caracteres. Algumas palavras seguidas são fáceis de lembrar e difíceis de adivinhar.</string>
     <string name="backup_password_hint_number">Só um número é logo descoberto por tentativas. Palavras são mais seguras.</string>
     <string name="backup_password_keep">Anote-a e guarde-a em um lugar que não seja este dispositivo, ou salve-a no seu gerenciador de senhas. Mas, se for o do Google, o Google poderia abrir seus backups no Google Drive.</string>
-    <string name="backup_password_turn_on">Bloquear novos backups</string>
+    <string name="backup_password_turn_on">Ativar o bloqueio</string>
     <string name="backup_password_show">Mostrar senha</string>
     <string name="backup_password_hide">Ocultar senha</string>
 

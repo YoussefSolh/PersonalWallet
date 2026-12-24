@@ -16,7 +16,7 @@
     <string name="backup_password_hint">Au moins %1$d caractères. Quelques mots à la suite sont faciles à retenir et difficiles à deviner.</string>
     <string name="backup_password_hint_number">Un nombre seul se trouve vite à force d\'essais. Des mots sont plus sûrs.</string>
     <string name="backup_password_keep">Notez-le et conservez-le ailleurs que sur cet appareil, ou enregistrez-le dans votre gestionnaire de mots de passe. Mais si c\'est celui de Google, Google pourrait ouvrir vos sauvegardes sur Google Drive.</string>
-    <string name="backup_password_turn_on">Verrouiller les nouvelles sauvegardes</string>
+    <string name="backup_password_turn_on">Activer le verrouillage</string>
     <string name="backup_password_show">Afficher le mot de passe</string>
     <string name="backup_password_hide">Masquer le mot de passe</string>
 

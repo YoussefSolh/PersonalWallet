@@ -16,7 +16,7 @@
     <string name="backup_password_hint">कम से कम %1$d अक्षर। एक के बाद एक कुछ शब्द याद रखना आसान है और उनका अंदाज़ा लगाना मुश्किल।</string>
     <string name="backup_password_hint_number">सिर्फ़ संख्या हो, तो आज़माकर जल्दी पता चल जाती है। शब्द ज़्यादा सुरक्षित हैं।</string>
     <string name="backup_password_keep">इसे लिखकर इस डिवाइस के अलावा कहीं और रखें, या अपने पासवर्ड मैनेजर में सेव करें। लेकिन अगर वह Google का है, तो Google आपके Google Drive के बैकअप खोल सकेगा।</string>
-    <string name="backup_password_turn_on">नए बैकअप लॉक करें</string>
+    <string name="backup_password_turn_on">लॉक चालू करें</string>
     <string name="backup_password_show">पासवर्ड दिखाएँ</string>
     <string name="backup_password_hide">पासवर्ड छिपाएँ</string>
 

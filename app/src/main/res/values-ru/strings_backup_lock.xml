@@ -16,7 +16,7 @@
     <string name="backup_password_hint">Не меньше %1$d символов. Несколько слов подряд легко запомнить и трудно угадать.</string>
     <string name="backup_password_hint_number">Одно лишь число быстро находят перебором. Слова надёжнее.</string>
     <string name="backup_password_keep">Запишите его и храните не на этом устройстве или сохраните в менеджере паролей. Но если это менеджер Google, то Google сможет открыть ваши копии на Google Диске.</string>
-    <string name="backup_password_turn_on">Защищать новые копии</string>
+    <string name="backup_password_turn_on">Включить защиту</string>
     <string name="backup_password_show">Показать пароль</string>
     <string name="backup_password_hide">Скрыть пароль</string>
 
@@ -37,8 +37,8 @@
     <string name="backup_password_change">Выбрать новый пароль</string>
     <string name="backup_password_change_text">Новые копии будут открываться новым паролем. У тех, что уже есть, остаётся старый, поэтому сохраните и его.</string>
     <string name="backup_password_change_action">Использовать новый пароль</string>
-    <string name="backup_password_turn_off">Отключить защиту</string>
-    <string name="backup_password_turn_off_title">Отключить защиту копий?</string>
+    <string name="backup_password_turn_off">Выключить защиту</string>
+    <string name="backup_password_turn_off_title">Выключить защиту копий?</string>
     <string name="backup_password_turn_off_text">Тогда новую копию сможет прочитать любой, к кому она попадёт. Для защищённых копий пароль по-прежнему нужен.</string>
     <string name="backup_password_turned_on">Теперь новые копии защищены</string>
     <string name="backup_password_changed">Новые копии открываются новым паролем</string>

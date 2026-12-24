@@ -12,7 +12,7 @@
     <string name="home_put_aside">Из них отложено %1$s</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">Не учитываются по вашему выбору: %1$s</string>
+    <string name="home_not_counted">Не входят в общий баланс по вашему выбору: %1$s</string>
     <string name="home_set_rate">Задать курс</string>
     <string name="home_spent_this_month">Потрачено в этом месяце</string>
 

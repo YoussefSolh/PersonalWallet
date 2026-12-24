@@ -235,7 +235,7 @@ class GoalMoneyViewModelTest {
         regular.onAmountChanged("10")
         regular.save()
         advanceUntilIdle()
-        assertThat(regular.uiState.value.walletError).isEqualTo(UiText.Resource(R.string.error_currency_no_rate))
+        assertThat(regular.uiState.value.walletError).isEqualTo(UiText.Resource(R.string.goal_regular_no_rate))
         assertThat(store.recurring).isEmpty()
     }
 
