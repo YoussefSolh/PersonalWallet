@@ -106,7 +106,7 @@ class SaveImportUseCase @Inject constructor(
             onStep(index.toFloat() / chunks.size)
             importRepository.insertTransactions(chunk.map(booking::transactionOf))
         }
-        updateBalances(plan, existing, now)
+        val startChanges = updateBalances(plan, existing, now)
 
         val import = LastImport(
             id = importId,
@@ -114,7 +114,7 @@ class SaveImportUseCase @Inject constructor(
             count = plan.entries.size,
             app = app,
             newWalletIds = newWallets.values.map { it.id },
-            keptWalletIds = plan.wallets.filter { it.keepsBalance }.map { existing.getValue(it.file).id }.distinct(),
+            startChanges = startChanges.mapValues { it.value.toPlainString() },
             newCategoryIds = newCategories.values.map { it.id },
             newCurrencyCodes = newCurrencies.map { it.code }
         )
@@ -172,21 +172,26 @@ class SaveImportUseCase @Inject constructor(
         return created
     }
 
-    private suspend fun updateBalances(plan: ImportPlan, existing: Map<FileWallet, Wallet>, now: Long) {
+    /** Returns by how much the start of the wallets that keep their balance has changed. */
+    private suspend fun updateBalances(plan: ImportPlan, existing: Map<FileWallet, Wallet>, now: Long): Map<String, BigDecimal> {
+        val startChanges = LinkedHashMap<String, BigDecimal>()
         // Several wallets of the file may have gone into one
         for (parts in plan.wallets.filter { it.file in existing }.groupBy { existing.getValue(it.file).id }.values) {
             val wallet = existing.getValue(parts.first().file)
             val change = parts.fold(BigDecimal.ZERO) { sum, part -> sum + part.change }
             // Where the balance was right before, the wallet must have started with as much less
-            val explained = parts.filter { it.keepsBalance }.fold(BigDecimal.ZERO) { sum, part -> sum + part.changeUntilToday }
+            val keeping = parts.filter { it.keepsBalance }
+            val startChange = keeping.fold(BigDecimal.ZERO) { sum, part -> sum - part.changeUntilToday }
+            if (keeping.isNotEmpty()) startChanges[wallet.id] = startChange
             walletRepository.updateWallet(
                 wallet.copy(
-                    balance = (wallet.balance + change - explained).requireStorable(),
-                    openingBalance = (wallet.openingBalance - explained).requireStorable(),
+                    balance = (wallet.balance + change + startChange).requireStorable(),
+                    openingBalance = (wallet.openingBalance + startChange).requireStorable(),
                     updatedAt = now
                 )
             )
         }
+        return startChanges
     }
 
     /** Turns entries into transactions. */
@@ -274,17 +279,16 @@ class UndoImportUseCase @Inject constructor(
         val import = lastImportStore.get() ?: return null
         val state = importRepository.getStateOf(import.id) ?: return null
         // A backup that was restored brings its transactions with it, but its wallets are others
-        return UndoableImport(import, state).takeIf { importRepository.hasWallets(import.newWalletIds + import.keptWalletIds) }
+        return UndoableImport(import, state).takeIf { importRepository.hasWallets(import.newWalletIds + import.startChanges.keys) }
     }
 
     suspend operator fun invoke(importId: String): Result<UndoneImport> = resultOf {
         val undone = transactionRunner.runInTransaction {
             val import = find()?.import?.takeIf { it.id == importId } ?: throw ImportException(ImportFailure.UNDO_NOT_POSSIBLE)
             val entries = importRepository.getEntriesOf(import.id)
-            val deleted = importRepository.getDeletedEntriesOf(import.id)
             importRepository.deleteEntriesOf(import.id)
             importRepository.deleteUnusedWallets(import.newWalletIds)
-            val staying = updateBalances(import, entries, deleted)
+            val staying = updateBalances(import, entries)
             importRepository.deleteUnusedCategories(import.newCategoryIds)
             importRepository.deleteUnusedCurrencies(import.newCurrencyCodes)
             UndoneImport(entries.size, staying)
@@ -295,28 +299,27 @@ class UndoImportUseCase @Inject constructor(
     }
 
     /** Returns the names of the wallets that came with the import and are still there. */
-    private suspend fun updateBalances(import: LastImport, entries: List<SavedEntry>, deleted: List<SavedEntry>): List<String> {
+    private suspend fun updateBalances(import: LastImport, entries: List<SavedEntry>): List<String> {
         val now = System.currentTimeMillis()
         val staying = ArrayList<String>()
         val imported = import.newWalletIds.toSet()
         val changes = entries.changes()
         // What was still to come on the day of the import was no part of a balance, and is taken back
         val zone = TimeZone.getDefault()
-        fun List<SavedEntry>.untilThen() = filter { localDay(it.time, zone) <= localDay(import.time, zone) }.changes()
-        // A wallet that kept its balance started with that much less for all that came, also for what was deleted
+        val untilThen = entries.filter { localDay(it.time, zone) <= localDay(import.time, zone) }.changes()
+        // A wallet that kept its balance starts again with what it had, whatever has become of the transactions
         // since. One that came with the import, and that the user goes on using, keeps the balance it has
-        val explainedInKept = (entries + deleted).untilThen().filterKeys { it in import.keptWalletIds }
-        val explained = entries.untilThen().filterKeys { it in imported } + explainedInKept
-        for (id in changes.keys + imported + explained.keys) {
+        val startChanges = untilThen.filterKeys { it in imported } + import.startChanges.mapValues { BigDecimal(it.value).negate() }
+        for (id in changes.keys + imported + startChanges.keys) {
             val wallet = walletRepository.getWalletById(id) ?: continue
             if (id in imported) staying.add(wallet.name)
             val change = changes[id] ?: BigDecimal.ZERO
-            val fromStart = explained[id] ?: BigDecimal.ZERO
-            if (change.signum() == 0 && fromStart.signum() == 0) continue
+            val startChange = startChanges[id] ?: BigDecimal.ZERO
+            if (change.signum() == 0 && startChange.signum() == 0) continue
             walletRepository.updateWallet(
                 wallet.copy(
-                    balance = (wallet.balance - change + fromStart).requireStorable(),
-                    openingBalance = (wallet.openingBalance + fromStart).requireStorable(),
+                    balance = (wallet.balance - change + startChange).requireStorable(),
+                    openingBalance = (wallet.openingBalance + startChange).requireStorable(),
                     updatedAt = now
                 )
             )

@@ -307,7 +307,8 @@ fine, but it should be made on purpose.
   half is not in the file.
 - **Undoing an import removes its transactions for good**, those the user has changed as well.
   What came with them goes too, unless something else uses it by now. A wallet the user had before
-  gets its balance back, also when some of the transactions were deleted in the meantime.
+  gets its start back exactly, whatever has become of the transactions in the meantime. For that
+  the app notes how much the import has changed it, encrypted.
 
 ## Photos
 

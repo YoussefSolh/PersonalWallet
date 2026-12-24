@@ -29,8 +29,9 @@ explains what the app does with your data.
   address and its name. About the backups in each place: the name of the newest and a checksum
   of what is in it, to notice when something has changed, how many photos still have to be
   copied, and why the last one did not work, if so. After an import from a file: when it was,
-  from which app, how many transactions it had, and which wallets, categories and currencies
-  came with it, so that you can undo it. At the first start, and when you choose a currency,
+  from which app, how many transactions it had, which wallets, categories and currencies came
+  with it, and by how much it changed the start of a wallet, so that you can undo it. That
+  note is encrypted. At the first start, and when you choose a currency,
   the app looks at the country of your SIM card, or of your device's language, to suggest one.
   It does not keep it.
 - **The key for locked backups** (only if you set a password for backups): the app does not store

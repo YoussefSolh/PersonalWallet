@@ -58,6 +58,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -91,7 +92,7 @@ class ImportRoomTest {
 
     private val settingsScope = CoroutineScope(Dispatchers.IO + Job())
     private val store by lazy {
-        LastImportStoreImpl(PreferenceDataStoreFactory.create(scope = settingsScope) { folder.newFile("settings.preferences_pb").also { it.delete() } }, owner)
+        LastImportStoreImpl(PreferenceDataStoreFactory.create(scope = settingsScope) { folder.newFile("settings.preferences_pb").also { it.delete() } }, owner, FakeKeyVault())
     }
 
     private val surroundings = GetImportSurroundingsUseCase(wallets, categories, currencies, imports)
@@ -309,6 +310,27 @@ class ImportRoomTest {
 
         assertThat(balance()).isEqualTo("296")
         assertThat(wallets.getWalletById("cash")!!.openingBalance.plain()).isEqualTo("300")
+        assertBalancesAddUp()
+    }
+
+    @Test
+    fun `it gives back the same start, also after some of it was changed or deleted for good`() = runBlocking {
+        wallets.insertWallet(Wallet(id = "cash", name = "Cash", balance = BigDecimal("300.00"), openingBalance = BigDecimal("300.00"), currency = "USD"))
+        val file = "Date,Wallet,Amount,Currency,Description\n01/03/2026,Cash,-10,USD,Bread\n02/03/2026,Cash,-25,USD,Station\n03/03/2026,Cash,-7,USD,Bus\n"
+        val choices = ImportChoices(wallets = mapOf(FileWallet("Cash", "USD") to WalletChoice.Existing("cash", keepsBalance = true)))
+        val import = import(file.toByteArray(), choices)
+
+        val station = allTransactions().first { it.description == "Station" }
+        DeleteTransactionUseCase(transactions, balances, runner)(station).getOrThrow()
+        transactions.removeDeleted(listOf(station.id))
+        val bread = allTransactions().first { it.description == "Bread" }
+        UpdateTransactionUseCase(transactions, balances, runner)(bread, bread.copy(amount = BigDecimal("12.00"))).getOrThrow()
+        // 25 more, and 2 less
+        assertThat(wallets.getWalletById("cash")!!.balance.plain()).isEqualTo("323")
+        undo(import.id).getOrThrow()
+
+        val cash = wallets.getWalletById("cash")!!
+        assertThat(cash.balance.plain() to cash.openingBalance.plain()).isEqualTo("300" to "300")
         assertBalancesAddUp()
     }
 

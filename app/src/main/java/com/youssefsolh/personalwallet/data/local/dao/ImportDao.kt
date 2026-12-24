@@ -42,13 +42,6 @@ interface ImportDao {
     """)
     suspend fun getEntriesOf(userId: String, importId: String): List<SavedEntryRow>
 
-    /** Those that were deleted since, as long as they are kept. */
-    @Query("""
-        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description FROM transactions
-        WHERE userId = :userId AND isDeleted = 1 AND importId = :importId
-    """)
-    suspend fun getDeletedEntriesOf(userId: String, importId: String): List<SavedEntryRow>
-
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTransactions(transactions: List<TransactionEntity>)
 

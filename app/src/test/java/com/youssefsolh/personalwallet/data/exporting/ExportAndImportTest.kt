@@ -37,6 +37,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -91,7 +92,7 @@ class ExportAndImportTest {
         val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
         val imports = ImportRepositoryImpl(app.database.importDao(), owner)
         val store = LastImportStoreImpl(
-            PreferenceDataStoreFactory.create(scope = scope) { File(settings.root, "settings${count++}.preferences_pb") }, owner
+            PreferenceDataStoreFactory.create(scope = scope) { File(settings.root, "settings${count++}.preferences_pb") }, owner, FakeKeyVault()
         )
         val file = OpenedFile.open(bytes, null, app.currencies.getAllCurrencies().first(), System.currentTimeMillis())
         val reading = file.findReading()
