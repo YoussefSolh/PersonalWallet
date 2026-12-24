@@ -10,6 +10,9 @@ What each version means for the people who use the app. The form follows
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
+- Savings goals: what you save for, how much is there, and what to put aside each month to have it
+  in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
+  as spent.
 
 ### Changed
 

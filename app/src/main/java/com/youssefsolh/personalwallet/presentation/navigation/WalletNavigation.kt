@@ -40,6 +40,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
@@ -96,7 +97,7 @@ private fun NavHostController.openTab(tab: TopLevelTab) {
 private const val NEW_CATEGORY = "new_category"
 
 /** And under this one a form finds the user's own currency that was added from it. */
-private const val NEW_CURRENCY = "new_currency"
+internal const val NEW_CURRENCY = "new_currency"
 
 /**
  * Goes on from the screen of [entry], but only while that is the current screen. A screen
@@ -433,5 +434,7 @@ private fun WalletNavHost(
             val route: EditCurrencyRoute = entry.toRoute()
             AddCurrencyScreen(currencyCode = route.currencyCode, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
+
+        goals(navController)
     }
 }
