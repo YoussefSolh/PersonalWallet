@@ -1,17 +1,22 @@
 package com.youssefsolh.personalwallet.data.repository
 
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.dao.TransactionAmountRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.TransactionQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionAmount
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,69 +36,21 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.getTransactionsByWallet(userId, walletId).toDomain()
     }
 
-    override suspend fun getTransactionsByWalletFiltered(
-        walletId: String,
-        type: TransactionType?,
-        categoryId: String?,
-        startDate: Long?,
-        endDate: Long?,
-        searchQuery: String?,
-        limit: Int?
-    ): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
-        return searching(searchQuery, limit) { pattern, rows ->
-            transactionDao.getTransactionsByWalletFiltered(
-                userId = userId,
-                walletId = walletId,
-                type = type?.name,
-                categoryId = categoryId,
-                startDate = startDate,
-                endDate = endDate,
-                searchPattern = pattern,
-                limit = rows
-            )
-        }
-    }
-
-    override suspend fun search(
-        type: TransactionType?,
-        startDate: Long?,
-        searchQuery: String?,
-        limit: Int?
-    ): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
-        return searching(searchQuery, limit) { pattern, rows ->
-            transactionDao.search(
-                userId = userId,
-                type = type?.name,
-                startDate = startDate,
-                searchPattern = pattern,
-                limit = rows
-            )
-        }
-    }
-
-    /**
-     * Runs a query that can look for text. The database ignores upper and lower case only
-     * for the letters A to Z, so for text with others ("кофе", "épicerie") it returns
-     * everything and the matching is done here.
-     */
-    private fun searching(
-        text: String?,
-        limit: Int?,
-        query: (pattern: String?, limit: Int) -> Flow<List<TransactionEntity>>
-    ): Flow<List<Transaction>> {
-        val rows = limit ?: TransactionDao.NO_LIMIT
-        if (text == null || text.all { it.code < 128 }) {
-            return query(text?.let { likePattern(it) }, rows).toDomain()
-        }
-        return query(null, TransactionDao.NO_LIMIT).map { all ->
-            all.filter { it.description.contains(text, ignoreCase = true) }.take(limit ?: Int.MAX_VALUE)
+    override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> {
+        val query = TransactionQuery(currentUserProvider.getCurrentUserId(), filter)
+        val rows = transactionDao.search(query.rows(limit))
+        if (query.findsText) return rows.toDomain()
+        return rows.map { all ->
+            all.filter { filter.matchesText(it.description, it.categoryId) }.take(limit ?: Int.MAX_VALUE)
         }.toDomain()
     }
 
-    /** % and _ stand for other characters in a LIKE pattern; here they are meant as they are. */
-    private fun likePattern(text: String): String = "%" + text.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
+    override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> {
+        val query = TransactionQuery(currentUserProvider.getCurrentUserId(), filter)
+        return transactionDao.amounts(query.amounts()).map { rows ->
+            rows.filter { query.findsText || filter.matchesText(it.description, it.categoryId) }.map { it.toDomain() }
+        }.flowOn(Dispatchers.Default)
+    }
 
     override suspend fun hasTransactions(walletId: String): Boolean =
         transactionDao.hasTransactions(currentUserProvider.getCurrentUserId(), walletId)
@@ -146,4 +103,13 @@ class TransactionRepositoryImpl @Inject constructor(
     /** Off the main thread, where the screens collect: a long history takes a while to convert. */
     private fun Flow<List<TransactionEntity>>.toDomain(): Flow<List<Transaction>> =
         map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
+
+    private fun TransactionAmountRow.toDomain() = TransactionAmount(
+        type = TransactionType.valueOf(type),
+        amount = BigDecimal(amount),
+        fromWalletId = fromWalletId,
+        toWalletId = toWalletId,
+        currency = originalCurrency,
+        destinationAmount = destinationAmount?.let { BigDecimal(it) }
+    )
 }
