@@ -31,12 +31,12 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import com.youssefsolh.personalwallet.presentation.viewmodel.NewCurrency
 import com.youssefsolh.personalwallet.presentation.viewmodel.fetchInto
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.lengthError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,11 +55,27 @@ class GoalFormViewModel @Inject constructor(
     private val goalUseCase: SavingsGoalUseCase,
     private val addCurrency: AddCurrencyUseCase,
     private val getOnlineRate: GetOnlineRateUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GoalFormUiState())
     val uiState: StateFlow<GoalFormUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.savedId != null }?.let {
+            mapOf(
+                "symbol" to it.symbol,
+                "name" to it.name,
+                "target" to it.target,
+                "currency" to it.currencyCode,
+                "rate" to it.newCurrency?.rate?.text,
+                "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
+                "date" to it.date?.toString(),
+                "start" to it.alreadySaved
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private var started = false
 
@@ -70,34 +86,22 @@ class GoalFormViewModel @Inject constructor(
     fun start(goalId: String?) {
         if (started) return
         started = true
-        _uiState.update { it.copy(isEditMode = goalId != null, isLoading = goalId != null) }
+        form.filledIn { _uiState.update { it.copy(isEditMode = goalId != null, isLoading = goalId != null) } }
         viewModelScope.launch {
             currencyRepository.getAllCurrencies()
                 .catch { emit(emptyList()) }
                 .collect { currencies ->
-                    change {
-                        it.copy(
-                            currencies = currencies,
-                            currencyCode = it.currencyCode ?: currencies.firstOrNull { currency -> currency.isDefault }?.code
-                        )
+                    form.filledIn {
+                        change {
+                            it.copy(
+                                currencies = currencies,
+                                currencyCode = it.currencyCode ?: currencies.firstOrNull { currency -> currency.isDefault }?.code
+                            )
+                        }
                     }
                 }
         }
         if (goalId == null) restoreForm() else load(goalId)
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.savedId != null }?.let {
-                mapOf(
-                    "symbol" to it.symbol,
-                    "name" to it.name,
-                    "target" to it.target,
-                    "currency" to it.currencyCode,
-                    "rate" to it.newCurrency?.rate?.text,
-                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
-                    "date" to it.date?.toString(),
-                    "start" to it.alreadySaved
-                )
-            }
-        }
     }
 
     private fun load(goalId: String) {
@@ -110,17 +114,19 @@ class GoalFormViewModel @Inject constructor(
                 onSuccess = { (goal, hasTransactions) ->
                     stored = goal
                     val label = GoalLabel.of(goal.name)
-                    change {
-                        it.copy(
-                            isLoading = false,
-                            symbol = label.symbol,
-                            name = label.name,
-                            target = targetText(goal),
-                            currencyCode = goal.currency,
-                            isCurrencyLocked = hasTransactions,
-                            date = goal.goalDate,
-                            alreadySaved = startText(goal)
-                        )
+                    form.filledIn {
+                        change {
+                            it.copy(
+                                isLoading = false,
+                                symbol = label.symbol,
+                                name = label.name,
+                                target = targetText(goal),
+                                currencyCode = goal.currency,
+                                isCurrencyLocked = hasTransactions,
+                                date = goal.goalDate,
+                                alreadySaved = startText(goal)
+                            )
+                        }
                     }
                     restoreForm()
                 },
@@ -150,16 +156,16 @@ class GoalFormViewModel @Inject constructor(
             ?: MoneyParser.parsePlain(alreadySaved.ifBlank { "0" }, decimals, allowZero = true)
 
     private fun restoreForm() {
-        val form = savedState.keptForm() ?: return
+        val kept = form.kept() ?: return
         change {
             it.copy(
-                symbol = form["symbol"] ?: it.symbol,
-                name = form["name"].orEmpty(),
-                target = form["target"].orEmpty(),
-                currencyCode = form["currency"] ?: it.currencyCode,
-                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"]),
-                date = form["date"]?.toLongOrNull(),
-                alreadySaved = form["start"].orEmpty()
+                symbol = kept["symbol"] ?: it.symbol,
+                name = kept["name"].orEmpty(),
+                target = kept["target"].orEmpty(),
+                currencyCode = kept["currency"],
+                newCurrency = NewCurrency.restored(kept["currency"], kept["rate"], kept["fetched"]),
+                date = kept["date"]?.toLongOrNull(),
+                alreadySaved = kept["start"].orEmpty()
             )
         }
     }

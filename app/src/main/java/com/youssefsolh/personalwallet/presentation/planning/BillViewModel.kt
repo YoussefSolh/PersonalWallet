@@ -19,11 +19,11 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,11 +40,18 @@ class BillViewModel @Inject constructor(
     private val walletRepository: WalletRepository,
     private val answerBill: AnswerBillUseCase,
     private val reminderNotifier: ReminderNotifier,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BillUiState())
     val uiState: StateFlow<BillUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeIf { it.row != null && !it.isDone }?.let {
+            mapOf("index" to it.index.toString(), "amount" to it.amount, "date" to it.date.toString())
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
@@ -57,14 +64,16 @@ class BillViewModel @Inject constructor(
         val isFirst = shownRule == null
         shownRule = ruleId
         if (!isFirst) _uiState.value = BillUiState()
-        savedState.keepForm {
-            _uiState.value.takeIf { it.row != null && !it.isDone }?.let {
-                mapOf("index" to it.index.toString(), "amount" to it.amount, "date" to it.date.toString())
-            }
-        }
         viewModelScope.launch {
             resultOf { load(ruleId) }.fold(
-                onSuccess = { state -> _uiState.value = if (isFirst) state.restored() else state },
+                onSuccess = { state ->
+                    form.filledIn { _uiState.value = state }
+                    // What was typed before Android closed the app, unless the bill has been answered since
+                    val kept = form.kept()?.takeIf { isFirst && form.last?.get("index") == state.index.toString() }
+                    if (kept != null) {
+                        _uiState.update { it.copy(amount = kept["amount"].orEmpty(), date = kept["date"]?.toLongOrNull() ?: it.date) }
+                    }
+                },
                 onFailure = { e ->
                     Log.w(TAG, "Loading a bill failed", e)
                     _uiState.value = BillUiState(isLoading = false, loadError = e.toUiText(R.string.recurring_load_failed))
@@ -99,12 +108,6 @@ class BillViewModel @Inject constructor(
             date = minOf(rule.nextDate, moment),
             isLoading = false
         )
-    }
-
-    /** What was typed before Android closed the app, unless the bill has been answered since. */
-    private fun BillUiState.restored(): BillUiState {
-        val form = savedState.keptForm()?.takeIf { it["index"] == index.toString() } ?: return this
-        return copy(amount = form["amount"].orEmpty(), date = form["date"]?.toLongOrNull() ?: date)
     }
 
     fun onAmountChanged(amount: String) =
