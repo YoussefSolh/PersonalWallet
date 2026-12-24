@@ -22,10 +22,10 @@
     <string name="budget_period_two_weeks">Dua minggu</string>
     <!-- The period that is going on. %1$s is a stretch of days -->
     <string name="budget_period_now">Sekarang: %1$s</string>
-    <string name="budget_period_month_hint">Tanggal mulai bulan Anda ada di Pengaturan.</string>
+    <string name="budget_period_month_hint">Tanggal mulai bulan Anda dapat diubah di Pengaturan.</string>
     <string name="budget_start_label">Dua minggu dimulai pada</string>
     <string name="budget_carry_title">Bawa sisanya ke periode berikutnya</string>
-    <string name="budget_carry_message">Sisa atau kelebihan pengeluaran dibawa ke periode berikutnya; jika anggaran diubah, hitungannya dimulai lagi.</string>
+    <string name="budget_carry_message">Sisa di akhir periode ditambahkan ke periode berikutnya, dan kelebihan pengeluaran dikurangkan darinya. Hitungannya dimulai lagi jika Anda mengubah anggaran.</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="other">Sisa %1$d hari, %2$s per hari</item>
@@ -41,7 +41,7 @@
     <string name="budget_delete_message">Transaksi Anda tetap ada.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
-    <string name="bills_title">Tagihan dan berulang</string>
+    <string name="bills_title">Tagihan dan transaksi berulang</string>
     <string name="bills_none_message">Tambahkan sewa, gaji, atau langganan satu kali saja. Aplikasi menambahkannya pada setiap tanggal, atau bertanya dulu kepada Anda.</string>
     <string name="bills_due">Jatuh tempo</string>
     <string name="bills_next">Berikutnya</string>

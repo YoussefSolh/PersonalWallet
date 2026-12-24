@@ -58,10 +58,11 @@
     <string name="goal_money_failed">Не удалось перевести деньги.</string>
     <string name="goal_regular_title">Регулярный перевод</string>
     <string name="goal_regular_add">Настроить регулярный перевод</string>
-    <string name="goal_regular_note">Деньги переводятся за каждую дату, когда вы в следующий раз откроете приложение.</string>
+    <string name="goal_regular_note">Деньги сами переводятся в каждую из этих дат.</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">Если каждый раз откладывать %1$s, цель будет достигнута к %2$s.</string>
+    <string name="goal_regular_no_rate">Между этими валютами нет курса. Сначала задайте его в настройках, в разделе «Валюты».</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">Завершить цель</string>
@@ -82,14 +83,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">Добавить цель</string>
     <string name="goal_edit">Изменить цель</string>
-    <string name="goal_submit">Создать цель</string>
+    <string name="goal_submit">Добавить цель</string>
     <string name="goal_name_label">Название</string>
     <string name="goal_name_hint">Например: Отпуск</string>
-    <string name="goal_symbol_choose">Выберите символ</string>
+    <string name="goal_symbol_choose">Выберите значок</string>
     <string name="goal_symbol_own">Или введите эмодзи</string>
     <string name="goal_target_label">Сколько накопить</string>
     <string name="goal_currency_locked">Нельзя изменить: у этой цели есть переводы.</string>
-    <string name="goal_currency_no_rate">У этой валюты нет курса, поэтому цель не войдёт в общий баланс. Курс можно задать в настройках.</string>
+    <string name="goal_currency_no_rate">У этой валюты нет курса, поэтому цель не войдёт в общий баланс. Курс можно задать в настройках, в разделе «Валюты».</string>
     <string name="goal_date_label">К какому дню (необязательно)</string>
     <string name="goal_date_none">Без даты</string>
     <string name="goal_date_remove">Убрать дату</string>

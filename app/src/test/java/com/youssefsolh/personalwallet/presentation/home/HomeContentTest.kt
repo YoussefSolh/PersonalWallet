@@ -179,7 +179,7 @@ class HomeContentTest {
         show(HomeSamples.homeFull)
 
         val list = rule.onNode(hasScrollAction())
-        for (title in listOf("Budgets", "Due in the next 7 days", "Latest transactions", "Wallets")) {
+        for (title in listOf("Budgets", "Coming up in the next 7 days", "Latest transactions", "Wallets")) {
             list.performScrollToNode(hasText(title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         }
     }
