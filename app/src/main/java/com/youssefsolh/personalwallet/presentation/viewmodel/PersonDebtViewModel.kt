@@ -116,7 +116,8 @@ class PersonDebtViewModel @Inject constructor(
 
     fun closePayment() = _uiState.update { it.copy(payment = null) }
 
-    fun onPaymentAmountChanged(amount: String) = updateForm { it.copy(amount = amount, amountError = null) }
+    fun onPaymentAmountChanged(amount: String) =
+        updateForm { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     fun onPaymentWalletSelected(wallet: Wallet?) = updateForm { it.copy(walletId = wallet?.id) }
 

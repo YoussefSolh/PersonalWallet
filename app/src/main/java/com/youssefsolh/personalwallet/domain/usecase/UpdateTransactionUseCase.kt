@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -73,7 +74,7 @@ class UpdateTransactionUseCase @Inject constructor(
                 )
             }
 
-            val updated = prepared.copy(updatedAt = System.currentTimeMillis())
+            val updated = prepared.copy(updatedAt = System.currentTimeMillis()).requireStorable()
             transactionRepository.updateTransaction(updated)
             balanceUpdater.apply(updated)
         }

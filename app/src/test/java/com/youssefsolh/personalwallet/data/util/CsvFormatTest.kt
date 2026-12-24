@@ -130,6 +130,49 @@ class CsvFormatTest {
     }
 
     @Test
+    fun `a formula after a separator is made plain text as well`() {
+        // Excel in many languages ends a cell at every semicolon, others at a tab or a bar
+        assertThat(CsvFormat.text("Lunch;=cmd|'/C calc'!A0;")).isEqualTo("\"Lunch;'=cmd|'/C calc'!A0;\"")
+        for (separator in listOf(";", "; ", ";;", "\t", "|", "\n", "\r\n", ";\u00A0", ";\u200B")) {
+            for (sign in listOf("=", "+", "-", "@")) {
+                assertThat(CsvFormat.text("Lunch${separator}${sign}1").trim('"')).isEqualTo("Lunch${separator}'${sign}1")
+            }
+        }
+        // A quotation mark in front does not hide it
+        assertThat(CsvFormat.text("Lunch;\"=1+1;")).isEqualTo("\"Lunch;\"\"'=1+1;\"")
+        assertThat(CsvFormat.text("Lunch,=1")).isEqualTo("\"Lunch,'=1\"")
+        assertThat(CsvFormat.text("Lunch, =1")).isEqualTo("\"Lunch, '=1\"")
+        assertThat(CsvFormat.text(" \t =1").trim('"')).isEqualTo(" \t '=1")
+    }
+
+    @Test
+    fun `the wide signs of Chinese and Japanese keyboards count as well`() {
+        assertThat(CsvFormat.text("＝1＋1")).isEqualTo("'＝1＋1")
+        for (sign in listOf("＝", "＋", "－", "＠")) {
+            assertThat(CsvFormat.text(sign + "SUM(A1)")).isEqualTo("'" + sign + "SUM(A1)")
+            assertThat(CsvFormat.text("午餐;" + sign + "1")).isEqualTo("\"午餐;'" + sign + "1\"")
+        }
+    }
+
+    @Test
+    fun `ordinary texts stay as they were typed`() {
+        val texts = listOf(
+            "2+2 rooms @home", "a=b", "T-shirt - blue", "C++ course", "alex@example.com", "Bus | tram", "Tea; coffee", "50% off",
+            "Lunch, -5 coupon", "Dinner, @Home", "Tickets, +1 guest", "He said \"-5\"", "💰=🍕", "قهوة + شاي", "½ - ¼", ""
+        )
+        for (text in texts) {
+            val field = CsvFormat.text(text)
+            val content = if (field.startsWith("\"")) field.drop(1).dropLast(1).replace("\"\"", "\"") else field
+            assertThat(content).isEqualTo(text)
+        }
+    }
+
+    @Test(timeout = 5_000)
+    fun `a text of nothing but separators takes no longer than any other`() {
+        assertThat(CsvFormat.text("\t".repeat(1_000_000))).hasLength(1_000_002)
+    }
+
+    @Test
     fun `a description that starts like a formula is guarded in the file`() {
         assertThat(csv(listOf(row(description = "=1+1")))[1]).endsWith(",'=1+1,Everyday")
     }
