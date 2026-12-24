@@ -40,6 +40,12 @@ data class Currency(
     /** The default currency is what the others are counted from. */
     private val rate: BigDecimal get() = if (isDefault) BigDecimal.ONE else exchangeRateToDefault
 
+    /**
+     * When the rate was fetched from the internet. Null for one that the user has typed, and for
+     * one that came with the app: those of earlier versions have the time the row was made.
+     */
+    val onlineSince: Long? get() = lastRateUpdate?.takeIf { !isManualRate && it != createdAt }
+
     /** Whether amounts can be converted from and to this currency. */
     val hasRate: Boolean get() = rate.signum() > 0
 
