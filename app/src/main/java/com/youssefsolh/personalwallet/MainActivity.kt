@@ -82,7 +82,6 @@ class MainActivity : AppCompatActivity() {
         if (CrashReportActivity.comesFirst(this)) return
         // Started afresh, so nothing is awaited from the camera any more. What it left is not encrypted
         if (savedInstanceState == null) pictureInbox.clear()
-        startScreen.setKeepOnScreenCondition(StartScreenCondition())
         blockScreenshots(true)
         lifecycleScope.launch {
             userPreferences.appLockEnabled.collect { isOn ->
