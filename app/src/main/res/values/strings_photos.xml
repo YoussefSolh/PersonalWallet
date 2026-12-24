@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos of receipts: adding, looking at and deleting them, and what backups say about them. -->
+<resources>
+    <!-- The photos of a transaction or of a debt -->
+    <string name="photos_title">Photos</string>
+    <string name="photos_add">Add photo</string>
+    <string name="photos_take">Take a photo</string>
+    <string name="photos_choose">Choose a photo</string>
+    <string name="photos_adding">Adding photo</string>
+    <string name="photos_full">You can add up to %1$d photos.</string>
+    <string name="photos_deleted">Photo deleted</string>
+    <!-- %1$d: number of the photo, %2$d: how many there are -->
+    <string name="photos_position">Photo %1$d of %2$d</string>
+    <string name="photos_position_damaged">Photo %1$d of %2$d, missing or damaged</string>
+    <string name="photos_viewer_title">%1$d of %2$d</string>
+    <string name="photos_open">Open</string>
+    <string name="photos_share">Share photo</string>
+    <string name="photos_delete">Delete photo</string>
+    <string name="photos_zoom_in">Zoom in</string>
+    <string name="photos_zoom_out">Zoom out</string>
+    <!-- What can go wrong -->
+    <string name="photos_no_camera">There is no camera app on this device.</string>
+    <string name="photos_add_failed">Couldn\'t add the photo.</string>
+    <!-- Shown after the form was closed -->
+    <string name="photos_add_failed_closed">The last photo couldn\'t be added. Please add it again.</string>
+    <string name="photos_delete_failed">Couldn\'t delete the photo.</string>
+    <string name="photos_undo_failed">Couldn\'t bring the photo back.</string>
+    <string name="error_photo_unreadable">This picture can\'t be opened. Try another one.</string>
+    <string name="error_photo_damaged">This photo is missing or damaged, so it can\'t be shown.</string>
+    <string name="error_too_many_photos">There is no room for another photo here.</string>
+    <string name="error_storage_full">There isn\'t enough free space. Free up some space and try again.</string>
+    <!-- Backups. %1$d: number of photos -->
+    <string name="restore_file_photos">Photos in the file: %1$d.</string>
+    <string name="restore_done_photos_missing">Backup restored. Photos that are missing: %1$d.</string>
+    <string name="backup_file_saved_photos_missing">Backup file saved. Photos that couldn\'t be included: %1$d.</string>
+    <string name="backup_drive_without_photos">These backups don\'t include your photos. To keep them too, save a backup to a file.</string>
+    <!-- Comes after: The file is not encrypted: anyone who can open it can read your transactions. -->
+    <string name="backup_file_with_photos">Your photos are in the file too, so the same goes for them.</string>
+    <!-- Privacy -->
+    <string name="privacy_photos_title">Photos</string>
+    <string name="privacy_photos_text">Photos that you add to transactions and debts are taken with your phone\'s camera app or chosen by you. The app can\'t see your other pictures. It makes each photo smaller, removes hidden details such as the place, and keeps it encrypted on this device. A photo leaves the device only when you share it or save a backup to a file. Google Drive backups don\'t include photos. Some camera apps also keep a copy in your gallery, which only you can delete.</string>
+</resources>
