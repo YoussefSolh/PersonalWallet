@@ -63,8 +63,8 @@ class ReportAmounts @Inject constructor(
 
         return Period(
             rows = rows,
-            defaultCurrencyCode = default?.code ?: "USD",
-            defaultCurrencySymbol = default?.symbol ?: "$",
+            defaultCurrencyCode = default?.code.orEmpty(),
+            defaultCurrencySymbol = default?.symbol.orEmpty(),
             hasConvertedAmounts = converted
         )
     }

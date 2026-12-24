@@ -1,12 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Home
@@ -40,6 +37,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
+import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
+import com.youssefsolh.personalwallet.presentation.start.startScreens
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
@@ -52,7 +52,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
@@ -106,25 +105,25 @@ internal fun NavHostController.from(entry: NavBackStackEntry, go: NavHostControl
 
 private fun NavHostController.showHome() {
     navigate(DashboardRoute) {
-        popUpTo<LoginRoute> { inclusive = true }
+        popUpTo<FirstStartRoute> { inclusive = true }
     }
 }
 
-private fun NavHostController.showSignIn() {
-    navigate(LoginRoute) {
-        // Leave nothing of the signed-in session on the back stack
+private fun NavHostController.showFirstStart() {
+    navigate(FirstStartRoute) {
+        // Leave nothing of the deleted data on the back stack
         popUpTo(graph.id) { inclusive = true }
     }
-    // Tabs left earlier were saved for later; the next account must not get them back
+    // Tabs left earlier were saved for later, and would come back with what they showed
     clearBackStack<ReportsRoute>()
     clearBackStack<DebtsRoute>()
     clearBackStack<SettingsRoute>()
 }
 
-/** The signed-in app: the navigation graph inside [WalletAppScaffold]. */
+/** The app: the navigation graph inside [WalletAppScaffold]. With [needsSetUp] it begins on the first screen. */
 @Composable
 fun WalletApp(
-    startSignedIn: Boolean,
+    needsSetUp: Boolean,
     modifier: Modifier = Modifier,
     isFirstShow: () -> Boolean = { false },
     navController: NavHostController = rememberNavController()
@@ -140,18 +139,18 @@ fun WalletApp(
     ) { contentModifier ->
         WalletNavHost(
             navController = navController,
-            startSignedIn = startSignedIn,
+            needsSetUp = needsSetUp,
             modifier = contentModifier
         )
     }
 
     // When Android had closed the app in the background, the screens come back as they were,
-    // though the session may have started or ended since they were saved
+    // though the app may have been set up, or all data deleted, since they were saved
     LaunchedEffect(Unit) {
         if (!isFirstShow()) return@LaunchedEffect
-        val onSignIn = navController.currentDestination?.hasRoute<LoginRoute>() ?: return@LaunchedEffect
-        if (startSignedIn && onSignIn) navController.showHome()
-        if (!startSignedIn && !onSignIn) navController.showSignIn()
+        val isBeforeHome = navController.currentDestination?.isBeforeHome ?: return@LaunchedEffect
+        if (!needsSetUp && isBeforeHome) navController.showHome()
+        if (needsSetUp && !isBeforeHome) navController.showFirstStart()
     }
     // The app leaves the screen while it is locked and gets a new controller afterwards. The
     // old one would go on listening to the activity
@@ -208,22 +207,15 @@ fun WalletAppScaffold(
 @Composable
 private fun WalletNavHost(
     navController: NavHostController,
-    startSignedIn: Boolean,
+    needsSetUp: Boolean,
     modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = if (startSignedIn) DashboardRoute else LoginRoute,
+        startDestination = if (needsSetUp) FirstStartRoute else DashboardRoute,
         modifier = modifier
     ) {
-        composable<LoginRoute> { entry ->
-            // The sign-in screen has no top bar, so it keeps clear of the system bars here
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                LoginScreen(
-                    onLoginSuccess = navController::showHome
-                )
-            }
-        }
+        startScreens(navController, onReady = navController::showHome)
 
         composable<DashboardRoute> { entry ->
             DashboardScreen(
@@ -252,7 +244,7 @@ private fun WalletNavHost(
                 onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
-                onSignedOut = navController::showSignIn
+                onDataDeleted = navController::showFirstStart
             )
         }
 

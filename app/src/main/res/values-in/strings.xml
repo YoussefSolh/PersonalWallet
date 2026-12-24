@@ -28,7 +28,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Terjadi kesalahan. Coba lagi.</string>
     <string name="error_network">Tidak ada koneksi internet. Periksa koneksi Anda, lalu coba lagi.</string>
-    <string name="error_drive_permission">Google Drive memerlukan izin Anda. Izinkan akses di Pengaturan, Cadangkan dan pulihkan, lalu coba lagi.</string>
+    <string name="error_drive_permission">Google Drive memerlukan izin Anda. Hubungkan, izinkan akses, lalu coba lagi.</string>
     <string name="error_drive">Google Drive tidak merespons sebagaimana mestinya. Coba lagi sebentar lagi.</string>
     <string name="error_wallet_not_found">Dompet ini sudah tidak ada.</string>
     <string name="error_transaction_not_found">Transaksi ini sudah tidak ada.</string>
@@ -42,9 +42,6 @@
     <string name="error_currency_in_use">Mata uang ini masih digunakan oleh dompet, anggaran, atau utang, jadi tidak dapat dihapus.</string>
     <string name="error_currency_not_deletable">Mata uang ini tidak dapat dihapus.</string>
     <string name="error_currency_no_rate">Mata uang ini tidak memiliki kurs.</string>
-    <string name="error_not_signed_in">Anda belum login.</string>
-    <string name="error_google_account_required">Login dengan akun Google untuk menggunakan fitur ini.</string>
-    <string name="error_sign_in_incomplete">Login dengan Google belum selesai. Coba lagi.</string>
     <string name="error_not_a_backup_file">File ini bukan cadangan Dompet Pribadi.</string>
     <string name="error_nothing_to_undo">Data dari sebelum pemulihan sudah tidak disimpan.</string>
     <string name="error_undo_not_possible">Tindakan ini tidak dapat diurungkan lagi karena utangnya sudah berubah.</string>
@@ -67,8 +64,6 @@
     <string name="lock_prompt_title">Buka kunci Dompet Pribadi</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Selamat datang, %1$s</string>
-    <string name="dashboard_guest_name">Tamu</string>
     <string name="dashboard_total_balance">Total saldo</string>
     <string name="dashboard_total_balance_in">Dalam %1$s dengan kurs saat ini</string>
     <string name="dashboard_wallets">Dompet</string>
@@ -330,59 +325,22 @@
     <string name="debts_empty_title">Tidak ada utang yang belum lunas</string>
     <string name="debts_empty_message">Tambahkan utang orang lain kepada Anda atau utang Anda kepada orang lain. Transfer antardompet yang Anda tandai sebagai utang juga muncul di sini.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">Pantau dompet, pengeluaran, dan utang Anda.</string>
-    <string name="login_google">Login dengan Google</string>
-    <string name="login_guest">Lanjutkan sebagai tamu</string>
-    <string name="login_guest_hint">Data Anda selalu tersimpan di perangkat ini. Dengan login, Anda juga dapat mencadangkan ke Google Drive Anda sendiri.</string>
-    <string name="login_signing_in">Sedang login…</string>
-    <string name="login_looking_for_backups">Mencari cadangan…</string>
-    <string name="login_error_google">Tidak dapat login dengan Google. Coba lagi, atau lanjutkan sebagai tamu.</string>
-    <string name="login_error_not_configured">Login dengan Google belum disiapkan untuk versi aplikasi ini. Anda dapat melanjutkan sebagai tamu.</string>
-    <string name="login_error_no_google">Login dengan Google tidak tersedia di perangkat ini. Anda dapat melanjutkan sebagai tamu.</string>
-    <string name="login_error_guest">Tidak dapat memulai sebagai tamu. Coba lagi.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">Pindahkan dompet ke akun Anda?</string>
-    <plurals name="move_data_message">
-        <item quantity="other">Perangkat ini memiliki %1$d dompet yang dibuat tanpa login. Pindahkan ke %2$s beserta transaksi dan kategori buatan Anda? Jika tetap dipisahkan, dompet tersebut tetap tersedia dalam mode tamu.</item>
-    </plurals>
-    <string name="move_data_confirm">Pindahkan</string>
-    <string name="move_data_keep">Tetap pisahkan</string>
-    <string name="move_data_progress">Memindahkan…</string>
-    <string name="move_data_failed">Tidak dapat memindahkan dompet. Tidak ada yang diubah.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">Memulihkan cadangan</string>
     <string name="restore_progress">Memulihkan data Anda…</string>
     <string name="restore_done">Cadangan dipulihkan</string>
     <string name="restore_failed">Tidak dapat memulihkan cadangan. Data Anda di perangkat ini tidak diubah.</string>
     <string name="restore_confirm">Pulihkan</string>
     <string name="restore_confirm_title">Pulihkan cadangan ini?</string>
     <string name="restore_confirm_message">Dompet, transaksi, utang, anggaran, transaksi berulang, dan kategori Anda di perangkat ini akan diganti dengan cadangan dari %1$s. Anda dapat mengurungkannya selama %2$d hari.</string>
-    <string name="restore_offer_title">Pulihkan cadangan Anda?</string>
-    <string name="restore_offer_message">Google Drive Anda memiliki cadangan dari %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="other">Memulihkannya akan mengganti %1$d dompet yang baru saja Anda pindahkan ke akun Anda.</item>
-    </plurals>
-    <string name="restore_offer_decline">Nanti saja</string>
-    <string name="restore_offer_keep">Pertahankan data saat ini</string>
 
     <!-- Settings -->
     <string name="settings_title">Pengaturan</string>
-    <string name="settings_section_account">Akun</string>
     <string name="settings_section_money">Keuangan</string>
     <string name="settings_budgets_hint">Tetapkan batas bulanan untuk kategori</string>
     <string name="settings_recurring_hint">Sewa, gaji, dan hal lain yang berulang</string>
     <string name="settings_section_app">Aplikasi</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_section_about">Tentang</string>
-    <string name="settings_guest">Tamu</string>
-    <string name="settings_google_account">Akun Google</string>
-    <string name="settings_guest_hint">Data Anda tersimpan di perangkat ini dan tidak dicadangkan.</string>
-    <string name="settings_sign_out">Logout</string>
-    <string name="settings_sign_out_hint">Data Anda tetap ada di perangkat ini.</string>
-    <string name="settings_sign_out_guest_hint">Keluar dari mode tamu. Data Anda tetap ada di perangkat ini.</string>
     <string name="settings_language">Bahasa</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_light">Terang</string>
@@ -408,9 +366,6 @@
     <string name="settings_privacy">Privasi</string>
     <string name="settings_privacy_hint">Apa yang dilakukan aplikasi dengan data Anda</string>
     <string name="settings_version">Versi %1$s (%2$d)</string>
-    <string name="sign_out_title">Logout?</string>
-    <string name="sign_out_message">Data Anda tetap ada di perangkat ini dan akan muncul lagi saat Anda login kembali.</string>
-    <string name="sign_out_failed">Tidak dapat logout. Coba lagi.</string>
 
     <!-- Backups on Google Drive -->
     <string name="backup_message">Cadangan disimpan di folder aplikasi pribadi di Google Drive Anda. Hanya %1$d cadangan terbaru dari perangkat ini yang dipertahankan.</string>
@@ -430,8 +385,6 @@
     <string name="backup_delete_failed">Tidak dapat menghapus cadangan.</string>
 
     <string name="backup_drive_title">Google Drive</string>
-    <string name="backup_drive_guest">Login dengan Google untuk mencadangkan ke Google Drive Anda sendiri. Sebagai tamu, Anda dapat menyimpan cadangan ke file.</string>
-    <string name="backup_permission_message">Google Drive memerlukan izin Anda sebelum cadangan dapat dibuat.</string>
     <string name="backup_permission_action">Izinkan akses</string>
     <string name="backup_auto_title">Pencadangan otomatis</string>
     <string name="backup_auto_off">Nonaktif</string>
@@ -458,7 +411,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Hapus semua data saya?</string>
-    <string name="delete_data_message">Semua dompet, transaksi, utang, anggaran, transaksi berulang, dan kategori buatan Anda di perangkat ini akan dihapus secara permanen, dan Anda akan logout.</string>
+    <string name="delete_data_message">Semua yang disimpan aplikasi di perangkat ini akan dihapus secara permanen: dompet, transaksi, utang, anggaran, transaksi berulang, dan kategori buatan Anda.</string>
     <string name="delete_data_drive">Hapus juga cadangan saya di Google Drive</string>
     <string name="delete_data_word">HAPUS</string>
     <string name="delete_data_type_word">Ketik %1$s untuk mengonfirmasi</string>
@@ -666,9 +619,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Di perangkat Anda</string>
-    <string name="privacy_device_text">Dompet, transaksi, anggaran, kategori, dan utang Anda, termasuk nama yang Anda tulis di dalamnya, disimpan di perangkat ini, dalam database terenkripsi. Data yang diganti oleh pemulihan dihapus setelah satu minggu. Widget di layar utama menampilkan total saldo Anda, kecuali jika kunci aplikasi aktif. Jika Anda login dengan Google, aplikasi juga menyimpan ID akun, nama, alamat email, dan foto profil Anda untuk membedakan akun dan menampilkan siapa yang sedang login.</string>
+    <string name="privacy_device_text">Dompet, transaksi, anggaran, kategori, dan utang Anda, termasuk nama yang Anda tulis di dalamnya, disimpan di perangkat ini, dalam database terenkripsi. Data yang diganti oleh pemulihan dihapus setelah satu minggu. Widget di layar utama menampilkan total saldo Anda, kecuali jika kunci aplikasi aktif. Aplikasi tidak memiliki akun dan tidak pernah menanyakan nama Anda.</string>
     <string name="privacy_drive_title">Cadangan Google Drive</string>
-    <string name="privacy_drive_text">Cadangan disimpan di folder aplikasi tersembunyi di Google Drive Anda sendiri, saat Anda membuatnya atau jika Anda mengaktifkan pencadangan otomatis. Aplikasi tidak dapat melihat file Anda yang lain di sana, dan tidak ada orang lain yang dapat melihat cadangan Anda.</string>
+    <string name="privacy_drive_text">Hanya jika Anda menghubungkan Google Drive: cadangan disimpan di folder aplikasi tersembunyi di Google Drive Anda sendiri, saat Anda membuatnya atau jika Anda mengaktifkan pencadangan otomatis. Cadangan berisi semua yang Anda masukkan. Google menyimpannya bersama akun Anda. Aplikasi tidak mengenkripsinya, jadi siapa pun yang dapat menggunakan akun Google Anda dapat membacanya. Aplikasi tidak dapat melihat file Anda yang lain di sana. Di perangkat ini, aplikasi mengingat alamat akun yang terhubung, tetapi bukan nama atau foto Anda. Jika Anda memutuskan koneksi, aplikasi melupakan alamat itu. Cadangan tetap ada di Google Drive Anda, begitu pula izin aplikasi. Anda dapat mencabutnya di myaccount.google.com/permissions; setelah itu, Google mungkin menghapus cadangan tersebut.</string>
     <string name="privacy_files_title">File ekspor dan cadangan</string>
     <string name="privacy_files_text">File ekspor CSV atau file cadangan hanya berada di tempat Anda mengirim atau menyimpannya. File ini tidak dienkripsi, jadi simpanlah di tempat yang aman.</string>
     <string name="privacy_rates_title">Kurs</string>
@@ -676,5 +629,5 @@
     <string name="privacy_nothing_title">Tidak ada yang lain</string>
     <string name="privacy_nothing_text">Tidak ada iklan, pelacakan, atau pelaporan error. Data Anda tidak dijual atau dibagikan.</string>
     <string name="privacy_delete_title">Menghapus data Anda</string>
-    <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus data Anda dari perangkat ini dan, jika Anda memilihnya, cadangan Google Drive Anda. Menghapus instalan aplikasi akan menghapus semua yang ada di perangkat.</string>
+    <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus semua yang disimpan aplikasi di perangkat ini. Jika Anda memilihnya, cadangan Google Drive Anda juga dihapus dan izin aplikasi dikembalikan. Menghapus instalan aplikasi akan menghapus semua yang ada di perangkat, tetapi tidak cadangan Google Drive Anda.</string>
 </resources>

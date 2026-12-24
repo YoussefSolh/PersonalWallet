@@ -267,17 +267,6 @@
 
     <issue
         id="GradleDependency"
-        message="A newer version of com.google.android.gms:play-services-auth than 21.2.0 is available: 22.0.0"
-        errorLine1="googleSignIn = &quot;21.2.0&quot;"
-        errorLine2="               ~~~~~~~~">
-        <location
-            file="$HOME/work/PersonalWallet/PersonalWallet/gradle/libs.versions.toml"
-            line="18"
-            column="16"/>
-    </issue>
-
-    <issue
-        id="GradleDependency"
         message="A newer version of androidx.biometric:biometric than 1.1.0 is available: 1.4.0"
         errorLine1="biometric = &quot;1.1.0&quot;"
         errorLine2="            ~~~~~~~">
@@ -564,39 +553,6 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of com.google.auth:google-auth-library-oauth2-http than 1.23.0 is available: 1.61.0"
-        errorLine1="googleAuth = &quot;1.23.0&quot;"
-        errorLine2="             ~~~~~~~~">
-        <location
-            file="$HOME/work/PersonalWallet/PersonalWallet/gradle/libs.versions.toml"
-            line="20"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
-        message="A newer version of com.google.api-client:google-api-client than 2.7.0 is available: 2.9.4"
-        errorLine1="googleApiClient = &quot;2.7.0&quot;"
-        errorLine2="                  ~~~~~~~">
-        <location
-            file="$HOME/work/PersonalWallet/PersonalWallet/gradle/libs.versions.toml"
-            line="21"
-            column="19"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
-        message="A newer version of com.google.api-client:google-api-client-android than 1.32.1 is available: 2.9.4"
-        errorLine1="googleApiClientAndroid = &quot;1.32.1&quot;"
-        errorLine2="                         ~~~~~~~~">
-        <location
-            file="$HOME/work/PersonalWallet/PersonalWallet/gradle/libs.versions.toml"
-            line="22"
-            column="26"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
         message="A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.7.1 is available: 1.13.0"
         errorLine1="kotlinx-serialization = &quot;1.7.1&quot;"
         errorLine2="                        ~~~~~~~">
@@ -611,20 +567,6 @@
         message="The native library `arm64-v8a/libmockkjvmtiagent.so` (from `io.mockk:mockk-agent-android:1.13.8`) is not 16 KB aligned">
         <location
             file="$GRADLE_USER_HOME/caches/8.13/transforms/8fad181bfed486fbaa9e1e8a64ecc2cf/transformed/jetified-mockk-agent-android-1.13.8/jni/arm64-v8a/libmockkjvmtiagent.so"/>
-    </issue>
-
-    <issue
-        id="TrustAllX509TrustManager"
-        message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
-        <location
-            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/com.google.http-client/google-http-client/1.45.0/63eb7643e01797d6aa67c75ae31ffcc6c365db18/google-http-client-1.45.0.jar"/>
-    </issue>
-
-    <issue
-        id="TrustAllX509TrustManager"
-        message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
-        <location
-            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/com.google.http-client/google-http-client/1.45.0/63eb7643e01797d6aa67c75ae31ffcc6c365db18/google-http-client-1.45.0.jar"/>
     </issue>
 
     <issue

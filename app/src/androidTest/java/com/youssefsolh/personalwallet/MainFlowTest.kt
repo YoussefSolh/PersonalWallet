@@ -3,12 +3,10 @@ package com.youssefsolh.personalwallet
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,9 +20,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The main path through the real app with its real encrypted database: start as a guest,
- * create a wallet, add an expense, and find everything again after the screen is rebuilt.
- * Guest mode needs no Google account and no network.
+ * The main path through the real app with its real encrypted database: start for the first time,
+ * create a wallet, add an expense, find everything again after the screen is rebuilt, and delete
+ * it all at the end. None of this needs a Google account or a network.
  */
 @OptIn(ExperimentalTestApi::class)
 @HiltAndroidTest
@@ -48,6 +46,9 @@ class MainFlowTest {
 
     private fun field(@StringRes id: Int): SemanticsMatcher = hasText(text(id)) and hasSetTextAction()
 
+    /** A wallet in the list on Home. */
+    private fun wallet(name: String): SemanticsMatcher = hasContentDescription(name, substring = true)
+
     private fun waitFor(matcher: SemanticsMatcher) = rule.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)
 
     private fun tap(matcher: SemanticsMatcher) {
@@ -61,15 +62,17 @@ class MainFlowTest {
     }
 
     @Test
-    fun aGuestCanCreateAWalletAndSpendFromIt() {
-        tap(button(R.string.login_guest))
+    fun aNewUserCanCreateAWalletAndSpendFromIt() {
+        tap(button(R.string.first_start_begin))
+        // The first wallet is there already
+        waitFor(wallet(text(R.string.first_wallet_name)))
 
         tap(button(R.string.dashboard_add_wallet))
         type(field(R.string.wallet_name_label), "Pocket")
         type(field(R.string.wallet_starting_balance_label), "100")
         rule.onNode(button(R.string.add_wallet_submit)).performScrollTo().performClick()
 
-        tap(hasContentDescription("Pocket", substring = true))
+        tap(wallet("Pocket"))
 
         tap(button(R.string.wallet_add_transaction))
         type(field(R.string.transaction_amount_label), "25.5")
@@ -86,16 +89,18 @@ class MainFlowTest {
         waitFor(hasText("74.50", substring = true))
         waitFor(hasText("25.50", substring = true))
 
-        // Signing out leaves nothing behind that would act on the next session
+        // Deleting everything ends on the first screen, as if the app had just been installed
         tap(button(R.string.action_back))
         tap(button(R.string.nav_settings))
-        waitFor(button(R.string.settings_sign_out))
-        rule.onNode(button(R.string.settings_sign_out)).performScrollTo().performClick()
-        tap(button(R.string.settings_sign_out) and hasAnyAncestor(isDialog()))
-        tap(button(R.string.login_guest))
-        waitFor(hasContentDescription("Pocket", substring = true))
-        tap(button(R.string.nav_settings))
-        waitFor(button(R.string.settings_sign_out))
+        waitFor(button(R.string.settings_delete_data))
+        rule.onNode(button(R.string.settings_delete_data)).performScrollTo().performClick()
+        val word = text(R.string.delete_data_word)
+        type(hasText(rule.activity.getString(R.string.delete_data_type_word, word)) and hasSetTextAction(), word)
+        tap(button(R.string.delete_data_confirm))
+
+        tap(button(R.string.first_start_begin))
+        waitFor(wallet(text(R.string.first_wallet_name)))
+        rule.onNode(wallet("Pocket")).assertDoesNotExist()
     }
 
     private companion object {

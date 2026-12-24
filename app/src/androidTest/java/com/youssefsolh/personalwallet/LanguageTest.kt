@@ -39,7 +39,7 @@ class LanguageTest {
 
     @Test
     fun choosingALanguageChangesTheAppAndCanBeTakenBack() {
-        // The sign-in screen, or Home when another test has signed in before
+        // On the first screen, or on Home when another test has set the app up before
         val english = hasText("Personal Wallet")
         rule.waitUntilAtLeastOneExists(english, TIMEOUT_MS)
 

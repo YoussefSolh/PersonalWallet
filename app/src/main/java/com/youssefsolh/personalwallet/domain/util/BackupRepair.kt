@@ -48,9 +48,15 @@ fun BackupData.withOpeningBalances(): BackupData {
     return copy(wallets = wallets.map { it.copy(openingBalance = it.balance - (changes[it.id] ?: BigDecimal.ZERO)) })
 }
 
+/** Fills in how many decimals each currency is written with, for backups made before that was stored. */
+fun BackupData.withCurrencyDecimals(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_DECIMALS) return this
+    return copy(currencies = currencies.map { it.copy(decimals = CurrencyDecimals.of(it.code)) })
+}
+
 /**
- * The same data under new ids, for when another account on the device already holds rows
- * with the old ones. Built-in categories are shared by every account and keep theirs.
+ * The same data under new ids, for when that of another owner on the device already holds rows
+ * with the old ones. Built-in categories belong to nobody and keep theirs.
  */
 fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString() }): BackupData {
     val walletIds = wallets.associate { it.id to newId() }

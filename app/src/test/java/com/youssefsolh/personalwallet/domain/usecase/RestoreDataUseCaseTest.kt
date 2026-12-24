@@ -255,7 +255,7 @@ class RestoreDataUseCaseTest {
     }
 
     @Test
-    fun `invoke should handle guest user attempting restore`() = runTest {
+    fun `invoke should fail when no Drive is connected`() = runTest {
         // Given
         val fileId = "file123"
         val guestException = Exception("User not signed in")

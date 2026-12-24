@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import dagger.Module
@@ -80,4 +81,7 @@ object DatabaseModule {
 
     @Provides
     fun provideAttachmentDao(database: WalletDatabase): AttachmentDao = database.attachmentDao()
+
+    @Provides
+    fun provideOwnerDao(database: WalletDatabase): OwnerDao = database.ownerDao()
 }

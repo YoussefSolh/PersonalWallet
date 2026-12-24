@@ -24,8 +24,12 @@ interface CurrencyDao {
     @Update
     suspend fun updateCurrency(currency: CurrencyEntity)
 
-    @Query("DELETE FROM currencies WHERE code = :code AND is_system_currency = 0 AND is_default = 0")
+    /** The default currency stays: every total needs one. */
+    @Query("DELETE FROM currencies WHERE code = :code AND is_default = 0")
     suspend fun deleteCurrency(code: String): Int
+
+    @Query("DELETE FROM currencies")
+    suspend fun deleteAll()
 
     /** Wallets, budgets and debts with people that are in this currency. */
     @Query("""

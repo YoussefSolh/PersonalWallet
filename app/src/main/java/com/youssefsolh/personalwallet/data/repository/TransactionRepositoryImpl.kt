@@ -1,6 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
@@ -18,16 +18,16 @@ import javax.inject.Singleton
 @Singleton
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
-    private val currentUserProvider: CurrentUserProvider
+    private val owner: DataOwner
 ) : TransactionRepository {
 
     override suspend fun getAllTransactions(): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getAllTransactions(userId).toDomain()
     }
 
     override suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getTransactionsByWallet(userId, walletId).toDomain()
     }
 
@@ -40,7 +40,7 @@ class TransactionRepositoryImpl @Inject constructor(
         searchQuery: String?,
         limit: Int?
     ): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return searching(searchQuery, limit) { pattern, rows ->
             transactionDao.getTransactionsByWalletFiltered(
                 userId = userId,
@@ -61,7 +61,7 @@ class TransactionRepositoryImpl @Inject constructor(
         searchQuery: String?,
         limit: Int?
     ): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return searching(searchQuery, limit) { pattern, rows ->
             transactionDao.search(
                 userId = userId,
@@ -96,51 +96,51 @@ class TransactionRepositoryImpl @Inject constructor(
     private fun likePattern(text: String): String = "%" + text.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
 
     override suspend fun hasTransactions(walletId: String): Boolean =
-        transactionDao.hasTransactions(currentUserProvider.getCurrentUserId(), walletId)
+        transactionDao.hasTransactions(owner.id(), walletId)
 
     override suspend fun getTransactionById(id: String): Transaction? {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getTransactionById(userId, id)?.toDomain()
     }
 
     override suspend fun insertTransaction(transaction: Transaction) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         transactionDao.insertTransaction(transaction.toEntity(userId))
     }
 
     override suspend fun updateTransaction(transaction: Transaction) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         transactionDao.updateTransaction(transaction.toEntity(userId))
     }
 
     override suspend fun deleteTransaction(id: String) {
-        transactionDao.deleteTransaction(id, currentUserProvider.getCurrentUserId())
+        transactionDao.deleteTransaction(id, owner.id())
     }
 
     override suspend fun getDebtTransactions(): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getDebtTransactions(userId).toDomain()
     }
 
     override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {
-        transactionDao.settleDebt(debtTransactionId, settlementTransactionId, currentUserProvider.getCurrentUserId())
+        transactionDao.settleDebt(debtTransactionId, settlementTransactionId, owner.id())
     }
 
     override suspend fun reopenDebt(debtTransactionId: String) {
-        transactionDao.reopenDebt(debtTransactionId, currentUserProvider.getCurrentUserId())
+        transactionDao.reopenDebt(debtTransactionId, owner.id())
     }
 
     override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? {
-        return transactionDao.findDebtSettledBy(currentUserProvider.getCurrentUserId(), settlementTransactionId)?.toDomain()
+        return transactionDao.findDebtSettledBy(owner.id(), settlementTransactionId)?.toDomain()
     }
 
     override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> {
-        return transactionDao.getIncomeAndExpensesBetween(currentUserProvider.getCurrentUserId(), startDate, endDate)
+        return transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
             .map { it.toDomain() }
     }
 
     override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
-        transactionDao.deleteIncomeAndExpensesForWallet(walletId, currentUserProvider.getCurrentUserId())
+        transactionDao.deleteIncomeAndExpensesForWallet(walletId, owner.id())
     }
 
     /** Off the main thread, where the screens collect: a long history takes a while to convert. */

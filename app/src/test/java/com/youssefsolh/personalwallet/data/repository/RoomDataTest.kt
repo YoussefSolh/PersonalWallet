@@ -4,13 +4,11 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
-import com.youssefsolh.personalwallet.data.remote.auth.AuthService
-import com.youssefsolh.personalwallet.data.remote.drive.DriveService
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Budget
@@ -24,14 +22,11 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,10 +47,8 @@ class RoomDataTest {
         WalletDatabase::class.java
     ).allowMainThreadQueries().build()
 
-    private val session = MutableStateFlow<User?>(user("alex"))
-    private val auth: AuthRepository = mockk()
-    private val users = CurrentUserProvider(auth)
-    private val runner = RoomTransactionRunner(database, users)
+    private val owner: DataOwner = mockk()
+    private val runner = RoomTransactionRunner(database)
     private val times = object : BackupTimeStore {
         val restoredAt = MutableStateFlow<Long?>(null)
         override fun lastBackupTime(userId: String) = MutableStateFlow<Long?>(null)
@@ -65,23 +58,21 @@ class RoomDataTest {
         override suspend fun releaseAutoBackup() = Unit
     }
 
-    private val wallets = WalletRepositoryImpl(database.walletDao(), users)
-    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
+    private val wallets = WalletRepositoryImpl(database.walletDao(), owner)
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
-    private val budgets = BudgetRepositoryImpl(database.budgetDao(), users, runner)
-    private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), users)
-    private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), users, runner)
+    private val budgets = BudgetRepositoryImpl(database.budgetDao(), owner, runner)
+    private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), owner)
+    private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), owner, runner)
     private val userData = UserDataRepositoryImpl(
-        database.walletDao(), database.transactionDao(), database.categoryDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao()
+        database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
     )
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(),
-        userData, mockk<DriveService>(), mockk<AuthService>(), users, runner, times
+        userData, mockk(), mockk(), owner, runner, times
     )
-
-    private fun user(id: String) = User(id = id, email = "", displayName = null, photoUrl = null)
 
     private fun expense(id: String, description: String, time: Long) = Transaction(
         id = id, amount = BigDecimal("1.00"), type = TransactionType.EXPENSE, description = description,
@@ -90,8 +81,7 @@ class RoomDataTest {
 
     @Before
     fun setup() = runBlocking {
-        every { auth.getCurrentUser() } returns session
-        coEvery { auth.getDeviceGuestId() } returns "guest_1"
+        coEvery { owner.id() } returns "alex"
         currencies.insertCurrency(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))
         currencies.insertCurrency(Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.9")))
         wallets.insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal("10.00"), currency = "USD"))
@@ -177,7 +167,7 @@ class RoomDataTest {
             kind = WalletKind.SAVINGS, goalAmount = BigDecimal("900"), goalDate = 5L, isInTotal = false
         )
         wallets.insertWallet(goal)
-        val categories = CategoryRepositoryImpl(database.categoryDao(), users)
+        val categories = CategoryRepositoryImpl(database.categoryDao(), owner)
         categories.insertCategory(Category("food", "Food", "🍎", "#FFFFFF", TransactionType.EXPENSE, isCustom = true))
         categories.insertCategory(Category("fruit", "Fruit", "🍐", "#FFFFFF", TransactionType.EXPENSE, isCustom = true, parentId = "food"))
         transactions.insertTransaction(expense("t", "Pears", 1L).copy(importId = "i", isChecked = true))
@@ -254,28 +244,105 @@ class RoomDataTest {
     }
 
     @Test
-    fun `replaced data goes after a week, also without its account`() = runBlocking {
+    fun `replaced data goes after a week, and only that`() = runBlocking {
         val backup = backups.createBackup().getOrThrow()
         backups.restoreBackup(backup).getOrThrow()
-        session.value = user("sam")
 
         backups.deleteExpiredReplacedData(System.currentTimeMillis())
-        assertThat(userData.ownersStartingWith("replaced_by_restore:")).containsExactly("replaced_by_restore:alex")
+        assertThat(userData.lastChanges().keys).containsExactly("alex", "replaced_by_restore:alex")
 
         backups.deleteExpiredReplacedData(System.currentTimeMillis() + 8L * 24 * 60 * 60 * 1000)
-        assertThat(userData.ownersStartingWith("replaced_by_restore:")).isEmpty()
-        session.value = user("alex")
+        assertThat(userData.lastChanges().keys).containsExactly("alex")
         assertThat(backups.createBackup().getOrThrow().wallets).hasSize(1)
     }
 
     @Test
-    fun `a change belongs to whoever began it`() = runBlocking {
-        runner.runInTransaction {
-            session.value = null
-            wallets.insertWallet(Wallet(id = "w2", name = "Second", balance = BigDecimal.ONE, currency = "USD"))
-        }
-        session.value = user("alex")
-        assertThat(wallets.getWalletById("w2")).isNotNull()
+    fun `data of another account can be saved and deleted without touching the owner's`() = runBlocking {
+        database.walletDao().insertWallet(Wallet(id = "s", name = "Sam's", balance = BigDecimal("3"), currency = "EUR", updatedAt = 7L).toEntity("sam"))
+        database.transactionDao().insertTransaction(expense("st", "Tea", 1L).copy(fromWalletId = "s", updatedAt = 8L).toEntity("sam"))
+        // Not an account: what a restore replaced
+        database.walletDao().insertWallet(Wallet(id = "r", name = "Old", balance = BigDecimal.ONE, currency = "USD").toEntity("replaced_by_restore:sam"))
+
+        val other = backups.otherAccounts().single()
+        assertThat(listOf(other.owner, other.walletCount, other.lastChange)).containsExactly("sam", 1, 8L).inOrder()
+        val saved = backups.createBackupOf("sam").getOrThrow()
+        assertThat(saved.wallets.map { it.id }).containsExactly("s")
+        assertThat(saved.transactions.map { it.id }).containsExactly("st")
+
+        backups.deleteDataOf("sam").getOrThrow()
+
+        assertThat(backups.otherAccounts()).isEmpty()
+        assertThat(userData.lastChanges().keys).containsExactly("alex")
+        assertThat(backups.deleteDataOf("alex").isFailure).isTrue()
+        assertThat(wallets.getAllWallets().first()).hasSize(1)
+    }
+
+    @Test
+    fun `deleting everything leaves nothing of anyone`() = runBlocking {
+        transactions.insertTransaction(expense("t", "Lunch", 1L))
+        database.walletDao().insertWallet(Wallet(id = "s", name = "Sam's", balance = BigDecimal.ONE, currency = "USD").toEntity("sam"))
+        database.attachmentDao().insert(Attachment("a", "gone", "photo.enc", "key", "sum", 7L, createdAt = 1L).toEntity("nobody else"))
+        val food = Category("food", "Food", "🍎", "#FFFFFF", TransactionType.EXPENSE, isDefault = true)
+        database.categoryDao().insertCategory(food.toEntity("default"))
+
+        runner.runInTransaction { userData.deleteEverything() }
+
+        assertThat(userData.lastChanges()).isEmpty()
+        assertThat(currencies.getAllCurrencies().first()).isEmpty()
+        // The built-in categories are part of the app
+        assertThat(database.categoryDao().getCategoryById("alex", "food")).isNotNull()
         Unit
+    }
+
+    @Test
+    fun `restoring into an app that was not set up brings the currencies along`() = runBlocking {
+        runner.runInTransaction { userData.deleteEverything() }
+        val backup = BackupData(
+            wallets = listOf(Wallet(id = "x", name = "Cash", balance = BigDecimal("5.000"), currency = "KWD")),
+            transactions = emptyList(),
+            categories = emptyList(),
+            currencies = listOf(
+                Currency(code = "USD", name = "US Dollar", symbol = "$", exchangeRateToDefault = BigDecimal("3.25")),
+                Currency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", isDefault = true)
+            ),
+            // From before a backup said how many decimals a currency has
+            version = "3"
+        )
+
+        backups.restoreBackup(backup).getOrThrow()
+
+        val default = currencies.getDefaultCurrencySync()
+        assertThat(default?.code).isEqualTo("KWD")
+        assertThat(default?.decimals).isEqualTo(3)
+        assertThat(currencies.getCurrencyByCode("USD")?.exchangeRateToDefault).isEquivalentAccordingToCompareTo(BigDecimal("3.25"))
+        assertThat(wallets.getAllWallets().first().single().currencySymbol).isEqualTo("KD")
+        // There was nothing to bring back
+        assertThat(times.restoredAt.value).isNull()
+    }
+
+    @Test
+    fun `the oldest backups know no currencies, but their wallets do`() = runBlocking {
+        runner.runInTransaction { userData.deleteEverything() }
+        val backup = BackupData(
+            wallets = listOf("EUR", "EUR", "USD").mapIndexed { index, code ->
+                Wallet(id = "x$index", name = "Wallet $index", balance = BigDecimal.ONE, currency = code)
+            },
+            transactions = emptyList(), categories = emptyList(), version = "1"
+        )
+
+        backups.restoreBackup(backup).getOrThrow()
+
+        assertThat(currencies.getDefaultCurrencySync()?.code).isEqualTo("EUR")
+    }
+
+    @Test
+    fun `a new database has the built-in categories and waits for a currency`() = runBlocking {
+        val fresh = WalletDatabase.buildDatabase(ApplicationProvider.getApplicationContext(), name = "new")
+        try {
+            assertThat(fresh.categoryDao().getAllCategories("anyone").first()).isNotEmpty()
+            assertThat(fresh.currencyDao().getAllCurrencies().first()).isEmpty()
+        } finally {
+            fresh.close()
+        }
     }
 }

@@ -1,20 +1,22 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
-import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
+import com.youssefsolh.personalwallet.data.backup.DriveBackupTarget
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
-import com.youssefsolh.personalwallet.domain.model.User
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.usecase.BackupDataUseCase
@@ -24,7 +26,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,19 +47,22 @@ class BackupViewModelTest {
     private val backupDataUseCase: BackupDataUseCase = mockk()
     private val restoreDataUseCase: RestoreDataUseCase = mockk()
     private val backupFiles: BackupFiles = mockk()
+    private val drive: DriveConnection = mockk()
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
-    private val authRepository: AuthRepository = mockk()
+    private val owner: DataOwner = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val autoBackup = MutableStateFlow(AutoBackupSettings())
+    private val address = MutableStateFlow<String?>(ALEX)
 
     private val older = DriveBackupInfo("old", "old.json", timestamp = 1_000, size = 10)
     private val newer = DriveBackupInfo("new", "new.json", timestamp = 2_000, size = 10)
     private val file: Uri = mockk()
     private val backup = BackupData(emptyList(), emptyList(), emptyList(), timestamp = 7L)
+    private val other = OtherAccount("google-2", walletCount = 3, lastChange = 5L)
 
     private val viewModel by lazy {
         BackupViewModel(
-            backupRepository, backupDataUseCase, restoreDataUseCase, backupFiles, scheduler, authRepository, userPreferences
+            backupRepository, backupDataUseCase, restoreDataUseCase, backupFiles, drive, scheduler, owner, userPreferences
         )
     }
     private val state get() = viewModel.uiState.value
@@ -68,37 +72,120 @@ class BackupViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { backupRepository.observeLastBackupTimestamp() } returns flowOf(null)
         every { backupRepository.observeUndoableRestore() } returns flowOf(null)
-        every { userPreferences.autoBackup("u") } returns autoBackup
-        coEvery { userPreferences.setAutoBackup("u", any()) } answers { autoBackup.value = secondArg() }
-        signIn(guest = false)
+        coEvery { backupRepository.otherAccounts() } returns emptyList()
         coEvery { backupRepository.listDriveBackups() } returns Result.success(listOf(older, newer))
+        coEvery { owner.id() } returns "u"
+        every { drive.address } returns address
+        every { userPreferences.autoBackup("u") } returns autoBackup
+        coEvery { scheduler.change(DriveBackupTarget.NAME, any()) } answers {
+            autoBackup.value = secondArg<(AutoBackupSettings) -> AutoBackupSettings>()(autoBackup.value)
+        }
     }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun signIn(guest: Boolean) {
-        every { authRepository.getCurrentUser() } returns
-            flowOf(User(id = "u", email = "alex@example.com", displayName = "Alex", photoUrl = null, isGuest = guest))
-    }
+    private fun failure(error: DomainError) = Result.failure<List<DriveBackupInfo>>(DomainException(error))
 
     @Test
     fun `Drive backups are listed newest first`() = runTest(testDispatcher) {
         viewModel
         advanceUntilIdle()
+        assertThat(state.driveAccount).isEqualTo(ALEX)
         assertThat(state.backups).containsExactly(newer, older).inOrder()
     }
 
     @Test
-    fun `a guest can save and open files, and Drive is left alone`() = runTest(testDispatcher) {
-        signIn(guest = true)
+    fun `without a connected Drive files work, and Google hears nothing`() = runTest(testDispatcher) {
+        address.value = null
         coEvery { backupRepository.createBackup() } returns Result.success(backup)
         coEvery { backupFiles.write(file, backup) } returns Result.success(Unit)
         viewModel.saveToFile(file)
         advanceUntilIdle()
 
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_file_saved))
+        assertThat(state.driveAccount).isNull()
         coVerify(exactly = 0) { backupRepository.listDriveBackups() }
+        coVerify(exactly = 0) { drive.connect() }
+    }
+
+    @Test
+    fun `connecting opens Google's screen once and lists the backups afterwards`() = runTest(testDispatcher) {
+        address.value = null
+        val screen: PendingIntent = mockk()
+        val answer: Intent = mockk()
+        coEvery { drive.connect() } returns screen
+        coEvery { drive.onAnswered(answer) } answers { address.value = ALEX; true }
+
+        viewModel.connectDrive()
+        advanceUntilIdle()
+        assertThat(state.googleScreen).isSameInstanceAs(screen)
+        assertThat(state.message).isNull()
+        viewModel.onGoogleScreenOpened()
+        assertThat(state.googleScreen).isNull()
+
+        viewModel.onGoogleAnswered(answer)
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.drive_connected))
+        assertThat(state.driveAccount).isEqualTo(ALEX)
+        assertThat(state.backups).containsExactly(newer, older).inOrder()
+        // An automatic backup that failed meanwhile is made up for
+        coVerify(exactly = 1) { scheduler.catchUp(DriveBackupTarget.NAME) }
+    }
+
+    @Test
+    fun `closing Google's screen is not an error`() = runTest(testDispatcher) {
+        address.value = null
+        coEvery { drive.onAnswered(null) } returns false
+        viewModel.onGoogleAnswered(null)
+        advanceUntilIdle()
+
+        assertThat(state.message).isNull()
+        assertThat(state.driveAccount).isNull()
+        assertThat(state.job).isNull()
+    }
+
+    @Test
+    fun `when Google wants to be asked again the screen offers it, and that repairs it`() = runTest(testDispatcher) {
+        coEvery { backupRepository.listDriveBackups() } returns failure(DomainError.DRIVE_PERMISSION_NEEDED)
+        viewModel
+        advanceUntilIdle()
+        assertThat(state.needsPermission).isTrue()
+
+        coEvery { backupRepository.listDriveBackups() } returns Result.success(listOf(newer))
+        // Allowed again meanwhile, so there is nothing to ask
+        coEvery { drive.connect() } returns null
+        viewModel.connectDrive()
+        advanceUntilIdle()
+        assertThat(state.needsPermission).isFalse()
+        assertThat(state.backups).containsExactly(newer)
+    }
+
+    @Test
+    fun `a backup that fails for want of permission says so too`() = runTest(testDispatcher) {
+        coEvery { backupDataUseCase() } returns Result.failure(DomainException(DomainError.DRIVE_PERMISSION_NEEDED))
+        viewModel
+        advanceUntilIdle()
+        viewModel.backUpToDrive()
+        advanceUntilIdle()
+
+        assertThat(state.needsPermission).isTrue()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_drive_permission))
+    }
+
+    @Test
+    fun `disconnecting ends automatic backups and forgets the list`() = runTest(testDispatcher) {
+        autoBackup.value = AutoBackupSettings(AutoBackupInterval.DAILY, wifiOnly = false, lastFailed = true)
+        coEvery { drive.disconnect() } answers { address.value = null }
+        viewModel
+        advanceUntilIdle()
+        viewModel.disconnectDrive()
+        advanceUntilIdle()
+
+        assertThat(state.driveAccount).isNull()
+        assertThat(state.backups).isEmpty()
+        assertThat(state.autoBackup).isEqualTo(AutoBackupSettings(AutoBackupInterval.OFF, wifiOnly = false, lastFailed = false))
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.drive_disconnected))
     }
 
     @Test
@@ -111,25 +198,6 @@ class BackupViewModelTest {
         coVerify(exactly = 1) { backupDataUseCase() }
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_created))
         assertThat(state.job).isNull()
-    }
-
-    @Test
-    fun `when Drive wants permission the screen gets Google's request for it`() = runTest(testDispatcher) {
-        val request: Intent = mockk()
-        val error: UserRecoverableAuthIOException = mockk(relaxed = true) {
-            every { intent } returns request
-            every { cause } returns null
-        }
-        coEvery { backupRepository.listDriveBackups() } returns Result.failure(error)
-        viewModel
-        advanceUntilIdle()
-        assertThat(state.permissionRequest).isEqualTo(request)
-
-        coEvery { backupRepository.listDriveBackups() } returns Result.success(listOf(newer))
-        viewModel.loadDriveBackups()
-        advanceUntilIdle()
-        assertThat(state.permissionRequest).isNull()
-        assertThat(state.backups).containsExactly(newer)
     }
 
     @Test
@@ -154,24 +222,39 @@ class BackupViewModelTest {
     }
 
     @Test
+    fun `where there is no data yet a file is restored right away`() = runTest(testDispatcher) {
+        coEvery { backupFiles.read(file) } returns Result.success(backup)
+        coEvery { backupRepository.restoreBackup(backup) } returns Result.success(Unit)
+        viewModel.restoreFromFile(file)
+        advanceUntilIdle()
+        assertThat(state.isRestored).isTrue()
+        assertThat(state.pickedFile).isNull()
+    }
+
+    @Test
     fun `a file that is something else is refused in plain words`() = runTest(testDispatcher) {
         coEvery { backupFiles.read(file) } returns Result.failure(DomainException(DomainError.NOT_A_BACKUP_FILE))
         viewModel.openFile(file)
         advanceUntilIdle()
-
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_not_a_backup_file))
         assertThat(state.pickedFile).isNull()
+
+        viewModel.clearMessage()
+        viewModel.restoreFromFile(file)
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_not_a_backup_file))
+        assertThat(state.isRestored).isFalse()
     }
 
     @Test
     fun `a change to automatic backups is stored and scheduled`() = runTest(testDispatcher) {
         autoBackup.value = AutoBackupSettings(lastFailed = true)
         viewModel.setAutoBackupInterval(AutoBackupInterval.WEEKLY)
+        viewModel.setAutoBackupWifiOnly(false)
         advanceUntilIdle()
 
-        val expected = AutoBackupSettings(AutoBackupInterval.WEEKLY, wifiOnly = true, lastFailed = false)
-        assertThat(state.autoBackup).isEqualTo(expected)
-        verify { scheduler.apply(expected) }
+        assertThat(state.autoBackup).isEqualTo(AutoBackupSettings(AutoBackupInterval.WEEKLY, wifiOnly = false, lastFailed = false))
+        coVerify(exactly = 2) { scheduler.change(DriveBackupTarget.NAME, any()) }
     }
 
     @Test
@@ -194,5 +277,33 @@ class BackupViewModelTest {
         advanceUntilIdle()
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_deleted))
         assertThat(state.backups).containsExactly(newer)
+    }
+
+    @Test
+    fun `data of another account can be saved to a file and deleted`() = runTest(testDispatcher) {
+        coEvery { backupRepository.otherAccounts() } returns listOf(other)
+        coEvery { backupRepository.createBackupOf("google-2") } returns Result.success(backup)
+        coEvery { backupFiles.write(file, backup) } returns Result.success(Unit)
+        viewModel
+        advanceUntilIdle()
+        assertThat(state.otherAccounts).containsExactly(other)
+
+        viewModel.saveOtherToFile(file, "google-2")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_file_saved))
+        assertThat(state.otherAccounts).containsExactly(other)
+
+        coEvery { backupRepository.deleteDataOf("google-2") } answers {
+            coEvery { backupRepository.otherAccounts() } returns emptyList()
+            Result.success(Unit)
+        }
+        viewModel.deleteOtherData("google-2")
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.other_data_deleted))
+        assertThat(state.otherAccounts).isEmpty()
+    }
+
+    private companion object {
+        const val ALEX = "alex@example.com"
     }
 }

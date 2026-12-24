@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,7 +38,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
-import com.youssefsolh.personalwallet.presentation.ui.common.MoveDataDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -59,8 +57,7 @@ fun DashboardScreen(
         onOpenWallet = onOpenWallet,
         onAddWallet = onAddWallet,
         onRetry = viewModel::refresh,
-        onOpenTransactions = onOpenTransactions,
-        onMoveDataAnswered = viewModel::onMoveDataAnswered
+        onOpenTransactions = onOpenTransactions
     )
 }
 
@@ -72,20 +69,8 @@ fun DashboardContent(
     onOpenWallet: (String) -> Unit,
     onAddWallet: () -> Unit,
     onRetry: () -> Unit,
-    onOpenTransactions: () -> Unit = {},
-    onMoveDataAnswered: (move: Boolean) -> Unit = {}
+    onOpenTransactions: () -> Unit = {}
 ) {
-    state.moveDataQuestion?.let { question ->
-        MoveDataDialog(
-            walletCount = question.walletCount,
-            email = question.email,
-            isMoving = question.isMoving,
-            error = question.error,
-            onMove = { onMoveDataAnswered(true) },
-            onKeepSeparate = { onMoveDataAnswered(false) }
-        )
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.app_name)) })
@@ -143,20 +128,6 @@ fun DashboardContent(
 @Composable
 private fun DashboardHeader(state: WalletListUiState) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        val user = state.currentUser
-        if (user != null) {
-            val name = if (user.isGuest) {
-                stringResource(R.string.dashboard_guest_name)
-            } else {
-                user.displayName?.takeIf { it.isNotBlank() } ?: user.email
-            }
-            Text(
-                text = stringResource(R.string.dashboard_welcome, name),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() }
-            )
-        }
-
         val symbol = state.defaultCurrency?.symbol.orEmpty()
         val total = formatMoney(state.totalBalance, symbol)
         Card(

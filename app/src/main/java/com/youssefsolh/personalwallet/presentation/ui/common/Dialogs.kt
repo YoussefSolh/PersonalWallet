@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -13,7 +12,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -72,41 +70,5 @@ fun InlineError(error: UiText, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.error,
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    )
-}
-
-/**
- * Asks whether the wallets created on this device without an account should move to the
- * signed-in one. It has to be answered, so a tap outside does not close it.
- */
-@Composable
-fun MoveDataDialog(
-    walletCount: Int,
-    email: String,
-    onMove: () -> Unit,
-    onKeepSeparate: () -> Unit,
-    isMoving: Boolean = false,
-    error: UiText? = null
-) {
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.move_data_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(pluralStringResource(R.plurals.move_data_message, walletCount, walletCount, email))
-                if (error != null) InlineError(error)
-                if (isMoving) ProgressRow(stringResource(R.string.move_data_progress))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onMove, enabled = !isMoving) {
-                Text(stringResource(if (error != null) R.string.action_retry else R.string.move_data_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onKeepSeparate, enabled = !isMoving) {
-                Text(stringResource(R.string.move_data_keep))
-            }
-        }
     )
 }

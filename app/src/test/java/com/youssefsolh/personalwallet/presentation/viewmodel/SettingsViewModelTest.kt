@@ -3,17 +3,17 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.model.User
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.DriveAccount
 import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
-import com.youssefsolh.personalwallet.domain.usecase.SignOutUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -42,22 +42,20 @@ class SettingsViewModelTest {
     fun resetMainDispatcher() = Dispatchers.resetMain()
 
     private val backupRepository: BackupRepository = mockk()
-    private val signOutUseCase: SignOutUseCase = mockk()
     private val deleteAllUserDataUseCase: DeleteAllUserDataUseCase = mockk()
-    private val authRepository: AuthRepository = mockk()
+    private val driveAccount: DriveAccount = mockk()
+    private val owner: DataOwner = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
 
-    private val user = MutableStateFlow<User?>(
-        User(id = "google-1", email = "alex@example.com", displayName = "Alex", photoUrl = null)
-    )
+    private val address = MutableStateFlow<String?>(null)
 
     private val viewModel by lazy {
         SettingsViewModel(
             backupRepository,
-            signOutUseCase,
             deleteAllUserDataUseCase,
-            authRepository,
+            driveAccount,
+            owner,
             currencyRepository,
             userPreferences
         )
@@ -72,50 +70,65 @@ class SettingsViewModelTest {
         every { userPreferences.appLockEnabled } returns flowOf(false)
         every { currencyRepository.getDefaultCurrency() } returns
             flowOf(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))
-        every { authRepository.getCurrentUser() } returns user
+        every { driveAccount.address } returns address
+        coEvery { owner.id() } returns "guest_1"
     }
 
     @Test
-    fun `it shows the account, and keeps showing it while signing out`() = runTest(testDispatcher) {
+    fun `it shows what is set, and whether a Drive is connected`() = runTest(testDispatcher) {
+        every { userPreferences.autoBackup("guest_1") } returns flowOf(AutoBackupSettings(lastFailed = true))
         viewModel
         advanceUntilIdle()
-        assertThat(state.isGuest).isFalse()
-        assertThat(state.accountEmail).isEqualTo("alex@example.com")
         assertThat(state.themeMode).isEqualTo(ThemeMode.DARK)
         assertThat(state.defaultCurrency).isEqualTo("USD")
+        assertThat(state.autoBackupFailed).isTrue()
+        assertThat(state.isDriveConnected).isFalse()
 
-        user.value = null
+        address.value = "alex@example.com"
         advanceUntilIdle()
-        assertThat(state.accountEmail).isEqualTo("alex@example.com")
+        assertThat(state.isDriveConnected).isTrue()
     }
 
     @Test
     fun `failures are explained without exception text`() = runTest(testDispatcher) {
-        coEvery { signOutUseCase() } returns Result.failure(IllegalStateException("secret detail"))
         coEvery { deleteAllUserDataUseCase(true) } returns Result.failure(UnknownHostException("host"))
+        coEvery { deleteAllUserDataUseCase(false) } returns Result.failure(IllegalStateException("secret detail"))
         viewModel
         advanceUntilIdle()
-
-        viewModel.signOut()
-        advanceUntilIdle()
-        assertThat(state.message).isEqualTo(UiText.Resource(R.string.sign_out_failed))
-        assertThat(state.isSignedOut).isFalse()
 
         viewModel.deleteAllData(true)
         advanceUntilIdle()
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_network))
         assertThat(state.isDeletingData).isFalse()
-        assertThat(state.isSignedOut).isFalse()
+        assertThat(state.deletion).isNull()
+
+        viewModel.deleteAllData(false)
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.delete_data_failed))
     }
 
     @Test
-    fun `deleting everything ends the session`() = runTest(testDispatcher) {
-        coEvery { deleteAllUserDataUseCase(false) } returns Result.success(Unit)
+    fun `when everything is deleted the app starts from the beginning, and only once`() = runTest(testDispatcher) {
+        coEvery { deleteAllUserDataUseCase(false) } returns Result.success(true)
         viewModel
         advanceUntilIdle()
         viewModel.deleteAllData(false)
+        viewModel.deleteAllData(false)
         advanceUntilIdle()
+        assertThat(state.deletion).isEqualTo(DataDeletion.DONE)
 
-        assertThat(state.isSignedOut).isTrue()
+        viewModel.deleteAllData(false)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { deleteAllUserDataUseCase(false) }
+    }
+
+    @Test
+    fun `a permission that is left in the Google account is mentioned first`() = runTest(testDispatcher) {
+        coEvery { deleteAllUserDataUseCase(true) } returns Result.success(false)
+        viewModel
+        advanceUntilIdle()
+        viewModel.deleteAllData(true)
+        advanceUntilIdle()
+        assertThat(state.deletion).isEqualTo(DataDeletion.DONE_BUT_PERMISSION_LEFT)
     }
 }

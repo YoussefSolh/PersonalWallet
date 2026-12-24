@@ -15,10 +15,7 @@ room = "2.6.1"
 lifecycle = "2.8.5"
 navigation = "2.8.0"
 coroutines = "1.8.1"
-googleSignIn = "21.2.0"
-googleDrive = "v3-rev20240521-2.0.0"
-googleApiClient = "2.7.0"
-googleApiClientAndroid = "2.7.0"
+playServicesAuth = "22.0.0"
 biometric = "1.1.0"
 security = "1.1.0-alpha06"
 kotlinx-serialization = "1.7.1"
@@ -68,13 +65,8 @@ navigation-compose = { group = "androidx.navigation", name = "navigation-compose
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 
-# Google Sign-In
-playservices-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "googleSignIn" }
-
-# Google Drive
-google-drive = { group = "com.google.apis", name = "google-api-services-drive", version.ref = "googleDrive" }
-google-api-client = { group = "com.google.api-client", name = "google-api-client", version.ref = "googleApiClient" }
-google-api-client-android = { group = "com.google.api-client", name = "google-api-client-android", version.ref = "googleApiClientAndroid" }
+# Permission for the app's folder in Google Drive
+playservices-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 
 # Security
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }

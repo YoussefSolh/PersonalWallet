@@ -17,6 +17,7 @@ import android.util.Log
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.AttachmentEntity
@@ -54,6 +55,7 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun recurringTransactionDao(): RecurringTransactionDao
     abstract fun personDebtDao(): PersonDebtDao
     abstract fun attachmentDao(): AttachmentDao
+    abstract fun ownerDao(): OwnerDao
 
     companion object {
         private const val TAG = "WalletDatabase"
@@ -107,23 +109,8 @@ abstract class WalletDatabase : RoomDatabase() {
                                 categoryCount++
                             }
 
+                            // No currency: the user chooses the first one, see SetUpUseCase
                             Log.i(TAG, "onCreate: Successfully inserted $categoryCount default categories")
-
-                            // Insert default currencies on database creation
-                            // USD as system currency (cannot be deleted, is default)
-                            db.execSQL("""
-                                INSERT OR IGNORE INTO currencies
-                                (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update, decimals)
-                                VALUES ('USD', 'US Dollar', '$', '1.0', 1, 1, 0, $timestamp, $timestamp, $timestamp, 2)
-                            """)
-                            // EUR as regular currency (can be deleted)
-                            db.execSQL("""
-                                INSERT OR IGNORE INTO currencies
-                                (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update, decimals)
-                                VALUES ('EUR', 'Euro', '€', '0.92', 0, 0, 0, $timestamp, $timestamp, $timestamp, 2)
-                            """)
-
-                            Log.i(TAG, "onCreate: Successfully inserted default currencies (USD, EUR)")
                         } catch (e: Exception) {
                             Log.e(TAG, "onCreate FAILED: ${e.message}", e)
                             throw e

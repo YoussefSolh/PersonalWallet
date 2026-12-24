@@ -17,6 +17,8 @@ import javax.inject.Inject
  * is worth r units of the old one, every rate is divided by r, so conversions between any
  * two currencies give the same result as before. Stored transactions keep the default
  * currency they were recorded with; reports convert at current rates.
+ *
+ * The first default currency of a new app comes from [SetUpUseCase] or from a restored backup.
  */
 class SetDefaultCurrencyUseCase @Inject constructor(
     private val currencyRepository: CurrencyRepository,

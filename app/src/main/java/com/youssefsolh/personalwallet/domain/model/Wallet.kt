@@ -16,6 +16,7 @@ data class Wallet(
     val id: String,
     val name: String,
     val balance: @Serializable(with = BigDecimalSerializer::class) BigDecimal,
+    /** The default is only for backups of the first versions, which left the US dollar out. */
     val currency: String = "USD",
     val currencySymbol: String = "$",
     val createdAt: Long = System.currentTimeMillis(),

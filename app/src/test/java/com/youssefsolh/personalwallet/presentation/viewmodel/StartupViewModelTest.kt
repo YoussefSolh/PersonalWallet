@@ -1,27 +1,24 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import com.google.common.truth.Truth.assertThat
-import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
-import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
-import com.youssefsolh.personalwallet.domain.model.User
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import dagger.Lazy
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -38,8 +35,8 @@ import org.junit.Test
 class StartupViewModelTest {
 
     private val database: Lazy<WalletDatabase> = mockk()
-    private val session = MutableStateFlow<User?>(null)
-    private val auth: AuthRepository = mockk()
+    private val owner: DataOwner = mockk()
+    private val setUp: SetUpUseCase = mockk()
     private val addDue: AddDueTransactionsUseCase = mockk()
     private val backups: BackupRepository = mockk(relaxed = true)
     private val updateRates: UpdateExchangeRatesUseCase = mockk()
@@ -47,20 +44,15 @@ class StartupViewModelTest {
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val chores = ChoreSignal()
 
-    private val alex = User(id = "alex", email = "", displayName = null, photoUrl = null)
-    private val weekly = AutoBackupSettings(AutoBackupInterval.WEEKLY)
-
     @Before
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { database.get() } returns mockk()
-        every { auth.getCurrentUser() } returns session
-        coEvery { auth.restoreSession() } answers { session.value }
+        coEvery { owner.id() } returns "guest_1"
+        coEvery { setUp.isNeeded() } returns false
         coEvery { addDue(any()) } returns Result.success(0)
         every { preferences.autoRates } returns flowOf(false)
         every { preferences.ratesTriedAt } returns flowOf(null)
-        every { preferences.autoBackup(any()) } returns flowOf(AutoBackupSettings())
-        every { preferences.autoBackup("alex") } returns flowOf(weekly)
     }
 
     @After
@@ -68,45 +60,57 @@ class StartupViewModelTest {
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, auth, addDue, backups, updateRates, preferences, scheduler, mockk(relaxed = true), chores, mockk(relaxed = true)
+            database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, mockk(relaxed = true), chores, mockk(relaxed = true)
         )
         runBlocking { withTimeout(WAIT) { viewModel.state.first { it != StartupState.Loading } } }
         return viewModel
     }
 
     @Test
-    fun `a database that can not be opened is reported, and nothing else runs`() {
-        every { database.get() } throws IllegalStateException("file is not a database")
-        session.value = alex
-        assertThat(start().state.value).isEqualTo(StartupState.Failed)
-        coVerify(exactly = 0) { addDue(any()) }
+    fun `whose data it is, is settled before any screen is shown`() {
+        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
+        coVerifyOrder {
+            database.get()
+            owner.id()
+            setUp.isNeeded()
+        }
     }
 
     @Test
-    fun `chores run for whoever is signed in, and each time the app is shown`() {
-        val viewModel = start()
-        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(signedIn = false))
-        coVerify(exactly = 0) { addDue(any()) }
+    fun `an app that was not set up yet begins on its first screen`() {
+        coEvery { setUp.isNeeded() } returns true
+        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = true))
+    }
 
-        session.value = alex
+    @Test
+    fun `a database that can not be opened is reported, and nothing else runs`() {
+        every { database.get() } throws IllegalStateException("file is not a database")
+        assertThat(start().state.value).isEqualTo(StartupState.Failed)
+        coVerify(exactly = 0) { owner.id() }
+        coVerify(exactly = 0) { addDue(any()) }
+        coVerify(exactly = 0) { scheduler.scheduleAll() }
+    }
+
+    @Test
+    fun `chores run at the start and each time the app is shown again`() {
+        val viewModel = start()
         coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
         viewModel.onAppShown()
         coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
     }
 
     @Test
-    fun `automatic backups follow the account`() {
-        session.value = alex
-        start()
-        verify(timeout = WAIT) { scheduler.apply(weekly) }
-        session.value = null
-        verify(timeout = WAIT) { scheduler.apply(AutoBackupSettings()) }
+    fun `automatic backups are scheduled once, and a failure there stops nothing`() {
+        coEvery { scheduler.scheduleAll() } throws IllegalStateException("no work manager")
+        val viewModel = start()
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        coVerify(exactly = 1) { scheduler.scheduleAll() }
     }
 
     @Test
     fun `screens are told when something was added`() {
         coEvery { addDue(any()) } returns Result.success(1)
-        session.value = alex
         start()
         runBlocking { withTimeout(WAIT) { chores.finished.first { it == 1 } } }
     }
@@ -115,7 +119,6 @@ class StartupViewModelTest {
     fun `without a rate for the default currency the service is not asked again right away`() {
         every { preferences.autoRates } returns flowOf(true)
         coEvery { updateRates(any()) } returns Result.failure(DomainException(DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE))
-        session.value = alex
         start()
         coVerify(timeout = WAIT) { preferences.setRatesTriedAt(any()) }
         coVerify(exactly = 0) { preferences.setRatesUpdatedAt(any()) }

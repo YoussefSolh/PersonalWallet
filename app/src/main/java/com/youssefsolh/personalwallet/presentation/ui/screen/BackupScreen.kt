@@ -1,8 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import android.app.Activity
+import android.app.PendingIntent
+import android.content.Intent
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -37,13 +39,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +61,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
+import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -64,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
@@ -79,13 +86,17 @@ class BackupActions(
     val onRestore: (fileId: String) -> Unit = {},
     val onDelete: (fileId: String) -> Unit = {},
     val onReload: () -> Unit = {},
-    val onAllowAccess: () -> Unit = {},
+    /** Also when Google wants to be asked for the permission again. */
+    val onConnectDrive: () -> Unit = {},
+    val onDisconnectDrive: () -> Unit = {},
     val onIntervalSelected: (AutoBackupInterval) -> Unit = {},
     val onWifiOnlyChanged: (Boolean) -> Unit = {},
     val onSaveToFile: () -> Unit = {},
     val onOpenFile: () -> Unit = {},
     val onPickedFileAnswered: (restore: Boolean) -> Unit = {},
     val onUndoRestore: () -> Unit = {},
+    val onSaveOtherData: (owner: String) -> Unit = {},
+    val onDeleteOtherData: (owner: String) -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
@@ -100,9 +111,15 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
     val openFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) viewModel.openFile(uri) }
-    val allowAccess = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result -> if (result.resultCode == Activity.RESULT_OK) viewModel.loadDriveBackups() }
+    // Kept with the screen: the phone may close the app while the file picker is open
+    var savedOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    val saveOtherData = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(BackupFiles.MIME_TYPE)
+    ) { uri ->
+        val owner = savedOwner
+        if (uri != null && owner != null) viewModel.saveOtherToFile(uri, owner)
+    }
+    GoogleScreenEffect(state.googleScreen, viewModel::onGoogleScreenOpened, viewModel::onGoogleAnswered)
 
     BackupContent(
         state = state,
@@ -112,27 +129,47 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
             onRestore = viewModel::restoreFromDrive,
             onDelete = viewModel::deleteDriveBackup,
             onReload = viewModel::loadDriveBackups,
-            onAllowAccess = { state.permissionRequest?.let { leaving { allowAccess.launch(it) } } },
+            onConnectDrive = viewModel::connectDrive,
+            onDisconnectDrive = viewModel::disconnectDrive,
             onIntervalSelected = viewModel::setAutoBackupInterval,
             onWifiOnlyChanged = viewModel::setAutoBackupWifiOnly,
             onSaveToFile = { leaving { saveFile.launch(backupFileName(System.currentTimeMillis())) } },
             onOpenFile = { leaving { openFile.launch(arrayOf("*/*")) } },
             onPickedFileAnswered = viewModel::onPickedFileAnswered,
             onUndoRestore = viewModel::undoRestore,
+            onSaveOtherData = { owner ->
+                savedOwner = owner
+                leaving { saveOtherData.launch(backupFileName(System.currentTimeMillis(), "other-account-")) }
+            },
+            onDeleteOtherData = viewModel::deleteOtherData,
             onMessageShown = viewModel::clearMessage
         )
     )
 }
 
 /** Opens a screen of the system that comes back with an answer, without locking the app meanwhile. */
-private fun leaving(open: () -> Unit) {
+internal fun leaving(open: () -> Unit) {
     AppLock.expectReturn()
     open()
 }
 
+/** Opens the screen on which Google asks for permission, when there is one, and passes its answer on. */
+@Composable
+internal fun GoogleScreenEffect(screen: PendingIntent?, onOpened: () -> Unit, onAnswered: (Intent?) -> Unit) {
+    val currentOnOpened by rememberUpdatedState(onOpened)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        onAnswered(result.data)
+    }
+    LaunchedEffect(screen) {
+        if (screen == null) return@LaunchedEffect
+        leaving { launcher.launch(IntentSenderRequest.Builder(screen).build()) }
+        currentOnOpened()
+    }
+}
+
 /** The same in every language, so the files sort by date. */
-private fun backupFileName(now: Long): String =
-    "personal-wallet-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + ".json"
+private fun backupFileName(now: Long, what: String = ""): String =
+    "personal-wallet-" + what + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + ".json"
 
 /** The backup screen, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -141,6 +178,7 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var confirmingUndo by rememberSaveable { mutableStateOf(false) }
+    var deletingOwner by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
@@ -189,6 +227,15 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.backup_file_restore)) }
             }
+
+            state.otherAccounts.forEach { account ->
+                OtherAccountCard(
+                    account = account,
+                    enabled = state.job == null,
+                    onSave = { actions.onSaveOtherData(account.owner) },
+                    onDelete = { deletingOwner = account.owner }
+                )
+            }
         }
     }
 
@@ -203,6 +250,19 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
                 actions.onUndoRestore()
             },
             onDismiss = { confirmingUndo = false }
+        )
+    }
+    deletingOwner?.let { owner ->
+        ConfirmDialog(
+            title = stringResource(R.string.other_data_delete_title),
+            message = stringResource(R.string.other_data_delete_message),
+            confirmLabel = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = {
+                deletingOwner = null
+                actions.onDeleteOtherData(owner)
+            },
+            onDismiss = { deletingOwner = null }
         )
     }
     state.pickedFile?.let { file ->
@@ -224,16 +284,19 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
 }
 
 @StringRes
-private fun BackupJob.progressRes(): Int = when (this) {
+internal fun BackupJob.progressRes(): Int = when (this) {
+    BackupJob.CONNECTING -> R.string.drive_connecting
+    BackupJob.DISCONNECTING -> R.string.drive_disconnecting
     BackupJob.BACKING_UP -> R.string.backup_progress
     BackupJob.RESTORING, BackupJob.UNDOING -> R.string.restore_progress
     BackupJob.DELETING -> R.string.backup_delete_progress
     BackupJob.SAVING_FILE -> R.string.state_saving
     BackupJob.READING_FILE -> R.string.state_loading
+    BackupJob.DELETING_DATA -> R.string.delete_data_progress
 }
 
 @Composable
-private fun BackupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun BackupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeading(title)
@@ -242,31 +305,83 @@ private fun BackupCard(title: String, content: @Composable ColumnScope.() -> Uni
     }
 }
 
+/** The data an earlier version of the app left of another account. */
+@Composable
+private fun OtherAccountCard(account: OtherAccount, enabled: Boolean, onSave: () -> Unit, onDelete: () -> Unit) {
+    BackupCard(stringResource(R.string.other_data_title)) {
+        Text(stringResource(R.string.other_data_message, account.walletCount, formatDate(account.lastChange)))
+        OutlinedButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.other_data_save))
+        }
+        TextButton(onClick = onDelete, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.other_data_delete),
+                color = if (enabled) MaterialTheme.colorScheme.error else Color.Unspecified
+            )
+        }
+    }
+}
+
 @Composable
 private fun DriveCard(state: BackupUiState, actions: BackupActions) {
     BackupCard(stringResource(R.string.backup_drive_title)) {
-        if (state.isGuest) {
-            Text(stringResource(R.string.backup_drive_guest))
+        if (state.driveAccount == null) {
+            if (state.autoBackup.interval != AutoBackupInterval.OFF) {
+                Text(stringResource(R.string.drive_auto_stopped), color = MaterialTheme.colorScheme.error)
+            }
+            Text(stringResource(R.string.drive_connect_message))
+            Button(onClick = actions.onConnectDrive, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.drive_connect))
+            }
             return@BackupCard
         }
-        Text(stringResource(R.string.backup_message, BackupRepository.KEEP_BACKUPS))
-        Text(
-            text = state.lastBackup?.let { stringResource(R.string.settings_backup_last, formatDateTime(it)) }
-                ?: stringResource(R.string.settings_backup_none),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (state.permissionRequest != null) {
-            Text(stringResource(R.string.backup_permission_message), color = MaterialTheme.colorScheme.error)
-            OutlinedButton(onClick = actions.onAllowAccess) { Text(stringResource(R.string.backup_permission_action)) }
-        }
-        Button(onClick = actions.onBackUp, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.backup_now))
-        }
-        HorizontalDivider()
-        AutoBackupChoice(state.autoBackup, state.isAutoBackupHeld, actions)
-        HorizontalDivider()
-        DriveBackupList(state, actions)
+        ConnectedDrive(state, state.driveAccount, actions)
     }
+}
+
+@Composable
+private fun ConnectedDrive(state: BackupUiState, account: String, actions: BackupActions) {
+    var disconnecting by rememberSaveable { mutableStateOf(false) }
+
+    Text(stringResource(R.string.backup_message, BackupRepository.KEEP_BACKUPS))
+    Text(text = stringResource(R.string.drive_account, account), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+        text = state.lastBackup?.let { stringResource(R.string.settings_backup_last, formatDateTime(it)) }
+            ?: stringResource(R.string.settings_backup_none),
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    if (state.needsPermission) DrivePermission(enabled = state.job == null, onAllow = actions.onConnectDrive)
+    Button(onClick = actions.onBackUp, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.backup_now))
+    }
+    HorizontalDivider()
+    AutoBackupChoice(state.autoBackup, state.isAutoBackupHeld, actions)
+    HorizontalDivider()
+    DriveBackupList(state, actions)
+    HorizontalDivider()
+    TextButton(onClick = { disconnecting = true }, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.drive_disconnect))
+    }
+
+    if (disconnecting) {
+        ConfirmDialog(
+            title = stringResource(R.string.drive_disconnect_title),
+            message = stringResource(R.string.drive_disconnect_message),
+            confirmLabel = stringResource(R.string.drive_disconnect),
+            onConfirm = {
+                disconnecting = false
+                actions.onDisconnectDrive()
+            },
+            onDismiss = { disconnecting = false }
+        )
+    }
+}
+
+/** Google wants the user to allow access again, after a long time or because the user took it away. */
+@Composable
+internal fun DrivePermission(enabled: Boolean, onAllow: () -> Unit) {
+    Text(stringResource(R.string.drive_permission_message), color = MaterialTheme.colorScheme.error)
+    OutlinedButton(onClick = onAllow, enabled = enabled) { Text(stringResource(R.string.backup_permission_action)) }
 }
 
 @Composable
@@ -339,7 +454,7 @@ private fun DriveBackupList(state: BackupUiState, actions: BackupActions) {
         // Also below a list from before, which may be out of date now
         state.backupsError != null -> {
             // The permission message above already says what is wrong
-            if (state.permissionRequest == null) InlineError(state.backupsError)
+            if (!state.needsPermission) InlineError(state.backupsError)
             TextButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
         }
 
@@ -378,7 +493,7 @@ private fun DriveBackupList(state: BackupUiState, actions: BackupActions) {
 }
 
 @Composable
-private fun BackupRow(backup: DriveBackupInfo, enabled: Boolean, onRestore: () -> Unit, onDelete: () -> Unit) {
+internal fun BackupRow(backup: DriveBackupInfo, enabled: Boolean, onRestore: () -> Unit, onDelete: (() -> Unit)? = null) {
     val date = formatDateTime(backup.timestamp)
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
@@ -396,8 +511,10 @@ private fun BackupRow(backup: DriveBackupInfo, enabled: Boolean, onRestore: () -
             // Every row has this button: say which backup it restores
             modifier = Modifier.semantics { contentDescription = restoreDescription }
         ) { Text(stringResource(R.string.restore_confirm)) }
-        IconButton(onClick = onDelete, enabled = enabled) {
-            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_backup_delete, date))
+        if (onDelete != null) {
+            IconButton(onClick = onDelete, enabled = enabled) {
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_backup_delete, date))
+            }
         }
     }
 }

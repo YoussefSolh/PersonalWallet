@@ -17,11 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
-import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
@@ -41,8 +39,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActio
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtContent
@@ -57,7 +53,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
@@ -205,14 +200,6 @@ class ScreenshotTest {
         EditPersonDebtContent(state = SampleData.editPersonDebt, actions = EditPersonDebtActions(), onNavigateBack = {})
     }
 
-    @Test
-    fun login() = capture("login") {
-        LoginContent(
-            state = AuthUiState(error = UiText.Resource(R.string.error_network)),
-            actions = LoginActions()
-        )
-    }
-
     /** Tall enough to show every setting. */
     @Test
     @Config(qualifiers = "+h1400dp")
@@ -227,6 +214,13 @@ class ScreenshotTest {
     @Config(qualifiers = "+h1700dp")
     fun backup() = capture("backup") {
         BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
+    }
+
+    /** Google Drive was disconnected by an update, and another account left data on the phone. */
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun backupNotConnected() = capture("backup_not_connected") {
+        BackupContent(state = SampleData.backupNotConnectedAnyMore, actions = BackupActions(), onNavigateBack = {})
     }
 
     @Test

@@ -49,7 +49,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * App lock: fingerprint, face, or the device PIN/pattern/password.
  *
  * Leaving the app locks it again. Only when the app itself opened something else, such as
- * the Google sign-in screen, the share sheet or a file picker, there is time to come back:
+ * Google's question for permission, the share sheet or a file picker, there is time to come back:
  * [RELOCK_AFTER_MS], asked for with [expectReturn].
  */
 object AppLock {

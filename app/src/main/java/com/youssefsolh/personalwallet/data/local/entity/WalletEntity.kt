@@ -55,7 +55,7 @@ fun WalletEntity.toDomain(): Wallet {
         name = name,
         balance = BigDecimal(balance),
         currency = currency,
-        currencySymbol = "$",  // Default for backward compatibility
+        currencySymbol = currency,  // Its symbol is in another table
         createdAt = createdAt,
         updatedAt = updatedAt,
         isDeleted = isDeleted,
@@ -73,7 +73,8 @@ fun WalletWithCurrencySymbol.toDomain(): Wallet {
         name = name,
         balance = BigDecimal(balance),
         currency = currency,
-        currencySymbol = currencySymbol ?: "$",  // Fallback to $ if null
+        // The code for a currency that is not in the table, which only an old backup can bring
+        currencySymbol = currencySymbol ?: currency,
         createdAt = createdAt,
         updatedAt = updatedAt,
         isDeleted = isDeleted,

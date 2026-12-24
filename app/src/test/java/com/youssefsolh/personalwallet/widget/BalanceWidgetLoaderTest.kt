@@ -3,9 +3,7 @@ package com.youssefsolh.personalwallet.widget
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import dagger.Lazy
@@ -21,14 +19,12 @@ import java.math.BigDecimal
 class BalanceWidgetLoaderTest {
 
     private val userPreferences: UserPreferences = mockk()
-    private val authRepository: AuthRepository = mockk()
     private val getAllWallets: GetAllWalletsUseCase = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
     private var databaseOpened = false
 
     private val loader = BalanceWidgetLoader(
         userPreferences,
-        authRepository,
         Lazy { getAllWallets.also { databaseOpened = true } },
         Lazy { currencyRepository.also { databaseOpened = true } }
     )
@@ -36,8 +32,6 @@ class BalanceWidgetLoaderTest {
     @Before
     fun setup() {
         every { userPreferences.appLockEnabled } returns flowOf(false)
-        coEvery { authRepository.restoreSession() } returns
-            User(id = "u", email = "alex@example.com", displayName = "Alex", photoUrl = null, isGuest = false)
         every { currencyRepository.getAllCurrencies() } returns flowOf(
             listOf(
                 Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
@@ -67,10 +61,10 @@ class BalanceWidgetLoaderTest {
     }
 
     @Test
-    fun `after signing out nothing is shown`() = runTest {
-        coEvery { authRepository.restoreSession() } returns null
+    fun `before the app is set up there is no amount, not even a zero`() = runTest {
+        every { currencyRepository.getAllCurrencies() } returns flowOf(emptyList())
+        coEvery { getAllWallets() } returns flowOf(emptyList())
         assertThat(loader.load()).isEqualTo(BalanceWidgetState.OpenApp)
-        assertThat(databaseOpened).isFalse()
     }
 
     @Test

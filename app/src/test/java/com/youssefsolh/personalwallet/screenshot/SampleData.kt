@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditPersonDebtUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
@@ -16,6 +17,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsUiSt
 import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsRow
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Budget
@@ -34,7 +36,6 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
@@ -82,11 +83,16 @@ object SampleData {
         updatedAt = NOW
     )
 
-    val user = User(
-        id = "user-1",
-        email = "alex@example.com",
-        displayName = "Alex Morgan",
-        photoUrl = null
+    /** Some of the list that Android has, which differs from version to version. */
+    val catalog = listOf(
+        CatalogCurrency("AED", "United Arab Emirates Dirham", "AED", 2),
+        CatalogCurrency("CHF", "Swiss Franc", "CHF", 2),
+        CatalogCurrency("EGP", "Egyptian Pound", "E£", 2),
+        CatalogCurrency("EUR", "Euro", "€", 2),
+        CatalogCurrency("GBP", "British Pound", "£", 2),
+        CatalogCurrency("JPY", "Japanese Yen", "¥", 0),
+        CatalogCurrency("KWD", "Kuwaiti Dinar", "KD", 3),
+        CatalogCurrency("USD", "US Dollar", "$", 2)
     )
 
     val wallets = listOf(
@@ -100,7 +106,6 @@ object SampleData {
         wallets = wallets,
         totalBalance = BigDecimal("16031.62"),
         isLoading = false,
-        currentUser = user,
         defaultCurrency = usd
     )
 
@@ -108,7 +113,6 @@ object SampleData {
         wallets = emptyList(),
         totalBalance = BigDecimal.ZERO,
         isLoading = false,
-        currentUser = user.copy(displayName = null, isGuest = true),
         defaultCurrency = usd
     )
 
@@ -434,14 +438,19 @@ object SampleData {
     val settings = SettingsUiState(
         lastBackupTimestamp = NOW,
         defaultCurrency = "USD",
-        isGuest = false,
-        accountEmail = user.email,
         versionName = "1.0",
         versionCode = 1
     )
 
+    val backupNotConnected = BackupUiState()
+
+    val backupNotConnectedAnyMore = BackupUiState(
+        autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY, lastFailed = true),
+        otherAccounts = listOf(OtherAccount("someone-else", walletCount = 3, lastChange = NOW - 400 * DAY))
+    )
+
     val backup = BackupUiState(
-        isGuest = false,
+        driveAccount = "alex@example.com",
         lastBackup = NOW,
         undoableRestore = NOW - DAY,
         autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY),

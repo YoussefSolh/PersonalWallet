@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.UserPreferences
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -40,36 +39,33 @@ sealed interface BalanceWidgetState {
     /** App lock is on. The home screen is open to anyone who holds the phone, so there is no amount. */
     data object Locked : BalanceWidgetState
 
-    /** Nobody is signed in, or the data could not be read. */
+    /** The app was not set up yet, or the data could not be read. */
     data object OpenApp : BalanceWidgetState
 }
 
 /** Reads what the widget may show. Anything that goes wrong shows no amount. */
 class BalanceWidgetLoader @Inject constructor(
     private val userPreferences: UserPreferences,
-    private val authRepository: AuthRepository,
     // Lazy, because creating them opens the database: not while app lock is on, and not on the main thread
     private val getAllWallets: Lazy<GetAllWalletsUseCase>,
     private val currencyRepository: Lazy<CurrencyRepository>
 ) {
     suspend fun load(): BalanceWidgetState = try {
-        when {
-            userPreferences.appLockEnabled.first() -> BalanceWidgetState.Locked
-            authRepository.restoreSession() == null -> BalanceWidgetState.OpenApp
-            else -> {
-                val currencies = currencyRepository.get().getAllCurrencies().first()
-                val default = currencies.firstOrNull { it.isDefault }
-                BalanceWidgetState.Balance(
-                    total = TotalBalance.of(getAllWallets.get()().first(), currencies, default),
-                    currencySymbol = default?.symbol.orEmpty()
-                )
-            }
-        }
+        if (userPreferences.appLockEnabled.first()) BalanceWidgetState.Locked else balance()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Log.w("BalanceWidget", "Reading the balance failed", e)
         BalanceWidgetState.OpenApp
+    }
+
+    private suspend fun balance(): BalanceWidgetState {
+        val currencies = currencyRepository.get().getAllCurrencies().first()
+        val default = currencies.firstOrNull { it.isDefault } ?: return BalanceWidgetState.OpenApp
+        return BalanceWidgetState.Balance(
+            total = TotalBalance.of(getAllWallets.get()().first(), currencies, default),
+            currencySymbol = default.symbol
+        )
     }
 }
 
