@@ -49,11 +49,14 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>A new Home: what you spent this month, what is due soon, and all transactions in a tab of their own.</item>
+        <item>Quicker entries: an amount, a tap on a category and Save. What you enter often is suggested.</item>
         <item>Any currency of the world. Find it by name, code or country.</item>
         <item>Savings goals: put money aside for something and see how much is still missing.</item>
         <item>Budgets for a week, for two weeks or for all your spending. Your month can start on your pay day.</item>
         <item>Reminders of bills and debts. The app can also ask you before it adds a bill.</item>
+        <item>Photos of receipts, up to five for each transaction or debt. They are kept encrypted on your phone.</item>
         <item>Bring your history along from another app or from your bank. You see everything before it is added.</item>
+        <item>No account any more. Your data belongs to your phone, and Google Drive is only for backups, if you want it.</item>
         <item>Help: answers to common questions, in Settings.</item>
         <item>If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by itself.</item>
     </string-array>

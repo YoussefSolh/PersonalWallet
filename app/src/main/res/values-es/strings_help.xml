@@ -44,11 +44,14 @@
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Un inicio nuevo: lo que gastaste este mes, lo que vence pronto y todas las transacciones en su propia pestaña.</item>
+        <item>Anotar es más rápido: un importe, un toque en una categoría y “Guardar”. Lo que ingresas a menudo se te sugiere.</item>
         <item>Cualquier moneda del mundo. Búscala por nombre, código o país.</item>
         <item>Metas de ahorro: aparta dinero para algo y mira cuánto falta.</item>
         <item>Presupuestos para una semana, para dos semanas o para todos tus gastos. Tu mes puede empezar en tu día de pago.</item>
         <item>Recordatorios de facturas y deudas. La app también puede preguntarte antes de agregar una factura.</item>
+        <item>Fotos de los recibos, hasta cinco por transacción o deuda. Se guardan cifradas en tu teléfono.</item>
         <item>Trae tu historial desde otra app o desde tu banco. Verás todo antes de agregarlo.</item>
+        <item>Ya no hace falta una cuenta. Tus datos pertenecen a tu teléfono, y Google Drive es solo para copias de seguridad, si quieres.</item>
         <item>Ayuda: respuestas a preguntas frecuentes, en Ajustes.</item>
         <item>Si la app se cierra de forma inesperada, puedes enviar un informe. Antes lo lees tú, y nada se envía por sí solo.</item>
     </string-array>

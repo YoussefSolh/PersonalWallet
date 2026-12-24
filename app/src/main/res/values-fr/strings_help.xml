@@ -44,11 +44,14 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
+        <item>Une saisie plus rapide : un montant, un appui sur une catégorie, puis « Enregistrer ». Ce que vous saisissez souvent vous est proposé.</item>
         <item>Toutes les devises du monde. Recherchez-les par nom, code ou pays.</item>
         <item>Objectifs d\'épargne : mettez de l\'argent de côté et voyez combien il manque.</item>
         <item>Des budgets pour une semaine, pour deux semaines ou pour toutes vos dépenses. Votre mois peut commencer votre jour de paie.</item>
         <item>Des rappels de factures et de dettes. L\'application peut aussi vous demander avant d\'ajouter une facture.</item>
+        <item>Des photos de vos reçus, jusqu\'à cinq par transaction ou dette. Elles sont conservées chiffrées sur votre téléphone.</item>
         <item>Reprenez votre historique depuis une autre application ou votre banque. Vous voyez tout avant l\'ajout.</item>
+        <item>Plus besoin de compte. Vos données appartiennent à votre téléphone, et Google Drive ne sert qu\'aux sauvegardes, si vous le souhaitez.</item>
         <item>Aide : des réponses aux questions courantes, dans les Paramètres.</item>
         <item>Si l\'application se ferme de façon inattendue, vous pouvez envoyer un rapport. Vous le lisez d\'abord, et rien n\'est envoyé automatiquement.</item>
     </string-array>
