@@ -59,6 +59,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 
 /** What the screen for restoring can ask for. */
 class RestoreActions(
@@ -215,7 +216,7 @@ private fun FolderToRestoreFrom(state: RestoreUiState, enabled: Boolean, actions
 @Composable
 private fun BackupsInFolder(folder: OpenedFolder, enabled: Boolean, onRestore: (StoredBackup) -> Unit) {
     if (folder.backups.isEmpty()) {
-        Text(stringResource(R.string.restore_folder_empty, folder.name))
+        Text(stringResource(R.string.restore_folder_empty, ownDirection(folder.name)))
     } else {
         Text(text = folder.name, style = MaterialTheme.typography.titleSmall)
         folder.backups.forEach { backup -> BackupRow(backup, enabled, onRestore = { onRestore(backup) }) }

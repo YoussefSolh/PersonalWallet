@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.presentation.start.RestoreActions
 import com.youssefsolh.personalwallet.presentation.start.RestoreContent
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
@@ -99,6 +100,9 @@ class BackupScreensTest {
 
     private fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
 
+    /** A name of the user's own as it stands in a sentence. */
+    private fun quoted(name: String) = "“${ownDirection(name)}”"
+
     /** The first card is the one that says how the user is doing. */
     private fun tapFirst(text: String) = rule.onAllNodesWithText(text).onFirst().performClick()
     private fun inDialog(text: String) = rule.onNode(hasText(text) and hasAnyAncestor(isDialog()))
@@ -129,11 +133,12 @@ class BackupScreensTest {
         backup = BackupSampleData.notConnectedAnyMore
         tapFirst("Connect Google Drive")
 
+        // After data was lost it should come back first
         backup = BackupSampleData.onHold
-        tapFirst("Allow access")
+        tapFirst("Choose a backup")
 
         assertThat(done).containsExactly(
-            "choose folder", "choose folder", "choose folder", "to folder", "password", "connect Drive", "connect Drive"
+            "choose folder", "choose folder", "choose folder", "to folder", "password", "connect Drive", "restore"
         ).inOrder()
     }
 
@@ -141,9 +146,24 @@ class BackupScreensTest {
         BackupHealth(warning = BackupWarning.NotWorking(BackupPlace.FOLDER, SampleData.NOW, problem))
 
     @Test
+    fun `what the first card says is not said a second time where the folder is`() {
+        val reason = "The folder can't be found. It may have been deleted, moved or renamed, or the memory card is out."
+        backup = BackupSampleData.folderGone
+        showBackup()
+        rule.onAllNodesWithText(reason).assertCountEquals(1)
+        rule.onAllNodesWithText("Choose the folder again").assertCountEquals(1)
+
+        // Found out just now, so the first card does not speak of it yet
+        backup = backup.copy(health = BackupSampleData.allWell.health)
+        rule.onNodeWithText(reason).performScrollTo()
+        tap("Choose the folder again")
+        assertThat(done).containsExactly("choose folder")
+    }
+
+    @Test
     fun `the sentence about the last backup is a heading, and is read out again when it changes`() {
         showBackup()
-        rule.onNodeWithText("Last backup: today, in the folder “Documents”.")
+        rule.onNodeWithText("Last backup: today, in the folder ${quoted("Documents")}.")
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         rule.onNodeWithText("What you have entered since then will be in the next one.").assertIsDisplayed()
 
@@ -176,7 +196,7 @@ class BackupScreensTest {
     fun `to stop using the folder is asked first, and says that the backups stay`() {
         showBackup()
         tap("Stop using this folder")
-        rule.onNodeWithText("The app will make no more backups in “Documents”. The ones there stay.").assertIsDisplayed()
+        rule.onNodeWithText("The app will make no more backups in ${quoted("Documents")}. The ones there stay.").assertIsDisplayed()
         assertThat(done).isEmpty()
         inDialog("Cancel").performClick()
         assertThat(done).isEmpty()
@@ -197,7 +217,7 @@ class BackupScreensTest {
 
         // Without one it is said at the top, and only there
         backup = backup.copy(driveAccount = null)
-        rule.onNodeWithText("Last backup: today, in the folder “Documents”.").performScrollTo()
+        rule.onNodeWithText("Last backup: today, in the folder ${quoted("Documents")}.").performScrollTo()
         rule.onNodeWithText(hint).assertIsDisplayed()
     }
 
@@ -257,7 +277,7 @@ class BackupScreensTest {
         restore = BackupSampleData.restored
         hasData = false
         showRestore()
-        rule.onNodeWithText("Should the app keep making backups in the folder “Backups”, every day when something has changed?").assertIsDisplayed()
+        rule.onNodeWithText("Should the app keep making backups in the folder ${quoted("Backups")}, every day when something has changed?").assertIsDisplayed()
         inDialog("Not now").performClick()
         inDialog("Every day").performClick()
         assertThat(done).containsExactly("go on false", "go on true").inOrder()

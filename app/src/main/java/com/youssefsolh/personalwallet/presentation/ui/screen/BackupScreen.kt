@@ -68,14 +68,15 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.PlaceProblem
 import com.youssefsolh.personalwallet.presentation.viewmodel.PlaceUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -256,6 +257,8 @@ private const val RECENT_MILLIS = 30L * 24 * 60 * 60 * 1000
 private fun helpFor(warning: BackupWarning?, state: BackupUiState, actions: BackupActions): HealthAction? {
     val toFolder = HealthAction(uiText(R.string.backup_now), actions.onBackUpToFolder)
     val toDrive = HealthAction(uiText(R.string.backup_now), actions.onBackUpToDrive)
+    // What was lost should come back, before anything new is saved
+    if (warning != null && state.isAutoBackupHeld) return HealthAction(uiText(R.string.restore_choose), actions.onRestore)
     return when (warning) {
         null -> null
         is BackupWarning.NotWorking -> when {
@@ -276,6 +279,10 @@ private fun helpFor(warning: BackupWarning?, state: BackupUiState, actions: Back
         }
     }
 }
+
+/** The first card says why a place has not worked for a while. Then it is not said a second time at the place itself. */
+private fun BackupUiState.isToldAtTheTop(place: BackupPlace, reason: DomainError?): Boolean =
+    (health?.warning as? BackupWarning.NotWorking)?.let { it.place == place && it.problem == reason } == true
 
 /** When the folder itself is the problem, trying again does not help. */
 private val SOLVED_BY_CHOOSING_AGAIN = setOf(DomainError.FOLDER_GONE, DomainError.FOLDER_NOT_ALLOWED, DomainError.FOLDER_NOT_USABLE)
@@ -356,8 +363,9 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boo
             LastBackup(state.folder)
         }
     }
-    PlaceProblems(state.folder, state.isAutoBackupHeld)
-    if (state.folder.shownProblem?.reason in SOLVED_BY_CHOOSING_AGAIN) {
+    val problem = state.folder.shownProblem?.takeIf { !state.isToldAtTheTop(BackupPlace.FOLDER, it.reason) }
+    PlaceProblems(problem, state, state.folder)
+    if (problem?.reason in SOLVED_BY_CHOOSING_AGAIN) {
         OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.backup_folder_choose_again))
         }
@@ -379,7 +387,7 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boo
     if (stopping) {
         ConfirmDialog(
             title = stringResource(R.string.backup_folder_stop_title),
-            message = stringResource(R.string.backup_folder_stop_message, folder.name),
+            message = stringResource(R.string.backup_folder_stop_message, ownDirection(folder.name)),
             confirmLabel = stringResource(R.string.backup_folder_stop),
             onConfirm = {
                 stopping = false
@@ -394,7 +402,9 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boo
 private fun DriveCard(state: BackupUiState, enabled: Boolean, actions: BackupActions) {
     BackupCard(stringResource(R.string.backup_drive_title)) {
         if (state.driveAccount == null) {
-            if (state.drive.isAutomatic) Text(stringResource(R.string.drive_auto_stopped), color = MaterialTheme.colorScheme.error)
+            if (state.drive.isAutomatic && !state.isToldAtTheTop(BackupPlace.DRIVE, DomainError.DRIVE_NOT_CONNECTED)) {
+                Text(stringResource(R.string.drive_auto_stopped), color = MaterialTheme.colorScheme.error)
+            }
             Text(stringResource(R.string.drive_connect_message))
             OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.drive_connect))
@@ -411,16 +421,20 @@ private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boole
 
     Column {
         Text(text = account, style = MaterialTheme.typography.bodyLarge)
-        LastBackup(state.drive)
+        LastBackup(state.drive, waitsForWifi = state.drive.settings.wifiOnly)
     }
-    if (state.needsPermission) DrivePermission(enabled, onAllow = actions.onConnectDrive) else PlaceProblems(state.drive, state.isAutoBackupHeld)
+    val problem = state.drive.shownProblem?.takeIf { !state.isToldAtTheTop(BackupPlace.DRIVE, it.reason) }
+    when {
+        !state.needsPermission -> PlaceProblems(problem, state, state.drive)
+        !state.isToldAtTheTop(BackupPlace.DRIVE, DomainError.DRIVE_PERMISSION_NEEDED) ->
+            DrivePermission(enabled, onAllow = actions.onConnectDrive)
+    }
     OutlinedButton(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.backup_now))
     }
     IntervalChoice(state.drive.settings.interval, actions.onDriveIntervalSelected)
     // Photos are what makes it matter, also when backups are only made by hand
     if (state.drive.isAutomatic || state.hasPhotos) WifiOnly(state.drive.settings.wifiOnly, actions.onWifiOnlyChanged)
-    if (state.drive.times.photosToCome > 0 && state.drive.settings.wifiOnly) Hint(stringResource(R.string.photos_wait_for_wifi))
     TextButton(onClick = { disconnecting = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.drive_disconnect))
     }
@@ -440,20 +454,24 @@ private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boole
 }
 
 @Composable
-private fun LastBackup(place: PlaceUiState) {
-    val lines = listOfNotNull(
-        place.times.madeAt?.let { stringResource(R.string.settings_backup_last, formatDateTime(it)) } ?: stringResource(R.string.settings_backup_none),
-        place.times.photosToCome.takeIf { it > 0 }?.let { stringResource(R.string.backup_photos_to_come, it) }
-    )
-    lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+private fun LastBackup(place: PlaceUiState, waitsForWifi: Boolean = false) {
+    val madeAt = place.times.madeAt
+    val photosToCome = place.times.photosToCome
+    Hint(if (madeAt == null) stringResource(R.string.settings_backup_none) else stringResource(R.string.settings_backup_last, formatDateTime(madeAt)))
+    if (photosToCome > 0) {
+        Hint(stringResource(R.string.backup_photos_to_come, photosToCome))
+        if (waitsForWifi) Hint(stringResource(R.string.photos_wait_for_wifi))
+    }
 }
 
+/** What keeps the app from making backups by itself in this [place]: that data was lost, or a [problem] with the place. */
 @Composable
-private fun PlaceProblems(place: PlaceUiState, isHeld: Boolean) {
-    if (isHeld && place.isAutomatic) {
+private fun PlaceProblems(problem: PlaceProblem?, state: BackupUiState, place: PlaceUiState) {
+    val isTold = (state.health?.warning as? BackupWarning.NotWorking)?.problem == DomainError.BACKUPS_ON_HOLD
+    if (state.isAutoBackupHeld && place.isAutomatic && !isTold) {
         Text(stringResource(R.string.backup_auto_held), color = MaterialTheme.colorScheme.error)
     }
-    place.shownProblem?.let { InlineError(it.text) }
+    problem?.let { InlineError(it.text) }
 }
 
 @Composable

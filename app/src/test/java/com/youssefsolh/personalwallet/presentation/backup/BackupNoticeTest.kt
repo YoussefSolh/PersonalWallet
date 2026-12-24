@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.presentation.home.HomeNotice
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import io.mockk.every
 import io.mockk.mockk
@@ -72,7 +73,7 @@ class BackupNoticeTest {
         val since = now - 3 * DAY
         val sentence = UiText.Resource(
             R.string.backup_health_not_working,
-            listOf(UiText.Resource(R.string.backup_place_folder, listOf("Documents")), formatDate(since))
+            listOf(UiText.Resource(R.string.backup_place_folder, listOf(ownDirection("Documents"))), formatDate(since))
         )
         health.value = BackupHealth(warning = BackupWarning.NotWorking(BackupPlace.FOLDER, since, DomainError.FOLDER_GONE))
         assertThat(notice()?.text)

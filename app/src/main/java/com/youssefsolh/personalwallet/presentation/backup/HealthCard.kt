@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -65,7 +66,12 @@ internal fun HealthCard(
                 .semantics { liveRegion = LiveRegionMode.Polite },
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(if (isGood) Icons.Default.CheckCircle else Icons.Default.Warning, contentDescription = null)
+            val icon = when {
+                !isGood -> Icons.Default.Warning
+                isOnlyOnThisPhone -> Icons.Default.Info
+                else -> Icons.Default.CheckCircle
+            }
+            Icon(icon, contentDescription = null)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = headline(health, folderName, now).asString(),

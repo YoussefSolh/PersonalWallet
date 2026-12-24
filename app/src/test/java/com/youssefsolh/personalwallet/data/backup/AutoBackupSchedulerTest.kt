@@ -9,8 +9,8 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
-import com.youssefsolh.personalwallet.testutil.MemorySettings
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.testutil.MemorySettings
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
