@@ -79,6 +79,23 @@ class PlanningPicturesTest : ScreenPictures() {
     @Test
     fun recurringLargeText() = captureLargeText("recurring") { Recurring() }
 
+    /** Months without the app, or a clock that is wrong. */
+    @Composable
+    private fun Backlog() = RecurringListContent(
+        state = PlanningSampleData.afterLongTime,
+        actions = RecurringListActions(),
+        onNavigateBack = {}
+    )
+
+    @Test
+    fun recurringBacklog() = capture("recurring_backlog") { Backlog() }
+
+    @Test
+    fun recurringBacklogArabic() = captureArabic("recurring_backlog") { Backlog() }
+
+    @Test
+    fun recurringBacklogLargeText() = captureLargeText("recurring_backlog") { Backlog() }
+
     @Test
     fun editRecurring() = capture("edit_recurring") {
         EditRecurringContent(state = PlanningSampleData.editRecurring, actions = EditRecurringActions(), onNavigateBack = {})

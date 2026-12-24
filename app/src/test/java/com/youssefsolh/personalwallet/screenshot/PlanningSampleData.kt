@@ -24,6 +24,7 @@ import com.youssefsolh.personalwallet.presentation.planning.PlanningDebt
 import com.youssefsolh.personalwallet.presentation.planning.PlanningPart
 import com.youssefsolh.personalwallet.presentation.planning.PlanningUiState
 import com.youssefsolh.personalwallet.presentation.planning.ReminderSettingsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.Backlog
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
@@ -126,6 +127,8 @@ object PlanningSampleData {
     }
 
     // The sample rules are read once, in the time zone of the pictures
+    val afterLongTime by lazy { recurring.copy(backlog = Backlog(dates = 14, lastWork = NOW - 200 * DAY, today = NOW)) }
+
     val recurring by lazy {
         RecurringListUiState(
             due = listOf(
