@@ -24,7 +24,9 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -320,19 +322,63 @@ class RoomDataTest {
         assertThat(times.restoredAt.value).isNull()
     }
 
+    /** As the first version of the app wrote it: without the format, the US dollar and other usual values. */
+    private val firstBackup = """
+        {
+            "wallets": [
+                {"id": "x1", "name": "Bank", "balance": "70.00", "createdAt": 1, "updatedAt": 2},
+                {"id": "x2", "name": "Cash", "balance": "5", "createdAt": 1, "updatedAt": 2},
+                {"id": "x3", "name": "Trip", "balance": "30.00", "currency": "EUR", "createdAt": 1, "updatedAt": 2}
+            ],
+            "transactions": [
+                {"id": "t1", "amount": "20.00", "type": "EXPENSE", "description": "Tea", "categoryId": "tea",
+                 "fromWalletId": "x1", "toWalletId": null, "timestamp": 3, "createdAt": 3, "updatedAt": 3},
+                {"id": "t2", "amount": "10.00", "type": "TRANSFER", "description": "Trip", "categoryId": "transfer",
+                 "fromWalletId": "x1", "toWalletId": "x3", "isDebt": true, "timestamp": 4, "createdAt": 4, "updatedAt": 4}
+            ],
+            "categories": [
+                {"id": "tea", "name": "Tea", "icon": "T", "color": "#000000", "type": "EXPENSE", "isCustom": true, "createdAt": 1, "updatedAt": 1}
+            ],
+            "timestamp": 5
+        }
+    """
+
     @Test
-    fun `the oldest backups know no currencies, but their wallets do`() = runBlocking {
+    fun `a backup of the first version brings all it knew into a new app`() = runBlocking {
         runner.runInTransaction { userData.deleteEverything() }
-        val backup = BackupData(
-            wallets = listOf("EUR", "EUR", "USD").mapIndexed { index, code ->
-                Wallet(id = "x$index", name = "Wallet $index", balance = BigDecimal.ONE, currency = code)
-            },
-            transactions = emptyList(), categories = emptyList(), version = "1"
-        )
 
-        backups.restoreBackup(backup).getOrThrow()
+        backups.restoreBackup(BackupFormat.decode(firstBackup)).getOrThrow()
 
-        assertThat(currencies.getDefaultCurrencySync()?.code).isEqualTo("EUR")
+        // It did not store starting balances, but they have to add up
+        val restored = wallets.getAllWallets().first().associateBy { it.name }
+        assertThat(restored.mapValues { it.value.openingBalance.toPlainString() })
+            .containsExactly("Bank", "100.00", "Cash", "5", "Trip", "20.00")
+        assertThat(CheckBalancesUseCase(wallets, transactions, runner)().getOrThrow()).isEmpty()
+        // Nor currencies. Most wallets are in dollars; at what rate the euro was, nobody knows
+        assertThat(currencies.getAllCurrencies().first().associate { it.code to it.exchangeRateToDefault.signum() })
+            .containsExactly("USD", 1, "EUR", 0)
+        assertThat(currencies.getDefaultCurrencySync()?.code).isEqualTo("USD")
+        assertThat(restored.getValue("Trip").currencySymbol).isEqualTo("€")
+
+        // A wallet can be used without a rate
+        val add = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
+        add(expense("new", "Ice cream", 9L).copy(fromWalletId = restored.getValue("Trip").id)).getOrThrow()
+        assertThat(wallets.getWalletById(restored.getValue("Trip").id)?.balance).isEqualTo(BigDecimal("29.00"))
+    }
+
+    @Test
+    fun `into an app with other currencies it brings its own without a rate`() = runBlocking {
+        runner.runInTransaction { userData.deleteEverything() }
+        currencies.insertCurrency(Currency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", isDefault = true, decimals = 3))
+        currencies.insertCurrency(Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("3")))
+
+        backups.restoreBackup(BackupFormat.decode(firstBackup)).getOrThrow()
+
+        val byCode = currencies.getAllCurrencies().first().associateBy { it.code }
+        assertThat(byCode.keys).containsExactly("KWD", "EUR", "USD")
+        assertThat(byCode.getValue("KWD").isDefault).isTrue()
+        assertThat(byCode.getValue("EUR").exchangeRateToDefault).isEqualTo(BigDecimal("3"))
+        assertThat(byCode.getValue("USD").exchangeRateToDefault.signum()).isEqualTo(0)
     }
 
     @Test

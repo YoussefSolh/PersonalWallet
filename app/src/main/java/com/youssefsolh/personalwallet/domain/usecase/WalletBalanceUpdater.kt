@@ -64,7 +64,7 @@ class WalletBalanceUpdater @Inject constructor(
         val wallet = walletId?.let { walletRepository.getWalletById(it) } ?: return transaction
         val defaultCurrency = currencyRepository.getDefaultCurrencySync()
         val walletCurrency = currencyRepository.getCurrencyByCode(wallet.currency)
-        if (defaultCurrency == null || walletCurrency == null) {
+        if (defaultCurrency == null || walletCurrency == null || walletCurrency.exchangeRateToDefault.signum() <= 0) {
             return transaction.copy(
                 originalCurrency = wallet.currency,
                 defaultCurrency = defaultCurrency?.code ?: wallet.currency,

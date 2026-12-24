@@ -244,10 +244,9 @@ class BackupRepositoryImpl @Inject constructor(
      * both have: the device's default if possible, any other if not.
      */
     private suspend fun addMissingCurrencies(backup: BackupData) {
-        val backupCurrencies = backup.currencies
+        val backupCurrencies = backup.currencies.ifEmpty { currenciesOfWallets(backup) }
         val localDefaultCode = currencyDao.getDefaultCurrencySync()?.code
-        if (localDefaultCode == null) return startWithCurrenciesOf(backup)
-        if (backupCurrencies.isEmpty()) return
+            ?: return startWith(backupCurrencies.ifEmpty { listOf(withoutRate(FIRST_CURRENCY)) })
         val shared = backupCurrencies
             .filter { it.exchangeRateToDefault.signum() > 0 }
             .sortedByDescending { it.code == localDefaultCode }
@@ -259,9 +258,13 @@ class BackupRepositoryImpl @Inject constructor(
 
         backupCurrencies.forEach { currency ->
             if (currencyDao.getCurrencyByCode(currency.code) != null) return@forEach
-            val rate = shared?.let { (localRate, backupRate) ->
+            val rate = if (shared == null) {
+                // Counted from a currency this app has no rate for, so there is none for this one either
+                BigDecimal.ZERO
+            } else {
+                val (localRate, backupRate) = shared
                 currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
-            } ?: currency.exchangeRateToDefault
+            }
             currencyDao.insertCurrency(
                 currency.copy(
                     exchangeRateToDefault = rate.stripTrailingZeros(),
@@ -274,23 +277,27 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     /**
-     * An app that was not set up yet has no currency. It takes over those of the backup, with the
-     * same default and the same rates. The oldest backups hold none: their wallets tell.
+     * The oldest backups hold no currencies. Their wallets tell which there have to be, the most
+     * used one first, but not at what rates.
      */
-    private suspend fun startWithCurrenciesOf(backup: BackupData) {
-        val currencies = backup.currencies.ifEmpty {
-            val code = backup.wallets.groupingBy { it.currency }.eachCount().maxByOrNull { it.value }?.key ?: FIRST_CURRENCY
-            val known = CurrencyCatalog.find(code)
-            listOf(
-                Currency(
-                    code = code,
-                    name = known?.name ?: code,
-                    symbol = known?.symbol ?: code,
-                    isDefault = true,
-                    decimals = CurrencyDecimals.of(code)
-                )
-            )
-        }
+    private fun currenciesOfWallets(backup: BackupData): List<Currency> =
+        backup.wallets.groupingBy { it.currency }.eachCount().entries
+            .sortedByDescending { it.value }
+            .map { withoutRate(it.key) }
+
+    private fun withoutRate(code: String): Currency {
+        val known = CurrencyCatalog.find(code)
+        return Currency(
+            code = code,
+            name = known?.name ?: code,
+            symbol = known?.symbol ?: code,
+            exchangeRateToDefault = BigDecimal.ZERO,
+            decimals = CurrencyDecimals.of(code)
+        )
+    }
+
+    /** An app that was not set up yet has no currency. It takes over those of a backup, with the same default and rates. */
+    private suspend fun startWith(currencies: List<Currency>) {
         val default = currencies.firstOrNull { it.isDefault } ?: currencies.first()
         currencies.distinctBy { it.code }.forEach { currency ->
             val isDefault = currency.code == default.code

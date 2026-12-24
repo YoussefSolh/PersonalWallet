@@ -30,8 +30,11 @@ data class BackupData(
         /** From this format on every wallet comes with its starting balance. */
         const val VERSION_WITH_OPENING_BALANCES = 4
 
-        /** And every currency with its decimals. */
-        const val VERSION_WITH_DECIMALS = 4
+        /** And every currency with the number of its decimals. */
+        const val VERSION_WITH_CURRENCY_DECIMALS = 4
+
+        /** The first format. It did not say which one it was, so a file that doesn't is of this one. */
+        const val FIRST_VERSION = "1.0"
 
         fun majorVersion(version: String): Int = version.substringBefore('.').toIntOrNull() ?: Int.MAX_VALUE
     }

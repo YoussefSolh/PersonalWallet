@@ -438,7 +438,41 @@ These need your accounts, keys or device. Nothing here was attempted on the bran
 | O9 | Merge: open the PR from `claude/focused-babbage-olncfo` into `dev/v0.1` when you're happy. | Nothing is merged on your behalf (Q10). | 0.9 |
 | O11 | With TalkBack on, and again with the largest font size: start for the first time, create a wallet, add an expense, transfer, back up. | The labels are in the code, but nobody has listened to them on a device. | 3.6 |
 | O12 | Have a native speaker read each translation you publish. | They were machine-made; a wrong word in a finance app costs trust. | none |
+| O13 | Try Google Drive on a phone, step by step as described below. | It needs Google Play services, a Google account and a registered signing key, so neither CI nor the tests can do it. | 4.2, A12 |
 | O10 | Choose a license. | README says "not yet chosen". | none |
+
+### Trying Google Drive on a phone (O13)
+
+Use a build that is signed with a key registered in Google Cloud (O6), first a debug build and
+then the minified one, because the shrinker could remove something that is only missed here.
+
+1. **Update.** Install the new version over the one you use today, signed in with Google there. It
+   opens with the same wallets. Settings, Backup and restore shows your address and your backups,
+   and Google asks nothing.
+2. **Automatic backup.** Leave "Every day" on and look a day later: "Last backup" has a new time.
+3. **First connection.** On a phone without the app's data, start, open Backup and restore and tap
+   "Connect Google Drive". With several accounts on the phone, Google asks which one. It asks for
+   permission for the app's own data in Drive and nothing else. The right address is shown
+   afterwards. It comes from Drive itself, and Google does not promise it in every case: if the app
+   says that Google Drive didn't respond as expected, that is the place to look.
+4. **Saying no.** Close Google's question once, and once leave the box for the permission empty.
+   The app goes on working, and in the second case says what is missing.
+5. **The daily things.** Back up, restore a backup and undo it, delete a backup.
+6. **Disconnect and connect the same account.** The backups are still in the list.
+7. **Take the permission away** at <https://myaccount.google.com/permissions> while the app is
+   connected. The backup screen then offers "Allow access", and that repairs it. Look whether the
+   backups are still there: Google's help says that an app's hidden folder is deleted when the app
+   is removed in the settings of Drive, but not what happens here.
+8. **`revokeAccess`.** The app calls it only after deleting the backups. To learn whether they
+   would survive it, make a test build in which "Disconnect" calls `giveBackPermission()` instead
+   of `disconnect()`, back up, disconnect and connect again.
+9. **Airplane mode.** "Back up now" says that there is no connection, and nothing is lost.
+10. **A full Drive**, with a test account: the app says so.
+11. **Delete all my data**, once without the box for the Drive backups and once with it. Without
+    it, connecting again finds the backups. With it they are gone, and the app is no longer listed
+    at <https://myaccount.google.com/permissions>. Both times the app ends on its first screen.
+12. **A new phone.** "I have a backup" restores from Google Drive and from a file. Use a backup of
+    the version you have today too: it is of the oldest format.
 
 ## 8. Progress on this branch
 

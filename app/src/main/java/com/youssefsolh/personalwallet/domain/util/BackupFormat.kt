@@ -35,8 +35,10 @@ object BackupFormat {
      */
     fun decode(text: String): BackupData = try {
         val content = json.parseToJsonElement(text)
-        content.jsonObject["version"]?.let { requireReadable(it.jsonPrimitive.content) }
-        json.decodeFromJsonElement(content)
+        val version = content.jsonObject["version"]?.jsonPrimitive?.content
+        if (version != null) requireReadable(version)
+        val backup = json.decodeFromJsonElement<BackupData>(content)
+        if (version != null) backup else backup.copy(version = BackupData.FIRST_VERSION)
     } catch (e: IllegalArgumentException) {
         throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a backup: ${e.javaClass.simpleName}")
     }
