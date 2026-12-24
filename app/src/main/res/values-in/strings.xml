@@ -500,10 +500,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Utang kepada Anda</string>
     <string name="debts_total_you_owe">Utang Anda</string>
-    <plurals name="debts_show_settled">
-        <item quantity="other">Tampilkan %1$d utang lunas</item>
-    </plurals>
-    <string name="debts_hide_settled">Sembunyikan utang lunas</string>
     <string name="debt_owes_you">Berutang kepada Anda</string>
     <string name="debt_you_owe">Anda berutang</string>
     <string name="debt_settled">Lunas</string>
@@ -534,8 +530,6 @@
     <string name="debt_payment_saved">Pembayaran dicatat</string>
     <string name="debt_payment_failed">Tidak dapat mencatat pembayaran.</string>
     <string name="cd_debt_payment_delete">Hapus pembayaran %1$s tanggal %2$s</string>
-    <string name="debt_payment_delete_title">Hapus pembayaran ini?</string>
-    <string name="debt_payment_delete_message">Sisa utang akan bertambah lagi, dan saldo dompet akan dikoreksi.</string>
     <string name="debt_payment_deleted">Pembayaran dihapus</string>
     <string name="debt_payment_delete_failed">Tidak dapat menghapus pembayaran.</string>
     <string name="error_person_required">Masukkan nama.</string>

@@ -504,12 +504,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Te deben</string>
     <string name="debts_total_you_owe">Debes</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Mostrar %1$d deuda liquidada</item>
-        <item quantity="many">Mostrar %1$d deudas liquidadas</item>
-        <item quantity="other">Mostrar %1$d deudas liquidadas</item>
-    </plurals>
-    <string name="debts_hide_settled">Ocultar deudas liquidadas</string>
     <string name="debt_owes_you">Te debe</string>
     <string name="debt_you_owe">Le debes</string>
     <string name="debt_settled">Liquidada</string>
@@ -540,8 +534,6 @@
     <string name="debt_payment_saved">Pago registrado</string>
     <string name="debt_payment_failed">No se pudo registrar el pago.</string>
     <string name="cd_debt_payment_delete">Eliminar el pago de %1$s del %2$s</string>
-    <string name="debt_payment_delete_title">¿Eliminar este pago?</string>
-    <string name="debt_payment_delete_message">La deuda volverá a aumentar y se corregirá el saldo de la billetera.</string>
     <string name="debt_payment_deleted">Pago eliminado</string>
     <string name="debt_payment_delete_failed">No se pudo eliminar el pago.</string>
     <string name="error_person_required">Ingresa un nombre.</string>
