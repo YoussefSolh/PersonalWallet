@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app says about currencies, exchange rates and how amounts are written. -->
+<resources>
+    <!-- Messages under an amount field. The parameter is an amount written the way the user writes it, like 1,250.50 -->
+    <string name="error_amount_not_a_number">Enter only a number, like %1$s.</string>
+    <string name="error_amount_too_many_decimals">These are too many decimals. Write it like %1$s.</string>
+    <string name="error_amount_whole_only">Amounts in this currency have no decimals. Write it like %1$s.</string>
+    <string name="error_amount_unclear">This can be read in two ways. Write it like %1$s.</string>
+
+    <!-- Amounts that cannot be converted -->
+    <!-- Under a total. %1$s: what is missing in it, such as "Cash (EGP), Trip (KWD)" -->
+    <string name="without_rate_note">Left out, because there is no exchange rate: %1$s</string>
+    <string name="error_transfer_no_rate">There is no exchange rate between these currencies. Use “Transfer money” to enter the amount that arrived, or set a rate in Settings.</string>
+    <!-- Title of the home-screen widget. %1$s: the codes of currencies without an exchange rate -->
+    <string name="widget_total_without">Total without %1$s</string>
+</resources>

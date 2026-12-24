@@ -21,13 +21,14 @@ class GetReportComparisonUseCase @Inject constructor(private val reportAmounts: 
             val previous = previousRange(start, end, unit)
             val inProgress = now in start until end
             val previousEnd = if (inProgress) minOf(previous.start + (now - start), previous.end) else previous.end
-            val rows = reportAmounts.load(previous.start, previousEnd).rows
+            val period = reportAmounts.load(previous.start, previousEnd)
+            val rows = period.rows
             if (rows.isEmpty()) {
                 null
             } else {
                 PeriodTotals(
-                    income = ReportAmounts.sum(rows.filter { it.transaction.type == TransactionType.INCOME }),
-                    expense = ReportAmounts.sum(rows.filter { it.transaction.type == TransactionType.EXPENSE }),
+                    income = period.sum(rows.filter { it.transaction.type == TransactionType.INCOME }),
+                    expense = period.sum(rows.filter { it.transaction.type == TransactionType.EXPENSE }),
                     isPartial = inProgress
                 )
             }

@@ -1,7 +1,7 @@
 package com.youssefsolh.personalwallet.data.util
 
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import java.math.RoundingMode
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -125,7 +125,7 @@ object CsvFormat {
 
     /** Amount in the exported wallet's currency, negative when money left the wallet. */
     private fun signedAmount(row: TransactionWithCategory): String {
-        val amount = row.amountInWallet.abs().setScale(2, RoundingMode.HALF_UP).toPlainString()
+        val amount = MoneyFormatter.plain(row.amountInWallet.abs(), row.unit.decimals)
         return if (row.isIncoming) amount else "-$amount"
     }
 

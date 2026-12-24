@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Введите только число, например %1$s.</string>
+    <string name="error_amount_too_many_decimals">Слишком много знаков после запятой. Напишите так: %1$s.</string>
+    <string name="error_amount_whole_only">Суммы в этой валюте пишут без дробной части. Напишите так: %1$s.</string>
+    <string name="error_amount_unclear">Это можно прочитать по-разному. Напишите так: %1$s.</string>
+    <string name="without_rate_note">Не учтено, потому что нет курса: %1$s</string>
+    <string name="error_transfer_no_rate">Между этими валютами нет курса. Введите сумму, которая пришла, через «Перевести деньги» или задайте курс в настройках.</string>
+    <string name="widget_total_without">Всего без %1$s</string>
+</resources>

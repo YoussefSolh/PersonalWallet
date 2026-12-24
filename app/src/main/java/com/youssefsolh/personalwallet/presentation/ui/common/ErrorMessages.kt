@@ -6,8 +6,12 @@ import com.google.api.client.http.HttpResponseException
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -27,6 +31,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.CURRENCY_IN_USE -> R.string.error_currency_in_use
     DomainError.CURRENCY_CANNOT_BE_DELETED -> R.string.error_currency_not_deletable
     DomainError.CURRENCY_HAS_NO_RATE -> R.string.error_currency_no_rate
+    DomainError.NO_RATE_FOR_TRANSFER -> R.string.error_transfer_no_rate
     DomainError.NOT_SIGNED_IN -> R.string.error_not_signed_in
     DomainError.GOOGLE_ACCOUNT_REQUIRED -> R.string.error_google_account_required
     DomainError.SIGN_IN_INCOMPLETE -> R.string.error_sign_in_incomplete
@@ -84,17 +89,22 @@ fun Throwable.isConnectionProblem(): Boolean = causes().any {
     it is UnknownHostException || it is SocketException || it is SocketTimeoutException || it is SSLException
 }
 
-fun MoneyParser.Reason.message(): UiText = when (this) {
+/**
+ * What is wrong with an amount in a currency with [decimals] decimals, and what a right one looks
+ * like, with the digits and separators the user knows.
+ */
+fun MoneyParser.Result.Error.toUiText(decimals: Int = CurrencyDecimals.DEFAULT): UiText = when (reason) {
     MoneyParser.Reason.REQUIRED -> uiText(R.string.error_amount_required)
-    MoneyParser.Reason.INVALID -> uiText(R.string.error_amount_invalid)
-    MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(R.string.error_amount_decimals, MAX_DECIMALS)
-    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> uiText(R.string.error_amount_ambiguous, EXAMPLE_THOUSANDS)
+    MoneyParser.Reason.INVALID -> uiText(R.string.error_amount_not_a_number, exampleAmount(decimals))
+    MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(
+        if (decimals == 0) R.string.error_amount_whole_only else R.string.error_amount_too_many_decimals,
+        exampleAmount(decimals)
+    )
+    MoneyParser.Reason.AMBIGUOUS_SEPARATOR -> uiText(R.string.error_amount_unclear, exampleAmount(decimals))
     MoneyParser.Reason.NOT_POSITIVE -> uiText(R.string.error_amount_not_positive)
     MoneyParser.Reason.TOO_LARGE -> uiText(R.string.error_amount_digits, Limits.TYPED_DIGITS)
 }
 
-// Numbers are filled in, so that they are written in the digits of the language
-private const val MAX_DECIMALS = 2
-private const val EXAMPLE_THOUSANDS = 1500
-
-fun MoneyParser.Result.Error.toUiText(): UiText = reason.message()
+/** "1,250.50" in a currency with two decimals. */
+private fun exampleAmount(decimals: Int): String =
+    formatMoney(BigDecimal("1250.5").setScale(decimals, RoundingMode.DOWN), MoneyUnit(symbol = "", decimals))

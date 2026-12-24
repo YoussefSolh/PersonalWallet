@@ -28,9 +28,11 @@ import com.youssefsolh.personalwallet.domain.util.BackupNames
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
+import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
+import java.math.BigDecimal
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -174,9 +176,10 @@ class BackupRepositoryImpl @Inject constructor(
     private suspend fun replaceInTransaction(
         userId: String,
         replacedId: String,
-        backupData: BackupData,
+        data: BackupData,
         onKept: (Boolean) -> Unit
     ) {
+        val backupData = data.withCurrencyDecimals()
         transactionRunner.runInTransaction {
             addMissingCurrencies(backupData.currencies)
             val keptReplacedData = userDataRepository.hasRecords(userId)
@@ -264,14 +267,22 @@ class BackupRepositoryImpl @Inject constructor(
 
         backupCurrencies.forEach { currency ->
             if (currencyDao.getCurrencyByCode(currency.code) != null) return@forEach
-            val rate = shared?.let { (localRate, backupRate) ->
-                currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
-            } ?: currency.exchangeRateToDefault
+            val rate = when {
+                shared != null -> {
+                    val (localRate, backupRate) = shared
+                    currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
+                }
+                // Counted from a currency this app has no rate for, so there is none for this one either
+                localDefaultCode != null -> BigDecimal.ZERO
+                else -> currency.exchangeRateToDefault
+            }
             currencyDao.insertCurrency(
                 currency.copy(
                     exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
                     isDefault = false,
                     isSystemCurrency = false,
+                    // Without a rate the next update from the internet may bring one
+                    isManualRate = currency.isManualRate && rate.signum() > 0,
                     lastRateUpdate = null
                 ).toEntity()
             )

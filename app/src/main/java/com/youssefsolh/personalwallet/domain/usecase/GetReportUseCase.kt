@@ -33,11 +33,11 @@ class GetReportUseCase @Inject constructor(
             val categories = categoryRepository.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
             val income = period.rows.filter { it.transaction.type == TransactionType.INCOME }
             val expenses = period.rows.filter { it.transaction.type == TransactionType.EXPENSE }
-            val totalExpense = ReportAmounts.sum(expenses)
+            val totalExpense = period.sum(expenses)
 
             val spending = expenses.groupBy { it.transaction.categoryId }
                 .map { (categoryId, rows) ->
-                    val amount = ReportAmounts.sum(rows)
+                    val amount = period.sum(rows)
                     CategorySpending(
                         categoryId = categoryId,
                         category = categories[categoryId],
@@ -58,8 +58,8 @@ class GetReportUseCase @Inject constructor(
                 ReportBucket(
                     start = range.start,
                     end = range.end,
-                    income = ReportAmounts.sum(income.filter { it.transaction.timestamp in range.start..range.end }),
-                    expense = ReportAmounts.sum(expenses.filter { it.transaction.timestamp in range.start..range.end })
+                    income = period.sum(income.filter { it.transaction.timestamp in range.start..range.end }),
+                    expense = period.sum(expenses.filter { it.transaction.timestamp in range.start..range.end })
                 )
             }
 
@@ -68,13 +68,14 @@ class GetReportUseCase @Inject constructor(
                     startDate = startDate,
                     endDate = endDate,
                     currencyCode = period.defaultCurrencyCode,
-                    currencySymbol = period.defaultCurrencySymbol,
-                    totalIncome = ReportAmounts.sum(income),
+                    unit = period.unit,
+                    totalIncome = period.sum(income),
                     totalExpense = totalExpense,
                     categories = spending,
                     buckets = buckets,
                     granularity = granularity,
                     hasConvertedAmounts = period.hasConvertedAmounts,
+                    withoutRate = period.withoutRate,
                     transactionCount = period.rows.size
                 )
             )

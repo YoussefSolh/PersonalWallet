@@ -32,6 +32,7 @@ data class CurrencyEntity(
     val decimals: Int = 2
 )
 
+/** Without a look at the other currencies, so [Currency.shownSymbol] is the currency's own symbol. */
 fun CurrencyEntity.toDomain(): Currency {
     return Currency(
         code = code,

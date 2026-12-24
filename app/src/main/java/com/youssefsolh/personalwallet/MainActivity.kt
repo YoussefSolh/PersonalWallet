@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
+import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.ui.lock.LockScreen
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         // Taps that went through a window of another app do not count. From Android 14 on this also
         // keeps the content from services that are not declared as accessibility tools
         window.decorView.filterTouchesWhenObscured = true
+        AppLanguage.completeChoice(this)
         enableEdgeToEdge()
         setContent {
             val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)

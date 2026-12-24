@@ -29,11 +29,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -41,6 +43,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.MoveDataDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletListUiState
@@ -157,8 +160,7 @@ private fun DashboardHeader(state: WalletListUiState) {
             )
         }
 
-        val symbol = state.defaultCurrency?.symbol.orEmpty()
-        val total = formatMoney(state.totalBalance, symbol)
+        val total = formatMoney(state.totalBalance.amount, state.defaultCurrency?.unit ?: MoneyUnit(symbol = ""))
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
@@ -190,6 +192,11 @@ private fun DashboardHeader(state: WalletListUiState) {
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+                WithoutRateNote(
+                    names = state.totalBalance.leftOut.map { "${it.name} (${it.currency})" },
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    textAlign = TextAlign.Center
+                )
             }
         }
 
@@ -199,7 +206,7 @@ private fun DashboardHeader(state: WalletListUiState) {
 
 @Composable
 private fun WalletRow(wallet: Wallet, onClick: () -> Unit) {
-    val balance = wallet.getFormattedBalance()
+    val balance = formatMoney(wallet.balance, wallet.unit)
     val description = stringResource(R.string.wallet_row_description, wallet.name, wallet.currency, balance)
     Card(
         onClick = onClick,

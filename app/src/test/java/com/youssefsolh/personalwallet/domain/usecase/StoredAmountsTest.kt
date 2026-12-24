@@ -37,7 +37,7 @@ class StoredAmountsTest {
     )
 
     /** The largest amount and the lowest and highest rate that can be typed in. */
-    private val most = (MoneyParser.parse("9".repeat(Limits.TYPED_DIGITS) + ".99") as MoneyParser.Result.Ok).value
+    private val most = (MoneyParser.parsePlain("9".repeat(Limits.TYPED_DIGITS) + ".99", decimals = 2) as MoneyParser.Result.Ok).value
     private val lowestRate = "0." + "0".repeat(Limits.STORED_DECIMALS - 1) + "1"
     private val highestRate = "9".repeat(Limits.TYPED_DIGITS)
 

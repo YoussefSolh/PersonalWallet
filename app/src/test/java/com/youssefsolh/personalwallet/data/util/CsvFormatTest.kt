@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.util
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
@@ -54,7 +55,7 @@ class CsvFormatTest {
         ),
         category = category,
         currentWalletId = "wallet1",
-        currencySymbol = "$"
+        unit = MoneyUnit("$")
     )
 
     private fun csv(rows: List<TransactionWithCategory>, detailed: Boolean = false, walletName: String = "Everyday"): List<String> {

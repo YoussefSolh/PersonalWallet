@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -19,8 +21,9 @@ import javax.inject.Inject
  * Adding a transaction and counting it on its rule happen together or not at all, and the
  * rule is read again each time, so running this twice at once cannot add anything twice.
  *
- * A rule that has fallen too far behind (see [BacklogRule]) is paused and adds nothing. When
- * the user lets it go on, the dates that have passed are left out.
+ * A rule that has fallen too far behind (see [BacklogRule]) is paused and adds nothing, and so
+ * is one whose wallet is gone or whose transfer cannot be converted. When the user lets it go
+ * on, the dates that have passed are left out.
  */
 class AddDueTransactionsUseCase @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
@@ -37,6 +40,10 @@ class AddDueTransactionsUseCase @Inject constructor(
         var failure: Throwable? = null
         for (rule in recurringRepository.getAll().first()) {
             resultOf { while (added < MAX_PER_RUN && addNext(rule.id, now)) added++ }
+                .recoverCatching { e ->
+                    if ((e as? DomainException)?.error != DomainError.NO_RATE_FOR_TRANSFER) throw e
+                    pause(rule.id, now)
+                }
                 .onFailure { failure = failure ?: it }
         }
         failure?.let { throw it }
@@ -50,7 +57,7 @@ class AddDueTransactionsUseCase @Inject constructor(
 
         if (!walletsExist(rule) || BacklogRule.isTooLong(rule.startDate, rule.frequency, rule.nextIndex, now)) {
             // Nowhere to book it, or a flood. The rule stays, so the user can put it right
-            recurringRepository.update(rule.copy(isPaused = true, updatedAt = now))
+            pause(rule.id, now)
             return@runInTransaction false
         }
         addTransactionUseCase(
@@ -69,6 +76,10 @@ class AddDueTransactionsUseCase @Inject constructor(
         ).getOrThrow()
         recurringRepository.update(rule.copy(nextIndex = rule.nextIndex + 1, updatedAt = now))
         true
+    }
+
+    private suspend fun pause(ruleId: String, now: Long) = transactionRunner.runInTransaction {
+        recurringRepository.getById(ruleId)?.let { recurringRepository.update(it.copy(isPaused = true, updatedAt = now)) }
     }
 
     private suspend fun walletsExist(rule: RecurringTransaction): Boolean =

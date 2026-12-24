@@ -169,7 +169,7 @@ class WalletListViewModel(
 
 data class WalletListUiState(
     val wallets: List<Wallet> = emptyList(),
-    val totalBalance: BigDecimal = BigDecimal.ZERO,
+    val totalBalance: TotalBalance = TotalBalance(BigDecimal.ZERO),
     val isLoading: Boolean = true,
     val error: UiText? = null,
     val currentUser: User? = null,
