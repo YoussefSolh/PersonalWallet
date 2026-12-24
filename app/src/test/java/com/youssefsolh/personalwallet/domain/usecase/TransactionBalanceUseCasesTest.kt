@@ -146,6 +146,36 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `an amount that was typed too small arrives in full once it is corrected`() = runTest {
+        store.addCurrency("LBP", "89500", decimals = 0)
+        store.addWallet("lbp", "5000000", "LBP")
+        // 0.01 dollars say little about the rate, and 0.00 say nothing
+        for (slip in listOf("1000", "1")) {
+            add(tx("t$slip", TransactionType.TRANSFER, slip, from = "lbp", to = "usd")).getOrThrow()
+            val stored = store.transactions.getValue("t$slip")
+            update(stored, stored.copy(amount = BigDecimal("1000000"))).getOrThrow()
+            val corrected = store.transactions.getValue("t$slip")
+            assertEquals(BigDecimal("11.17"), corrected.destinationAmount)
+            assertEquals(BigDecimal("11.17"), corrected.amountInDefaultCurrency)
+        }
+        assertBalance("122.34", "usd")
+    }
+
+    @Test
+    fun `it arrives in full also when it is corrected after the rates have changed`() = runTest {
+        store.addCurrency("LBP", "89500", decimals = 0)
+        store.addWallet("lbp", "5000000", "LBP")
+        add(tx("t", TransactionType.TRANSFER, "1000", from = "lbp", to = "usd")).getOrThrow()
+        store.addCurrency("LBP", "50000", decimals = 0)
+
+        val stored = store.transactions.getValue("t")
+        update(stored, stored.copy(amount = BigDecimal("1000000"))).getOrThrow()
+
+        // At the rate of its day
+        assertEquals(BigDecimal("11.17"), store.transactions.getValue("t").destinationAmount)
+    }
+
+    @Test
     fun `changing the amount after the source wallet was deleted still converts`() = runTest {
         val transfer = tx("t", TransactionType.TRANSFER, "100", from = "usd", to = "eur")
         add(transfer).getOrThrow()

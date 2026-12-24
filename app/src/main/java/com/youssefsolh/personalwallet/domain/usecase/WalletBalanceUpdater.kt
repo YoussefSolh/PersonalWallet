@@ -50,27 +50,42 @@ class WalletBalanceUpdater @Inject constructor(
 
     /**
      * Returns [transaction], a changed version of [stored] between the same wallets, with the
-     * converted amounts of [stored] in proportion to its new amount. So it keeps the rate it was
-     * recorded at, which may be the bank's rather than the app's.
+     * converted amounts that go with its new amount. It keeps the rate it was recorded at, which
+     * may be the bank's rather than the app's.
      */
-    suspend fun withRecordedRate(transaction: Transaction, stored: Transaction): Transaction {
-        fun rescale(recorded: BigDecimal, decimals: Int): BigDecimal =
-            if (transaction.amount.compareTo(stored.amount) == 0) {
-                recorded
-            } else {
-                recorded.multiply(transaction.amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
-            }
-        val creditedIn = stored.toWalletId?.let { walletRepository.getWalletById(it) }?.currency
-        return transaction.copy(
-            destinationAmount = stored.destinationAmount?.let { credited ->
-                // The wallet it went to may have been deleted since
-                rescale(credited, creditedIn?.let { decimalsOf(it) } ?: credited.scale())
-            },
-            originalCurrency = stored.originalCurrency,
-            defaultCurrency = stored.defaultCurrency,
-            exchangeRate = stored.exchangeRate,
-            amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency, decimalsOf(stored.defaultCurrency))
-        )
+    suspend fun withRecordedRate(transaction: Transaction, stored: Transaction): Transaction = transaction.copy(
+        destinationAmount = stored.destinationAmount?.let { credited ->
+            val creditedIn = stored.toWalletId?.let { walletRepository.getWalletById(it) }?.currency
+            atRecordedRate(transaction.amount, stored, credited, creditedIn)
+        },
+        originalCurrency = stored.originalCurrency,
+        defaultCurrency = stored.defaultCurrency,
+        exchangeRate = stored.exchangeRate,
+        amountInDefaultCurrency = atRecordedRate(transaction.amount, stored, stored.amountInDefaultCurrency, stored.defaultCurrency)
+    )
+
+    /**
+     * What [amount] is in the currency [code], when the amount of [stored] was [converted] in it.
+     *
+     * An amount that was rounded only tells roughly at which rate. A small one tells next to
+     * nothing: 1,000 Lebanese pounds are 0.01 dollars, but 1,000,000 are not 10.00. So when the
+     * app's own rate, that of the day or today's, leads to [converted], then it is the one, with
+     * all its digits. Otherwise somebody has typed what arrived. [code] is null when the wallet it
+     * arrived in was deleted since.
+     */
+    private suspend fun atRecordedRate(amount: BigDecimal, stored: Transaction, converted: BigDecimal, code: String?): BigDecimal {
+        if (amount.compareTo(stored.amount) == 0) return converted
+        val from = currencyRepository.getCurrencyByCode(stored.originalCurrency)
+        val to = code?.let { currencyRepository.getCurrencyByCode(it) }
+        if (from != null && to != null) {
+            val ofItsDay = from.copy(exchangeRateToDefault = stored.exchangeRate, isDefault = false) to to.copy(isDefault = true)
+            listOfNotNull(ofItsDay.takeIf { code == stored.defaultCurrency }, from to to)
+                .firstOrNull { (one, other) -> one.convert(stored.amount, other)?.compareTo(converted) == 0 }
+                ?.let { (one, other) -> one.convert(amount, other) }
+                ?.let { return it }
+        }
+        val decimals = code?.let { decimalsOf(it) } ?: converted.scale().coerceAtLeast(0)
+        return converted.multiply(amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
     }
 
     private suspend fun decimalsOf(code: String): Int =
