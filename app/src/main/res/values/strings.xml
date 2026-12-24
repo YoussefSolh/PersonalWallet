@@ -427,9 +427,6 @@
     <string name="categories_load_failed">Couldn\'t load your categories.</string>
     <string name="cd_category_edit">Edit %1$s</string>
     <string name="cd_category_delete">Delete %1$s</string>
-    <string name="category_delete_title">Delete category?</string>
-    <string name="category_delete_message">“%1$s” can no longer be chosen. Transactions that use it keep it.</string>
-    <string name="category_deleted">Category deleted</string>
     <string name="category_delete_failed">Couldn\'t delete the category.</string>
     <string name="category_add_title">Add category</string>
     <string name="category_edit_title">Edit category</string>
@@ -478,9 +475,6 @@
     <string name="currency_make_default_message">Totals and reports will be shown in %1$s. Exchange rates are recalculated to match, so amounts still convert the same way.</string>
     <string name="currency_default_changed">%1$s is now the default currency</string>
     <string name="currency_default_failed">Couldn\'t change the default currency.</string>
-    <string name="currency_delete_title">Delete %1$s?</string>
-    <string name="currency_delete_message">If a wallet, a savings goal, a budget or a debt uses this currency, it can\'t be deleted.</string>
-    <string name="currency_deleted">%1$s deleted</string>
     <string name="currency_delete_failed">Couldn\'t delete the currency.</string>
     <string name="currency_add_title">Add currency</string>
     <string name="currency_edit_title">Edit currency</string>
@@ -599,8 +593,6 @@
     <string name="recurring_next">Next: %1$s</string>
     <string name="recurring_paused">Paused</string>
     <string name="recurring_pause">Pause</string>
-    <string name="recurring_delete_title">Delete this recurring transaction?</string>
-    <string name="recurring_delete_message">It stops repeating. Transactions that were already added stay.</string>
     <string name="recurring_save_failed">Couldn\'t save the recurring transaction.</string>
     <string name="recurring_delete_failed">Couldn\'t delete the recurring transaction.</string>
     <string name="error_wallet_required">Choose a wallet.</string>

@@ -410,9 +410,6 @@
     <string name="categories_load_failed">Tidak dapat memuat kategori Anda.</string>
     <string name="cd_category_edit">Edit %1$s</string>
     <string name="cd_category_delete">Hapus %1$s</string>
-    <string name="category_delete_title">Hapus kategori?</string>
-    <string name="category_delete_message">“%1$s” tidak akan dapat dipilih lagi. Transaksi yang sudah menggunakannya tidak berubah.</string>
-    <string name="category_deleted">Kategori dihapus</string>
     <string name="category_delete_failed">Tidak dapat menghapus kategori.</string>
     <string name="category_add_title">Tambah kategori</string>
     <string name="category_edit_title">Edit kategori</string>
@@ -461,9 +458,6 @@
     <string name="currency_make_default_message">Total dan laporan akan ditampilkan dalam %1$s. Kurs dihitung ulang agar sesuai, sehingga hasil konversi tetap sama.</string>
     <string name="currency_default_changed">%1$s sekarang menjadi mata uang utama</string>
     <string name="currency_default_failed">Tidak dapat mengubah mata uang utama.</string>
-    <string name="currency_delete_title">Hapus %1$s?</string>
-    <string name="currency_delete_message">Jika dompet, target tabungan, anggaran, atau utang menggunakan mata uang ini, mata uang ini tidak dapat dihapus.</string>
-    <string name="currency_deleted">%1$s dihapus</string>
     <string name="currency_delete_failed">Tidak dapat menghapus mata uang.</string>
     <string name="currency_add_title">Tambah mata uang</string>
     <string name="currency_edit_title">Edit mata uang</string>
@@ -580,8 +574,6 @@
     <string name="recurring_next">Berikutnya: %1$s</string>
     <string name="recurring_paused">Dijeda</string>
     <string name="recurring_pause">Jeda</string>
-    <string name="recurring_delete_title">Hapus transaksi berulang ini?</string>
-    <string name="recurring_delete_message">Transaksi ini tidak berulang lagi. Transaksi yang sudah ditambahkan tetap ada.</string>
     <string name="recurring_save_failed">Tidak dapat menyimpan transaksi berulang.</string>
     <string name="recurring_delete_failed">Tidak dapat menghapus transaksi berulang.</string>
     <string name="error_wallet_required">Pilih dompet.</string>

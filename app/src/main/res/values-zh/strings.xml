@@ -410,9 +410,6 @@
     <string name="categories_load_failed">无法加载你的分类。</string>
     <string name="cd_category_edit">编辑 %1$s</string>
     <string name="cd_category_delete">删除 %1$s</string>
-    <string name="category_delete_title">删除分类？</string>
-    <string name="category_delete_message">删除后将无法再选择“%1$s”。已使用此分类的交易不受影响。</string>
-    <string name="category_deleted">分类已删除</string>
     <string name="category_delete_failed">无法删除分类。</string>
     <string name="category_add_title">添加分类</string>
     <string name="category_edit_title">编辑分类</string>
@@ -461,9 +458,6 @@
     <string name="currency_make_default_message">总额和报表将以 %1$s 显示。汇率会相应重新计算，金额的换算结果保持不变。</string>
     <string name="currency_default_changed">%1$s 现在是默认货币</string>
     <string name="currency_default_failed">无法更改默认货币。</string>
-    <string name="currency_delete_title">删除 %1$s？</string>
-    <string name="currency_delete_message">如果有钱包、储蓄目标、预算或债务使用此货币，则无法删除。</string>
-    <string name="currency_deleted">%1$s 已删除</string>
     <string name="currency_delete_failed">无法删除货币。</string>
     <string name="currency_add_title">添加货币</string>
     <string name="currency_edit_title">编辑货币</string>
@@ -580,8 +574,6 @@
     <string name="recurring_next">下次：%1$s</string>
     <string name="recurring_paused">已暂停</string>
     <string name="recurring_pause">暂停</string>
-    <string name="recurring_delete_title">删除这笔定期交易？</string>
-    <string name="recurring_delete_message">它将不再重复。已添加的交易会保留。</string>
     <string name="recurring_save_failed">无法保存定期交易。</string>
     <string name="recurring_delete_failed">无法删除定期交易。</string>
     <string name="error_wallet_required">请选择钱包。</string>

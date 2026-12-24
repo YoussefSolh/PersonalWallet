@@ -416,9 +416,6 @@
     <string name="categories_load_failed">Не удалось загрузить категории.</string>
     <string name="cd_category_edit">Изменить: %1$s</string>
     <string name="cd_category_delete">Удалить: %1$s</string>
-    <string name="category_delete_title">Удалить категорию?</string>
-    <string name="category_delete_message">Категорию «%1$s» больше нельзя будет выбрать. В прежних операциях она останется.</string>
-    <string name="category_deleted">Категория удалена</string>
     <string name="category_delete_failed">Не удалось удалить категорию.</string>
     <string name="category_add_title">Добавить категорию</string>
     <string name="category_edit_title">Изменить категорию</string>
@@ -467,9 +464,6 @@
     <string name="currency_make_default_message">Итоги и отчёты будут в %1$s. Курсы пересчитаются, так что суммы будут переводиться так же, как раньше.</string>
     <string name="currency_default_changed">Теперь основная валюта — %1$s</string>
     <string name="currency_default_failed">Не удалось сменить основную валюту.</string>
-    <string name="currency_delete_title">Удалить %1$s?</string>
-    <string name="currency_delete_message">Если эту валюту использует кошелёк, цель накоплений, бюджет или долг, удалить её нельзя.</string>
-    <string name="currency_deleted">Валюта %1$s удалена</string>
     <string name="currency_delete_failed">Не удалось удалить валюту.</string>
     <string name="currency_add_title">Добавить валюту</string>
     <string name="currency_edit_title">Изменить валюту</string>
@@ -589,8 +583,6 @@
     <string name="recurring_next">Следующая: %1$s</string>
     <string name="recurring_paused">На паузе</string>
     <string name="recurring_pause">Пауза</string>
-    <string name="recurring_delete_title">Удалить эту регулярную операцию?</string>
-    <string name="recurring_delete_message">Она больше не будет повторяться. Уже добавленные операции останутся.</string>
     <string name="recurring_save_failed">Не удалось сохранить регулярную операцию.</string>
     <string name="recurring_delete_failed">Не удалось удалить регулярную операцию.</string>
     <string name="error_wallet_required">Выберите кошелёк.</string>

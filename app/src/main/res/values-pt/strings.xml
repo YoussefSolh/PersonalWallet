@@ -414,9 +414,6 @@
     <string name="categories_load_failed">Não foi possível carregar suas categorias.</string>
     <string name="cd_category_edit">Editar %1$s</string>
     <string name="cd_category_delete">Apagar %1$s</string>
-    <string name="category_delete_title">Apagar categoria?</string>
-    <string name="category_delete_message">“%1$s” não poderá mais ser escolhida. As transações que já usam esta categoria continuam com ela.</string>
-    <string name="category_deleted">Categoria apagada</string>
     <string name="category_delete_failed">Não foi possível apagar a categoria.</string>
     <string name="category_add_title">Adicionar categoria</string>
     <string name="category_edit_title">Editar categoria</string>
@@ -465,9 +462,6 @@
     <string name="currency_make_default_message">Os totais e relatórios serão mostrados em %1$s. As taxas de câmbio são recalculadas de acordo, então os valores continuam sendo convertidos da mesma forma.</string>
     <string name="currency_default_changed">%1$s agora é a moeda padrão</string>
     <string name="currency_default_failed">Não foi possível mudar a moeda padrão.</string>
-    <string name="currency_delete_title">Apagar %1$s?</string>
-    <string name="currency_delete_message">Se uma carteira, uma meta de poupança, um orçamento ou uma dívida usar esta moeda, ela não pode ser apagada.</string>
-    <string name="currency_deleted">Moeda %1$s apagada</string>
     <string name="currency_delete_failed">Não foi possível apagar a moeda.</string>
     <string name="currency_add_title">Adicionar moeda</string>
     <string name="currency_edit_title">Editar moeda</string>
@@ -586,8 +580,6 @@
     <string name="recurring_next">Próxima: %1$s</string>
     <string name="recurring_paused">Pausada</string>
     <string name="recurring_pause">Pausar</string>
-    <string name="recurring_delete_title">Apagar esta transação recorrente?</string>
-    <string name="recurring_delete_message">Ela para de se repetir. As transações que já foram adicionadas continuam.</string>
     <string name="recurring_save_failed">Não foi possível salvar a transação recorrente.</string>
     <string name="recurring_delete_failed">Não foi possível apagar a transação recorrente.</string>
     <string name="error_wallet_required">Escolha uma carteira.</string>

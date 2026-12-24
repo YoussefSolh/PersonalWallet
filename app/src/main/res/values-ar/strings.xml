@@ -420,9 +420,6 @@
     <string name="categories_load_failed">تعذّر تحميل فئاتك.</string>
     <string name="cd_category_edit">تعديل %1$s</string>
     <string name="cd_category_delete">حذف %1$s</string>
-    <string name="category_delete_title">حذف الفئة؟</string>
-    <string name="category_delete_message">لن يعود بالإمكان اختيار «%1$s». المعاملات التي تستخدمها ستحتفظ بها.</string>
-    <string name="category_deleted">حُذفت الفئة</string>
     <string name="category_delete_failed">تعذّر حذف الفئة.</string>
     <string name="category_add_title">إضافة فئة</string>
     <string name="category_edit_title">تعديل الفئة</string>
@@ -471,9 +468,6 @@
     <string name="currency_make_default_message">ستظهر الإجماليات والتقارير بعملة %1$s. يُعاد حساب أسعار الصرف وفقًا لذلك، فتبقى نتائج التحويل كما هي.</string>
     <string name="currency_default_changed">أصبحت %1$s العملة الافتراضية</string>
     <string name="currency_default_failed">تعذّر تغيير العملة الافتراضية.</string>
-    <string name="currency_delete_title">حذف %1$s؟</string>
-    <string name="currency_delete_message">إذا كانت هذه العملة مستخدمة في محفظة أو هدف ادخار أو ميزانية أو دين، فلا يمكن حذفها.</string>
-    <string name="currency_deleted">حُذفت %1$s</string>
     <string name="currency_delete_failed">تعذّر حذف العملة.</string>
     <string name="currency_add_title">إضافة عملة</string>
     <string name="currency_edit_title">تعديل العملة</string>
@@ -595,8 +589,6 @@
     <string name="recurring_next">التالي: %1$s</string>
     <string name="recurring_paused">متوقفة مؤقتًا</string>
     <string name="recurring_pause">إيقاف مؤقت</string>
-    <string name="recurring_delete_title">حذف هذه المعاملة المتكررة؟</string>
-    <string name="recurring_delete_message">لن تتكرر بعد الآن. تبقى المعاملات التي أُضيفت من قبل.</string>
     <string name="recurring_save_failed">تعذّر حفظ المعاملة المتكررة.</string>
     <string name="recurring_delete_failed">تعذّر حذف المعاملة المتكررة.</string>
     <string name="error_wallet_required">اختر محفظة.</string>
