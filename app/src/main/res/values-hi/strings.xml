@@ -147,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">रकम डालें।</string>
-    <string name="error_amount_invalid">सही संख्या डालें।</string>
     <string name="error_amount_decimals">दशमलव के बाद ज़्यादा से ज़्यादा %1$d अंक डालें।</string>
     <string name="cd_amount_change_sign">प्लस और माइनस के बीच बदलें</string>
-    <string name="error_amount_ambiguous">हज़ार की संख्या बिना कॉमा या बिंदु के लिखें, जैसे %1$d।</string>
     <string name="error_amount_not_positive">शून्य से ज़्यादा रकम डालें।</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -519,8 +517,6 @@
     <string name="currencies_load_failed">आपकी करेंसी लोड नहीं हो सकीं।</string>
     <string name="currency_default">डिफ़ॉल्ट करेंसी</string>
     <string name="currency_no_rate">एक्सचेंज रेट सेट नहीं है</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">%1$s के लिए और विकल्प</string>
@@ -555,7 +551,6 @@
     <string name="rates_nothing_to_update">अपडेट करने के लिए कुछ नहीं है। सभी रेट आपने खुद सेट किए हैं।</string>
     <string name="rates_update_failed">एक्सचेंज रेट अपडेट नहीं हो सके। पुराने रेट ही इस्तेमाल हो रहे हैं।</string>
     <string name="error_no_online_rate">आपकी डिफ़ॉल्ट करेंसी के लिए ऑनलाइन रेट नहीं हैं।</string>
-    <string name="currency_online_label">ऑनलाइन रेट</string>
     <string name="currency_online_on">रेट अपडेट होने पर बदल जाता है</string>
     <string name="currency_online_off">आपका अपना रेट। यह कभी नहीं बदला जाता।</string>
     <string name="currency_submit">करेंसी जोड़ें</string>

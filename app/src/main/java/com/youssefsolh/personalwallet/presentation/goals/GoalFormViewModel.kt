@@ -14,8 +14,11 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
+import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Emoji
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
@@ -28,6 +31,8 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.NewCurrency
+import com.youssefsolh.personalwallet.presentation.viewmodel.fetchInto
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.lengthError
@@ -48,6 +53,8 @@ class GoalFormViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val currencyRepository: CurrencyRepository,
     private val goalUseCase: SavingsGoalUseCase,
+    private val addCurrency: AddCurrencyUseCase,
+    private val getOnlineRate: GetOnlineRateUseCase,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -84,6 +91,8 @@ class GoalFormViewModel @Inject constructor(
                     "name" to it.name,
                     "target" to it.target,
                     "currency" to it.currencyCode,
+                    "rate" to it.newCurrency?.rate?.text,
+                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
                     "date" to it.date?.toString(),
                     "start" to it.alreadySaved
                 )
@@ -148,6 +157,7 @@ class GoalFormViewModel @Inject constructor(
                 name = form["name"].orEmpty(),
                 target = form["target"].orEmpty(),
                 currencyCode = form["currency"] ?: it.currencyCode,
+                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"]),
                 date = form["date"]?.toLongOrNull(),
                 alreadySaved = form["start"].orEmpty()
             )
@@ -196,7 +206,33 @@ class GoalFormViewModel @Inject constructor(
 
     fun onTargetChanged(target: String) = change { it.copy(target = MoneyParser.shorten(target), targetError = null) }
 
-    fun onCurrencySelected(currency: Currency) = change { it.copy(currencyCode = currency.code, currencyError = null) }
+    /** A currency of the app, or any other from the list of all. */
+    fun onCurrencyChosen(chosen: CatalogCurrency) = change { state ->
+        state.copy(
+            currencyCode = chosen.code,
+            currencyError = null,
+            newCurrency = NewCurrency(chosen).takeIf { state.currencies.none { it.code == chosen.code } }
+        )
+    }
+
+    /** The user has added one of their own on the way, on a screen of its own. */
+    fun onCurrencyAdded(code: String) = change { it.copy(currencyCode = code, currencyError = null, newCurrency = null) }
+
+    fun onRateChanged(text: String) = updateNewCurrency { it.copy(rate = it.rate.typed(text)) }
+
+    fun fetchRate() {
+        val new = _uiState.value.newCurrency ?: return
+        if (new.rate.isFetching) return
+        viewModelScope.launch {
+            getOnlineRate.fetchInto(new.currency.code) { change ->
+                // Unless another currency was chosen while the answer was on its way
+                updateNewCurrency { if (it.currency.code == new.currency.code) it.copy(rate = change(it.rate)) else it }
+            }
+        }
+    }
+
+    private fun updateNewCurrency(change: (NewCurrency) -> NewCurrency) =
+        _uiState.update { it.copy(newCurrency = it.newCurrency?.let(change)) }
 
     /** Null for no date. The goal has time until the end of the day. */
     fun onDatePicked(pickerMillis: Long?) =
@@ -228,7 +264,8 @@ class GoalFormViewModel @Inject constructor(
             } else {
                 null
             },
-            alreadySavedError = (start as? MoneyParser.Result.Error)?.toUiText(state.decimals)
+            alreadySavedError = (start as? MoneyParser.Result.Error)?.toUiText(state.decimals),
+            newCurrency = state.newCurrency?.checked()
         )
         if (checked.hasErrors || target !is MoneyParser.Result.Ok || currencyCode == null) {
             _uiState.value = checked
@@ -244,11 +281,23 @@ class GoalFormViewModel @Inject constructor(
             alreadySaved = (start as? MoneyParser.Result.Ok)?.value
         )
         viewModelScope.launch {
-            val result = if (goal == null) goalUseCase.create(details) else goalUseCase.edit(goal.id, details).map { goal.id }
+            val result = resultOf {
+                // It stays in the app even when the goal cannot be saved: then it can be chosen again
+                checked.newCurrency?.let { add(it.toCurrency(now = System.currentTimeMillis())) }
+                val saved = if (goal == null) goalUseCase.create(details) else goalUseCase.edit(goal.id, details).map { goal.id }
+                saved.getOrThrow()
+            }
             result.fold(
                 onSuccess = { id -> _uiState.update { it.copy(isSaving = false, savedId = id) } },
                 onFailure = { e -> _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.goal_save_failed)) } }
             )
+        }
+    }
+
+    private suspend fun add(currency: Currency) {
+        addCurrency(currency).getOrThrow()
+        change { state ->
+            state.copy(currencies = state.currencies.filterNot { it.code == currency.code } + currency, newCurrency = null)
         }
     }
 }
@@ -260,7 +309,10 @@ data class GoalFormUiState(
     /** The amount to reach, as plain text, see [MoneyParser.parsePlain]. */
     val target: String = "",
     val currencyCode: String? = null,
+    /** The currencies of the app. */
     val currencies: List<Currency> = emptyList(),
+    /** Set when the chosen currency is not one of them yet. It is added together with the goal. */
+    val newCurrency: NewCurrency? = null,
     /** Something was moved already, so the currency can't change. */
     val isCurrencyLocked: Boolean = false,
     /** The last moment of the day to reach the goal by, or null. */
@@ -281,8 +333,12 @@ data class GoalFormUiState(
     val loadError: UiText? = null,
     val message: UiText? = null
 ) {
-    val currency: Currency? get() = currencies.firstOrNull { it.code == currencyCode }
+    val currency: Currency?
+        get() = currencies.firstOrNull { it.code == currencyCode } ?: newCurrency?.preview(others = currencies)
     val decimals: Int get() = currency?.decimals ?: CurrencyDecimals.DEFAULT
+
+    /** What the rate of a new currency is counted from. Null while there is no currency at all. */
+    val defaultCurrencyCode: String? get() = currencies.firstOrNull { it.isDefault }?.code
     val hasErrors: Boolean
-        get() = listOf(nameError, targetError, currencyError, dateError, alreadySavedError).any { it != null }
+        get() = listOf(nameError, targetError, currencyError, dateError, alreadySavedError, newCurrency?.rate?.error).any { it != null }
 }

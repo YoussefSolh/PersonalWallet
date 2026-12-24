@@ -89,6 +89,7 @@
     <string name="goal_symbol_own">Или введите эмодзи</string>
     <string name="goal_target_label">Сколько накопить</string>
     <string name="goal_currency_locked">Нельзя изменить: у этой цели есть переводы.</string>
+    <string name="goal_currency_no_rate">У этой валюты нет курса, поэтому цель не войдёт в общий баланс. Курс можно задать в настройках.</string>
     <string name="goal_date_label">К какому дню (необязательно)</string>
     <string name="goal_date_none">Без даты</string>
     <string name="goal_date_remove">Убрать дату</string>

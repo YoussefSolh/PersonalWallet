@@ -147,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Saisissez un montant.</string>
-    <string name="error_amount_invalid">Saisissez un nombre valide.</string>
     <string name="error_amount_decimals">Utilisez au maximum %1$d décimales.</string>
     <string name="cd_amount_change_sign">Basculer entre plus et moins</string>
-    <string name="error_amount_ambiguous">Écrivez les milliers sans séparateur, par exemple %1$d.</string>
     <string name="error_amount_not_positive">Saisissez un montant supérieur à zéro.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -524,8 +522,6 @@
     <string name="currencies_load_failed">Impossible de charger vos devises.</string>
     <string name="currency_default">Devise par défaut</string>
     <string name="currency_no_rate">Aucun taux de change défini</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Plus d\'options pour %1$s</string>
@@ -560,7 +556,6 @@
     <string name="rates_nothing_to_update">Rien à actualiser. Vous avez défini tous les taux vous-même.</string>
     <string name="rates_update_failed">Impossible d\'actualiser les taux de change. Les anciens restent utilisés.</string>
     <string name="error_no_online_rate">Il n\'y a pas de taux en ligne pour votre devise par défaut.</string>
-    <string name="currency_online_label">Taux en ligne</string>
     <string name="currency_online_on">Remplacé à chaque actualisation des taux</string>
     <string name="currency_online_off">Votre propre taux. Il n\'est jamais modifié.</string>
     <string name="currency_submit">Ajouter la devise</string>

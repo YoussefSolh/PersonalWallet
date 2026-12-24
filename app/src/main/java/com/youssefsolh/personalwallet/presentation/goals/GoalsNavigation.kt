@@ -1,11 +1,15 @@
 package com.youssefsolh.personalwallet.presentation.goals
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.presentation.navigation.AddCurrencyRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.NEW_CURRENCY
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import kotlinx.serialization.Serializable
 
@@ -61,8 +65,12 @@ fun NavGraphBuilder.goals(navController: NavHostController) {
     }
 
     composable<AddGoalRoute> { entry ->
+        val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
         GoalFormScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+            newCurrencyCode = newCurrencyCode,
+            onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null },
             // On to the new goal, where the first money can be put aside
             onSaved = { goalId ->
                 navController.from(entry) { navigate(GoalRoute(goalId)) { popUpTo<AddGoalRoute> { inclusive = true } } }
@@ -71,9 +79,13 @@ fun NavGraphBuilder.goals(navController: NavHostController) {
     }
 
     composable<EditGoalRoute> { entry ->
+        val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
         GoalFormScreen(
             goalId = entry.toRoute<EditGoalRoute>().goalId,
             onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+            newCurrencyCode = newCurrencyCode,
+            onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null },
             onSaved = { navController.from(entry) { popBackStack() } }
         )
     }

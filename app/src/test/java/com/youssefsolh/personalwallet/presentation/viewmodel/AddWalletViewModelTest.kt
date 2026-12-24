@@ -5,17 +5,24 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -41,6 +48,8 @@ class AddWalletViewModelTest {
     private val getWalletByIdUseCase: GetWalletByIdUseCase = mockk()
     private val editWalletUseCase: EditWalletUseCase = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
+    private val addCurrency: AddCurrencyUseCase = mockk()
+    private val getOnlineRate: GetOnlineRateUseCase = mockk()
 
     private val usd = Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true)
     private val eur = Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.92"))
@@ -51,7 +60,9 @@ class AddWalletViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, eur))
         coEvery { currencyRepository.getDefaultCurrencySync() } returns usd
-        viewModel = AddWalletViewModel(createWalletUseCase, getWalletByIdUseCase, editWalletUseCase, currencyRepository)
+        viewModel = AddWalletViewModel(
+            createWalletUseCase, getWalletByIdUseCase, editWalletUseCase, currencyRepository, addCurrency, getOnlineRate
+        )
     }
 
     @After
@@ -128,7 +139,7 @@ class AddWalletViewModelTest {
 
         viewModel.onNameChanged("Credit card")
         viewModel.onBalanceChanged("-250,75")
-        viewModel.onCurrencySelected(eur)
+        viewModel.onCurrencyChosen(CurrencyCatalog.describe(eur))
         viewModel.save()
         idle()
 
@@ -321,7 +332,7 @@ class AddWalletViewModelTest {
             .isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1,250.50")))
 
         // The number stays what it is when another currency is chosen
-        viewModel.onCurrencySelected(kwd)
+        viewModel.onCurrencyChosen(CurrencyCatalog.describe(kwd))
         viewModel.save()
         idle()
         coVerify(exactly = 1) { createWalletUseCase("Dinars", BigDecimal("12.345"), "KWD") }
@@ -336,12 +347,103 @@ class AddWalletViewModelTest {
         viewModel.start("w1")
         idle()
 
-        viewModel.onCurrencySelected(jpy)
+        viewModel.onCurrencyChosen(CurrencyCatalog.describe(jpy))
         viewModel.save()
         idle()
 
         assertThat(viewModel.uiState.value.balanceError)
             .isEqualTo(UiText.Resource(R.string.error_amount_whole_only, listOf("1,250")))
         coVerify(exactly = 0) { editWalletUseCase(any(), any(), any(), any()) }
+    }
+
+    private val dinar = CurrencyCatalog.find("KWD", Locale.US)!!
+
+    @Test
+    fun `a currency that is new to the app is added with the wallet, with the rate that was fetched`() = runTest {
+        val added = slot<Currency>()
+        coEvery { addCurrency(capture(added)) } returns Result.success(Unit)
+        coEvery { createWalletUseCase(any(), any(), any()) } returns Unit
+        coEvery { getOnlineRate("KWD") } returns Result.success(BigDecimal("0.3071"))
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Dinars")
+
+        viewModel.onCurrencyChosen(dinar)
+        assertThat(viewModel.uiState.value.newCurrency?.currency).isEqualTo(dinar)
+        assertThat(viewModel.uiState.value.selectedCurrency?.unit).isEqualTo(MoneyUnit("KD", decimals = 3))
+        assertThat(viewModel.uiState.value.defaultCurrencyCode).isEqualTo("USD")
+        viewModel.fetchRate()
+        idle()
+        assertThat(viewModel.uiState.value.newCurrency?.rate?.text).isEqualTo("0.3071")
+        coVerify(exactly = 0) { addCurrency(any()) }
+
+        viewModel.onBalanceChanged("12.345")
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        assertThat(added.captured.exchangeRateToDefault).isEqualTo(BigDecimal("0.3071"))
+        assertThat(added.captured.isManualRate).isFalse()
+        assertThat(added.captured.decimals).isEqualTo(3)
+        coVerifyOrder {
+            addCurrency(any())
+            createWalletUseCase("Dinars", BigDecimal("12.345"), "KWD")
+        }
+    }
+
+    @Test
+    fun `a new currency needs no rate, but what is typed has to be one`() = runTest {
+        val added = slot<Currency>()
+        coEvery { addCurrency(capture(added)) } returns Result.success(Unit)
+        coEvery { createWalletUseCase(any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Dinars")
+        viewModel.onCurrencyChosen(dinar)
+        viewModel.onRateChanged("0")
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.newCurrency?.rate?.error).isEqualTo(UiText.Resource(R.string.error_rate_not_positive))
+        coVerify(exactly = 0) { addCurrency(any()) }
+
+        viewModel.onRateChanged("")
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        assertThat(added.captured.hasRate).isFalse()
+    }
+
+    @Test
+    fun `when the wallet cannot be saved the new currency is not added twice`() = runTest {
+        coEvery { addCurrency(any()) } returns Result.success(Unit)
+        coEvery { createWalletUseCase(any(), any(), any()) } throws IllegalStateException("disk full") andThen Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Dinars")
+        viewModel.onCurrencyChosen(dinar)
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.wallet_save_failed))
+        assertThat(viewModel.uiState.value.selectedCurrency?.code).isEqualTo("KWD")
+
+        viewModel.save()
+        idle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        coVerify(exactly = 1) { addCurrency(any()) }
+    }
+
+    @Test
+    fun `changing one's mind about a new currency leaves nothing behind`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Cash")
+        viewModel.onCurrencyChosen(dinar)
+        viewModel.onRateChanged("nonsense")
+        viewModel.onCurrencyChosen(CurrencyCatalog.describe(eur))
+        assertThat(viewModel.uiState.value.newCurrency).isNull()
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { createWalletUseCase("Cash", BigDecimal("0.00"), "EUR") }
+        coVerify(exactly = 0) { addCurrency(any()) }
     }
 }

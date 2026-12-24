@@ -86,6 +86,7 @@
     <string name="goal_symbol_own">Atau ketik emoji</string>
     <string name="goal_target_label">Jumlah yang ingin dicapai</string>
     <string name="goal_currency_locked">Tidak dapat diubah karena target ini memiliki transfer.</string>
+    <string name="goal_currency_no_rate">Mata uang ini belum memiliki kurs, jadi target ini tidak dihitung dalam total. Anda dapat mengaturnya di Pengaturan.</string>
     <string name="goal_date_label">Sampai kapan (opsional)</string>
     <string name="goal_date_none">Tanpa tanggal</string>
     <string name="goal_date_remove">Hapus tanggal</string>

@@ -52,11 +52,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
@@ -64,6 +63,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
+import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 
@@ -73,7 +73,8 @@ class GoalFormActions(
     val onSymbolTyped: (String) -> Unit = {},
     val onNameChanged: (String) -> Unit = {},
     val onTargetChanged: (String) -> Unit = {},
-    val onCurrencySelected: (Currency) -> Unit = {},
+    val onRateChanged: (String) -> Unit = {},
+    val onFetchRate: () -> Unit = {},
     val onDatePicked: (pickerMillis: Long?) -> Unit = {},
     val onAlreadySavedChanged: (String) -> Unit = {},
     val onSave: () -> Unit = {},
@@ -86,11 +87,22 @@ fun GoalFormScreen(
     onNavigateBack: () -> Unit,
     onSaved: (goalId: String) -> Unit,
     goalId: String? = null,
+    onAddOwnCurrency: () -> Unit = {},
+    /** A currency that was added on the way, to be chosen now. */
+    newCurrencyCode: String? = null,
+    onNewCurrencyUsed: () -> Unit = {},
     viewModel: GoalFormViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnSaved by rememberUpdatedState(onSaved)
+    val currentOnNewCurrencyUsed by rememberUpdatedState(onNewCurrencyUsed)
     LaunchedEffect(goalId) { viewModel.start(goalId) }
+    LaunchedEffect(newCurrencyCode) {
+        if (newCurrencyCode != null) {
+            viewModel.onCurrencyAdded(newCurrencyCode)
+            currentOnNewCurrencyUsed()
+        }
+    }
     LaunchedEffect(state.savedId) { state.savedId?.let(currentOnSaved) }
 
     val actions = remember(viewModel) {
@@ -99,7 +111,8 @@ fun GoalFormScreen(
             onSymbolTyped = viewModel::onSymbolTyped,
             onNameChanged = viewModel::onNameChanged,
             onTargetChanged = viewModel::onTargetChanged,
-            onCurrencySelected = viewModel::onCurrencySelected,
+            onRateChanged = viewModel::onRateChanged,
+            onFetchRate = viewModel::fetchRate,
             onDatePicked = viewModel::onDatePicked,
             onAlreadySavedChanged = viewModel::onAlreadySavedChanged,
             onSave = viewModel::save,
@@ -108,13 +121,25 @@ fun GoalFormScreen(
     }
     // Until start() has run the state does not know it is an edit; show the right title from the first frame
     val shown = if (goalId != null && !state.isEditMode) state.copy(isEditMode = true, isLoading = true) else state
-    GoalFormContent(state = shown, actions = actions, onNavigateBack = onNavigateBack)
+    WithCurrencyPicker(
+        inApp = state.currencies,
+        selectedCode = state.currencyCode,
+        onSelected = viewModel::onCurrencyChosen,
+        onAddOwn = onAddOwnCurrency
+    ) { openPicker ->
+        GoalFormContent(state = shown, actions = actions, onChooseCurrency = openPicker, onNavigateBack = onNavigateBack)
+    }
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoalFormContent(state: GoalFormUiState, actions: GoalFormActions, onNavigateBack: () -> Unit) {
+fun GoalFormContent(
+    state: GoalFormUiState,
+    actions: GoalFormActions,
+    onChooseCurrency: () -> Unit,
+    onNavigateBack: () -> Unit
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var isChoosingSymbol by rememberSaveable { mutableStateOf(false) }
@@ -166,14 +191,20 @@ fun GoalFormContent(state: GoalFormUiState, actions: GoalFormActions, onNavigate
                     unit = state.currency?.unit,
                     error = state.targetError
                 )
-                CurrencyDropdown(
-                    selectedCurrency = state.currency,
-                    currencies = state.currencies,
-                    onCurrencySelected = actions.onCurrencySelected,
-                    label = stringResource(R.string.wallet_currency_label),
-                    modifier = Modifier.fillMaxWidth(),
+                CurrencySection(
+                    selected = state.currency,
+                    onChoose = onChooseCurrency,
+                    new = state.newCurrency,
+                    defaultCode = state.defaultCurrencyCode,
+                    onRateChanged = actions.onRateChanged,
+                    onFetchRate = actions.onFetchRate,
                     error = state.currencyError,
-                    hint = if (state.isCurrencyLocked) stringResource(R.string.goal_currency_locked) else null,
+                    hint = when {
+                        state.isCurrencyLocked -> stringResource(R.string.goal_currency_locked)
+                        state.newCurrency == null && state.currency?.hasRate == false ->
+                            stringResource(R.string.goal_currency_no_rate)
+                        else -> null
+                    },
                     enabled = !state.isCurrencyLocked
                 )
                 PickerField(

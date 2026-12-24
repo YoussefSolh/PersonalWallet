@@ -86,6 +86,7 @@
     <string name="goal_symbol_own">或输入表情符号</string>
     <string name="goal_target_label">目标金额</string>
     <string name="goal_currency_locked">此目标已有转账，无法更改。</string>
+    <string name="goal_currency_no_rate">此货币没有汇率，因此该目标不计入总额。你可以在设置中输入汇率。</string>
     <string name="goal_date_label">截止日期（可选）</string>
     <string name="goal_date_none">无日期</string>
     <string name="goal_date_remove">移除日期</string>

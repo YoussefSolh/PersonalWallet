@@ -91,6 +91,7 @@
     <string name="goal_symbol_own">أو اكتب رمزًا تعبيريًا</string>
     <string name="goal_target_label">المبلغ المطلوب</string>
     <string name="goal_currency_locked">لا يمكن تغييرها لأن لهذا الهدف تحويلات.</string>
+    <string name="goal_currency_no_rate">لا يوجد سعر صرف لهذه العملة، لذلك لا يُحسب الهدف في الإجمالي. يمكنك تحديد السعر في الإعدادات.</string>
     <string name="goal_date_label">الموعد (اختياري)</string>
     <string name="goal_date_none">بلا تاريخ</string>
     <string name="goal_date_remove">إزالة التاريخ</string>
