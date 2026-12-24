@@ -604,9 +604,9 @@
     <string name="privacy_files_title">导出文件和备份文件</string>
     <string name="privacy_files_text">导出的 CSV 文件或备份文件只会发送或保存到你选择的位置。这些文件未加密，请妥善保管。</string>
     <string name="privacy_rates_title">汇率</string>
-    <string name="privacy_rates_text">如果你在线更新汇率，应用会向 exchangerate-api.com 请求其公开的汇率列表。所有人的请求都相同，不包含任何关于你或你所用货币的信息。与访问任何网站一样，该服务可以看到你的 IP 地址。</string>
+    <string name="privacy_rates_text">如果你在线更新汇率，应用会向 exchangerate-api.com 的服务 open.er-api.com 请求其公开的汇率列表。所有人的请求都相同，不包含任何关于你或你所用货币的信息。与访问任何网站一样，该服务可以看到你的 IP 地址。</string>
     <string name="privacy_nothing_title">仅此而已</string>
     <string name="privacy_nothing_text">没有广告，没有跟踪，也没有自动崩溃报告。你的数据不会被出售或共享。</string>
     <string name="privacy_delete_title">删除你的数据</string>
-    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘备份和你保存的文件不会被删除。</string>
+    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。只有主题、语言和应用锁的设置会保留。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘备份和你保存的文件不会被删除。</string>
 </resources>
