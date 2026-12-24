@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of savings goals -->
+    <string name="goals_title">Metas de poupança</string>
+    <string name="goals_show_all">Todas as metas de poupança</string>
+    <string name="goals_put_aside">Guardado</string>
+    <string name="goals_empty_title">Nenhuma meta de poupança ainda</string>
+    <string name="goals_empty_message">Guarde dinheiro para uma viagem, um celular novo ou um imprevisto. Ele continua contando no saldo total, mas fica separado das suas carteiras do dia a dia.</string>
+    <string name="goals_load_failed">Não foi possível carregar suas metas de poupança.</string>
+    <plurals name="goals_show_finished">
+        <item quantity="one">Mostrar %1$d meta concluída</item>
+        <item quantity="many">Mostrar %1$d metas concluídas</item>
+        <item quantity="other">Mostrar %1$d metas concluídas</item>
+    </plurals>
+    <string name="goals_hide_finished">Ocultar metas concluídas</string>
+
+    <!-- For a goal among wallets: that it is one, and what is in it -->
+    <string name="goal_wallet_line">Meta de poupança · %1$s</string>
+
+    <!-- How far a goal is. The amounts are written out, such as $340.00 of $1,200.00 -->
+    <string name="goal_saved_of">%1$s de %2$s</string>
+    <string name="goal_to_go">Faltam %1$s</string>
+
+    <!-- What gets one there in time: an amount and a date -->
+    <string name="goal_month_until">%1$s por mês até %2$s</string>
+    <string name="goal_week_until">%1$s por semana até %2$s</string>
+    <string name="goal_rest_by">Mais %1$s até %2$s</string>
+    <string name="goal_on_track">Dentro do planejado</string>
+    <string name="goal_behind">%1$s abaixo do planejado</string>
+    <string name="goal_overdue">A data já passou: %1$s</string>
+    <string name="goal_reached">Meta alcançada</string>
+    <string name="goal_finished">Concluída</string>
+    <string name="goal_month_left">Ainda previsto para este mês: %1$s</string>
+    <string name="goal_month_done">A parte deste mês já está guardada.</string>
+    <string name="goal_week_left">Ainda previsto para esta semana: %1$s</string>
+    <string name="goal_week_done">A parte desta semana já está guardada.</string>
+
+    <!-- One goal -->
+    <string name="goal_put_aside">Guardar dinheiro</string>
+    <string name="goal_take_out">Retirar dinheiro</string>
+    <string name="goal_reached_title">Você juntou tudo</string>
+    <string name="goal_reached_message">Deixe o dinheiro aqui pelo tempo que quiser. Quando precisar dele, conclua a meta e passe o dinheiro para uma carteira.</string>
+    <string name="goal_regular_goes_on">A transferência recorrente continua até você pausá-la.</string>
+    <string name="goal_finished_message">Esta meta foi concluída. Você ainda pode ver o histórico aqui.</string>
+    <string name="goal_history">Histórico</string>
+    <string name="goal_history_empty">Nada foi guardado ainda.</string>
+    <string name="goal_start_amount">Já havia no início</string>
+    <string name="goal_load_failed">Não foi possível carregar esta meta.</string>
+
+    <!-- A notice on Home, with the name of the goal -->
+    <string name="goal_notice_text">O valor para “%1$s” já está completo.</string>
+    <string name="goal_notice_action">Ver meta</string>
+
+    <!-- Moving money into a goal and out of it, once or regularly -->
+    <string name="goal_need_wallet_title">Adicione uma carteira primeiro</string>
+    <string name="goal_need_wallet_message">O dinheiro de uma meta sai de uma das suas carteiras e volta para uma delas.</string>
+    <string name="goal_money_failed">Não foi possível mover o dinheiro.</string>
+    <string name="goal_regular_title">Transferência recorrente</string>
+    <string name="goal_regular_add">Configurar uma transferência recorrente</string>
+    <string name="goal_regular_note">O dinheiro é movido em cada data, na próxima vez que você abrir o app.</string>
+
+    <!-- How much has to be moved each time for the goal to be reached on its date -->
+    <string name="goal_regular_needed">Com %1$s por vez, você chega lá até %2$s.</string>
+
+    <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
+    <string name="goal_finish">Concluir meta</string>
+    <string name="goal_finish_title">Concluir esta meta?</string>
+    <string name="goal_finish_message">A meta é encerrada e o histórico fica guardado.</string>
+    <string name="goal_finish_confirm">Concluir</string>
+    <string name="goal_finish_failed">Não foi possível concluir a meta.</string>
+    <string name="goal_reopen">Reabrir meta</string>
+    <string name="goal_reopen_failed">Não foi possível reabrir a meta.</string>
+    <string name="goal_delete">Apagar meta</string>
+    <string name="goal_delete_title">Apagar esta meta?</string>
+    <string name="goal_delete_message">A meta é removida. As transferências dela ficam no histórico das suas carteiras.</string>
+    <string name="goal_delete_failed">Não foi possível apagar a meta.</string>
+    <string name="goal_close_money">Há %1$s nela. Escolha para onde vai o dinheiro.</string>
+    <string name="goal_close_lacking">Foram retirados %1$s a mais do que o guardado. Escolha a carteira que cobre a diferença.</string>
+    <string name="goal_close_pauses">A transferência recorrente é pausada.</string>
+
+    <!-- The form of a goal -->
+    <string name="goal_add">Adicionar meta</string>
+    <string name="goal_edit">Editar meta</string>
+    <string name="goal_submit">Criar meta</string>
+    <string name="goal_name_label">Nome</string>
+    <string name="goal_name_hint">Por exemplo: Viagem</string>
+    <string name="goal_symbol_choose">Escolha um símbolo</string>
+    <string name="goal_symbol_own">Ou digite um emoji</string>
+    <string name="goal_target_label">Valor a alcançar</string>
+    <string name="goal_currency_locked">Não pode ser mudada porque esta meta tem transferências.</string>
+    <string name="goal_currency_no_rate">Esta moeda não tem taxa de câmbio, por isso a meta não entra no total. Você pode definir uma em Ajustes.</string>
+    <string name="goal_date_label">Até quando (opcional)</string>
+    <string name="goal_date_none">Sem data</string>
+    <string name="goal_date_remove">Remover data</string>
+    <string name="goal_start_label">Já guardado (opcional)</string>
+    <string name="goal_start_hint">Só o dinheiro que ainda não está em nenhuma carteira. Depois você pode passar dinheiro de uma carteira.</string>
+    <string name="goal_save_failed">Não foi possível salvar a meta.</string>
+
+    <!-- Messages when something can't be done -->
+    <string name="error_goal_name">Digite um nome.</string>
+    <string name="error_goal_date">Escolha um dia depois de hoje.</string>
+    <string name="error_goal_first_date">Escolha hoje ou um dia depois.</string>
+    <string name="error_goal_not_found">Esta meta não existe mais.</string>
+    <string name="error_goal_holds_money">Ainda há dinheiro nesta meta. Escolha primeiro uma carteira para ele.</string>
+    <string name="error_goal_only_transfers">O dinheiro entra e sai de uma meta de poupança só por transferências.</string>
+    <string name="error_goal_more_than_in_it">O valor é maior que o guardado na meta.</string>
+</resources>

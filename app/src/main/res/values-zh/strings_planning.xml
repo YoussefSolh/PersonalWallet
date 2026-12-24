@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">我的每月起始日</string>
+    <string name="month_start_day">每月 %1$d 日</string>
+    <string name="month_start_message">例如可以选择发薪日。预算、报表和首页都从这一天开始计算。你的交易不会改变。</string>
+    <string name="month_start_short_months">如果当月没有这一天，则为当月最后一天。</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">本月：%1$s</string>
+    <string name="month_start_failed">无法保存起始日。</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">为某个分类或全部支出设置限额，随时了解还剩多少。</string>
+    <string name="budget_all_spending">全部支出</string>
+    <string name="budget_one_category">单个分类</string>
+    <string name="budget_limit_week">每周限额</string>
+    <string name="budget_limit_two_weeks">两周限额</string>
+    <string name="budget_period_title">周期</string>
+    <string name="budget_period_month">每月</string>
+    <string name="budget_period_week">每周</string>
+    <string name="budget_period_two_weeks">每两周</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">当前：%1$s</string>
+    <string name="budget_period_month_hint">每月起始日可在“设置”中更改。</string>
+    <string name="budget_start_label">两周的起始日</string>
+    <string name="budget_carry_title">结转剩余额度</string>
+    <string name="budget_carry_message">剩余或超支的金额会结转到下一周期；修改预算后会重新开始计算。</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="other">还剩 %1$d 天，每天 %2$s</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="other">还剩 %1$d 天</item>
+    </plurals>
+    <string name="budget_carried_more">其中 %1$s 为之前结余</string>
+    <string name="budget_carried_less">因之前超支，减少 %1$s</string>
+    <string name="budget_load_failed">无法加载此预算。</string>
+    <string name="budget_not_found">此预算已不存在。</string>
+    <string name="budget_delete_title">删除此预算？</string>
+    <string name="budget_delete_message">你的交易会保留。</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">账单和定期交易</string>
+    <string name="bills_none_message">房租、工资或订阅只需添加一次。应用会在每个日期自动添加，或先询问你。</string>
+    <string name="bills_due">到期</string>
+    <string name="bills_next">即将到来</string>
+    <string name="bills_paused">已暂停或已结束</string>
+    <string name="bill_due_today">今天到期</string>
+    <string name="bill_due_tomorrow">明天到期</string>
+    <string name="bill_due_on">%1$s 到期</string>
+    <string name="bill_due_since">自 %1$s 起待处理</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="other">还有 %1$d 个日期待处理</item>
+    </plurals>
+    <string name="bill_asks_first">先询问</string>
+    <string name="bill_ended">已于 %1$s 结束</string>
+    <string name="bill_until">至 %1$s</string>
+    <string name="bill_add">添加</string>
+    <string name="bill_skip">跳过</string>
+    <string name="bill_skip_once">跳过这一次</string>
+    <string name="cd_bill_add">添加：%1$s</string>
+    <string name="cd_bill_skip">跳过：%1$s</string>
+    <string name="bill_skipped">已跳过：%1$s</string>
+    <string name="bills_later">稍后会再次提醒你</string>
+    <string name="bill_answered_title">这里没有需要处理的事项</string>
+    <string name="bill_answered_already">此项已处理。</string>
+    <string name="bill_add_failed">无法添加。未做任何更改。</string>
+    <string name="bill_skip_failed">无法跳过。未做任何更改。</string>
+    <string name="recurring_asks_title">先询问我</string>
+    <string name="recurring_asks_message">到期当天，应用会先询问你，而不是自动添加。适合每次金额不同的账单。</string>
+    <string name="recurring_asks_refused">没有通知时，你可以在首页看到何时到期。</string>
+    <string name="recurring_end_label">结束日（可选）</string>
+    <string name="recurring_end_none">无结束日</string>
+    <string name="recurring_end_remove">移除结束日</string>
+    <string name="error_recurring_end">结束日不能早于下次日期。</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">计划</string>
+    <string name="planning_show_all">查看全部</string>
+    <string name="cd_planning_show_all">查看全部：%1$s</string>
+    <string name="planning_start_budget">为你的支出设置限额</string>
+    <string name="planning_start_bill">添加账单、房租或工资</string>
+    <string name="planning_start_debt">记下你借出或借入的钱</string>
+    <string name="planning_load_failed">无法加载此部分。</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">提醒</string>
+    <string name="reminders_hint">账单、债务和晚间询问</string>
+    <string name="reminders_bills">账单</string>
+    <string name="reminders_bills_message">账单到期当天</string>
+    <string name="reminders_debts">债务</string>
+    <string name="reminders_debts_message">到期当天，以及逾期后再提醒一次</string>
+    <string name="reminders_before">提前提醒</string>
+    <string name="reminders_before_none">不提前</string>
+    <plurals name="reminders_before_days">
+        <item quantity="other">提前 %1$d 天</item>
+    </plurals>
+    <string name="reminders_time">时间</string>
+    <string name="reminders_added">应用自动添加</string>
+    <string name="reminders_added_message">添加定期交易后静默通知你</string>
+    <string name="reminders_evening">晚间</string>
+    <string name="reminders_evening_message">在没有交易记录的日子，询问是否有需要记录的内容</string>
+    <string name="reminders_lock_note">应用锁开启时，通知不会显示名称和金额。</string>
+    <string name="reminders_inexact_note">为了省电，手机可能会稍晚一些显示提醒。</string>
+    <string name="reminders_blocked_title">你的手机不允许此应用发送通知</string>
+    <string name="reminders_blocked_message">允许通知后，你才能收到提醒。</string>
+    <string name="reminders_refused_message">没有你的许可，提醒无法送达。你仍然可以在“首页”和“计划”中看到所有到期事项。如需更改，请在手机设置中允许通知。</string>
+    <string name="reminders_allow">允许通知</string>
+    <string name="reminders_open_settings">打开手机设置</string>
+    <string name="reminders_kind_blocked">已在手机设置中关闭。点按即可更改。</string>
+    <string name="reminders_save_failed">无法保存此设置。</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">到期账单</string>
+    <string name="notify_group_debts">到期债务</string>
+    <string name="notify_group_added">应用自动添加</string>
+    <string name="notify_group_evening">晚间询问</string>
+    <string name="notify_later">稍后</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s 欠你 %2$s</string>
+    <string name="notify_debt_borrowed">你欠 %1$s %2$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">已添加：%1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="other">已添加 %1$d 笔定期交易</item>
+    </plurals>
+    <string name="notify_evening">今天有什么要记录的吗？</string>
+    <string name="notify_evening_text">点按即可添加交易。</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">有账单到期</string>
+    <string name="notify_locked_debt">有债务到期</string>
+    <string name="notify_locked_added">已添加定期交易</string>
+    <string name="notify_locked_text">打开应用即可查看。</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">无法添加：%1$s</string>
+    <string name="notify_add_failed_text">打开应用查看原因。</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">到期：%1$s</string>
+    <string name="notice_bills_title">到期账单：%1$d</string>
+    <string name="notice_bills_text">最早的自 %1$s 起</string>
+    <string name="notice_bill_action">添加或跳过</string>
+    <string name="notice_bills_action">查看</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">通知</string>
+    <string name="privacy_reminders_text">如果手机允许，提醒会在通知中显示账单和债务的名称与金额。应用锁开启时，只会提示有事项到期。提醒在此设备上生成，不会发送任何内容。</string>
+</resources>

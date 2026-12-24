@@ -139,6 +139,9 @@ class TransactionRepositoryImpl @Inject constructor(
             .map { it.toDomain() }
     }
 
+    override suspend fun getEnteredBetween(startDate: Long, endDate: Long): List<Transaction> =
+        transactionDao.getEnteredBetween(currentUserProvider.getCurrentUserId(), startDate, endDate).map { it.toDomain() }
+
     override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
         transactionDao.deleteIncomeAndExpensesForWallet(walletId, currentUserProvider.getCurrentUserId())
     }

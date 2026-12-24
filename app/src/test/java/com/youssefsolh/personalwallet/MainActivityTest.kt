@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.di.PreferencesModule
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.DashboardRoute
@@ -45,7 +46,10 @@ import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.spyk
 import io.mockk.unmockkObject
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -93,7 +97,7 @@ class MainActivityTest {
     @After
     fun tearDown() {
         started.forEach { it.close() }
-        unmockkObject(DatabaseModule)
+        unmockkObject(DatabaseModule, PreferencesModule)
     }
 
     private fun prepare(request: Intent): ActivityController<MainActivity> =
@@ -228,11 +232,19 @@ class MainActivityTest {
 
     @Test
     fun `screenshots are blocked until the app lock is known to be off`() {
+        // The settings are read on another thread, which can be done before onCreate is. Here they wait
+        val answer = CompletableDeferred<Boolean>()
+        val slowPreferences = spyk(preferences) { every { appLockEnabled } returns flow { emit(answer.await()) } }
+        mockkObject(PreferencesModule)
+        every { PreferencesModule.provideUserPreferences(any()) } returns slowPreferences
+
         val activity = prepare(launcherIcon)
         var blockedAtFirst = false
-        // Right after onCreate, when there was no chance yet to hear what the settings say
         activity.get().lifecycle.addObserver(LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_CREATE) blockedAtFirst = activity.blocksScreenshots()
+            if (event == Lifecycle.Event.ON_CREATE) {
+                blockedAtFirst = activity.blocksScreenshots()
+                answer.complete(false)
+            }
         })
         activity.setup()
         assertThat(blockedAtFirst).isTrue()

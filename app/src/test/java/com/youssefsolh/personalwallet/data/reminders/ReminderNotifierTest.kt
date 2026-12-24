@@ -1,0 +1,305 @@
+package com.youssefsolh.personalwallet.data.reminders
+
+import android.Manifest
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ComponentName
+import android.os.Bundle
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.toTransaction
+import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import java.math.BigDecimal
+
+/** What notifications say, with and without app lock, and what their buttons do. */
+@RunWith(RobolectricTestRunner::class)
+class ReminderNotifierTest {
+
+    private val app = ApplicationProvider.getApplicationContext<Application>()
+    private val manager = app.getSystemService(NotificationManager::class.java)
+    private val appLock = MutableStateFlow(false)
+    private val preferences: UserPreferences = mockk { every { appLockEnabled } returns appLock }
+    private val store = InMemoryWalletStore()
+    private val categories: CategoryRepository = mockk()
+    private val notifier = ReminderNotifier(
+        app, preferences, { store.walletRepository }, { categories }, { store.currencyRepository }
+    )
+
+    @Before
+    fun setup() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        store.addWallet("bank", "1000")
+        store.wallets["bank"] = store.wallets.getValue("bank").copy(currencySymbol = "$")
+        store.addCurrency("EUR", "1")
+        store.currencies["EUR"] = store.currencies.getValue("EUR").copy(symbol = "€")
+        coEvery { categories.getAllCategoriesIncludingDeleted() } returns flowOf(emptyList())
+    }
+
+    private fun bill(id: String, name: String, amount: String, daysLeft: Int = 0) = Reminder.Bill(
+        rule = RecurringTransaction(
+            id = id, amount = BigDecimal(amount), type = TransactionType.EXPENSE, description = name, categoryId = "food",
+            fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = DATE, nextIndex = 3,
+            asksFirst = true
+        ),
+        index = 3,
+        date = DATE,
+        daysLeft = daysLeft
+    )
+
+    private fun debt(id: String, person: String, direction: DebtDirection = DebtDirection.LENT, daysLeft: Int = 0) = Reminder.Debt(
+        PersonDebtWithPayments(
+            PersonDebt(
+                id = id, person = person, direction = direction, amount = BigDecimal("77.70"), currency = "EUR",
+                date = DATE, dueDate = DATE
+            ),
+            listOf(DebtPayment("p", id, BigDecimal("10"), DATE))
+        ),
+        date = DATE,
+        daysLeft = daysLeft
+    )
+
+    private fun added(name: String, amount: String): Transaction = bill("r", name, amount).rule.toTransaction(now = DATE)
+
+    private fun shown(): List<Notification> = manager.activeNotifications.map { it.notification }
+
+    private fun Notification.title() = extras.getCharSequence(Notification.EXTRA_TITLE).toString()
+    private fun Notification.text() = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+
+    /** Everything another app, the lock screen or a watch could read in it. */
+    private fun everythingIn(notification: Notification): String = buildString {
+        fun add(value: Any?) {
+            when (value) {
+                null -> Unit
+                is Bundle -> value.keySet().forEach { key -> append(key).append('='); @Suppress("DEPRECATION") add(value.get(key)) }
+                is Array<*> -> value.forEach(::add)
+                is PendingIntent -> shadowOf(value).savedIntent.let { append(it.toUri(0)).append(' ') }
+                is Notification -> append(everythingIn(value))
+                else -> append(value).append(' ')
+            }
+        }
+        add(notification.extras)
+        add(notification.tickerText)
+        add(notification.publicVersion)
+        add(notification.contentIntent)
+        notification.actions.orEmpty().forEach { add(it.title); add(it.actionIntent); add(it.extras) }
+    }
+
+    /** The screen that a tap opens. */
+    private fun PendingIntent.opens(): String {
+        assertThat(shadowOf(this).isActivityIntent).isTrue()
+        assertThat(shadowOf(this).isImmutable).isTrue()
+        val intent = shadowOf(this).savedIntent
+        assertThat(intent.component).isEqualTo(ComponentName(app, OpenScreenActivity::class.java))
+        return listOfNotNull(intent.getStringExtra("screen"), intent.getStringExtra("id")).joinToString(" ")
+    }
+
+    private fun PendingIntent.isDoneByTheApp(): Boolean {
+        assertThat(shadowOf(this).isImmutable).isTrue()
+        return shadowOf(this).isBroadcastIntent &&
+            shadowOf(this).savedIntent.component == ComponentName(app, ReminderActionReceiver::class.java)
+    }
+
+    @Test
+    fun `a bill says what is due, with buttons that do it right away`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+
+        val notification = shown().single()
+        assertThat(notification.title()).isEqualTo("Electricity")
+        assertThat(notification.text()).isEqualTo("Due today · $84.20")
+        assertThat(notification.channelId).isEqualTo("bills")
+        assertThat(notification.contentIntent.opens()).isEqualTo("BILL power")
+
+        val (add, later) = notification.actions.toList()
+        assertThat(add.title.toString()).isEqualTo("Add")
+        assertThat(add.actionIntent.isDoneByTheApp()).isTrue()
+        // Not without unlocking the phone
+        assertThat(add.isAuthenticationRequired).isTrue()
+        assertThat(later.title.toString()).isEqualTo("Later")
+        assertThat(later.actionIntent.isDoneByTheApp()).isTrue()
+    }
+
+    @Test
+    fun `on a phone that hides content on its lock screen, only that something is due is shown`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
+        notifier.showAdded(listOf(added("Rent", "1200")))
+
+        assertThat(shown()).hasSize(3)
+        for (notification in shown()) {
+            assertThat(notification.visibility).isEqualTo(Notification.VISIBILITY_PRIVATE)
+            val public = everythingIn(notification.publicVersion)
+            for (secret in listOf("Electricity", "84.2", "Ana", "67.7", "Rent", "1,200")) assertThat(public).doesNotContain(secret)
+        }
+        assertThat(shown().map { it.publicVersion.title() })
+            .containsExactly("A bill is due", "A debt is due", "Recurring transactions were added")
+    }
+
+    @Test
+    fun `with app lock on nothing in a notification names a bill, a person or an amount`() = runBlocking<Unit> {
+        appLock.value = true
+        notifier.show(
+            listOf(bill("power", "Electricity", "84.2"), bill("rent", "Rent", "1200"), debt("d1", "Ana"), debt("d2", "Ben"))
+        )
+        notifier.showAdded(listOf(added("Phone", "15.5"), added("Gym", "39.9")))
+        notifier.showEvening()
+
+        // One for each kind, because they could not be told apart
+        assertThat(shown().map { it.title() }).containsExactly(
+            "A bill is due", "A debt is due", "Recurring transactions were added", "Anything to write down for today?"
+        )
+        val everything = shown().joinToString { everythingIn(it) }
+        val secrets = listOf("Electricity", "84.2", "Rent", "1,200", "1200", "Ana", "Ben", "67.7", "Phone", "15.5", "Gym", "39.9")
+        for (secret in secrets) assertThat(everything).doesNotContain(secret)
+    }
+
+    @Test
+    fun `with app lock on every button opens the app instead of doing something`() = runBlocking<Unit> {
+        appLock.value = true
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
+
+        val (bills, debts) = listOf("bills", "debts").map { kind -> shown().single { it.channelId == kind } }
+        assertThat(bills.contentIntent.opens()).isEqualTo("BILL power")
+        assertThat(bills.actions.map { it.title.toString() to it.actionIntent.opens() })
+            .containsExactly("Add" to "BILL power", "Later" to "BILLS_LATER").inOrder()
+        assertThat(debts.contentIntent.opens()).isEqualTo("DEBTS")
+        assertThat(debts.actions.orEmpty()).isEmpty()
+
+        // With several there is no telling which one, so the list opens
+        manager.cancelAll()
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), bill("rent", "Rent", "1200")))
+        assertThat(shown().single().contentIntent.opens()).isEqualTo("RECURRING")
+    }
+
+    @Test
+    fun `a debt says who owes what is still open`() = runBlocking<Unit> {
+        notifier.show(listOf(debt("d1", "Ana", daysLeft = -1), debt("d2", "Ben", DebtDirection.BORROWED, daysLeft = 1)))
+        assertThat(shown().map { it.title() to it.text() }).containsExactly(
+            "Ana owes you €67.70" to "Due since Mar 15, 2026",
+            "You owe Ben €67.70" to "Due tomorrow"
+        )
+        assertThat(shown().map { it.contentIntent.opens() }).containsExactly("DEBT d1", "DEBT d2")
+    }
+
+    @Test
+    fun `what the app added is told quietly, in one notification`() = runBlocking<Unit> {
+        notifier.showAdded(listOf(added("Rent", "1200")))
+        assertThat(shown().single().title()).isEqualTo("Added: Rent")
+        assertThat(shown().single().text()).isEqualTo("$1,200.00")
+        assertThat(manager.getNotificationChannel("added").importance).isEqualTo(NotificationManager.IMPORTANCE_LOW)
+
+        notifier.showAdded(listOf(added("Rent", "1200"), added("Phone", "15.5")))
+        with(shown().single()) {
+            assertThat(title()).isEqualTo("2 recurring transactions added")
+            assertThat(extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)!!.map { it.toString() })
+                .containsExactly("Rent · $1,200.00", "Phone · $15.50").inOrder()
+            assertThat(contentIntent.opens()).isEqualTo("TRANSACTIONS")
+        }
+    }
+
+    @Test
+    fun `the question in the evening names nothing and opens the form`() {
+        notifier.showEvening()
+        with(shown().single()) {
+            assertThat(title()).isEqualTo("Anything to write down for today?")
+            assertThat(contentIntent.opens()).isEqualTo("ADD_EXPENSE")
+            assertThat(channelId).isEqualTo("evening")
+        }
+    }
+
+    @Test
+    fun `several at once make one sound`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), bill("rent", "Rent", "1200"), debt("d1", "Ana")))
+        assertThat(shown()).hasSize(3)
+        assertThat(shown().count { it.group == null }).isEqualTo(1)
+    }
+
+    @Test
+    fun `an answered bill disappears, the others stay`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), bill("rent", "Rent", "1200")))
+        notifier.removeBill("power")
+        assertThat(shown().single().title()).isEqualTo("Rent")
+
+        // What was shown while app lock was on can not say any more whether it is still true
+        appLock.value = true
+        notifier.show(listOf(bill("rent", "Rent", "1200")))
+        notifier.removeBill("rent")
+        assertThat(shown()).isEmpty()
+    }
+
+    @Test
+    fun `when a bill could not be added, its notification says so and leads to it`() = runBlocking<Unit> {
+        val bill = bill("power", "Electricity", "84.2")
+        notifier.show(listOf(bill))
+        notifier.showBillFailed(bill.rule)
+        with(shown().single()) {
+            assertThat(title()).isEqualTo("Couldn't add: Electricity")
+            assertThat(contentIntent.opens()).isEqualTo("BILL power")
+        }
+    }
+
+    @Test
+    fun `without the permission nothing is shown`() = runBlocking<Unit> {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        assertThat(notifier.isAllowed()).isFalse()
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        notifier.showAdded(listOf(added("Rent", "1200")))
+        notifier.showEvening()
+        assertThat(shown()).isEmpty()
+
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        assertThat(notifier.isAllowed()).isTrue()
+        shadowOf(manager).setNotificationsEnabled(false)
+        assertThat(notifier.isAllowed()).isFalse()
+    }
+
+    @Test
+    fun `it knows which kinds the user has silenced in the phone's settings`() {
+        assertThat(notifier.blockedKinds()).isEmpty()
+        // What the phone's settings do when a kind is switched off there
+        manager.createNotificationChannel(NotificationChannel("debts", "Debts", NotificationManager.IMPORTANCE_NONE))
+        assertThat(notifier.blockedKinds()).containsExactly(ReminderKind.DEBTS)
+        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "added", "evening")
+    }
+
+    @Test
+    fun `texts and the names of the groups follow the language`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        assertThat(manager.getNotificationChannel("bills").name.toString()).isEqualTo("Bills that are due")
+
+        RuntimeEnvironment.setQualifiers("fr")
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        assertThat(shown().single().text()).startsWith("Échéance")
+        assertThat(manager.getNotificationChannel("bills").name.toString()).isEqualTo("Factures à échéance")
+    }
+
+    private companion object {
+        /** Mar 15, 2026 at noon in UTC. */
+        const val DATE = 1_773_576_000_000L
+    }
+}

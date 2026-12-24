@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -78,9 +79,18 @@ class WalletBalanceUpdater @Inject constructor(
     /**
      * Fills in everything derived from the wallets and rates of the moment: the transfer's
      * credited amount and the currency record (wallet currency, default currency, rate,
-     * and the amount in the default currency).
+     * and the amount in the default currency). Fails for income and spending in a savings goal:
+     * what is saved would count as earned or spent.
      */
-    suspend fun prepare(transaction: Transaction): Transaction = withCurrencyStamp(withDestinationAmount(transaction))
+    suspend fun prepare(transaction: Transaction): Transaction {
+        val isTransfer = transaction.type == TransactionType.TRANSFER
+        if (!isTransfer && listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
+            throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
+        }
+        return withCurrencyStamp(withDestinationAmount(transaction))
+    }
+
+    private suspend fun isSavingsGoal(walletId: String): Boolean = walletRepository.getWalletById(walletId)?.isGoal == true
 
     /** Records the currency data for [transaction] at the current rates. */
     suspend fun withCurrencyStamp(transaction: Transaction): Transaction {
@@ -88,13 +98,14 @@ class WalletBalanceUpdater @Inject constructor(
             TransactionType.INCOME -> transaction.toWalletId
             TransactionType.EXPENSE, TransactionType.TRANSFER -> transaction.fromWalletId
         }
-        val wallet = walletId?.let { walletRepository.getWalletById(it) } ?: return transaction
+        // The wallet may have been deleted since; the row remembers its currency
+        val code = walletId?.let { walletRepository.getWalletById(it) }?.currency ?: transaction.originalCurrency
         val defaultCurrency = currencyRepository.getDefaultCurrencySync()
-        val walletCurrency = currencyRepository.getCurrencyByCode(wallet.currency)
+        val walletCurrency = currencyRepository.getCurrencyByCode(code)
         val inDefault = defaultCurrency?.let { walletCurrency?.convert(transaction.amount, it) }
         return transaction.copy(
-            originalCurrency = wallet.currency,
-            defaultCurrency = defaultCurrency?.code ?: wallet.currency,
+            originalCurrency = code,
+            defaultCurrency = defaultCurrency?.code ?: code,
             // Zero when there was no rate, so that nobody takes the amount for one in the default currency
             exchangeRate = if (inDefault == null || walletCurrency == null) BigDecimal.ZERO else walletCurrency.exchangeRateToDefault,
             amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO

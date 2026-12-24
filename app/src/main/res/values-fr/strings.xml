@@ -625,7 +625,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Budgets</string>
     <string name="budgets_empty_title">Aucun budget</string>
-    <string name="budgets_empty_message">Fixez une limite mensuelle pour une catégorie afin de voir ce qu\'il en reste.</string>
     <string name="budgets_load_failed">Impossible de charger vos budgets.</string>
     <string name="budget_add">Ajouter un budget</string>
     <string name="budget_edit">Modifier le budget</string>
@@ -639,7 +638,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">Transactions récurrentes</string>
     <string name="recurring_empty_title">Aucune transaction récurrente</string>
-    <string name="recurring_empty_message">Ajoutez une seule fois un loyer, un salaire ou un abonnement. L\'application l\'ajoute à chaque échéance, à sa prochaine ouverture.</string>
     <string name="recurring_load_failed">Impossible de charger vos transactions récurrentes.</string>
     <string name="recurring_add">Ajouter une récurrence</string>
     <string name="recurring_backlog_title">Ajouter les transactions passées ?</string>
