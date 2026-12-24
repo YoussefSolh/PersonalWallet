@@ -4,7 +4,6 @@ import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
-import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
@@ -107,20 +106,12 @@ class RecentlyDeletedUseCase @Inject constructor(
         }
         undoDelete(
             DeletedTransaction(
-                transaction = if (transaction.isTransferFee) asFee(transaction) else transaction,
+                transaction = transaction,
                 reopenedDebtId = settledDebtId,
                 fee = possible.firstOrNull { it.wentWith(transaction) }
             )
         ).getOrThrow()
         return true
-    }
-
-    /** A fee that comes back by itself: to its transfer if that can take it, otherwise as an expense like any other. */
-    private suspend fun asFee(fee: Transaction): Transaction {
-        val transfer = fee.relatedTransactionId?.let { transactionRepository.getTransactionById(it) }
-        val canTakeIt = transfer != null && transfer.type == TransactionType.TRANSFER &&
-            transfer.fromWalletId == fee.fromWalletId && transactionRepository.findFeeOf(transfer.id) == null
-        return if (canTakeIt) fee.copy(timestamp = transfer.timestamp) else fee.copy(relatedTransactionId = null)
     }
 
     /** Removes these and their photos, so that nothing can bring them back. */

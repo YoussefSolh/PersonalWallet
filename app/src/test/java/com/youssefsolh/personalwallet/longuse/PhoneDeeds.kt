@@ -62,11 +62,9 @@ suspend fun Person.importFile() {
         assertWithMessage("Balance of a new wallet").that(wallet.number("balance")).isEquivalentAccordingToCompareTo(sum)
     }
     assertThat(after.entries.count { it["importId"] == import.id }).isEqualTo(plan.entries.size)
-    /** A wallet starts again with what it had before the import. Only who has changed what was imported has changed that, too. */
+    /** A wallet starts again with what it had before the import, whatever has become of that since. */
     fun check(untilNow: Books, now: Books) {
         fun start(books: Books, id: String?) = books.wallet(id)?.number("openingBalance")
-        val imported = untilNow.entries.filter { it["importId"] == import.id }
-        if (imported.any { it["updatedAt"] != it["createdAt"] }) return
         for (wallet in books.wallets) {
             val start = start(untilNow, wallet["id"])
             if (start == null || start.compareTo(start(after, wallet["id"])) != 0) continue

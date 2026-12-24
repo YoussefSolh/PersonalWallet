@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.CompareBalanceUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteBudgetUseCase
@@ -50,6 +51,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.RecentlyDeletedUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.SaveBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
@@ -165,6 +167,8 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
         wallets, currencies, categories, recurring, debts, budgets, transactions, budgetStatus, periods, periodSettings, payDaySettings
     )
     val checkBalances = CheckBalancesUseCase(wallets, transactions, runner)
+    val compare = CompareBalanceUseCase(wallets, transactions, listTransactions, sumTransactions, addTransaction, runner)
+    val recentlyDeleted = RecentlyDeletedUseCase(transactions, wallets, photos, listTransactions, undoDelete, runner)
 
     val importSurroundings = GetImportSurroundingsUseCase(wallets, categories, currencies, imports)
     val saveImport = SaveImportUseCase(wallets, categories, currencies, addCurrency, imports, lastImport, runner)
