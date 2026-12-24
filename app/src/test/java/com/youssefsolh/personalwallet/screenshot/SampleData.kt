@@ -85,8 +85,7 @@ object SampleData {
     val user = User(
         id = "user-1",
         email = "alex@example.com",
-        displayName = "Alex Morgan",
-        photoUrl = null
+        displayName = "Alex Morgan"
     )
 
     val wallets = listOf(

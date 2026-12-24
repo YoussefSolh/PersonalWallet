@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import android.util.Log
+import net.zetetic.database.sqlcipher.SQLiteNotADatabaseException
 import java.io.File
 
 /**
@@ -20,14 +21,9 @@ object DatabaseRecovery {
 
     private val SUFFIXES = listOf("", "-wal", "-shm", "-journal")
 
-    fun isUndecryptable(error: Throwable): Boolean {
-        return generateSequence(error) { it.cause }.any { cause ->
-            val message = cause.message ?: return@any false
-            message.contains("file is not a database", ignoreCase = true) ||
-                message.contains("file is encrypted", ignoreCase = true) ||
-                message.contains("hmac", ignoreCase = true)
-        }
-    }
+    /** SQLCipher reports a wrong key with an exception of its own: decrypted with it, the file is no database. */
+    fun isUndecryptable(error: Throwable): Boolean =
+        generateSequence(error) { it.cause }.any { it is SQLiteNotADatabaseException }
 
     /** Moves the database files aside and returns the new main file name. */
     fun quarantine(context: Context, databaseName: String): String {
