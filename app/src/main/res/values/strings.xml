@@ -149,10 +149,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Enter an amount.</string>
-    <string name="error_amount_invalid">Enter a valid number.</string>
     <string name="error_amount_decimals">Use at most %1$d decimal places.</string>
     <string name="cd_amount_change_sign">Switch between plus and minus</string>
-    <string name="error_amount_ambiguous">Write thousands without a separator, like %1$d.</string>
     <string name="error_amount_not_positive">Enter an amount greater than zero.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -538,8 +536,6 @@
     <string name="currencies_load_failed">Couldn\'t load your currencies.</string>
     <string name="currency_default">Default currency</string>
     <string name="currency_no_rate">No exchange rate set</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">More options for %1$s</string>
@@ -575,7 +571,6 @@
     <string name="rates_nothing_to_update">Nothing to update. You set all the rates yourself.</string>
     <string name="rates_update_failed">Couldn\'t update the exchange rates. The old ones are still used.</string>
     <string name="error_no_online_rate">There are no online rates for your default currency.</string>
-    <string name="currency_online_label">Online rate</string>
     <string name="currency_online_on">Replaced when rates are updated</string>
     <string name="currency_online_off">Your own rate. It is never changed.</string>
     <string name="currency_submit">Add currency</string>
