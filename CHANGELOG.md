@@ -28,6 +28,13 @@ What each version means for the people who use the app. The form follows
 - "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
 - A first screen that suggests the currency of your country. "Start" creates a first wallet, or
   you restore a backup right there.
+- Backups to a folder, every day, week or month when something has changed. It can be on a memory card,
+  or be one that a cloud app copies, and needs no account. The newest five stay there.
+- The backup screen says first whether your data is safe. Home tells you when there is no backup, when
+  the last one is old, and when automatic backups have stopped, with the reason.
+- A backup can be restored from a folder, also on a new phone. The app lists those it finds, and the
+  photos come along.
+- Photos are part of backups in Google Drive too. Each one is copied only once.
 - Google Drive is connected when you want backups there, and can be disconnected again.
 - Backups can be locked with a password that only you know. Then neither Google nor anyone who finds
   the file can read them. If you forget it, nobody can open them, so the app asks now and then whether
@@ -46,7 +53,7 @@ What each version means for the people who use the app. The form follows
 - Reminders of bills and debts, and a question in the evening if you want one. While app lock is
   on, they show no names and no amounts.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
-  a backup to a file contains them.
+  part of your backups.
 - Help in the settings: answers to common questions, what is new in each version, and a way to write
   to the maker of the app.
 - If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
@@ -64,6 +71,8 @@ What each version means for the people who use the app. The form follows
   Planning tab. When the phone is turned, the tabs are at the side.
 - Debts with people are kept apart from transfers between your own wallets.
 - Screens change faster.
+- Automatic backups to Google Drive are only made when something has changed, and can be monthly.
+- Before a restore the app shows when the backup was made and how much is in it.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.

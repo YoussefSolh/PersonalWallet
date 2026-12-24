@@ -33,10 +33,11 @@ the app behaves the way it does.
   opens up into its subcategories, and each number leads to its transactions.
 - **Debts** with other people, with part payments and due dates.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
-  backups to a file.
+  the backups.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.
-- **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
-  A restore can be undone for 7 days. Google is involved only if you use Drive. A password that
+- **Backups** to a folder of your choice or to your Google Drive, automatically or by hand, or to a
+  file. The app says when your data isn't safe, and why. A restore can be undone for 7 days. Google is
+  involved only if you use Drive. A password that
   only you know can lock them; [docs/BACKUP_FORMAT.md](docs/BACKUP_FORMAT.md) says how, and how to
   open them without the app.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.

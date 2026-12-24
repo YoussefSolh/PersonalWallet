@@ -89,15 +89,16 @@ SDKs and does not sell or share your data.
 This is the same for a backup in a folder, for one in Google Drive and for one that you save to a file.
 
 - **Without a password, anyone who has a backup can read all of it.** A backup in Google Drive can
-  be read by anyone who can use your Google account, for example by restoring it with this app. One in
-  a folder can be read by anyone who can open the folder, and by other apps that you let use it.
-- **The photos next to a backup** in a folder or in Google Drive are always encrypted, each with a key
-  of its own. The keys are in the backup, so whoever can read the backup can look at them too.
+  be read by anyone who can use your Google account, for example by restoring it with this app.
 - **If you set a password for backups**, the app encrypts each new one on your device before it goes
   anywhere: all records with their names and amounts, and the photos. Nobody can read it without the
   password, neither Google nor the developer. What can still be seen is that the file is a locked
-  backup, what it is called, how large it is and when it was made, and how many photos there are and
-  how large.
+  backup, what it is called, how large it is and when it was made.
+- **In a folder**, anyone who can open the folder has the backup, and so has every other app that you let
+  use it.
+- **The photos next to a backup**, in a folder and in Google Drive, are always encrypted, each with a key
+  of its own. The keys are in the backup, so whoever can read the backup can look at them too. Their
+  number and size can be seen in any case.
 - Backups from before you set the password stay readable. Delete them once there is a new one, also
   from the trash of a cloud service.
 - **Nobody can reset the password.** If you forget it, the backups that were made with it can't be

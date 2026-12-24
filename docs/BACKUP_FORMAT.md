@@ -88,6 +88,16 @@ AES-256-GCM and its key, with the tag at the end. The first byte of the file is 
 The photos are encrypted in an archive without a password as well. That is only how the app keeps them: their keys lie
 next to them.
 
+Backups that the app keeps in a folder or in Google Drive are never archives, only the records. Their photos lie next to
+them as files of their own, each one once for all backups there, with the same names and the same inside as in an
+archive: in the folder `wallet-backup-photos` in the folder that the user has chosen, and in `photos` in the app's hidden
+folder in Google Drive. There can be a second folder with a number behind its name, when two phones have made the first
+one at the same time.
+
+The backups in a folder have names such as `wallet-backup-2026-12-24T083015Z-1a2b3c4d-48213.json`: the time in UTC, a mark
+of the phone that made it, and the length of the file in bytes. A file of another length has not arrived as a whole. A
+locked one ends in `.backup`, and `.unfinished` is what an interrupted backup has left.
+
 ## The records
 
 One JSON object in UTF-8 with a list for each kind of record: `wallets`, `transactions`, `categories`, `currencies`,
