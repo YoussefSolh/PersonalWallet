@@ -41,6 +41,9 @@ jobs:
           # with "429 Too Many Requests".
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
+      - name: Take libraries from Google's copy of Maven Central
+        run: mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
@@ -163,6 +166,9 @@ jobs:
           # As in the job above
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
+      - name: Take libraries from Google's copy of Maven Central
+        run: mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -195,11 +201,12 @@ jobs:
 
   update:
     # Installs the app over the version from before there were releases, which is on at least one
-    # phone. Nothing that was entered there may get lost
+    # phone. Nothing that was entered there may get lost. The commit is the first one that can be
+    # built: some files of the one before were never committed
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      OLD_VERSION: 3f70fb5851034963985f4b082d1cbc41d8e207ec
+      OLD_VERSION: f31915cba23be7e8598a4d316b8e80e9e9129c71
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -216,6 +223,9 @@ jobs:
           # As in the first job
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
+      - name: Take libraries from Google's copy of Maven Central
+        run: mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -228,10 +238,7 @@ jobs:
           git fetch --depth 1 origin "$OLD_VERSION"
           git worktree add ../old "$OLD_VERSION"
           cd ../old
-          # It names the place of Java on the computer it was written on
-          sed -i '/^org\.gradle\.java\.home/d' gradle.properties
-          # The script was not marked as a program then
-          sh gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --stacktrace
 
       - name: Build the new version
         run: ./gradlew assembleRelease --stacktrace
