@@ -119,6 +119,8 @@ What each version means for the people who use the app. The form follows
 
 ### Fixed
 
+- What you switch on or off is kept, also when you leave the page right after the tap on a phone that
+  is busy.
 - Backups made with the first version of the app get their currencies and starting balances.
 - Settling a debt with a wallet that was deleted names the amount that really comes back.
 
