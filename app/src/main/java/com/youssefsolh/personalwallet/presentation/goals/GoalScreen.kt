@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -72,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
@@ -176,10 +175,8 @@ fun GoalContent(
 
             goal == null -> LoadingState(Modifier.padding(padding))
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+            else -> PageList(
+                modifier = Modifier.padding(padding),
                 contentPadding = PaddingValues(vertical = 12.dp)
             ) {
                 part(key = "progress") { ProgressCard(goal) }

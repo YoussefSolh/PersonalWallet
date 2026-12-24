@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,7 +80,6 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.home.DateRangeDialog
 import com.youssefsolh.personalwallet.presentation.home.FittingText
-import com.youssefsolh.personalwallet.presentation.home.MAX_LINE_WIDTH
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
@@ -101,6 +99,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatAxisDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsViewModel
@@ -205,7 +204,7 @@ private fun ReportPeriod.labelRes(): Int = when (this) {
 /** One row of choices and, under it, the dates they stand for. Everything below shows that period. */
 @Composable
 private fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPickRange: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.inTheMiddle()) {
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
@@ -277,8 +276,7 @@ private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsAc
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .wrapContentWidth()
-            .widthIn(max = MAX_LINE_WIDTH)
+            .inTheMiddle()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {

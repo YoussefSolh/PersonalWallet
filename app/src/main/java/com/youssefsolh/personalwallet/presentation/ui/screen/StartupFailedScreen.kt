@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.presentation.help.ReportAndContact
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.StateIcon
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /**
  * Shown when the database could not be opened. Nothing has been changed then, so trying again is the main way out.
@@ -49,6 +50,7 @@ fun StartupFailedContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .inTheMiddle()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally

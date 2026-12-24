@@ -68,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 
 /** What a list can ask its search for. */
@@ -151,7 +152,7 @@ private fun SearchField(text: String, onTextChanged: (String) -> Unit, requestFo
         value = text,
         onValueChange = onTextChanged,
         modifier = Modifier
-            .fillMaxWidth()
+            .inTheMiddle()
             .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
             .focusRequester(focusRequester),
         label = { Text(stringResource(R.string.wallet_search_hint)) },
@@ -175,6 +176,7 @@ private fun ActiveFilters(state: TransactionSearchState, onFiltersChanged: (List
     val filters = state.filters
     Row(
         modifier = Modifier
+            .inTheMiddle()
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)

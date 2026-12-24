@@ -75,6 +75,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 
 /** What the import screens can ask for. */
@@ -245,7 +246,7 @@ private fun BottomButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 private fun StartStep(state: ImportUiState, actions: ImportActions, modifier: Modifier) {
     var isUndoing by rememberSaveable { mutableStateOf(false) }
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         state.failure?.let { FailureCard(it) }
@@ -351,7 +352,7 @@ private fun ReadingStep(progress: Float?, modifier: Modifier) {
 @Composable
 private fun SavingStep(progress: Float?, onStop: () -> Unit, modifier: Modifier) {
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -376,7 +377,7 @@ private fun SavingStep(progress: Float?, onStop: () -> Unit, modifier: Modifier)
 private fun DoneStep(state: ImportUiState, actions: ImportActions, modifier: Modifier) {
     var isUndoing by rememberSaveable { mutableStateOf(false) }
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -217,10 +216,10 @@ fun CurrencyList(
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             modifier = searchFieldModifier
-                .fillMaxWidth()
+                .inTheMiddle()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        PageList(state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
             val row: LazyListScope.(List<CurrencySearch.Hit>) -> Unit = { found ->
                 // Not the code alone: somebody's own currency can be called like another item
                 items(found, key = { "currency_${it.currency.code}" }) { hit ->
