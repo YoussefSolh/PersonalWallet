@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -146,6 +147,25 @@ class TransferViewModelTest {
             assertThat(isDebt).isFalse()
             assertThat(destinationAmount).isNull()
         }
+    }
+
+    @Test
+    fun `a wallet can be overdrawn, a savings goal can not`() = runTest {
+        val goal = Wallet(id = "g", name = "Holiday", balance = BigDecimal("40.00"), currency = "USD", kind = WalletKind.SAVINGS)
+        wallets.value = listOf(everyday, cash, goal)
+        start(from = "g")
+        viewModel.onToWalletSelected(cash)
+        viewModel.onAmountChanged("40.01")
+        viewModel.save()
+        assertThat(viewModel.uiState.value.amountError).isEqualTo(UiText.Resource(R.string.error_goal_more_than_in_it))
+        coVerify(exactly = 0) { addTransactionUseCase(any()) }
+
+        viewModel.onFromWalletSelected(cash)
+        viewModel.onToWalletSelected(everyday)
+        viewModel.onAmountChanged("1000")
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("1000.00"))
     }
 
     @Test

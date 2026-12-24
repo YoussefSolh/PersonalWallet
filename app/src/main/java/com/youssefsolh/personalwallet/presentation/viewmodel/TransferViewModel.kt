@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -144,7 +145,12 @@ class TransferViewModel @Inject constructor(
         val from = state.fromWallet
         val to = state.toWallet
         val amount = MoneyParser.parsePlain(state.amount, state.sentDecimals)
-        val amountError = (amount as? MoneyParser.Result.Error)?.toUiText(state.sentDecimals)
+        val amountError = when {
+            amount is MoneyParser.Result.Error -> amount.toUiText(state.sentDecimals)
+            // Unlike a wallet, a savings goal can't be overdrawn
+            state.overdraws && from?.isGoal == true -> uiText(R.string.error_goal_more_than_in_it)
+            else -> null
+        }
         val received = if (state.isCrossCurrency) MoneyParser.parsePlain(state.received, state.receivedDecimals) else null
         val receivedError = when {
             received !is MoneyParser.Result.Error -> null
