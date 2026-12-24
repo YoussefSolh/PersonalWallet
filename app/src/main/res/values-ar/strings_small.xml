@@ -5,7 +5,7 @@
     <string name="amount_hidden">مخفي</string>
     <string name="compare_title">المقارنة مع البنك</string>
     <string name="compare_message">أدخل الرصيد الذي يعرضه بنكك، أو عُدّ نقودك. ثم ضع علامة على كل معاملة تجدها هناك.</string>
-    <string name="compare_bank_label">رصيد البنك أو النقد المعدود</string>
+    <string name="compare_bank_label">رصيد البنك أو النقد</string>
     <string name="compare_open_title">لم تُقارَن بعد</string>
     <string name="compare_tick_all">وضع علامة على الكل</string>
     <string name="compare_all_ticked">وُضعت علامة على كل المعاملات</string>

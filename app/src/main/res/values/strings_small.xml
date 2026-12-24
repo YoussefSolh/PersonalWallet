@@ -10,7 +10,7 @@
     <!-- Comparing a wallet with the balance at the bank or with counted cash. What the user finds there gets a mark -->
     <string name="compare_title">Compare with the bank</string>
     <string name="compare_message">Enter the balance your bank shows, or count your cash. Then mark every transaction you find there.</string>
-    <string name="compare_bank_label">Bank balance or counted cash</string>
+    <string name="compare_bank_label">Bank balance or cash</string>
     <!-- The transactions without a mark, also as a filter of the list of a wallet -->
     <string name="compare_open_title">Not compared yet</string>
     <string name="compare_tick_all">Mark all</string>

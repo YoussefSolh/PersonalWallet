@@ -5,7 +5,7 @@
     <string name="amount_hidden">已隐藏</string>
     <string name="compare_title">与银行核对</string>
     <string name="compare_message">输入银行显示的余额，或数一数手头的现金。然后勾选在那里找到的每一笔交易。</string>
-    <string name="compare_bank_label">银行余额或清点的现金</string>
+    <string name="compare_bank_label">银行余额或现金</string>
     <string name="compare_open_title">尚未核对</string>
     <string name="compare_tick_all">全部勾选</string>
     <string name="compare_all_ticked">已勾选全部交易</string>

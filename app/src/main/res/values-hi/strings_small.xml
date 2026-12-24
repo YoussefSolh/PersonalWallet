@@ -5,7 +5,7 @@
     <string name="amount_hidden">छिपी हुई</string>
     <string name="compare_title">बैंक से मिलान करें</string>
     <string name="compare_message">वह बैलेंस लिखें जो आपका बैंक दिखाता है, या अपना नकद गिनें। फिर वहाँ मिलने वाले हर लेन-देन पर टिक लगाएँ।</string>
-    <string name="compare_bank_label">बैंक बैलेंस या गिना हुआ नकद</string>
+    <string name="compare_bank_label">बैंक बैलेंस या नकद</string>
     <string name="compare_open_title">अभी मिलान नहीं हुआ</string>
     <string name="compare_tick_all">सभी पर टिक लगाएँ</string>
     <string name="compare_all_ticked">सभी लेन-देन पर टिक लगा दिया गया</string>

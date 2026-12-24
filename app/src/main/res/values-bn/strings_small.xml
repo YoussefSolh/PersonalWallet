@@ -5,7 +5,7 @@
     <string name="amount_hidden">লুকানো</string>
     <string name="compare_title">ব্যাংকের সঙ্গে মেলান</string>
     <string name="compare_message">আপনার ব্যাংক যে ব্যালেন্স দেখায় তা লিখুন, অথবা হাতের নগদ টাকা গুনুন। তারপর সেখানে যেসব লেনদেন পান, সেগুলোতে টিক দিন।</string>
-    <string name="compare_bank_label">ব্যাংকের ব্যালেন্স বা গোনা নগদ</string>
+    <string name="compare_bank_label">ব্যাংকের ব্যালেন্স বা নগদ</string>
     <string name="compare_open_title">এখনো মেলানো হয়নি</string>
     <string name="compare_tick_all">সবগুলোতে টিক দিন</string>
     <string name="compare_all_ticked">সব লেনদেনে টিক দেওয়া হয়েছে</string>
