@@ -22,7 +22,7 @@
     <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
     <string name="left_wallets">En tus billeteras</string>
     <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
-    <string name="left_without_later">Sin lo que tiene fecha posterior a hoy</string>
+    <string name="left_without_later">Sin las transacciones con fecha posterior a hoy</string>
     <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
     <string name="left_not_counted">Sin contar: %1$s</string>
     <string name="left_planned">Previsto antes del día de pago</string>
