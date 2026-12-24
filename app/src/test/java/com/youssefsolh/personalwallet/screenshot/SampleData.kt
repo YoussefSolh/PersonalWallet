@@ -9,17 +9,8 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
-import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
-import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsRow
-import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
-import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
-import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
-import com.youssefsolh.personalwallet.domain.model.BudgetStatus
-import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
@@ -463,81 +454,6 @@ object SampleData {
             DriveBackupInfo(id = "b2", name = "b2.json", timestamp = NOW, size = 48_000),
             DriveBackupInfo(id = "b1", name = "b1.json", timestamp = NOW - 7 * DAY, size = 45_000)
         )
-    )
-
-    val budgets = BudgetsUiState(
-        month = ReportBuckets.unitContaining(NOW, ReportGranularity.MONTH, utc, Calendar.SUNDAY).let { month ->
-            GetBudgetStatusUseCase.Month(
-                start = month.start,
-                end = month.end,
-                currencyCode = "USD",
-                unit = usd.unit,
-                budgets = listOf(
-                    budget(restaurants, limit = "150.00", spent = "182.40"),
-                    budget(groceries, limit = "400.00", spent = "312.75"),
-                    budget(categories.first(), limit = "80.00", spent = "0.00")
-                )
-            )
-        },
-        isLoading = false
-    )
-
-    private fun budget(category: Category, limit: String, spent: String) = BudgetStatus(
-        budget = Budget(id = "b-${category.id}", categoryId = category.id, amount = BigDecimal(limit), currency = "USD"),
-        category = category,
-        limit = BigDecimal(limit),
-        spent = BigDecimal(spent)
-    )
-
-    val recurring = RecurringListUiState(
-        rows = listOf(
-            recurringRow("r1", "Rent", "1200.00", TransactionType.EXPENSE, RecurrenceFrequency.MONTHLY),
-            recurringRow("r2", "", "3200.00", TransactionType.INCOME, RecurrenceFrequency.EVERY_TWO_WEEKS),
-            recurringRow("r3", "Gym", "35.00", TransactionType.EXPENSE, RecurrenceFrequency.MONTHLY, isPaused = true)
-        ),
-        isLoading = false
-    )
-
-    private fun recurringRow(
-        id: String,
-        description: String,
-        amount: String,
-        type: TransactionType,
-        frequency: RecurrenceFrequency,
-        isPaused: Boolean = false
-    ): RecurringRow {
-        val isIncome = type == TransactionType.INCOME
-        val wallet = dashboard.wallets.first()
-        val category = if (isIncome) salary else groceries
-        return RecurringRow(
-            rule = RecurringTransaction(
-                id = id,
-                amount = BigDecimal(amount),
-                type = type,
-                description = description,
-                categoryId = category.id,
-                fromWalletId = if (isIncome) null else wallet.id,
-                toWalletId = if (isIncome) wallet.id else null,
-                frequency = frequency,
-                startDate = NOW + 5 * DAY,
-                isPaused = isPaused
-            ),
-            category = category,
-            fromWallet = wallet.takeIf { !isIncome },
-            toWallet = wallet.takeIf { isIncome }
-        )
-    }
-
-    val editRecurring = EditRecurringUiState(
-        amount = "1200.00",
-        description = "Rent",
-        categoryId = groceries.id,
-        walletId = dashboard.wallets.first().id,
-        nextDate = NOW + 5 * DAY,
-        categories = listOf(groceries),
-        wallets = dashboard.wallets,
-        isEditMode = true,
-        isLoading = false
     )
 
     val allTransactions = AllTransactionsUiState(

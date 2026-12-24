@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of savings goals -->
+    <string name="goals_title">储蓄目标</string>
+    <string name="goals_show_all">全部储蓄目标</string>
+    <string name="goals_put_aside">已存金额</string>
+    <string name="goals_empty_title">还没有储蓄目标</string>
+    <string name="goals_empty_message">为旅行、新手机或应急存一笔钱。这些钱仍计入总余额，但与日常钱包分开。</string>
+    <string name="goals_load_failed">无法加载你的储蓄目标。</string>
+    <plurals name="goals_show_finished">
+        <item quantity="other">显示 %1$d 个已结束的目标</item>
+    </plurals>
+    <string name="goals_hide_finished">隐藏已结束的目标</string>
+
+    <!-- For a goal among wallets: that it is one, and what is in it -->
+    <string name="goal_wallet_line">储蓄目标 · %1$s</string>
+
+    <!-- How far a goal is. The amounts are written out, such as $340.00 of $1,200.00 -->
+    <string name="goal_saved_of">已存 %1$s，共 %2$s</string>
+    <string name="goal_to_go">还差 %1$s</string>
+
+    <!-- What gets one there in time: an amount and a date -->
+    <string name="goal_month_until">每月 %1$s，直到 %2$s</string>
+    <string name="goal_week_until">每周 %1$s，直到 %2$s</string>
+    <string name="goal_rest_by">%2$s 前还需 %1$s</string>
+    <string name="goal_on_track">进度正常</string>
+    <string name="goal_behind">比计划少 %1$s</string>
+    <string name="goal_overdue">日期已过：%1$s</string>
+    <string name="goal_reached">已达成</string>
+    <string name="goal_finished">已结束</string>
+    <string name="goal_month_left">本月还需存：%1$s</string>
+    <string name="goal_month_done">本月的份额已存好。</string>
+    <string name="goal_week_left">本周还需存：%1$s</string>
+    <string name="goal_week_done">本周的份额已存好。</string>
+
+    <!-- One goal -->
+    <string name="goal_put_aside">存入</string>
+    <string name="goal_take_out">取出</string>
+    <string name="goal_reached_title">钱已经存够了</string>
+    <string name="goal_reached_message">钱可以一直放在这里。需要用时，结束目标并把钱转到某个钱包即可。</string>
+    <string name="goal_regular_goes_on">定期转账会继续进行，直到你暂停它。</string>
+    <string name="goal_finished_message">此目标已结束。你仍可在这里查看记录。</string>
+    <string name="goal_history">记录</string>
+    <string name="goal_history_empty">还没有存入。</string>
+    <string name="goal_start_amount">开始时已有</string>
+    <string name="goal_load_failed">无法加载此目标。</string>
+
+    <!-- A notice on Home, with the name of the goal -->
+    <string name="goal_notice_text">“%1$s”的金额已存够。</string>
+    <string name="goal_notice_action">查看目标</string>
+
+    <!-- Moving money into a goal and out of it, once or regularly -->
+    <string name="goal_need_wallet_title">请先添加钱包</string>
+    <string name="goal_need_wallet_message">目标的钱来自你的某个钱包，取出时也会回到某个钱包。</string>
+    <string name="goal_money_failed">无法转移这笔钱。</string>
+    <string name="goal_regular_title">定期转账</string>
+    <string name="goal_regular_add">设置定期转账</string>
+    <string name="goal_regular_note">每到约定日期，应用会在你下次打开时转入这笔钱。</string>
+
+    <!-- How much has to be moved each time for the goal to be reached on its date -->
+    <string name="goal_regular_needed">每次 %1$s，即可在 %2$s 前达成。</string>
+
+    <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
+    <string name="goal_finish">结束目标</string>
+    <string name="goal_finish_title">结束此目标？</string>
+    <string name="goal_finish_message">目标将结束，记录会保留。</string>
+    <string name="goal_finish_confirm">结束</string>
+    <string name="goal_finish_failed">无法结束目标。</string>
+    <string name="goal_reopen">重新开启</string>
+    <string name="goal_reopen_failed">无法重新开启目标。</string>
+    <string name="goal_delete">删除目标</string>
+    <string name="goal_delete_title">删除此目标？</string>
+    <string name="goal_delete_message">目标将被移除，其转账仍保留在你的钱包记录中。</string>
+    <string name="goal_delete_failed">无法删除目标。</string>
+    <string name="goal_close_money">其中有 %1$s。请选择这笔钱转到哪里。</string>
+    <string name="goal_close_lacking">取出的比存入的多 %1$s。请选择补足差额的钱包。</string>
+    <string name="goal_close_pauses">定期转账将暂停。</string>
+
+    <!-- The form of a goal -->
+    <string name="goal_add">添加目标</string>
+    <string name="goal_edit">编辑目标</string>
+    <string name="goal_submit">创建目标</string>
+    <string name="goal_name_label">名称</string>
+    <string name="goal_name_hint">例如：旅行</string>
+    <string name="goal_symbol_choose">选择图标</string>
+    <string name="goal_symbol_own">或输入表情符号</string>
+    <string name="goal_target_label">目标金额</string>
+    <string name="goal_currency_locked">此目标已有转账，无法更改。</string>
+    <string name="goal_currency_no_rate">此货币没有汇率，因此该目标不计入总额。你可以在设置中输入汇率。</string>
+    <string name="goal_date_label">截止日期（可选）</string>
+    <string name="goal_date_none">无日期</string>
+    <string name="goal_date_remove">移除日期</string>
+    <string name="goal_start_label">已有存款（可选）</string>
+    <string name="goal_start_hint">仅限尚未记入任何钱包的钱。之后可以从钱包转入。</string>
+    <string name="goal_save_failed">无法保存目标。</string>
+
+    <!-- Messages when something can't be done -->
+    <string name="error_goal_name">请输入名称。</string>
+    <string name="error_goal_date">请选择今天之后的日期。</string>
+    <string name="error_goal_first_date">请选择今天或之后的日期。</string>
+    <string name="error_goal_not_found">此目标已不存在。</string>
+    <string name="error_goal_holds_money">此目标中还有钱，请先选择要转入的钱包。</string>
+    <string name="error_goal_only_transfers">储蓄目标的钱只能通过转账存入和取出。</string>
+    <string name="error_goal_more_than_in_it">金额超过了目标中的余额。</string>
+</resources>

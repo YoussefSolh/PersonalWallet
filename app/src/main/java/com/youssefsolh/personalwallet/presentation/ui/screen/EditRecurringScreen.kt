@@ -29,12 +29,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,6 +53,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
@@ -62,6 +65,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -69,6 +73,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringViewModel
+import kotlinx.coroutines.launch
 
 /** What the form for a recurring transaction can ask for. */
 class EditRecurringActions(
@@ -80,6 +85,8 @@ class EditRecurringActions(
     val onDestinationSelected: (Wallet) -> Unit = {},
     val onFrequencySelected: (RecurrenceFrequency) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
+    val onAsksFirstChanged: (Boolean) -> Unit = {},
+    val onEndPicked: (pickerMillis: Long?) -> Unit = {},
     val onPausedChanged: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
     val onBacklogAnswered: (add: Boolean) -> Unit = {},
@@ -102,7 +109,9 @@ fun EditRecurringScreen(
         if (state.isDone) currentOnNavigateBack()
     }
 
-    val actions = remember(viewModel) {
+    val scope = rememberCoroutineScope()
+    val askPermission = rememberNotificationPermission { isAllowed -> if (!isAllowed) viewModel.onNotificationsRefused() }
+    val actions = remember(viewModel, askPermission) {
         EditRecurringActions(
             onTypeSelected = viewModel::onTypeSelected,
             onAmountChanged = viewModel::onAmountChanged,
@@ -112,6 +121,12 @@ fun EditRecurringScreen(
             onDestinationSelected = viewModel::onDestinationSelected,
             onFrequencySelected = viewModel::onFrequencySelected,
             onDatePicked = viewModel::onDatePicked,
+            onAsksFirstChanged = { asksFirst ->
+                viewModel.onAsksFirstChanged(asksFirst)
+                // Who wants to be asked wants to be told when it is time
+                if (asksFirst) scope.launch { if (viewModel.remindsOfBills()) askPermission() }
+            },
+            onEndPicked = viewModel::onEndPicked,
             onPausedChanged = viewModel::onPausedChanged,
             onSave = viewModel::save,
             onBacklogAnswered = viewModel::onBacklogAnswered,
@@ -130,6 +145,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var choosingCategory by rememberSaveable { mutableStateOf(false) }
     var choosingDate by rememberSaveable { mutableStateOf(false) }
+    var choosingEnd by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
@@ -184,7 +200,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                         }
                     ),
                     selected = state.wallet,
-                    wallets = state.wallets,
+                    wallets = state.walletChoices,
                     onSelected = actions.onWalletSelected,
                     modifier = Modifier.fillMaxWidth(),
                     error = state.walletError
@@ -229,6 +245,25 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     error = state.dateError,
                     trailingIcon = Icons.Default.CalendarToday
                 )
+                PickerField(
+                    label = stringResource(R.string.recurring_end_label),
+                    value = state.endDate?.let { formatDate(it) },
+                    placeholder = stringResource(R.string.recurring_end_none),
+                    onClick = { choosingEnd = true },
+                    error = state.endError,
+                    trailingIcon = Icons.Default.CalendarToday
+                )
+                if (state.endDate != null) {
+                    TextButton(onClick = { actions.onEndPicked(null) }) {
+                        Text(stringResource(R.string.recurring_end_remove))
+                    }
+                }
+                SwitchRow(
+                    title = stringResource(R.string.recurring_asks_title),
+                    subtitle = stringResource(R.string.recurring_asks_message),
+                    checked = state.asksFirst,
+                    onCheckedChange = actions.onAsksFirstChanged
+                )
                 if (state.isEditMode) {
                     Row(
                         modifier = Modifier
@@ -267,6 +302,13 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
     }
     if (choosingDate) {
         DayPickerDialog(initial = state.nextDate, onPicked = actions.onDatePicked, onDismiss = { choosingDate = false })
+    }
+    if (choosingEnd) {
+        DayPickerDialog(
+            initial = state.endDate ?: state.nextDate,
+            onPicked = { actions.onEndPicked(it) },
+            onDismiss = { choosingEnd = false }
+        )
     }
     state.backlog?.let { count ->
         ConfirmDialog(

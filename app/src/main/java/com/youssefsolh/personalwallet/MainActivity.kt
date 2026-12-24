@@ -28,6 +28,7 @@ import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
 import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -55,6 +56,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
+
+    @Inject
+    lateinit var reminderPlanner: ReminderPlanner
 
     private val startupViewModel: StartupViewModel by viewModels()
 
@@ -166,6 +170,7 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         AppLock.onAppShown()
         startupViewModel.onAppShown()
+        reminderPlanner.onAppShown()
     }
 
     override fun onResume() {
