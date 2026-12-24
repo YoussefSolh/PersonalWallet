@@ -29,4 +29,11 @@ class FormattingTest {
             "\u2067\u2066١\u2069\u00A0\u2068USD\u2069\u2069 = \u2067\u2066٠٫٢٥\u2069\u00A0\u2068KWD\u2069\u2069"
         )
     }
+
+    @Test
+    fun `of very many names a sentence only has the first ones`() {
+        assertThat(formatList(listOf("Cash", "Trip"))).isEqualTo("Cash, Trip")
+        val names = List(10_000) { "Wallet $it" }
+        assertThat(formatList(names)).isEqualTo(names.take(20).joinToString(", ") + ", …")
+    }
 }

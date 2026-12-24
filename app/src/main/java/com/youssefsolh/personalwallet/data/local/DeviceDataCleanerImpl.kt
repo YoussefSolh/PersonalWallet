@@ -1,13 +1,16 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
+import android.util.Log
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
+import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,11 +26,14 @@ class DeviceDataCleanerImpl @Inject constructor(
     private val autoBackupScheduler: AutoBackupScheduler,
     private val csvExporter: CsvExporter,
     private val reminderNotifier: ReminderNotifier,
+    private val reminderPlanner: ReminderPlanner,
     private val pictureInbox: PictureInbox,
-    private val attachmentRepository: AttachmentRepository
+    private val attachmentRepository: AttachmentRepository,
+    private val maintenance: RoomDataMaintenance
 ) : DeviceDataCleaner {
     override suspend fun forgetEverything() = withContext(Dispatchers.IO) {
         autoBackupScheduler.cancelAll()
+        reminderPlanner.forgetLater()
         reminderNotifier.removeAll()
         csvExporter.deleteAll()
         crashNotes.deleteAll()
@@ -39,5 +45,12 @@ class DeviceDataCleanerImpl @Inject constructor(
         DatabaseKeyStore.deleteUnreadableCopies(context)
         userPreferences.forgetEverything()
         owner.startOver()
+        // Everything is deleted by now, so a failure here is not one of the deletion
+        resultOf { maintenance.forgetSizes() }.onFailure { Log.w(TAG, "The database could not be made small again", it) }
+        Unit
+    }
+
+    private companion object {
+        const val TAG = "DeviceDataCleaner"
     }
 }
