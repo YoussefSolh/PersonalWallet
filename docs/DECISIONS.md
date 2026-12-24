@@ -6,11 +6,23 @@ fine, but it should be made on purpose.
 ## Money
 
 - **Amounts are exact.** `BigDecimal` in the code, text in the database, never floating point.
+- **Each currency has its own number of decimals**: none for the yen, three for the Kuwaiti dinar.
+  The user can change it. What the app calculates is rounded to them once, at the end. An amount
+  that has more, from before a change, is shown in full and never rounded silently.
+- **Numbers are written the way the phone's country does**, also when another language is chosen
+  for the app; the digits follow the language. What people type may have the separators of any
+  country. A single one in front of three digits stands for thousands. Only in a currency with
+  three decimals does it mean what it means in the phone's country.
+- **Two currencies with the same symbol** are both shown with a longer one: US$ and CA$.
 - **A balance and its transaction change together** in one database transaction, or not at all.
 - **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
 - **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
-  missing ones and never overwrites a rate that is already there. A currency without a usable
-  rate is not converted.
+  missing ones and never overwrites a rate that is already there.
+- **A currency can be used without an exchange rate.** Nothing is ever counted one to one: what is
+  in it is left out of totals, reports and budgets, which say so, and a transfer asks for the
+  amount that arrived.
+- **A rate is only called an online rate when it was fetched**, and is shown with its date. One the
+  user typed is never replaced, not even after another currency has become the default.
 - **The default currency can be changed.** All rates move with it in one transaction. Reports
   convert at today's rates; each transaction keeps the rate and the converted amount of its day
   as a record.
@@ -32,6 +44,9 @@ fine, but it should be made on purpose.
 - **The database is encrypted**, with a random key that Android's key store protects. Android's
   own backup is switched off, because the key can't leave the phone. That is why the app has
   copies of its own.
+- **If the key can't be read or doesn't fit, the app changes nothing and asks.** Only the user
+  can start with an empty app. The old data is kept, and it comes back if it can be opened while
+  the app is still empty.
 - **Backup files can be read by anyone who has them.** The app says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
   that it can be undone.

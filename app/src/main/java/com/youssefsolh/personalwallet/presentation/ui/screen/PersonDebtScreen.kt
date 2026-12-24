@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
@@ -195,7 +196,7 @@ fun PersonDebtContent(
                     )
                 }
                 row.item.payments.forEach { payment ->
-                    PaymentRow(payment, row.currencySymbol, enabled = !state.isBusy) { deletingPaymentId = payment.id }
+                    PaymentRow(payment, row.unit, enabled = !state.isBusy) { deletingPaymentId = payment.id }
                 }
             }
         }
@@ -254,7 +255,7 @@ private fun DebtSummary(row: PersonDebtRow) {
                 style = MaterialTheme.typography.titleSmall
             )
             Text(
-                text = formatMoney(row.item.remaining, row.currencySymbol),
+                text = formatMoney(row.item.remaining, row.unit),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -270,8 +271,8 @@ private fun DebtSummary(row: PersonDebtRow) {
             Text(
                 stringResource(
                     R.string.debt_paid_of,
-                    formatMoney(row.item.paid, row.currencySymbol),
-                    formatMoney(debt.amount, row.currencySymbol)
+                    formatMoney(row.item.paid, row.unit),
+                    formatMoney(debt.amount, row.unit)
                 )
             )
             if (debt.description.isNotEmpty()) Text(debt.description)
@@ -297,8 +298,8 @@ fun DueText(row: PersonDebtRow) {
 }
 
 @Composable
-private fun PaymentRow(payment: DebtPayment, symbol: String, enabled: Boolean, onDelete: () -> Unit) {
-    val amount = formatMoney(payment.amount, symbol)
+private fun PaymentRow(payment: DebtPayment, unit: MoneyUnit, enabled: Boolean, onDelete: () -> Unit) {
+    val amount = formatMoney(payment.amount, unit)
     val date = formatDate(payment.date)
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
@@ -335,7 +336,7 @@ private fun PaymentDialog(form: PaymentForm, row: PersonDebtRow, state: PersonDe
                     value = form.amount,
                     onValueChange = actions.onPaymentAmountChanged,
                     label = stringResource(R.string.transaction_amount_label),
-                    currencySymbol = row.currencySymbol,
+                    unit = row.unit,
                     error = form.amountError,
                     imeAction = ImeAction.Done
                 )

@@ -5,15 +5,21 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.testutil.LocaleRule
+import org.junit.Rule
 import org.junit.Test
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.Locale
 import javax.net.ssl.SSLHandshakeException
 
 class ErrorMessagesTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     @Test
     fun `a known problem gets its own sentence`() {
@@ -72,12 +78,26 @@ class ErrorMessagesTest {
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.REQUIRED).toUiText())
             .isEqualTo(UiText.Resource(R.string.error_amount_required))
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.INVALID).toUiText())
-            .isEqualTo(UiText.Resource(R.string.error_amount_invalid))
+            .isEqualTo(UiText.Resource(R.string.error_amount_not_a_number, listOf("1,250.50")))
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.TOO_MANY_DECIMALS).toUiText())
-            .isEqualTo(UiText.Resource(R.string.error_amount_decimals, listOf(2)))
+            .isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1,250.50")))
+        assertThat(MoneyParser.Result.Error(MoneyParser.Reason.AMBIGUOUS_SEPARATOR).toUiText(decimals = 3))
+            .isEqualTo(UiText.Resource(R.string.error_amount_unclear, listOf("1,250.500")))
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.NOT_POSITIVE).toUiText())
             .isEqualTo(UiText.Resource(R.string.error_amount_not_positive))
         assertThat(MoneyParser.Result.Error(MoneyParser.Reason.TOO_LARGE).toUiText())
             .isEqualTo(UiText.Resource(R.string.error_amount_digits, listOf(15)))
+    }
+
+    @Test
+    fun `the example has the decimals of the currency and the separators of the country`() {
+        val tooMany = MoneyParser.Result.Error(MoneyParser.Reason.TOO_MANY_DECIMALS)
+        assertThat(tooMany.toUiText(decimals = 0)).isEqualTo(UiText.Resource(R.string.error_amount_whole_only, listOf("1,250")))
+        assertThat(tooMany.toUiText(decimals = 3))
+            .isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1,250.500")))
+
+        Locale.setDefault(Locale.GERMANY)
+        assertThat(tooMany.toUiText(decimals = 2))
+            .isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1.250,50")))
     }
 }

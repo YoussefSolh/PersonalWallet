@@ -84,6 +84,19 @@ class AddDueTransactionsUseCaseTest {
         assertThat(store.balanceOf("cash")).isEquivalentAccordingToCompareTo(BigDecimal("45"))
     }
 
+    @Test
+    fun `a transfer into a currency without a rate is paused, and other rules go on`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "0.00", "XYZ")
+        store.recurring["trip"] = rent.copy(id = "trip", type = TransactionType.TRANSFER, toWalletId = "xyz")
+
+        assertThat(addDue(start).getOrThrow()).isEqualTo(1)
+
+        assertThat(store.recurring.getValue("trip").isPaused).isTrue()
+        assertThat(store.balanceOf("xyz")).isEquivalentAccordingToCompareTo(BigDecimal("0"))
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo(BigDecimal("900"))
+    }
+
     private val daily = rent.copy(id = "coffee", amount = BigDecimal("1.00"), frequency = RecurrenceFrequency.DAILY)
     private fun day(index: Int) = Recurrence.date(start, RecurrenceFrequency.DAILY, index)
 
@@ -114,7 +127,7 @@ class AddDueTransactionsUseCaseTest {
         addDue(start).getOrThrow()
         val paused = store.recurring.getValue("coffee")
 
-        SaveRecurringTransactionUseCase(store.recurringRepository, store.runner)
+        SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
             .update(paused.copy(isPaused = false), keepSchedule = true, now = start).getOrThrow()
         addDue(start).getOrThrow()
 

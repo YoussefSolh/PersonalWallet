@@ -19,7 +19,9 @@ import com.youssefsolh.personalwallet.domain.usecase.BacklogRule
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
@@ -41,7 +43,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -129,10 +130,10 @@ class EditRecurringViewModel @Inject constructor(
         val isTransfer = rule.type == TransactionType.TRANSFER
         return copy(
             type = rule.type,
-            amount = rule.amount.setScale(2, RoundingMode.HALF_UP).toPlainString(),
+            amount = MoneyFormatter.plain(rule.amount, wallets.find { it.id == rule.ownWalletId }.decimals),
             description = rule.description,
             categoryId = if (isTransfer) null else rule.categoryId,
-            walletId = if (rule.type == TransactionType.INCOME) rule.toWalletId else rule.fromWalletId,
+            walletId = rule.ownWalletId,
             destinationId = if (isTransfer) rule.toWalletId else null,
             frequency = rule.frequency,
             nextDate = rule.nextDate,
@@ -188,10 +189,15 @@ class EditRecurringViewModel @Inject constructor(
             existing.frequency == state.frequency && existing.nextDate == state.nextDate
         val startsAnew = !keepSchedule && !state.isPaused
 
-        val amount = MoneyParser.parse(state.amount)
+        val decimals = state.wallet.decimals
+        val amount = readAmount(
+            state.amount,
+            decimals,
+            stored = existing?.takeIf { it.ownWalletId == state.walletId }?.amount
+        )
         val isTransfer = state.type == TransactionType.TRANSFER
         val checked = state.copy(
-            amountError = (amount as? MoneyParser.Result.Error)?.toUiText(),
+            amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals),
             walletError = if (state.wallet == null) uiText(R.string.error_wallet_required) else null,
             categoryError = if (!isTransfer && state.categoryId == null) uiText(R.string.error_category_required) else null,
             destinationError = if (isTransfer && state.destination == null) {
@@ -267,6 +273,12 @@ class EditRecurringViewModel @Inject constructor(
         }
     }
 
+    private val Wallet?.decimals: Int get() = this?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+
+    /** The wallet the money comes out of, or goes into for income. The amount is in its currency. */
+    private val RecurringTransaction.ownWalletId: String?
+        get() = if (type == TransactionType.INCOME) toWalletId else fromWalletId
+
     private companion object {
         const val TAG = "EditRecurringViewModel"
     }
@@ -275,6 +287,7 @@ class EditRecurringViewModel @Inject constructor(
 data class EditRecurringUiState(
     val isEditMode: Boolean = false,
     val type: TransactionType = TransactionType.EXPENSE,
+    /** As plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val description: String = "",
     val categoryId: String? = null,

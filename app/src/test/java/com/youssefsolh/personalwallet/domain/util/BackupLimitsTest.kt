@@ -4,8 +4,10 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Budget
+import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -16,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -33,24 +36,34 @@ class BackupLimitsTest {
 
     /** One record of every kind, with everything filled in that can be left empty. */
     private val full = BackupData(
-        wallets = listOf(Wallet(id = "w", name = "Pocket", balance = BigDecimal("10.00"), createdAt = 1, updatedAt = 2)),
+        wallets = listOf(
+            Wallet(
+                id = "w", name = "Pocket", balance = BigDecimal("10.00"), createdAt = 1, updatedAt = 2,
+                openingBalance = BigDecimal("3.00"), kind = WalletKind.SAVINGS, goalAmount = BigDecimal("900.00"), goalDate = 3
+            )
+        ),
         transactions = listOf(
             Transaction(
                 id = "t", amount = BigDecimal("5.00"), type = TransactionType.TRANSFER, description = "Lunch", categoryId = "c",
                 fromWalletId = "w", toWalletId = "x", relatedTransactionId = "u", timestamp = 1, createdAt = 2, updatedAt = 3,
-                amountInDefaultCurrency = BigDecimal("5.10"), exchangeRate = BigDecimal("0.98"), destinationAmount = BigDecimal("4.90")
+                amountInDefaultCurrency = BigDecimal("5.10"), exchangeRate = BigDecimal("0.98"), destinationAmount = BigDecimal("4.90"),
+                importId = "i"
             )
         ),
-        categories = listOf(Category("c", "Food", "F", "#FF0000", TransactionType.EXPENSE, createdAt = 1, updatedAt = 2)),
+        categories = listOf(
+            Category("c", "Food", "F", "#FF0000", TransactionType.EXPENSE, createdAt = 1, updatedAt = 2, parentId = "m")
+        ),
         currencies = listOf(
             Currency("EUR", "Euro", "€", BigDecimal("0.92"), createdAt = 1, updatedAt = 2, lastRateUpdate = 3)
         ),
-        budgets = listOf(Budget("b", "c", BigDecimal("300.00"), "EUR", createdAt = 1, updatedAt = 2)),
+        budgets = listOf(
+            Budget("b", "c", BigDecimal("300.00"), "EUR", createdAt = 1, updatedAt = 2, period = BudgetPeriod.WEEK, startDate = 3)
+        ),
         recurring = listOf(
             RecurringTransaction(
                 id = "r", amount = BigDecimal("7.00"), type = TransactionType.EXPENSE, description = "Bus", categoryId = "c",
                 fromWalletId = "w", toWalletId = "x", frequency = RecurrenceFrequency.DAILY, startDate = 1, nextIndex = 4,
-                createdAt = 2, updatedAt = 3
+                createdAt = 2, updatedAt = 3, endDate = 5
             )
         ),
         personDebts = listOf(
@@ -60,6 +73,7 @@ class BackupLimitsTest {
             )
         ),
         debtPayments = listOf(DebtPayment("p", "d", BigDecimal("8.00"), date = 1, transactionId = "t", createdAt = 2)),
+        attachments = listOf(Attachment("a", "t", "photo.enc", "key", "sum", size = 7, createdAt = 1)),
         timestamp = 1
     )
 
@@ -99,6 +113,8 @@ class BackupLimitsTest {
         file.forEachField { path, value ->
             val absurd = when {
                 path == "/version" || value is JsonNull || value.booleanOrNull != null -> emptyList()
+                // How large a photo may be is up to the code that opens its file
+                path.endsWith("/size") -> emptyList()
                 value.isString && value.content.toBigDecimalOrNull() != null -> listOf("1E+20000000", "1E-20000000", "7".repeat(100_000))
                 value.isString -> emptyList()
                 // The years 128,725 and -124,786
@@ -116,7 +132,7 @@ class BackupLimitsTest {
             }
         }
         // Every kind of record was there to be tried
-        assertThat(tried).isAtLeast(100)
+        assertThat(tried).isAtLeast(150)
     }
 
     private fun longestText(backup: BackupData): Int {
@@ -173,6 +189,21 @@ class BackupLimitsTest {
         assertRefused(textOf(ruleWith(0, Int.MIN_VALUE)))
         // Fourteen times this is more than an Int holds
         assertRefused(textOf(ruleWith(0, 200_000_000)))
+    }
+
+    @Test
+    fun `a currency has a few decimals, not thousands`() {
+        fun withDecimals(decimals: Int) = textOf(
+            full.copy(
+                currencies = listOf(full.currencies.single().copy(decimals = decimals)),
+                wallets = listOf(full.wallets.single().copy(currencyDecimals = decimals))
+            )
+        )
+        for (decimals in listOf(0, 2, 3, 8)) {
+            assertThat(BackupFormat.decode(withDecimals(decimals)).currencies.single().decimals).isEqualTo(decimals)
+        }
+        for (decimals in listOf(-1, 9, 1_000_000_000, Int.MIN_VALUE)) assertRefused(withDecimals(decimals))
+        assertRefused(textOf(full.copy(wallets = listOf(full.wallets.single().copy(currencyDecimals = 50)))))
     }
 
     @Test

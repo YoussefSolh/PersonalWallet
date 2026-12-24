@@ -1,9 +1,12 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -22,7 +25,8 @@ class WalletBalanceUpdater @Inject constructor(
 
     /**
      * Returns [transaction] with [Transaction.destinationAmount] filled in for transfers,
-     * converting between the two wallets' currencies at the current rates.
+     * converting between the two wallets' currencies at the current rates. Without a rate it
+     * fails: then only the user knows what arrived.
      */
     suspend fun withDestinationAmount(transaction: Transaction): Transaction {
         if (transaction.type != TransactionType.TRANSFER || transaction.destinationAmount != null) {
@@ -37,17 +41,39 @@ class WalletBalanceUpdater @Inject constructor(
         }
         val fromCurrency = currencyRepository.getCurrencyByCode(fromCode)
         val toCurrency = currencyRepository.getCurrencyByCode(toWallet.currency)
-        val converted = if (
-            fromCurrency != null && toCurrency != null &&
-            fromCurrency.exchangeRateToDefault.signum() > 0 && toCurrency.exchangeRateToDefault.signum() > 0
-        ) {
-            toCurrency.fromDefault(fromCurrency.toDefault(transaction.amount))
-                .setScale(2, RoundingMode.HALF_UP)
-        } else {
-            transaction.amount
-        }
+        val converted = toCurrency?.let { fromCurrency?.convert(transaction.amount, it) }
+            // The same number in another currency would be another amount of money
+            ?: throw DomainException(DomainError.NO_RATE_FOR_TRANSFER, "No rate from $fromCode to ${toWallet.currency}")
         return transaction.copy(destinationAmount = converted)
     }
+
+    /**
+     * Returns [transaction], a changed version of [stored] between the same wallets, with the
+     * converted amounts of [stored] in proportion to its new amount. So it keeps the rate it was
+     * recorded at, which may be the bank's rather than the app's.
+     */
+    suspend fun withRecordedRate(transaction: Transaction, stored: Transaction): Transaction {
+        fun rescale(recorded: BigDecimal, decimals: Int): BigDecimal =
+            if (transaction.amount.compareTo(stored.amount) == 0) {
+                recorded
+            } else {
+                recorded.multiply(transaction.amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
+            }
+        val creditedIn = stored.toWalletId?.let { walletRepository.getWalletById(it) }?.currency
+        return transaction.copy(
+            destinationAmount = stored.destinationAmount?.let { credited ->
+                // The wallet it went to may have been deleted since
+                rescale(credited, creditedIn?.let { decimalsOf(it) } ?: credited.scale())
+            },
+            originalCurrency = stored.originalCurrency,
+            defaultCurrency = stored.defaultCurrency,
+            exchangeRate = stored.exchangeRate,
+            amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency, decimalsOf(stored.defaultCurrency))
+        )
+    }
+
+    private suspend fun decimalsOf(code: String): Int =
+        currencyRepository.getCurrencyByCode(code)?.decimals ?: CurrencyDecimals.of(code)
 
     /**
      * Fills in everything derived from the wallets and rates of the moment: the transfer's
@@ -65,19 +91,13 @@ class WalletBalanceUpdater @Inject constructor(
         val wallet = walletId?.let { walletRepository.getWalletById(it) } ?: return transaction
         val defaultCurrency = currencyRepository.getDefaultCurrencySync()
         val walletCurrency = currencyRepository.getCurrencyByCode(wallet.currency)
-        if (defaultCurrency == null || walletCurrency == null) {
-            return transaction.copy(
-                originalCurrency = wallet.currency,
-                defaultCurrency = defaultCurrency?.code ?: wallet.currency,
-                exchangeRate = BigDecimal.ONE,
-                amountInDefaultCurrency = transaction.amount
-            )
-        }
+        val inDefault = defaultCurrency?.let { walletCurrency?.convert(transaction.amount, it) }
         return transaction.copy(
             originalCurrency = wallet.currency,
-            defaultCurrency = defaultCurrency.code,
-            exchangeRate = walletCurrency.exchangeRateToDefault,
-            amountInDefaultCurrency = walletCurrency.toDefault(transaction.amount).setScale(2, RoundingMode.HALF_UP)
+            defaultCurrency = defaultCurrency?.code ?: wallet.currency,
+            // Zero when there was no rate, so that nobody takes the amount for one in the default currency
+            exchangeRate = if (inDefault == null || walletCurrency == null) BigDecimal.ZERO else walletCurrency.exchangeRateToDefault,
+            amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO
         )
     }
 

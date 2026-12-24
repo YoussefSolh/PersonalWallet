@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import java.util.Properties
 
 plugins {
@@ -27,9 +28,11 @@ android {
     defaultConfig {
         applicationId = "com.youssefsolh.personalwallet"
         minSdk = 24
+        // The rules of Android 17 come with tests of their own
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "0.1.0"
+        versionName = "0.1.1"
 
         testInstrumentationRunner = "com.youssefsolh.personalwallet.HiltTestRunner"
         vectorDrawables {
@@ -131,12 +134,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// The Android system that Robolectric runs the tests on. It would download this by itself during
-// the tests, past Gradle's cache and without a second try when the server is busy.
-val robolectricAndroid: Configuration by configurations.creating { isTransitive = false }
+// The Android systems that Robolectric needs: the one it runs the tests on, and the newest one it
+// knows, with which it reads the app's resources. It would download them by itself during the tests,
+// past Gradle's cache and without a second try when the server is busy.
+// They are two versions of one library, so each has a configuration of its own.
+val robolectricAndroids = listOf(libs.robolectric.android.tests, libs.robolectric.android.resources).map {
+    configurations.detachedConfiguration(dependencies.create(it.get())).apply { isTransitive = false }
+}
 
-val prepareRobolectric by tasks.registering(Copy::class) {
-    from(robolectricAndroid)
+val prepareRobolectric = tasks.register<Copy>("prepareRobolectric") {
+    from(robolectricAndroids)
     into(layout.buildDirectory.dir("robolectric"))
 }
 
@@ -144,12 +151,11 @@ tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectric)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
+    // Says in the log why a test has failed, for when the report can't be opened
+    testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
 
 dependencies {
-    // For the version of Robolectric and the sdk in src/test/resources/robolectric.properties.
-    // When either changes, the failing tests name the file they miss
-    robolectricAndroid(libs.robolectric.android)
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)

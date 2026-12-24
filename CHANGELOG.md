@@ -7,12 +7,35 @@ What each version means for the people who use the app. The form follows
 
 ### Added
 
+- Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
+  its exchange rate from the internet, from you, or none for now.
+- The symbol and the number of decimals of a currency can be changed.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
   a backup to a file contains them.
 
 ### Changed
 
+- Amounts have the decimals of their currency, and are written the way your country does, also
+  when you choose another language for the app.
+- Thousands are separated while you type an amount, and "1,500" is understood.
+- A wallet whose currency has no exchange rate is left out of the total, and the app says so. It
+  used to count one to one.
+- "Online rate" is only said about a rate that was really fetched, with its date.
+
+## [0.1.1] - 2026-12-24
+
+A safer version for the phone that already has the app. It keeps all data.
+
+### Changed
+
 - New versions are under the GNU General Public License, version 3, instead of the MIT license.
+- If the app can't open its data, it changes nothing and offers to try again. Starting with an
+  empty app is your choice, and your data comes back if it can be opened later.
+- Backup files and exchange rates are checked more strictly before they are used. A rate that
+  has jumped is only used after you have looked at it.
+- App lock is stricter, and taps through another app's window don't count.
+- On Android 16 and later the widget can't be placed on the lock screen.
+- The privacy page says exactly what is kept, where, and for how long.
 
 ## [0.1.0] - 2026-12-24
 
@@ -37,5 +60,6 @@ The first complete version. It was not published in a store.
 - A home-screen widget with the total balance.
 - Ten languages, light and dark theme, and labels for screen readers.
 
-[Unreleased]: https://github.com/YoussefSolh/PersonalWallet/compare/22aa9d044362d12c2929556f4626ea729f40a3db...HEAD
+[Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2
 [0.1.0]: https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db

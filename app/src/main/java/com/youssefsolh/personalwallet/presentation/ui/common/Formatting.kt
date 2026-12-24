@@ -1,9 +1,13 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
+import android.icu.text.ListFormatter
+import android.os.Build
 import android.text.format.DateUtils
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.domain.util.MoneyStyle
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import java.math.BigDecimal
 import java.math.MathContext
@@ -18,7 +22,15 @@ import java.util.Locale
 
 private fun formatLocale(): Locale = Locale.getDefault(Locale.Category.FORMAT)
 
-fun formatMoney(amount: BigDecimal, symbol: String): String = MoneyFormatter.format(amount, symbol)
+fun formatMoney(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
+
+/** Several names the way the language writes a list, such as "Cash, Trip, and Bank". */
+fun formatList(names: List<String>, locale: Locale = formatLocale()): String =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        ListFormatter.getInstance(locale).format(names)
+    } else {
+        names.joinToString(", ")
+    }
 
 /** A date like "Dec 23, 2026" in en-US, or "23.12.2026" in de-DE. */
 fun formatDate(millis: Long, locale: Locale = formatLocale()): String =
@@ -41,13 +53,20 @@ fun formatNumber(value: BigDecimal, locale: Locale = formatLocale()): String =
     NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 4 }.format(value)
 
 /**
- * An exchange rate with the locale's digits. Six significant digits are plenty to read,
- * and unlike a fixed number of decimals they also work for very small rates.
+ * What one unit of the currency [base] is in the currency [code], such as "1 USD = 0.92 EUR".
+ * Six significant digits are plenty to read, and unlike a fixed number of decimals they also
+ * work for very small rates.
  */
-fun formatRate(rate: BigDecimal, locale: Locale = formatLocale()): String {
+fun formatRate(base: String, rate: BigDecimal, code: String, locale: Locale = formatLocale()): String {
     val wholeDigits = rate.precision() - rate.scale()
-    val rounded = rate.round(MathContext(maxOf(6, wholeDigits), RoundingMode.HALF_UP))
-    return NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 12 }.format(rounded)
+    val rounded = rate.round(MathContext(maxOf(6, wholeDigits), RoundingMode.HALF_UP)).stripTrailingZeros().toPlainString()
+    val style = MoneyStyle.of(locale)
+    return if (style.rightToLeft) {
+        // Every number and every code needs its own direction, just as in an amount
+        "${style.compose("1", sign = null, base)} = ${style.compose(rounded, sign = null, code)}"
+    } else {
+        "${style.show("1").text} $base = ${style.show(rounded).text} $code"
+    }
 }
 
 /**

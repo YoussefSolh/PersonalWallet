@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A short notice when the user taps while a screen filter or another window lies over the app -->
+    <string name="screen_covered">Another app is covering the screen, so taps don\'t count here. Close it or turn it off first.</string>
+</resources>

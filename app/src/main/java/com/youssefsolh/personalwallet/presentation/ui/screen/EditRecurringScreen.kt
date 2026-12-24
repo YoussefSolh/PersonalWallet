@@ -173,7 +173,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     value = state.amount,
                     onValueChange = actions.onAmountChanged,
                     label = stringResource(R.string.transaction_amount_label),
-                    currencySymbol = state.wallet?.currencySymbol.orEmpty(),
+                    unit = state.wallet?.unit,
                     error = state.amountError
                 )
                 WalletDropdown(

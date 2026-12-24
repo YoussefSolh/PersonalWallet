@@ -12,7 +12,9 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -29,7 +31,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -140,14 +141,14 @@ class TransferViewModel @Inject constructor(
 
         val from = state.fromWallet
         val to = state.toWallet
-        val amount = MoneyParser.parse(state.amount)
-        val amountError = (amount as? MoneyParser.Result.Error)?.toUiText()
-        val received = if (state.isCrossCurrency) MoneyParser.parse(state.received) else null
+        val amount = MoneyParser.parsePlain(state.amount, state.sentDecimals)
+        val amountError = (amount as? MoneyParser.Result.Error)?.toUiText(state.sentDecimals)
+        val received = if (state.isCrossCurrency) MoneyParser.parsePlain(state.received, state.receivedDecimals) else null
         val receivedError = when {
             received !is MoneyParser.Result.Error -> null
             // Nothing to convert yet; the amount's own error says what is missing
             state.receivedInput == null && amountError != null -> null
-            else -> received.toUiText()
+            else -> received.toUiText(state.receivedDecimals)
         }
         val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         // A debt is found again by its description, so it needs one
@@ -211,7 +212,7 @@ data class TransferUiState(
     val currencies: List<Currency> = emptyList(),
     val fromWalletId: String? = null,
     val toWalletId: String? = null,
-    /** The amount as typed, in the source wallet's currency. */
+    /** The amount in the source wallet's currency, as plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     /** What the user typed as the amount received; null while it follows the saved rate. */
     val receivedInput: String? = null,
@@ -244,8 +245,11 @@ data class TransferUiState(
             return from.currency != to.currency
         }
 
+    val sentDecimals: Int get() = fromWallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+    val receivedDecimals: Int get() = toWallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT
+
     /** The amount typed, when it is a valid one. */
-    val parsedAmount: BigDecimal? get() = MoneyParser.parseOrNull(amount)
+    val parsedAmount: BigDecimal? get() = MoneyParser.parsePlainOrNull(amount, sentDecimals)
 
     /**
      * What the destination receives at the saved rates. Null within one currency, while
@@ -257,12 +261,12 @@ data class TransferUiState(
             val sent = parsedAmount ?: return null
             val fromCurrency = currencies.find { it.code == fromWallet?.currency } ?: return null
             val toCurrency = currencies.find { it.code == toWallet?.currency } ?: return null
-            if (fromCurrency.exchangeRateToDefault.signum() <= 0 || toCurrency.exchangeRateToDefault.signum() <= 0) return null
-            return toCurrency.fromDefault(fromCurrency.toDefault(sent)).setScale(2, RoundingMode.HALF_UP)
+            return fromCurrency.convert(sent, toCurrency)
         }
 
     /** The text of the "amount received" field. */
-    val received: String get() = receivedInput ?: convertedAmount?.toPlainString().orEmpty()
+    val received: String
+        get() = receivedInput ?: convertedAmount?.let { MoneyFormatter.plain(it, receivedDecimals) }.orEmpty()
 
     /** The transfer takes more than the source wallet holds. Allowed, but worth pointing out. */
     val overdraws: Boolean

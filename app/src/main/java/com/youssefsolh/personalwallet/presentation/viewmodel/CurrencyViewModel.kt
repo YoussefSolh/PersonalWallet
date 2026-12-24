@@ -1,13 +1,15 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
-import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
-import com.youssefsolh.personalwallet.data.local.UserPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.RateJumpRule
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -42,6 +44,9 @@ class CurrencyViewModel @Inject constructor(
         }
         viewModelScope.launch {
             userPreferences.ratesUpdatedAt.collect { time -> _uiState.update { it.copy(ratesUpdatedAt = time) } }
+        }
+        viewModelScope.launch {
+            userPreferences.skippedRates.collect { rates -> _uiState.update { it.copy(skippedRates = rates) } }
         }
     }
 
@@ -86,8 +91,11 @@ class CurrencyViewModel @Inject constructor(
             val now = System.currentTimeMillis()
             val message = updateExchangeRatesUseCase(now).fold(
                 onSuccess = { outcome ->
-                    userPreferences.setRatesUpdatedAt(now)
+                    userPreferences.setRatesUpdatedAt(now, outcome.skipped)
                     when {
+                        // They are listed on the screen as well, with a way to take them over
+                        outcome.skipped.isNotEmpty() ->
+                            uiText(R.string.rates_updated_except_skipped, outcome.skipped.joinToString(", ") { it.code })
                         outcome.unknown.isNotEmpty() ->
                             uiText(R.string.rates_updated_except, outcome.unknown.joinToString(", "))
                         outcome.updated == 0 -> uiText(R.string.rates_nothing_to_update)
@@ -97,6 +105,17 @@ class CurrencyViewModel @Inject constructor(
                 onFailure = { e -> e.toUiText(R.string.rates_update_failed) }
             )
             _uiState.update { it.copy(isUpdatingRates = false, message = message) }
+        }
+    }
+
+    /** The user has compared the two rates and wants the online one. */
+    fun useSkippedRate(rate: SkippedRate) {
+        viewModelScope.launch {
+            val message = updateExchangeRatesUseCase.useSkipped(rate, System.currentTimeMillis()).fold(
+                onSuccess = { uiText(R.string.rates_skipped_used, rate.code) },
+                onFailure = { e -> e.toUiText(R.string.rates_update_failed) }
+            )
+            _uiState.update { it.copy(message = message) }
         }
     }
 
@@ -129,9 +148,15 @@ data class CurrencyUiState(
     val autoRates: Boolean = false,
     val ratesUpdatedAt: Long? = null,
     val isUpdatingRates: Boolean = false,
+    /** What the last update did not save, as it was then. See [ratesToCheck]. */
+    val skippedRates: List<SkippedRate> = emptyList(),
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
     val message: UiText? = null
 ) {
     val defaultCurrency: Currency? get() = currencies.firstOrNull { it.isDefault }
+
+    /** The currencies whose online rate the user should look at, with that rate. */
+    val ratesToCheck: List<Pair<Currency, SkippedRate>> get() = RateJumpRule.stillToCheck(skippedRates, currencies)
 }
+

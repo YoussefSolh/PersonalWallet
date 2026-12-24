@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Не удалось открыть данные приложения</string>
-    <string name="startup_failed_message">Закройте приложение и откройте снова. Если это повторяется, ваши данные всё ещё на этом устройстве. Их также можно вернуть, если переустановить приложение и восстановить копию с Google Диска.</string>
     <string name="recovery_title">Не удалось открыть данные кошелька</string>
     <string name="recovery_message">Сохранённые данные не удалось расшифровать на этом устройстве, поэтому приложение начало с пустого кошелька. Старые данные сохранены, а не удалены. Если у вас есть копия на Google Диске, восстановите её в настройках.</string>
     <string name="lock_title">Приложение заблокировано</string>
@@ -148,10 +147,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Введите сумму.</string>
-    <string name="error_amount_invalid">Введите правильное число.</string>
     <string name="error_amount_decimals">Не больше %1$d знаков после запятой.</string>
     <string name="cd_amount_change_sign">Сменить знак: плюс или минус</string>
-    <string name="error_amount_ambiguous">Пишите тысячи без разделителя, например %1$d.</string>
     <string name="error_amount_not_positive">Введите сумму больше нуля.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -530,8 +527,6 @@
     <string name="currencies_load_failed">Не удалось загрузить валюты.</string>
     <string name="currency_default">Основная валюта</string>
     <string name="currency_no_rate">Курс не задан</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s; %2$s</string>
     <string name="cd_currency_more">Другие действия: %1$s</string>
@@ -566,7 +561,6 @@
     <string name="rates_nothing_to_update">Обновлять нечего. Все курсы задали вы.</string>
     <string name="rates_update_failed">Не удалось обновить курсы. Используются прежние.</string>
     <string name="error_no_online_rate">Для вашей основной валюты нет курсов в интернете.</string>
-    <string name="currency_online_label">Курс из интернета</string>
     <string name="currency_online_on">Заменяется при обновлении курсов</string>
     <string name="currency_online_off">Ваш курс. Он никогда не меняется.</string>
     <string name="currency_submit">Добавить валюту</string>

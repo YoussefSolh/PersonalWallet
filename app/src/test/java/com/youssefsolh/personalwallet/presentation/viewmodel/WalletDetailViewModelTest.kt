@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -132,7 +133,7 @@ class WalletDetailViewModelTest {
         val row = state.transactions.single()
         assertThat(row.transaction).isEqualTo(lunch)
         assertThat(row.category).isEqualTo(food)
-        assertThat(row.currencySymbol).isEqualTo("$")
+        assertThat(row.unit).isEqualTo(MoneyUnit("$", decimals = 2))
         assertThat(row.displayAmount).isEqualTo("-$50.00")
     }
 

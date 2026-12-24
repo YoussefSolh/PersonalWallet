@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -29,12 +30,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 import java.util.TimeZone
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddTransactionViewModelTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: AddTransactionViewModel
@@ -458,5 +463,44 @@ class AddTransactionViewModelTest {
 
         assertThat(viewModel.uiState.value.isSaved).isFalse()
         assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.error_debt_settled_edit))
+    }
+
+    @Test
+    fun `an amount has as many decimals as the currency of the wallet`() = runTest {
+        val yen = everyday.copy(id = "yen", currency = "JPY", currencySymbol = "¥", currencyDecimals = 0)
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(yen))
+        viewModel.start("yen", null)
+        idle()
+        viewModel.onCategorySelected(food)
+
+        viewModel.onAmountChanged("1250.5")
+        viewModel.save()
+        assertThat(viewModel.uiState.value.amountError)
+            .isEqualTo(UiText.Resource(R.string.error_amount_whole_only, listOf("1,250")))
+
+        viewModel.onAmountChanged("1250")
+        viewModel.save()
+        idle()
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("1250"))
+    }
+
+    @Test
+    fun `an amount with more decimals than its currency has now stays as it is while nobody changes it`() = runTest {
+        val edited = slot<Transaction>()
+        coEvery { updateTransactionUseCase(any(), capture(edited)) } returns Result.success(Unit)
+        startEditing(stored().copy(amount = BigDecimal("12.505")))
+        assertThat(viewModel.uiState.value.amount).isEqualTo("12.505")
+
+        viewModel.onAmountChanged("12.504")
+        viewModel.save()
+        assertThat(viewModel.uiState.value.amountError)
+            .isEqualTo(UiText.Resource(R.string.error_amount_too_many_decimals, listOf("1,250.50")))
+
+        viewModel.onAmountChanged("12.505")
+        viewModel.onDescriptionChanged("Dinner")
+        viewModel.save()
+        idle()
+        assertThat(edited.captured.amount).isEqualTo(BigDecimal("12.505"))
+        assertThat(edited.captured.description).isEqualTo("Dinner")
     }
 }

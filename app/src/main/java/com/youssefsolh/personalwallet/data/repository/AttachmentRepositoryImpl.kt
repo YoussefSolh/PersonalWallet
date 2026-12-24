@@ -2,7 +2,7 @@ package com.youssefsolh.personalwallet.data.repository
 
 import android.content.Context
 import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
-import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.DatabaseFiles
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -142,9 +142,7 @@ class AttachmentRepositoryImpl @Inject constructor(
      * A database that could not be opened is set aside, and brought back when it can be, see
      * DatabaseRecovery. The photos in it are needed then, and only it knows which those are.
      */
-    private fun mayDatabaseComeBack(): Boolean =
-        context.getDatabasePath(WalletDatabase.DATABASE_NAME).parentFile?.list().orEmpty()
-            .any { it.startsWith("${WalletDatabase.DATABASE_NAME}.unreadable-") }
+    private fun mayDatabaseComeBack(): Boolean = DatabaseFiles(context).databaseTimes().isNotEmpty()
 
     private companion object {
         const val DAY_MILLIS = 24L * 60 * 60 * 1000

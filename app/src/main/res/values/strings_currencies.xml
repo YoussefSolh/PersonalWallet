@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app says about currencies, exchange rates and how amounts are written. -->
+<resources>
+    <!-- Messages under an amount field. The parameter is an amount written the way the user writes it, like 1,250.50 -->
+    <string name="error_amount_not_a_number">Enter only a number, like %1$s.</string>
+    <string name="error_amount_too_many_decimals">These are too many decimals. Write it like %1$s.</string>
+    <string name="error_amount_whole_only">Amounts in this currency have no decimals. Write it like %1$s.</string>
+    <string name="error_amount_unclear">This can be read in two ways. Write it like %1$s.</string>
+
+    <!-- Amounts that cannot be converted -->
+    <!-- Under a total. %1$s: what is missing in it, such as "Cash (EGP), Trip (KWD)" -->
+    <string name="without_rate_note">Left out, because there is no exchange rate: %1$s</string>
+    <string name="error_transfer_no_rate">There is no exchange rate between these currencies. Use “Transfer money” to enter the amount that arrived, or set a rate in Settings.</string>
+    <!-- Title of the home-screen widget. %1$s: the codes of currencies without an exchange rate -->
+    <string name="widget_total_without">Total without %1$s</string>
+
+    <!-- The list of all currencies -->
+    <string name="currency_list_search">Search by name, code or country</string>
+    <!-- Heading above the currencies that are set up in the app already -->
+    <string name="currency_list_in_use">In the app</string>
+    <string name="currency_list_nearby">For your region</string>
+    <string name="currency_list_all">All currencies</string>
+    <string name="currency_list_empty_title">No currency found</string>
+    <string name="currency_list_empty_message">Try its code, or the name of a country where it is used.</string>
+    <string name="currency_list_add_own">Add your own currency</string>
+
+    <!-- The form for a currency -->
+    <string name="currency_decimals_label">Decimal places</string>
+    <!-- %1$s: an amount in this currency, like €1,250.50 -->
+    <string name="currency_decimals_hint">Amounts look like this: %1$s</string>
+    <!-- %1$s: the codes of other currencies, %2$s: another symbol, like US$ -->
+    <string name="currency_symbol_shared">%1$s has the same symbol, so amounts are shown with %2$s.</string>
+
+    <!-- The exchange rate of a currency -->
+    <string name="currency_rate_optional">You can leave this empty. Wallets in this currency are then left out of the total.</string>
+    <!-- In the form of a wallet, under its currency -->
+    <string name="currency_rate_missing">This currency has no exchange rate, so the wallet is left out of the total. You can set one in Settings.</string>
+    <string name="currency_rate_fetch">Get the online rate</string>
+    <string name="currency_rate_fetch_failed">Couldn\'t get the online rate. Enter one yourself, or try again later.</string>
+    <string name="error_currency_no_online_rate">There is no online rate for this currency. Enter one yourself.</string>
+    <!-- Where a rate is from. %1$s: the date it was fetched on -->
+    <string name="currency_rate_online">Online rate, %1$s</string>
+    <string name="currency_rate_own">Your own rate</string>
+    <string name="currency_rate_not_updated">Not updated online yet</string>
+    <!-- A switch: the rate is replaced whenever rates are updated from the internet -->
+    <string name="currency_update_online">Update online</string>
+</resources>

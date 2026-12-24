@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -37,7 +38,7 @@ class StoredAmountsTest {
     )
 
     /** The largest amount and the lowest and highest rate that can be typed in. */
-    private val most = (MoneyParser.parse("9".repeat(Limits.TYPED_DIGITS) + ".99") as MoneyParser.Result.Ok).value
+    private val most = (MoneyParser.parsePlain("9".repeat(Limits.TYPED_DIGITS) + ".99", decimals = 2) as MoneyParser.Result.Ok).value
     private val lowestRate = "0." + "0".repeat(Limits.STORED_DECIMALS - 1) + "1"
     private val highestRate = "9".repeat(Limits.TYPED_DIGITS)
 
@@ -139,6 +140,46 @@ class StoredAmountsTest {
         assertThat(store.transactions.getValue("a")).isEqualTo(stored)
         assertBalance("usd", BigDecimal("-0.01"))
         assertBalance("big", BigDecimal("1000000000000"))
+    }
+
+    @Test
+    fun `a new amount is not saved when only its worth in the default currency gets too large`() = runTest {
+        store.addCurrency("MID", "0.000000000001")
+        store.addWallet("mid", "0.00", "MID")
+        add(tx("a", TransactionType.EXPENSE, BigDecimal("0.01"), from = "mid")).getOrThrow()
+        val stored = store.transactions.getValue("a")
+
+        // The balance has room for it, the ten to the 27th dollars have not
+        assertTooLarge(update(stored, stored.copy(amount = most)))
+
+        assertThat(store.transactions.getValue("a")).isEqualTo(stored)
+        assertBalance("mid", BigDecimal("-0.01"))
+    }
+
+    @Test
+    fun `a balance is not corrected to one that is too large`() = runTest {
+        // More than there is room for, which only a file that was changed by hand can hold
+        repeat(11) { store.transactions["t$it"] = tx("t$it", TransactionType.INCOME, most * BigDecimal(100), to = "usd") }
+        val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
+
+        assertTooLarge(check.useHistory("usd"))
+        assertTooLarge(check.keepBalance("usd"))
+
+        assertBalance("usd", BigDecimal.ZERO)
+        assertThat(store.wallets.getValue("usd").openingBalance).isEquivalentAccordingToCompareTo(BigDecimal.ZERO)
+    }
+
+    @Test
+    fun `the starting balance worked out for an old backup is checked, too`() {
+        fun oldBackup(expenses: Int) = BackupData(
+            wallets = listOf(store.wallets.getValue("usd")),
+            transactions = List(expenses) { tx("t$it", TransactionType.EXPENSE, most * BigDecimal(100), from = "usd") },
+            categories = emptyList(),
+            version = "3"
+        )
+        val opening = oldBackup(9).withOpeningBalances().wallets.single().openingBalance
+        assertThat(opening).isEquivalentAccordingToCompareTo(most * BigDecimal(900))
+        assertTooLarge(runCatching { oldBackup(11).withOpeningBalances() })
     }
 
     @Test

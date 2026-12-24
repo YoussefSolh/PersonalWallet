@@ -10,14 +10,19 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,12 +34,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
 /** The list of debts with people, one debt, and its form. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PersonDebtViewModelsTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository: PersonDebtRepository = mockk()
@@ -157,7 +166,8 @@ class PersonDebtViewModelsTest {
         assertThat(viewModel.uiState.value.loadError).isNull()
     }
 
-    private fun formViewModel() = EditPersonDebtViewModel(repository, currencyRepository, getWallets, useCase)
+    private val addCurrency: AddCurrencyUseCase = mockk()
+    private fun formViewModel() = EditPersonDebtViewModel(repository, currencyRepository, getWallets, useCase, addCurrency, mockk())
 
     @Test
     fun `a new debt takes the currency of its wallet, or the chosen one without a wallet`() = runTest(testDispatcher) {
@@ -233,5 +243,77 @@ class PersonDebtViewModelsTest {
 
         coVerify(exactly = 1) { useCase.deletePayment("sam", "p") }
         assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+    }
+
+    @Test
+    fun `a debt in a currency without a rate is not in the totals, and they say so`() = runTest(testDispatcher) {
+        val unknown = Currency(code = "XYZ", name = "Unknown", symbol = "X", exchangeRateToDefault = BigDecimal.ZERO)
+        every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, eur, unknown))
+        debts.value = listOf(debt("sam", "60.00"), debt("eva", "20.00", currency = "XYZ"))
+        val viewModel = PersonDebtsViewModel(repository, currencyRepository)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.owedToUser).isEqualTo(BigDecimal("60.00"))
+        assertThat(state.withoutRate).containsExactly("XYZ")
+        assertThat(state.open.map { it.unit.symbol }).containsExactly("$", "X")
+    }
+
+    @Test
+    fun `everything that is left can be paid back, also when it has more decimals than can be typed`() = runTest(testDispatcher) {
+        coEvery { useCase.addPayment(any(), any(), any(), any()) } returns Result.success(Unit)
+        debts.value = listOf(debt("sam", "10.005"))
+        val viewModel = payingViewModel()
+        viewModel.start("sam")
+        advanceUntilIdle()
+        viewModel.startPayment()
+        assertThat(viewModel.uiState.value.payment?.amount).isEqualTo("10.005")
+
+        viewModel.savePayment()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { useCase.addPayment("sam", BigDecimal("10.005"), any(), any()) }
+    }
+
+    @Test
+    fun `a debt can be in any currency, which is added with it`() = runTest(testDispatcher) {
+        val added = slot<Currency>()
+        val saved = slot<PersonDebt>()
+        coEvery { addCurrency(capture(added)) } returns Result.success(Unit)
+        coEvery { useCase.add(capture(saved), null) } returns Result.success(Unit)
+        val viewModel = formViewModel()
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onPersonChanged("Sam")
+        viewModel.onWalletSelected(null)
+        viewModel.onCurrencyChosen(CurrencyCatalog.find("JPY", Locale.US)!!)
+        viewModel.onRateChanged("150")
+        viewModel.onAmountChanged("1500")
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        assertThat(added.captured.code).isEqualTo("JPY")
+        assertThat(added.captured.isManualRate).isTrue()
+        assertThat(saved.captured.currency).isEqualTo("JPY")
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("1500"))
+    }
+
+    @Test
+    fun `with a wallet the currency chosen before does not matter`() = runTest(testDispatcher) {
+        coEvery { useCase.add(any(), any()) } returns Result.success(Unit)
+        val viewModel = formViewModel()
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onPersonChanged("Sam")
+        viewModel.onWalletSelected(null)
+        viewModel.onCurrencyChosen(CurrencyCatalog.find("JPY", Locale.US)!!)
+        viewModel.onRateChanged("nonsense")
+        viewModel.onWalletSelected(trip)
+        viewModel.onAmountChanged("15.50")
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { useCase.add(match { it.currency == "EUR" && it.amount == BigDecimal("15.50") }, "trip") }
+        coVerify(exactly = 0) { addCurrency(any()) }
     }
 }

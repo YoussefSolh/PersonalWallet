@@ -21,7 +21,12 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
             val db = database.openHelper.writableDatabase
             val report = db.query("PRAGMA quick_check").use { if (it.moveToFirst()) it.getString(0) else null }
             val isSound = report.equals("ok", ignoreCase = true)
-            if (isSound) db.query("PRAGMA optimize").close() else Log.e(TAG, "The database file is damaged")
+            if (isSound) {
+                // A query only runs when its first row is asked for, also when it has none
+                db.query("PRAGMA optimize").use { it.moveToFirst() }
+            } else {
+                Log.e(TAG, "The database file is damaged")
+            }
             isSound
         }
     }

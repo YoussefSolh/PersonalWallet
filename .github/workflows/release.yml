@@ -61,7 +61,7 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
@@ -139,10 +139,10 @@ jobs:
           CHECKSUMS: ${{ needs.build.outputs.checksums }}
         run: echo "$CHECKSUMS" | sha256sum --check --strict
 
-      # Java 17, as in the other jobs, and the newest Android build tools
+      # Java 21, as in the other jobs, and the newest Android build tools
       - name: Choose the tools to sign with
         run: |
-          echo "$JAVA_HOME_17_X64/bin" | tee -a "$GITHUB_PATH"
+          echo "$JAVA_HOME_21_X64/bin" | tee -a "$GITHUB_PATH"
           find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -regex '.*/[0-9.]+' \
             | sort -V | tail -n 1 | tee -a "$GITHUB_PATH"
 
