@@ -76,7 +76,9 @@ docs/            roadmap, decisions, privacy policy, how to release
 
 What the code relies on:
 
-- **Amounts** are `BigDecimal`, stored as text, never `Double`.
+- **Amounts** are `BigDecimal`, stored as text, never `Double`. How one is written depends on its
+  currency's `MoneyUnit`, the symbol and the decimals. Forms keep an amount as plain text such as
+  `1234.5`, which means the same in every language; `AmountField` shows it the way the user writes it.
 - **Balances** change in the same database transaction as the entry behind them. Changing a balance
   by hand adds a "Balance adjustment" entry, so the history still adds up.
 - **Transfers** store the amount that arrived, so that editing or deleting one takes back exactly that.

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -29,15 +28,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
+import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletViewModel
@@ -47,27 +46,47 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletViewModel
 fun AddWalletScreen(
     walletId: String? = null,
     onNavigateBack: () -> Unit,
+    onAddOwnCurrency: () -> Unit = {},
+    /** A currency that was added on the way, to be chosen now. */
+    newCurrencyCode: String? = null,
+    onNewCurrencyUsed: () -> Unit = {},
     viewModel: AddWalletViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
+    val currentOnNewCurrencyUsed by rememberUpdatedState(onNewCurrencyUsed)
     LaunchedEffect(walletId) { viewModel.start(walletId) }
+    LaunchedEffect(newCurrencyCode) {
+        if (newCurrencyCode != null) {
+            viewModel.onCurrencyAdded(newCurrencyCode)
+            currentOnNewCurrencyUsed()
+        }
+    }
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) currentOnNavigateBack()
     }
 
     // Until start() has run the state does not know it is an edit; show the right title from the first frame
     val shown = if (walletId != null && !state.isEditMode) state.copy(isEditMode = true, isLoading = true) else state
-    AddWalletContent(
-        state = shown,
-        onNavigateBack = onNavigateBack,
-        onNameChanged = viewModel::onNameChanged,
-        onBalanceChanged = viewModel::onBalanceChanged,
-        onCurrencySelected = viewModel::onCurrencySelected,
-        onSave = viewModel::save,
-        onMessageShown = viewModel::clearMessage
-    )
+    WithCurrencyPicker(
+        inApp = state.currencies,
+        selectedCode = state.currencyCode,
+        onSelected = viewModel::onCurrencyChosen,
+        onAddOwn = onAddOwnCurrency
+    ) { openPicker ->
+        AddWalletContent(
+            state = shown,
+            onNavigateBack = onNavigateBack,
+            onNameChanged = viewModel::onNameChanged,
+            onBalanceChanged = viewModel::onBalanceChanged,
+            onChooseCurrency = openPicker,
+            onRateChanged = viewModel::onRateChanged,
+            onFetchRate = viewModel::fetchRate,
+            onSave = viewModel::save,
+            onMessageShown = viewModel::clearMessage
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +96,9 @@ fun AddWalletContent(
     onNavigateBack: () -> Unit,
     onNameChanged: (String) -> Unit,
     onBalanceChanged: (String) -> Unit,
-    onCurrencySelected: (Currency) -> Unit,
+    onChooseCurrency: () -> Unit,
+    onRateChanged: (String) -> Unit,
+    onFetchRate: () -> Unit,
     onSave: () -> Unit,
     onMessageShown: () -> Unit
 ) {
@@ -132,14 +153,20 @@ fun AddWalletContent(
                     hint = if (state.isEditMode) stringResource(R.string.wallet_balance_adjust_hint) else null,
                     imeAction = ImeAction.Done
                 )
-                CurrencyDropdown(
-                    selectedCurrency = state.selectedCurrency,
-                    currencies = state.currencies,
-                    onCurrencySelected = onCurrencySelected,
-                    label = stringResource(R.string.wallet_currency_label),
-                    modifier = Modifier.fillMaxWidth(),
+                CurrencySection(
+                    selected = state.selectedCurrency,
+                    onChoose = onChooseCurrency,
+                    new = state.newCurrency,
+                    defaultCode = state.defaultCurrencyCode,
+                    onRateChanged = onRateChanged,
+                    onFetchRate = onFetchRate,
                     error = state.currencyError,
-                    hint = if (state.currencyLocked) stringResource(R.string.wallet_currency_locked_hint) else null,
+                    hint = when {
+                        state.currencyLocked -> stringResource(R.string.wallet_currency_locked_hint)
+                        state.newCurrency == null && state.selectedCurrency?.hasRate == false ->
+                            stringResource(R.string.currency_rate_missing)
+                        else -> null
+                    },
                     enabled = !state.currencyLocked
                 )
                 Spacer(Modifier.height(8.dp))
