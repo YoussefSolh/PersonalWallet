@@ -24,10 +24,10 @@ private fun formatLocale(): Locale = Locale.getDefault(Locale.Category.FORMAT)
 
 fun formatMoney(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
 
-/** Several names the way the language writes a list, such as "Cash, Trip, and Bank". */
+/** Several names the way the language of the texts writes a list, such as "Cash, Trip, and Bank". */
 fun formatList(names: List<String>, locale: Locale = formatLocale()): String =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        ListFormatter.getInstance(locale).format(names)
+        ListFormatter.getInstance(AppLanguage.ofTexts(locale)).format(names)
     } else {
         names.joinToString(", ")
     }
