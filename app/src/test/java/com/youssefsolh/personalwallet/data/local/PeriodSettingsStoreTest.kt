@@ -34,6 +34,10 @@ class PeriodSettingsStoreTest {
     @Test
     fun `the month starts on the 1st until another day is chosen`() = runBlocking {
         assertThat(store.monthStartDay.first()).isEqualTo(1)
+        assertThat(store.isMonthStartDayChosen.first()).isFalse()
+        // It can be chosen, too
+        store.setMonthStartDay(1)
+        assertThat(store.isMonthStartDayChosen.first()).isTrue()
         store.setMonthStartDay(27)
         assertThat(store.monthStartDay.first()).isEqualTo(27)
         store.setMonthStartDay(40)
