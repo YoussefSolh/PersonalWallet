@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -60,6 +61,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
@@ -114,7 +116,9 @@ fun SettingsScreen(
         lockAvailable = AppLock.isAvailable(context)
         onPauseOrDispose { }
     }
+    val view = LocalView.current
     LaunchedEffect(state.deletion) {
+        if (state.deletion != null) view.confirmTick()
         // Otherwise the dialog has something left to say first
         if (state.deletion == DataDeletion.DONE) currentOnDataDeleted()
     }
