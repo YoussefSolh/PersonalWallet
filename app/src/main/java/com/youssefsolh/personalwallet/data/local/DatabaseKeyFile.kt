@@ -65,6 +65,14 @@ class DatabaseKeyFile(private val file: File, private val vault: KeyVault) {
     /** Keeps [secret] in a new file, which only appears once it is complete and has been read back. */
     fun write(secret: ByteArray) {
         check(!file.exists()) { "${file.name} would be replaced" }
+        replace(secret)
+    }
+
+    /**
+     * Keeps [secret] in place of the one that the file holds now. The file changes in one step, once the new one is
+     * complete and has been read back. The Keystore key of the old one stays, in case the phone loses power right then.
+     */
+    fun replace(secret: ByteArray) {
         val id = ByteArray(ID_BYTES).also { SecureRandom().nextBytes(it) }
         try {
             vault.create(alias(id))
@@ -72,7 +80,7 @@ class DatabaseKeyFile(private val file: File, private val vault: KeyVault) {
                 if (!read(unfinished).contentEquals(secret)) throw IOException("${file.name} was not written correctly")
             }
         } catch (e: Exception) {
-            // Made a moment ago for this file, and there is no such file now
+            // Made a moment ago, and no file needs it
             runCatching { vault.delete(alias(id)) }.onFailure { Log.w("DatabaseKeyFile", "A useless key stays", it) }
             throw DatabaseKeyException("Could not write ${file.name}", e)
         }

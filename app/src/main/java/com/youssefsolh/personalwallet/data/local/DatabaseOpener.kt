@@ -31,6 +31,9 @@ class DatabaseOpener(
     @Volatile
     private var opened: SupportSQLiteOpenHelper? = null
 
+    /** The key in use is one that SQLCipher works on at every start. */
+    private var isPassword = false
+
     /**
      * Sets the database and its key aside, so that the app can start without them. Only for when the user wants that,
      * because the database can't be opened. Does nothing if it was opened after all, by the widget for example.
@@ -40,13 +43,27 @@ class DatabaseOpener(
         if (opened == null) recovery.setAside()
     }
 
+    /**
+     * Makes the next starts quicker where the database is from an older version of the app, see
+     * [DatabaseKeyStore.replacePassword]. Tried once until the app starts again.
+     */
+    @Synchronized
+    fun replacePassword() {
+        if (opened == null || !isPassword) return
+        isPassword = false
+        keys.replacePassword()
+    }
+
     @Synchronized
     private fun open(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
         opened?.let { return it }
         recovery.finishMoves()
         bringBackWhatCanBeOpened()
         return keys.useKey { secret ->
-            encryptedWith(secret).create(configuration).also { open(it) }
+            encryptedWith(secret).create(configuration).also {
+                open(it)
+                isPassword = PasswordKey.isPassword(secret)
+            }
         }.also { opened = it }
     }
 

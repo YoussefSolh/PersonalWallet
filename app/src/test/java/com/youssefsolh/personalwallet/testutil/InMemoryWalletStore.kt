@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
@@ -150,12 +151,12 @@ class InMemoryWalletStore {
         }
         override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? =
             active().firstOrNull { it.isDebt && it.relatedTransactionId == settlementTransactionId }
-        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> =
-            active().filter {
+        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>?): List<ReportEntry> =
+            active().filter { categoryIds == null || it.categoryId in categoryIds }.filter {
                 (it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME ||
                     it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE) &&
                     it.timestamp in startDate..endDate
-            }
+            }.map { ReportEntry(it.type, it.amount, it.categoryId, it.fromWalletId, it.toWalletId, it.timestamp, it.originalCurrency) }
         override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
             active().filter {
                 it.type != com.youssefsolh.personalwallet.domain.model.TransactionType.TRANSFER &&

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -34,7 +35,7 @@ class CheckBalancesUseCase @Inject constructor(
     suspend operator fun invoke(): Result<List<BalanceMismatch>> = resultOf {
         // One look at the database, so that nothing is saved between the two reads
         transactionRunner.runInTransaction {
-            val changes = transactionRepository.getAllTransactions().first().changesByWallet()
+            val changes = transactionRepository.amounts(TransactionFilter()).first().changesByWallet()
             walletRepository.getAllWallets().first().mapNotNull { wallet ->
                 val calculated = wallet.openingBalance + (changes[wallet.id] ?: BigDecimal.ZERO)
                 if (calculated.compareTo(wallet.balance) == 0) null else BalanceMismatch(wallet, calculated)
@@ -56,7 +57,7 @@ class CheckBalancesUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val wallet = walletRepository.getWalletById(walletId)
                 ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
-            val changes = transactionRepository.getTransactionsByWallet(walletId).first().changesByWallet()
+            val changes = transactionRepository.amounts(TransactionFilter(walletId = walletId)).first().changesByWallet()
             val unexplained = wallet.balance - wallet.openingBalance - (changes[walletId] ?: BigDecimal.ZERO)
             if (unexplained.signum() != 0) {
                 walletRepository.updateWallet(change(wallet, unexplained).copy(updatedAt = System.currentTimeMillis()))

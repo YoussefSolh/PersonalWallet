@@ -68,6 +68,15 @@ on Android 7 (API 24) and later.
 python3 scripts/check_hardcoded_text.py  # text for people belongs in the string resources
 ```
 
+**How quick it is** after ten years of use, with 20,000 transactions, shows a build that fills itself with
+them. It replaces the app on the connected phone or emulator and deletes its data:
+
+```bash
+./gradlew :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
+python3 scripts/measure.py app/build/outputs/apk/benchmarkRelease/app-benchmarkRelease.apk \
+  baselineprofile/build/outputs/apk/benchmarkRelease/baselineprofile-benchmarkRelease.apk
+```
+
 **Pictures of the screens.** The unit tests draw the main screens in light and dark and compare
 them with the images in `app/src/test/screenshots`. When you change a screen on purpose, look at
 the new image in `app/build/outputs/roborazzi` (or in the `screenshots` artifact of the CI run) and
@@ -95,7 +104,9 @@ app/src/main/java/com/youssefsolh/personalwallet/
   ui/            colours, type and the start screen
   widget/        the home-screen widget
   di/            Hilt modules
+app/src/testShared/  the data of ten years, for tests and for measuring
 app/schemas/     the layout of each database version
+baselineprofile/ measures the app from outside and makes its baseline profile
 scripts/         checks that CI runs, and a tool that opens locked backups
 docs/            roadmap, decisions, privacy policy, how to release, what Google asks for
 design/          the icon, and the script that draws it
@@ -117,7 +128,8 @@ What the code relies on:
 - **Texts** are in `app/src/main/res/values`, and in a `values-xx` folder for every other language;
   lint fails when one is missing. The translations were machine-made and still need a native
   speaker's review. A new language also needs a value in `AppLanguage`, its own name as
-  `language_xx` and a line in `res/xml/locales_config.xml`.
+  `language_xx`, a line in `res/xml/locales_config.xml` and one in `localeFilters` in
+  `app/build.gradle.kts`.
 
 Every pull request is checked by [Android CI](.github/workflows/android-ci.yml): the commands above,
 the images, the schemas, and the shrunk release version in use on emulators with Android 7, 14, 16

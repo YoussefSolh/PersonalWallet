@@ -8,7 +8,6 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
-import com.youssefsolh.personalwallet.data.local.dao.OwnerChange
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -344,7 +343,7 @@ class BackupRepositoryImplTest {
     @Test
     fun `replaced data is deleted after a week, not before`() = runTest {
         val day = 24L * 60 * 60 * 1000
-        coEvery { ownerDao.lastChanges() } returns listOf(OwnerChange(USER_ID, 9L), OwnerChange(REPLACED_ID, 1L))
+        coEvery { ownerDao.ownersWith("replaced_by_restore:") } returns listOf(REPLACED_ID)
         restoreTime.value = 1_000L
 
         repository.deleteExpiredReplacedData(now = 1_000L + 7 * day - 1)
@@ -373,21 +372,22 @@ class BackupRepositoryImplTest {
     @Test
     fun `restore inserts rows under the owner and skips built-in categories`() = runTest {
         val walletSlot = slot<WalletEntity>()
-        val transactionSlot = slot<TransactionEntity>()
+        val transactions = slot<List<TransactionEntity>>()
         val categories = mutableListOf<CategoryEntity>()
         coEvery { walletDao.insertWallet(capture(walletSlot)) } returns Unit
-        coEvery { transactionDao.insertTransaction(capture(transactionSlot)) } returns Unit
+        coEvery { transactionDao.insertTransactions(capture(transactions)) } returns Unit
         coEvery { categoryDao.insertCategory(capture(categories)) } returns Unit
 
         repository.restoreBackup(backupData).getOrThrow()
 
         assertThat(walletSlot.captured.userId).isEqualTo(USER_ID)
-        assertThat(transactionSlot.captured.userId).isEqualTo(USER_ID)
+        val transaction = transactions.captured.single()
+        assertThat(transaction.userId).isEqualTo(USER_ID)
         assertThat(categories.map { it.name }).containsExactly("Coffee")
         assertThat(categories.single().userId).isEqualTo(USER_ID)
         // Both under new ids, and still tied together
-        assertThat(transactionSlot.captured.categoryId).isEqualTo(categories.single().id)
-        assertThat(transactionSlot.captured.fromWalletId).isEqualTo(walletSlot.captured.id)
+        assertThat(transaction.categoryId).isEqualTo(categories.single().id)
+        assertThat(transaction.fromWalletId).isEqualTo(walletSlot.captured.id)
     }
 
     @Test
@@ -407,9 +407,9 @@ class BackupRepositoryImplTest {
         // Another account on the device may have the old ones. And a file can hold any id, such as
         // the name of something else in the same list on a screen
         val wallets = mutableListOf<WalletEntity>()
-        val transactions = mutableListOf<TransactionEntity>()
+        val transactions = slot<List<TransactionEntity>>()
         coEvery { walletDao.insertWallet(capture(wallets)) } returns Unit
-        coEvery { transactionDao.insertTransaction(capture(transactions)) } returns Unit
+        coEvery { transactionDao.insertTransactions(capture(transactions)) } returns Unit
         val prepared = backupData.copy(
             wallets = listOf(wallet.copy(id = "header")),
             transactions = listOf(transaction.copy(fromWalletId = "header"))
@@ -419,8 +419,8 @@ class BackupRepositoryImplTest {
 
         assertThat(transactionCount).isEqualTo(1)
         assertThat(wallets.single().id).isNotEqualTo("header")
-        assertThat(transactions.single().id).isNotEqualTo("tx1")
-        assertThat(transactions.single().fromWalletId).isEqualTo(wallets.single().id)
+        assertThat(transactions.captured.single().id).isNotEqualTo("tx1")
+        assertThat(transactions.captured.single().fromWalletId).isEqualTo(wallets.single().id)
     }
 
     @Test
@@ -540,13 +540,13 @@ class BackupRepositoryImplTest {
 
         coVerify { walletDao.deleteAllWalletsForUser(USER_ID) }
         coVerify(exactly = 0) { walletDao.insertWallet(any()) }
-        coVerify(exactly = 0) { transactionDao.insertTransaction(any()) }
+        coVerify(exactly = 0) { transactionDao.insertTransactions(any()) }
         coVerify(exactly = 0) { categoryDao.insertCategory(any()) }
     }
 
     @Test
     fun `replaced data whose time is not known is deleted too`() = runTest {
-        coEvery { ownerDao.lastChanges() } returns listOf(OwnerChange("replaced_by_restore:someone-else", 1L))
+        coEvery { ownerDao.ownersWith("replaced_by_restore:") } returns listOf("replaced_by_restore:someone-else")
 
         repository.deleteExpiredReplacedData(now = 5L)
 

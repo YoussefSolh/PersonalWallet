@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.testutil.eventually
 import com.youssefsolh.personalwallet.testutil.finish
 import dagger.Lazy
@@ -86,11 +87,14 @@ class StartupViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun start(): StartupViewModel {
-        val viewModel = StartupViewModel(
-            database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores,
-            mockk(relaxed = true), opener, crashNotes, photos
-        )
+    /** By default nothing waits for a first screen, because there is none here. */
+    private fun start(firstContent: FirstContent = FirstContent(longestWait = 0, pause = 0)): StartupViewModel {
+        val viewModel = StartupViewModel(database, owner, setUp, opener, crashNotes) {
+            StartupChores(
+                addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores, mockk(relaxed = true), photos, opener,
+                firstContent
+            )
+        }
         viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
     }
@@ -185,6 +189,31 @@ class StartupViewModelTest {
         viewModel.onAppShown()
         eventually { coVerify(exactly = 2) { addDue(any()) } }
         coVerify(exactly = 1) { scheduler.scheduleAll() }
+    }
+
+    @Test
+    fun `what nobody sees waits for the first screen, and what is due does not`() {
+        val firstContent = FirstContent(longestWait = 60_000, pause = 0)
+        start(firstContent)
+        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
+        coVerify(exactly = 0) { scheduler.scheduleAll() }
+        coVerify(exactly = 0) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(exactly = 0) { checkData(any()) }
+
+        firstContent.onReady()
+        coVerify(timeout = WAIT, exactly = 1) { scheduler.scheduleAll() }
+        coVerify(timeout = WAIT, exactly = 1) { checkData(any()) }
+    }
+
+    @Test
+    fun `backups are scheduled by the next run when the app is shown again meanwhile`() {
+        val asked = MutableStateFlow(0)
+        coEvery { scheduler.scheduleAll() } coAnswers { if (asked.value++ == 0) awaitCancellation() }
+        val viewModel = start()
+        runBlocking { withTimeout(WAIT) { asked.first { it == 1 } } }
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 1) { exports.deleteOld() }
+        assertThat(asked.value).isEqualTo(2)
     }
 
     @Test

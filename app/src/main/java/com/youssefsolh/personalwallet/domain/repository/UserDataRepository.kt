@@ -25,6 +25,9 @@ interface UserDataRepository {
     /** Whether [owner] has entered or changed anything after [time]. What was deleted for good is not noticed. */
     suspend fun wasChangedAfter(owner: String, time: Long): Boolean
 
+    /** Under whose names there is data that a restore has replaced. Quick, and asked for at every start. */
+    suspend fun ownersOfReplacedData(): List<String>
+
     /** Moves everything of [fromOwners] to [toOwner]. Call inside a transaction. */
     suspend fun moveData(fromOwners: List<String>, toOwner: String)
 

@@ -33,9 +33,12 @@ import org.junit.runner.RunWith
 class MainFlowTest {
 
     @get:Rule(order = 0)
-    val hiltRule = HiltAndroidRule(this)
+    val mainThread = MainThreadWatch()
 
     @get:Rule(order = 1)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 2)
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Before

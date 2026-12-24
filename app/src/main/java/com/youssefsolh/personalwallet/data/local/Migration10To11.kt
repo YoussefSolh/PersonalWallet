@@ -10,7 +10,7 @@ import java.math.BigDecimal
 /**
  * Stores the starting balance of each wallet, so that a balance can be checked against its
  * history, and makes room for savings goals, subcategories, budgets with other periods, bills
- * that ask first, imports and photos.
+ * that ask first, imports and photos. New indices keep a long history quick.
  */
 internal object Migration10To11 : Migration(10, 11) {
 
@@ -38,7 +38,16 @@ internal object Migration10To11 : Migration(10, 11) {
             )
             """,
             "CREATE INDEX IF NOT EXISTS `index_attachments_userId` ON `attachments` (`userId`)",
-            "CREATE INDEX IF NOT EXISTS `index_attachments_recordId` ON `attachments` (`recordId`)"
+            "CREATE INDEX IF NOT EXISTS `index_attachments_recordId` ON `attachments` (`recordId`)",
+            // The entries of a wallet are wanted in the order of their time
+            "DROP INDEX IF EXISTS `index_transactions_fromWalletId`",
+            "DROP INDEX IF EXISTS `index_transactions_toWalletId`",
+            "CREATE INDEX IF NOT EXISTS `index_transactions_fromWalletId_timestamp` ON `transactions` (`fromWalletId`, `timestamp`)",
+            "CREATE INDEX IF NOT EXISTS `index_transactions_toWalletId_timestamp` ON `transactions` (`toWalletId`, `timestamp`)",
+            "CREATE INDEX IF NOT EXISTS `index_transactions_relatedTransactionId` ON `transactions` (`relatedTransactionId`)",
+            "CREATE INDEX IF NOT EXISTS `index_transactions_importId` ON `transactions` (`importId`)",
+            "CREATE INDEX IF NOT EXISTS `index_transactions_isDebt` ON `transactions` (`isDebt`)",
+            "CREATE INDEX IF NOT EXISTS `index_transactions_updatedAt` ON `transactions` (`updatedAt`)"
         ).forEach(db::execSQL)
         setCurrencyDecimals(db)
         setOpeningBalances(db)

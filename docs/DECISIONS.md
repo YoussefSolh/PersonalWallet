@@ -359,6 +359,27 @@ fine, but it should be made on purpose.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered
   in the store. Portuguese is Brazilian, Chinese is simplified.
 
+## Speed
+
+- **The measure is ten years of use**: 20,000 transactions in 8 wallets, 60 categories, budgets, debts
+  and photos (`TenYears`), always the same. Tests fill the app with it and look at how SQLite goes
+  about every query, at how many questions a screen asks the database, and at files that are read on
+  the main thread. None of them uses a stopwatch, because such a test fails at random. The stopwatch
+  is `scripts/measure.py`, for comparing two builds on the same phone.
+- **Queries name the index they need.** All transactions have one owner, but SQLite believes that a
+  condition on the owner leaves only a few. What it learns about the data makes this worse for
+  columns that are mostly empty. `QueryPlansTest` fails for a query that goes through everything
+  without a reason.
+- **What nobody waits for comes after the first screen** (`FirstContent`): clearing away, planning
+  backups and reminders, checking the data. Only what is due is added before, because Home shows it.
+- **The password of an old database is used once.** The first versions encrypted the database with a
+  password, and SQLCipher takes a good part of a second to make the key of it at every start. The
+  app keeps that key after the first one. The password stays in its old file as the second copy, and
+  only as long as it can be read there does the key take its place in the other.
+- **The baseline profile is made by hand** before a release and is part of the source, so that
+  ordinary builds need no emulator. [RELEASING.md](RELEASING.md) says how.
+- **The size of the app has a limit** in the workflow. Whoever has a good reason raises it there.
+
 ## Project
 
 - **Licence:** GPL-3.0 since 24 December 2026; versions before that were published under MIT.
@@ -366,4 +387,6 @@ fine, but it should be made on purpose.
   belongs to the phone and has one owner (`DataOwner`). An update goes on with the data that was
   shown before. Data of another account that was used on the phone is not mixed with it; it can be
   saved to a file or deleted on the backup screen.
-- **One module.** It stays that way until build time or a second developer asks for more.
+- **One module for the app.** It stays that way until build time or a second developer asks for more.
+  `baselineprofile` is not part of the app: it uses the app from outside, to measure it and to make
+  its baseline profile.

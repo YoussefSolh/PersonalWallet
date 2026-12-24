@@ -139,7 +139,7 @@ class RoomDataTest {
         // For the check of the balances, the goals, the reports and the budgets
         assertThat(transactions.getAllTransactions().first().map { it.id }).containsExactly("kept")
         assertThat(transactions.getTransactionsByWallet("w").first().map { it.id }).containsExactly("kept")
-        assertThat(transactions.getIncomeAndExpensesBetween(0L, 30L).map { it.id }).containsExactly("kept")
+        assertThat(transactions.getIncomeAndExpensesBetween(0L, 30L).map { it.timestamp }).containsExactly(10L)
 
         // A wallet without any can get another currency
         assertThat(transactions.hasTransactions("w")).isTrue()

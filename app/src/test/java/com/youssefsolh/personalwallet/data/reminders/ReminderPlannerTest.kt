@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -67,8 +68,10 @@ class ReminderPlannerTest {
     }
 
     private fun planner(store: ReminderStore = this.store) =
-        ReminderPlanner(mockk(), store, mockk<UserPreferences> { every { appLockEnabled } returns appLock }, notifier)
-            .also { it.workManager = { workManager } }
+        ReminderPlanner(
+            mockk(), store, mockk<UserPreferences> { every { appLockEnabled } returns appLock }, notifier,
+            FirstContent(longestWait = 0, pause = 0)
+        ).also { it.workManager = { workManager } }
 
     private fun day(text: String): Long = LocalDays.number(time.at(text))
 

@@ -56,4 +56,17 @@ interface OwnerDao {
             OR EXISTS (SELECT 1 FROM attachments WHERE userId = :owner AND createdAt > :time)
     """)
     suspend fun wasChangedAfter(owner: String, time: Long): Boolean
+
+    /** Everyone who owns something and whose id begins with [prefix]. Usually that is nobody, which an index tells at once. */
+    @Query("""
+        SELECT userId FROM transactions WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM wallets WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM categories WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM budgets WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM recurring_transactions WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM person_debts WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM debt_payments WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM attachments WHERE userId >= :prefix AND userId < :prefix || '~'
+    """)
+    suspend fun ownersWith(prefix: String): List<String>
 }

@@ -245,7 +245,7 @@ class GoalViewModelTest {
     @Test
     fun `the list of goals can be loaded again after a failure`() = runTest(testDispatcher) {
         val failing: ObserveGoalsUseCase = mockk()
-        every { failing(any()) } returns flow { throw IllegalStateException("closed") }
+        every { failing(any(), any()) } returns flow { throw IllegalStateException("closed") }
         val list = GoalsViewModel(failing)
         assertThat(list.uiState.value.isLoading).isTrue()
         list.refresh()
@@ -253,7 +253,7 @@ class GoalViewModelTest {
         assertThat(list.uiState.value.loadError).isEqualTo(UiText.Resource(R.string.goals_load_failed))
 
         data.goal("Trip")
-        coEvery { failing(any()) } returns data.observe()
+        coEvery { failing(any(), any()) } returns data.observe()
         list.refresh()
         advanceUntilIdle()
         assertThat(list.uiState.value.loadError).isNull()

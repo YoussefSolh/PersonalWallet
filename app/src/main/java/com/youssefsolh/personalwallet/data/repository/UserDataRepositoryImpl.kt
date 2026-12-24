@@ -41,6 +41,8 @@ class UserDataRepositoryImpl @Inject constructor(
 
     override suspend fun wasChangedAfter(owner: String, time: Long): Boolean = ownerDao.wasChangedAfter(owner, time)
 
+    override suspend fun ownersOfReplacedData(): List<String> = ownerDao.ownersWith(UserDataRepository.REPLACED_PREFIX)
+
     override suspend fun moveData(fromOwners: List<String>, toOwner: String) {
         walletDao.reassignUser(fromOwners, toOwner)
         transactionDao.reassignUser(fromOwners, toOwner)

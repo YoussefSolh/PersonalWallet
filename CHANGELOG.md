@@ -118,6 +118,10 @@ What each version means for the people who use the app. The form follows
 - Before a restore the app shows when the backup was made and how much is in it.
 - A transaction without a category goes under "Other", and so does a recurring one. It used to be
   refused.
+- The app stays quick after years of use. With 20,000 transactions, Home, a wallet with few entries
+  and a report of several years open many times as fast, and nothing stands still meanwhile.
+- The app opens faster, above all if you have used it from the first version on. The download is
+  smaller.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
 - Thousands are separated while you type an amount, and "1,500" is understood.
@@ -146,6 +150,8 @@ What each version means for the people who use the app. The form follows
 
 - What you switch on or off is kept, also when you leave the page right after the tap on a phone that
   is busy.
+- On a phone set to a language that the app doesn't speak, it uses the next of your languages that it
+  knows. It used to be English.
 - Backups made with the first version of the app get their currencies and starting balances.
 - Settling a debt with a wallet that was deleted names the amount that really comes back.
 - After restoring several backups, all of it can be undone, back to what was there before the first.

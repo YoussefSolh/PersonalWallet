@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetUpcomingUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -29,6 +30,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -90,7 +93,8 @@ class HomeViewModelTest {
     private fun home(
         vararg notices: HomeNoticeSource,
         wallets: WalletRepository = store.walletRepository,
-        background: CoroutineDispatcher = dispatcher
+        background: CoroutineDispatcher = dispatcher,
+        firstContent: FirstContent = FirstContent()
     ) = HomeViewModel(
         GetAllWalletsUseCase(wallets),
         store.currencyRepository,
@@ -99,7 +103,8 @@ class HomeViewModelTest {
         getTightBudgets,
         getUpcoming,
         notices.toSet(),
-        background
+        background,
+        firstContent
     ).apply { now = { this@HomeViewModelTest.now } }
 
     /** What Home shows once it has been opened. */
@@ -145,13 +150,26 @@ class HomeViewModelTest {
 
     // How much there is
 
+    /** By then the screen is still being built. When it is there, nothing has to be read twice. */
     @Test
-    fun `nothing is read until the screen is shown`() {
-        wallet("cash", "10.00")
+    fun `everything is read as soon as somebody opens Home, and again when they come back`() {
+        val asked = mutableListOf<Long>()
+        coEvery { getTightBudgets(any()) } answers {
+            asked += firstArg<Long>()
+            Result.success(budgets(0))
+        }
         val viewModel = home()
         idle()
-        assertThat(viewModel.uiState.value.isLoading).isTrue()
-        assertThat(viewModel.uiState.value.wallets).isEmpty()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        viewModel.refresh()
+        idle()
+        assertThat(asked).containsExactly(now)
+
+        val before = now
+        now = at(Calendar.MARCH, 16)
+        viewModel.refresh()
+        idle()
+        assertThat(asked).containsExactly(before, now).inOrder()
     }
 
     @Test
@@ -306,6 +324,24 @@ class HomeViewModelTest {
         idle()
         assertThat(viewModel.uiState.value.error).isNull()
         assertThat(viewModel.uiState.value.wallets).hasSize(1)
+    }
+
+    @Test
+    fun `work that can wait begins when everything is there`() {
+        val firstContent = FirstContent()
+        var hasBegun = false
+        CoroutineScope(dispatcher).launch {
+            firstContent.await()
+            hasBegun = true
+        }
+        dispatcher.scheduler.advanceTimeBy(2_000)
+        assertThat(hasBegun).isFalse()
+
+        val viewModel = home(firstContent = firstContent)
+        dispatcher.scheduler.runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        assertThat(hasBegun).isTrue()
     }
 
     @Test
