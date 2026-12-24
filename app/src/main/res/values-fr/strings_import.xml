@@ -108,6 +108,7 @@
     <string name="import_balance_title">Solde</string>
     <string name="import_balance_stays">Reste à %1$s</string>
     <string name="import_balance_stays_hint">Il est déjà juste.</string>
+    <string name="import_balance_in_file">Dernier solde dans le fichier : %1$s</string>
     <string name="import_balance_becomes">Passe à %1$s</string>
     <string name="import_balance_becomes_hint">Il ne tient pas encore compte de ces transactions.</string>
     <string name="import_categories_summary">Déjà dans l\'application : %1$s. Nouvelles : %2$s.</string>

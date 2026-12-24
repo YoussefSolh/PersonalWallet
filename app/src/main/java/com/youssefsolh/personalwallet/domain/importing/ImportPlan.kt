@@ -30,10 +30,21 @@ class WalletPlan(
     /** The same for the entries up to today, which is what a balance of today is made of. */
     val changeUntilToday: BigDecimal,
     /** The balance after the import, once it is known what becomes of the wallet. */
-    val balance: BigDecimal?
+    val balance: BigDecimal?,
+    /** The balance that the file has for it, the newest one. */
+    val statedBalance: BigDecimal?,
+    /** What it would be as a new wallet, as far as the file tells. */
+    val asNew: WalletChoice.Create
 ) {
     val isNew: Boolean get() = choice is WalletChoice.Create
     val keepsBalance: Boolean get() = (choice as? WalletChoice.Existing)?.keepsBalance == true
+
+    /**
+     * Whether the balance of [wallet], one of the [candidates], can stay. That is taken for granted,
+     * unless the file says that the entries lead on from there.
+     */
+    fun canKeepBalance(wallet: Wallet): Boolean =
+        statedBalance == null || change.signum() == 0 || (wallet.balance + change).compareTo(statedBalance) != 0
 
     /** A wallet needs a name. */
     val isDecided: Boolean get() = choice != null && (choice as? WalletChoice.Create)?.name?.isNotBlank() != false

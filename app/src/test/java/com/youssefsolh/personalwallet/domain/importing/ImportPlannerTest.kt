@@ -125,6 +125,7 @@ class ImportPlannerTest {
         val planner = planner(text, surroundings(wallet("w", "Cash", currency = "EUR"), wallet("s", "Goal", kind = WalletKind.SAVINGS)))
         val asked = planner.plan(ImportChoices())
         assertThat(asked.wallets.single().choice).isNull()
+        assertThat(asked.wallets.single().asNew).isEqualTo(WalletChoice.Create("statement"))
         // The file does not say that it is in dollars, so it may be about the wallet in euros
         assertThat(asked.wallets.single().candidates.map { it.id }).containsExactly("w")
         assertThat(asked.isReady).isFalse()
@@ -150,6 +151,12 @@ class ImportPlannerTest {
         assertThat(plan("100.00").balance?.toPlainString()).isEqualTo("195.00")
         assertThat(plan("195.00").keepsBalance).isTrue()
         assertThat(plan("195.00").balance?.toPlainString()).isEqualTo("195.00")
+        // The dialog for choosing a wallet knows it as well
+        val wallet = plan("100.00")
+        assertThat(wallet.statedBalance?.toPlainString()).isEqualTo("195.00")
+        assertThat(wallet.canKeepBalance(wallet("x", "Other", "100.00"))).isFalse()
+        assertThat(wallet.canKeepBalance(wallet("x", "Other", "50.00"))).isTrue()
+        assertThat(wallet.asNew).isEqualTo(WalletChoice.Create("statement", BigDecimal("195.00")))
         // A new wallet starts so that it ends with what the bank says
         assertThat(planner(text).plan(ImportChoices()).wallets.single().choice).isEqualTo(WalletChoice.Create("statement", BigDecimal("195.00")))
     }
@@ -267,8 +274,10 @@ class ImportPlannerTest {
     }
 
     @Test
-    fun `an unknown currency is added without a rate`() {
-        val plan = planner("Date,Wallet,Amount,Currency\n01/03/2026,Trip,-10,JPY\n01/03/2026,Game,-10,GEM\n").plan(ImportChoices())
+    fun `an unknown currency is added without a rate, the most used one first`() {
+        val plan = planner(
+            "Date,Wallet,Amount,Currency\n01/03/2026,Game,-10,GEM\n01/03/2026,Trip,-10,JPY\n02/03/2026,Trip,-10,JPY\n"
+        ).plan(ImportChoices())
         assertThat(plan.newCurrencies.map { it.code }).containsExactly("JPY", "GEM").inOrder()
         val yen = plan.newCurrencies.first()
         assertThat(yen.name).isEqualTo("Japanese Yen")

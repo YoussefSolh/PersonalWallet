@@ -143,8 +143,9 @@ class ImportPicturesTest : ScreenPictures() {
     @Config(qualifiers = "+h1300dp")
     fun `where the categories go`() = show("import_categories", preview(known, listOf(cash)).copy(step = ImportStep.CATEGORIES))
 
+    /** With the balance of the bank, which the everyday account has after these two. */
     private fun nameless(choice: WalletChoice): WalletPlan = preview(
-        "Date,Description,Amount\n13/12/2026,Tea,-5.00\n14/12/2026,Pay,100.00\n",
+        "Date,Description,Amount,Balance\n13/12/2026,Tea,-5.00,2305.55\n14/12/2026,Pay,100.00,2405.55\n",
         listOf(cash, bank),
         ImportChoices(wallets = mapOf(FileWallet("", "USD") to choice))
     ).preview!!.plan.wallets.single()

@@ -35,7 +35,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
-import java.math.BigDecimal
 
 /** For the answer in [WalletDialog]: the id of a wallet, or one of these. */
 private const val NEW = "new"
@@ -56,11 +55,12 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
             }
         )
     }
-    var name by rememberSaveable { mutableStateOf((before as? WalletChoice.Create)?.name ?: plan.file.name) }
-    var balance by rememberSaveable {
-        mutableStateOf((before as? WalletChoice.Create)?.balanceToday?.let { MoneyFormatter.plain(it, unit.decimals) }.orEmpty())
-    }
-    var keepsBalance by rememberSaveable { mutableStateOf(before !is WalletChoice.Existing || plan.keepsBalance) }
+    val new = before as? WalletChoice.Create ?: plan.asNew
+    var name by rememberSaveable { mutableStateOf(new.name) }
+    var balance by rememberSaveable { mutableStateOf(new.balanceToday?.let { MoneyFormatter.plain(it, unit.decimals) }.orEmpty()) }
+    // Null as long as the user has not said it about the wallet they chose
+    var keepsBalance by rememberSaveable { mutableStateOf(if (before is WalletChoice.Existing) plan.keepsBalance else null) }
+    fun keeps(wallet: Wallet) = keepsBalance ?: plan.canKeepBalance(wallet)
     var nameError by remember { mutableStateOf<UiText?>(null) }
     var balanceError by remember { mutableStateOf<UiText?>(null) }
 
@@ -76,7 +76,7 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
                     onChosen(WalletChoice.Create(name.trim(), (typed as? MoneyParser.Result.Ok)?.value))
                 }
             }
-            else -> onChosen(WalletChoice.Existing(chosen, keepsBalance))
+            else -> plan.candidates.firstOrNull { it.id == chosen }?.let { onChosen(WalletChoice.Existing(it.id, keeps(it))) }
         }
     }
 
@@ -118,9 +118,12 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
                         label = wallet.name,
                         detail = stringResource(R.string.wallet_balance_value, formatMoney(wallet.balance, wallet.unit)),
                         selected = answer == wallet.id,
-                        onClick = { answer = wallet.id }
+                        onClick = {
+                            if (answer != wallet.id) keepsBalance = null
+                            answer = wallet.id
+                        }
                     )
-                    if (answer == wallet.id) BalanceQuestion(wallet, plan.change, keepsBalance, onAnswered = { keepsBalance = it })
+                    if (answer == wallet.id) BalanceQuestion(wallet, plan, keeps(wallet), onAnswered = { keepsBalance = it })
                 }
                 RadioRow(
                     label = stringResource(R.string.import_leave_out_transactions),
@@ -140,9 +143,12 @@ private fun readBalance(text: String, decimals: Int): MoneyParser.Result? =
 
 /** Whether the balance of the wallet is right already, or the transactions are missing in it. */
 @Composable
-private fun BalanceQuestion(wallet: Wallet, change: BigDecimal, keepsBalance: Boolean, onAnswered: (Boolean) -> Unit) {
+private fun BalanceQuestion(wallet: Wallet, plan: WalletPlan, keepsBalance: Boolean, onAnswered: (Boolean) -> Unit) {
     Column(modifier = Modifier.padding(start = 32.dp, bottom = 8.dp).selectableGroup()) {
         Text(stringResource(R.string.import_balance_title), style = MaterialTheme.typography.titleSmall)
+        plan.statedBalance?.let {
+            Text(stringResource(R.string.import_balance_in_file, formatMoney(it, wallet.unit)), style = MaterialTheme.typography.bodyMedium)
+        }
         RadioRow(
             label = stringResource(R.string.import_balance_stays, formatMoney(wallet.balance, wallet.unit)),
             detail = stringResource(R.string.import_balance_stays_hint),
@@ -150,7 +156,7 @@ private fun BalanceQuestion(wallet: Wallet, change: BigDecimal, keepsBalance: Bo
             onClick = { onAnswered(true) }
         )
         RadioRow(
-            label = stringResource(R.string.import_balance_becomes, formatMoney(wallet.balance + change, wallet.unit)),
+            label = stringResource(R.string.import_balance_becomes, formatMoney(wallet.balance + plan.change, wallet.unit)),
             detail = stringResource(R.string.import_balance_becomes_hint),
             selected = !keepsBalance,
             onClick = { onAnswered(false) }

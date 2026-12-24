@@ -100,6 +100,7 @@
     <string name="import_balance_title">Saldo</string>
     <string name="import_balance_stays">Tetap %1$s</string>
     <string name="import_balance_stays_hint">Saldonya sudah benar.</string>
+    <string name="import_balance_in_file">Saldo terakhir di file: %1$s</string>
     <string name="import_balance_becomes">Menjadi %1$s</string>
     <string name="import_balance_becomes_hint">Transaksi ini belum termasuk di dalamnya.</string>
     <string name="import_categories_summary">Sudah ada di aplikasi: %1$s. Baru: %2$s.</string>

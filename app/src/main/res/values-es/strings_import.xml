@@ -108,6 +108,7 @@
     <string name="import_balance_title">Saldo</string>
     <string name="import_balance_stays">Se queda en %1$s</string>
     <string name="import_balance_stays_hint">Ya es correcto.</string>
+    <string name="import_balance_in_file">Último saldo en el archivo: %1$s</string>
     <string name="import_balance_becomes">Cambia a %1$s</string>
     <string name="import_balance_becomes_hint">Todavía no incluye estas transacciones.</string>
     <string name="import_categories_summary">Ya en la aplicación: %1$s. Nuevas: %2$s.</string>

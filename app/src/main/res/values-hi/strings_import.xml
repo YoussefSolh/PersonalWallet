@@ -104,6 +104,7 @@
     <string name="import_balance_title">बैलेंस</string>
     <string name="import_balance_stays">%1$s ही रहेगा</string>
     <string name="import_balance_stays_hint">यह पहले से सही है।</string>
+    <string name="import_balance_in_file">फ़ाइल में सबसे नया बैलेंस: %1$s</string>
     <string name="import_balance_becomes">%1$s हो जाएगा</string>
     <string name="import_balance_becomes_hint">ये लेन-देन इसमें अभी शामिल नहीं हैं।</string>
     <string name="import_categories_summary">ऐप में पहले से: %1$s। नई: %2$s।</string>

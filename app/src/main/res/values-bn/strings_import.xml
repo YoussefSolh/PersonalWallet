@@ -104,6 +104,7 @@
     <string name="import_balance_title">ব্যালেন্স</string>
     <string name="import_balance_stays">%1$s-ই থাকবে</string>
     <string name="import_balance_stays_hint">এটি আগে থেকেই ঠিক আছে।</string>
+    <string name="import_balance_in_file">ফাইলে সর্বশেষ ব্যালেন্স: %1$s</string>
     <string name="import_balance_becomes">বদলে %1$s হবে</string>
     <string name="import_balance_becomes_hint">এই লেনদেনগুলো এখনও এতে ধরা নেই।</string>
     <string name="import_categories_summary">অ্যাপে আগে থেকে আছে: %1$sটি। নতুন: %2$sটি।</string>

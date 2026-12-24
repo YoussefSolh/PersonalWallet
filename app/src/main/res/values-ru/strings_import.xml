@@ -112,6 +112,7 @@
     <string name="import_balance_title">Баланс</string>
     <string name="import_balance_stays">Останется %1$s</string>
     <string name="import_balance_stays_hint">Он уже верный.</string>
+    <string name="import_balance_in_file">Последний баланс в файле: %1$s</string>
     <string name="import_balance_becomes">Станет %1$s</string>
     <string name="import_balance_becomes_hint">Эти операции в нём ещё не учтены.</string>
     <string name="import_categories_summary">Уже есть: %1$s. Новых: %2$s.</string>

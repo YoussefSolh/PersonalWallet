@@ -120,6 +120,7 @@
     <string name="import_balance_title">الرصيد</string>
     <string name="import_balance_stays">يبقى %1$s</string>
     <string name="import_balance_stays_hint">إنه صحيح بالفعل.</string>
+    <string name="import_balance_in_file">أحدث رصيد في الملف: %1$s</string>
     <string name="import_balance_becomes">يصبح %1$s</string>
     <string name="import_balance_becomes_hint">هذه المعاملات غير محسوبة فيه بعد.</string>
     <string name="import_categories_summary">موجودة في التطبيق: %1$s. جديدة: %2$s.</string>

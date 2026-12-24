@@ -122,6 +122,7 @@
     <!-- %1$s: an amount -->
     <string name="import_balance_stays">Stays at %1$s</string>
     <string name="import_balance_stays_hint">It is right already.</string>
+    <string name="import_balance_in_file">Newest balance in the file: %1$s</string>
     <string name="import_balance_becomes">Changes to %1$s</string>
     <string name="import_balance_becomes_hint">These transactions are not in it yet.</string>
     <string name="import_categories_summary">Already in the app: %1$s. New: %2$s.</string>

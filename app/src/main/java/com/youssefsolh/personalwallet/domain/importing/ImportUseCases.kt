@@ -280,7 +280,8 @@ class UndoImportUseCase @Inject constructor(
             importRepository.deleteUnusedCurrencies(import.newCurrencyCodes)
             UndoneImport(entries.size, staying)
         }
-        lastImportStore.set(null)
+        // Should this fail, nothing is wrong: an import without transactions is not offered any more
+        resultOf { lastImportStore.set(null) }
         undone
     }
 

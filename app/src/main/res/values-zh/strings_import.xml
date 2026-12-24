@@ -100,6 +100,7 @@
     <string name="import_balance_title">余额</string>
     <string name="import_balance_stays">保持 %1$s</string>
     <string name="import_balance_stays_hint">余额已经是对的。</string>
+    <string name="import_balance_in_file">文件中的最新余额：%1$s</string>
     <string name="import_balance_becomes">变为 %1$s</string>
     <string name="import_balance_becomes_hint">余额里还没有算上这些交易。</string>
     <string name="import_categories_summary">应用中已有：%1$s。新增：%2$s。</string>

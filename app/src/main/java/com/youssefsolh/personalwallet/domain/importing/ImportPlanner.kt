@@ -124,7 +124,7 @@ class ImportPlanner(
         return ImportPlan(
             wallets = wallets,
             categories = planCategories(counts, choices),
-            newCurrencies = wallets.filter { it.isNew }.map { it.file.currency }.distinct().filter { it !in currencies }.map(::newCurrency),
+            newCurrencies = newCurrencies(wallets),
             entries = entries,
             duplicates = duplicates,
             future = future,
@@ -137,13 +137,15 @@ class ImportPlanner(
     private fun suggestWallet(file: FileWallet): WalletChoice? {
         val name = file.name.ifEmpty { if (reading.app == SourceApp.MY_EXPENSES) accountName else "" }
         val possible = candidates.getValue(file)
-        if (name.isEmpty()) {
-            // Only the user can tell which of their wallets a nameless file is about
-            return if (possible.isEmpty()) WalletChoice.Create(accountName, content.balances[file]) else null
-        }
+        // Only the user can tell which of their wallets a nameless file is about
+        if (name.isEmpty()) return newWallet(file).takeIf { possible.isEmpty() }
         val folded = name.fold()
-        possible.firstOrNull { it.name == name }?.let { return WalletChoice.Existing(it.id) }
-        possible.firstOrNull { it.name.fold() == folded && folded.isNotEmpty() }?.let { return WalletChoice.Existing(it.id) }
+        val match = possible.firstOrNull { it.name == name } ?: possible.firstOrNull { it.name.fold() == folded && folded.isNotEmpty() }
+        return if (match != null) WalletChoice.Existing(match.id) else newWallet(file)
+    }
+
+    private fun newWallet(file: FileWallet): WalletChoice.Create {
+        val name = file.name.ifEmpty { accountName }
         // One name with two currencies becomes two wallets. The one with more entries keeps the name
         val isMain = byName.getValue(file.name).maxBy { fileWallets.getValue(it) } == file
         return WalletChoice.Create(if (isMain) name else "$name (${file.currency})", content.balances[file])
@@ -188,11 +190,25 @@ class ImportPlanner(
         past: Map<FileWallet, BigDecimal>,
         total: Map<FileWallet, BigDecimal>
     ): List<WalletPlan> {
-        val settled = choices.mapValues { (file, choice) ->
-            if (choice is WalletChoice.Existing && choice.keepsBalance == null) choice.copy(keepsBalance = keepsBalance(file, choice, total)) else choice
-        }
         fun changeOf(file: FileWallet) = total[file] ?: BigDecimal.ZERO
         fun changeUntilTodayOf(file: FileWallet) = past[file] ?: BigDecimal.ZERO
+        fun plan(file: FileWallet, choice: WalletChoice?, wallet: Wallet?, balance: BigDecimal?) = WalletPlan(
+            file = file,
+            choice = choice,
+            count = fileWallets.getValue(file),
+            wallet = wallet,
+            candidates = candidates.getValue(file),
+            change = changeOf(file),
+            changeUntilToday = changeUntilTodayOf(file),
+            balance = balance,
+            statedBalance = content.balances[file],
+            asNew = newWallet(file)
+        )
+        val settled = choices.mapValues { (file, choice) ->
+            if (choice !is WalletChoice.Existing || choice.keepsBalance != null) return@mapValues choice
+            val wallet = walletsById.getValue(choice.walletId)
+            choice.copy(keepsBalance = plan(file, choice, wallet, null).canKeepBalance(wallet))
+        }
         // Several wallets of the file may go into one
         val changes = HashMap<String, BigDecimal>()
         for ((file, choice) in settled) {
@@ -200,17 +216,11 @@ class ImportPlanner(
             val change = if (choice.keepsBalance == true) changeOf(file) - changeUntilTodayOf(file) else changeOf(file)
             changes[choice.walletId] = (changes[choice.walletId] ?: BigDecimal.ZERO) + change
         }
-        return fileWallets.map { (file, count) ->
+        return fileWallets.keys.map { file ->
             val choice = settled[file]
             val wallet = (choice as? WalletChoice.Existing)?.let { walletsById[it.walletId] }
-            WalletPlan(
-                file = file,
-                choice = choice,
-                count = count,
-                wallet = wallet,
-                candidates = candidates.getValue(file),
-                change = changeOf(file),
-                changeUntilToday = changeUntilTodayOf(file),
+            plan(
+                file, choice, wallet,
                 balance = when {
                     wallet != null -> wallet.balance + changes.getValue(wallet.id)
                     choice is WalletChoice.Create -> openingOf(choice, changeUntilTodayOf(file)) + changeOf(file)
@@ -218,14 +228,6 @@ class ImportPlanner(
                 }
             )
         }
-    }
-
-    /** The balance stays as it is, unless the file says that the entries lead on from there. */
-    private fun keepsBalance(file: FileWallet, choice: WalletChoice.Existing, total: Map<FileWallet, BigDecimal>): Boolean {
-        val stated = content.balances[file] ?: return true
-        val balance = walletsById.getValue(choice.walletId).balance
-        val change = total[file] ?: BigDecimal.ZERO
-        return change.signum() == 0 || (balance + change).compareTo(stated) != 0
     }
 
     // Categories
@@ -278,6 +280,11 @@ class ImportPlanner(
     }
 
     // Currencies
+
+    /** The most used one comes first: in an app without any currency it becomes the default. */
+    private fun newCurrencies(wallets: List<WalletPlan>): List<Currency> =
+        wallets.filter { it.isNew && it.file.currency !in currencies }.groupBy { it.file.currency }.entries
+            .sortedByDescending { (_, same) -> same.sumOf { it.count } }.map { newCurrency(it.key) }
 
     private fun newCurrency(code: String): Currency {
         val known = CurrencyCatalog.find(code, locale)
