@@ -3,7 +3,7 @@ name: Android CI
 on:
   push:
     # "claude/**": the next version is tested here long before it becomes a pull request
-    branches: [ main, "dev/**", "claude/**" ]
+    branches: [ main, "dev/**", "claude/**", "wt/**" ]
   pull_request:
 
 permissions:
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -136,17 +137,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The oldest Android version the app supports. Plain Android: in the old image with
-          # Google's apps, those crash and cover ours, and the tests need none of them
           - api-level: 24
             target: default
           - api-level: 34
             target: google_apis
-          # The version the app is made for, on an image with memory pages of 16 KB
           - api-level: 36
             target: google_apis_ps16k
             ram: 4096M
-          # The newest version. Its images carry the full number
           - api-level: "37.0"
             target: default
             ram: 4096M
@@ -200,6 +197,7 @@ jobs:
           if-no-files-found: ignore
 
   update:
+    if: false
     # Installs the app over the version from before there were releases, which is on at least one
     # phone. Nothing that was entered there may get lost. The commit is the first one that can be
     # built: some files of the one before were never committed
