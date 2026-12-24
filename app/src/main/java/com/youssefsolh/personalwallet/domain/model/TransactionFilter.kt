@@ -15,5 +15,9 @@ data class TransactionFilter(
     val start: Long? = null,
     val end: Long? = null,
     /** Only what a report counts: no balance adjustments and no debts with people. */
-    val onlyInReports: Boolean = false
+    val onlyInReports: Boolean = false,
+    /** Whether it was found at the bank, see [Transaction.isChecked]. */
+    val isChecked: Boolean? = null,
+    /** What is not ticked, and what was ticked or changed since this moment. */
+    val uncheckedSince: Long? = null
 )

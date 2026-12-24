@@ -19,6 +19,12 @@ interface TransactionRepository {
     suspend fun getTransactionById(id: String): Transaction?
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
+
+    /** Ticks these transactions as found at the bank, or takes the tick away. Nothing else about them changes. */
+    suspend fun setChecked(ids: Collection<String>, isChecked: Boolean) = ids.forEach { id ->
+        getTransactionById(id)?.let { updateTransaction(it.copy(isChecked = isChecked, updatedAt = System.currentTimeMillis())) }
+    }
+
     suspend fun deleteTransaction(id: String)
     suspend fun getDebtTransactions(): Flow<List<Transaction>>
     suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String)

@@ -35,6 +35,8 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         }
         filter.start?.let { add("timestamp >= ?", it) }
         filter.end?.let { add("timestamp <= ?", it) }
+        filter.isChecked?.let { add("isChecked = ?", if (it) 1L else 0L) }
+        filter.uncheckedSince?.let { add("(isChecked = 0 OR updatedAt >= ?)", it) }
         if (filter.text.isNotEmpty()) {
             val names = filter.textCategoryIds
             val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)

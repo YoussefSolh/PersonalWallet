@@ -2,15 +2,12 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
-import com.youssefsolh.personalwallet.domain.model.SystemCategories
-import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.balanceAdjustment
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
-import java.util.UUID
 import javax.inject.Inject
 
 /**
@@ -58,21 +55,7 @@ class EditWalletUseCase @Inject constructor(
             )
 
             val difference = if (balance != null) balance - stored.balance else BigDecimal.ZERO
-            if (difference.signum() != 0) {
-                val isIncrease = difference.signum() > 0
-                addTransactionUseCase(
-                    Transaction(
-                        id = UUID.randomUUID().toString(),
-                        amount = difference.abs(),
-                        type = if (isIncrease) TransactionType.INCOME else TransactionType.EXPENSE,
-                        // The category says what this is; the screens name it in the device's language
-                        description = "",
-                        categoryId = if (isIncrease) SystemCategories.ADJUSTMENT_INCOME else SystemCategories.ADJUSTMENT_EXPENSE,
-                        fromWalletId = if (isIncrease) null else walletId,
-                        toWalletId = if (isIncrease) walletId else null
-                    )
-                ).getOrThrow()
-            }
+            if (difference.signum() != 0) addTransactionUseCase(balanceAdjustment(walletId, difference)).getOrThrow()
         }
     }
 

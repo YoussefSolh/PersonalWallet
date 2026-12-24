@@ -64,6 +64,11 @@ class TransactionRepositoryImpl @Inject constructor(
         transactionDao.updateTransaction(transaction.toEntity(userId))
     }
 
+    override suspend fun setChecked(ids: Collection<String>, isChecked: Boolean) {
+        val userId = owner.id()
+        ids.chunked(MAX_VALUES).forEach { transactionDao.setChecked(it, isChecked, userId) }
+    }
+
     override suspend fun deleteTransaction(id: String) {
         transactionDao.deleteTransaction(id, owner.id())
     }
@@ -109,4 +114,9 @@ class TransactionRepositoryImpl @Inject constructor(
         currency = originalCurrency,
         destinationAmount = destinationAmount?.let { BigDecimal(it) }
     )
+
+    private companion object {
+        /** Older Androids allow 999 values in one statement. */
+        const val MAX_VALUES = 900
+    }
 }

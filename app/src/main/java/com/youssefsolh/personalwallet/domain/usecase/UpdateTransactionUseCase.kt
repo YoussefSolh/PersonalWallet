@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
@@ -57,7 +58,12 @@ class UpdateTransactionUseCase @Inject constructor(
                 )
             }
 
-            val updated = prepared.copy(updatedAt = System.currentTimeMillis()).requireStorable()
+            // What was found at the bank was this amount, in this wallet and on this day
+            val isStillFound = legsUnchanged && LocalDays.number(stored.timestamp) == LocalDays.number(newTransaction.timestamp)
+            val updated = prepared.copy(
+                updatedAt = System.currentTimeMillis(),
+                isChecked = stored.isChecked && isStillFound
+            ).requireStorable()
             transactionRepository.updateTransaction(updated)
             balanceUpdater.apply(updated)
         }
