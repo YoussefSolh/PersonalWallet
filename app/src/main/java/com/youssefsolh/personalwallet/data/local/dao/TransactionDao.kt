@@ -80,6 +80,16 @@ interface TransactionDao {
     """)
     suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
+    /** The same for some categories. */
+    @Query("""
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
+        WHERE userId = :userId AND isDeleted = 0
+        AND type IN ('INCOME', 'EXPENSE')
+        AND timestamp BETWEEN :startDate AND :endDate
+        AND categoryId IN (:categoryIds)
+    """)
+    suspend fun getIncomeAndExpensesOf(categoryIds: Collection<String>, userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
+
     /** By the date they have, or by when they were typed in. What was made on a day was also changed on it or later. */
     @Query("""
         SELECT * FROM transactions

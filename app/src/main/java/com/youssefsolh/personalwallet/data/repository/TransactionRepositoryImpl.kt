@@ -87,9 +87,13 @@ class TransactionRepositoryImpl @Inject constructor(
         return transactionDao.findDebtSettledBy(owner.id(), settlementTransactionId)?.toDomain()
     }
 
-    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<ReportEntry> {
-        return transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
-            .map { it.toDomain() }
+    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>?): List<ReportEntry> {
+        val rows = if (categoryIds == null) {
+            transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
+        } else {
+            transactionDao.getIncomeAndExpensesOf(categoryIds, owner.id(), startDate, endDate)
+        }
+        return rows.map { it.toDomain() }
     }
 
     override suspend fun getEnteredBetween(startDate: Long, endDate: Long): List<Transaction> =

@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.BudgetCarryOver
 import com.youssefsolh.personalwallet.domain.util.CategoryTree
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.of
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.CoroutineDispatcher
@@ -55,40 +56,67 @@ class GetBudgetStatusUseCase @Inject constructor(
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }
         val periods = getPeriods()
 
-        val current = budgets.map { periods.of(it, now) }
-        val past = budgets.map { BudgetCarryOver.past(it, periods, now) }
-        // One look at the transactions, for the current periods and for all that count for later ones
+        val counted = budgets.map { budget ->
+            Counted(
+                budget = budget,
+                categoryIds = if (budget.isForAllSpending) null else tree.withChildren(budget.categoryId),
+                period = periods.of(budget, now),
+                past = BudgetCarryOver.past(budget, periods, now)
+            )
+        }
+        // One look at the transactions for all current periods, and one for what counts from earlier ones
         val amounts = reportAmounts.load(
-            startDate = (current.map { it.start } + past.mapNotNull { it?.start }).minOrNull() ?: now,
-            endDate = current.maxOfOrNull { it.end } ?: now
+            startDate = counted.minOfOrNull { it.period.start } ?: now,
+            endDate = counted.maxOfOrNull { it.period.end } ?: now
         )
-        val expenses = amounts.rows.filter { it.transaction.type == TransactionType.EXPENSE }
+        val earlier = loadPast(counted.filter { it.past != null })
 
         return Budgets(
             currencyCode = amounts.defaultCurrencyCode,
             unit = amounts.unit,
-            withoutRate = amounts.withoutRate,
-            budgets = budgets.mapIndexed { index, budget ->
-                val counted = if (budget.isForAllSpending) null else tree.withChildren(budget.categoryId)
-                fun spentBetween(start: Long, end: Long): BigDecimal = amounts.sum(
-                    expenses.filter {
-                        it.transaction.timestamp in start..end && (counted == null || it.transaction.categoryId in counted)
-                    }
-                )
-                val period = current[index]
-                val amount = limitInDefault(budget, currencies)
-                val carriedOver = past[index]?.let { BudgetCarryOver.amount(it, amount, spentBetween(it.start, it.end)) }
+            withoutRate = (amounts.withoutRate + earlier?.withoutRate.orEmpty()).distinct().sorted(),
+            budgets = counted.map { count ->
+                val amount = limitInDefault(count.budget, currencies)
+                val carriedOver = count.past?.let { past ->
+                    BudgetCarryOver.amount(past, amount, count.spentIn(checkNotNull(earlier), past.start, past.end))
+                }
                 BudgetStatus(
-                    budget = budget,
-                    category = categoriesById[budget.categoryId],
+                    budget = count.budget,
+                    category = categoriesById[count.budget.categoryId],
                     limit = amount + (carriedOver ?: BigDecimal.ZERO),
-                    spent = spentBetween(period.start, period.end),
+                    spent = count.spentIn(amounts, count.period.start, count.period.end),
                     carriedOver = carriedOver ?: BigDecimal.ZERO,
-                    start = period.start,
-                    end = period.end,
-                    daysLeft = periods.daysLeft(period, now)
+                    start = count.period.start,
+                    end = count.period.end,
+                    daysLeft = periods.daysLeft(count.period, now)
                 )
             }.sortedWith(compareByDescending<BudgetStatus> { it.fraction }.thenBy { it.budget.categoryId })
+        )
+    }
+
+    /** What counts for a budget: when, and in which categories. Those are null when it is for all spending. */
+    private class Counted(
+        val budget: Budget,
+        val categoryIds: Set<String>?,
+        val period: ReportBuckets.Range,
+        val past: BudgetCarryOver.Past?
+    ) {
+        fun spentIn(amounts: ReportAmounts.Period, start: Long, end: Long): BigDecimal = amounts.sum(
+            amounts.rows.filter {
+                it.transaction.type == TransactionType.EXPENSE && it.transaction.timestamp in start..end &&
+                    (categoryIds == null || it.transaction.categoryId in categoryIds)
+            }
+        )
+    }
+
+    /** That can be years, so only what these budgets count is read. */
+    private suspend fun loadPast(carrying: List<Counted>): ReportAmounts.Period? {
+        val past = carrying.mapNotNull { it.past }.ifEmpty { return null }
+        val categoryIds = carrying.map { it.categoryIds }
+        return reportAmounts.load(
+            startDate = past.minOf { it.start },
+            endDate = past.maxOf { it.end },
+            categoryIds = if (null in categoryIds) null else categoryIds.filterNotNull().flatten().toSet()
         )
     }
 

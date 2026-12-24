@@ -242,6 +242,30 @@ class BudgetStatusTest {
     }
 
     @Test
+    fun `each budget takes along what was left in its own categories`() = runTest {
+        coEvery { categories.getAllCategoriesIncludingDeleted() } returns flowOf(
+            listOf(category("food"), category("fruit", "food"), category("fuel"), category("pets"))
+        )
+        budget("100", carriesOver = true)
+        budget("50", category = "fuel", period = BudgetPeriod.WEEK, carriesOver = true, since = "2026-03-02T12:00")
+        budget("20", category = "pets")
+        spend("10", "2026-01-15T12:00", category = "food")
+        spend("20", "2026-02-15T12:00", category = "fruit")
+        spend("40", "2026-02-20T12:00", category = "fuel")
+        spend("5", "2026-03-04T12:00", category = "fuel")
+        spend("7", "2026-02-10T12:00", category = "pets")
+
+        // Two months of food, a week of fuel, and the budget for pets forgets
+        assertThat(status("2026-03-10T12:00").carriedOver).isEqualTo(BigDecimal("170.00"))
+        assertThat(status("2026-03-10T12:00", "fuel").carriedOver).isEqualTo(BigDecimal("45.00"))
+        assertThat(status("2026-03-10T12:00", "pets").limit).isEqualTo(BigDecimal("20"))
+
+        // For all spending it is everything, whatever else is there
+        budget("1000", category = Budget.ALL_SPENDING, carriesOver = true)
+        assertThat(status("2026-03-10T12:00", Budget.ALL_SPENDING).carriedOver).isEqualTo(BigDecimal("1923.00"))
+    }
+
+    @Test
     fun `what was spent too much is taken from the next period, more than it has if need be`() = runTest {
         budget("100", carriesOver = true)
         spend("340", "2026-01-15T12:00")

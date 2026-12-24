@@ -129,8 +129,8 @@ class InMemoryWalletStore {
         }
         override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? =
             active().firstOrNull { it.isDebt && it.relatedTransactionId == settlementTransactionId }
-        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<ReportEntry> =
-            active().filter {
+        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>?): List<ReportEntry> =
+            active().filter { categoryIds == null || it.categoryId in categoryIds }.filter {
                 (it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME ||
                     it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE) &&
                     it.timestamp in startDate..endDate

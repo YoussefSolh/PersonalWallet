@@ -41,15 +41,15 @@ class ReportAmounts @Inject constructor(
             rows.fold(BigDecimal.ZERO.setScale(unit.decimals)) { acc, row -> acc + row.amountInDefault }
     }
 
-    /** Not for the main thread: there can be ten thousands of rows. */
-    suspend fun load(startDate: Long, endDate: Long): Period {
+    /** Of everything, or of [categoryIds] only. Not for the main thread: there can be ten thousands of rows. */
+    suspend fun load(startDate: Long, endDate: Long, categoryIds: Set<String>? = null): Period {
         val walletCurrency = walletRepository.getAllWallets().first().associate { it.id to it.currency }
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }
         val default = currencies.values.firstOrNull { it.isDefault }
 
         var converted = false
         val withoutRate = sortedSetOf<String>()
-        val rows = transactionRepository.getIncomeAndExpensesBetween(startDate, endDate)
+        val rows = transactionRepository.getIncomeAndExpensesBetween(startDate, endDate, categoryIds)
             .filter { it.type == TransactionType.INCOME || it.type == TransactionType.EXPENSE }
             .filterNot { it.categoryId in SystemCategories.notInReports }
             .mapNotNull { t ->
