@@ -369,7 +369,9 @@ class AttachmentRepositoryTest {
         databaseSetAside.parentFile?.mkdirs()
         databaseSetAside.writeText("encrypted")
         inbox.prepareShot()
-        val cleaner = DeviceDataCleanerImpl(context, mockk(relaxed = true), mockk(relaxed = true), inbox, photos)
+        val cleaner = DeviceDataCleanerImpl(
+            context, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), inbox, photos
+        )
 
         userData.deleteAllData("alex")
         cleaner.forget("alex")
