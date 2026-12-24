@@ -97,7 +97,10 @@ class WalletDetailViewModelTest {
         every { currencyRepository.getAllCurrencies() } returns
             flowOf(listOf(Currency("USD", "Dollar", "$", BigDecimal.ONE, isDefault = true)))
         transactionsCanBeRead()
-        val names: CategoryNames = mockk { every { inUse() } returns { it.name } }
+        val names: CategoryNames = mockk {
+            every { inUse() } returns { it.name }
+            every { ofFees() } returns "Transfer fee"
+        }
         viewModel = WalletDetailViewModel(
             search = TransactionSearch(
                 ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf()),

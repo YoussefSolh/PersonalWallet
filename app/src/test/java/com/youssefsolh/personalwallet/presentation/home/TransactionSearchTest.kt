@@ -52,7 +52,10 @@ class TransactionSearchTest {
         coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food, cafes))
     }
     private val periods = GetPeriodsUseCase(FakePeriodSettings())
-    private val names: CategoryNames = mockk { every { inUse() } returns { it.name } }
+    private val names: CategoryNames = mockk {
+        every { inUse() } returns { it.name }
+        every { ofFees() } returns "Transfer fee"
+    }
 
     private val previousZone = TimeZone.getDefault()
     private var now = at(Calendar.MARCH, 15)
@@ -146,6 +149,18 @@ class TransactionSearchTest {
         settle()
 
         assertThat(found).containsExactly("coffee", "dinner").inOrder()
+    }
+
+    @Test
+    fun `all fees of transfers can be found, and what they come to`() = test {
+        put("fee", "1.50", "", "other", at(Calendar.MARCH, 3))
+        store.transactions["fee"] = store.transactions.getValue("fee").copy(relatedTransactionId = "moved")
+        start()
+        search.onTextChanged("fee")
+        settle()
+
+        assertThat(found).containsExactly("fee")
+        assertThat(state.sums?.moneyOut).isEqualTo(BigDecimal("1.50"))
     }
 
     @Test
