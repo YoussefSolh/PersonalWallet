@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
@@ -72,6 +73,7 @@ fun NavGraphBuilder.homeScreens(navController: NavHostController) {
     composable<TransactionsRoute> { entry ->
         TransactionsScreen(
             onAdd = { navController.from(entry) { navigate(AddTransactionRoute()) } },
+            onExport = { navController.from(entry) { navigate(ExportRoute) } },
             onEdit = navController.editor(entry),
             onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
             onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
