@@ -81,6 +81,14 @@ fine, but it should be made on purpose.
 - **Backup files can be read by anyone who has them.** The app says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
   that it can be undone.
+- **Google Drive is only a place for copies.** The app asks for permission when "Connect Google
+  Drive" is tapped and never before, for its own hidden folder and nothing else, and remembers
+  only the address of the account. Its requests are its own (`DriveClient`), without Google's
+  client libraries.
+- **Disconnecting Google Drive leaves the permission**, because Google may delete the copies of an
+  app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
+- **"Delete all my data"** keeps the theme, the language and the app lock, and ends on the first
+  screen, as if the app had just been installed.
 - **Automatic copies** are off until switched on, never run for an empty app, and wait after
   data was lost, so that they can't push out the good copies. Each phone clears away only its own.
 - **Exported tables** have English headers and ISO dates in every language, so that other
@@ -119,6 +127,10 @@ fine, but it should be made on purpose.
 
 ## App
 
+- **The first screen** asks one thing, the currency, and suggests that of the country the SIM card
+  or the phone's language is from. "Start" also creates a wallet called "Cash". A new database has
+  no currency, and that is how the app knows that it was not set up yet; a restored backup brings
+  its own. As long as nothing was entered, the first wallet does not count as data.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
@@ -142,5 +154,7 @@ fine, but it should be made on purpose.
 
 - **Licence:** GPL-3.0 since 24 December 2026; versions before that were published under MIT.
 - **No accounts** (decided 24 December 2026, from version 0.2): there is no server, so the data
-  belongs to the phone. Google Drive is only a place for copies.
+  belongs to the phone and has one owner (`DataOwner`). An update goes on with the data that was
+  shown before. Data of another account that was used on the phone is not mixed with it; it can be
+  saved to a file or deleted on the backup screen.
 - **One module.** It stays that way until build time or a second developer asks for more.

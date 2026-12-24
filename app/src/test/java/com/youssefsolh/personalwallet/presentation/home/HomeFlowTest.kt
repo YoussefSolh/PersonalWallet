@@ -14,18 +14,24 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.WalletApplication
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.runBlocking
@@ -47,7 +53,7 @@ import java.math.BigDecimal
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(application = WalletApplication::class, qualifiers = "w360dp-h800dp-xhdpi")
+@Config(application = WalletApplication::class, qualifiers = "w360dp-h1200dp-xhdpi")
 class HomeFlowTest {
 
     @get:Rule
@@ -55,25 +61,26 @@ class HomeFlowTest {
 
     private val app: WalletApplication = ApplicationProvider.getApplicationContext()
     private val database = WalletDatabase.buildDatabase(app)
-    private val preferences = UserPreferences(app)
     private lateinit var activity: ActivityController<MainActivity>
 
     @Before
     fun openTheAppWithOneTransaction() {
-        mockkObject(DatabaseModule)
+        mockkObject(DatabaseModule, WorkManager.Companion)
         every { DatabaseModule.provideWalletDatabase(any()) } returns database
+        // On a phone it is started by a provider, and there is none in these tests
+        every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
         runBlocking {
-            preferences.setSessionMode(UserPreferences.SESSION_GUEST)
-            preferences.setAppLockEnabled(false)
-            val user = preferences.getOrCreateGuestUserId()
+            UserPreferences(app, app.dataStore).setAppLockEnabled(false)
+            app.dataStore.edit { it[stringPreferencesKey("data_owner")] = OWNER }
+            database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             database.walletDao().insertWallet(
-                Wallet(id = "pocket", name = "Pocket", balance = BigDecimal("74.50"), openingBalance = BigDecimal("100")).toEntity(user)
+                Wallet(id = "pocket", name = "Pocket", balance = BigDecimal("74.50"), openingBalance = BigDecimal("100")).toEntity(OWNER)
             )
             database.transactionDao().insertTransaction(
                 Transaction(
                     id = "shop", amount = BigDecimal("25.50"), type = TransactionType.EXPENSE, description = "Weekly shop",
                     categoryId = "expense_groceries", fromWalletId = "pocket", toWalletId = null
-                ).toEntity(user)
+                ).toEntity(OWNER)
             )
         }
         activity = Robolectric.buildActivity(
@@ -84,7 +91,7 @@ class HomeFlowTest {
     @After
     fun close() {
         activity.close()
-        unmockkObject(DatabaseModule)
+        unmockkObject(DatabaseModule, WorkManager.Companion)
     }
 
     private fun name(@StringRes id: Int): String = app.getString(id)
@@ -181,6 +188,7 @@ class HomeFlowTest {
     }
 
     private companion object {
+        const val OWNER = "alex"
         const val TIMEOUT_MS = 60_000L
     }
 }

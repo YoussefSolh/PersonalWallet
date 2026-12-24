@@ -1,22 +1,17 @@
 package com.youssefsolh.personalwallet.screenshot
 
-import com.youssefsolh.personalwallet.presentation.viewmodel.EditPersonDebtUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
-import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
-import com.youssefsolh.personalwallet.domain.model.PersonDebt
-import com.youssefsolh.personalwallet.domain.model.DebtPayment
-import com.youssefsolh.personalwallet.domain.model.DebtDirection
-import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
-import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
-import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
-import com.youssefsolh.personalwallet.domain.model.PeriodTotals
-import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
+import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.OtherAccount
+import com.youssefsolh.personalwallet.domain.model.PeriodTotals
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportBucket
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
@@ -24,21 +19,26 @@ import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
-import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
-import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
-import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
-import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
+import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.EditPersonDebtUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
+import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
+import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Calendar
@@ -69,12 +69,6 @@ object SampleData {
         createdAt = NOW,
         updatedAt = NOW,
         lastRateUpdate = NOW - 60_000L
-    )
-
-    val user = User(
-        id = "user-1",
-        email = "alex@example.com",
-        displayName = "Alex Morgan"
     )
 
     val wallets = listOf(
@@ -361,14 +355,19 @@ object SampleData {
     val settings = SettingsUiState(
         lastBackupTimestamp = NOW,
         defaultCurrency = "USD",
-        isGuest = false,
-        accountEmail = user.email,
         versionName = "1.0",
         versionCode = 1
     )
 
+    val backupNotConnected = BackupUiState()
+
+    val backupNotConnectedAnyMore = BackupUiState(
+        autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY, lastFailed = true),
+        otherAccounts = listOf(OtherAccount("someone-else", walletCount = 3, lastChange = NOW - 400 * DAY))
+    )
+
     val backup = BackupUiState(
-        isGuest = false,
+        driveAccount = "alex@example.com",
         lastBackup = NOW,
         undoableRestore = NOW - DAY,
         autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY),

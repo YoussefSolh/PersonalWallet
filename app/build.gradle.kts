@@ -19,6 +19,18 @@ val keystoreProps = Properties().apply {
 fun signingValue(key: String, env: String): String? =
     keystoreProps.getProperty(key) ?: System.getenv(env)
 
+// The open-source software in the app, for the list under Settings > About
+apply(from = "licenses.gradle.kts")
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.named("listOpenSource" + variant.name.replaceFirstChar { it.uppercase() })
+        variant.sources.res?.addGeneratedSourceDirectory(task) { it.property("output") as DirectoryProperty }
+    }
+}
+
+// Where users reach the maker of the app. Empty in gradle.properties until it is known
+fun contactValue(name: String): String = "\"" + providers.gradleProperty("app.$name").getOrElse("").trim() + "\""
+
 android {
     namespace = "com.youssefsolh.personalwallet"
     compileSdk {
@@ -38,6 +50,10 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        buildConfigField("String", "SUPPORT_EMAIL", contactValue("supportEmail"))
+        buildConfigField("String", "WEBSITE", contactValue("website"))
+        buildConfigField("String", "SOURCE_URL", contactValue("sourceUrl"))
 
         ndk {
             // The processors of phones and of emulators
@@ -119,9 +135,9 @@ android {
     }
     packaging {
         resources {
+            // Licence files of libraries lie where nobody finds them. The app shows their texts
+            // itself, see licenses.gradle.kts, which reads them before they are left out here
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            excludes += "META-INF/INDEX.LIST"
-            excludes += "META-INF/DEPENDENCIES"
         }
         jniLibs {
             // Keep native libraries uncompressed for better compatibility
@@ -158,6 +174,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
 
     implementation(libs.androidx.core)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -192,13 +209,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
 
-    // Google Sign-In
+    // Google Drive: Play services give the permission, the requests are the app's own (DriveClient)
     implementation(libs.playservices.auth)
-
-    // Google Drive
-    implementation(libs.google.drive)
-    implementation(libs.google.api.client)
-    implementation(libs.google.api.client.android)
 
     // Security & Biometric
     implementation(libs.androidx.biometric)

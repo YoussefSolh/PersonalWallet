@@ -100,7 +100,7 @@ def problems(source):
             continue
         if any(DEVELOPER_CALL.search(call) for call in calls):
             continue
-        # A tag for the log, such as: const val TAG = "LoginScreen"
+        # A tag for the log, such as: const val TAG = "HomeScreen"
         if re.search(r"\bTAG\s*=", lines[line]):
             continue
         yield line + 1, text.replace("\0", "$")
@@ -115,8 +115,8 @@ def self_test():
         'Text("${if (a) "Yes" else "x"} ok")': 2,
         '// Text("Add wallet")\nval a = "b"': 0,
         'Log.w(TAG, "Loading wallets failed", e)': 0,
-        'throw DomainException(X, "Not signed in")': 0,
-        'private const val TAG = "LoginScreen"': 0,
+        'throw DomainException(X, "No Drive")': 0,
+        'private const val TAG = "HomeScreen"': 0,
         'Text(stringResource(R.string.action_ok))': 0,
         'val key = "title_$id"; val hex = "#FF5722"; val dot = " · "': 0,
         'val x = "Some words" // not UI text': 0,

@@ -30,21 +30,19 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.domain.model.Attachment
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.testutil.TestPictures
-import io.mockk.every
+import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -72,12 +70,10 @@ class RecordPhotosTest {
 
     private val context: Application = ApplicationProvider.getApplicationContext()
     private val database = Room.inMemoryDatabaseBuilder(context, WalletDatabase::class.java).allowMainThreadQueries().build()
-    private val users = CurrentUserProvider(
-        mockk { every { getCurrentUser() } returns MutableStateFlow(User(id = "alex", email = "", displayName = null)) }
-    )
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
     private val inbox = PictureInbox(context)
     private val attachments = AttachmentRepositoryImpl(
-        context, database.attachmentDao(), PhotoStore(context), inbox, users, RoomTransactionRunner(database, users)
+        context, database.attachmentDao(), PhotoStore(context), inbox, owner, RoomTransactionRunner(database, owner)
     )
     private val cameraFolder = File(context.cacheDir, "camera")
     private val photoFolder = File(context.noBackupFilesDir, "photos")

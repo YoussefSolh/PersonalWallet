@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Google Drive সংযুক্ত করুন</string>
+    <string name="drive_connect_message">আপনার নিজের Google Drive-এ ব্যাকআপ রাখুন, যাতে নতুন ডিভাইসেও সেগুলো পান। অ্যাপটি সেখানে শুধু নিজের লুকানো ফোল্ডারটি দেখতে পারে।</string>
+    <string name="drive_connecting">সংযুক্ত হচ্ছে…</string>
+    <string name="drive_connected">Google Drive সংযুক্ত হয়েছে</string>
+    <string name="drive_connect_failed">Google Drive সংযুক্ত করা যায়নি।</string>
+    <!-- The address of the connected Google account -->
+    <string name="drive_account">সংযুক্ত অ্যাকাউন্ট: %1$s</string>
+    <string name="drive_permission_message">অ্যাপটির আর আপনার Google Drive ব্যবহারের অনুমতি নেই। চালিয়ে যেতে আবার অনুমতি দিন।</string>
+    <string name="drive_auto_stopped">Google Drive আর সংযুক্ত নেই বলে স্বয়ংক্রিয় ব্যাকআপ বন্ধ হয়ে গেছে। আবার সংযুক্ত করলে তা চলতে থাকবে।</string>
+    <string name="drive_disconnect">সংযোগ বিচ্ছিন্ন করুন</string>
+    <string name="drive_disconnect_title">Google Drive-এর সংযোগ বিচ্ছিন্ন করবেন?</string>
+    <string name="drive_disconnect_message">অ্যাপটি অ্যাকাউন্টটি ভুলে যাবে এবং স্বয়ংক্রিয় ব্যাকআপ বন্ধ হবে। আপনার ব্যাকআপগুলো আপনার Google Drive-এই থাকবে এবং আবার সংযুক্ত করলে সেখানেই পাবেন। আপনি myaccount.google.com/permissions-এ অ্যাপটির অনুমতি ফিরিয়ে নিতে পারেন। তখন Google ব্যাকআপগুলো মুছে দিতে পারে।</string>
+    <string name="drive_disconnecting">সংযোগ বিচ্ছিন্ন হচ্ছে…</string>
+    <string name="drive_disconnected">Google Drive-এর সংযোগ বিচ্ছিন্ন হয়েছে</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">আপনার Google Drive-এ আর জায়গা নেই। সেখানে কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
+    <string name="error_drive_not_connected">আগে Google Drive সংযুক্ত করুন।</string>
+    <string name="error_drive_not_set_up">অ্যাপের এই ভার্সনের জন্য Google Drive সেট আপ করা নেই। এর বদলে ফাইলে ব্যাকআপ সেভ করতে পারেন।</string>
+    <string name="error_no_google_services">এই ডিভাইসে Google Drive ব্যবহার করা যাচ্ছে না, কারণ Google Play services নেই বা খুব পুরোনো। এর বদলে ফাইলে ব্যাকআপ সেভ করতে পারেন।</string>
+    <string name="error_backup_gone">এই ব্যাকআপটি আর আপনার Google Drive-এ নেই।</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">এই ডিভাইসে অন্য একটি অ্যাকাউন্টের ডেটা আছে</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">এটি অ্যাপের আগের ভার্সনের। ওয়ালেট: %1$d। শেষ পরিবর্তন: %2$s। এটি ব্যাকআপ ফাইল হিসেবে সেভ করতে বা মুছে ফেলতে পারেন।</string>
+    <string name="other_data_save">ব্যাকআপ হিসেবে সেভ করুন</string>
+    <string name="other_data_delete">এই ডেটা মুছুন</string>
+    <string name="other_data_delete_title">অন্য অ্যাকাউন্টের ডেটা মুছবেন?</string>
+    <string name="other_data_delete_message">সেটির ওয়ালেট, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন ও ক্যাটাগরি এই ডিভাইস থেকে স্থায়ীভাবে মুছে যাবে। আপনার নিজের ডেটা থাকবে।</string>
+    <string name="other_data_deleted">অন্য অ্যাকাউন্টের ডেটা মোছা হয়েছে</string>
+    <string name="other_data_delete_failed">অন্য অ্যাকাউন্টের ডেটা মোছা যায়নি।</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">আপনি Google Drive-এর ব্যাকআপগুলো রেখে দিলে Google Drive-এর জন্য অ্যাপটির অনুমতিও থাকবে, কারণ তা ছাড়া Google সেগুলো মুছে দিতে পারে।</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">আপনার ডেটা ও ব্যাকআপ মোছা হয়েছে। আপনার Google অ্যাকাউন্টে Google Drive-এর জন্য অ্যাপটির অনুমতি এখনও থেকে যেতে পারে। myaccount.google.com/permissions থেকে তা সরাতে পারেন।</string>
+</resources>

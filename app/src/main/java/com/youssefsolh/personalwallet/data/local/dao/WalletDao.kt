@@ -42,8 +42,8 @@ interface WalletDao {
     @Query("UPDATE wallets SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
     suspend fun deleteWallet(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("SELECT COUNT(*) FROM wallets WHERE userId IN (:userIds) AND isDeleted = 0")
-    suspend fun countWalletsForUsers(userIds: List<String>): Int
+    @Query("SELECT COUNT(*) FROM wallets WHERE userId = :userId AND isDeleted = 0")
+    suspend fun countWallets(userId: String): Int
 
     @Query("UPDATE wallets SET userId = :toUserId WHERE userId IN (:fromUserIds)")
     suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int

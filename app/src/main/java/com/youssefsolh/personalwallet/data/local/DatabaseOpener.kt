@@ -51,8 +51,8 @@ class DatabaseOpener(
     }
 
     /**
-     * A database without wallets and debts gives way to one that was set aside and can be opened now. All the keys that
-     * were set aside are tried, the one from about the same time first. A key that does not fit opens nothing.
+     * A database that nothing was entered into yet gives way to one that was set aside and can be opened now. All the
+     * keys that were set aside are tried, the one from about the same time first. A key that does not fit opens nothing.
      */
     private fun bringBackWhatCanBeOpened() {
         val databaseTimes = files.databaseTimes()
@@ -115,8 +115,12 @@ class DatabaseOpener(
 
     companion object {
         private const val TAG = "DatabaseOpener"
+
+        /** The empty wallet that every new app begins with does not count. */
         private const val HOLDS_DATA =
-            "SELECT EXISTS (SELECT 1 FROM wallets WHERE isDeleted = 0) OR EXISTS (SELECT 1 FROM person_debts)"
+            "SELECT (SELECT COUNT(*) FROM wallets WHERE isDeleted = 0) > 1 " +
+                "OR EXISTS (SELECT 1 FROM wallets WHERE isDeleted = 0 AND CAST(balance AS REAL) <> 0) " +
+                "OR EXISTS (SELECT 1 FROM transactions) OR EXISTS (SELECT 1 FROM person_debts)"
 
         /** With the phone's Keystore and SQLCipher. */
         fun create(context: Context, files: DatabaseFiles = DatabaseFiles(context)): DatabaseOpener {

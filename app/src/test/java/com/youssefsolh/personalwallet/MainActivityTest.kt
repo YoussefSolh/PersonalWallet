@@ -22,6 +22,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
@@ -32,12 +34,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.createGraph
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
 import com.youssefsolh.personalwallet.di.PreferencesModule
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
@@ -45,10 +50,12 @@ import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.spyk
 import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -72,7 +79,7 @@ import java.math.BigDecimal
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(application = WalletApplication::class)
+@Config(application = WalletApplication::class, qualifiers = "h1200dp")
 class MainActivityTest {
 
     @get:Rule
@@ -80,24 +87,29 @@ class MainActivityTest {
 
     private val app: WalletApplication = ApplicationProvider.getApplicationContext()
     private val database = WalletDatabase.buildDatabase(app)
-    private val preferences = UserPreferences(app)
+    private val preferences = UserPreferences(app, app.dataStore)
     private val launcherIcon = Intent.makeMainActivity(ComponentName(app, MainActivity::class.java))
     private val started = mutableListOf<ActivityController<MainActivity>>()
 
+    /** An app that was set up already. */
     @Before
-    fun signInAsGuest() {
-        mockkObject(DatabaseModule)
+    fun setUp() {
+        mockkObject(DatabaseModule, WorkManager.Companion)
         every { DatabaseModule.provideWalletDatabase(any()) } returns database
+        // On a phone it is started by a provider, and there is none in these tests
+        every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
         runBlocking {
-            preferences.setSessionMode(UserPreferences.SESSION_GUEST)
+            database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             preferences.setAppLockEnabled(false)
         }
     }
 
+    private fun asJustInstalled() = runBlocking { database.currencyDao().deleteAll() }
+
     @After
     fun tearDown() {
         started.forEach { it.close() }
-        unmockkObject(DatabaseModule, PreferencesModule)
+        unmockkObject(DatabaseModule, WorkManager.Companion, PreferencesModule)
     }
 
     private fun prepare(request: Intent): ActivityController<MainActivity> =
@@ -131,6 +143,8 @@ class MainActivityTest {
     private val settings get() = hasText(name(R.string.settings_title))
     private val lockScreen get() = hasText(name(R.string.lock_title))
     private val walletName get() = hasText(name(R.string.wallet_name_label)) and hasSetTextAction()
+    private val firstScreen get() = hasText(name(R.string.first_start_begin)) and hasClickAction()
+    private val firstWallet get() = hasContentDescription(name(R.string.first_wallet_name), substring = true)
 
     private fun waitFor(matcher: SemanticsMatcher) = rule.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)
 
@@ -166,6 +180,45 @@ class MainActivityTest {
     @Test
     fun `the launcher icon opens Home`() {
         ActivityScenario.launch(MainActivity::class.java).use { waitFor(home) }
+    }
+
+    @Test
+    fun `a new app begins with a currency and a first wallet`() {
+        asJustInstalled()
+        val activity = start(launcherIcon)
+        waitFor(firstScreen)
+        tap(R.string.first_start_begin)
+        waitFor(firstWallet)
+        waitFor(home)
+
+        // From now on it opens with Home, also when Android had kept the first screen for it
+        prepare(launcherIcon).setup(activity.closedByAndroid())
+        waitFor(firstWallet)
+    }
+
+    @Test
+    fun `deleting all data ends on the first screen, and everything can begin again`() {
+        val lastImport = stringPreferencesKey("last_import_someone")
+        runBlocking {
+            database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
+            // Other parts of the app keep notes of their own among the settings, such as this one
+            app.dataStore.edit { it[lastImport] = "{}" }
+        }
+        start(launcherIcon)
+        tap(R.string.nav_settings)
+        waitFor(settings)
+        rule.onNode(hasText(name(R.string.settings_delete_data)) and hasClickAction()).performScrollTo().performClick()
+        val word = name(R.string.delete_data_word)
+        val field = hasText(app.getString(R.string.delete_data_type_word, word)) and hasSetTextAction()
+        waitFor(field)
+        rule.onNode(field).performTextInput(word)
+        tap(R.string.delete_data_confirm)
+
+        waitFor(firstScreen)
+        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
+        tap(R.string.first_start_begin)
+        waitFor(firstWallet)
     }
 
     @Test
@@ -237,7 +290,7 @@ class MainActivityTest {
         val answer = CompletableDeferred<Boolean>()
         val slowPreferences = spyk(preferences) { every { appLockEnabled } returns flow { emit(answer.await()) } }
         mockkObject(PreferencesModule)
-        every { PreferencesModule.provideUserPreferences(any()) } returns slowPreferences
+        every { PreferencesModule.provideUserPreferences(any(), any()) } returns slowPreferences
 
         val activity = prepare(launcherIcon)
         var blockedAtFirst = false
@@ -324,22 +377,22 @@ class MainActivityTest {
     }
 
     @Test
-    fun `an old export and data replaced long ago are deleted although nobody is signed in`() {
+    fun `an old export and data replaced long ago are deleted, also while the app is not set up`() {
         val export = File(app.cacheDir, "exports/transactions.csv").apply {
             parentFile!!.mkdirs()
             writeText("Date,Amount")
             setLastModified(System.currentTimeMillis() - 2L * 24 * 60 * 60 * 1000)
         }
         val replaced = "replaced_by_restore:alex"
+        asJustInstalled()
         runBlocking {
-            preferences.setSessionMode(UserPreferences.SESSION_SIGNED_OUT)
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity(replaced))
         }
         start(launcherIcon)
-        waitFor(hasText(name(R.string.login_guest)))
+        waitFor(firstScreen)
         rule.waitUntil(TIMEOUT_MS) {
             rule.waitForIdle()
-            !export.exists() && runBlocking { database.personDebtDao().ownersStartingWith(replaced) }.isEmpty()
+            !export.exists() && runBlocking { database.ownerDao().lastChanges() }.isEmpty()
         }
     }
 

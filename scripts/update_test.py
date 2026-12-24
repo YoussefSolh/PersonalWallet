@@ -36,11 +36,9 @@ def enter_wallet():
 
 def find_wallet_again():
     start()
-    # As long as there is a sign-in screen, it may come once more after the update
-    if look_for("Continue as guest", WALLET)[0] != WALLET:
-        tap("Continue as guest")
-    look_for(WALLET)
+    # Right away: there is nothing to sign in to, and nothing to set up again. The total is on top of Home
     look_for(BALANCE, anywhere=True)
+    look_for(WALLET, scroll=True)
 
 
 def main(old_apk, new_apk):

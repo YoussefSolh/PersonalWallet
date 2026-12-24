@@ -83,7 +83,7 @@ fun IncomeExpenseChart(
     val barColors = MaterialTheme.chartColors
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val baselineColor = MaterialTheme.colorScheme.outline
-    val highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val highlightColor = MaterialTheme.colorScheme.secondaryContainer
     // Axis text is in the theme's text colour: the bars carry the colour, not the words
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val textMeasurer = rememberTextMeasurer(cacheSize = 64)

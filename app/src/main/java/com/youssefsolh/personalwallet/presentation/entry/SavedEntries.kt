@@ -37,6 +37,11 @@ class SavedEntries @Inject constructor() {
 
     /** [notice] has been shown. A newer one stays. */
     fun onShown(notice: SavedEntryNotice) = _notice.update { if (it == notice) null else it }
+
+    /** All data was deleted: there is nothing left to tell about, or to undo. */
+    fun forget() {
+        _notice.value = null
+    }
 }
 
 /** Such as "Saved: Coffee · $3.50 · Cash": what, how much and in which wallet, to notice a slip at once. */

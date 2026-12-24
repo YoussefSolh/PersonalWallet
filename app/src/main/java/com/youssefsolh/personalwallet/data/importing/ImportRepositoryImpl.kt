@@ -1,6 +1,6 @@
 package com.youssefsolh.personalwallet.data.importing
 
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.ImportDao
 import com.youssefsolh.personalwallet.data.local.dao.SavedEntryRow
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -16,10 +16,10 @@ import javax.inject.Singleton
 @Singleton
 class ImportRepositoryImpl @Inject constructor(
     private val dao: ImportDao,
-    private val currentUserProvider: CurrentUserProvider
+    private val owner: DataOwner
 ) : ImportRepository {
 
-    private suspend fun userId() = currentUserProvider.getCurrentUserId()
+    private suspend fun userId() = owner.id()
 
     override suspend fun getEntriesBetween(start: Long, end: Long): List<SavedEntry> =
         dao.getEntriesBetween(userId(), start, end).map { it.toDomain() }

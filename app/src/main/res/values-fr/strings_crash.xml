@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">L\'application s\'est fermée de façon inattendue</string>
+    <string name="crash_notice_text">Voulez-vous envoyer un rapport ?</string>
+    <string name="crash_notice_action">Voir le rapport</string>
+
+    <string name="crash_report_title">Signaler un problème</string>
+    <string name="crash_report_text">Ce rapport aide à trouver la cause. Il indique la version de l\'application et d\'Android, le modèle de votre téléphone, quand le problème s\'est produit et à quel endroit du code de l\'application. Il ne contient rien sur vous ni sur vos données, et il n\'est envoyé que si vous l\'envoyez.</string>
+    <string name="crash_report_whole">Le rapport complet</string>
+    <string name="crash_send_mail">Envoyer par e-mail</string>
+    <string name="crash_share">Partager le rapport</string>
+    <string name="crash_none">Il n\'y a aucun rapport.</string>
+
+    <string name="crash_subject">%1$s : l\'application s\'est fermée de façon inattendue</string>
+
+    <string name="crash_first_text">Cela s\'est produit deux fois juste après son ouverture. Vos données sont toujours sur cet appareil. Ne désinstallez pas l\'application, car cela supprime vos données.</string>
+    <string name="crash_open_app">Ouvrir l\'application</string>
+
+    <string name="crash_send_report">Envoyer un rapport</string>
+</resources>

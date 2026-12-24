@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.DeviceDataCleanerImpl
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
@@ -21,15 +21,12 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.testutil.TestPictures
 import com.youssefsolh.personalwallet.testutil.photoStoreIn
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -55,21 +52,17 @@ class AttachmentRepositoryTest {
 
     private val context: Application = ApplicationProvider.getApplicationContext()
     private val database = Room.inMemoryDatabaseBuilder(context, WalletDatabase::class.java).allowMainThreadQueries().build()
-    private val auth: AuthRepository = mockk {
-        every { getCurrentUser() } returns MutableStateFlow(User(id = "alex", email = "", displayName = null))
-        coEvery { getDeviceGuestId() } returns "guest_1"
-    }
-    private val users = CurrentUserProvider(auth)
-    private val runner = RoomTransactionRunner(database, users)
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+    private val runner = RoomTransactionRunner(database, owner)
     private val folder = File(context.noBackupFilesDir, "photos")
     private val inbox = PictureInbox(context)
     private val photos = repository(PhotoStore(context))
 
-    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
-    private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), users, runner)
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
+    private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), owner, runner)
     private val userData = UserDataRepositoryImpl(
-        database.walletDao(), database.transactionDao(), database.categoryDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao()
+        database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
     )
     private val times = object : BackupTimeStore {
         val restoredAt = MutableStateFlow<Long?>(null)
@@ -82,7 +75,7 @@ class AttachmentRepositoryTest {
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(),
-        userData, mockk(), mockk(), users, runner, times
+        userData, mockk(), mockk(), owner, runner, times
     )
     private val databaseSetAside =
         File(context.getDatabasePath(WalletDatabase.DATABASE_NAME).parentFile, "wallet_database.unreadable-1766000000000")
@@ -91,7 +84,7 @@ class AttachmentRepositoryTest {
     private val picture by lazy { TestPictures.source(TestPictures.jpeg(TestPictures.corners(300, 200))) }
 
     private fun repository(store: PhotoStore, runner: TransactionRunner = this.runner) =
-        AttachmentRepositoryImpl(context, database.attachmentDao(), store, inbox, users, runner)
+        AttachmentRepositoryImpl(context, database.attachmentDao(), store, inbox, owner, runner)
 
     /** What a new start of the app has: nothing is held any more. */
     private fun afterRestart() = repository(PhotoStore(context))
@@ -111,7 +104,7 @@ class AttachmentRepositoryTest {
     fun setUp() = runBlocking {
         CurrencyRepositoryImpl(database.currencyDao(), runner)
             .insertCurrency(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))
-        WalletRepositoryImpl(database.walletDao(), database.currencyDao(), users)
+        WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
             .insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal("10.00"), currency = "USD"))
         transactions.insertTransaction(entry("t"))
     }
@@ -366,15 +359,19 @@ class AttachmentRepositoryTest {
     fun `deleting all data deletes the photos, wherever they are`() = runBlocking {
         add()
         add("a form that is open")
+        coEvery { owner.id() } returns "somebody with nothing but a photo"
+        add("another form")
         databaseSetAside.parentFile?.mkdirs()
         databaseSetAside.writeText("encrypted")
         inbox.prepareShot()
         val cleaner = DeviceDataCleanerImpl(
-            context, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), inbox, photos
+            context, crashNotes = mockk(relaxed = true), userPreferences = mockk(relaxed = true), owner = mockk(relaxed = true),
+            autoBackupScheduler = mockk(relaxed = true), csvExporter = mockk(relaxed = true), reminderNotifier = mockk(relaxed = true),
+            pictureInbox = inbox, attachmentRepository = photos
         )
 
-        userData.deleteAllData("alex")
-        cleaner.forget("alex")
+        userData.deleteEverything()
+        cleaner.forgetEverything()
 
         assertThat(files()).isEmpty()
         assertThat(File(context.cacheDir, "camera").list().orEmpty().toList()).isEmpty()

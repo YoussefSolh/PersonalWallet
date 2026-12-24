@@ -9,12 +9,6 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# --- Google Drive client: fills its model classes by reflection, through @Key fields and
-# --- their generic types. Kept whole, because CI has no Google account to test it with.
--keepattributes Signature,RuntimeVisibleAnnotations,AnnotationDefault
--keep class com.google.api.** { *; }
--dontwarn com.google.api.**
-
 # --- Tink, under the encrypted preferences that hold the database key
 -keepclassmembers class * extends com.google.crypto.tink.shaded.protobuf.GeneratedMessageLite {
     <fields>;
@@ -23,15 +17,8 @@
 # --- Classes the libraries mention but Android does not have or the app does not use
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
--dontwarn javax.naming.**
--dontwarn org.apache.http.**
--dontwarn org.ietf.jgss.**
--dontwarn org.conscrypt.**
--dontwarn org.bouncycastle.**
--dontwarn org.openjsse.**
--dontwarn edu.umd.cs.findbugs.annotations.**
 
-# --- Debug logs name accounts and files, so they are removed from release builds
+# --- Debug logs are left out of release builds
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);

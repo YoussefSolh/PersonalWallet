@@ -110,7 +110,7 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
         const val MIME_TYPE = "application/json"
 
         /** About 60,000 transactions. The same limit for writing, so that no file is written that would not be read. */
-        private const val MAX_BYTES = 30 * 1024 * 1024
+        internal const val MAX_BYTES = 30 * 1024 * 1024
     }
 }
 

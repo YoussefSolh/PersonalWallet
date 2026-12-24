@@ -2,8 +2,8 @@
 """Starts the minified release build on a connected emulator and uses it for a moment.
 
 The shrinker can remove something that is only missed when the app runs, so building the
-release is not enough. This signs in as a guest, creates a wallet, stops the app, starts
-it again and looks for the wallet: that covers dependency injection, navigation, the
+release is not enough. This goes through the first start, creates a wallet, stops the app,
+starts it again and looks for the wallet: that covers dependency injection, navigation, the
 encrypted database and its key.
 
 Usage: python3 scripts/smoke_release.py app/build/outputs/apk/release/app-release.apk
@@ -20,18 +20,20 @@ def main(apk):
         install(apk)
         adb("logcat", "-c")
         start()
-        tap("Continue as guest")
-        tap("Add wallet")
+        tap("Start")
+        # The first wallet, which the first start creates. The wallets are at the end of Home
+        look_for("Cash", scroll=True)
+        tap("Add wallet", scroll=True)
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
         tap("Create wallet")
-        look_for("Pocket")
+        look_for("Pocket", scroll=True)
         print("Created a wallet. Restarting the app.")
 
         close_app()
         start()
-        look_for("Pocket")
+        look_for("Pocket", scroll=True)
         print("The wallet is still there. The release build works.")
         return 0
     except (RuntimeError, subprocess.TimeoutExpired) as error:

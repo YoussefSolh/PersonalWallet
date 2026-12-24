@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Приложение неожиданно закрылось</string>
+    <string name="crash_notice_text">Хотите отправить отчёт?</string>
+    <string name="crash_notice_action">Посмотреть отчёт</string>
+
+    <string name="crash_report_title">Сообщить о проблеме</string>
+    <string name="crash_report_text">Этот отчёт помогает найти причину. В нём указаны версия приложения и версия Android, модель телефона, время и место в коде приложения. В нём нет ничего о вас и ваших данных, и он отправляется, только если вы отправите его сами.</string>
+    <string name="crash_report_whole">Отчёт целиком</string>
+    <string name="crash_send_mail">Отправить по почте</string>
+    <string name="crash_share">Поделиться отчётом</string>
+    <string name="crash_none">Отчётов нет.</string>
+
+    <string name="crash_subject">%1$s: приложение неожиданно закрылось</string>
+
+    <string name="crash_first_text">Это случилось два раза сразу после открытия. Ваши данные всё ещё на этом устройстве. Не удаляйте приложение: вместе с ним удалятся и данные.</string>
+    <string name="crash_open_app">Открыть приложение</string>
+
+    <string name="crash_send_report">Отправить отчёт</string>
+</resources>

@@ -26,6 +26,9 @@ What each version means for the people who use the app. The form follows
   subcategories become main ones.
 - Categories can be searched, and stand in the order of your language with the most used ones first.
 - "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
+- A first screen that suggests the currency of your country. "Start" creates a first wallet, or
+  you restore a backup right there.
+- Google Drive is connected when you want backups there, and can be disconnected again.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
   as spent.
@@ -41,6 +44,13 @@ What each version means for the people who use the app. The form follows
   on, they show no names and no amounts.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
   a backup to a file contains them.
+- Help in the settings: answers to common questions, what is new in each version, and a way to write
+  to the maker of the app.
+- If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
+  itself.
+- The licenses of all open-source software in the app.
+- "Wallpaper colors" in the settings, for Android 12 and later: the app and its widget take their
+  colors from your wallpaper.
 
 ### Changed
 
@@ -60,9 +70,23 @@ What each version means for the people who use the app. The form follows
 - A wallet whose currency has no exchange rate is left out of the total, and the app says so. It
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
+- A look of its own: a new icon, one green, and a card with your balance that is the same in the
+  app and in the widget. The colors no longer come from the wallpaper unless you ask for it.
+- Expenses are orange instead of red. Together with the green of income, people who can't tell red
+  from green see the difference, too.
+- The app opens with one start screen and then shows your data, without spinners in between.
+- Amounts line up under each other in Arabic, too.
+- A small widget writes a long amount in smaller digits, or ends it in "…". Its last digits used to
+  be missing.
+- There is no signing in any more, and no guest mode. Your data belongs to your phone. If you used
+  a Google account, the app goes on with its data and its backups.
+- Data of another account that was used on the phone can be saved to a file or deleted.
+- After "Delete all my data" the app starts from the beginning. If the backups in Google Drive are
+  deleted too, Google gets its permission back.
 
 ### Fixed
 
+- Backups made with the first version of the app get their currencies and starting balances.
 - Settling a debt with a wallet that was deleted names the amount that really comes back.
 
 ## [0.1.2] - 2026-12-24

@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,14 +50,19 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.help.HelpRoute
+import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
+import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
+import com.youssefsolh.personalwallet.presentation.help.rememberContact
 import com.youssefsolh.personalwallet.presentation.planning.MonthStartSetting
+import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 
@@ -71,15 +75,19 @@ class SettingsActions(
     val onOpenBackup: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
+    /** To one of the screens behind About, by its route. */
+    val onOpenAbout: (route: Any) -> Unit = {},
+    /** Null as long as there is no address to write to. */
+    val onContact: (() -> Unit)? = null,
     val onThemeSelected: (ThemeMode) -> Unit = {},
     val onLanguageSelected: (AppLanguage?) -> Unit = {},
     val onAppLockToggled: (enable: Boolean) -> Unit = {},
-    val onSignOut: () -> Unit = {},
     val onDeleteAllData: (alsoDriveBackups: Boolean) -> Unit = {},
+    val onDataDeleted: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
-private enum class SettingsDialog { LANGUAGE, THEME, SIGN_OUT, DELETE_DATA }
+private enum class SettingsDialog { LANGUAGE, THEME, DELETE_DATA }
 
 @Composable
 fun SettingsScreen(
@@ -89,14 +97,15 @@ fun SettingsScreen(
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToImport: () -> Unit,
+    onNavigateToAbout: (route: Any) -> Unit,
     onNavigateToPrivacy: () -> Unit,
-    onSignedOut: () -> Unit,
+    onDataDeleted: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = context as? FragmentActivity
-    val currentOnSignedOut by rememberUpdatedState(onSignedOut)
+    val currentOnDataDeleted by rememberUpdatedState(onDataDeleted)
 
     // Checked again on return: a screen lock may have been set up in the device's settings
     var lockAvailable by remember { mutableStateOf(AppLock.isAvailable(context)) }
@@ -104,8 +113,9 @@ fun SettingsScreen(
         lockAvailable = AppLock.isAvailable(context)
         onPauseOrDispose { }
     }
-    LaunchedEffect(state.isSignedOut) {
-        if (state.isSignedOut) currentOnSignedOut()
+    LaunchedEffect(state.deletion) {
+        // Otherwise the dialog has something left to say first
+        if (state.deletion == DataDeletion.DONE) currentOnDataDeleted()
     }
 
     val turnOnTitle = stringResource(R.string.settings_lock_turn_on)
@@ -123,6 +133,8 @@ fun SettingsScreen(
             onOpenBackup = onNavigateToBackup,
             onOpenImport = onNavigateToImport,
             onOpenPrivacy = onNavigateToPrivacy,
+            onOpenAbout = onNavigateToAbout,
+            onContact = rememberContact(),
             onThemeSelected = viewModel::setThemeMode,
             onLanguageSelected = { AppLanguage.choose(context, it) },
             onAppLockToggled = { enable ->
@@ -139,11 +151,12 @@ fun SettingsScreen(
                     )
                 }
             },
-            onSignOut = viewModel::signOut,
             onDeleteAllData = viewModel::deleteAllData,
+            onDataDeleted = onDataDeleted,
             onMessageShown = viewModel::clearMessage
         ),
-        monthStart = { MonthStartSetting() }
+        monthStart = { MonthStartSetting() },
+        wallpaperColorsRow = { WallpaperColorsRow() }
     )
 }
 
@@ -155,7 +168,8 @@ fun SettingsContent(
     lockAvailable: Boolean,
     actions: SettingsActions,
     language: AppLanguage? = null,
-    monthStart: @Composable () -> Unit = {}
+    monthStart: @Composable () -> Unit = {},
+    wallpaperColorsRow: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
@@ -183,20 +197,6 @@ fun SettingsContent(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            SettingsSection(stringResource(R.string.settings_section_account))
-            SettingsRow(
-                title = stringResource(if (state.isGuest) R.string.settings_guest else R.string.settings_google_account),
-                subtitle = state.accountEmail ?: stringResource(R.string.settings_guest_hint)
-            )
-            SettingsRow(
-                title = stringResource(R.string.settings_sign_out),
-                subtitle = stringResource(
-                    if (state.isGuest) R.string.settings_sign_out_guest_hint else R.string.settings_sign_out_hint
-                ),
-                onClick = { dialog = SettingsDialog.SIGN_OUT }
-            )
-
-            HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_money))
             SettingsRow(
                 title = stringResource(R.string.settings_categories),
@@ -223,6 +223,7 @@ fun SettingsContent(
                 subtitle = stringResource(themeLabel(state.themeMode)),
                 onClick = { dialog = SettingsDialog.THEME }
             )
+            wallpaperColorsRow()
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_lock),
                 subtitle = stringResource(
@@ -247,7 +248,7 @@ fun SettingsContent(
             SettingsRow(
                 title = stringResource(R.string.settings_backup),
                 subtitle = when {
-                    state.autoBackupFailed && !state.isGuest -> stringResource(R.string.settings_backup_auto_failed)
+                    state.autoBackupFailed -> stringResource(R.string.settings_backup_auto_failed)
                     state.lastBackupTimestamp != null ->
                         stringResource(R.string.settings_backup_last, formatDateTime(state.lastBackupTimestamp))
                     else -> stringResource(R.string.settings_backup_none)
@@ -269,9 +270,31 @@ fun SettingsContent(
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_about))
             SettingsRow(
+                title = stringResource(R.string.help_title),
+                subtitle = stringResource(R.string.help_hint),
+                onClick = { actions.onOpenAbout(HelpRoute) }
+            )
+            SettingsRow(
+                title = stringResource(R.string.whats_new_title),
+                subtitle = stringResource(R.string.whats_new_hint),
+                onClick = { actions.onOpenAbout(WhatsNewRoute) }
+            )
+            if (actions.onContact != null) {
+                SettingsRow(
+                    title = stringResource(R.string.contact_title),
+                    subtitle = stringResource(R.string.contact_hint),
+                    onClick = actions.onContact
+                )
+            }
+            SettingsRow(
                 title = stringResource(R.string.settings_privacy),
                 subtitle = stringResource(R.string.settings_privacy_hint),
                 onClick = actions.onOpenPrivacy
+            )
+            SettingsRow(
+                title = stringResource(R.string.open_source_title),
+                subtitle = stringResource(R.string.open_source_hint),
+                onClick = { actions.onOpenAbout(OpenSourceRoute) }
             )
             SettingsRow(
                 title = stringResource(R.string.app_name),
@@ -305,25 +328,18 @@ fun SettingsContent(
             onDismiss = { dialog = null }
         )
 
-        SettingsDialog.SIGN_OUT -> ConfirmDialog(
-            title = stringResource(R.string.sign_out_title),
-            message = stringResource(R.string.sign_out_message),
-            confirmLabel = stringResource(R.string.settings_sign_out),
-            onConfirm = {
-                dialog = null
-                actions.onSignOut()
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.DELETE_DATA -> DeleteDataDialog(
-            state = state,
-            onDelete = actions.onDeleteAllData,
-            onDismiss = {
-                actions.onMessageShown()
-                dialog = null
-            }
-        )
+        SettingsDialog.DELETE_DATA -> if (state.deletion == DataDeletion.DONE_BUT_PERMISSION_LEFT) {
+            PermissionLeftDialog(onClose = actions.onDataDeleted)
+        } else {
+            DeleteDataDialog(
+                state = state,
+                onDelete = actions.onDeleteAllData,
+                onDismiss = {
+                    actions.onMessageShown()
+                    dialog = null
+                }
+            )
+        }
 
         null -> Unit
     }
@@ -383,7 +399,7 @@ internal fun SettingsRow(
 }
 
 @Composable
-private fun SettingsSwitchRow(
+internal fun SettingsSwitchRow(
     title: String,
     subtitle: String,
     checked: Boolean,
@@ -456,7 +472,7 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
     val word = stringResource(R.string.delete_data_word)
     // The English word always works, for keyboards that cannot write the local one
     val confirmed = listOf(word, "DELETE").any { typed.trim().equals(it, ignoreCase = true) } // not UI text
-    val busy = state.isDeletingData || state.isSignedOut
+    val busy = state.isDeletingData || state.deletion != null
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
@@ -467,7 +483,7 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.delete_data_message))
-                if (!state.isGuest) {
+                if (state.isDriveConnected) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -484,6 +500,11 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
                         Checkbox(checked = alsoDrive, onCheckedChange = null, enabled = !busy)
                         Text(stringResource(R.string.delete_data_drive))
                     }
+                    Text(
+                        text = stringResource(R.string.delete_data_permission),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 OutlinedTextField(
                     value = typed,
@@ -518,5 +539,15 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.action_cancel)) }
         }
+    )
+}
+
+/** Everything is deleted. Only taking away the permission for Google Drive is left to the user. */
+@Composable
+private fun PermissionLeftDialog(onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        text = { Text(stringResource(R.string.delete_data_permission_left)) },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_ok)) } }
     )
 }

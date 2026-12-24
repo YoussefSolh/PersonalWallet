@@ -7,9 +7,6 @@ import kotlinx.serialization.Serializable
  * can't be opened without them and nothing is passed around as a formatted string.
  */
 
-@Serializable
-data object LoginRoute
-
 // The four tabs
 @Serializable
 data object HomeRoute

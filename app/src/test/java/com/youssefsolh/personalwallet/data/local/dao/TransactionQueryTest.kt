@@ -4,7 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -31,8 +31,8 @@ class TransactionQueryTest {
         WalletDatabase::class.java
     ).allowMainThreadQueries().build()
 
-    private val users: CurrentUserProvider = mockk { coEvery { getCurrentUserId() } returns "alex" }
-    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
 
     @After
     fun close() = database.close()

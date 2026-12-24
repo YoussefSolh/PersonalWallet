@@ -1,0 +1,12 @@
+This app is under the GNU General Public License, version 3, which stands below. The name and the
+icon of the app are not covered by it: a changed version needs a name and an icon of its own.
+
+The app uses Google's client library for Play services, which is not free software. So that the app
+can still be shared together with it, this applies as well:
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with the Google Play
+services client library (or a modified version of that library), containing parts covered by the
+terms of the Android Software Development Kit License Agreement, the licensors of this Program
+grant you additional permission to convey the resulting work.

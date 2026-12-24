@@ -3,7 +3,7 @@ package com.youssefsolh.personalwallet.data.repository
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -11,21 +11,17 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -45,17 +41,12 @@ class RoomPlanningTest {
         WalletDatabase::class.java
     ).allowMainThreadQueries().build()
 
-    private val session = MutableStateFlow<User?>(User(id = "alex", email = "", displayName = null))
-    private val auth: AuthRepository = mockk {
-        every { getCurrentUser() } returns session
-        coEvery { getDeviceGuestId() } returns "guest_1"
-    }
-    private val users = CurrentUserProvider(auth)
-    private val runner = RoomTransactionRunner(database, users)
-    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), users)
-    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+    private val runner = RoomTransactionRunner(database, owner)
+    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
-    private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), users)
+    private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), owner)
 
     private fun addTransaction() = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
 
@@ -136,7 +127,7 @@ class RoomPlanningTest {
         suspend fun found() = transactions.getEnteredBetween(1_000, 1_999).map { it.id }
         assertThat(found()).containsExactly("dated", "typed in")
 
-        session.value = User(id = "somebody else", email = "", displayName = null)
+        coEvery { owner.id() } returns "somebody else"
         assertThat(found()).isEmpty()
     }
 
