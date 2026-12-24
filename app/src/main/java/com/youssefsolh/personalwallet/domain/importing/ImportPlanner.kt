@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.util.cutTo
 import java.math.BigDecimal
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Works out what importing [content] would do to the wallets and categories in [surroundings].
@@ -57,7 +58,9 @@ class ImportPlanner(
         walletsById.values.filter { !reading.isCurrencyKnown || it.currency == file.currency }
     }
     private val walletSuggestions: Map<FileWallet, WalletChoice?> = fileWallets.keys.associateWith(::suggestWallet)
-    private val categorySuggestions = HashMap<CategoryUse, CategoryChoice>()
+
+    /** Two plans may be made at the same time: one with a choice, and one for a choice the user only thinks about. */
+    private val categorySuggestions = ConcurrentHashMap<CategoryUse, CategoryChoice>()
 
     /** The categories of the app that an entry can go into. */
     val selectableCategories: List<Category> get() = matcher.categories.values.toList()
