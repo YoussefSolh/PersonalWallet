@@ -160,11 +160,12 @@ class DocumentFolder(
             null
         }
 
+        /** One that is gone already is no failure. It is reported in many ways, so it is looked for. */
         fun delete(file: Uri) {
             try {
                 DocumentsContract.deleteDocument(resolver, file)
-            } catch (e: FileNotFoundException) {
-                // It is gone already
+            } catch (e: Exception) {
+                if (runCatching { nameOf(file) }.getOrNull() != null) throw e
             }
             moved()
         }

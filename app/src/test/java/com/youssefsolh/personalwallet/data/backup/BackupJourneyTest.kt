@@ -217,12 +217,12 @@ class BackupJourneyTest {
     }
 
     @Test
-    fun `an app whose database does not open leaves every backup alone`() = runBlocking {
+    fun `an app that can't read its database leaves every backup alone`() = runBlocking {
         val old = oldPhone()
         old.backUp()
         val before = card.names
         old.now += DAY
-        old.database.close()
+        old.database.openHelper.writableDatabase.execSQL("DROP TABLE wallets")
         assertThat(old.backUp()).isEqualTo(Outcome.FAILED)
         assertThat(card.names).isEqualTo(before)
     }

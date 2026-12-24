@@ -53,22 +53,23 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
             // The app of a cloud service may send a file on only after it was closed, and by its first name. A new name
             // in the meantime could leave an empty file there. So such a file has its own name from the beginning, and
             // the length in it says whether all of it has arrived
-            if (folder.isOnDevice) addUnderAnotherName(name, content)
-            checkNotNull(toBackup(find(name) ?: addAtOnce(name, type, content)))
+            val added = if (folder.isOnDevice) addUnderAnotherName(name, content) ?: find(name) else null
+            checkNotNull(toBackup(added ?: addAtOnce(name, type, content)))
         }
     }
 
-    /** The backup gets its name when it is known to be right. When the folder can't rename, nothing is left of this. */
-    private fun DocumentFolder.Access.addUnderAnotherName(name: FolderBackupName, content: ByteArray) {
+    /** The backup gets its name when it is known to be right. Null when the folder can't rename; then nothing is left of it. */
+    private fun DocumentFolder.Access.addUnderAnotherName(name: FolderBackupName, content: ByteArray): FolderEntry? {
         val file = create(name.unfinished, DocumentFolder.UNKNOWN_TYPE)
-        var isRenamed = false
+        var renamed: Uri? = null
         try {
             write(file, content)
             compare(file, content)
-            isRenamed = rename(file, name.toString()) != null
+            renamed = rename(file, name.toString())
         } finally {
-            if (!isRenamed) tryToDelete(file)
+            if (renamed == null) tryToDelete(file)
         }
+        return renamed?.let { entryOf(it, name) }
     }
 
     private suspend fun DocumentFolder.Access.addAtOnce(name: FolderBackupName, type: String, content: ByteArray): FolderEntry {
@@ -79,12 +80,14 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
             compare(file, content)
             if (nameOf(file) != name.toString()) throw DomainException(DomainError.FOLDER_NOT_USABLE, "The folder gives files other names")
             isAdded = true
-            // Not asked for the length: an app that is still sending the file may call it empty
-            return FolderEntry(file, name.toString(), name.length, isFolder = false)
+            return entryOf(file, name)
         } finally {
             if (!isAdded) tryToDelete(file)
         }
     }
+
+    /** For a file that was just read back. The folder is not asked for its length: an app that is still sending it may call it empty. */
+    private fun entryOf(file: Uri, name: FolderBackupName) = FolderEntry(file, name.toString(), name.length, isFolder = false)
 
     private suspend fun DocumentFolder.Access.find(name: FolderBackupName): FolderEntry? =
         entries().find { it.name == name.toString() && (it.size == null || it.size == name.length) }

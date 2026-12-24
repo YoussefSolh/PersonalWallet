@@ -105,7 +105,7 @@ class BackupFolderTest {
     @Test
     fun `without the permission nothing is even tried`() = runBlocking {
         folder().choose(card.tree)
-        resolver.persistedUriPermissions.forEach { resolver.releasePersistableUriPermission(it.uri, READ_AND_WRITE) }
+        allowed.forEach { resolver.releasePersistableUriPermission(it, READ_AND_WRITE) }
         card.before = { throw AssertionError("The folder must not be asked") }
         assertThat(runCatching { folder().storage() }.error()).isEqualTo(DomainError.FOLDER_NOT_ALLOWED)
     }
