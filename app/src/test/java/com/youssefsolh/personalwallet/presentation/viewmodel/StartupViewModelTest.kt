@@ -14,8 +14,11 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.repository.DeletionNote
+import com.youssefsolh.personalwallet.domain.repository.UnfinishedDeletion
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.FirstContent
@@ -66,11 +69,15 @@ class StartupViewModelTest {
     private val opener: DatabaseOpener = mockk(relaxed = true)
     private val crashNotes: CrashNotes = mockk(relaxed = true)
     private val photos: AttachmentRepository = mockk(relaxed = true)
+    private val deletion: DeleteAllUserDataUseCase = mockk()
+    private val note: DeletionNote = mockk()
 
     @Before
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { database.get() } returns mockk(relaxed = true)
+        coEvery { note.read() } returns null
+        coEvery { deletion.finish() } returns Result.success(Unit)
         coEvery { owner.id() } returns "guest_1"
         coEvery { setUp.isNeeded() } returns false
         coEvery { addDue(any()) } returns Result.success(0)
@@ -89,7 +96,7 @@ class StartupViewModelTest {
 
     /** By default nothing waits for a first screen, because there is none here. */
     private fun start(firstContent: FirstContent = FirstContent(longestWait = 0, pause = 0)): StartupViewModel {
-        val viewModel = StartupViewModel(database, owner, setUp, opener, crashNotes) {
+        val viewModel = StartupViewModel(database, owner, setUp, opener, crashNotes, note, { deletion }) {
             StartupChores(
                 addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores, mockk(relaxed = true), photos, opener,
                 firstContent
@@ -111,6 +118,28 @@ class StartupViewModelTest {
             owner.id()
             setUp.isNeeded()
         }
+    }
+
+    /** Before anybody asks whose data there is: they would hear of some that is to go. */
+    @Test
+    fun `a deletion of all data that was cut short is finished before any screen is shown`() {
+        coEvery { note.read() } returns UnfinishedDeletion(givesBackPermission = false)
+        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
+        coVerifyOrder {
+            database.get()
+            deletion.finish()
+            owner.id()
+            setUp.isNeeded()
+        }
+
+        coEvery { deletion.finish() } returns Result.failure(IOException("No space left on device"))
+        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
+    }
+
+    @Test
+    fun `without such a note there is nothing to finish, and nothing is made for it`() {
+        start()
+        coVerify(exactly = 0) { deletion.finish() }
     }
 
     @Test

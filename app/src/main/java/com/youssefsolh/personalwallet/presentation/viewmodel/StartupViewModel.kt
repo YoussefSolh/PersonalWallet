@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.domain.repository.DeletionNote
+import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,6 +47,8 @@ class StartupViewModel @Inject constructor(
     private val setUpUseCase: SetUpUseCase,
     private val databaseOpener: DatabaseOpener,
     private val crashNotes: CrashNotes,
+    private val deletionNote: DeletionNote,
+    private val deleteAllUserData: Lazy<DeleteAllUserDataUseCase>,
     // Lazy, because it needs half of the app, and all that would be made before the first screen
     private val chores: Lazy<StartupChores>
 ) : ViewModel() {
@@ -78,6 +82,10 @@ class StartupViewModel @Inject constructor(
                     prepare()
                     // Runs the migrations as well
                     database.get().openHelper.writableDatabase
+                    // The app may have been closed in the middle of it. Nobody should see what is left
+                    if (deletionNote.read() != null) {
+                        deleteAllUserData.get().finish().onFailure { Log.w(TAG, "Deleting all data could not be finished", it) }
+                    }
                 }
                 owner.id()
                 StartupState.Ready(needsSetUp = setUpUseCase.isNeeded())
