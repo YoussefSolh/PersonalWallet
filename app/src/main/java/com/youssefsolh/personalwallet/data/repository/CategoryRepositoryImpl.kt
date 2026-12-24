@@ -63,9 +63,4 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun makeSubcategoriesMain(parentId: String) {
         categoryDao.makeSubcategoriesMain(parentId, owner.id())
     }
-
-    override suspend fun getDefaultCategories(): List<Category> {
-        val userId = owner.id()
-        return categoryDao.getDefaultCategories(userId).map { it.toDomain() }
-    }
 }

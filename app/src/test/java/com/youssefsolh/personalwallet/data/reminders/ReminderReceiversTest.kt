@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.testutil.eventually
 import dagger.hilt.internal.GeneratedComponent
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -49,7 +50,7 @@ class ReminderReceiversTest {
 
             app.sendBroadcast(Intent(action))
             shadowOf(Looper.getMainLooper()).idle()
-            coVerify(timeout = 5_000, exactly = index + 1) { app.planner.plan(any()) }
+            eventually { coVerify(exactly = index + 1) { app.planner.plan(any()) } }
         }
     }
 
@@ -72,10 +73,10 @@ class ReminderReceiversTest {
         assertThat(taps.toSet()).hasSize(4)
         taps.forEach { it.send() }
         shadowOf(Looper.getMainLooper()).idle()
-        coVerify(timeout = 5_000, exactly = 1) { app.answers.answer(ReminderAction.ADD, "power", 3, any()) }
-        coVerify(timeout = 5_000, exactly = 1) { app.answers.answer(ReminderAction.LATER, "power", 3, any()) }
-        coVerify(timeout = 5_000, exactly = 1) { app.answers.answer(ReminderAction.ADD, "rent", 3, any()) }
-        coVerify(timeout = 5_000, exactly = 1) { app.answers.answer(ReminderAction.ADD, "rent", 4, any()) }
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.ADD, "power", 3, any()) } }
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.LATER, "power", 3, any()) } }
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.ADD, "rent", 3, any()) } }
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.ADD, "rent", 4, any()) } }
     }
 
     private fun worker(run: String, attempt: Int = 0, ruleId: String? = null, index: Int = -1): ReminderWorker {

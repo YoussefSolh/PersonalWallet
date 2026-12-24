@@ -111,9 +111,6 @@ class InMemoryWalletStore {
         override suspend fun getTransactionById(id: String): Transaction? = transactions[id]?.takeIf { !it.isDeleted }
         override suspend fun insertTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun updateTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
-        override suspend fun deleteTransaction(id: String) {
-            transactions[id]?.let { transactions[id] = it.copy(isDeleted = true) }
-        }
         override suspend fun getDebtTransactions(): Flow<List<Transaction>> =
             flowOf(active().filter { it.isDebt && !it.debtSettled })
         override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {

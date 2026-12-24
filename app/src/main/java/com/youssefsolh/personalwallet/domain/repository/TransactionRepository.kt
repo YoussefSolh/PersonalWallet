@@ -19,7 +19,6 @@ interface TransactionRepository {
     suspend fun getTransactionById(id: String): Transaction?
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
-    suspend fun deleteTransaction(id: String)
     suspend fun getDebtTransactions(): Flow<List<Transaction>>
     suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String)
 
