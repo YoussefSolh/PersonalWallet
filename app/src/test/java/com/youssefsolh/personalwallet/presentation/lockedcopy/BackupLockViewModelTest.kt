@@ -53,6 +53,7 @@ class BackupLockViewModelTest {
         open()
         viewModel.choose(good.toCharArray(), good.toCharArray())
         assertThat(state.isBusy).isTrue()
+        assertThat(state.isChecking).isFalse()
         advanceUntilIdle()
 
         assertThat(lock.password).isEqualTo(good)
@@ -115,7 +116,9 @@ class BackupLockViewModelTest {
         lock.turnOn(good.toCharArray())
         open()
         viewModel.check("my dog eats red socks".toCharArray())
+        assertThat(state.isChecking).isTrue()
         advanceUntilIdle()
+        assertThat(state.isChecking).isFalse()
         assertThat(state.wasRight).isFalse()
 
         viewModel.onTyping()

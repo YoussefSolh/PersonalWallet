@@ -60,7 +60,7 @@ class BackupLockViewModel @Inject constructor(private val lock: BackupLockContro
     }
 
     /** Whether the user still knows it. When the phone had lost the key, the right password also brings that back. */
-    fun check(password: CharArray) = run(R.string.error_generic, password) {
+    fun check(password: CharArray) = run(R.string.error_generic, password, isCheck = true) {
         val isRight = lock.confirm(password)
         _uiState.update { it.copy(wasRight = isRight) }
     }
@@ -78,9 +78,14 @@ class BackupLockViewModel @Inject constructor(private val lock: BackupLockContro
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
-    private fun run(@StringRes failure: Int, password: CharArray = CharArray(0), work: suspend () -> Unit) {
+    private fun run(
+        @StringRes failure: Int,
+        password: CharArray = CharArray(0),
+        isCheck: Boolean = false,
+        work: suspend () -> Unit
+    ) {
         if (_uiState.value.isBusy) return password.fill(WIPED)
-        _uiState.update { it.copy(isBusy = true, problem = null, wasRight = null) }
+        _uiState.update { it.copy(isBusy = true, isChecking = isCheck, problem = null, wasRight = null) }
         viewModelScope.launch {
             try {
                 resultOf { work() }.onFailure { e ->
@@ -89,7 +94,7 @@ class BackupLockViewModel @Inject constructor(private val lock: BackupLockContro
                 }
             } finally {
                 password.fill(WIPED)
-                _uiState.update { it.copy(isBusy = false) }
+                _uiState.update { it.copy(isBusy = false, isChecking = false) }
             }
         }
     }
@@ -107,6 +112,8 @@ data class BackupLockUiState(
     val isChoosing: Boolean = false,
     /** Making a key from a password, or trying one, takes a moment. */
     val isBusy: Boolean = false,
+    /** What takes the moment is trying the password there is. */
+    val isChecking: Boolean = false,
     /** What is wrong with the new password. */
     val problem: PasswordProblem? = null,
     /** Whether the password that was tried last is the right one. */
