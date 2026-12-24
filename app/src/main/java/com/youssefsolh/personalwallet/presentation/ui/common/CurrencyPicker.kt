@@ -122,7 +122,8 @@ fun CurrencyPicker(
 
 /**
  * A screen for choosing one of all [currencies]. Most people need one of those [inApp] or [nearby],
- * which are at the top; for any other there is a search field, with the keyboard open.
+ * which are at the top; for any other there is a search field, with the keyboard open unless it
+ * would leave no room for the list.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,13 +141,15 @@ fun CurrencyPickerContent(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    val isLow = isWindowLow()
+    LaunchedEffect(Unit) { if (!isLow) focus.requestFocus() }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.currency_select)) },
-                navigationIcon = { BackButton(onNavigateBack) }
+                navigationIcon = { BackButton(onNavigateBack) },
+                expandedHeight = formBarHeight()
             )
         }
     ) { padding ->

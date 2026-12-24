@@ -296,7 +296,7 @@ private fun EntryForm(
                 icon = Icons.Default.AccountBalanceWallet,
                 title = stringResource(R.string.entry_no_wallet_title),
                 message = stringResource(R.string.entry_no_wallet_message),
-                modifier = Modifier.padding(padding),
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()),
                 action = { Button(onClick = onAddWallet) { Text(stringResource(R.string.add_wallet_title)) } }
             )
 

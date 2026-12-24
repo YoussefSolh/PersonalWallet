@@ -73,7 +73,7 @@ abstract class ScreenPictures {
         }
     }
 
-    private fun draw(name: String, themeMode: ThemeMode, content: @Composable () -> Unit) {
+    protected fun draw(name: String, themeMode: ThemeMode, content: @Composable () -> Unit) {
         captureRoboImage(filePath = "src/test/screenshots/$name.png", roborazziOptions = EXACT) {
             PersonalWalletTheme(themeMode = themeMode, dynamicColor = false) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

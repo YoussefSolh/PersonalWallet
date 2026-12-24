@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
@@ -105,7 +107,7 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
                 icon = Icons.Default.Savings,
                 title = stringResource(R.string.budgets_empty_title),
                 message = stringResource(R.string.budgets_none_message),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
             )
 
             else -> PageList(
