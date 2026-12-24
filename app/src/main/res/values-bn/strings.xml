@@ -503,11 +503,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">আপনি পাবেন</string>
     <string name="debts_total_you_owe">আপনি দেবেন</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">মেটানো %1$dটি ধার দেখুন</item>
-        <item quantity="other">মেটানো %1$dটি ধার দেখুন</item>
-    </plurals>
-    <string name="debts_hide_settled">মেটানো ধার লুকান</string>
     <string name="debt_owes_you">আপনি পাবেন</string>
     <string name="debt_you_owe">আপনি দেবেন</string>
     <string name="debt_settled">মেটানো হয়েছে</string>
@@ -538,8 +533,6 @@
     <string name="debt_payment_saved">পরিশোধ রেকর্ড হয়েছে</string>
     <string name="debt_payment_failed">পরিশোধ রেকর্ড করা যায়নি।</string>
     <string name="cd_debt_payment_delete">%2$s-এর %1$s পরিশোধ মুছুন</string>
-    <string name="debt_payment_delete_title">এই পরিশোধ মুছবেন?</string>
-    <string name="debt_payment_delete_message">ধারের বাকি পরিমাণ আবার বাড়বে এবং ওয়ালেটের ব্যালেন্স ঠিক করা হবে।</string>
     <string name="debt_payment_deleted">পরিশোধ মোছা হয়েছে</string>
     <string name="debt_payment_delete_failed">পরিশোধটি মোছা যায়নি।</string>
     <string name="error_person_required">নাম লিখুন।</string>

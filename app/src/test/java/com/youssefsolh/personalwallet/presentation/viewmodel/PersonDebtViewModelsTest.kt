@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeletedPayment
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
@@ -96,12 +97,31 @@ class PersonDebtViewModelsTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertThat(state.owedToUser).isEqualTo(BigDecimal("90.00"))
-        assertThat(state.owedByUser).isEqualTo(BigDecimal("70.00"))
-        assertThat(state.convertedTo).isEqualTo("USD")
-        assertThat(state.open.first().item.debt.id).isEqualTo("eva")
+        assertThat(state.total.owedToUser).isEqualTo(BigDecimal("90.00"))
+        assertThat(state.total.owedByUser).isEqualTo(BigDecimal("70.00"))
+        assertThat(state.total.convertedTo).isEqualTo("USD")
+        assertThat(state.open.first().person.name).isEqualTo("eva")
         assertThat(state.open.first().isOverdue).isTrue()
-        assertThat(state.settled.map { it.item.debt.id }).containsExactly("done")
+        assertThat(state.settled.map { it.person.name }).containsExactly("done")
+    }
+
+    @Test
+    fun `whoever has several debts is there once, with the difference`() = runTest(testDispatcher) {
+        fun with(person: String, item: PersonDebtWithPayments) = item.copy(debt = item.debt.copy(person = person))
+        debts.value = listOf(
+            with("Sam", debt("a", "60.00")),
+            with("sam ", debt("b", "20.00", direction = DebtDirection.BORROWED)),
+            with("SAM", debt("c", "5.00", paid = "5.00")),
+            with("Samira", debt("d", "1.00", paid = "1.00"))
+        )
+        val viewModel = PersonDebtsViewModel(repository, currencyRepository)
+        advanceUntilIdle()
+
+        val sam = viewModel.uiState.value.open.single()
+        assertThat(sam.person.debts).hasSize(3)
+        assertThat(sam.total.difference).isEqualTo(BigDecimal("40.00"))
+        // Somebody is settled only when nothing is open with them
+        assertThat(viewModel.uiState.value.settled.map { it.person.name }).containsExactly("Samira")
     }
 
     private fun payingViewModel() = PersonDebtViewModel(repository, currencyRepository, getWallets, useCase)
@@ -196,6 +216,34 @@ class PersonDebtViewModelsTest {
     }
 
     @Test
+    fun `the form knows the people there are debts with, and starts with one of them if asked to`() = runTest(testDispatcher) {
+        debts.value = listOf(debt("Sam", paid = "60.00"), debt("Eva"), debt("sam"))
+        coEvery { useCase.add(any(), any()) } returns Result.success(Unit)
+        val viewModel = formViewModel()
+        viewModel.start(null, person = "Eva")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.person).isEqualTo("Eva")
+        assertThat(viewModel.uiState.value.knownPeople).hasSize(2)
+        assertThat(viewModel.uiState.value.knownPeople).contains("Eva")
+
+        viewModel.onAmountChanged("5")
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { useCase.add(match { it.person == "Eva" }, any()) }
+    }
+
+    @Test
+    fun `without the names of others the form works as well`() = runTest(testDispatcher) {
+        coEvery { repository.getAll() } throws IllegalStateException("closed")
+        val viewModel = formViewModel()
+        viewModel.start(null)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.loadError).isNull()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.knownPeople).isEmpty()
+    }
+
+    @Test
     fun `a debt needs a name and an amount`() = runTest(testDispatcher) {
         val viewModel = formViewModel()
         viewModel.start(null)
@@ -233,8 +281,10 @@ class PersonDebtViewModelsTest {
     }
 
     @Test
-    fun `a payment can be deleted`() = runTest(testDispatcher) {
-        coEvery { useCase.deletePayment("sam", "p") } returns Result.success(Unit)
+    fun `a payment can be deleted, and brought back`() = runTest(testDispatcher) {
+        val deleted = DeletedPayment(debt("sam", paid = "10.00").payments.single())
+        coEvery { useCase.deletePayment("sam", "p") } returns Result.success(deleted)
+        coEvery { useCase.restorePayment(deleted) } returns Result.success(Unit)
         debts.value = listOf(debt("sam", paid = "10.00"))
         val viewModel = payingViewModel()
         viewModel.start("sam")
@@ -244,6 +294,26 @@ class PersonDebtViewModelsTest {
 
         coVerify(exactly = 1) { useCase.deletePayment("sam", "p") }
         assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+        assertThat(viewModel.uiState.value.undoable).isEqualTo(deleted)
+
+        viewModel.restorePayment(deleted)
+        viewModel.clearMessage()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { useCase.restorePayment(deleted) }
+        assertThat(viewModel.uiState.value.message).isNull()
+        assertThat(viewModel.uiState.value.undoable).isNull()
+    }
+
+    @Test
+    fun `a payment that was gone already can't be brought back`() = runTest(testDispatcher) {
+        coEvery { useCase.deletePayment("sam", "p") } returns Result.success(null)
+        val viewModel = payingViewModel()
+        viewModel.start("sam")
+        advanceUntilIdle()
+        viewModel.deletePayment("p")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+        assertThat(viewModel.uiState.value.undoable).isNull()
     }
 
     @Test
@@ -255,10 +325,10 @@ class PersonDebtViewModelsTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertThat(state.owedToUser).isEqualTo(BigDecimal("60.00"))
-        assertThat(state.withoutRate).containsExactly("XYZ")
-        assertThat(state.convertedTo).isNull()
-        assertThat(state.open.map { it.unit.symbol }).containsExactly("$", "X")
+        assertThat(state.total.owedToUser).isEqualTo(BigDecimal("60.00"))
+        assertThat(state.total.withoutRate).containsExactly("XYZ")
+        assertThat(state.total.convertedTo).isNull()
+        assertThat(state.open.map { it.total.unit.symbol }).containsExactly("$", "X")
     }
 
     @Test

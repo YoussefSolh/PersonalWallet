@@ -11,7 +11,7 @@
     <string name="backup_place_folder">“%1$s” ফোল্ডারে</string>
     <string name="backup_place_some_folder">একটি ফোল্ডারে</string>
     <string name="backup_place_drive">Google Drive-এ</string>
-    <string name="backup_health_complete">এরপর আর কিছু বদলায়নি।</string>
+    <string name="backup_health_complete">আপনি যা লিখেছেন, তার সবই এতে আছে।</string>
     <string name="backup_health_changed">এরপর আপনি যা লিখেছেন, তা এতে নেই।</string>
     <string name="backup_health_changed_automatic">এরপর আপনি যা লিখেছেন, তা পরের ব্যাকআপে থাকবে।</string>
     <string name="backup_health_none">এখনও কোনো ব্যাকআপ নেই।</string>

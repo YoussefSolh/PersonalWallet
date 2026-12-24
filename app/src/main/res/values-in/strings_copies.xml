@@ -11,7 +11,7 @@
     <string name="backup_place_folder">di folder “%1$s”</string>
     <string name="backup_place_some_folder">di sebuah folder</string>
     <string name="backup_place_drive">di Google Drive</string>
-    <string name="backup_health_complete">Sejak itu tidak ada yang berubah.</string>
+    <string name="backup_health_complete">Semua yang Anda masukkan ada di dalamnya.</string>
     <string name="backup_health_changed">Yang Anda masukkan sejak itu belum ada di dalamnya.</string>
     <string name="backup_health_changed_automatic">Yang Anda masukkan sejak itu akan masuk ke cadangan berikutnya.</string>
     <string name="backup_health_none">Belum ada cadangan.</string>

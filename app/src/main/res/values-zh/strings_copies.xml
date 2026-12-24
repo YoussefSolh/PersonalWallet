@@ -11,7 +11,7 @@
     <string name="backup_place_folder">保存在文件夹“%1$s”中</string>
     <string name="backup_place_some_folder">保存在文件夹中</string>
     <string name="backup_place_drive">保存在 Google 云端硬盘中</string>
-    <string name="backup_health_complete">此后没有任何变化。</string>
+    <string name="backup_health_complete">其中包含你输入的所有内容。</string>
     <string name="backup_health_changed">此后输入的内容不在其中。</string>
     <string name="backup_health_changed_automatic">此后输入的内容会包含在下一次备份中。</string>
     <string name="backup_health_none">还没有备份。</string>

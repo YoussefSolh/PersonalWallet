@@ -505,12 +505,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Devem a você</string>
     <string name="debts_total_you_owe">Você deve</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Mostrar %1$d dívida quitada</item>
-        <item quantity="many">Mostrar %1$d dívidas quitadas</item>
-        <item quantity="other">Mostrar %1$d dívidas quitadas</item>
-    </plurals>
-    <string name="debts_hide_settled">Ocultar dívidas quitadas</string>
     <string name="debt_owes_you">Deve a você</string>
     <string name="debt_you_owe">Você deve</string>
     <string name="debt_settled">Quitada</string>
@@ -541,8 +535,6 @@
     <string name="debt_payment_saved">Pagamento registrado</string>
     <string name="debt_payment_failed">Não foi possível registrar o pagamento.</string>
     <string name="cd_debt_payment_delete">Apagar pagamento de %1$s feito em %2$s</string>
-    <string name="debt_payment_delete_title">Apagar este pagamento?</string>
-    <string name="debt_payment_delete_message">O valor da dívida volta a subir, e o saldo da carteira é corrigido.</string>
     <string name="debt_payment_deleted">Pagamento apagado</string>
     <string name="debt_payment_delete_failed">Não foi possível apagar o pagamento.</string>
     <string name="error_person_required">Digite um nome.</string>

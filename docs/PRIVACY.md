@@ -137,6 +137,15 @@ password can read your records and look at your photos.
 When you share a photo, it goes to the app you choose in the share sheet, and to nobody else.
 The app does not store a readable copy of it for that.
 
+## Sending a summary of debts
+
+When you send somebody a summary of the debts between you, it goes to the app you choose in the
+share sheet, and to nobody else. You see all of it before. It holds the name you typed for that
+person and the debts with their dates, amounts and payments, and also your descriptions and the
+settled debts unless you leave them out. Nothing about your wallets, your categories or your debts
+with other people is in it. A text is handed over directly. For a picture the app makes a file in its
+own storage, which is kept for a day. After that it is deleted the next time the app is opened.
+
 ## Home-screen widget
 
 If you place the widget, your total balance is visible on the home screen to anyone who holds
@@ -163,9 +172,9 @@ Google Drive or in a file.
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
   wallets, savings goals, transactions, debts, photos, budgets, recurring transactions, custom
-  categories, currencies, data replaced by a restore, data of other accounts, exported files,
-  databases that could not be opened, the key for locked backups, and the settings except for
-  theme, language and app lock.
+  categories, currencies, data replaced by a restore, data of other accounts, exported files and
+  pictures of summaries, databases that could not be opened, the key for locked backups, and the
+  settings except for theme, language and app lock.
   If you tick the option, it first deletes your Google Drive backups and the photos there, those of
   your other devices included, and then gives the app's permission back to Google.
 - **Backups in a folder stay**, because only you can tell what else needs them. The app forgets the

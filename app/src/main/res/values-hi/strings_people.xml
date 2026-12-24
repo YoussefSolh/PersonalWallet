@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="one">%1$d उधार बाकी</item>
+        <item quantity="other">%1$d उधार बाकी</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">हिसाब बराबर</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">%1$s के बिना</string>
+    <plurals name="people_show_settled">
+        <item quantity="one">जिनके साथ कुछ बाकी नहीं, ऐसे %1$d व्यक्ति को दिखाएँ</item>
+        <item quantity="other">जिनके साथ कुछ बाकी नहीं, ऐसे %1$d लोगों को दिखाएँ</item>
+    </plurals>
+    <string name="people_hide_settled">जिनके साथ कुछ बाकी नहीं, उन्हें छिपाएँ</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">यह नाम चुनने</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">%1$s के साथ सभी उधार</string>
+    <string name="person_difference_owes_you">अंतर: आपको मिलने हैं</string>
+    <string name="person_difference_you_owe">अंतर: आपको देने हैं</string>
+    <string name="person_nothing_open">कुछ बाकी नहीं</string>
+    <string name="person_open_title">बाकी</string>
+    <string name="person_settled_title">चुकता</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="one">पहले का %1$d भुगतान</item>
+        <item quantity="other">पहले के %1$d भुगतान</item>
+    </plurals>
+    <string name="person_gone_title">%1$s के साथ कोई उधार नहीं</string>
+    <string name="person_gone_message">अब से आप जो उधार देंगे या लेंगे, वह यहाँ दिखेगा।</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">नाम ठीक करें</string>
+    <string name="person_rename_message">इस व्यक्ति के साथ सभी उधारों में नाम बदल जाएगा।</string>
+    <string name="person_join_title">दोनों को एक करें?</string>
+    <string name="person_join_message">%1$s के साथ पहले से उधार मौजूद हैं। अगर यह वही व्यक्ति है, तो सभी उधार एक ही पेज पर होंगे। बाद में इन्हें अलग नहीं किया जा सकता।</string>
+    <string name="person_join">एक करें</string>
+    <string name="person_renamed">नाम ठीक हो गया</string>
+    <string name="person_rename_failed">नाम नहीं बदला जा सका।</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">क्या चुकाया जा रहा है?</string>
+    <string name="person_payment_open">बाकी: %1$s</string>
+    <string name="error_person_payment_too_large">यह रकम बाकी %1$s से ज़्यादा है।</string>
+    <string name="person_payment_preview">इससे क्या चुकता होगा</string>
+    <string name="person_payment_order">जिसकी चुकाने की तारीख पहले है, वह पहले चुकता होगा।</string>
+    <string name="person_payment_left">%1$s बाकी रहेंगे</string>
+    <string name="person_payment_undo_failed">भुगतान वापस नहीं लिया जा सका।</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+    <string name="debt_payment_restore_failed">डिलीट किया गया भुगतान वापस नहीं लाया जा सका।</string>
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">हिसाब बराबर करें</string>
+    <string name="settle_up_message">दोनों तरफ़ का उधार आपस में घट जाता है। सिर्फ़ अंतर चुकाना होता है।</string>
+    <string name="settle_up_difference">अंतर</string>
+    <string name="settle_up_person_pays">%1$s से आपको %2$s मिलेंगे।</string>
+    <string name="settle_up_you_pay">आपको %1$s को %2$s देने हैं।</string>
+    <string name="settle_up_even">दोनों का उधार बराबर है, इसलिए किसी को कुछ नहीं देना है।</string>
+    <string name="settle_up_done">हिसाब बराबर हो गया</string>
+    <string name="settle_up_failed">हिसाब बराबर नहीं हो सका।</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">हिसाब भेजें</string>
+    <string name="statement_title">%1$s के लिए हिसाब</string>
+    <string name="statement_message">सिर्फ़ यही भेजा जाएगा। इसमें आपके वॉलेट या दूसरे लोगों के साथ आपके उधार नहीं हैं।</string>
+    <string name="statement_as_text">टेक्स्ट</string>
+    <string name="statement_as_picture">तस्वीर</string>
+    <string name="statement_with_settled">चुकता उधार</string>
+    <string name="statement_with_settled_hint">जो पूरा चुकाया जा चुका है, वह भी दिखाएँ</string>
+    <string name="statement_with_descriptions">विवरण</string>
+    <string name="statement_with_descriptions_hint">हर उधार के बारे में आपने जो लिखा है</string>
+    <string name="statement_share">भेजें</string>
+    <string name="statement_picture_failed">तस्वीर नहीं बनाई जा सकी।</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">%1$s तक</string>
+    <string name="statement_total_lent">%1$s से अभी मिलने बाकी</string>
+    <string name="statement_total_borrowed">%1$s को अभी देने बाकी</string>
+    <string name="statement_difference">%1$s और %2$s का अंतर</string>
+    <string name="statement_nothing_open">सब कुछ चुकाया जा चुका है</string>
+    <string name="statement_even">दोनों का उधार बराबर है, इसलिए किसी को कुछ नहीं देना है</string>
+    <string name="statement_lent">%1$s को दिया गया उधार</string>
+    <string name="statement_borrowed">%1$s से लिया गया उधार</string>
+    <string name="statement_paid_back">%1$s को चुकाया गया</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">बाकी</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="one">पहले का %1$d उधार, बाकी</item>
+        <item quantity="other">पहले के %1$d उधार, बाकी</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="one">पहले का %1$d उधार, चुकता</item>
+        <item quantity="other">पहले के %1$d उधार, चुकता</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">उधार का हिसाब भेजना</string>
+    <string name="privacy_statement_text">आप किसी को जो हिसाब भेजते हैं, वह सिर्फ़ आपके चुने हुए ऐप में जाता है। अगर वह तस्वीर है, तो यह ऐप उसकी एक कॉपी एक दिन तक वहाँ रखता है जहाँ दूसरे ऐप नहीं पहुँच सकते। नाम वही हैं जो आपने लिखे हैं: ऐप आपके संपर्क नहीं पढ़ता।</string>
+</resources>

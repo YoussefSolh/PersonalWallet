@@ -11,7 +11,7 @@
     <string name="backup_place_folder">в папке «%1$s»</string>
     <string name="backup_place_some_folder">в папке</string>
     <string name="backup_place_drive">на Google Диске</string>
-    <string name="backup_health_complete">С тех пор ничего не изменилось.</string>
+    <string name="backup_health_complete">В ней есть всё, что вы ввели.</string>
     <string name="backup_health_changed">Того, что вы ввели после этого, в ней нет.</string>
     <string name="backup_health_changed_automatic">То, что вы ввели после этого, войдёт в следующую копию.</string>
     <string name="backup_health_none">Копий пока нет.</string>

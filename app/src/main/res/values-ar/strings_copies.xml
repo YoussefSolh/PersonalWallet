@@ -11,7 +11,7 @@
     <string name="backup_place_folder">في المجلد «%1$s»</string>
     <string name="backup_place_some_folder">في مجلد</string>
     <string name="backup_place_drive">على Google Drive</string>
-    <string name="backup_health_complete">لم يتغيّر شيء منذ ذلك الحين.</string>
+    <string name="backup_health_complete">فيها كل ما أدخلته.</string>
     <string name="backup_health_changed">ما أدخلته بعد ذلك غير موجود فيها.</string>
     <string name="backup_health_changed_automatic">ما أدخلته بعد ذلك سيكون في النسخة التالية.</string>
     <string name="backup_health_none">لا توجد نسخة احتياطية بعد.</string>

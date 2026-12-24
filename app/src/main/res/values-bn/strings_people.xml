@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="one">%1$dটি ধার বাকি</item>
+        <item quantity="other">%1$dটি ধার বাকি</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">সমান সমান</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">%1$s ছাড়া</string>
+    <plurals name="people_show_settled">
+        <item quantity="one">যাঁর সঙ্গে কিছু বাকি নেই, এমন %1$d জনকে দেখুন</item>
+        <item quantity="other">যাঁদের সঙ্গে কিছু বাকি নেই, এমন %1$d জনকে দেখুন</item>
+    </plurals>
+    <string name="people_hide_settled">যাঁদের সঙ্গে কিছু বাকি নেই, তাঁদের লুকান</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">এই নাম ব্যবহার</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">%1$s-এর সঙ্গে সব ধার</string>
+    <string name="person_difference_owes_you">পার্থক্য: আপনি পাবেন</string>
+    <string name="person_difference_you_owe">পার্থক্য: আপনি দেবেন</string>
+    <string name="person_nothing_open">কিছু বাকি নেই</string>
+    <string name="person_open_title">বাকি</string>
+    <string name="person_settled_title">মেটানো</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="one">আগের %1$dটি পরিশোধ</item>
+        <item quantity="other">আগের %1$dটি পরিশোধ</item>
+    </plurals>
+    <string name="person_gone_title">%1$s-এর সঙ্গে কোনো ধার নেই</string>
+    <string name="person_gone_message">এখন থেকে যা ধার দেবেন বা নেবেন, তা এখানে থাকবে।</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">নাম ঠিক করুন</string>
+    <string name="person_rename_message">এই ব্যক্তির সঙ্গে সব ধারে নামটি বদলে যাবে।</string>
+    <string name="person_join_title">দুটি একসঙ্গে করবেন?</string>
+    <string name="person_join_message">%1$s-এর সঙ্গে আগে থেকেই ধার আছে। একই ব্যক্তি হলে সব ধার এক পৃষ্ঠায় থাকবে। পরে আর আলাদা করা যাবে না।</string>
+    <string name="person_join">একসঙ্গে করুন</string>
+    <string name="person_renamed">নাম ঠিক করা হয়েছে</string>
+    <string name="person_rename_failed">নাম বদলানো যায়নি।</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">কোনটি শোধ হচ্ছে?</string>
+    <string name="person_payment_open">বাকি: %1$s</string>
+    <string name="error_person_payment_too_large">বাকি আছে %1$s, এটি তার চেয়ে বেশি।</string>
+    <string name="person_payment_preview">এতে যা শোধ হবে</string>
+    <string name="person_payment_order">যেটির শোধের তারিখ আগে, সেটি আগে শোধ হবে।</string>
+    <string name="person_payment_left">%1$s বাকি থাকবে</string>
+    <string name="person_payment_undo_failed">পরিশোধটি ফিরিয়ে নেওয়া যায়নি।</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+    <string name="debt_payment_restore_failed">মুছে ফেলা পরিশোধটি ফিরিয়ে আনা যায়নি।</string>
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">হিসাব মেটান</string>
+    <string name="settle_up_message">দুজনের দেনা-পাওনা কাটাকাটি হবে। শুধু পার্থক্যটুকু দিতে হবে।</string>
+    <string name="settle_up_difference">পার্থক্য</string>
+    <string name="settle_up_person_pays">%1$s আপনাকে %2$s দেবেন।</string>
+    <string name="settle_up_you_pay">আপনি %1$s-কে %2$s দেবেন।</string>
+    <string name="settle_up_even">দুজনের দেনা সমান, তাই কাউকে কিছু দিতে হবে না।</string>
+    <string name="settle_up_done">হিসাব মেটানো হয়েছে</string>
+    <string name="settle_up_failed">হিসাব মেটানো যায়নি।</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">হিসাব পাঠান</string>
+    <string name="statement_title">%1$s-এর জন্য হিসাব</string>
+    <string name="statement_message">শুধু এটুকুই পাঠানো হবে। আপনার ওয়ালেট বা অন্যদের সঙ্গে আপনার ধার এতে নেই।</string>
+    <string name="statement_as_text">লেখা</string>
+    <string name="statement_as_picture">ছবি</string>
+    <string name="statement_with_settled">মেটানো ধার</string>
+    <string name="statement_with_settled_hint">পুরোপুরি শোধ হওয়া ধারও দেখান</string>
+    <string name="statement_with_descriptions">বিবরণ</string>
+    <string name="statement_with_descriptions_hint">প্রতিটি ধার সম্পর্কে আপনি যা লিখেছেন</string>
+    <string name="statement_share">পাঠান</string>
+    <string name="statement_picture_failed">ছবিটি তৈরি করা যায়নি।</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">%1$s পর্যন্ত</string>
+    <string name="statement_total_lent">%1$s এখনও শোধ করবেন</string>
+    <string name="statement_total_borrowed">%1$s এখনও ফেরত পাবেন</string>
+    <string name="statement_difference">%1$s ও %2$s-এর পার্থক্য</string>
+    <string name="statement_nothing_open">সব শোধ হয়ে গেছে</string>
+    <string name="statement_even">দুজনের দেনা সমান, তাই কাউকে কিছু দিতে হবে না</string>
+    <string name="statement_lent">%1$s-কে দেওয়া ধার</string>
+    <string name="statement_borrowed">%1$s-এর কাছ থেকে নেওয়া ধার</string>
+    <string name="statement_paid_back">%1$s-এ শোধ হয়েছে</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">বাকি</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="one">আগের %1$dটি ধার, বাকি</item>
+        <item quantity="other">আগের %1$dটি ধার, বাকি</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="one">আগের %1$dটি ধার, মেটানো</item>
+        <item quantity="other">আগের %1$dটি ধার, মেটানো</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">ধারের হিসাব পাঠানো</string>
+    <string name="privacy_statement_text">কাউকে পাঠানো হিসাব শুধু আপনার বেছে নেওয়া অ্যাপেই যায়। সেটি ছবি হলে এই অ্যাপ তার একটি কপি এক দিন রাখে, যেখানে অন্য অ্যাপ পৌঁছাতে পারে না। নামগুলো আপনি নিজেই লিখেছেন; অ্যাপটি আপনার ফোনের পরিচিতি পড়ে না।</string>
+</resources>

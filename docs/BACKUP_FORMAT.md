@@ -66,37 +66,42 @@ first day prove it.
 
 ### Why it is like this
 
+- **NFKC**, because keyboards compose the same letter differently: é is one character or two. Unicode promises that
+  this form of a text never changes. Spaces at the ends don't count, because nobody sees them.
 - **PBKDF2 and not Argon2 or scrypt**, which are harder on those who guess with graphics cards: it is the only one
   of them that comes with Android.
 - **SHA-512 and not SHA-256**: a round takes a phone hardly longer, but a graphics card about three times as long.
 - **250,000 rounds** is what the app uses, a little more than
-  [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) asks for with SHA-512. That
-  takes one to one and a half seconds on the emulators of the tests, with Android 7 as with Android 16, and several
-  times as long on a slow phone. The number is in the file, so it can grow without a new version.
-- **No more than 2,000,000**: eight times as many are room for some years, and a file from elsewhere can't keep a phone
-  busy for longer than that takes.
-- **The salt** has 16 random bytes and is new with every password. So nobody can work ahead, or try a password on the
-  backups of two people at once.
+  [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) asks for with SHA-512.
+  That takes one to one and a half seconds on the emulators of the tests, with Android 7 as with Android 16, and
+  several times as long on a slow phone. The number is in the file, so it can grow without a new version.
+- **No more than 2,000,000**: eight times as many are room for some years, and a file from elsewhere can't keep a
+  phone busy for longer than that takes.
+- **The salt** has 16 random bytes and is new with every password. So nobody can work ahead, or try a password on
+  the backups of two people at once.
 - **Two keys**, one from the password and one for the content. So the app can lock a backup every night without
-  asking for the password, and without keeping it. The content key is random and lives as long as the password: with a
-  new password there is a new one, and the old password opens nothing that came after it.
+  asking for the password, and without keeping it. The content key is random and lives as long as the password: with
+  a new password there is a new one, and the old password opens nothing that came after it.
 - **Nothing in the file tells faster than step 3 whether a password is right**, so each guess costs all the rounds.
-- **A file key for each file**, from 32 random bytes. The content key is the same for months, but no nonce is ever used
-  twice with one key, and a piece of one backup does not fit into another. The password key encrypts nothing but
-  one content key.
-- **Pieces**, so that a phone with little memory can check a large backup before it uses any of it. Each costs 16 bytes.
-- **Every byte is protected**, those of the header too, because they are the additional data of what comes after them.
+- **A file key for each file**, from 32 random bytes. The content key is the same for months, but no nonce is ever
+  used twice with one key, and a piece of one backup does not fit into another. The password key encrypts nothing
+  but one content key.
+- **Pieces**, so that a phone with little memory can check a large backup before it uses any of it. Each costs 16
+  bytes.
+- **Every byte is protected**, those of the header too, because they are the additional data of what comes after
+  them.
 
 ### What it does not do
 
-- It does not hide that the file is a locked backup, how large it is, what it is called and when it was made. The content
-  is 141 bytes shorter than the file, and 16 bytes for each piece.
-- It does not hide which backups belong together. Those that one phone makes with one password all begin with the same
-  101 bytes.
-- It does not tell an old backup from a new one. Whoever can write where the backups are can put an old one in the place of
-  a new one, or delete them. The time in the records says when a backup was made, and that can't be changed.
-- It does not save a password that is easy to guess. The rounds make each try slow, and nothing else stops whoever has
-  the file.
+- It does not hide that the file is a locked backup, how large it is, what it is called and when it was made. The
+  content is 141 bytes shorter than the file, and 16 bytes for each piece.
+- It does not hide which backups belong together. Those that one phone makes with one password all begin with the
+  same 101 bytes.
+- It does not tell an old backup from a new one. Whoever can write where the backups are can put an old one in the
+  place of a new one, or delete them. The time in the records says when a backup was made, and that can't be
+  changed.
+- It does not save a password that is easy to guess. The rounds make each try slow, and nothing else stops whoever
+  has the file.
 
 ### What the phone keeps
 
@@ -114,12 +119,13 @@ a password, the app has a file `backup_lock` of 178 bytes in its own folder, whi
 
 - The key in the Keystore has 256 bits, is for AES-GCM only and never leaves it. It also works while the phone is
   locked, because that is when backups are made.
-- The password is not there, nor is the password key. Whoever gets hold of this file can try passwords on it, as on a backup.
-- The lock is on as long as this file exists, even if nothing in it can be read. When the Keystore does not give the key,
-  the app makes no backup, rather than a readable one, and asks for the password. The right one opens the content key in
-  bytes 17 to 117, and the app writes the file anew.
-- When a later version of the app asks for more rounds, it makes a new header with the next right password, for the same
-  content key and with a new salt.
+- The password is not there, nor is the password key. Whoever gets hold of this file can try passwords on it, as on
+  a backup.
+- The lock is on as long as this file exists, even if nothing in it can be read. When the Keystore does not give the
+  key, the app makes no backup, rather than a readable one, and asks for the password. The right one opens the
+  content key in bytes 17 to 117, and the app writes the file anew.
+- When a later version of the app asks for more rounds, it makes a new header with the next right password, for the
+  same content key and with a new salt.
 
 ## With photos
 

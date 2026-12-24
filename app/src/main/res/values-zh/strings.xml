@@ -501,10 +501,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">别人欠你</string>
     <string name="debts_total_you_owe">你欠别人</string>
-    <plurals name="debts_show_settled">
-        <item quantity="other">显示 %1$d 笔已结清的债务</item>
-    </plurals>
-    <string name="debts_hide_settled">隐藏已结清的债务</string>
     <string name="debt_owes_you">欠你</string>
     <string name="debt_you_owe">你欠</string>
     <string name="debt_settled">已结清</string>
@@ -535,8 +531,6 @@
     <string name="debt_payment_saved">还款已记录</string>
     <string name="debt_payment_failed">无法记录还款。</string>
     <string name="cd_debt_payment_delete">删除 %2$s 的还款 %1$s</string>
-    <string name="debt_payment_delete_title">删除这笔还款？</string>
-    <string name="debt_payment_delete_message">未还金额会重新增加，钱包余额也会相应更正。</string>
     <string name="debt_payment_deleted">还款已删除</string>
     <string name="debt_payment_delete_failed">无法删除还款。</string>
     <string name="error_person_required">请输入姓名。</string>

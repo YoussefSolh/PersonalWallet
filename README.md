@@ -32,7 +32,8 @@ the app behaves the way it does.
   and whether you are on track. The money stays part of your total, apart from your everyday wallets.
 - **Reports** for a week, a month, a year or any dates, compared with the period before. A category
   opens up into its subcategories, and each number leads to its transactions.
-- **Debts** with other people, with part payments and due dates.
+- **Debts** with other people, with part payments and due dates. Each person has a page. One payment
+  can go to several debts, and a summary can be sent to them as text or as a picture.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
   the backups.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.

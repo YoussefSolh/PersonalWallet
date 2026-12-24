@@ -11,7 +11,7 @@
     <string name="backup_place_folder">dans le dossier « %1$s »</string>
     <string name="backup_place_some_folder">dans un dossier</string>
     <string name="backup_place_drive">sur Google Drive</string>
-    <string name="backup_health_complete">Rien n\'a changé depuis.</string>
+    <string name="backup_health_complete">Elle contient tout ce que vous avez saisi.</string>
     <string name="backup_health_changed">Ce que vous avez saisi depuis n\'y est pas.</string>
     <string name="backup_health_changed_automatic">Ce que vous avez saisi depuis sera dans la prochaine.</string>
     <string name="backup_health_none">Il n\'y a pas encore de sauvegarde.</string>

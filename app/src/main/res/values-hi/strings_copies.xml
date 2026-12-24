@@ -11,7 +11,7 @@
     <string name="backup_place_folder">“%1$s” फ़ोल्डर में</string>
     <string name="backup_place_some_folder">एक फ़ोल्डर में</string>
     <string name="backup_place_drive">Google Drive में</string>
-    <string name="backup_health_complete">उसके बाद कुछ नहीं बदला है।</string>
+    <string name="backup_health_complete">आपने जो कुछ दर्ज किया है, वह सब इसमें है।</string>
     <string name="backup_health_changed">उसके बाद आपने जो दर्ज किया, वह इसमें नहीं है।</string>
     <string name="backup_health_changed_automatic">उसके बाद आपने जो दर्ज किया, वह अगले बैकअप में होगा।</string>
     <string name="backup_health_none">अभी कोई बैकअप नहीं है।</string>
