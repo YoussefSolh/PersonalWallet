@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -191,8 +192,9 @@ fun CategoryAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp
 ) {
-    // Sized in dp so a large font setting does not push the emoji out of its box
-    val emojiSize = with(LocalDensity.current) { (size * 0.5f).toSp() }
+    // Sized in dp, and with a style of its own because the height of a line grows with the font
+    // setting too: either would push the emoji out of its box
+    val style = TextStyle(fontSize = with(LocalDensity.current) { (size * 0.5f).toSp() })
     Surface(
         modifier = modifier.size(size),
         shape = MaterialTheme.shapes.medium,
@@ -201,7 +203,7 @@ fun CategoryAvatar(
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = icon,
-                fontSize = emojiSize,
+                style = style,
                 modifier = Modifier.clearAndSetSemantics { }
             )
         }
