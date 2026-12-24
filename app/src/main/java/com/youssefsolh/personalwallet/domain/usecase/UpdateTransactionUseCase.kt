@@ -23,11 +23,16 @@ class UpdateTransactionUseCase @Inject constructor(
     /**
      * [fee] is what a transfer cost, in the currency of the wallet it leaves: zero takes a fee away,
      * null leaves it as it is. Either way it goes along to another wallet and another day.
+     *
+     * [received] is what has arrived in a wallet with another currency. When it is null nobody has
+     * said that, and it is worked out: at the rate the transfer was recorded at while its wallets
+     * stay the same, otherwise at the current one.
      */
     suspend operator fun invoke(
         oldTransaction: Transaction,
         newTransaction: Transaction,
-        fee: BigDecimal? = null
+        fee: BigDecimal? = null,
+        received: BigDecimal? = null
     ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             // Reverse what is actually stored, not what the UI last saw
@@ -41,7 +46,7 @@ class UpdateTransactionUseCase @Inject constructor(
                 throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
             }
             val storedFee = fees.of(stored)
-            changeFee(storedFee, change(stored, newTransaction), fee ?: storedFee?.amount ?: BigDecimal.ZERO)
+            changeFee(storedFee, change(stored, newTransaction, received), fee ?: storedFee?.amount ?: BigDecimal.ZERO)
         }
     }
 
@@ -58,13 +63,18 @@ class UpdateTransactionUseCase @Inject constructor(
     }
 
     /** Returns what is stored now. */
-    private suspend fun change(stored: Transaction, newTransaction: Transaction): Transaction {
+    private suspend fun change(stored: Transaction, newTransaction: Transaction, received: BigDecimal? = null): Transaction {
         val walletsUnchanged = stored.type == newTransaction.type &&
             stored.fromWalletId == newTransaction.fromWalletId &&
             stored.toWalletId == newTransaction.toWalletId
-        val legsUnchanged = walletsUnchanged && stored.amount.compareTo(newTransaction.amount) == 0
+        // Within one currency nothing else can arrive than what has left
+        val arrived = received?.takeIf {
+            balanceUpdater.isBetweenCurrencies(newTransaction.copy(originalCurrency = stored.originalCurrency))
+        }
+        val legsUnchanged = walletsUnchanged && stored.amount.compareTo(newTransaction.amount) == 0 &&
+            (arrived == null || stored.destinationAmount?.compareTo(arrived) == 0)
 
-        if (!legsUnchanged && stored.isDebt && stored.debtSettled) {
+        if (stored.isDebt && stored.debtSettled && !(legsUnchanged && newTransaction.isDebt)) {
             throw DomainException(
                 DomainError.DEBT_SETTLED_CANNOT_EDIT,
                 "This debt has been settled. Delete its settlement before changing the amount, type or wallets."
@@ -80,12 +90,13 @@ class UpdateTransactionUseCase @Inject constructor(
         balanceUpdater.reverse(stored)
 
         val prepared = if (walletsUnchanged && stored.amount.signum() > 0) {
+            val recorded = balanceUpdater.withRecordedRate(newTransaction, stored)
             // Rows written before the credited amount was stored still need one
-            balanceUpdater.withDestinationAmount(balanceUpdater.withRecordedRate(newTransaction, stored))
+            balanceUpdater.withDestinationAmount(if (arrived == null) recorded else recorded.copy(destinationAmount = arrived))
         } else {
-            // Other wallets, other currencies: convert again at current rates
+            // Other wallets, other currencies: convert again at current rates, unless the user knows what arrived
             balanceUpdater.prepare(
-                newTransaction.copy(destinationAmount = null, originalCurrency = stored.originalCurrency)
+                newTransaction.copy(destinationAmount = arrived, originalCurrency = stored.originalCurrency)
             )
         }
 

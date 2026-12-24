@@ -101,6 +101,20 @@ class CompareBalanceUseCaseTest {
     }
 
     @Test
+    fun `a tick goes when something else has arrived than was found`() = runBlocking {
+        room.addWallet("trip", "0.00", currency = "EUR")
+        save(transfer("changed", "100.00", from = "bank", to = "trip", time = now))
+        tick("changed")
+        val stored = room.stored("changed")
+
+        room.update(stored, stored, received = BigDecimal("90.00")).getOrThrow()
+        assertThat(isTicked("changed")).isTrue()
+        room.update(stored, stored, received = BigDecimal("88.80")).getOrThrow()
+        assertThat(isTicked("changed")).isFalse()
+        room.assertBalances("trip" to "88.80", "bank" to "1350.00")
+    }
+
+    @Test
     fun `what is dated after today is not looked for`() = runBlocking {
         save(expense("tonight", "1.00", from = "bank", time = time.at("2026-03-15T23:59")))
         save(expense("tomorrow", "2.00", from = "bank", time = time.at("2026-03-16T00:00")))

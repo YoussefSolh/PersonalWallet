@@ -7,10 +7,10 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.inProportion
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /**
@@ -50,16 +50,10 @@ class WalletBalanceUpdater @Inject constructor(
 
     /**
      * Returns [transaction], a changed version of [stored] between the same wallets, with the
-     * converted amounts of [stored] in proportion to its new amount. So it keeps the rate it was
-     * recorded at, which may be the bank's rather than the app's.
+     * converted amounts of [stored] in proportion to its new amount, see [inProportion].
      */
     suspend fun withRecordedRate(transaction: Transaction, stored: Transaction): Transaction {
-        fun rescale(recorded: BigDecimal, decimals: Int): BigDecimal =
-            if (transaction.amount.compareTo(stored.amount) == 0) {
-                recorded
-            } else {
-                recorded.multiply(transaction.amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
-            }
+        fun rescale(recorded: BigDecimal, decimals: Int): BigDecimal = stored.inProportion(recorded, transaction.amount, decimals)
         val creditedIn = stored.toWalletId?.let { walletRepository.getWalletById(it) }?.currency
         return transaction.copy(
             destinationAmount = stored.destinationAmount?.let { credited ->
@@ -71,6 +65,15 @@ class WalletBalanceUpdater @Inject constructor(
             exchangeRate = stored.exchangeRate,
             amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency, decimalsOf(stored.defaultCurrency))
         )
+    }
+
+    /** Whether [transaction] arrives in another currency than the one it leaves in, so that it has two amounts. */
+    suspend fun isBetweenCurrencies(transaction: Transaction): Boolean {
+        if (transaction.type != TransactionType.TRANSFER) return false
+        val toWallet = transaction.toWalletId?.let { walletRepository.getWalletById(it) } ?: return false
+        val fromWallet = transaction.fromWalletId?.let { walletRepository.getWalletById(it) }
+        // The source wallet may have been deleted since; the row remembers its currency
+        return (fromWallet?.currency ?: transaction.originalCurrency) != toWallet.currency
     }
 
     private suspend fun decimalsOf(code: String): Int =

@@ -146,6 +146,76 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `what arrived can be corrected, alone or together with the amount`() = runTest {
+        val transfer = tx("t", TransactionType.TRANSFER, "50", from = "usd", to = "eur")
+        add(transfer).getOrThrow()
+        assertBalance("46.00", "eur")
+
+        update(transfer, transfer, received = BigDecimal("44.10")).getOrThrow()
+        assertBalance("50", "usd")
+        assertBalance("44.10", "eur")
+
+        update(transfer, transfer.copy(amount = BigDecimal("60")), received = BigDecimal("53")).getOrThrow()
+        assertBalance("40", "usd")
+        assertBalance("53", "eur")
+
+        // From now on this is the rate it was made at
+        update(transfer, transfer.copy(amount = BigDecimal("30"))).getOrThrow()
+        assertBalance("70", "usd")
+        assertBalance("26.50", "eur")
+    }
+
+    @Test
+    fun `within one currency nothing else arrives than what has left`() = runTest {
+        val transfer = tx("t", TransactionType.TRANSFER, "50", from = "usd", to = "usd2")
+        add(transfer).getOrThrow()
+
+        update(transfer, transfer, received = BigDecimal("44.10")).getOrThrow()
+        assertBalance("50", "usd2")
+
+        update(transfer, transfer.copy(toWalletId = "eur"), received = BigDecimal("44.10")).getOrThrow()
+        assertBalance("0", "usd2")
+        assertBalance("44.10", "eur")
+    }
+
+    @Test
+    fun `an edited transfer needs no rate when the user says what arrived`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "0.00", "XYZ")
+        val transfer = tx("t", TransactionType.TRANSFER, "10", from = "usd", to = "usd2")
+        add(transfer).getOrThrow()
+
+        val elsewhere = transfer.copy(toWalletId = "xyz")
+        val error = update(transfer, elsewhere).exceptionOrNull() as DomainException
+        assertEquals(DomainError.NO_RATE_FOR_TRANSFER, error.error)
+        assertBalance("10", "usd2")
+
+        update(transfer, elsewhere, received = BigDecimal("77")).getOrThrow()
+        assertBalance("0", "usd2")
+        assertBalance("77", "xyz")
+        assertBalance("90", "usd")
+    }
+
+    @Test
+    fun `what arrived of a settled debt and of its settlement stays as it is`() = runTest {
+        add(tx("debt", TransactionType.TRANSFER, "50", from = "usd", to = "eur", isDebt = true)).getOrThrow()
+        settle(store.transactions.getValue("debt")).getOrThrow()
+        val debt = store.transactions.getValue("debt")
+        val settlement = store.transactions.values.single { it.relatedTransactionId == "debt" }
+
+        assertTrue(update(debt, debt, received = BigDecimal("40")).isFailure)
+        assertTrue(update(settlement, settlement, received = BigDecimal("40")).isFailure)
+        // Nor can it stop being a debt, or its settlement would settle nothing
+        assertTrue(update(debt, debt.copy(isDebt = false)).isFailure)
+        assertBalance("100", "usd")
+        assertBalance("0", "eur")
+
+        update(debt, debt.copy(description = "lunch"), received = BigDecimal("46.00")).getOrThrow()
+        assertEquals("lunch", store.transactions.getValue("debt").description)
+        assertTrue(store.transactions.getValue("debt").debtSettled)
+    }
+
+    @Test
     fun `changing the amount after the source wallet was deleted still converts`() = runTest {
         val transfer = tx("t", TransactionType.TRANSFER, "100", from = "usd", to = "eur")
         add(transfer).getOrThrow()
