@@ -12,8 +12,10 @@ import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.User
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
@@ -50,6 +52,8 @@ class BackupViewModelTest {
     private val authRepository: AuthRepository = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val autoBackup = MutableStateFlow(AutoBackupSettings())
+    private val photos: AttachmentRepository = mockk()
+    private val recordsWithPhotos = MutableStateFlow(emptySet<String>())
 
     private val older = DriveBackupInfo("old", "old.json", timestamp = 1_000, size = 10)
     private val newer = DriveBackupInfo("new", "new.json", timestamp = 2_000, size = 10)
@@ -58,7 +62,7 @@ class BackupViewModelTest {
 
     private val viewModel by lazy {
         BackupViewModel(
-            backupRepository, backupDataUseCase, restoreDataUseCase, backupFiles, scheduler, authRepository, userPreferences
+            backupRepository, backupDataUseCase, restoreDataUseCase, backupFiles, scheduler, authRepository, userPreferences, photos
         )
     }
     private val state get() = viewModel.uiState.value
@@ -72,6 +76,11 @@ class BackupViewModelTest {
         coEvery { userPreferences.setAutoBackup("u", any()) } answers { autoBackup.value = secondArg() }
         signIn(guest = false)
         coEvery { backupRepository.listDriveBackups() } returns Result.success(listOf(older, newer))
+        every { photos.observeRecordsWithPhotos() } returns recordsWithPhotos
+        coEvery { photos.countMissing() } returns 0
+        coEvery { backupFiles.restore(any(), any(), any()) } coAnswers {
+            thirdArg<suspend (BackupData) -> Result<Unit>>()(secondArg())
+        }
     }
 
     @After
@@ -151,6 +160,37 @@ class BackupViewModelTest {
         advanceUntilIdle()
         coVerify(exactly = 1) { backupRepository.restoreBackup(backup) }
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.restore_done))
+    }
+
+    @Test
+    fun `the question names the photos, and afterwards the missing ones are counted`() = runTest(testDispatcher) {
+        val photo = Attachment("a", "t", "name", "key", "sum", 1L)
+        val withPhotos = backup.copy(attachments = listOf(photo, photo.copy(id = "b")))
+        coEvery { backupFiles.read(file) } returns Result.success(withPhotos)
+        coEvery { backupRepository.restoreBackup(withPhotos) } returns Result.success(Unit)
+        coEvery { photos.countMissing() } returns 1
+
+        viewModel.openFile(file)
+        advanceUntilIdle()
+        assertThat(state.pickedFile).isEqualTo(PickedBackup(7L, 0, 0, photoCount = 2))
+        viewModel.onPickedFileAnswered(true)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { backupFiles.restore(file, withPhotos, any()) }
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.restore_done_photos_missing, listOf(1)))
+    }
+
+    @Test
+    fun `photos that are not in the saved file are counted, too`() = runTest(testDispatcher) {
+        recordsWithPhotos.value = setOf("t")
+        coEvery { backupRepository.createBackup() } returns Result.success(backup)
+        coEvery { backupFiles.write(file, backup) } returns Result.success(Unit)
+        coEvery { photos.countMissing() } returns 3
+        viewModel.saveToFile(file)
+        advanceUntilIdle()
+
+        assertThat(state.hasPhotos).isTrue()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_file_saved_photos_missing, listOf(3)))
     }
 
     @Test

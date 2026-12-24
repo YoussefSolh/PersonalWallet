@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
@@ -40,14 +41,15 @@ class BackupViewModel @Inject constructor(
     private val backupFiles: BackupFiles,
     private val autoBackupScheduler: AutoBackupScheduler,
     private val authRepository: AuthRepository,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val attachmentRepository: AttachmentRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
 
-    /** What the picked file holds, kept until the user has said yes or no. */
-    private var pickedBackup: BackupData? = null
+    /** The picked file and what it holds, kept until the user has said yes or no. */
+    private var pickedBackup: Pair<Uri, BackupData>? = null
 
     init {
         viewModelScope.launch {
@@ -55,6 +57,11 @@ class BackupViewModel @Inject constructor(
         }
         viewModelScope.launch {
             backupRepository.observeUndoableRestore().collect { time -> _uiState.update { it.copy(undoableRestore = time) } }
+        }
+        viewModelScope.launch {
+            attachmentRepository.observeRecordsWithPhotos().collect { records ->
+                _uiState.update { it.copy(hasPhotos = records.isNotEmpty()) }
+            }
         }
         viewModelScope.launch {
             val user = authRepository.getCurrentUser().first()
@@ -100,7 +107,7 @@ class BackupViewModel @Inject constructor(
     }
 
     fun restoreFromDrive(fileId: String) = run(BackupJob.RESTORING, R.string.restore_failed) {
-        restoreDataUseCase(fileId).map { uiText(R.string.restore_done) }
+        restoreDataUseCase(fileId).map { restoredMessage() }
     }
 
     fun deleteDriveBackup(fileId: String) = run(BackupJob.DELETING, R.string.backup_delete_failed) {
@@ -117,7 +124,9 @@ class BackupViewModel @Inject constructor(
     /** [uri] is the new file the user named in the system's file picker. */
     fun saveToFile(uri: Uri) = run(BackupJob.SAVING_FILE, R.string.backup_file_save_failed) {
         backupRepository.createBackup().fold(
-            onSuccess = { backup -> backupFiles.write(uri, backup).map { uiText(R.string.backup_file_saved) } },
+            onSuccess = { backup ->
+                backupFiles.write(uri, backup).map { withMissingPhotos(R.string.backup_file_saved, R.string.backup_file_saved_photos_missing) }
+            },
             onFailure = { Result.failure(it) }
         )
     }
@@ -125,10 +134,12 @@ class BackupViewModel @Inject constructor(
     /** Reads the picked file and asks before anything is replaced. */
     fun openFile(uri: Uri) = run(BackupJob.READING_FILE, R.string.backup_file_read_failed) {
         backupFiles.read(uri).map { backup ->
-            pickedBackup = backup
+            pickedBackup = uri to backup
             _uiState.update {
                 it.copy(
-                    pickedFile = PickedBackup(backup.timestamp, backup.wallets.size, backup.transactions.size)
+                    pickedFile = PickedBackup(
+                        backup.timestamp, backup.wallets.size, backup.transactions.size, backup.attachments.size
+                    )
                 )
             }
             null
@@ -136,13 +147,22 @@ class BackupViewModel @Inject constructor(
     }
 
     fun onPickedFileAnswered(restore: Boolean) {
-        val backup = pickedBackup
+        val picked = pickedBackup
         pickedBackup = null
         _uiState.update { it.copy(pickedFile = null) }
-        if (!restore || backup == null) return
+        if (!restore || picked == null) return
+        val (uri, backup) = picked
         run(BackupJob.RESTORING, R.string.restore_failed) {
-            backupRepository.restoreBackup(backup).map { uiText(R.string.restore_done) }
+            backupFiles.restore(uri, backup, backupRepository::restoreBackup).map { restoredMessage() }
         }
+    }
+
+    private suspend fun restoredMessage() = withMissingPhotos(R.string.restore_done, R.string.restore_done_photos_missing)
+
+    /** Photos can be missing or damaged without keeping the rest from being saved or restored. */
+    private suspend fun withMissingPhotos(@StringRes allThere: Int, @StringRes someMissing: Int): UiText {
+        val missing = attachmentRepository.countMissing()
+        return if (missing == 0) uiText(allThere) else uiText(someMissing, missing)
     }
 
     fun setAutoBackupInterval(interval: AutoBackupInterval) = changeAutoBackup { it.copy(interval = interval, lastFailed = false) }
@@ -202,7 +222,7 @@ class BackupViewModel @Inject constructor(
 enum class BackupJob { BACKING_UP, RESTORING, DELETING, UNDOING, SAVING_FILE, READING_FILE }
 
 /** What is in a backup file the user picked. */
-data class PickedBackup(val timestamp: Long, val walletCount: Int, val transactionCount: Int)
+data class PickedBackup(val timestamp: Long, val walletCount: Int, val transactionCount: Int, val photoCount: Int = 0)
 
 data class BackupUiState(
     val isGuest: Boolean = true,
@@ -220,6 +240,8 @@ data class BackupUiState(
     val permissionRequest: Intent? = null,
     /** What is going on right now; everything else waits. */
     val job: BackupJob? = null,
+    /** Then a backup file is a ZIP archive, and the user is told that Google Drive does not get the photos. */
+    val hasPhotos: Boolean = false,
     /** A backup file that was read and waits for a yes or no. */
     val pickedFile: PickedBackup? = null,
     val message: UiText? = null

@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import io.mockk.every
 import io.mockk.mockk
@@ -26,9 +27,10 @@ class BackupFilesTest {
     private val resolver: ContentResolver = mockk()
     private val context: Context = mockk { every { contentResolver } returns resolver }
     private val file: Uri = mockk()
+    private val photoFiles: PhotoFiles = mockk()
 
     /** A limit small enough to reach without filling the memory of the test. */
-    private val files = BackupFiles(context, maxBytes = 5_000)
+    private val files = BackupFiles(context, photoFiles, maxBytes = 5_000)
 
     private val backup = backupOf(transactions = 3)
 

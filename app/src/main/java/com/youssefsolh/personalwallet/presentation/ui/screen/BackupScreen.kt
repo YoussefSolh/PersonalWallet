@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.backup.BackupArchive
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
@@ -93,8 +94,9 @@ class BackupActions(
 fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val fileType = if (state.hasPhotos) BackupArchive.MIME_TYPE else BackupFiles.MIME_TYPE
     val saveFile = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(BackupFiles.MIME_TYPE)
+        remember(fileType) { ActivityResultContracts.CreateDocument(fileType) }
     ) { uri -> if (uri != null) viewModel.saveToFile(uri) }
     // Any type: some file apps do not know .json files and would grey them out
     val openFile = rememberLauncherForActivityResult(
@@ -115,7 +117,7 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
             onAllowAccess = { state.permissionRequest?.let { leaving { allowAccess.launch(it) } } },
             onIntervalSelected = viewModel::setAutoBackupInterval,
             onWifiOnlyChanged = viewModel::setAutoBackupWifiOnly,
-            onSaveToFile = { leaving { saveFile.launch(backupFileName(System.currentTimeMillis())) } },
+            onSaveToFile = { leaving { saveFile.launch(backupFileName(System.currentTimeMillis(), state.hasPhotos)) } },
             onOpenFile = { leaving { openFile.launch(arrayOf("*/*")) } },
             onPickedFileAnswered = viewModel::onPickedFileAnswered,
             onUndoRestore = viewModel::undoRestore,
@@ -131,8 +133,8 @@ private fun leaving(open: () -> Unit) {
 }
 
 /** The same in every language, so the files sort by date. */
-private fun backupFileName(now: Long): String =
-    "personal-wallet-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + ".json"
+private fun backupFileName(now: Long, withPhotos: Boolean): String =
+    "personal-wallet-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + if (withPhotos) ".zip" else ".json"
 
 /** The backup screen, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -180,6 +182,7 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
 
             BackupCard(stringResource(R.string.backup_file_title)) {
                 Text(stringResource(R.string.backup_file_message))
+                if (state.hasPhotos) Text(stringResource(R.string.backup_file_with_photos))
                 Button(onClick = actions.onSaveToFile, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.backup_file_save))
                 }
@@ -214,7 +217,7 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
                 file.walletCount,
                 file.transactionCount,
                 BackupRepository.KEEP_REPLACED_DATA_DAYS
-            ),
+            ) + if (file.photoCount > 0) "\n\n" + stringResource(R.string.restore_file_photos, file.photoCount) else "",
             confirmLabel = stringResource(R.string.restore_confirm),
             destructive = true,
             onConfirm = { actions.onPickedFileAnswered(true) },
@@ -250,6 +253,7 @@ private fun DriveCard(state: BackupUiState, actions: BackupActions) {
             return@BackupCard
         }
         Text(stringResource(R.string.backup_message, BackupRepository.KEEP_BACKUPS))
+        if (state.hasPhotos) Text(stringResource(R.string.backup_drive_without_photos))
         Text(
             text = state.lastBackup?.let { stringResource(R.string.settings_backup_last, formatDateTime(it)) }
                 ?: stringResource(R.string.settings_backup_none),
