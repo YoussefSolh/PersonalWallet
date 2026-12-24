@@ -42,6 +42,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
+import com.youssefsolh.personalwallet.presentation.times.TimesField
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -74,6 +75,7 @@ class EditRecurringActions(
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onAsksFirstChanged: (Boolean) -> Unit = {},
     val onEndPicked: (pickerMillis: Long?) -> Unit = {},
+    val onTimesChanged: (String) -> Unit = {},
     val onPausedChanged: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
     val onBacklogAnswered: (add: Boolean) -> Unit = {},
@@ -112,6 +114,7 @@ fun EditRecurringScreen(
                 if (asksFirst) scope.launch { if (viewModel.remindsOfBills()) askPermission() }
             },
             onEndPicked = viewModel::onEndPicked,
+            onTimesChanged = viewModel::onTimesChanged,
             onPausedChanged = viewModel::onPausedChanged,
             onSave = viewModel::save,
             onBacklogAnswered = viewModel::onBacklogAnswered,
@@ -218,7 +221,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
         )
         PickerField(
             label = stringResource(R.string.recurring_end_label),
-            value = state.endDate?.let { formatDate(it) },
+            value = state.lastDay?.let { formatDate(it) },
             placeholder = stringResource(R.string.recurring_end_none),
             onClick = { choosingEnd = true },
             error = state.endError,
@@ -229,6 +232,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                 Text(stringResource(R.string.recurring_end_remove))
             }
         }
+        TimesField(state, actions.onTimesChanged)
         SwitchRow(
             title = stringResource(R.string.recurring_asks_title),
             subtitle = stringResource(R.string.recurring_asks_message),
@@ -269,7 +273,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
     }
     if (choosingEnd) {
         DayPickerDialog(
-            initial = state.endDate ?: state.nextDate,
+            initial = state.lastDay ?: state.nextDate,
             onPicked = { actions.onEndPicked(it) },
             onDismiss = { choosingEnd = false }
         )

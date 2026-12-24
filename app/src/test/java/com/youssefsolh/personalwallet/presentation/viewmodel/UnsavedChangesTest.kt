@@ -149,8 +149,8 @@ class UnsavedChangesTest {
             getCategoriesUseCase = getCategories,
             getAllWalletsUseCase = getWallets,
             saveRecurringTransactionUseCase = mockk {
-                coEvery { create(any(), any()) } returns Result.success(Unit)
-                coEvery { update(any(), any(), any()) } returns Result.success(Unit)
+                coEvery { create(any(), any(), any()) } returns Result.success(Unit)
+                coEvery { update(any(), any(), any(), any()) } returns Result.success(Unit)
             },
             addDueTransactionsUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(0) },
             reminderStore = FakeReminderStore(),
@@ -162,15 +162,17 @@ class UnsavedChangesTest {
     fun `the form for a new recurring transaction`() = check(
         open = { openRecurring(it, ruleId = null) },
         hasChanges = { hasChanges },
-        held = { uiState.value.run { listOf(type, amount, description, wallet, frequency, asksFirst, endDate) } },
+        held = { uiState.value.run { listOf(type, amount, description, wallet, frequency, asksFirst, endDate, times) } },
         change = {
             onAmountChanged("500")
+            onTimesChanged("12")
             onDescriptionChanged("Flat")
             onFrequencySelected(RecurrenceFrequency.YEARLY)
             onAsksFirstChanged(true)
         },
         takeBack = {
             onAmountChanged("")
+            onTimesChanged("")
             onDescriptionChanged("")
             onFrequencySelected(RecurrenceFrequency.MONTHLY)
             onAsksFirstChanged(false)

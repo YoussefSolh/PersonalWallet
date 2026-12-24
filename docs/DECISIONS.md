@@ -28,6 +28,10 @@ fine, but it should be made on purpose.
   as a record.
 - **Transfers** store what was credited, so that an edit or a deletion takes back exactly that.
   Changing only the amount keeps the original rate. Overdrawing a wallet is allowed, with a warning.
+- **The fee of a transfer** is an expense of its own in the wallet that pays, under "Other expense".
+  It goes where its transfer goes: it is changed in the form of the transfer, and is deleted and put
+  back with it. Deleted by itself it leaves the transfer, which is complete without a fee. A savings
+  goal pays none, because nothing is spent from it.
 - **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
   and the other wallets keep their balances.
 - **Budgets** keep the currency they were set in.
@@ -66,6 +70,17 @@ fine, but it should be made on purpose.
 - **The list behind a number** in a report or a budget shows just what the number counts, without
   balance adjustments and debts. It is a screen of its own, so Back leads to the number.
 - **Deleting a transaction** does not ask first, because it can be undone.
+- **Recently deleted** keeps transactions for 30 days, with their photos. Two kinds can't be put
+  back: those whose wallet is gone, because they would count nowhere, and those of a debt with a
+  person, because the debt books them itself. A transfer needs one of its two wallets, and what
+  settled a debt only comes back while the debt is open.
+- **Comparing with the bank** puts a mark on what was found there. A transfer has one mark for both
+  of its wallets: found on one side, it has taken place. The mark goes when the amount, the wallet or
+  the day is changed, because that is what was found. A difference that is left is never booked by
+  itself: the user adds what is missing, or adjusts the balance.
+- **A number of times** for a recurring transaction is kept as its last day. One that is skipped was
+  one of them; the dates of a pause were not, and are made up for at the end. With another next date
+  it goes on counting. A last day that the user has picked stays that day.
 - **The balance check** runs about once a month. It never changes a balance: the user says which of
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.

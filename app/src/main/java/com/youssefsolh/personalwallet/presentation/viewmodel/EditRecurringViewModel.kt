@@ -27,6 +27,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.RuleSchedule
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 
@@ -80,7 +82,8 @@ class EditRecurringViewModel @Inject constructor(
                 "date" to it.nextDate.toString(),
                 "paused" to it.isPaused.toString(),
                 "asks" to it.asksFirst.toString(),
-                "end" to it.endDate?.toString()
+                "end" to it.endDate?.toString(),
+                "times" to it.times
             )
         }
     }
@@ -133,7 +136,8 @@ class EditRecurringViewModel @Inject constructor(
         nextDate = kept["date"]?.toLongOrNull() ?: nextDate,
         isPaused = kept["paused"].toBoolean(),
         asksFirst = kept["asks"].toBoolean(),
-        endDate = kept["end"]?.toLongOrNull()
+        endDate = kept["end"]?.toLongOrNull(),
+        times = kept["times"].orEmpty()
     )
 
     private fun EditRecurringUiState.filledFrom(rule: RecurringTransaction?, wallets: List<Wallet>): EditRecurringUiState {
@@ -150,7 +154,10 @@ class EditRecurringViewModel @Inject constructor(
             nextDate = rule.nextDate,
             isPaused = rule.isPaused,
             asksFirst = rule.asksFirst,
-            endDate = rule.endDate
+            endDate = rule.endDate.takeUnless { rule.runsNumberOfTimes },
+            times = rule.times?.takeIf { rule.runsNumberOfTimes }?.toString().orEmpty(),
+            storedSchedule = RuleSchedule(rule.startDate, rule.frequency, rule.nextIndex),
+            isBehind = (rule.isPaused || rule.hasEnded) && rule.nextDate < System.currentTimeMillis()
         )
     }
 
@@ -184,7 +191,7 @@ class EditRecurringViewModel @Inject constructor(
     fun onDestinationSelected(wallet: Wallet) = _uiState.update { it.copy(destinationId = wallet.id, destinationError = null) }
 
     fun onFrequencySelected(frequency: RecurrenceFrequency) =
-        _uiState.update { it.copy(frequency = frequency, dateError = null) }
+        _uiState.update { it.copy(frequency = frequency, dateError = null, timesError = null) }
 
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
         it.copy(
@@ -205,9 +212,16 @@ class EditRecurringViewModel @Inject constructor(
     fun onEndPicked(pickerMillis: Long?) = _uiState.update {
         it.copy(
             endDate = pickerMillis?.let { day -> PickerDates.fromPickerMillis(day, timeOfDayFrom = it.nextDate) },
+            times = "",
             dateError = null,
-            endError = null
+            endError = null,
+            timesError = null
         )
+    }
+
+    /** Instead of a last day. An empty text lets it go on for good. */
+    fun onTimesChanged(times: String) = _uiState.update {
+        it.copy(times = MoneyParser.shorten(times), endDate = null, dateError = null, endError = null, timesError = null)
     }
 
     fun onPausedChanged(paused: Boolean) = _uiState.update { it.copy(isPaused = paused, dateError = null) }
@@ -247,7 +261,12 @@ class EditRecurringViewModel @Inject constructor(
             } else {
                 null
             },
-            endError = if (endsTooEarly(state)) uiText(R.string.error_recurring_end) else null
+            endError = if (endsTooEarly(state)) uiText(R.string.error_recurring_end) else null,
+            timesError = if (hasWrongTimes(state)) {
+                uiText(R.string.error_recurring_times, state.fewestTimes, BacklogRule.MAX_DATES)
+            } else {
+                null
+            }
         )
         if (checked.hasErrors || amount !is MoneyParser.Result.Ok) {
             _uiState.value = checked
@@ -279,11 +298,12 @@ class EditRecurringViewModel @Inject constructor(
             endDate = state.endDate,
             asksFirst = state.asksFirst
         )
+        val times = state.times.toIntOrNull()
         write(R.string.recurring_save_failed) {
             if (existing == null) {
-                saveRecurringTransactionUseCase.create(rule).getOrThrow()
+                saveRecurringTransactionUseCase.create(rule, times = times).getOrThrow()
             } else {
-                saveRecurringTransactionUseCase.update(rule, keepSchedule, now).getOrThrow()
+                saveRecurringTransactionUseCase.update(rule, keepSchedule, now, times).getOrThrow()
             }
             // One that is due today is added right away. If that fails it is tried at the next start
             addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding due transactions failed", it) }
@@ -300,10 +320,16 @@ class EditRecurringViewModel @Inject constructor(
         return !isUnchanged && LocalDays.number(end) < LocalDays.number(state.nextDate)
     }
 
+    /** The same for a number: one that is over is only right as long as nothing about it is changed. */
+    private fun hasWrongTimes(state: EditRecurringUiState): Boolean {
+        val isUnchanged = stored?.let { it.runsNumberOfTimes && it.times.toString() == state.times && it.nextDate == state.nextDate } ?: false
+        return state.times.isNotEmpty() && state.typedTimes == null && !isUnchanged
+    }
+
     /** Whether saving would add far too many transactions. A bill starts with the last date that has come. */
     private fun isTooLongAgo(state: EditRecurringUiState, keepSchedule: Boolean, now: Long): Boolean =
         !keepSchedule && !state.isPaused && !state.asksFirst &&
-            BacklogRule.isTooLong(state.nextDate, state.frequency, nextIndex = 0, now, state.endDate)
+            BacklogRule.isTooLong(state.nextDate, state.frequency, nextIndex = 0, now, state.lastDay)
 
     /** How many transactions saving would add at once. A bill is asked about instead. */
     private fun countAddedRightAway(state: EditRecurringUiState, keepSchedule: Boolean, now: Long): Int {
@@ -312,12 +338,12 @@ class EditRecurringViewModel @Inject constructor(
             state.isPaused || state.asksFirst -> 0
             !keepSchedule -> {
                 val today = LocalDays.number(now)
-                val lastDay = state.endDate?.let { minOf(LocalDays.number(it), today) } ?: today
+                val lastDay = state.lastDay?.let { minOf(LocalDays.number(it), today) } ?: today
                 Recurrence.firstIndexAfter(LocalDays.end(lastDay), state.nextDate, state.frequency, from = 0)
             }
             // Its dates have not been answered yet, and nobody is asked any more
             existing != null && existing.asksFirst ->
-                existing.copy(endDate = state.endDate).openDates(until = now, limit = BacklogRule.MAX_DATES).size
+                existing.copy(endDate = state.lastDay).openDates(until = now, limit = BacklogRule.MAX_DATES).size
             else -> 0
         }
     }
@@ -372,8 +398,14 @@ data class EditRecurringUiState(
     val isPaused: Boolean = false,
     /** A bill: the app asks on its day instead of adding it. */
     val asksFirst: Boolean = false,
-    /** The last day, or null when it goes on for good. */
+    /** The last day the user has picked. Null when it runs a number of [times], or goes on for good. */
     val endDate: Long? = null,
+    /** How many times it runs in all, as typed. Mostly empty. */
+    val times: String = "",
+    /** The dates of the rule that is edited, as they are stored. */
+    val storedSchedule: RuleSchedule? = null,
+    /** The next of them is over already, because the rule was paused or had ended. */
+    val isBehind: Boolean = false,
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
     val amountError: UiText? = null,
@@ -384,6 +416,7 @@ data class EditRecurringUiState(
     /** The date is so long ago that saving would add far too many transactions. */
     val dateError: UiText? = null,
     val endError: UiText? = null,
+    val timesError: UiText? = null,
     /** Set while asking whether to add the transactions of dates that have passed: how many there are. */
     val backlog: Int? = null,
     val isLoading: Boolean = true,
@@ -400,7 +433,42 @@ data class EditRecurringUiState(
     val walletChoices: List<Wallet>
         get() = if (type == TransactionType.TRANSFER) wallets.forTransfers() else wallets.everyday()
     val otherWallets: List<Wallet> get() = walletChoices.filterNot { it.id == walletId }
+
+    /** The amount typed, when it is a valid one. */
+    val parsedAmount: BigDecimal? get() = MoneyParser.parsePlainOrNull(amount, wallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT)
+
+    /** How many dates are over already. */
+    val done: Int get() = storedSchedule?.done ?: 0
+    val fewestTimes: Int get() = done + 1
+
+    /** The number typed, when it is a valid one. */
+    val typedTimes: Int? get() = times.toIntOrNull()?.takeIf { it in fewestTimes..BacklogRule.MAX_DATES }
+
+    /** The dates as they are with what is on the form. Null while nobody knows with which one it goes on after a pause. */
+    private val schedule: RuleSchedule?
+        get() = when {
+            storedSchedule?.next != nextDate || storedSchedule.frequency != frequency ->
+                RuleSchedule.goingOnWith(nextDate, frequency, done)
+            isBehind && !isPaused -> null
+            else -> storedSchedule
+        }
+
+    /** The last day, picked or worked out from the number of times. */
+    val lastDay: Long?
+        get() = when {
+            endDate != null -> endDate
+            typedTimes != null -> typedTimes?.let { schedule?.lastOf(it) }
+            // All of them are over, and that is what is stored
+            else -> times.toIntOrNull()?.takeIf { it in 1..done }?.let { storedSchedule?.lastOf(it) }
+        }
+
+    /** How many times it runs in all, typed or worked out from the last day. */
+    val timesInAll: Int?
+        get() = typedTimes ?: endDate?.let { end ->
+            schedule?.let { it.doneBefore + Recurrence.count(it.start, frequency, end) }?.takeIf { it >= fewestTimes }
+        }
+
     val hasErrors: Boolean
         get() = amountError != null || categoryError != null || walletError != null ||
-            destinationError != null || dateError != null || endError != null
+            destinationError != null || dateError != null || endError != null || timesError != null
 }

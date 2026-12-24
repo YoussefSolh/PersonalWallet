@@ -53,6 +53,14 @@ What each version means for the people who use the app. The form follows
   colors from your wallpaper.
 - An eye next to the total on Home hides all amounts, in the whole app, in the widget and in
   notifications, until you tap it again.
+- "Compare with the bank" in the menu of a wallet: enter the balance of your bank or count your cash,
+  mark the transactions you find there, and see what is left over. The list of the wallet shows what
+  you have compared, and a filter what you haven't.
+- A transfer can have a fee. It counts as an expense, and stays with its transfer.
+- "Recently deleted", in the menu of the Transactions tab and in the settings: put transactions back
+  for 30 days, with their photos, or delete them for good.
+- A recurring transaction can end after a number of times. The list shows how many are done and what
+  is left to pay, for instalments for example.
 
 ### Changed
 

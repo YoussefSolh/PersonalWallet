@@ -48,6 +48,26 @@ class RecurrenceTest {
     }
 
     @Test
+    fun `the dates up to a last day are counted, that day included`() {
+        val berlin = TimeZone.getTimeZone("Europe/Berlin")
+        val format = format(berlin)
+        fun count(start: String, frequency: RecurrenceFrequency, lastDay: String) =
+            Recurrence.count(format.parse(start)!!.time, frequency, format.parse(lastDay)!!.time, berlin)
+
+        assertThat(count("2026-01-31 20:00", RecurrenceFrequency.MONTHLY, "2026-01-30 23:00")).isEqualTo(0)
+        assertThat(count("2026-01-31 20:00", RecurrenceFrequency.MONTHLY, "2026-01-31 08:00")).isEqualTo(1)
+        assertThat(count("2026-01-31 20:00", RecurrenceFrequency.MONTHLY, "2026-02-27 08:00")).isEqualTo(1)
+        assertThat(count("2026-01-31 20:00", RecurrenceFrequency.MONTHLY, "2026-02-28 08:00")).isEqualTo(2)
+        assertThat(count("2026-01-31 20:00", RecurrenceFrequency.MONTHLY, "2056-01-31 08:00")).isEqualTo(361)
+        assertThat(count("2028-02-29 09:00", RecurrenceFrequency.YEARLY, "2032-02-28 09:00")).isEqualTo(4)
+        assertThat(count("2028-02-29 09:00", RecurrenceFrequency.YEARLY, "2032-02-29 09:00")).isEqualTo(5)
+        // Over both changes of the clocks
+        assertThat(count("2026-01-01 23:30", RecurrenceFrequency.DAILY, "2026-12-31 00:10")).isEqualTo(365)
+        assertThat(count("2026-01-01 00:10", RecurrenceFrequency.WEEKLY, "2026-12-31 23:30")).isEqualTo(53)
+        assertThat(count("2026-01-01 00:10", RecurrenceFrequency.EVERY_TWO_WEEKS, "2026-12-31 23:30")).isEqualTo(27)
+    }
+
+    @Test
     fun `the first date after a moment is found`() {
         val format = format(utc)
         val start = format.parse("2026-01-31 09:00")!!.time

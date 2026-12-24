@@ -34,6 +34,9 @@ explains what the app does with your data.
   place in the code. There is nothing about you or your records in it. The newest five notes are
   kept for 30 days. After that they are deleted the next time the app runs. "Delete all my data"
   deletes them too.
+- **Deleted transactions** stay in the same encrypted database for 30 days, with their photos, so
+  that you can put them back. After that they are deleted the next time the app is opened. Under
+  "Recently deleted" you can delete them for good before that.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened.

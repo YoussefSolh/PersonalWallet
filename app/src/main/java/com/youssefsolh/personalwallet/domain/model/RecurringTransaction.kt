@@ -31,7 +31,10 @@ data class RecurringTransaction(
     val isPaused: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    /** The last day on which it may be due, whatever its time of day, or null when it goes on for good. */
+    /**
+     * The last day on which it may be due, whatever its time of day, or null when it goes on for
+     * good. For a rule that runs a number of times it is the very moment of the last one.
+     */
     val endDate: Long? = null,
     /** True for a bill the user wants to confirm: it is not added by itself, the app asks when it is due. */
     val asksFirst: Boolean = false
@@ -41,6 +44,15 @@ data class RecurringTransaction(
 
     /** True once its last date has been dealt with: nothing comes any more. */
     val hasEnded: Boolean get() = !isWithinEnd(nextDate)
+
+    /** How many dates it has in all. Null when it goes on for good. */
+    val times: Int? get() = endDate?.let { Recurrence.count(startDate, frequency, it) }
+
+    /** Whether the user has said how many times it runs, and not until which day. */
+    val runsNumberOfTimes: Boolean get() = times.let { it != null && it > 0 && dateOf(it - 1) == endDate }
+
+    /** What the dates to come add up to with the usual amount. Null when it goes on for good. */
+    val amountToCome: BigDecimal? get() = times?.let { amount * (it - nextIndex).coerceAtLeast(0).toBigDecimal() }
 
     fun dateOf(index: Int): Long = Recurrence.date(startDate, frequency, index)
 

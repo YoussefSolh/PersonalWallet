@@ -13,7 +13,9 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
@@ -243,7 +245,8 @@ class EditRecurringViewModelTest {
         assertThat(picked).isNotNull()
         viewModel.save()
         advanceUntilIdle()
-        coVerify { repository.update(match { it.endDate == picked && it.nextIndex == 2 }) }
+        // Where it is one of the dates, it is kept with a mark, so the day counts and not the moment
+        coVerify { repository.update(match { LocalDays.number(it.endDate!!) == LocalDays.number(picked!!) && it.nextIndex == 2 }) }
 
         viewModel.onEndPicked(null)
         assertThat(state.endDate).isNull()
@@ -277,6 +280,88 @@ class EditRecurringViewModelTest {
         advanceUntilIdle()
         assertThat(state.endError).isNull()
         coVerify { repository.update(match { it.description == "Old flat" && it.hasEnded }) }
+    }
+
+    @Test
+    fun `a number of times becomes a last day`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("100")
+        viewModel.onCategorySelected(rentCategory)
+        viewModel.onEndPicked(PickerDates.toPickerMillis(state.nextDate + 100L * DAY))
+        viewModel.onTimesChanged("12")
+        assertThat(state.endDate).isNull()
+        val last = Recurrence.date(state.nextDate, RecurrenceFrequency.MONTHLY, 11)
+        assertThat(state.lastDay).isEqualTo(last)
+        assertThat(state.timesInAll).isEqualTo(12)
+
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify { repository.insert(match { it.endDate == last && it.times == 12 && it.runsNumberOfTimes }) }
+    }
+
+    @Test
+    fun `a last day takes the place of the number, and says how many that are`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.onTimesChanged("5")
+        viewModel.onEndPicked(PickerDates.toPickerMillis(rent.dateOf(3)))
+        assertThat(state.times).isEmpty()
+        assertThat(state.timesInAll).isEqualTo(4)
+
+        // A day that was picked stays a day, even if it is one of the dates
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify { repository.update(match { it.times == 4 && !it.runsNumberOfTimes }) }
+    }
+
+    @Test
+    fun `the number of a stored rule is shown, and can't be lower than what is over`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returns rent.copy(endDate = rent.dateOf(11))
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.times).isEqualTo("12")
+        assertThat(state.endDate).isNull()
+        assertThat(state.lastDay).isEqualTo(rent.dateOf(11))
+        assertThat(state.done).isEqualTo(2)
+
+        for (wrong in listOf("2", "0", "1001", "99999999999", "2.5")) {
+            viewModel.onTimesChanged(wrong)
+            viewModel.save()
+            assertThat(state.timesError).isEqualTo(UiText.Resource(R.string.error_recurring_times, listOf(3, 1000)))
+        }
+        coVerify(exactly = 0) { repository.update(any()) }
+
+        viewModel.onTimesChanged("3")
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify { repository.update(match { it.endDate == rent.dateOf(2) && it.nextIndex == 2 }) }
+    }
+
+    @Test
+    fun `without a number it goes on for good`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returns rent.copy(endDate = rent.dateOf(11))
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.onTimesChanged("")
+        assertThat(state.lastDay).isNull()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify { repository.update(match { it.endDate == null && it.nextIndex == 2 }) }
+    }
+
+    @Test
+    fun `a rule whose number is over keeps its last day when it is renamed`() = runTest(testDispatcher) {
+        val over = rent.copy(startDate = start - 400L * DAY, endDate = Recurrence.date(start - 400L * DAY, RecurrenceFrequency.MONTHLY, 1))
+        coEvery { repository.getById("r1") } returns over
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.lastDay).isEqualTo(over.endDate)
+        viewModel.onDescriptionChanged("Old flat")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.timesError).isNull()
+        coVerify { repository.update(match { it.description == "Old flat" && it.endDate == over.endDate && it.hasEnded }) }
     }
 
     @Test

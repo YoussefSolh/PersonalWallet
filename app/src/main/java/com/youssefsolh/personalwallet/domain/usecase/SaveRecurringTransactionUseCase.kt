@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.RuleSchedule
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import javax.inject.Inject
 
@@ -25,44 +26,70 @@ class SaveRecurringTransactionUseCase @Inject constructor(
     private val transactionRunner: TransactionRunner,
     private val balanceUpdater: WalletBalanceUpdater
 ) {
-    suspend fun create(rule: RecurringTransaction, now: Long = System.currentTimeMillis()): Result<Unit> = resultOf {
+    /** With [times] the rule runs so often in all, otherwise until its last day, or for good. */
+    suspend fun create(
+        rule: RecurringTransaction,
+        now: Long = System.currentTimeMillis(),
+        times: Int? = null
+    ): Result<Unit> = resultOf {
         requireRate(rule)
-        recurringRepository.insert(rule.copy(nextIndex = firstIndex(rule, now)))
+        val schedule = RuleSchedule(rule.startDate, rule.frequency)
+        recurringRepository.insert(rule.on(schedule, times).copy(nextIndex = firstIndex(rule, schedule, now)))
     }
 
-    /** With [keepSchedule] the rule goes on counting from its first date; without, it starts anew at its start date. */
-    suspend fun update(rule: RecurringTransaction, keepSchedule: Boolean, now: Long): Result<Unit> = resultOf {
+    /**
+     * With [keepSchedule] the rule goes on counting from its first date; without, its start date is
+     * the next one. The number of [times] includes those that are over. A date that was skipped was
+     * one of them, but not the dates of a pause: they are made up for at the end.
+     */
+    suspend fun update(rule: RecurringTransaction, keepSchedule: Boolean, now: Long, times: Int? = null): Result<Unit> = resultOf {
         requireRate(rule)
         transactionRunner.runInTransaction {
             val stored = recurringRepository.getById(rule.id)
                 ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND, "This rule no longer exists")
-            recurringRepository.update(
-                when {
-                    !keepSchedule -> rule.copy(nextIndex = firstIndex(rule, now))
+            val schedule = when {
+                !keepSchedule ->
+                    // Without an end nobody is interested in how many there were
+                    if (times == null && rule.endDate == null) {
+                        RuleSchedule(rule.startDate, rule.frequency)
+                    } else {
+                        RuleSchedule.goingOnWith(rule.startDate, rule.frequency, done = stored.nextIndex)
+                    }
 
-                    // Dates that went by while the rule was paused, or after its end, are left out
-                    // rather than caught up on
-                    (stored.isPaused || stored.hasEnded) && !rule.isPaused -> rule.copy(
-                        startDate = stored.startDate,
-                        nextIndex = Recurrence.firstIndexAfter(now, stored.startDate, stored.frequency, stored.nextIndex)
-                    )
-
-                    else -> rule.copy(startDate = stored.startDate, nextIndex = stored.nextIndex)
+                // Dates that went by while the rule was paused, or after its end, are left out
+                // rather than caught up on. One that stays ended stays as it is
+                (stored.isPaused || stored.hasEnded) && !rule.isPaused && (times == null || times > stored.nextIndex) -> {
+                    val next = Recurrence.firstIndexAfter(now, stored.startDate, stored.frequency, stored.nextIndex)
+                    if (times == null || next == stored.nextIndex) {
+                        RuleSchedule(stored.startDate, stored.frequency, next)
+                    } else {
+                        RuleSchedule.goingOnWith(stored.dateOf(next), stored.frequency, done = stored.nextIndex)
+                    }
                 }
-            )
+
+                else -> RuleSchedule(stored.startDate, stored.frequency, stored.nextIndex)
+            }
+            val changed = rule.on(schedule, times)
+            recurringRepository.update(if (keepSchedule) changed else changed.copy(nextIndex = firstIndex(rule, schedule, now)))
         }
+    }
+
+    private fun RecurringTransaction.on(schedule: RuleSchedule, times: Int?): RecurringTransaction {
+        val planned = copy(startDate = schedule.start, nextIndex = schedule.done, endDate = times?.let(schedule::lastOf) ?: endDate)
+        // The user has picked a day that happens to be one of the dates: a moment beside it, it stays one, see runsNumberOfTimes
+        return if (times == null && planned.runsNumberOfTimes) planned.copy(endDate = planned.endDate?.xor(1L)) else planned
     }
 
     /**
      * An entry the app adds by itself starts with its first date, even one long ago. A bill has to be
      * answered date by date, so it starts with the last one that has come.
      */
-    private fun firstIndex(rule: RecurringTransaction, now: Long): Int =
+    private fun firstIndex(rule: RecurringTransaction, schedule: RuleSchedule, now: Long): Int =
         if (rule.asksFirst) {
-            (Recurrence.firstIndexAfter(LocalDays.end(LocalDays.number(now)), rule.startDate, rule.frequency, from = 0) - 1)
-                .coerceAtLeast(0)
+            val today = LocalDays.end(LocalDays.number(now))
+            (Recurrence.firstIndexAfter(today, schedule.start, schedule.frequency, schedule.done) - 1).coerceAtLeast(schedule.done)
         } else {
-            0
+            schedule.done
         }
 
     /** Works out what would arrive today, which fails without a rate. */
