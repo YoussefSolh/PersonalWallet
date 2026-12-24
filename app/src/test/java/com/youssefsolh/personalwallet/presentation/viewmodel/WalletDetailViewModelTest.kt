@@ -151,7 +151,8 @@ class WalletDetailViewModelTest {
         assertThat(row.transaction).isEqualTo(lunch)
         assertThat(row.category).isEqualTo(food)
         assertThat(row.unit).isEqualTo(MoneyUnit("$", decimals = 2))
-        assertThat(row.displayAmount).isEqualTo("-$50.00")
+        assertThat(row.isIncoming).isFalse()
+        assertThat(row.amountInWallet).isEqualTo(BigDecimal("50.00"))
     }
 
     @Test
@@ -183,7 +184,7 @@ class WalletDetailViewModelTest {
         assertThat(row.isIncoming).isFalse()
         assertThat(row.otherWalletName).isEqualTo("Savings")
         assertThat(row.category).isEqualTo(transferCategory)
-        assertThat(row.displayAmount).isEqualTo("-$100.00")
+        assertThat(row.amountInWallet).isEqualTo(BigDecimal("100.00"))
     }
 
     @Test
@@ -195,7 +196,7 @@ class WalletDetailViewModelTest {
         assertThat(row.isIncoming).isTrue()
         assertThat(row.otherWalletName).isNull()
         // Incoming transfers show what was credited to this wallet
-        assertThat(row.displayAmount).isEqualTo("+$92.00")
+        assertThat(row.amountInWallet).isEqualTo(BigDecimal("92.00"))
     }
 
     @Test

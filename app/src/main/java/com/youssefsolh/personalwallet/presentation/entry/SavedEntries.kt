@@ -10,7 +10,6 @@ import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
-import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,7 +56,7 @@ fun savedEntryText(transaction: Transaction, category: Category?, source: Wallet
     return uiText(
         R.string.entry_saved,
         what,
-        formatMoney(transaction.amount, source?.unit ?: MoneyUnit.ofCode(transaction.originalCurrency)),
+        UiText.Money(transaction.amount, source?.unit ?: MoneyUnit.ofCode(transaction.originalCurrency)),
         source?.let { UiText.Plain(it.name) } ?: uiText(R.string.wallet_deleted_name)
     )
 }

@@ -24,10 +24,10 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.userDescription
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
@@ -151,7 +151,8 @@ fun transferRoute(row: ListedTransaction): String {
 }
 
 /** With "+" or "-" when money came in or went out, without a sign when it only moved. */
-fun amountText(row: ListedTransaction): String = if (row.isInOrOut) row.item.displayAmount else unsignedAmountText(row)
+fun amountText(row: ListedTransaction): String =
+    if (row.isInOrOut) formatSignedMoney(row.item.amountInWallet, row.item.unit, row.item.isIncoming) else unsignedAmountText(row)
 
 private fun unsignedAmountText(row: ListedTransaction): String = formatMoney(row.item.amountInWallet, row.item.unit)
 
@@ -171,5 +172,5 @@ fun amountColor(row: ListedTransaction): Color = when {
 fun formatChange(amount: BigDecimal, unit: MoneyUnit): String = if (amount.signum() == 0) {
     formatMoney(amount, unit)
 } else {
-    MoneyFormatter.formatSigned(amount.abs(), unit, incoming = amount.signum() > 0)
+    formatSignedMoney(amount, unit, incoming = amount.signum() > 0)
 }

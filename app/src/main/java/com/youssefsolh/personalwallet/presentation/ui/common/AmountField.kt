@@ -80,7 +80,7 @@ fun AmountField(
         modifier = modifier,
         decimals = decimals,
         symbol = unit?.symbol.orEmpty(),
-        placeholder = formatMoney(BigDecimal.ZERO, MoneyUnit(symbol = "", decimals)),
+        placeholder = formatOpenly(BigDecimal.ZERO, MoneyUnit(symbol = "", decimals)),
         error = error,
         hint = hint,
         enabled = enabled,

@@ -8,8 +8,11 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.os.Bundle
+import android.text.Spanned
+import android.text.style.TtsSpan
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
@@ -46,10 +49,12 @@ class ReminderNotifierTest {
     private val manager = app.getSystemService(NotificationManager::class.java)
     private val appLock = MutableStateFlow(false)
     private val preferences: UserPreferences = mockk { every { appLockEnabled } returns appLock }
+    private val areHidden = MutableStateFlow(false)
+    private val hiddenAmounts: HiddenAmountsStore = mockk { every { areHidden } returns this@ReminderNotifierTest.areHidden }
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
     private val notifier = ReminderNotifier(
-        app, preferences, { store.walletRepository }, { categories }, { store.currencyRepository }
+        app, preferences, hiddenAmounts, { store.walletRepository }, { categories }, { store.currencyRepository }
     )
 
     @Before
@@ -194,6 +199,37 @@ class ReminderNotifierTest {
         manager.cancelAll()
         notifier.show(listOf(bill("power", "Electricity", "84.2"), bill("rent", "Rent", "1200")))
         assertThat(shown().single().contentIntent.opens()).isEqualTo("RECURRING")
+    }
+
+    @Test
+    fun `amounts that are hidden in the app are hidden in notifications too`() = runBlocking<Unit> {
+        // Nobody has opened the app since the phone was started, so only the settings know
+        areHidden.value = true
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
+        notifier.showAdded(listOf(added("Phone", "15.5"), added("Gym", "39.9")))
+
+        assertThat(shown().map { it.title() })
+            .containsExactly("Electricity", "Ana owes you •••", "2 recurring transactions added")
+        assertThat(shown().map { it.text() }).containsAtLeast("Due today · •••", "Phone · •••")
+        val everything = shown().joinToString { everythingIn(it) }
+        for (secret in listOf("84.2", "67.7", "15.5", "39.9")) assertThat(everything).doesNotContain(secret)
+
+        // Somebody who listens hears a word instead of dots
+        val text = shown().first { it.title() == "Electricity" }.extras.getCharSequence(Notification.EXTRA_TEXT) as Spanned
+        val span = text.getSpans(0, text.length, TtsSpan::class.java).single()
+        assertThat(text.substring(text.getSpanStart(span), text.getSpanEnd(span))).isEqualTo("•••")
+        assertThat(span.args.getString(TtsSpan.ARG_TEXT)).isEqualTo("hidden")
+    }
+
+    @Test
+    fun `when the amounts are hidden, what shows one is taken away`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
+        notifier.showAdded(listOf(added("Phone", "15.5")))
+        notifier.showEvening()
+
+        notifier.removeAmounts()
+
+        assertThat(shown().map { it.title() }).containsExactly("Anything to write down for today?")
     }
 
     @Test

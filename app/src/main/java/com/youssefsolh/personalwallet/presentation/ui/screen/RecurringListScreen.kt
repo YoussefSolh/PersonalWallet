@@ -45,7 +45,6 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.planning.LabelsAndAmount
 import com.youssefsolh.personalwallet.presentation.planning.dueText
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
@@ -59,6 +58,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
@@ -273,7 +273,7 @@ fun ruleAmount(row: RecurringRow): String {
     return if (rule.type == TransactionType.TRANSFER) {
         formatMoney(rule.amount, unit)
     } else {
-        MoneyFormatter.formatSigned(rule.amount, unit, rule.type == TransactionType.INCOME)
+        formatSignedMoney(rule.amount, unit, rule.type == TransactionType.INCOME)
     }
 }
 

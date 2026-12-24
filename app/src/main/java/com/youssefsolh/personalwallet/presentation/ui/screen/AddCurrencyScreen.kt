@@ -51,7 +51,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
-import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.common.supportingLine
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyViewModel
@@ -277,7 +277,7 @@ private fun WritingFields(state: AddCurrencyUiState, actions: AddCurrencyActions
         }
         val sample = BigDecimal("1250.5").setScale(state.decimals, RoundingMode.DOWN)
         Text(
-            text = stringResource(R.string.currency_decimals_hint, formatMoney(sample, preview.unit)),
+            text = stringResource(R.string.currency_decimals_hint, formatOpenly(sample, preview.unit)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

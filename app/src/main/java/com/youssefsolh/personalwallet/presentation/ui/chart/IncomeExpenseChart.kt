@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.formatNumber
+import com.youssefsolh.personalwallet.presentation.ui.common.unlessHidden
 import com.youssefsolh.personalwallet.ui.theme.chartColors
 import java.math.BigDecimal
 import kotlin.math.ceil
@@ -234,10 +235,10 @@ internal fun groupIndexAt(x: Float, width: Float, gutter: Float, count: Int, rtl
 
 /** A number on the value axis, shortened to thousands, millions or billions on a large axis. */
 @Composable
-private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String {
+private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
     if (value.signum() == 0) return formatNumber(BigDecimal.ZERO)
     val number = formatNumber(ChartScale.inMagnitude(value, magnitude))
-    return when (magnitude) {
+    when (magnitude) {
         ChartScale.Magnitude.ONES -> number
         ChartScale.Magnitude.THOUSANDS -> stringResource(R.string.chart_axis_thousands, number)
         ChartScale.Magnitude.TEN_THOUSANDS -> stringResource(R.string.chart_axis_ten_thousands, number)

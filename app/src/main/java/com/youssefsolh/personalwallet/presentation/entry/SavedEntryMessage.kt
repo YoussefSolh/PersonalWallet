@@ -16,6 +16,7 @@ import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.usecase.UndoSavedEntryUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,7 +64,8 @@ fun SavedEntryMessage(viewModel: SavedEntryViewModel, hostState: SnackbarHostSta
         snackbarHostState = hostState,
         onConsumed = { notice?.let(viewModel::onShown) },
         actionLabel = notice?.entry?.let { stringResource(R.string.action_undo) },
-        actionKey = notice,
+        // Written anew when the user hides or shows the amounts meanwhile
+        actionKey = notice to areAmountsHidden,
         onAction = { notice?.let(viewModel::undo) }
     )
     SnackbarHost(

@@ -4,6 +4,9 @@ import android.content.Context
 import android.icu.text.ListFormatter
 import android.os.Build
 import android.text.format.DateUtils
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -18,11 +21,44 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Formatting for the screens. Everything follows the device's locale. */
+/*
+ * Formatting for the screens, the widget and the notifications. Everything follows the device's locale.
+ *
+ * Every amount goes through formatMoney and the functions next to it, so that all of them are hidden
+ * at once when the user wants that, and no screen has to think of it.
+ */
 
 private fun formatLocale(): Locale = Locale.getDefault(Locale.Category.FORMAT)
 
-fun formatMoney(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
+/** What every amount looks like while they are hidden. Screen readers say a word instead, see SpokenAmounts. */
+const val HIDDEN_AMOUNT = "•••"
+
+/**
+ * Whether the user has hidden all amounts. One value for the whole app, which MainActivity keeps as
+ * it is in the settings (HiddenAmountsStore): whatever has written an amount is drawn again when it changes.
+ */
+var areAmountsHidden: Boolean by mutableStateOf(false)
+
+/** What [write] makes of an amount, or [HIDDEN_AMOUNT]. */
+inline fun unlessHidden(hidden: Boolean = areAmountsHidden, write: () -> String): String = if (hidden) HIDDEN_AMOUNT else write()
+
+/** Where no screen is, [hidden] has to be read from the settings: nobody may have opened the app yet. */
+fun formatMoney(
+    amount: BigDecimal,
+    unit: MoneyUnit,
+    locale: Locale = formatLocale(),
+    hidden: Boolean = areAmountsHidden
+): String = unlessHidden(hidden) { MoneyFormatter.format(amount, unit, locale) }
+
+/** With "+" for money coming in and "-" for money going out. */
+fun formatSignedMoney(amount: BigDecimal, unit: MoneyUnit, incoming: Boolean): String =
+    unlessHidden { MoneyFormatter.formatSigned(amount, unit, incoming) }
+
+/**
+ * An amount that is never hidden, because it says nothing about the user's money: an example, or
+ * what comes of a number that is being typed right now.
+ */
+fun formatOpenly(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
 
 /** Several names the way the language writes a list, such as "Cash, Trip, and Bank". */
 fun formatList(names: List<String>, locale: Locale = formatLocale()): String =

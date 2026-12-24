@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
@@ -18,15 +19,16 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.planning.entryName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.unitOf
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -35,6 +37,7 @@ import javax.inject.Singleton
 class ReminderNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userPreferences: UserPreferences,
+    private val hiddenAmounts: HiddenAmountsStore,
     // Lazy, because creating them opens the database, which is not wanted for taking notifications away
     private val walletRepository: Lazy<WalletRepository>,
     private val categoryRepository: Lazy<CategoryRepository>,
@@ -77,7 +80,7 @@ class ReminderNotifier @Inject constructor(
             isFirst = false
         }
         for (debt in debts) {
-            val amount = money(debt.debt.remaining, currencies.unitOf(debt.debt.debt.currency))
+            val amount = names.money(debt.debt.remaining, currencies.unitOf(debt.debt.debt.currency))
             post(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst))
             isFirst = false
         }
@@ -111,6 +114,9 @@ class ReminderNotifier @Inject constructor(
         manager.cancel(ALL_BILLS, ID)
     }
 
+    /** When the user hides all amounts: what is shown already was written before. The app itself shows what is due as well. */
+    fun removeAmounts() = manager.activeNotifications.filter { it.tag != EVENING }.forEach { manager.cancel(it.tag, it.id) }
+
     /** When app lock is switched on, and when all data is deleted: nothing may be left that names something. */
     fun removeAll() = manager.cancelAll()
 
@@ -123,11 +129,18 @@ class ReminderNotifier @Inject constructor(
 
     private suspend fun loadNames() = Names(
         wallets = walletRepository.get().getAllWallets().first().associateBy { it.id },
-        categories = categoryRepository.get().getAllCategoriesIncludingDeleted().first().associateBy { it.id }
+        categories = categoryRepository.get().getAllCategoriesIncludingDeleted().first().associateBy { it.id },
+        locale = ContextCompat.getContextForLanguage(context).resources.configuration.locales[0],
+        areAmountsHidden = hiddenAmounts.areHidden.first()
     )
 
     /** What bills and transactions are called, and their amounts in the currency of their wallet. */
-    private inner class Names(private val wallets: Map<String, Wallet>, private val categories: Map<String, Category>) {
+    private class Names(
+        private val wallets: Map<String, Wallet>,
+        private val categories: Map<String, Category>,
+        private val locale: Locale,
+        private val areAmountsHidden: Boolean
+    ) {
         fun of(rule: RecurringTransaction): UiText = ruleName(rule, categories[rule.categoryId], wallets[rule.toWalletId])
 
         fun of(entry: Transaction): UiText = entryName(entry, categories[entry.categoryId], wallets[entry.toWalletId])
@@ -137,11 +150,8 @@ class ReminderNotifier @Inject constructor(
         fun amountOf(entry: Transaction): String = money(entry.amount, unitOf(entry.fromWalletId ?: entry.toWalletId))
 
         private fun unitOf(walletId: String?): MoneyUnit = wallets[walletId]?.unit ?: MoneyUnit(symbol = "")
-    }
 
-    private fun money(amount: BigDecimal, unit: MoneyUnit): String {
-        val locale = ContextCompat.getContextForLanguage(context).resources.configuration.locales[0]
-        return MoneyFormatter.format(amount, unit, locale)
+        fun money(amount: BigDecimal, unit: MoneyUnit): String = formatMoney(amount, unit, locale, areAmountsHidden)
     }
 
     private companion object {

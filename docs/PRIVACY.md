@@ -23,12 +23,12 @@ explains what the app does with your data.
   which account holds your backups, and to ask Google for the same one again. It is kept on
   your device only, and forgotten when you disconnect Google Drive. The app does not ask
   for your name, your photo or anything else about you.
-- **App settings**: theme, language, app lock on or off, automatic backup choices, daily
-  exchange rates on or off, when rates, backups and restores last happened, and a random id
-  for this installation. After an import from a file: when it was, from which app, how many
-  transactions it had, and which wallets, categories and currencies came with it, so that you
-  can undo it. At the first start the app looks at the country of your SIM card, or of your
-  device's language, to suggest a currency. It does not keep it.
+- **App settings**: theme, language, app lock on or off, amounts hidden or not, automatic
+  backup choices, daily exchange rates on or off, when rates, backups and restores last
+  happened, and a random id for this installation. After an import from a file: when it was,
+  from which app, how many transactions it had, and which wallets, categories and currencies
+  came with it, so that you can undo it. At the first start the app looks at the country of
+  your SIM card, or of your device's language, to suggest a currency. It does not keep it.
 - **Notes about crashes**: when the app closes unexpectedly, it writes a short note with its
   version, the version of Android, the phone model, the time, and the kind of the error and its
   place in the code. There is nothing about you or your records in it. The newest five notes are
@@ -92,18 +92,20 @@ The app does not store a readable copy of it for that.
 ## Home-screen widget
 
 If you place the widget, your total balance is visible on the home screen to anyone who holds
-the unlocked phone. While app lock is on the widget shows no amount. On Android 16 and later
-the widget can't be placed on the lock screen. Some tablets with an older version allow that;
-there anyone can see the balance without unlocking the tablet, unless app lock is on.
+the unlocked phone. While app lock is on, or while you hide the amounts in the app, the widget
+shows no amount. On Android 16 and later the widget can't be placed on the lock screen. Some
+tablets with an older version allow that; there anyone can see the balance without unlocking
+the tablet, unless app lock is on.
 
 ## Notifications
 
 Reminders name bills and debts with their amounts, for anyone who holds the unlocked phone. On
 the lock screen they follow your phone's settings: where those hide sensitive content, only
-that something is due is shown. While app lock is on, no notification holds a name or an
-amount. Reminders are made on your device, without a server. Android 13 and later ask for your
-permission when you turn one on, and each kind can be turned off. Which reminders you want, at
-what time, and the day your month starts on are kept with the app's settings.
+that something is due is shown. While you hide the amounts in the app, reminders leave them out
+as well. While app lock is on, no notification holds a name or an amount. Reminders are made on
+your device, without a server. Android 13 and later ask for your permission when you turn one
+on, and each kind can be turned off. Which reminders you want, at what time, and the day your
+month starts on are kept with the app's settings.
 
 ## Device backups
 

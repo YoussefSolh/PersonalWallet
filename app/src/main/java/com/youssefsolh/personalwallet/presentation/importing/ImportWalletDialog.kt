@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -96,6 +97,7 @@ internal fun WalletDialog(
         onDismissRequest = onDismiss,
         title = { Text(plan.file.name.ifEmpty { stringResource(R.string.import_wallet_which) }) },
         text = {
+            SpokenAmounts()
             // What more there is to say about an answer comes right below it
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 RadioRow(label = stringResource(R.string.import_wallet_create), selected = answer == NEW, onClick = { answer = NEW })

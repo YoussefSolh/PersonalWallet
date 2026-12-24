@@ -36,6 +36,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
@@ -46,6 +47,8 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
+import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
@@ -101,6 +104,7 @@ class MainActivityTest {
         runBlocking {
             database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             preferences.setAppLockEnabled(false)
+            HiddenAmountsStore(app.dataStore).setHidden(false)
         }
     }
 
@@ -109,6 +113,7 @@ class MainActivityTest {
     @After
     fun tearDown() {
         started.forEach { it.close() }
+        areAmountsHidden = false
         unmockkObject(DatabaseModule, WorkManager.Companion, PreferencesModule)
     }
 
@@ -219,6 +224,31 @@ class MainActivityTest {
         assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
         tap(R.string.first_start_begin)
         waitFor(firstWallet)
+    }
+
+    @Test
+    fun `hidden amounts stay hidden, also after the app was closed`() {
+        runBlocking {
+            app.dataStore.edit { it[stringPreferencesKey("data_owner")] = "someone" }
+            database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal("12.34")).toEntity("someone"))
+        }
+        val total = hasText("12.34", substring = true)
+        val dots = hasText(HIDDEN_AMOUNT)
+        val activity = start(launcherIcon)
+        waitFor(total)
+        tap(R.string.amounts_hide)
+        waitFor(dots)
+        rule.onNode(total).assertDoesNotExist()
+
+        // A new process knows nothing about it until it has read the settings
+        activity.pause().stop().destroy()
+        areAmountsHidden = false
+        start(launcherIcon)
+        waitFor(home)
+        waitFor(dots)
+        rule.onNode(total).assertDoesNotExist()
+        tap(R.string.amounts_show)
+        waitFor(total)
     }
 
     @Test

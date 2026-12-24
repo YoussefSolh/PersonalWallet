@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">টাকার পরিমাণ লুকান</string>
+    <string name="amounts_show">টাকার পরিমাণ দেখান</string>
+    <string name="amount_hidden">লুকানো</string>
+</resources>

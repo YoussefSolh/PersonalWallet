@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.widget
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
@@ -20,12 +21,14 @@ import java.math.BigDecimal
 class BalanceWidgetLoaderTest {
 
     private val userPreferences: UserPreferences = mockk()
+    private val hiddenAmounts: HiddenAmountsStore = mockk { every { areHidden } returns flowOf(false) }
     private val getAllWallets: GetAllWalletsUseCase = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
     private var databaseOpened = false
 
     private val loader = BalanceWidgetLoader(
         userPreferences,
+        hiddenAmounts,
         Lazy { getAllWallets.also { databaseOpened = true } },
         Lazy { currencyRepository.also { databaseOpened = true } }
     )
@@ -60,6 +63,17 @@ class BalanceWidgetLoaderTest {
         every { userPreferences.appLockEnabled } returns flowOf(true)
         assertThat(loader.load()).isEqualTo(BalanceWidgetState.Locked)
         assertThat(databaseOpened).isFalse()
+    }
+
+    @Test
+    fun `an amount that the user has hidden is not read either`() = runTest {
+        every { hiddenAmounts.areHidden } returns flowOf(true)
+        assertThat(loader.load()).isEqualTo(BalanceWidgetState.Hidden)
+        assertThat(databaseOpened).isFalse()
+
+        // Then the app lock is the reason to name
+        every { userPreferences.appLockEnabled } returns flowOf(true)
+        assertThat(loader.load()).isEqualTo(BalanceWidgetState.Locked)
     }
 
     @Test

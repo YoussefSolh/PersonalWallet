@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import java.math.BigDecimal
 
 /**
  * Text a view model hands to a screen without needing a Context: a string resource
@@ -16,6 +18,9 @@ sealed interface UiText {
     /** Only for the user's own data (a wallet name, a description). Never exception text. */
     data class Plain(val text: String) : UiText
 
+    /** Written when it is shown, because the user may have hidden all amounts by then. */
+    data class Money(val amount: BigDecimal, val unit: MoneyUnit) : UiText
+
     fun asString(context: Context): String = when (this) {
         is Resource -> if (args.isEmpty()) {
             context.getString(id)
@@ -23,6 +28,7 @@ sealed interface UiText {
             context.getString(id, *args.map { if (it is UiText) it.asString(context) else it }.toTypedArray())
         }
         is Plain -> text
+        is Money -> formatMoney(amount, unit)
     }
 }
 

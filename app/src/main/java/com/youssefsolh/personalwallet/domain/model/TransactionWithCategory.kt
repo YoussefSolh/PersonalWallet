@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.domain.model
 
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import java.math.BigDecimal
 
 /**
@@ -32,8 +31,4 @@ data class TransactionWithCategory(
         } else {
             transaction.amount
         }
-
-    /** The amount with a "+" or "-" in front, e.g. "-$50.00". */
-    val displayAmount: String
-        get() = MoneyFormatter.formatSigned(amountInWallet, unit, isIncoming)
 }

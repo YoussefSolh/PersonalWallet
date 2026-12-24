@@ -134,6 +134,11 @@ fine, but it should be made on purpose.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
+- **Hidden amounts** read "•••", also in the widget and in notifications, and without a sign: a
+  minus would tell of a debt. Percentages, bars and exchange rates stay, because they don't say how
+  much there is, and so does what is being typed. It is meant against looks from the side, not as a
+  lock: one tap on the eye shows everything again. Where the user has to compare two amounts, the
+  eye is on that page as well.
 - **The widget** shows no amount while app lock is on. Its "+" opens the form for an expense, after
   unlocking. A very narrow widget has no "+".
 - **No crash-reporting, analytics or advertising library.**

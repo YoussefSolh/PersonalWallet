@@ -59,6 +59,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 
@@ -249,7 +250,7 @@ internal fun ReceivedField(transfer: TransferUiState, onChanged: (String) -> Uni
         error = transfer.receivedError,
         hint = when {
             converted == null -> stringResource(R.string.transfer_received_no_rate)
-            transfer.receivedInput != null -> stringResource(R.string.transfer_received_rate, to.money(converted))
+            transfer.receivedInput != null -> stringResource(R.string.transfer_received_rate, formatOpenly(converted, to.unit))
             else -> stringResource(R.string.transfer_received_hint)
         },
         imeAction = ImeAction.Done

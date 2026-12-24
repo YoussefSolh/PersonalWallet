@@ -32,12 +32,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.usecase.BalanceMismatch
+import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
+import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 
@@ -46,18 +49,24 @@ class BalanceCheckActions(
     val onKeepBalance: (walletId: String) -> Unit = {},
     val onUseHistory: (walletId: String) -> Unit = {},
     val onRetry: () -> Unit = {},
-    val onMessageShown: () -> Unit = {}
+    val onMessageShown: () -> Unit = {},
+    val onAmountsHidden: (hidden: Boolean) -> Unit = {}
 )
 
 @Composable
-fun BalanceCheckScreen(onNavigateBack: () -> Unit, viewModel: BalanceCheckViewModel = hiltViewModel()) {
+fun BalanceCheckScreen(
+    onNavigateBack: () -> Unit,
+    viewModel: BalanceCheckViewModel = hiltViewModel(),
+    hideAmountsViewModel: HideAmountsViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val actions = remember(viewModel) {
         BalanceCheckActions(
             onKeepBalance = viewModel::keepBalance,
             onUseHistory = viewModel::useHistory,
             onRetry = viewModel::retry,
-            onMessageShown = viewModel::clearMessage
+            onMessageShown = viewModel::clearMessage,
+            onAmountsHidden = hideAmountsViewModel::setHidden
         )
     }
     BalanceCheckContent(state = state, actions = actions, onNavigateBack = onNavigateBack)
@@ -74,7 +83,9 @@ fun BalanceCheckContent(state: BalanceCheckUiState, actions: BalanceCheckActions
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.balance_check_title)) },
-                navigationIcon = { BackButton(onNavigateBack) }
+                navigationIcon = { BackButton(onNavigateBack) },
+                // Nobody can say which of two numbers is right without seeing them
+                actions = { if (areAmountsHidden) HideAmountsButton(actions.onAmountsHidden) }
             )
         }
     ) { padding ->

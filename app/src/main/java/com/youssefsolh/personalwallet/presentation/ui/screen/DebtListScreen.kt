@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -400,6 +401,7 @@ private fun SettleDialog(row: DebtRow, onConfirm: () -> Unit, onDismiss: () -> U
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.debts_settle_title)) },
         text = {
+            SpokenAmounts()
             Text(
                 stringResource(
                     R.string.debts_settle_message,

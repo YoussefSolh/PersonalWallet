@@ -59,7 +59,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
+import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
@@ -81,6 +82,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
@@ -91,7 +93,8 @@ class HomeActions(
     val onOpen: (route: Any) -> Unit = {},
     val onOpenTab: (TopLevelTab) -> Unit = {},
     val onDismissNotice: () -> Unit = {},
-    val onRetry: () -> Unit = {}
+    val onRetry: () -> Unit = {},
+    val onAmountsHidden: (hidden: Boolean) -> Unit = {}
 )
 
 @Composable
@@ -102,13 +105,14 @@ fun HomeScreen(
     onRepeat: (transactionId: String) -> Unit,
     onOpenDebts: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
-    actionsViewModel: TransactionActionsViewModel = hiltViewModel()
+    actionsViewModel: TransactionActionsViewModel = hiltViewModel(),
+    hideAmountsViewModel: HideAmountsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     HomeContent(
         state = state,
-        actions = HomeActions(onOpen, onOpenTab, viewModel::dismissNotice, viewModel::retry),
+        actions = HomeActions(onOpen, onOpenTab, viewModel::dismissNotice, viewModel::retry, hideAmountsViewModel::setHidden),
         transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts)
     )
 }
@@ -150,7 +154,7 @@ fun HomeContent(state: HomeUiState, actions: HomeActions, transactionActions: Tr
 
                 else -> MoneyList {
                     if (!state.isEmpty) {
-                        item(key = "total") { TotalCard(state, onOpen = actions.onOpen) }
+                        item(key = "total") { TotalCard(state, actions) }
                     }
                     state.notice?.let { notice ->
                         item(key = "notice") {
@@ -238,8 +242,9 @@ private fun ListButton(text: String, onClick: () -> Unit, icon: Boolean = false)
 
 /** How much there is, how much of it is meant for goals, and which wallets are not in the number. */
 @Composable
-private fun TotalCard(state: HomeUiState, onOpen: (route: Any) -> Unit) {
+private fun TotalCard(state: HomeUiState, actions: HomeActions) = Box {
     val total = state.total
+    val onOpen = actions.onOpen
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -252,7 +257,12 @@ private fun TotalCard(state: HomeUiState, onOpen: (route: Any) -> Unit) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // Read out as one item: "Total balance, $1,234.50"
             Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
-                Text(text = stringResource(R.string.dashboard_total_balance), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = stringResource(R.string.dashboard_total_balance),
+                    style = MaterialTheme.typography.titleSmall,
+                    // The eye is at the end of this line
+                    modifier = Modifier.padding(end = 32.dp)
+                )
                 FittingText(
                     text = formatMoney(total.amount, state.unit),
                     style = MaterialTheme.typography.headlineLarge
@@ -285,6 +295,13 @@ private fun TotalCard(state: HomeUiState, onOpen: (route: Any) -> Unit) {
             }
         }
     }
+    HideAmountsButton(
+        onHiddenChanged = actions.onAmountsHidden,
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(top = 6.dp, end = 20.dp),
+        color = MaterialTheme.colorScheme.onPrimaryContainer
+    )
 }
 
 /** A line of the card that leads on. It begins where the other lines begin. */
@@ -420,7 +437,7 @@ private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
     val amount = if (rule.type == TransactionType.TRANSFER) {
         formatMoney(rule.amount, unit)
     } else {
-        MoneyFormatter.formatSigned(rule.amount, unit, incoming = rule.type == TransactionType.INCOME)
+        formatSignedMoney(rule.amount, unit, incoming = rule.type == TransactionType.INCOME)
     }
     val subtitle = if (entry.isWaiting) stringResource(R.string.home_upcoming_waiting, day) else day
     MoneyRow(

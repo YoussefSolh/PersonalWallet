@@ -13,16 +13,18 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
+import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import dagger.Lazy
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -51,6 +53,9 @@ sealed interface BalanceWidgetState {
     /** App lock is on. The home screen is open to anyone who holds the phone, so there is no amount. */
     data object Locked : BalanceWidgetState
 
+    /** The user has hidden all amounts in the app. */
+    data object Hidden : BalanceWidgetState
+
     /** The app was not set up yet, or the data could not be read. */
     data object OpenApp : BalanceWidgetState
 }
@@ -58,12 +63,17 @@ sealed interface BalanceWidgetState {
 /** Reads what the widget may show. Anything that goes wrong shows no amount. */
 class BalanceWidgetLoader @Inject constructor(
     private val userPreferences: UserPreferences,
-    // Lazy, so that the database is not touched at all while app lock is on
+    private val hiddenAmounts: HiddenAmountsStore,
+    // Lazy, so that the database is not touched at all while there is no amount to show
     private val getAllWallets: Lazy<GetAllWalletsUseCase>,
     private val currencyRepository: Lazy<CurrencyRepository>
 ) {
     suspend fun load(): BalanceWidgetState = try {
-        if (userPreferences.appLockEnabled.first()) BalanceWidgetState.Locked else balance()
+        when {
+            userPreferences.appLockEnabled.first() -> BalanceWidgetState.Locked
+            hiddenAmounts.areHidden.first() -> BalanceWidgetState.Hidden
+            else -> balance()
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -96,7 +106,9 @@ object BalanceWidgetViews {
         val localized = ContextCompat.getContextForLanguage(context)
         val locale = localized.resources.configuration.locales[0]
         val text = when (state) {
-            is BalanceWidgetState.Balance -> MoneyFormatter.format(state.total, state.unit, locale)
+            // Whether amounts are hidden was asked before
+            is BalanceWidgetState.Balance -> formatMoney(state.total, state.unit, locale, hidden = false)
+            BalanceWidgetState.Hidden -> HIDDEN_AMOUNT
             BalanceWidgetState.Locked -> localized.getString(R.string.widget_locked)
             BalanceWidgetState.OpenApp -> localized.getString(R.string.widget_open_app)
         }
@@ -106,10 +118,13 @@ object BalanceWidgetViews {
         } else {
             localized.getString(R.string.widget_total_without, formatList(missing, locale))
         }
-        val layout = if (state is BalanceWidgetState.Balance) R.layout.widget_balance else R.layout.widget_balance_message
+        val hasAmount = state is BalanceWidgetState.Balance || state is BalanceWidgetState.Hidden
+        val layout = if (hasAmount) R.layout.widget_balance else R.layout.widget_balance_message
         return RemoteViews(context.packageName, layout).apply {
             setTextViewText(R.id.widget_title, title)
             setTextViewText(R.id.widget_text, text)
+            // Set in every case: the home screen keeps what the last update has set
+            setContentDescription(R.id.widget_text, localized.getString(R.string.amount_hidden).takeIf { state is BalanceWidgetState.Hidden })
             setOnClickPendingIntent(android.R.id.background, openApp(context))
             // It says nothing about the balance, and the form asks to unlock first, so app lock does not hide it
             val showsButton = hasRoomForButton && state !is BalanceWidgetState.OpenApp

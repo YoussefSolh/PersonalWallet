@@ -25,15 +25,18 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 import com.youssefsolh.personalwallet.presentation.help.CrashReportActivity
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.ui.lock.LockScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecoveryNoticeDialog
@@ -57,6 +60,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var lookSettings: LookSettings
 
     @Inject
+    lateinit var hiddenAmounts: HiddenAmountsStore
+
+    @Inject
     lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
 
     @Inject
@@ -69,6 +75,9 @@ class MainActivity : AppCompatActivity() {
 
     /** Null until the settings have been read. */
     private var lockEnabled by mutableStateOf<Boolean?>(null)
+
+    /** Whether [areAmountsHidden] is what the user has chosen. Before that no amount may be on the screen. */
+    private var knowsHiddenAmounts by mutableStateOf(false)
 
     private var nextCoveredNotice = 0L
 
@@ -91,6 +100,12 @@ class MainActivity : AppCompatActivity() {
                 lockEnabled = isOn
             }
         }
+        lifecycleScope.launch {
+            hiddenAmounts.areHidden.collect { areHidden ->
+                areAmountsHidden = areHidden
+                knowsHiddenAmounts = true
+            }
+        }
         // Taps that went through a window of another app do not count. From Android 14 on this also
         // keeps the content from services that are not declared as accessibility tools
         window.decorView.filterTouchesWhenObscured = true
@@ -107,6 +122,7 @@ class MainActivity : AppCompatActivity() {
             var recoveryNotice by remember { mutableStateOf<RecoveryNotice?>(null) }
 
             PersonalWalletTheme(look) {
+                SpokenAmounts()
                 // The app draws edge to edge. Screens with a top bar handle the system bars
                 // themselves; the plain ones below keep clear of them with safeDrawingPadding.
                 Surface(
@@ -114,7 +130,7 @@ class MainActivity : AppCompatActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     when {
-                        lockEnabled == null -> LoadingState(Modifier.safeDrawingPadding())
+                        lockEnabled == null || !knowsHiddenAmounts -> LoadingState(Modifier.safeDrawingPadding())
 
                         lockEnabled == true && !unlocked -> LockScreen(
                             activity = this@MainActivity,

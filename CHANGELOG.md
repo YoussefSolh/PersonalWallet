@@ -51,6 +51,8 @@ What each version means for the people who use the app. The form follows
 - The licenses of all open-source software in the app.
 - "Wallpaper colors" in the settings, for Android 12 and later: the app and its widget take their
   colors from your wallpaper.
+- An eye next to the total on Home hides all amounts, in the whole app, in the widget and in
+  notifications, until you tap it again.
 
 ### Changed
 
