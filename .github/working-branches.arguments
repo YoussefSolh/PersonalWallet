@@ -1,0 +1,7 @@
+testDebugUnitTest
+--tests
+*OpenRequestedTest
+--tests
+*UnsavedChangesTest
+--tests
+*RecurringListViewModelTest

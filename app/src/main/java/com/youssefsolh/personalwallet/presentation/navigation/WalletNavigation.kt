@@ -164,11 +164,6 @@ internal fun NavHostController.openRequested(route: Any) {
     when {
         route is AddTransactionRoute -> openForm(route)
 
-        // There it is not enough to be on the page: opening it puts the reminders off
-        route == BillsLaterRoute -> navigate(route) {
-            if (top?.destination?.hasRoute<BillsLaterRoute>() == true) popUpTo<BillsLaterRoute> { inclusive = true }
-        }
-
         route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
             openTab(TopLevelTab.TRANSACTIONS)
 
