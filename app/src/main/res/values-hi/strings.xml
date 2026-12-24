@@ -38,9 +38,9 @@
     <string name="error_debt_settled_delete">यह उधार चुकता हो चुका है। पहले इसकी चुकौती डिलीट करें।</string>
     <string name="error_debt_settled_edit">यह उधार चुकता हो चुका है। रकम, प्रकार या वॉलेट बदलने से पहले इसकी चुकौती डिलीट करें।</string>
     <string name="error_settlement_edit">यह ट्रांसफ़र एक उधार की चुकौती है। इसकी रकम, प्रकार या वॉलेट बदलने के बजाय इसे डिलीट करें और उधार फिर से चुकता करें।</string>
-    <string name="error_currency_in_use">यह करेंसी अभी किसी वॉलेट, बजट या उधार में इस्तेमाल हो रही है, इसलिए डिलीट नहीं की जा सकती।</string>
-    <string name="error_currency_not_deletable">यह करेंसी डिलीट नहीं की जा सकती।</string>
-    <string name="error_currency_no_rate">इस करेंसी का कोई एक्सचेंज रेट नहीं है।</string>
+    <string name="error_currency_in_use">यह करेंसी अभी किसी वॉलेट, बचत के लक्ष्य, बजट या उधार में इस्तेमाल हो रही है, इसलिए डिलीट नहीं की जा सकती।</string>
+    <string name="error_currency_not_deletable">यह आपकी डिफ़ॉल्ट करेंसी है। पहले किसी दूसरी करेंसी को डिफ़ॉल्ट बनाएँ।</string>
+    <string name="error_currency_no_rate">इस करेंसी का अभी कोई एक्सचेंज रेट नहीं है। पहले रेट डालें, फिर इसे डिफ़ॉल्ट बनाएँ।</string>
     <string name="error_not_a_backup_file">यह फ़ाइल पर्सनल वॉलेट का बैकअप नहीं है।</string>
     <string name="error_nothing_to_undo">रीस्टोर से पहले का डेटा अब उपलब्ध नहीं है।</string>
     <string name="error_undo_not_possible">इसे अब वापस नहीं लिया जा सकता, क्योंकि उधार बदल चुका है।</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">पर्सनल वॉलेट अपना डेटा नहीं खोल सका</string>
-    <string name="recovery_title">वॉलेट का डेटा अनलॉक नहीं हो सका</string>
-    <string name="recovery_message">आपके वॉलेट का सेव किया गया डेटा इस डिवाइस पर डिक्रिप्ट नहीं हो सका, इसलिए ऐप खाली वॉलेट के साथ शुरू हुआ है। पुराना डेटा डिलीट नहीं किया गया, उसे रखा गया है। अगर आपके पास Google Drive का बैकअप है, तो उसे सेटिंग से रीस्टोर करें।</string>
+    <string name="recovery_title">आपका डेटा नहीं खुल सका</string>
+    <string name="recovery_message">ऐप इस डिवाइस पर सेव किया गया डेटा नहीं पढ़ पा रहा है, इसलिए वह खाली शुरू हुआ है। पुराना डेटा डिलीट नहीं किया गया, उसे रखा गया है। अगर आपके पास बैकअप है, तो उसे अगली स्क्रीन पर रीस्टोर कर सकते हैं।</string>
     <string name="lock_title">पर्सनल वॉलेट लॉक है</string>
     <string name="lock_unlock">अनलॉक करें</string>
     <string name="lock_unavailable">ऐप लॉक इस डिवाइस के स्क्रीन लॉक का इस्तेमाल करता है, जो अब सेट नहीं है। ऐप खोलने के लिए PIN, पैटर्न, पासवर्ड या फ़िंगरप्रिंट सेट करें।</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">कुल बैलेंस</string>
-    <string name="dashboard_total_balance_in">मौजूदा रेट पर %1$s में</string>
+    <string name="dashboard_total_balance_in">सेव किए गए एक्सचेंज रेट पर %1$s में</string>
     <string name="dashboard_wallets">वॉलेट</string>
     <string name="dashboard_add_wallet">वॉलेट जोड़ें</string>
     <string name="dashboard_empty_title">अभी कोई वॉलेट नहीं है</string>
-    <string name="dashboard_empty_message">अपने पैसे का हिसाब रखने के लिए पहला वॉलेट बनाएँ।</string>
+    <string name="dashboard_empty_message">अपना पहला वॉलेट जोड़ें, जैसे आपका नकद या बैंक खाता।</string>
     <string name="dashboard_load_failed">आपके वॉलेट लोड नहीं हो सके।</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">बदलाव को “बैलेंस में सुधार” के रूप में दर्ज किया जाता है।</string>
     <string name="wallet_currency_label">करेंसी</string>
     <string name="wallet_currency_locked_hint">इसे बदला नहीं जा सकता, क्योंकि इस वॉलेट में लेन-देन हैं।</string>
-    <string name="add_wallet_submit">वॉलेट बनाएँ</string>
+    <string name="add_wallet_submit">वॉलेट जोड़ें</string>
     <string name="error_wallet_name_required">वॉलेट का नाम डालें।</string>
     <string name="error_wallet_name_short">कम से कम %1$d अक्षर डालें।</string>
     <string name="error_currency_required">करेंसी चुनें।</string>
@@ -181,7 +181,7 @@
     </plurals>
     <string name="wallet_menu_transfer">पैसे ट्रांसफ़र करें</string>
     <string name="wallet_menu_edit">वॉलेट में बदलाव करें</string>
-    <string name="wallet_menu_export">CSV में एक्सपोर्ट करें</string>
+    <string name="wallet_menu_export">लेन-देन एक्सपोर्ट करें</string>
     <string name="wallet_menu_delete">वॉलेट डिलीट करें</string>
     <string name="wallet_empty_title">अभी कोई लेन-देन नहीं है</string>
     <string name="wallet_empty_message">इस वॉलेट का हिसाब शुरू करने के लिए पहली आय या पहला खर्च जोड़ें।</string>
@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">लेन-देन एक्सपोर्ट करें</string>
-    <string name="export_message">दिख रहे लेन-देन की CSV फ़ाइल बनती है, जिसे स्प्रेडशीट में खोला जा सकता है। विस्तृत फ़ाइल में समय, करेंसी और लेन-देन की ID भी होती है।</string>
+    <string name="export_message">दिख रहे लेन-देन की एक तालिका (CSV फ़ाइल) बनती है, जिसे स्प्रेडशीट ऐप में खोला जा सकता है। विस्तृत फ़ाइल में समय, करेंसी और हर लेन-देन का एक कोड भी होता है।</string>
     <string name="export_basic">सामान्य</string>
     <string name="export_detailed">विस्तृत</string>
     <string name="export_nothing">एक्सपोर्ट करने के लिए कोई लेन-देन नहीं है।</string>
@@ -250,7 +250,7 @@
     <string name="transfer_overdraw_warning">यह वॉलेट में मौजूद रकम (%1$s) से ज़्यादा है। इसका बैलेंस शून्य से नीचे चला जाएगा।</string>
     <string name="transfer_description_hint">जैसे: हर महीने की बचत</string>
     <string name="transfer_debt_title">उधार के रूप में मार्क करें</string>
-    <string name="transfer_debt_message">इस ट्रांसफ़र को उधार मानें, जिसे बाद में चुकता करना है।</string>
+    <string name="transfer_debt_message">उन पैसों के लिए, जिन्हें आप बाद में वापस रखना चाहते हैं। ये “उधार” में मिलेंगे।</string>
     <string name="transfer_submit">ट्रांसफ़र करें</string>
     <string name="transfer_need_two_wallets_title">दो वॉलेट होने चाहिए</string>
     <string name="transfer_need_two_wallets_message">वॉलेट के बीच पैसे भेजने के लिए एक और वॉलेट जोड़ें।</string>
@@ -262,10 +262,10 @@
     <string name="reports_period_week">हफ़्ता</string>
     <string name="reports_period_month">महीना</string>
     <string name="reports_period_year">साल</string>
-    <string name="reports_period_custom">कस्टम</string>
+    <string name="reports_period_custom">तारीखें</string>
     <string name="cd_reports_previous">पिछली अवधि</string>
     <string name="cd_reports_next">अगली अवधि</string>
-    <string name="reports_net">शुद्ध राशि</string>
+    <string name="reports_net">आय में से खर्च घटाकर</string>
     <string name="reports_income">आय</string>
     <string name="reports_expenses">खर्च</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -293,7 +293,7 @@
     </plurals>
     <string name="reports_empty_title">इस अवधि में कुछ नहीं है</string>
     <string name="reports_empty_message">इस अवधि की आय और खर्च यहाँ दिखेंगे।</string>
-    <string name="reports_converted_note">दूसरी करेंसी की रकम आज के एक्सचेंज रेट पर %1$s में बदली गई है।</string>
+    <string name="reports_converted_note">दूसरी करेंसी की रकम सेव किए गए एक्सचेंज रेट पर %1$s में बदली गई है।</string>
     <string name="reports_load_failed">रिपोर्ट लोड नहीं हो सकी।</string>
     <string name="chart_axis_thousands">%1$s हज़ार</string>
     <string name="chart_axis_millions">%1$s मिलियन</string>
@@ -342,7 +342,7 @@
     <string name="settings_categories">कैटेगरी</string>
     <string name="settings_categories_hint">अपनी कैटेगरी जोड़ें और बदलें</string>
     <string name="settings_currencies">करेंसी</string>
-    <string name="settings_currencies_default">डिफ़ॉल्ट: %1$s। एक्सचेंज रेट</string>
+    <string name="settings_currencies_default">डिफ़ॉल्ट: %1$s · एक्सचेंज रेट</string>
     <string name="settings_currencies_hint">डिफ़ॉल्ट करेंसी और एक्सचेंज रेट</string>
     <string name="settings_backup">बैकअप और रीस्टोर</string>
     <string name="settings_backup_auto_failed">पिछला ऑटोमैटिक बैकअप नहीं हो सका</string>
@@ -398,7 +398,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">मेरा सारा डेटा डिलीट करें?</string>
-    <string name="delete_data_message">इस डिवाइस पर ऐप का रखा सब कुछ हमेशा के लिए डिलीट हो जाएगा: आपके वॉलेट, बचत के लक्ष्य, लेन-देन, उधार, बजट, नियमित लेन-देन और आपकी बनाई कैटेगरी।</string>
+    <string name="delete_data_message">इस डिवाइस पर ऐप का रखा सब कुछ हमेशा के लिए डिलीट हो जाएगा: आपके वॉलेट, बचत के लक्ष्य, लेन-देन, उधार, बजट, नियमित लेन-देन, आपकी बनाई कैटेगरी और ऐप में जोड़ी गई फ़ोटो।</string>
     <string name="delete_data_drive">मेरे Google Drive बैकअप भी डिलीट करें</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">पुष्टि करने के लिए %1$s टाइप करें</string>
@@ -425,7 +425,7 @@
     <string name="category_icon_choose">आइकॉन चुनें</string>
     <string name="category_color_label">रंग</string>
     <string name="category_color_choose">रंग चुनें</string>
-    <string name="category_submit">कैटेगरी बनाएँ</string>
+    <string name="category_submit">कैटेगरी जोड़ें</string>
     <string name="error_category_name_required">कैटेगरी का नाम डालें।</string>
     <string name="category_save_failed">कैटेगरी सेव नहीं हो सकी।</string>
     <string name="category_load_failed">यह कैटेगरी लोड नहीं हो सकी।</string>
@@ -464,7 +464,7 @@
     <string name="currency_default_changed">डिफ़ॉल्ट करेंसी अब %1$s है</string>
     <string name="currency_default_failed">डिफ़ॉल्ट करेंसी नहीं बदली जा सकी।</string>
     <string name="currency_delete_title">%1$s डिलीट करें?</string>
-    <string name="currency_delete_message">अगर कोई वॉलेट, बजट या उधार इस करेंसी का इस्तेमाल करता है, तो इसे डिलीट नहीं किया जा सकता।</string>
+    <string name="currency_delete_message">अगर कोई वॉलेट, बचत का लक्ष्य, बजट या उधार इस करेंसी का इस्तेमाल करता है, तो इसे डिलीट नहीं किया जा सकता।</string>
     <string name="currency_deleted">%1$s को डिलीट कर दिया गया</string>
     <string name="currency_delete_failed">करेंसी डिलीट नहीं हो सकी।</string>
     <string name="currency_add_title">करेंसी जोड़ें</string>
@@ -477,7 +477,7 @@
     <string name="currency_symbol_hint">जैसे: £</string>
     <string name="currency_rate_label">%2$d %1$s का एक्सचेंज रेट</string>
     <string name="currency_rate_hint">आपकी डिफ़ॉल्ट करेंसी की एक इकाई के बदले इस करेंसी में कितनी रकम मिलती है।</string>
-    <string name="currency_default_rate_hint">यह आपकी डिफ़ॉल्ट करेंसी है। दूसरी करेंसी के रेट इसी के मुकाबले तय होते हैं।</string>
+    <string name="currency_default_rate_hint">यह आपकी डिफ़ॉल्ट करेंसी है। इसे एक्सचेंज रेट की ज़रूरत नहीं है, क्योंकि दूसरी करेंसी की तुलना इसी से होती है।</string>
     <string name="rates_auto_title">रेट हर दिन अपडेट करें</string>
     <string name="rates_auto_message">ऐप खोलने पर। आपके खुद सेट किए गए रेट कभी नहीं बदले जाते।</string>
     <string name="rates_last_update">पिछला अपडेट: %1$s</string>
@@ -517,7 +517,7 @@
     <string name="debt_you_owe">आपको देने हैं</string>
     <string name="debt_settled">चुकता</string>
     <string name="debt_due_on">%1$s तक चुकाना है</string>
-    <string name="debt_overdue">%1$s से ओवरड्यू</string>
+    <string name="debt_overdue">%1$s से बाकी</string>
     <string name="debt_lent_on">%1$s को दिया</string>
     <string name="debt_borrowed_on">%1$s को लिया</string>
     <string name="debt_paid_of">%2$s में से %1$s चुकाए गए</string>
@@ -575,7 +575,7 @@
     <string name="recurring_backlog_message">आपकी चुनी हुई तारीख बीत चुकी है। तब से अब तक की तारीखों के लिए तुरंत जोड़े जाने वाले लेन-देन: %1$d।</string>
     <string name="recurring_backlog_confirm">जोड़ें</string>
     <string name="recurring_edit">नियमित लेन-देन में बदलाव करें</string>
-    <string name="recurring_submit">बनाएँ</string>
+    <string name="recurring_submit">जोड़ें</string>
     <string name="recurring_description_hint">जैसे: किराया</string>
     <string name="recurring_frequency_label">कब दोहराएँ</string>
     <string name="recurring_first_label">पहली तारीख</string>
@@ -583,8 +583,8 @@
     <string name="recurring_next">अगला: %1$s</string>
     <string name="recurring_paused">रोका गया</string>
     <string name="recurring_pause">रोकें</string>
-    <string name="recurring_delete_title">इसे दोहराना बंद करें?</string>
-    <string name="recurring_delete_message">जो लेन-देन पहले ही जुड़ चुके हैं, वे बने रहेंगे।</string>
+    <string name="recurring_delete_title">यह नियमित लेन-देन डिलीट करें?</string>
+    <string name="recurring_delete_message">यह आगे नहीं दोहराया जाएगा। जो लेन-देन पहले ही जुड़ चुके हैं, वे बने रहेंगे।</string>
     <string name="recurring_save_failed">नियमित लेन-देन सेव नहीं हो सका।</string>
     <string name="recurring_delete_failed">नियमित लेन-देन डिलीट नहीं हो सका।</string>
     <string name="error_wallet_required">वॉलेट चुनें।</string>

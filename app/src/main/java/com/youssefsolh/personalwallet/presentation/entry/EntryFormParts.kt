@@ -31,13 +31,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -123,25 +120,6 @@ fun TypeTitle(selected: TransactionType, onSelected: (TransactionType) -> Unit, 
                     }
                 )
             }
-        }
-    }
-}
-
-/** Saves the form from the top bar, where the keyboard never covers it. */
-@Composable
-fun SaveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier) {
-    val saving = stringResource(R.string.state_saving)
-    Button(onClick = onClick, enabled = !busy, modifier = modifier) {
-        if (busy) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(20.dp)
-                    .semantics { contentDescription = saving },
-                strokeWidth = 2.dp,
-                color = LocalContentColor.current
-            )
-        } else {
-            Text(stringResource(R.string.action_save))
         }
     }
 }

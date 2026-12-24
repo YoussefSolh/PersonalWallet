@@ -3,32 +3,20 @@ package com.youssefsolh.personalwallet.presentation.ui.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,16 +28,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
@@ -75,12 +62,10 @@ fun TransferScreen(
     viewModel: TransferViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
 
     LaunchedEffect(fromWalletId) { viewModel.start(fromWalletId) }
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) currentOnNavigateBack()
-    }
+    GoOnWhenSaved(state.isSaved, onNavigateBack)
 
     val actions = remember(viewModel) {
         TransferActions(
@@ -94,10 +79,9 @@ fun TransferScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    TransferContent(state = state, actions = actions, onNavigateBack = onNavigateBack)
+    TransferContent(state = state, actions = actions, onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack))
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransferContent(
     state: TransferUiState,
@@ -107,50 +91,37 @@ fun TransferContent(
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.transfer_title)) },
-                navigationIcon = { BackButton(onNavigateBack) }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        when {
-            state.loadError != null -> ErrorState(
-                message = state.loadError.asString(),
-                modifier = Modifier.padding(padding)
-            )
-
-            state.isLoading -> LoadingState(Modifier.padding(padding))
-
-            state.wallets.size < 2 -> EmptyState(
-                icon = Icons.Default.SwapHoriz,
-                title = stringResource(R.string.transfer_need_two_wallets_title),
-                message = stringResource(R.string.transfer_need_two_wallets_message),
-                modifier = Modifier.padding(padding)
-            )
-
-            else -> TransferForm(
-                state = state,
-                actions = actions,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
-            )
+    FormPage(
+        title = stringResource(R.string.transfer_title),
+        onNavigateBack = onNavigateBack,
+        button = FormButton(
+            text = stringResource(R.string.transfer_submit),
+            onClick = actions.onSave,
+            isBusy = state.isSaving || state.isSaved
+        ),
+        messages = snackbarHostState,
+        isLoading = state.isLoading,
+        loadError = state.loadError,
+        insteadOfForm = if (state.wallets.size < 2) {
+            { modifier ->
+                EmptyState(
+                    icon = Icons.Default.SwapHoriz,
+                    title = stringResource(R.string.transfer_need_two_wallets_title),
+                    message = stringResource(R.string.transfer_need_two_wallets_message),
+                    modifier = modifier
+                )
+            }
+        } else {
+            null
         }
-    }
+    ) { TransferForm(state, actions) }
 }
 
 @Composable
-private fun TransferForm(state: TransferUiState, actions: TransferActions, modifier: Modifier = Modifier) {
+private fun TransferForm(state: TransferUiState, actions: TransferActions) {
     val from = state.fromWallet
     val to = state.toWallet
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         WalletDropdown(
             label = stringResource(R.string.transfer_from_label),
             selected = from,
@@ -235,12 +206,5 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions, modif
             // The whole row is the switch for screen readers and taps
             Switch(checked = state.isDebt, onCheckedChange = null)
         }
-
-        Spacer(Modifier.height(8.dp))
-        SubmitButton(
-            text = stringResource(R.string.transfer_submit),
-            onClick = actions.onSave,
-            busy = state.isSaving || state.isSaved
-        )
     }
 }

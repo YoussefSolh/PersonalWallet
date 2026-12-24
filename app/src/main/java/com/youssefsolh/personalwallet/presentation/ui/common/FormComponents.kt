@@ -39,8 +39,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -58,11 +65,26 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 
-/** The line under a field: the error when there is one, otherwise the hint. */
+/** The line under a field: the error when there is one, otherwise the hint. An error is read out when it appears. */
 @Composable
 internal fun supportingLine(error: UiText?, hint: String?): (@Composable () -> Unit)? {
     val text = error?.asString() ?: hint ?: return null
-    return { Text(text) }
+    return { Text(text, modifier = if (error != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier) }
+}
+
+/**
+ * Enter on a real keyboard goes on to the next part of the form, whether that is a field to type
+ * into or not. The keyboard on the screen has a key of its own, which does something else in the
+ * last field: it closes the keyboard.
+ */
+@Composable
+internal fun Modifier.goesOnWithEnter(): Modifier {
+    val focus = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
+        if (isEnter && event.type == KeyEventType.KeyDown) focus.moveFocus(FocusDirection.Next)
+        isEnter
+    }
 }
 
 /**
@@ -91,7 +113,10 @@ fun FormTextField(
             if (it.text != value) onValueChange(it.text)
         },
         label = { Text(label) },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .showsProblem(error)
+            .then(if (onDone == null) Modifier.goesOnWithEnter() else Modifier),
         enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = if (onDone != null) ImeAction.Done else imeAction),
@@ -119,7 +144,7 @@ fun PickerField(
     leading: (@Composable () -> Unit)? = null
 ) {
     val errorText = error?.asString()
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().showsProblem(error)) {
         OutlinedCard(
             onClick = onClick,
             enabled = enabled,
@@ -171,7 +196,9 @@ fun PickerField(
                 text = errorText,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                modifier = Modifier
+                    .padding(start = 16.dp, top = 4.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
     }
@@ -186,25 +213,34 @@ fun SubmitButton(
     busy: Boolean = false,
     enabled: Boolean = true
 ) {
-    val busyLabel = stringResource(R.string.state_saving)
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-    ) {
-        if (busy) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(20.dp)
-                    .semantics { contentDescription = busyLabel },
-                strokeWidth = 2.dp,
-                color = LocalContentColor.current
-            )
-        } else {
-            Text(text)
-        }
+    ) { TextOrSpinner(text, busy) }
+}
+
+/** Saves the form from the top bar, where the keyboard never covers it. */
+@Composable
+fun SaveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier, text: String = stringResource(R.string.action_save)) {
+    Button(onClick = onClick, enabled = !busy, modifier = modifier) { TextOrSpinner(text, busy) }
+}
+
+@Composable
+private fun TextOrSpinner(text: String, busy: Boolean) {
+    val saving = stringResource(R.string.state_saving)
+    if (busy) {
+        CircularProgressIndicator(
+            modifier = Modifier
+                .size(20.dp)
+                .semantics { contentDescription = saving },
+            strokeWidth = 2.dp,
+            color = LocalContentColor.current
+        )
+    } else {
+        Text(text)
     }
 }
 
@@ -231,7 +267,7 @@ fun WalletDropdown(
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },
-        modifier = modifier
+        modifier = modifier.showsProblem(error)
     ) {
         OutlinedTextField(
             value = selected?.name ?: noneLabel ?: stringResource(R.string.wallet_select),
