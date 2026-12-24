@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">Berhenti menggunakan folder ini?</string>
     <string name="backup_folder_stop_message">Aplikasi tidak akan lagi membuat cadangan di “%1$s”. Yang sudah ada di sana tetap ada.</string>
     <string name="backup_folder_stopped">Cadangan tidak lagi disimpan ke folder ini</string>
-    <string name="backup_no_folder_picker">Perangkat ini tidak memiliki aplikasi untuk memilih folder atau file.</string>
+    <string name="no_app_for_choosing">Perangkat ini tidak memiliki aplikasi untuk memilih folder atau file.</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">Setiap bulan</string>

@@ -304,7 +304,7 @@ class RestoreViewModel @Inject constructor(
     fun finish() = _uiState.update { it.copy(isDone = true) }
 
     /** No app on this phone can show the screen for choosing a folder or a file. */
-    fun onNoPicker() = _uiState.update { it.copy(message = uiText(R.string.backup_no_folder_picker)) }
+    fun onNoPicker() = _uiState.update { it.copy(message = uiText(R.string.no_app_for_choosing)) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 

@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">Stop using this folder?</string>
     <string name="backup_folder_stop_message">The app will make no more backups in “%1$s”. The ones there stay.</string>
     <string name="backup_folder_stopped">No more backups go to this folder</string>
-    <string name="backup_no_folder_picker">This device has no app for choosing a folder or a file.</string>
+    <string name="no_app_for_choosing">This device has no app for choosing a folder or a file.</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">Every month</string>

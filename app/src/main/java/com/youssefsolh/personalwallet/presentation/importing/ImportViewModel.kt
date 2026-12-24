@@ -112,6 +112,9 @@ class ImportViewModel @Inject constructor(
 
     fun openFile(uri: Uri) = open(Task(uri.toString()))
 
+    /** No app on this phone can show the screen for choosing a file. */
+    fun onNoPicker() = _uiState.update { it.copy(message = uiText(R.string.no_app_for_choosing)) }
+
     private fun open(new: Task) {
         work(ImportWork.READING, R.string.import_read_failed) {
             val picked = files.read(Uri.parse(new.uri)).getOrThrow()
