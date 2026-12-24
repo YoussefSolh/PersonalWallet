@@ -334,7 +334,7 @@
     <string name="restore_failed">Impossible de restaurer la sauvegarde. Vos données sur cet appareil n\'ont pas été modifiées.</string>
     <string name="restore_confirm">Restaurer</string>
     <string name="restore_confirm_title">Restaurer cette sauvegarde ?</string>
-    <string name="restore_confirm_message">Vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant %2$d jours.</string>
+    <string name="restore_confirm_message">Vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant %2$d jours.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
@@ -404,7 +404,7 @@
     <string name="backup_file_save_failed">Impossible d\'enregistrer le fichier de sauvegarde.</string>
     <string name="backup_file_read_failed">Impossible de lire ce fichier.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
+    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
     <string name="restore_undo_title">Rétablir les données d\'avant la dernière restauration ?</string>
     <string name="restore_undo_message">Le %1$s, une restauration a remplacé les données de cet appareil. Les données remplacées sont conservées pendant %2$d jours.</string>
     <string name="restore_undo_action">Rétablir les données</string>
@@ -414,7 +414,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Supprimer toutes mes données ?</string>
-    <string name="delete_data_message">Tout ce que l\'application conserve sur cet appareil sera définitivement supprimé : vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories personnelles.</string>
+    <string name="delete_data_message">Tout ce que l\'application conserve sur cet appareil sera définitivement supprimé : vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories personnelles.</string>
     <string name="delete_data_drive">Supprimer aussi mes sauvegardes Google Drive</string>
     <string name="delete_data_word">SUPPRIMER</string>
     <string name="delete_data_type_word">Saisissez %1$s pour confirmer</string>
@@ -621,7 +621,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>
-    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. L\'application n\'a pas de comptes et ne vous demande jamais votre nom.</string>
+    <string name="privacy_device_text">Vos portefeuilles, objectifs d\'épargne, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. L\'application n\'a pas de comptes et ne vous demande jamais votre nom.</string>
     <string name="privacy_drive_title">Sauvegardes Google Drive</string>
     <string name="privacy_drive_text">Uniquement si vous connectez Google Drive : les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. Une sauvegarde contient tout ce que vous avez saisi. Google la conserve avec votre compte. L\'application ne la chiffre pas : toute personne qui peut utiliser votre compte Google peut donc la lire. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Sur cet appareil, elle retient l\'adresse du compte connecté, mais ni votre nom ni votre photo. Si vous déconnectez Google Drive, elle oublie l\'adresse. Les sauvegardes restent sur votre Google Drive, et l\'autorisation de l\'application aussi. Vous pouvez la retirer sur myaccount.google.com/permissions ; Google pourrait alors supprimer les sauvegardes.</string>
     <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>

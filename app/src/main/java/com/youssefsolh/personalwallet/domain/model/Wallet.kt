@@ -8,7 +8,10 @@ enum class WalletKind {
     NORMAL,
 
     /** Money put aside for a goal. It is filled by transfers, like any other wallet. */
-    SAVINGS
+    SAVINGS,
+
+    /** A savings goal the user has finished. It is empty, and stays so that its history can be read. */
+    FINISHED_GOAL
 }
 
 @Serializable

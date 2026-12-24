@@ -49,7 +49,7 @@ class MainFlowTest {
     /** A wallet in the list on Home. */
     private fun wallet(name: String): SemanticsMatcher = hasContentDescription(name, substring = true)
 
-    private fun waitFor(matcher: SemanticsMatcher) = rule.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)
+    private fun waitFor(matcher: SemanticsMatcher) = rule.waitFor(matcher, TIMEOUT_MS)
 
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)

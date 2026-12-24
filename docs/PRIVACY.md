@@ -9,9 +9,9 @@ explains what the app does with your data.
 
 ## What the app stores
 
-- **Your financial records**: wallets, balances, transactions, debts, categories, budgets,
-  recurring transactions, currencies and exchange rates you enter. A debt holds the name you
-  type for the other person; the app does not read your contacts. They are stored on your
+- **Your financial records**: wallets, savings goals, balances, transactions, debts, categories,
+  budgets, recurring transactions, currencies and exchange rates you enter. A debt holds the name
+  you type for the other person; the app does not read your contacts. They are stored on your
   device, in an encrypted database. Its key is protected by the Android Keystore.
 - **The email address of your Google account** (only if you connect Google Drive): to show
   which account holds your backups, and to ask Google for the same one again. It is kept on
@@ -77,11 +77,11 @@ or in a file.
 ## Deleting your data
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
-  wallets, transactions, debts, budgets, recurring transactions, custom categories, currencies,
-  data replaced by a restore, data of other accounts, exported files, databases that could not be
-  opened, and the settings except for theme, language and app lock. If you tick the option, it
-  first deletes your Google Drive backups, those of your other devices included, and then gives
-  the app's permission back to Google.
+  wallets, savings goals, transactions, debts, budgets, recurring transactions, custom
+  categories, currencies, data replaced by a restore, data of other accounts, exported files,
+  databases that could not be opened, and the settings except for theme, language and app lock.
+  If you tick the option, it first deletes your Google Drive backups, those of your other devices
+  included, and then gives the app's permission back to Google.
 - Individual backups can be deleted in **Settings > Backup and restore**.
 - **Disconnecting Google Drive** there makes the app forget your address. The backups and the
   permission stay, because Google may delete the backups of an app that has no permission.

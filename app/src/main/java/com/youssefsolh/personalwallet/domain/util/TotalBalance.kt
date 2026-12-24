@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.domain.util
 
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.model.WalletKind
 import java.math.BigDecimal
 
 /**
@@ -34,7 +33,7 @@ data class TotalBalance(
                     leftOut += wallet
                 } else {
                     amount += converted
-                    if (wallet.kind == WalletKind.SAVINGS) putAside += converted
+                    if (wallet.isGoal) putAside += converted
                 }
             }
             return TotalBalance(amount, putAside, leftOut, notCounted)

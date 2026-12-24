@@ -24,6 +24,7 @@ import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.usecase.BackupDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RestoreDataUseCase
+import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -202,7 +203,7 @@ class BackupViewModel @Inject constructor(
             pickedBackup = backup
             _uiState.update {
                 it.copy(
-                    pickedFile = PickedBackup(backup.timestamp, backup.wallets.size, backup.transactions.size)
+                    pickedFile = PickedBackup(backup.timestamp, backup.wallets.everyday().size, backup.transactions.size)
                 )
             }
             null
@@ -277,7 +278,7 @@ enum class BackupJob {
     CONNECTING, DISCONNECTING, BACKING_UP, RESTORING, DELETING, UNDOING, SAVING_FILE, READING_FILE, DELETING_DATA
 }
 
-/** What is in a backup file the user picked. */
+/** What is in a backup file the user picked. Savings goals are not counted as wallets. */
 data class PickedBackup(val timestamp: Long, val walletCount: Int, val transactionCount: Int)
 
 data class BackupUiState(

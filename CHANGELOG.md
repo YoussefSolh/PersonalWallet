@@ -13,6 +13,9 @@ What each version means for the people who use the app. The form follows
 - A first screen that suggests the currency of your country. "Start" creates a first wallet, or
   you restore a backup right there.
 - Google Drive is connected when you want backups there, and can be disconnected again.
+- Savings goals: what you save for, how much is there, and what to put aside each month to have it
+  in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
+  as spent.
 
 ### Changed
 
@@ -31,6 +34,7 @@ What each version means for the people who use the app. The form follows
 ### Fixed
 
 - Backups made with the first version of the app get their currencies and starting balances.
+- Settling a debt with a wallet that was deleted names the amount that really comes back.
 
 ## [0.1.2] - 2026-12-24
 

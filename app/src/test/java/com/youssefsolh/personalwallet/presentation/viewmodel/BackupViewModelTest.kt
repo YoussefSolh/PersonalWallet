@@ -17,6 +17,8 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.usecase.BackupDataUseCase
@@ -38,6 +40,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BackupViewModelTest {
@@ -202,11 +205,14 @@ class BackupViewModelTest {
 
     @Test
     fun `a picked file is restored only after a yes`() = runTest(testDispatcher) {
+        val wallet = Wallet(id = "w", name = "Pocket", balance = BigDecimal.ONE)
+        val backup = backup.copy(wallets = listOf(wallet, wallet.copy(id = "g", name = "Holiday", kind = WalletKind.SAVINGS)))
         coEvery { backupFiles.read(file) } returns Result.success(backup)
         coEvery { backupRepository.restoreBackup(backup) } returns Result.success(Unit)
         viewModel.openFile(file)
         advanceUntilIdle()
-        assertThat(state.pickedFile).isEqualTo(PickedBackup(7L, 0, 0))
+        // A savings goal is not a wallet to the user
+        assertThat(state.pickedFile).isEqualTo(PickedBackup(7L, walletCount = 1, transactionCount = 0))
 
         viewModel.onPickedFileAnswered(false)
         advanceUntilIdle()

@@ -334,7 +334,7 @@
     <string name="restore_failed">Não foi possível restaurar o backup. Seus dados neste dispositivo não foram alterados.</string>
     <string name="restore_confirm">Restaurar</string>
     <string name="restore_confirm_title">Restaurar este backup?</string>
-    <string name="restore_confirm_message">Suas carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo serão substituídas pelo backup de %1$s. Você pode desfazer isso por %2$d dias.</string>
+    <string name="restore_confirm_message">Suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo serão substituídas pelo backup de %1$s. Você pode desfazer isso por %2$d dias.</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
@@ -404,7 +404,7 @@
     <string name="backup_file_save_failed">Não foi possível salvar o arquivo de backup.</string>
     <string name="backup_file_read_failed">Não foi possível ler este arquivo.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">O arquivo é de %1$s. Carteiras: %2$d. Transações: %3$d. Ele substitui suas carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo. Você pode desfazer isso por %4$d dias.</string>
+    <string name="restore_file_confirm_message">O arquivo é de %1$s. Carteiras: %2$d. Transações: %3$d. Ele substitui suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo. Você pode desfazer isso por %4$d dias.</string>
     <string name="restore_undo_title">Desfazer a última restauração?</string>
     <string name="restore_undo_message">Em %1$s, uma restauração substituiu os dados deste dispositivo. Os dados substituídos são guardados por %2$d dias.</string>
     <string name="restore_undo_action">Desfazer restauração</string>
@@ -414,7 +414,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Apagar todos os meus dados?</string>
-    <string name="delete_data_message">Tudo o que o app guarda neste dispositivo será apagado para sempre: suas carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias próprias.</string>
+    <string name="delete_data_message">Tudo o que o app guarda neste dispositivo será apagado para sempre: suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias próprias.</string>
     <string name="delete_data_drive">Apagar também meus backups do Google Drive</string>
     <string name="delete_data_word">APAGAR</string>
     <string name="delete_data_type_word">Digite %1$s para confirmar</string>
@@ -621,7 +621,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">No seu dispositivo</string>
-    <string name="privacy_device_text">Suas carteiras, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app não tem contas e nunca pede seu nome.</string>
+    <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app não tem contas e nunca pede seu nome.</string>
     <string name="privacy_drive_title">Backups no Google Drive</string>
     <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou. O Google o guarda na sua conta. O app não o criptografa; por isso, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
     <string name="privacy_files_title">Exportações e arquivos de backup</string>
