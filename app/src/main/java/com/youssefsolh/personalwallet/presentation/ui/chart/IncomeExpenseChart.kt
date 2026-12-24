@@ -92,7 +92,11 @@ fun IncomeExpenseChart(
     val largest = groups.maxOfOrNull { maxOf(it.income, it.expense) } ?: BigDecimal.ZERO
     val ticks = remember(largest) { ChartScale.ticks(largest) }
     val top = ticks.last()
-    val magnitude = ChartScale.magnitudeFor(top, booleanResource(R.bool.chart_counts_in_ten_thousands))
+    val magnitude = ChartScale.magnitudeFor(
+        largest = top,
+        inTenThousands = booleanResource(R.bool.chart_counts_in_ten_thousands),
+        inLakhs = booleanResource(R.bool.chart_counts_in_lakhs)
+    )
     val tickLabels = ticks.map { axisLabel(it, magnitude) }
     val tickLayouts = remember(tickLabels, labelStyle, textMeasurer) {
         tickLabels.map { textMeasurer.measure(it, labelStyle) }
@@ -241,9 +245,9 @@ private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): Strin
         ChartScale.Magnitude.ONES -> number
         ChartScale.Magnitude.THOUSANDS -> stringResource(R.string.chart_axis_thousands, number)
         ChartScale.Magnitude.TEN_THOUSANDS -> stringResource(R.string.chart_axis_ten_thousands, number)
-        ChartScale.Magnitude.MILLIONS -> stringResource(R.string.chart_axis_millions, number)
+        ChartScale.Magnitude.MILLIONS, ChartScale.Magnitude.LAKHS -> stringResource(R.string.chart_axis_millions, number)
         ChartScale.Magnitude.HUNDRED_MILLIONS -> stringResource(R.string.chart_axis_hundred_millions, number)
-        ChartScale.Magnitude.BILLIONS -> stringResource(R.string.chart_axis_billions, number)
+        ChartScale.Magnitude.BILLIONS, ChartScale.Magnitude.CRORES -> stringResource(R.string.chart_axis_billions, number)
     }
 }
 

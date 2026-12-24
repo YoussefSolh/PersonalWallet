@@ -296,8 +296,8 @@
     <string name="reports_converted_note">दूसरी करेंसी की रकम सेव किए गए एक्सचेंज रेट पर %1$s में बदली गई है।</string>
     <string name="reports_load_failed">रिपोर्ट लोड नहीं हो सकी।</string>
     <string name="chart_axis_thousands">%1$s हज़ार</string>
-    <string name="chart_axis_millions">%1$s मिलियन</string>
-    <string name="chart_axis_billions">%1$s बिलियन</string>
+    <string name="chart_axis_millions">%1$s लाख</string>
+    <string name="chart_axis_billions">%1$s करोड़</string>
 
     <!-- Debts -->
     <string name="debts_title">उधार</string>

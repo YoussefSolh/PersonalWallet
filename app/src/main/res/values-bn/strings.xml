@@ -296,8 +296,8 @@
     <string name="reports_converted_note">অন্য মুদ্রার পরিমাণ সেভ করা বিনিময় হারে %1$s-এ রূপান্তর করা হয়েছে।</string>
     <string name="reports_load_failed">রিপোর্ট লোড করা যায়নি।</string>
     <string name="chart_axis_thousands">%1$s হাজার</string>
-    <string name="chart_axis_millions">%1$s মিলিয়ন</string>
-    <string name="chart_axis_billions">%1$s বিলিয়ন</string>
+    <string name="chart_axis_millions">%1$s লাখ</string>
+    <string name="chart_axis_billions">%1$s কোটি</string>
 
     <!-- Debts -->
     <string name="debts_title">ধার-দেনা</string>
