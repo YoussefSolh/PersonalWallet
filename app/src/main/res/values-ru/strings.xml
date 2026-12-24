@@ -242,7 +242,6 @@
     <string name="transaction_load_failed">Не удалось загрузить операцию.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Перевести деньги</string>
     <string name="transfer_from_label">Из кошелька</string>
     <string name="transfer_to_label">В кошелёк</string>
     <string name="transfer_received_label">Полученная сумма</string>
@@ -253,11 +252,6 @@
     <string name="transfer_description_hint">Например: Накопления за месяц</string>
     <string name="transfer_debt_title">Отметить как долг</string>
     <string name="transfer_debt_message">Для денег, которые вы хотите потом вернуть. Такой перевод виден в разделе «Долги».</string>
-    <string name="transfer_submit">Перевести</string>
-    <string name="transfer_need_two_wallets_title">Нужны два кошелька</string>
-    <string name="transfer_need_two_wallets_message">Добавьте ещё один кошелёк, чтобы переводить деньги между ними.</string>
-    <string name="error_source_required">Выберите, из какого кошелька перевести.</string>
-    <string name="transfer_failed">Не удалось выполнить перевод.</string>
 
     <!-- Reports -->
     <string name="reports_title">Отчёты</string>

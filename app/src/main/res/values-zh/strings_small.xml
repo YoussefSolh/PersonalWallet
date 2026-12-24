@@ -39,6 +39,8 @@
     <string name="fee_hint">从“%1$s”额外支付，计为支出。</string>
     <string name="fee_title">转账手续费</string>
     <string name="fee_edit">编辑转账</string>
+    <string name="received_recorded_hint">按此转账的汇率换算。如果实际到账金额不同，请修改。</string>
+    <string name="received_recorded_rate">按此转账的汇率：%1$s</string>
     <string name="deleted_title">最近删除</string>
     <string name="deleted_settings_hint">找回交易，或将其永久删除</string>
     <string name="deleted_intro">你删除的交易及其照片会在这里保留 %1$d 天，之后将被永久删除。</string>

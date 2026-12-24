@@ -43,13 +43,14 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WallpaperColorsRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
+import java.math.BigDecimal
+import java.util.Locale
+import java.util.TimeZone
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -58,9 +59,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.math.BigDecimal
-import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Draws the main screens with fixed sample data, in the light and in the dark theme,
@@ -104,16 +102,6 @@ class ScreenshotTest {
             actions = AddTransactionActions(),
             onNavigateBack = {},
             onNavigateToAddCategory = {}
-        )
-    }
-
-    @Test
-    fun transfer() = capture("transfer") {
-        TransferContent(
-            state = SampleData.transfer,
-            actions = TransferActions(),
-            onNavigateBack = {},
-            onAddWallet = {}
         )
     }
 

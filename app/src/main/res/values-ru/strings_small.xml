@@ -42,6 +42,8 @@
     <string name="fee_hint">Платится из «%1$s» сверх суммы и считается расходом.</string>
     <string name="fee_title">Комиссия за перевод</string>
     <string name="fee_edit">Изменить перевод</string>
+    <string name="received_recorded_hint">По курсу этого перевода. Измените, если пришла другая сумма.</string>
+    <string name="received_recorded_rate">По курсу этого перевода: %1$s</string>
     <string name="deleted_title">Недавно удалённые</string>
     <string name="deleted_settings_hint">Вернуть операции или удалить их навсегда</string>
     <string name="deleted_intro">Удалённые операции вместе с фото хранятся здесь %1$d дней. Потом они удаляются навсегда.</string>

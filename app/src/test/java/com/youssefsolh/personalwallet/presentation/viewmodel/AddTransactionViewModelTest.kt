@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -12,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -29,8 +31,11 @@ import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import java.math.BigDecimal
+import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,8 +49,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
-import java.util.TimeZone
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddTransactionViewModelTest {
@@ -63,6 +66,14 @@ class AddTransactionViewModelTest {
     private val getCategoryByIdUseCase: GetCategoryByIdUseCase = mockk()
     private val getEntryHabitsUseCase: GetEntryHabitsUseCase = mockk()
     private val findDescriptionsUseCase: FindDescriptionsUseCase = mockk()
+    private val currencyRepository: CurrencyRepository = mockk {
+        every { getAllCurrencies() } returns flowOf(
+            listOf(
+                Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
+                Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.92"))
+            )
+        )
+    }
     private val savedEntries = SavedEntries()
 
     private val everyday = Wallet(id = "w1", name = "Everyday", balance = BigDecimal("500.00"), currency = "USD", currencySymbol = "$")
@@ -103,6 +114,7 @@ class AddTransactionViewModelTest {
         getCategoryByIdUseCase,
         getEntryHabitsUseCase,
         findDescriptionsUseCase,
+        currencyRepository,
         savedEntries
     )
 
@@ -295,7 +307,7 @@ class AddTransactionViewModelTest {
         assertThat(saved.captured.categoryId).isEqualTo(SystemCategories.TRANSFER)
         assertThat(saved.captured.fromWalletId).isEqualTo("w1")
         assertThat(saved.captured.toWalletId).isEqualTo("w2")
-        assertThat(saved.captured.destinationAmount).isNull()
+        assertThat(saved.captured.destinationAmount).isEqualTo(BigDecimal("36.80"))
     }
 
     @Test
@@ -380,7 +392,7 @@ class AddTransactionViewModelTest {
     fun `a transfer opened from the receiving wallet keeps its own source`() = runTest {
         val transfer = stored(type = TransactionType.TRANSFER, from = "w2", to = "w1", categoryId = SystemCategories.TRANSFER)
         val edited = slot<Transaction>()
-        coEvery { updateTransactionUseCase(transfer, capture(edited)) } returns Result.success(Unit)
+        coEvery { updateTransactionUseCase(transfer, capture(edited), received = BigDecimal("11.50")) } returns Result.success(Unit)
 
         startEditing(transfer)
 
@@ -405,7 +417,7 @@ class AddTransactionViewModelTest {
             categoryId = SystemCategories.TRANSFER, description = "Lent to Sam", isDebt = true
         )
         val edited = slot<Transaction>()
-        coEvery { updateTransactionUseCase(debt, capture(edited)) } returns Result.success(Unit)
+        coEvery { updateTransactionUseCase(debt, capture(edited), received = BigDecimal("11.50")) } returns Result.success(Unit)
         startEditing(debt)
         assertThat(viewModel.uiState.value.descriptionRequired).isTrue()
 
@@ -430,7 +442,7 @@ class AddTransactionViewModelTest {
             categoryId = SystemCategories.SETTLEMENT, description = "Debt Settlement: Lent to Sam"
         )
         val edited = slot<Transaction>()
-        coEvery { updateTransactionUseCase(settlement, capture(edited)) } returns Result.success(Unit)
+        coEvery { updateTransactionUseCase(settlement, capture(edited), received = BigDecimal("11.50")) } returns Result.success(Unit)
         startEditing(settlement)
         assertThat(viewModel.uiState.value.description).isEqualTo("Lent to Sam")
 
@@ -837,7 +849,7 @@ class AddTransactionViewModelTest {
         viewModel.save()
         idle()
         assertThat(saved.captured.type).isEqualTo(TransactionType.TRANSFER)
-        assertThat(saved.captured.destinationAmount).isNull()
+        assertThat(saved.captured.destinationAmount).isEqualTo(BigDecimal("13.59"))
         assertThat(saved.captured.isDebt).isFalse()
     }
 

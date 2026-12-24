@@ -9,11 +9,13 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -25,7 +27,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 /** Which forms offer savings goals next to the everyday wallets, and which ones don't. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,13 +53,18 @@ class WalletsAndGoalsTest {
     @Test
     fun `a transfer offers goals after the everyday wallets, but not finished ones`() = runTest(testDispatcher) {
         data.goals.finish("Done", null).getOrThrow()
-        val viewModel = TransferViewModel(mockk(), getWallets, store.currencyRepository, SavedEntries())
-        viewModel.start("cash")
+        val viewModel = AddTransactionViewModel(
+            mockk(), mockk(), getWallets, mockk(), mockk(), mockk(),
+            mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
+            mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+            store.currencyRepository, SavedEntries()
+        )
+        viewModel.start("cash", TransactionType.TRANSFER)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertThat(state.wallets.map { it.id }).containsExactly("cash", "bank", "Trip").inOrder()
-        assertThat(state.destinationChoices.map { it.id }).containsExactly("bank", "Trip").inOrder()
+        assertThat(state.sourceWallets.map { it.id }).containsExactly("cash", "bank", "Trip").inOrder()
+        assertThat(state.otherWallets.map { it.id }).containsExactly("bank", "Trip").inOrder()
     }
 
     @Test

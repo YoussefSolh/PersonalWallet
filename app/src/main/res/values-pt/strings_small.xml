@@ -41,6 +41,8 @@
     <string name="fee_hint">Sai de %1$s além do valor e conta como despesa.</string>
     <string name="fee_title">Tarifa de transferência</string>
     <string name="fee_edit">Editar transferência</string>
+    <string name="received_recorded_hint">Pela taxa desta transferência. Mude se chegou um valor diferente.</string>
+    <string name="received_recorded_rate">Pela taxa desta transferência: %1$s</string>
     <string name="deleted_title">Apagadas recentemente</string>
     <string name="deleted_settings_hint">Recupere transações ou apague-as para sempre</string>
     <string name="deleted_intro">As transações que você apaga ficam aqui por %1$d dias, com as fotos. Depois disso, somem para sempre.</string>

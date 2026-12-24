@@ -241,7 +241,6 @@
     <string name="transaction_load_failed">Impossible de charger la transaction.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Transférer de l\'argent</string>
     <string name="transfer_from_label">Depuis le portefeuille</string>
     <string name="transfer_to_label">Vers le portefeuille</string>
     <string name="transfer_received_label">Montant reçu</string>
@@ -252,11 +251,6 @@
     <string name="transfer_description_hint">Par exemple : Épargne mensuelle</string>
     <string name="transfer_debt_title">Marquer comme dette</string>
     <string name="transfer_debt_message">Pour de l\'argent que vous voulez remettre plus tard. Vous le retrouvez sous « Dettes ».</string>
-    <string name="transfer_submit">Transférer</string>
-    <string name="transfer_need_two_wallets_title">Il vous faut deux portefeuilles</string>
-    <string name="transfer_need_two_wallets_message">Ajoutez un autre portefeuille pour transférer de l\'argent de l\'un à l\'autre.</string>
-    <string name="error_source_required">Choisissez le portefeuille d\'origine.</string>
-    <string name="transfer_failed">Impossible d\'effectuer le transfert.</string>
 
     <!-- Reports -->
     <string name="reports_title">Rapports</string>

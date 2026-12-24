@@ -3,6 +3,8 @@ package com.youssefsolh.personalwallet.screenshot
 import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
+import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyActions
+import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyContent
 import com.youssefsolh.personalwallet.presentation.goals.GoalsSummary
 import com.youssefsolh.personalwallet.presentation.home.HomeActions
 import com.youssefsolh.personalwallet.presentation.home.HomeContent
@@ -17,8 +19,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
@@ -74,7 +74,7 @@ class SizePicturesTest : ScreenPictures() {
     /** One of the other forms: they all have the same page around them. */
     @Test
     fun form() = captureSizes("form", SIZES + KEYBOARD) {
-        TransferContent(SampleData.transfer, TransferActions(), onNavigateBack = {}, onAddWallet = {})
+        GoalMoneyContent(GoalSampleData.putAside, GoalMoneyActions(), onNavigateBack = {}, onAddWallet = {})
     }
 
     /** The search field stands in the place of the title there, or nothing would be left for the list. */

@@ -240,7 +240,6 @@
     <string name="transaction_load_failed">Couldn\'t load the transaction.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Transfer money</string>
     <string name="transfer_from_label">From wallet</string>
     <string name="transfer_to_label">To wallet</string>
     <string name="transfer_received_label">Amount received</string>
@@ -251,11 +250,6 @@
     <string name="transfer_description_hint">For example: Monthly savings</string>
     <string name="transfer_debt_title">Mark as debt</string>
     <string name="transfer_debt_message">For money you want to move back later. You find it under “Debts”.</string>
-    <string name="transfer_submit">Transfer</string>
-    <string name="transfer_need_two_wallets_title">You need two wallets</string>
-    <string name="transfer_need_two_wallets_message">Add another wallet to move money between them.</string>
-    <string name="error_source_required">Choose the wallet to transfer from.</string>
-    <string name="transfer_failed">Couldn\'t make the transfer.</string>
 
     <!-- Reports -->
     <string name="reports_title">Reports</string>

@@ -41,6 +41,8 @@
     <string name="fee_hint">Payés depuis %1$s en plus du montant. Ils comptent comme une dépense.</string>
     <string name="fee_title">Frais de transfert</string>
     <string name="fee_edit">Modifier le transfert</string>
+    <string name="received_recorded_hint">Au taux de ce transfert. Modifiez-le si le montant reçu est différent.</string>
+    <string name="received_recorded_rate">Au taux de ce transfert : %1$s</string>
     <string name="deleted_title">Supprimées récemment</string>
     <string name="deleted_settings_hint">Rétablissez des transactions ou supprimez-les définitivement</string>
     <string name="deleted_intro">Les transactions que vous supprimez restent ici %1$d jours, avec leurs photos. Elles sont ensuite définitivement supprimées.</string>

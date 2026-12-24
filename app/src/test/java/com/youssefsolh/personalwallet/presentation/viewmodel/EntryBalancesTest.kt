@@ -73,6 +73,7 @@ class EntryBalancesTest {
         GetCategoryByIdUseCase(categories),
         mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        store.currencyRepository,
         savedEntries
     )
 

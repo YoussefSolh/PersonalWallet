@@ -19,10 +19,10 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.goals.GoalFormUiState
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyMode
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyUiState
+import com.youssefsolh.personalwallet.presentation.goals.GoalTransfer
 import com.youssefsolh.personalwallet.presentation.goals.GoalUiState
 import com.youssefsolh.personalwallet.presentation.goals.GoalsUiState
 import com.youssefsolh.personalwallet.presentation.goals.RegularTransfer
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import java.math.BigDecimal
 import java.util.TimeZone
 
@@ -187,7 +187,7 @@ object GoalSampleData {
     val putAside = GoalMoneyUiState(
         mode = GoalMoneyMode.PUT_ASIDE,
         goal = holiday,
-        transfer = TransferUiState(
+        transfer = GoalTransfer(
             wallets = choices,
             currencies = listOf(SampleData.usd, SampleData.eur),
             fromWalletId = "w3",
@@ -200,7 +200,7 @@ object GoalSampleData {
     val regularly = GoalMoneyUiState(
         mode = GoalMoneyMode.REGULARLY,
         goal = holiday,
-        transfer = TransferUiState(
+        transfer = GoalTransfer(
             wallets = choices,
             currencies = listOf(SampleData.usd, SampleData.eur),
             fromWalletId = "w1",

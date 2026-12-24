@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -60,12 +59,14 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.entry.CategoryButtons
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
+import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
+import com.youssefsolh.personalwallet.presentation.entry.TransferFields
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
+import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
-import com.youssefsolh.personalwallet.presentation.fee.FeeField
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -81,13 +82,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LocalFormProblems
 import com.youssefsolh.personalwallet.presentation.ui.common.SaveButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
-import com.youssefsolh.personalwallet.presentation.ui.common.UiText
-import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formBarHeight
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
-import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
@@ -100,7 +98,9 @@ class AddTransactionActions(
     val onCategorySelected: (Category) -> Unit = {},
     val onWalletSelected: (Wallet) -> Unit = {},
     val onDestinationSelected: (Wallet) -> Unit = {},
+    val onReceivedChanged: (String) -> Unit = {},
     val onFeeChanged: (String) -> Unit = {},
+    val onDebtToggled: (Boolean) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSuggestionChosen: (EntrySuggestion) -> Unit = {},
     val onMatchChosen: (EntrySuggestion) -> Unit = {},
@@ -155,7 +155,9 @@ fun AddTransactionScreen(
             onCategorySelected = viewModel::onCategorySelected,
             onWalletSelected = viewModel::onWalletSelected,
             onDestinationSelected = viewModel::onDestinationSelected,
+            onReceivedChanged = viewModel::onReceivedChanged,
             onFeeChanged = viewModel::onFeeChanged,
+            onDebtToggled = viewModel::onDebtToggled,
             onDatePicked = viewModel::onDatePicked,
             onSuggestionChosen = viewModel::onSuggestionChosen,
             onMatchChosen = viewModel::onMatchChosen,
@@ -387,11 +389,8 @@ private fun ColumnScope.EntryFields(
         onOpen = keyboard::stepAside
     )
 
-    if (isTransfer && state.otherWallets.isEmpty()) {
-        SecondWalletMissing(state.destinationError, onAddWallet, sides)
-    } else if (isTransfer) {
-        TransferWallets(state, actions, sides)
-        FeeField(state.fee, actions.onFeeChanged, wallet = state.sourceWallet, modifier = sides, error = state.feeError, onDone = onSave)
+    if (isTransfer) {
+        TransferFields(state, actions, onAddWallet, onSave, sides)
     } else if (state.categories.isNotEmpty() && state.habits != null) {
         CategoryButtons(
             categories = remember(state.categories, state.habits, state.categoryId, state.storedCategory) { state.quickCategories },
@@ -403,6 +402,7 @@ private fun ColumnScope.EntryFields(
     }
 
     DescriptionField(state, actions, onSave)
+    if (state.canBeDebt) DebtSwitch(state.isDebt, actions.onDebtToggled, sides)
 
     if (choosingDay) {
         DayPickerDialog(
@@ -410,40 +410,6 @@ private fun ColumnScope.EntryFields(
             onPicked = actions.onDatePicked,
             onDismiss = { choosingDay = false }
         )
-    }
-}
-
-@Composable
-private fun TransferWallets(state: AddTransactionUiState, actions: AddTransactionActions, modifier: Modifier) {
-    WalletDropdown(
-        label = stringResource(R.string.transfer_from_label),
-        selected = state.sourceWallet,
-        wallets = state.sourceWallets,
-        onSelected = actions.onWalletSelected,
-        modifier = modifier.fillMaxWidth()
-    )
-    WalletDropdown(
-        label = stringResource(R.string.transaction_destination_label),
-        selected = state.destinationWallet,
-        wallets = state.otherWallets,
-        onSelected = actions.onDestinationSelected,
-        modifier = modifier.fillMaxWidth(),
-        error = state.destinationError
-    )
-}
-
-/** In place of the two wallets while there is only one. The form is as it was when the user comes back with another. */
-@Composable
-private fun SecondWalletMissing(error: UiText?, onAddWallet: () -> Unit, modifier: Modifier) {
-    Column(modifier = modifier.showsProblem(error)) {
-        Text(
-            text = stringResource(R.string.transaction_no_other_wallets),
-            // Red after trying to save without it
-            color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        FilledTonalButton(onClick = onAddWallet, modifier = Modifier.padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.add_wallet_title))
-        }
     }
 }
 
@@ -465,7 +431,9 @@ private fun DescriptionField(state: AddTransactionUiState, actions: AddTransacti
                     R.string.transaction_description_optional_label
                 }
             ),
-            placeholder = stringResource(R.string.transaction_description_hint),
+            placeholder = stringResource(
+                if (state.type == TransactionType.TRANSFER) R.string.transfer_description_hint else R.string.transaction_description_hint
+            ),
             modifier = Modifier.padding(horizontal = 16.dp),
             error = state.descriptionError,
             onDone = onSave

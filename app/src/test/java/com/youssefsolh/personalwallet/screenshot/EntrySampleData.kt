@@ -3,6 +3,8 @@ package com.youssefsolh.personalwallet.screenshot
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.PastEntry
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
@@ -71,6 +73,27 @@ object EntrySampleData {
         sourceWalletId = "w1",
         destinationWalletId = "w2",
         byHand = ByHand(amount = true, wallet = true)
+    )
+
+    /** Into euros, which shows what will arrive. */
+    val transferBetweenCurrencies = transfer.copy(
+        destinationWalletId = "w3",
+        currencies = listOf(SampleData.usd, SampleData.eur)
+    )
+
+    /** The bank had another rate than the app, and wanted something for it. The money is to come back. */
+    val editedTransfer = transferBetweenCurrencies.copy(
+        recordId = "moved",
+        isEditMode = true,
+        stored = Transaction(
+            id = "moved", amount = BigDecimal("200.00"), type = TransactionType.TRANSFER, description = "Hotel for Maya",
+            categoryId = SystemCategories.TRANSFER, fromWalletId = "w1", toWalletId = "w3", isDebt = true, destinationAmount = BigDecimal("181.40")
+        ),
+        amount = "200.00",
+        receivedInput = "180.90",
+        fee = "1.50",
+        description = "Hotel for Maya",
+        isDebt = true
     )
 
     /** An entry of March, under a category that is not among the most used ones. */

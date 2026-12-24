@@ -10,8 +10,12 @@ import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.income
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -68,6 +72,27 @@ class CompareBalanceUseCaseTest {
         tick("shop", isFound = false)
         assertThat(ticked().amount).isEqualTo(BigDecimal("1000.00"))
         room.assertBalances("bank" to "1450.00", "cash" to "120.00")
+    }
+
+    /** A difference that is wrong for a moment could be booked in that moment. */
+    @Test
+    fun `a tick counts in everything at the same moment`() = runBlocking {
+        val seen = mutableListOf<TickedBalance>()
+        val watching = async {
+            withTimeout(10_000) { compare.observe("bank", now).onEach { seen += it!! }.first { it!!.tickedCount == 3 } }
+        }
+        for (id in listOf("shop", "pay", "withdrawn")) {
+            val before = seen.size
+            tick(id)
+            // Until it has been seen, so that each of them is a change of its own
+            withTimeout(10_000) { while (seen.size == before) delay(5) }
+        }
+        watching.await()
+
+        for (state in seen) {
+            assertWithMessage("$state").that(state.tickedCount + state.openCount).isEqualTo(3)
+            assertWithMessage("$state").that(state.withAll).isEqualTo(BigDecimal("1450.00"))
+        }
     }
 
     @Test

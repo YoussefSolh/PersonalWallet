@@ -69,6 +69,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
+import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
@@ -79,13 +81,12 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListAction
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.screenshot.CompareSamples
 import com.youssefsolh.personalwallet.screenshot.DeletedSamples
+import com.youssefsolh.personalwallet.screenshot.EntrySampleData
 import com.youssefsolh.personalwallet.screenshot.GoalSampleData
 import com.youssefsolh.personalwallet.screenshot.HomeSamples
 import com.youssefsolh.personalwallet.screenshot.LeftSamples
@@ -99,6 +100,9 @@ import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import java.io.File
+import java.math.BigDecimal
+import java.util.Locale
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -106,9 +110,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.math.BigDecimal
-import java.util.Locale
 
 /** Goes through the main screens with the data of their pictures, and looks for the digits of an amount. */
 @RunWith(RobolectricTestRunner::class)
@@ -307,8 +308,9 @@ class HiddenAmountsTest {
     fun `what the user is typing stays visible, and what comes of it`() {
         setHidden(true)
         show("A transfer to another currency") {
-            TransferContent(
-                SampleData.transfer.copy(amount = "200", receivedInput = "180"), TransferActions(), onNavigateBack = {}, onAddWallet = {}
+            AddTransactionContent(
+                state = EntrySampleData.transferBetweenCurrencies.copy(receivedInput = "180"), actions = AddTransactionActions(),
+                onNavigateBack = {}, onNavigateToAddCategory = {}
             )
         }
         val typed = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.EditableText)?.text }

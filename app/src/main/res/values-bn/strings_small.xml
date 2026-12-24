@@ -40,6 +40,8 @@
     <string name="fee_hint">পরিমাণের বাইরে %1$s থেকে যাবে, আর খরচ হিসেবে ধরা হবে।</string>
     <string name="fee_title">ট্রান্সফার ফি</string>
     <string name="fee_edit">ট্রান্সফার এডিট করুন</string>
+    <string name="received_recorded_hint">এই ট্রান্সফারের হারে হিসাব করা হয়েছে। অন্য পরিমাণ জমা হয়ে থাকলে বদলে দিন।</string>
+    <string name="received_recorded_rate">এই ট্রান্সফারের হারে: %1$s</string>
     <string name="deleted_title">সম্প্রতি মোছা</string>
     <string name="deleted_settings_hint">লেনদেন ফিরিয়ে আনুন বা স্থায়ীভাবে মুছুন</string>
     <string name="deleted_intro">আপনি যেসব লেনদেন মোছেন, সেগুলো ছবিসহ এখানে %1$d দিন থাকে। এরপর স্থায়ীভাবে মুছে যায়।</string>

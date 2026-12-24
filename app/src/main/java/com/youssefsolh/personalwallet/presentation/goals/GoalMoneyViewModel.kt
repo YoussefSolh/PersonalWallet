@@ -36,7 +36,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -158,10 +157,10 @@ class GoalMoneyViewModel @Inject constructor(
         )
     }
 
-    private fun TransferUiState.withGoal(goalId: String, mode: GoalMoneyMode) =
+    private fun GoalTransfer.withGoal(goalId: String, mode: GoalMoneyMode) =
         if (mode == GoalMoneyMode.TAKE_OUT) copy(fromWalletId = goalId) else copy(toWalletId = goalId)
 
-    private fun TransferUiState.with(wallet: String?, mode: GoalMoneyMode) =
+    private fun GoalTransfer.with(wallet: String?, mode: GoalMoneyMode) =
         if (mode == GoalMoneyMode.TAKE_OUT) copy(toWalletId = wallet) else copy(fromWalletId = wallet)
 
     /** Fills in the amount, as long as the user has not typed one. */
@@ -179,7 +178,7 @@ class GoalMoneyViewModel @Inject constructor(
     fun onWalletSelected(wallet: Wallet) = _uiState.update {
         it.copy(
             transfer = it.transfer.with(wallet.id, it.mode)
-                .copy(receivedInput = null, fromError = null, toError = null, receivedError = null)
+                .copy(receivedInput = null, toError = null, receivedError = null)
         ).withSuggestion()
     }
 
@@ -204,7 +203,7 @@ class GoalMoneyViewModel @Inject constructor(
 
     fun clearMessage() = updateTransfer { it.copy(message = null) }
 
-    private fun updateTransfer(change: (TransferUiState) -> TransferUiState) =
+    private fun updateTransfer(change: (GoalTransfer) -> GoalTransfer) =
         _uiState.update { it.copy(transfer = change(it.transfer)) }
 
     /** Checks the form and moves the money, or sets up the recurring transfer. */
@@ -301,7 +300,7 @@ data class GoalMoneyUiState(
     val mode: GoalMoneyMode = GoalMoneyMode.PUT_ASIDE,
     val goal: SavingsGoal? = null,
     /** The transfer between the goal and a wallet, as far as it is filled in. */
-    val transfer: TransferUiState = TransferUiState(),
+    val transfer: GoalTransfer = GoalTransfer(),
     /** The last transfer with a goal, for the wallet and the amount to start with. */
     val last: Transaction? = null,
     /** The amount comes from the app and may still change with the other fields. */

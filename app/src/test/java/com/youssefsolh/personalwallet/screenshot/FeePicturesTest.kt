@@ -8,8 +8,6 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsConten
 import com.youssefsolh.personalwallet.presentation.home.TransactionRow
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import org.junit.Test
 
 /** What a transfer cost: in the form, in lists and in the details of both. */
@@ -18,20 +16,6 @@ class FeePicturesTest : ScreenPictures() {
     private val transfer = HomeSamples.listed("saved")
     private val fee = DeletedSamples.fee
 
-    @Composable
-    private fun Form() =
-        TransferContent(state = SampleData.transfer.copy(fee = "1.50"), actions = TransferActions(), onNavigateBack = {}, onAddWallet = {})
-
-    @Test
-    fun form() = capture("fee_form") { Form() }
-
-    @Test
-    fun formInArabic() = captureArabic("fee_form") { Form() }
-
-    @Test
-    fun formInLargeText() = captureLargeText("fee_form") { Form() }
-
-    /** The form for all transactions, where a transfer is edited. */
     @Composable
     private fun Entry() = AddTransactionContent(
         state = EntrySampleData.transfer.copy(fee = "1.50"),

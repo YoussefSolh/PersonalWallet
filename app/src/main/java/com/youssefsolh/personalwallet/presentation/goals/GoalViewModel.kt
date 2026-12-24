@@ -27,7 +27,6 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -153,7 +152,7 @@ class GoalViewModel @Inject constructor(
             val currencies = resultOf { currencyRepository.getAllCurrencies().first() }.getOrDefault(emptyList())
             val everyday = wallets.everyday()
             val suggestedId = (state.history.lastWalletAmong(everyday) ?: everyday.firstOrNull())?.id
-            val transfer = TransferUiState(
+            val transfer = GoalTransfer(
                 currencies = currencies,
                 fromWalletId = goal.id,
                 toWalletId = if (kept != null) kept["wallet"] else suggestedId,
@@ -258,7 +257,7 @@ data class RegularTransfer(val rule: RecurringTransaction, val wallet: Wallet?)
 data class GoalClosing(
     val isDeletion: Boolean,
     /** Everything there is, from the goal into a wallet. */
-    val transfer: TransferUiState,
+    val transfer: GoalTransfer,
     /** The wallet that the app had chosen. */
     val suggestedWalletId: String? = null
 ) {
