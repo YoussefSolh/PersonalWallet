@@ -254,14 +254,12 @@ fine, but it should be made on purpose.
   later. Older backups keep theirs. The old password is not needed to change it or to turn the lock
   off: who holds the unlocked app sees everything anyway, and who has forgotten the password needs
   this way out.
-- **After a change there is a new backup by the next day**, also when backups are weekly or monthly and
-  nothing else has changed: whoever has forgotten the old password has no other that opens.
 - **Restoring a locked backup on another phone** offers to lock new backups there with the same
   password. Otherwise they would be readable, and nobody would notice.
 - **A wrong password and a damaged beginning of the file look the same**, so the app says both.
   Damage further on is told apart.
 - **The phone's password manager** may offer to save the password. The app says no more about it
-  than that this is possible. What was only typed or tried is not offered to it.
+  than that this is possible.
 - **Files are kept for years.** [BACKUP_FORMAT.md](BACKUP_FORMAT.md) describes them byte by byte, and
   [a script](../scripts/open_backup.py) opens them without the app. The app goes on reading every
   version there was. It uses Tink and what comes with Android, and no encryption of its own.
