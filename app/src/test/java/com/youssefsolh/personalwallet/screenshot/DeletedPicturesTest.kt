@@ -4,10 +4,6 @@ import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedActions
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedContent
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedUiState
-import com.youssefsolh.personalwallet.presentation.home.SearchActions
-import com.youssefsolh.personalwallet.presentation.home.TransactionActions
-import com.youssefsolh.personalwallet.presentation.home.TransactionsContent
-import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -36,15 +32,4 @@ class DeletedPicturesTest : ScreenPictures() {
 
     @Test
     fun empty() = capture("deleted_empty") { Page(DeletedUiState(isLoading = false)) }
-
-    /** The list it is reached from has one more button for it. */
-    @Test
-    fun menu() = capture("deleted_menu") {
-        TabScreen(TopLevelTab.TRANSACTIONS) {
-            TransactionsContent(
-                state = HomeSamples.transactionsTab, searchActions = SearchActions(), transactionActions = TransactionActions(),
-                onAdd = {}, onNavigateBack = null, onOpenDeleted = {}
-            )
-        }
-    }
 }

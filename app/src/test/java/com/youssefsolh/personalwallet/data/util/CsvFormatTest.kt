@@ -1,123 +1,16 @@
 package com.youssefsolh.personalwallet.data.util
 
 import com.google.common.truth.Truth.assertThat
-import com.youssefsolh.personalwallet.domain.model.Category
-import com.youssefsolh.personalwallet.domain.model.MoneyUnit
-import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import org.junit.After
-import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
-import java.util.Locale
 import java.util.TimeZone
 
+/** The parts of a CSV file. Whole files are in CsvTableWriterTest and in the tests of the exports. */
 class CsvFormatTest {
 
     private val utc = TimeZone.getTimeZone("UTC")
-    private lateinit var savedLocale: Locale
 
     // 15 Mar 2026 10:30:05 UTC
     private val moment = 1_773_570_605_000L
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(savedLocale)
-    }
-
-    private val food = Category(id = "cat1", name = "Food, drinks", icon = "🍔", color = "#FF0000", type = TransactionType.EXPENSE)
-
-    private fun row(
-        description: String = "Lunch",
-        type: TransactionType = TransactionType.EXPENSE,
-        amount: String = "50",
-        from: String? = "wallet1",
-        to: String? = null,
-        destinationAmount: String? = null,
-        category: Category? = food
-    ) = TransactionWithCategory(
-        transaction = Transaction(
-            id = "tx1",
-            amount = BigDecimal(amount),
-            type = type,
-            description = description,
-            categoryId = category?.id ?: "none",
-            fromWalletId = from,
-            toWalletId = to,
-            timestamp = moment,
-            destinationAmount = destinationAmount?.let { BigDecimal(it) }
-        ),
-        category = category,
-        currentWalletId = "wallet1",
-        unit = MoneyUnit("$")
-    )
-
-    private fun csv(rows: List<TransactionWithCategory>, detailed: Boolean = false, walletName: String = "Everyday"): List<String> {
-        val out = StringBuilder()
-        CsvFormat.write(out, rows, walletName, "USD", detailed, utc)
-        return out.toString().removePrefix(CsvFormat.BYTE_ORDER_MARK).trimEnd('\n').split('\n')
-    }
-
-    @Test
-    fun `the file starts with a byte order mark so spreadsheets read it as UTF-8`() {
-        val out = StringBuilder()
-        CsvFormat.write(out, emptyList(), "Everyday", "USD", false, utc)
-        assertThat(out.toString()).startsWith(CsvFormat.BYTE_ORDER_MARK + "Date,Type,Amount")
-    }
-
-    @Test
-    fun `basic export has one line per transaction`() {
-        val lines = csv(listOf(row()))
-        assertThat(lines).containsExactly(
-            "Date,Type,Amount,Category,Description,Wallet",
-            "2026-03-15 10:30:05,EXPENSE,-50.00,\"Food, drinks\",Lunch,Everyday"
-        ).inOrder()
-    }
-
-    @Test
-    fun `detailed export adds the time, currency, colour and id`() {
-        val lines = csv(listOf(row()), detailed = true)
-        assertThat(lines).containsExactly(
-            "Date,Time,Type,Amount,Currency,Category,Category Color,Description,Wallet,Transaction ID",
-            "2026-03-15,10:30:05,EXPENSE,-50.00,USD,\"Food, drinks\",#FF0000,Lunch,Everyday,tx1"
-        ).inOrder()
-    }
-
-    @Test
-    fun `money coming in is positive and an incoming transfer uses the credited amount`() {
-        val income = row(type = TransactionType.INCOME, from = null, to = "wallet1", amount = "1200.5")
-        val transferIn = row(type = TransactionType.TRANSFER, from = "wallet2", to = "wallet1", amount = "100", destinationAmount = "92")
-        val lines = csv(listOf(income, transferIn))
-        assertThat(lines[1]).contains(",INCOME,1200.50,")
-        assertThat(lines[2]).contains(",TRANSFER,92.00,")
-    }
-
-    @Test
-    fun `the fee of a transfer is named, because it has no description`() {
-        val fee = row(description = "").let { it.copy(transaction = it.transaction.copy(relatedTransactionId = "tx0")) }
-        assertThat(csv(listOf(fee))[1]).endsWith(",Transfer fee,Everyday")
-        assertThat(csv(listOf(fee), detailed = true)[1]).contains(",Transfer fee,Everyday,")
-        assertThat(csv(listOf(row(description = "")))[1]).endsWith(",,Everyday")
-    }
-
-    @Test
-    fun `a transaction without a category is exported as uncategorized`() {
-        assertThat(csv(listOf(row(category = null)))[1]).contains(",Uncategorized,")
-    }
-
-    @Test
-    fun `dates and numbers do not follow the device's language`() {
-        // Arabic formats dates with Eastern Arabic digits by default
-        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
-        val lines = csv(listOf(row()))
-        assertThat(lines[1]).startsWith("2026-03-15 10:30:05,EXPENSE,-50.00,")
-    }
 
     @Test
     fun `quotes, commas and line breaks are escaped`() {
@@ -179,11 +72,6 @@ class CsvFormatTest {
     @Test(timeout = 5_000)
     fun `a text of nothing but separators takes no longer than any other`() {
         assertThat(CsvFormat.text("\t".repeat(1_000_000))).hasLength(1_000_002)
-    }
-
-    @Test
-    fun `a description that starts like a formula is guarded in the file`() {
-        assertThat(csv(listOf(row(description = "=1+1")))[1]).endsWith(",'=1+1,Everyday")
     }
 
     @Test

@@ -93,11 +93,16 @@ keeps the transactions you add, but no copy of the file, and sends nothing of it
 
 ## Exports and backup files
 
-When you export transactions to CSV, the file is created on your device and shared only
-with the app you choose in the share sheet. The copy inside the app is kept for a day. After
-that it is deleted the next time the app is opened. A backup file is written only to the place
-you choose, and holds your photos as well. Neither is encrypted, so keep them somewhere safe:
-whoever has a backup file can read your records and look at your photos.
+An export is a copy of your records as tables that every spreadsheet app can open. You make it
+yourself: of everything, of some wallets or some time, or of one wallet from its menu. The file is
+created on your device and goes only to the place or the app you choose. Photos are only in it if
+you turn that on, and then as normal pictures. The app deletes its own copy when you close the page
+on which you made it. A file that you sent to another app stays for a day, so that the other app can
+read it, and is deleted the next time this app is opened after that.
+
+A backup file is written only to the place you choose, and holds your photos as well. Neither is
+encrypted, so keep them somewhere safe: whoever has such a file can read your records and look at
+the photos in it.
 
 ## Sharing a photo
 

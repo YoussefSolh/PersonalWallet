@@ -1,75 +1,18 @@
 package com.youssefsolh.personalwallet.data.util
 
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import com.youssefsolh.personalwallet.domain.model.isTransferFee
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/**
- * The text of an exported CSV file.
- *
- * The file is meant to be read by spreadsheets and scripts, so it does not follow the
- * device's language: column names are English, dates are written yyyy-MM-dd with
- * Western digits, and amounts use "." as the decimal separator.
- */
+/** What all exported CSV files have in common. The rows are written by CsvTableWriter. */
 object CsvFormat {
     const val MIME_TYPE = "text/csv"
 
     /** Lets Excel recognise the file as UTF-8, so names with accents or emoji are not garbled. */
     const val BYTE_ORDER_MARK = "\uFEFF"
 
-    private const val BASIC_HEADER = "Date,Type,Amount,Category,Description,Wallet"
-    private const val DETAILED_HEADER =
-        "Date,Time,Type,Amount,Currency,Category,Category Color,Description,Wallet,Transaction ID"
-    private const val NO_CATEGORY = "Uncategorized"
-    private const val TRANSFER_FEE = "Transfer fee"
     private const val MAX_NAME_IN_FILE_NAME = 40
-
-    fun write(
-        out: Appendable,
-        rows: List<TransactionWithCategory>,
-        walletName: String,
-        walletCurrency: String,
-        detailed: Boolean,
-        timeZone: TimeZone = TimeZone.getDefault()
-    ) {
-        val date = formatter("yyyy-MM-dd", timeZone)
-        val time = formatter("HH:mm:ss", timeZone)
-        out.append(BYTE_ORDER_MARK)
-        out.append(if (detailed) DETAILED_HEADER else BASIC_HEADER).append('\n')
-        rows.forEach { row ->
-            val transaction = row.transaction
-            val moment = Date(transaction.timestamp)
-            val description = transaction.description.ifEmpty { if (transaction.isTransferFee) TRANSFER_FEE else "" }
-            val fields = if (detailed) {
-                listOf(
-                    date.format(moment),
-                    time.format(moment),
-                    transaction.type.name,
-                    signedAmount(row),
-                    text(walletCurrency),
-                    text(row.category?.name ?: NO_CATEGORY),
-                    text(row.category?.color.orEmpty()),
-                    text(description),
-                    text(walletName),
-                    text(transaction.id)
-                )
-            } else {
-                listOf(
-                    date.format(moment) + " " + time.format(moment),
-                    transaction.type.name,
-                    signedAmount(row),
-                    text(row.category?.name ?: NO_CATEGORY),
-                    text(description),
-                    text(walletName)
-                )
-            }
-            out.append(fields.joinToString(",")).append('\n')
-        }
-    }
 
     /** "transactions_Everyday_account_20260315_103000.csv" */
     fun fileName(walletName: String, detailed: Boolean, now: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
@@ -125,12 +68,6 @@ object CsvFormat {
     /** What spreadsheets drop in front of a formula: spaces, invisible characters and quotation marks. */
     private fun isSkipped(char: Char): Boolean =
         char.isWhitespace() || char.isISOControl() || char.category == CharCategory.FORMAT || char == '"'
-
-    /** Amount in the exported wallet's currency, negative when money left the wallet. */
-    private fun signedAmount(row: TransactionWithCategory): String {
-        val amount = MoneyFormatter.plain(row.amountInWallet.abs(), row.unit.decimals)
-        return if (row.isIncoming) amount else "-$amount"
-    }
 
     private fun formatter(pattern: String, timeZone: TimeZone) =
         SimpleDateFormat(pattern, Locale.US).apply { this.timeZone = timeZone }

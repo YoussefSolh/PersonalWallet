@@ -43,7 +43,8 @@ the app behaves the way it does.
 - **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
   A restore can be undone for 7 days. Google is involved only if you use Drive.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
-- **Export** of transactions to CSV.
+- **Export** of everything into one file, as tables for a spreadsheet, or of the transactions of one
+  wallet.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, an eye that hides all amounts, and
   a button that deletes all your data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone,
   and when.

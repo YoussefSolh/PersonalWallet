@@ -13,14 +13,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -262,27 +257,6 @@ private fun ChosenBar(count: Int, isEnabled: Boolean, onPutBack: () -> Unit, onD
                     ) { Text(stringResource(R.string.deleted_for_good)) }
                 }
             }
-        }
-    }
-}
-
-/** The menu of the list with all transactions, which leads to those that are no longer in it. */
-@Composable
-fun DeletedMenu(onOpenDeleted: () -> Unit) {
-    var isOpen by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { isOpen = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more))
-        }
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.deleted_title)) },
-                leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
-                onClick = {
-                    isOpen = false
-                    onOpenDeleted()
-                }
-            )
         }
     }
 }

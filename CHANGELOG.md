@@ -20,6 +20,10 @@ What each version means for the people who use the app. The form follows
 - About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
   files of ten other apps, and shows everything before it is added. The last import can be undone.
+- "Export everything" puts your data into one file, as tables that every spreadsheet app opens:
+  transactions, wallets, savings goals, budgets, recurring transactions, debts with their payments,
+  categories and currencies. You choose the time and the wallets, and whether photos come along. The
+  app can import the transactions from this file again.
 - An expense takes an amount, a tap on a category and Save. The form opens with today's date, the
   wallet you used last and the categories you use most.
 - What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
@@ -92,6 +96,9 @@ What each version means for the people who use the app. The form follows
 - Debts with people are kept apart from transfers between your own wallets, and the list has one line
   for each person.
 - Deleting the payment of a debt can be undone, so the app doesn't ask first any more.
+- The CSV file of a wallet has its column names in your language and fits the spreadsheets of your
+  region. Main category and subcategory have a column each, and the detailed file also names the
+  other wallet of a transfer. The app can import these files again, too.
 - Screens change faster.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
