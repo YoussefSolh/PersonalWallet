@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_failed_message">بياناتك ما زالت على هذا الجهاز، لكن التطبيق لا يستطيع قراءتها الآن. انتظر قليلًا ثم حاول مرة أخرى. إذا لم ينفع ذلك، فأعد تشغيل الجهاز.</string>
+    <string name="startup_failed_keep_app">لا تُلغِ تثبيت التطبيق، فذلك يحذف بياناتك.</string>
+    <string name="startup_start_empty">البدء بتطبيق فارغ</string>
+    <string name="startup_start_empty_title">البدء بتطبيق فارغ؟</string>
+    <string name="startup_start_empty_message">ستبدأ بلا محافظ. لن تُحذف بياناتك، لكن التطبيق لن يعرضها. ما دام التطبيق فارغًا، فسيحاول استرجاع بياناتك في كل مرة يُفتح فيها. إذا كانت لديك نسخة احتياطية، فيمكنك استعادتها من الشاشة التالية.</string>
+    <string name="recovery_brought_back">أصبحت قراءة بياناتك السابقة ممكنة من جديد، فأعادها التطبيق.</string>
+</resources>

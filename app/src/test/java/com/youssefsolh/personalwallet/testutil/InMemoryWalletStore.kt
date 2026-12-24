@@ -34,16 +34,24 @@ class InMemoryWalletStore {
     var failWalletUpdateAfter = 0
 
     fun addWallet(id: String, balance: String, currency: String = "USD") {
-        wallets[id] = Wallet(id = id, name = id, balance = BigDecimal(balance), currency = currency)
+        wallets[id] = Wallet(
+            id = id,
+            name = id,
+            balance = BigDecimal(balance),
+            currency = currency,
+            currencySymbol = currency,
+            currencyDecimals = currencies[currency]?.decimals ?: 2
+        )
     }
 
-    fun addCurrency(code: String, rateToDefault: String, isDefault: Boolean = false) {
+    fun addCurrency(code: String, rateToDefault: String, isDefault: Boolean = false, decimals: Int = 2) {
         currencies[code] = Currency(
             code = code,
             name = code,
             symbol = code,
             exchangeRateToDefault = BigDecimal(rateToDefault),
-            isDefault = isDefault
+            isDefault = isDefault,
+            decimals = decimals
         )
     }
 

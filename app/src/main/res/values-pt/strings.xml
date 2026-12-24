@@ -54,7 +54,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">O Carteira Pessoal não conseguiu abrir os dados</string>
-    <string name="startup_failed_message">Feche o app e abra de novo. Se o problema continuar, seus dados ainda estão neste dispositivo; restaurar um backup do Google Drive depois de reinstalar o app traz os dados de volta.</string>
     <string name="recovery_title">Não foi possível desbloquear os dados das carteiras</string>
     <string name="recovery_message">Não foi possível descriptografar neste dispositivo os dados salvos das suas carteiras, por isso o app começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup no Google Drive, restaure-o em Ajustes.</string>
     <string name="lock_title">O Carteira Pessoal está bloqueado</string>
@@ -143,10 +142,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Digite um valor.</string>
-    <string name="error_amount_invalid">Digite um número válido.</string>
     <string name="error_amount_decimals">Use no máximo %1$d casas decimais.</string>
     <string name="cd_amount_change_sign">Alternar entre mais e menos</string>
-    <string name="error_amount_ambiguous">Escreva os milhares sem separador, como %1$d.</string>
     <string name="error_amount_not_positive">Digite um valor maior que zero.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -474,8 +471,6 @@
     <string name="currencies_load_failed">Não foi possível carregar suas moedas.</string>
     <string name="currency_default">Moeda padrão</string>
     <string name="currency_no_rate">Sem taxa de câmbio definida</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Mais opções para %1$s</string>
@@ -510,7 +505,6 @@
     <string name="rates_nothing_to_update">Nada para atualizar. Todas as taxas foram definidas por você.</string>
     <string name="rates_update_failed">Não foi possível atualizar as taxas de câmbio. As antigas continuam em uso.</string>
     <string name="error_no_online_rate">Não há taxas online para sua moeda padrão.</string>
-    <string name="currency_online_label">Taxa online</string>
     <string name="currency_online_on">Substituída quando as taxas são atualizadas</string>
     <string name="currency_online_off">Taxa definida por você. Nunca é alterada.</string>
     <string name="currency_submit">Adicionar moeda</string>
@@ -627,7 +621,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">No seu dispositivo</string>
-    <string name="privacy_device_text">Suas carteiras, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. Os dados substituídos por uma restauração são apagados depois de uma semana. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app não tem contas e nunca pede seu nome.</string>
+    <string name="privacy_device_text">Suas carteiras, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app não tem contas e nunca pede seu nome.</string>
     <string name="privacy_drive_title">Backups no Google Drive</string>
     <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou. O Google o guarda na sua conta. O app não o criptografa; por isso, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
     <string name="privacy_files_title">Exportações e arquivos de backup</string>
@@ -637,5 +631,5 @@
     <string name="privacy_nothing_title">Nada mais</string>
     <string name="privacy_nothing_text">Não há publicidade, rastreamento nem relatórios de falhas. Seus dados não são vendidos nem compartilhados.</string>
     <string name="privacy_delete_title">Como apagar seus dados</string>
-    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que está no dispositivo, mas não seus backups do Google Drive.</string>
+    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups do Google Drive e os arquivos que você salvou não são apagados.</string>
 </resources>

@@ -179,6 +179,18 @@ class DataOwnerTest {
     }
 
     @Test
+    fun `an account whose data can not be opened just now is waited for`() = runBlocking {
+        stored("guest_user_id" to "guest_1", "session_mode" to "google")
+        signedInToGoogle("google-1")
+        preferences.setAutoBackup("google-1", AutoBackupSettings(AutoBackupInterval.DAILY))
+
+        val id = startApp().id()
+
+        assertThat(id).isEqualTo("google-1")
+        assertThat(preferences.autoBackup(id).first().interval).isEqualTo(AutoBackupInterval.DAILY)
+    }
+
+    @Test
     fun `after signing out it is whoever changed something last, but nobody without a face`() = runBlocking {
         stored("guest_user_id" to "guest_1", "session_mode" to "signed_out")
         signedInToGoogle("google-1")

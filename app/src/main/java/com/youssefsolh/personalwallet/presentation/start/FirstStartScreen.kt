@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.start
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,11 +20,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,11 +36,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
-import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyPickerContent
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 
 /** What the app shows while it has no data and was not set up: one question, already answered, and a button. */
 @Composable
@@ -62,31 +58,21 @@ fun FirstStartScreen(
     // Read again when the language changes: the names are in it
     val configuration = LocalConfiguration.current
     val currency = remember(configuration, state.currencyCode) { CurrencyCatalog.find(state.currencyCode) }
-    var choosingCurrency by rememberSaveable { mutableStateOf(false) }
-
-    if (choosingCurrency) {
-        BackHandler { choosingCurrency = false }
-        CurrencyPickerContent(
-            currencies = remember(configuration) { CurrencyCatalog.all() },
-            selectedCode = state.currencyCode,
-            onSelected = {
-                viewModel.chooseCurrency(it.code)
-                choosingCurrency = false
-            },
-            onNavigateBack = { choosingCurrency = false }
-        )
-        return
-    }
-
     val walletName = stringResource(R.string.first_wallet_name)
-    FirstStartContent(
-        currency = currency,
-        isStarting = state.isStarting,
-        error = state.error,
-        onChangeCurrency = { choosingCurrency = true },
-        onStart = { if (currency != null) viewModel.start(currency, walletName) },
-        onHaveBackup = onHaveBackup
-    )
+    WithCurrencyPicker(
+        inApp = emptyList(),
+        selectedCode = state.currencyCode,
+        onSelected = { viewModel.chooseCurrency(it.code) }
+    ) { openPicker ->
+        FirstStartContent(
+            currency = currency,
+            isStarting = state.isStarting,
+            error = state.error,
+            onChangeCurrency = openPicker,
+            onStart = { if (currency != null) viewModel.start(currency, walletName) },
+            onHaveBackup = onHaveBackup
+        )
+    }
 }
 
 /** The first screen, drawn from its values alone so it can be previewed and screenshot-tested. */

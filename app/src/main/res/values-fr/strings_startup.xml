@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_failed_message">Vos données sont toujours sur cet appareil, mais l\'application ne peut pas les lire pour le moment. Patientez un instant, puis réessayez. Si cela ne suffit pas, redémarrez l\'appareil.</string>
+    <string name="startup_failed_keep_app">Ne désinstallez pas l\'application, car cela supprimerait vos données.</string>
+    <string name="startup_start_empty">Commencer avec une application vide</string>
+    <string name="startup_start_empty_title">Commencer avec une application vide ?</string>
+    <string name="startup_start_empty_message">Vous commencerez sans portefeuille. Vos données ne sont pas supprimées, mais l\'application ne les affichera plus. Tant qu\'elle est vide, l\'application essaiera de les récupérer à chaque ouverture. Si vous avez une sauvegarde, vous pouvez la restaurer sur l\'écran suivant.</string>
+    <string name="recovery_brought_back">L\'application a de nouveau pu lire vos anciennes données et les a récupérées.</string>
+</resources>

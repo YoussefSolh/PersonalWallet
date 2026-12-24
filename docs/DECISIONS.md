@@ -1,0 +1,90 @@
+# Decisions
+
+How the app behaves where there was more than one reasonable way, and why. A change here is
+fine, but it should be made on purpose.
+
+## Money
+
+- **Amounts are exact.** `BigDecimal` in the code, text in the database, never floating point.
+- **Each currency has its own number of decimals**: none for the yen, three for the Kuwaiti dinar.
+  The user can change it. What the app calculates is rounded to them once, at the end. An amount
+  that has more, from before a change, is shown in full and never rounded silently.
+- **Numbers are written the way the phone's country does**, also when another language is chosen
+  for the app; the digits follow the language. What people type may have the separators of any
+  country. A single one in front of three digits stands for thousands. Only in a currency with
+  three decimals does it mean what it means in the phone's country.
+- **Two currencies with the same symbol** are both shown with a longer one: US$ and CA$.
+- **A balance and its transaction change together** in one database transaction, or not at all.
+- **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
+- **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
+  missing ones and never overwrites a rate that is already there.
+- **A currency can be used without an exchange rate.** Nothing is ever counted one to one: what is
+  in it is left out of totals, reports and budgets, which say so, and a transfer asks for the
+  amount that arrived.
+- **A rate is only called an online rate when it was fetched**, and is shown with its date. One the
+  user typed is never replaced, not even after another currency has become the default.
+- **The default currency can be changed.** All rates move with it in one transaction. Reports
+  convert at today's rates; each transaction keeps the rate and the converted amount of its day
+  as a record.
+- **Transfers** store what was credited, so that an edit or a deletion takes back exactly that.
+  Changing only the amount keeps the original rate. Overdrawing a wallet is allowed, with a warning.
+- **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
+  and the other wallets keep their balances.
+- **Budgets** keep the currency they were set in.
+
+## Debts
+
+- A debt with a person is a record of its own, with part payments, and is never counted as
+  income or spending. Its amount, wallet and date are fixed after saving: delete and add it again.
+- A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
+  before its settlement.
+
+## Data and copies
+
+- **The database is encrypted**, with a random key that Android's key store protects. Android's
+  own backup is switched off, because the key can't leave the phone. That is why the app has
+  copies of its own.
+- **If the key can't be read or doesn't fit, the app changes nothing and asks.** Only the user
+  can start with an empty app. The old data is kept, and it comes back if it can be opened while
+  the app is still empty.
+- **Backup files can be read by anyone who has them.** The app says so where they are made.
+- **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
+  that it can be undone.
+- **Google Drive is only a place for copies.** The app asks for permission when "Connect Google
+  Drive" is tapped and never before, for its own hidden folder and nothing else, and remembers
+  only the address of the account. Its requests are its own (`DriveClient`), without Google's
+  client libraries.
+- **Disconnecting Google Drive leaves the permission**, because Google may delete the copies of an
+  app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
+- **"Delete all my data"** keeps the theme, the language and the app lock, and ends on the first
+  screen, as if the app had just been installed.
+- **Automatic copies** are off until switched on, never run for an empty app, and wait after
+  data was lost, so that they can't push out the good copies. Each phone clears away only its own.
+- **Exported tables** have English headers and ISO dates in every language, so that other
+  programs can read them.
+
+## App
+
+- **The first screen** asks one thing, the currency, and suggests that of the country the SIM card
+  or the phone's language is from. "Start" also creates a wallet called "Cash". A new database has
+  no currency, and that is how the app knows that it was not set up yet; a restored backup brings
+  its own. As long as nothing was entered, the first wallet does not count as data.
+- **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
+  and closes as soon as the app is left. It does not protect against someone who knows the
+  phone's PIN.
+- **The widget** shows no amount while app lock is on.
+- **No crash-reporting, analytics or advertising library.**
+- **A deleted category** keeps its name in the history. A category's type is fixed.
+- **Charts** use ranked bars and not a pie: thirty categories can't be told apart by colour.
+- **Reports** compare a period that is still running with the same part of the one before.
+- **Languages** were translated by machine. Each one needs a native reader before it is offered
+  in the store. Portuguese is Brazilian, Chinese is simplified.
+
+## Project
+
+- **Licence:** GPL-3.0 since 24 December 2026; versions before that were published under MIT.
+- **No accounts** (decided 24 December 2026, from version 0.2): there is no server, so the data
+  belongs to the phone and has one owner (`DataOwner`). An update goes on with the data that was
+  shown before. Data of another account that was used on the phone is not mixed with it; it can be
+  saved to a file or deleted on the backup screen.
+- **One module.** It stays that way until build time or a second developer asks for more.

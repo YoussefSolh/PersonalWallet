@@ -1,0 +1,122 @@
+package com.youssefsolh.personalwallet.domain.util
+
+import com.youssefsolh.personalwallet.domain.model.BackupData
+import java.math.BigDecimal
+
+/**
+ * The years 1900 to 2200, in milliseconds. A day more at both ends, because a date is stored
+ * as a moment, and midnight does not come at the same moment everywhere.
+ */
+private val DATES = -2_209_075_200_000L..7_289_740_800_000L
+
+/** A rule that is due every day from 1900 to 2200 gets this far. */
+private const val MAX_RECURRENCES = 110_000
+
+/** Far more than anyone enters by hand. The app reads these lists as a whole, wallets even at every start. */
+private const val MAX_RECORDS = 10_000
+
+/** An id is 36 characters long, the key of a photo 44 and its checksum 64. */
+private const val MAX_ID_LENGTH = 200
+
+/** How many decimals a currency can have. Most have two, a few four, and Bitcoin would have eight. */
+private val DECIMALS = 0..8
+
+/** Enough for any emoji, some of which are put together from many characters. */
+private const val MAX_ICON_LENGTH = 32
+private const val MAX_COLOR_LENGTH = 32
+
+/**
+ * Fails with an IllegalArgumentException when the backup holds something the app cannot work
+ * with and cannot put right either. It is asked when a backup is read and when one is written,
+ * so the app never makes a backup that it would refuse later.
+ *
+ * Numbers have been looked at before, when they were read; see [parseOutsideNumber].
+ */
+fun BackupData.requireWithinLimits() {
+    listOf(wallets, categories, currencies, budgets, recurring, personDebts, debtPayments).forEach {
+        require(it.size <= MAX_RECORDS) { "Too many records of one kind" }
+    }
+    requireDates(timestamp)
+    wallets.forEach {
+        requireIds(it.id, it.currency)
+        requireDates(it.createdAt, it.updatedAt, it.goalDate)
+        requireDecimals(it.currencyDecimals)
+    }
+    transactions.forEach {
+        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.importId)
+        requireIds(it.originalCurrency, it.defaultCurrency)
+        requireDates(it.timestamp, it.createdAt, it.updatedAt)
+    }
+    categories.forEach {
+        requireIds(it.id, it.parentId)
+        requireDates(it.createdAt, it.updatedAt)
+    }
+    currencies.forEach {
+        requireIds(it.code)
+        requireDates(it.createdAt, it.updatedAt, it.lastRateUpdate)
+        requireDecimals(it.decimals)
+    }
+    budgets.forEach {
+        requireIds(it.id, it.categoryId, it.currency)
+        requireDates(it.startDate, it.createdAt, it.updatedAt)
+    }
+    recurring.forEach {
+        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId)
+        requireDates(it.startDate, it.endDate, it.createdAt, it.updatedAt)
+        require(it.nextIndex in 0..MAX_RECURRENCES) { "A counter is out of range" }
+    }
+    personDebts.forEach {
+        requireIds(it.id, it.currency, it.transactionId)
+        requireDates(it.date, it.dueDate, it.createdAt, it.updatedAt)
+        requirePositive(it.amount)
+    }
+    debtPayments.forEach {
+        requireIds(it.id, it.debtId, it.transactionId)
+        requireDates(it.date, it.createdAt)
+        requirePositive(it.amount)
+    }
+    attachments.forEach {
+        requireIds(it.id, it.recordId, it.fileName, it.fileKey, it.checksum)
+        requireDates(it.createdAt)
+    }
+}
+
+/** Ids and currency codes tie the records together, so they cannot be shortened like other texts. */
+private fun requireIds(vararg ids: String?) =
+    ids.forEach { require(it == null || it.length <= MAX_ID_LENGTH) { "An id is too long" } }
+
+private fun requireDates(vararg dates: Long?) =
+    dates.forEach { require(it == null || it in DATES) { "A date is out of range" } }
+
+private fun requireDecimals(decimals: Int) = require(decimals in DECIMALS) { "A currency has too many decimals" }
+
+private fun requirePositive(amount: BigDecimal) = require(amount.signum() > 0) { "A debt is not above zero" }
+
+/** The backup with every text cut to the length there is room for. */
+fun BackupData.withTextsCut(): BackupData = copy(
+    wallets = wallets.map {
+        it.copy(name = it.name.cutTo(Limits.NAME_LENGTH), currencySymbol = it.currencySymbol.cutTo(Limits.SYMBOL_LENGTH))
+    },
+    // Only where needed: there can be tens of thousands
+    transactions = transactions.map {
+        if (it.description.length > Limits.DESCRIPTION_LENGTH) {
+            it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH))
+        } else {
+            it
+        }
+    },
+    categories = categories.map {
+        it.copy(
+            name = it.name.cutTo(Limits.NAME_LENGTH),
+            icon = it.icon.cutTo(MAX_ICON_LENGTH),
+            color = it.color.cutTo(MAX_COLOR_LENGTH)
+        )
+    },
+    currencies = currencies.map {
+        it.copy(name = it.name.cutTo(Limits.NAME_LENGTH), symbol = it.symbol.cutTo(Limits.SYMBOL_LENGTH))
+    },
+    recurring = recurring.map { it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH)) },
+    personDebts = personDebts.map {
+        it.copy(person = it.person.cutTo(Limits.NAME_LENGTH), description = it.description.cutTo(Limits.DESCRIPTION_LENGTH))
+    }
+)

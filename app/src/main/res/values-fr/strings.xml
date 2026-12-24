@@ -54,7 +54,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Portefeuille personnel n\'a pas pu ouvrir ses données</string>
-    <string name="startup_failed_message">Fermez l\'application et rouvrez-la. Si le problème persiste, vos données sont toujours sur cet appareil ; vous pourrez les récupérer en restaurant une sauvegarde Google Drive après avoir réinstallé l\'application.</string>
     <string name="recovery_title">Les données des portefeuilles n\'ont pas pu être déverrouillées</string>
     <string name="recovery_message">Vos données enregistrées n\'ont pas pu être déchiffrées sur cet appareil. L\'application a donc démarré avec un portefeuille vide. Les anciennes données ont été conservées, pas supprimées. Si vous avez une sauvegarde Google Drive, restaurez-la depuis les Paramètres.</string>
     <string name="lock_title">Portefeuille personnel est verrouillé</string>
@@ -143,10 +142,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Saisissez un montant.</string>
-    <string name="error_amount_invalid">Saisissez un nombre valide.</string>
     <string name="error_amount_decimals">Utilisez au maximum %1$d décimales.</string>
     <string name="cd_amount_change_sign">Basculer entre plus et moins</string>
-    <string name="error_amount_ambiguous">Écrivez les milliers sans séparateur, par exemple %1$d.</string>
     <string name="error_amount_not_positive">Saisissez un montant supérieur à zéro.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -474,8 +471,6 @@
     <string name="currencies_load_failed">Impossible de charger vos devises.</string>
     <string name="currency_default">Devise par défaut</string>
     <string name="currency_no_rate">Aucun taux de change défini</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Plus d\'options pour %1$s</string>
@@ -510,7 +505,6 @@
     <string name="rates_nothing_to_update">Rien à actualiser. Vous avez défini tous les taux vous-même.</string>
     <string name="rates_update_failed">Impossible d\'actualiser les taux de change. Les anciens restent utilisés.</string>
     <string name="error_no_online_rate">Il n\'y a pas de taux en ligne pour votre devise par défaut.</string>
-    <string name="currency_online_label">Taux en ligne</string>
     <string name="currency_online_on">Remplacé à chaque actualisation des taux</string>
     <string name="currency_online_off">Votre propre taux. Il n\'est jamais modifié.</string>
     <string name="currency_submit">Ajouter la devise</string>
@@ -627,7 +621,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>
-    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Les données remplacées par une restauration sont supprimées après une semaine. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. L\'application n\'a pas de comptes et ne vous demande jamais votre nom.</string>
+    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. L\'application n\'a pas de comptes et ne vous demande jamais votre nom.</string>
     <string name="privacy_drive_title">Sauvegardes Google Drive</string>
     <string name="privacy_drive_text">Uniquement si vous connectez Google Drive : les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. Une sauvegarde contient tout ce que vous avez saisi. Google la conserve avec votre compte. L\'application ne la chiffre pas : toute personne qui peut utiliser votre compte Google peut donc la lire. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Sur cet appareil, elle retient l\'adresse du compte connecté, mais ni votre nom ni votre photo. Si vous déconnectez Google Drive, elle oublie l\'adresse. Les sauvegardes restent sur votre Google Drive, et l\'autorisation de l\'application aussi. Vous pouvez la retirer sur myaccount.google.com/permissions ; Google pourrait alors supprimer les sauvegardes.</string>
     <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>
@@ -637,5 +631,5 @@
     <string name="privacy_nothing_title">Rien d\'autre</string>
     <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports de plantage. Vos données ne sont ni vendues ni partagées.</string>
     <string name="privacy_delete_title">Suppression de vos données</string>
-    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime tout ce que l\'application conserve sur cet appareil. Si vous le choisissez, cela supprime aussi vos sauvegardes Google Drive et rend l\'autorisation de l\'application. Désinstaller l\'application supprime tout ce qui se trouve sur l\'appareil, mais pas vos sauvegardes Google Drive.</string>
+    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime tout ce que l\'application conserve sur cet appareil. Si vous le choisissez, cela supprime aussi vos sauvegardes Google Drive et rend l\'autorisation de l\'application. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes Google Drive et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
 </resources>

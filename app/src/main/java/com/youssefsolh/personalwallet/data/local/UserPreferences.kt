@@ -7,11 +7,14 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,15 +55,16 @@ class UserPreferences @Inject constructor(
         private val AUTO_RATES_KEY = booleanPreferencesKey("auto_exchange_rates")
         private val RATES_UPDATED_KEY = longPreferencesKey("exchange_rates_updated_at")
         private val RATES_TRIED_KEY = longPreferencesKey("exchange_rates_tried_at")
+        private val RATES_SKIPPED_KEY = stringSetPreferencesKey("exchange_rates_skipped")
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
     }
 
-    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
-    val appLockEnabled: Flow<Boolean> = store.data.map { it[APP_LOCK_KEY] ?: false }
+    private val appLock = AppLockSetting(store, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
 
-    suspend fun setAppLockEnabled(enabled: Boolean) {
-        store.edit { it[APP_LOCK_KEY] = enabled }
-    }
+    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
+    val appLockEnabled: Flow<Boolean> = appLock.enabled
+
+    suspend fun setAppLockEnabled(enabled: Boolean) = appLock.set(enabled)
 
     /** The address of the connected Google account, or null. All the app keeps about a person. */
     val driveAccount: Flow<String?> = store.data.map { it[DRIVE_ACCOUNT] }.distinctUntilChanged()
@@ -78,18 +82,25 @@ class UserPreferences @Inject constructor(
 
     val ratesUpdatedAt: Flow<Long?> = store.data.map { it[RATES_UPDATED_KEY] }
 
-    suspend fun setRatesUpdatedAt(time: Long) {
+    /** [skipped] replaces what the update before had left for the user to decide on. */
+    suspend fun setRatesUpdatedAt(time: Long, skipped: List<SkippedRate>) {
         store.edit {
             it[RATES_UPDATED_KEY] = time
             it[RATES_TRIED_KEY] = time
+            it[RATES_SKIPPED_KEY] = skipped.map(SkippedRate::toText).toSet()
         }
     }
+
+    /** The rates that the last update did not save, because they looked wrong. */
+    val skippedRates: Flow<List<SkippedRate>> =
+        store.data.map { it[RATES_SKIPPED_KEY].orEmpty().sorted().mapNotNull(SkippedRate::fromText) }
 
     /** When the daily update last ran, whether or not the service had the rates. */
     val ratesTriedAt: Flow<Long?> = store.data.map { it[RATES_TRIED_KEY] }
 
-    suspend fun setRatesTriedAt(time: Long) {
-        store.edit { it[RATES_TRIED_KEY] = time }
+    /** Null forgets it, so that the update is due again. */
+    suspend fun setRatesTriedAt(time: Long?) {
+        store.edit { if (time == null) it.remove(RATES_TRIED_KEY) else it[RATES_TRIED_KEY] = time }
     }
 
     /** Each target of automatic backups has settings of its own. For Google Drive [userId] is the owner of the data. */

@@ -83,8 +83,9 @@ data class EditRecurringRoute(val ruleId: String)
 @Serializable
 data object CurrenciesRoute
 
+/** With [isOwn] it is for a currency that is not in the list of all: points, or an old currency. */
 @Serializable
-data object AddCurrencyRoute
+data class AddCurrencyRoute(val isOwn: Boolean = false)
 
 @Serializable
 data class EditCurrencyRoute(val currencyCode: String)

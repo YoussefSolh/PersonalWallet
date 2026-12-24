@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">Espèces</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">Choisissez une devise</string>
-    <string name="currency_picker_search">Rechercher une devise</string>
-    <string name="currency_picker_empty">Aucune devise ne correspond à votre recherche.</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Restaurer une sauvegarde</string>
     <string name="restore_start_file_message">Ouvrez une sauvegarde que vous avez enregistrée dans un fichier.</string>

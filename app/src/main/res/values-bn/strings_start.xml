@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">নগদ</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">একটি মুদ্রা বেছে নিন</string>
-    <string name="currency_picker_search">মুদ্রা খুঁজুন</string>
-    <string name="currency_picker_empty">আপনার খোঁজের সঙ্গে মেলে এমন কোনো মুদ্রা নেই।</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">ব্যাকআপ পুনরুদ্ধার করুন</string>
     <string name="restore_start_file_message">আগে ফাইলে সেভ করা কোনো ব্যাকআপ খুলুন।</string>

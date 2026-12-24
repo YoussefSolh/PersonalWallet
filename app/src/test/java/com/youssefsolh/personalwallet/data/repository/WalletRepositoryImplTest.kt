@@ -3,8 +3,11 @@ package com.youssefsolh.personalwallet.data.repository
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -23,6 +26,7 @@ class WalletRepositoryImplTest {
 
     private lateinit var repository: WalletRepositoryImpl
     private val walletDao: WalletDao = mockk()
+    private val currencyDao: CurrencyDao = mockk()
     private val owner: DataOwner = mockk()
 
     private fun row(id: String, name: String, balance: String, currency: String, createdAt: Long, updatedAt: Long) =
@@ -58,7 +62,10 @@ class WalletRepositoryImplTest {
     @Before
     fun setup() {
         coEvery { owner.id() } returns USER_ID
-        repository = WalletRepositoryImpl(walletDao, owner)
+        coEvery { currencyDao.getAllCurrenciesSync() } returns listOf(
+            Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true).toEntity()
+        )
+        repository = WalletRepositoryImpl(walletDao, currencyDao, owner)
     }
 
     companion object {

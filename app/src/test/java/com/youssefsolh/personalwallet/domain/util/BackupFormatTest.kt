@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.math.BigDecimal
@@ -57,7 +58,55 @@ class BackupFormatTest {
 
     @Test
     fun `the version is always in the file`() {
-        assertThat(BackupFormat.encode(backup)).contains("\"version\": \"${BackupData.CURRENT_VERSION}\"")
+        assertThat(BackupFormat.encode(backup)).contains("\"version\":\"${BackupData.CURRENT_VERSION}\"")
+    }
+
+    @Test
+    fun `the file takes up no more room than it needs, and older files with indents are still read`() {
+        assertThat(BackupFormat.encode(backup)).doesNotContain("\n")
+
+        val indented = Json {
+            prettyPrint = true
+            encodeDefaults = true
+        }.encodeToString(BackupData.serializer(), backup)
+        assertThat(indented).contains("\n        ")
+        assertThat(BackupFormat.decode(indented)).isEqualTo(backup)
+    }
+
+    @Test
+    fun `a file from the first version of the app is read`() {
+        val decoded = BackupFormat.decodeFile(
+            """
+            {
+                "wallets": [
+                    {
+                        "id": "4a3c5c3e-0b1d-4f0e-9a51-6d2f6f0f5d11",
+                        "name": "Cash",
+                        "balance": "1234.5600000000001",
+                        "createdAt": 1764240000000,
+                        "updatedAt": 1764240000000
+                    }
+                ],
+                "transactions": [
+                    {
+                        "id": "9f1b2d9e-7c55-4d5b-8a10-0d4e3f1a2b3c",
+                        "amount": "12.5",
+                        "type": "EXPENSE",
+                        "description": "Lunch",
+                        "categoryId": "expense_food",
+                        "fromWalletId": "4a3c5c3e-0b1d-4f0e-9a51-6d2f6f0f5d11",
+                        "toWalletId": null,
+                        "timestamp": 1764244800000
+                    }
+                ],
+                "categories": [],
+                "timestamp": 1764250000000
+            }
+            """.trimIndent()
+        )
+        assertThat(decoded.wallets.single().balance).isEqualTo(BigDecimal("1234.5600000000001"))
+        assertThat(decoded.transactions.single().amount).isEqualTo(BigDecimal("12.5"))
+        assertThat(decoded.timestamp).isEqualTo(1_764_250_000_000L)
     }
 
     @Test

@@ -25,18 +25,23 @@ class SetUpUseCaseTest {
     private val walletRepository: WalletRepository = mockk()
     private val runner = object : TransactionRunner {
         override suspend fun <R> runInTransaction(block: suspend () -> R): R {
+            // As with Room, one inside another belongs to it
+            if (isInTransaction) return block()
             transactions++
             isInTransaction = true
             return try { block() } finally { isInTransaction = false }
         }
     }
-    private val setUp = SetUpUseCase(currencyRepository, CreateWalletUseCase(walletRepository), runner)
+    private val setUp = SetUpUseCase(
+        currencyRepository, AddCurrencyUseCase(currencyRepository, runner), CreateWalletUseCase(walletRepository), runner
+    )
 
     private val dinar = CatalogCurrency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", decimals = 3)
 
     @Before
     fun setup() {
         coEvery { currencyRepository.getDefaultCurrencySync() } answers { currencies.firstOrNull { it.isDefault } }
+        coEvery { currencyRepository.getCurrencyByCode(any()) } answers { currencies.firstOrNull { it.code == firstArg() } }
         coEvery { currencyRepository.insertCurrency(any()) } answers {
             check(isInTransaction)
             currencies += firstArg<Currency>()

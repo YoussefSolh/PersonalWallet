@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
+import com.youssefsolh.personalwallet.data.backup.BackupFiles
+import com.youssefsolh.personalwallet.data.util.readTextUpTo
+import com.youssefsolh.personalwallet.data.util.readUpTo
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
@@ -10,9 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.SocketException
 import java.net.SocketTimeoutException
@@ -35,7 +36,8 @@ import javax.net.ssl.SSLException
 @Singleton
 class DriveClient(
     private val server: String,
-    private val maxDownloadBytes: Int = MAX_DOWNLOAD_BYTES,
+    /** For both ways, so that no file is sent that would not be read. */
+    private val maxBytes: Int = BackupFiles.MAX_BYTES,
     /** For connecting, and each time nothing arrives at all. */
     private val timeoutMillis: Int = TIMEOUT_MILLIS,
     /** Before an upload that broke off goes on. */
@@ -72,8 +74,7 @@ class DriveClient(
     override suspend fun download(token: String, fileId: String): ByteArray = request {
         val connection = open("GET", "$server$FILES/${encoded(fileId)}?alt=media", token)
         connection.answer {
-            inputStream.readUpTo(maxDownloadBytes)
-                ?: throw DomainException(DomainError.NOT_A_BACKUP_FILE, "File is too large to be a backup")
+            inputStream.use { it.readUpTo(maxBytes) }?.toByteArray() ?: throw tooLarge()
         }
     }
 
@@ -98,6 +99,7 @@ class DriveClient(
      * address tells how much has arrived and takes the rest.
      */
     override suspend fun upload(token: String, name: String, content: ByteArray): String = request {
+        if (content.size > maxBytes) throw tooLarge()
         val address = announce(token, name, content.size)
         var problem: IOException? = null
         repeat(UPLOAD_ATTEMPTS) { attempt ->
@@ -187,12 +189,12 @@ class DriveClient(
     }
 
     private fun HttpURLConnection.text(): String =
-        inputStream.readUpTo(MAX_ANSWER_BYTES)?.toString(Charsets.UTF_8) ?: throw noAnswer("Google's answer is too long")
+        inputStream.use { it.readTextUpTo(MAX_ANSWER_BYTES) } ?: throw noAnswer("Google's answer is too long")
 
     /** What is wrong, from the status and the reasons Google gives with it. */
     private fun HttpURLConnection.problem(): Exception {
         val status = responseCode
-        val answer = runCatching { errorStream?.readUpTo(MAX_ANSWER_BYTES)?.toString(Charsets.UTF_8) }.getOrNull()
+        val answer = runCatching { errorStream?.use { it.readTextUpTo(MAX_ANSWER_BYTES) } }.getOrNull()
         val reasons = runCatching { json.decodeFromString<Failure>(answer.orEmpty()).error?.errors.orEmpty().map { it.reason } }
             .getOrDefault(emptyList())
         val error = when {
@@ -226,24 +228,13 @@ class DriveClient(
 
     private fun noAnswer(message: String) = DomainException(DomainError.DRIVE_NO_ANSWER, message)
 
+    private fun tooLarge() = DomainException(DomainError.BACKUP_TOO_LARGE, "More than $maxBytes bytes")
+
     /** Google writes a time as 2026-12-24T09:30:00.000Z. */
     private fun millis(time: String?): Long =
         runCatching { SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX", Locale.ROOT).parse(time.orEmpty())?.time }.getOrNull() ?: 0L
 
     private fun encoded(value: String): String = URLEncoder.encode(value, "UTF-8")
-
-    /** The whole stream, or null as soon as there turns out to be more than [maxBytes]. */
-    private fun InputStream.readUpTo(maxBytes: Int): ByteArray? = use { stream ->
-        val content = ByteArrayOutputStream()
-        val piece = ByteArray(PIECE_BYTES)
-        while (true) {
-            val length = stream.read(piece)
-            if (length < 0) break
-            if (content.size() + length > maxBytes) return null
-            content.write(piece, 0, length)
-        }
-        content.toByteArray()
-    }
 
     @Serializable
     private class FileList(val files: List<DriveFile> = emptyList(), val nextPageToken: String? = null)
@@ -278,9 +269,7 @@ class DriveClient(
         const val TIMEOUT_MILLIS = 20_000
         const val PAUSE_MILLIS = 1_000L
 
-        const val MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024
         const val MAX_ANSWER_BYTES = 1024 * 1024
-        const val PIECE_BYTES = 64 * 1024
 
         /** Far more than there can be: each phone keeps five. */
         const val MAX_PAGES = 10

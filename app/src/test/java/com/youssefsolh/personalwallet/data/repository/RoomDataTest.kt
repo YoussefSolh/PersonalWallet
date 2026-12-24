@@ -60,7 +60,7 @@ class RoomDataTest {
         override suspend fun releaseAutoBackup() = Unit
     }
 
-    private val wallets = WalletRepositoryImpl(database.walletDao(), owner)
+    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
     private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
     private val budgets = BudgetRepositoryImpl(database.budgetDao(), owner, runner)

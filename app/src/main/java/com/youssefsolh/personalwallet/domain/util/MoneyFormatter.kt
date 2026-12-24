@@ -1,61 +1,48 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.text.DecimalFormat
-import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * Formats amounts the way the device's locale writes money: grouping and decimal
- * separators, and whether the symbol goes before or after the number. The symbol is
- * the wallet's own, not the locale's, because a wallet can be in any currency.
+ * Writes amounts the way people write money in a language and a country, see [MoneyStyle]. The
+ * symbol and the decimals are the currency's own, because a wallet can be in any currency.
  *
- * Amounts always show [FRACTION_DIGITS] decimal places.
+ * An amount is never rounded for show. One with more decimals than its currency usually has,
+ * from the time before the currency was set to fewer, is written with all of them.
  */
 object MoneyFormatter {
-    const val FRACTION_DIGITS = 2
-
-    private val RIGHT_TO_LEFT = setOf("ar", "fa", "he", "iw", "ur")
-    private const val ISOLATE_START = '\u2066'
-    private const val ISOLATE_END = '\u2069'
-
-    /** Invisible characters some locales put into numbers, for text without isolation. */
-    private val DIRECTION_MARKS = setOf('\u200E', '\u200F', '\u061C')
 
     fun format(
         amount: BigDecimal,
-        symbol: String,
+        unit: MoneyUnit,
         locale: Locale = Locale.getDefault(Locale.Category.FORMAT)
-    ): String {
-        return inOneDirection(write(amount, symbol, locale), locale)
-    }
+    ): String = MoneyStyle.of(locale)
+        .compose(plain(amount.abs(), unit.decimals), sign = if (amount.signum() < 0) '-' else null, unit.symbol)
 
-    private fun write(amount: BigDecimal, symbol: String, locale: Locale): String {
-        val format = NumberFormat.getCurrencyInstance(locale)
-        if (format is DecimalFormat) {
-            format.decimalFormatSymbols = format.decimalFormatSymbols.apply { currencySymbol = symbol }
-        }
-        format.minimumFractionDigits = FRACTION_DIGITS
-        format.maximumFractionDigits = FRACTION_DIGITS
-        format.roundingMode = RoundingMode.HALF_UP
-        // An empty symbol would otherwise leave the locale's spacing behind
-        return format.format(amount).filterNot { it in DIRECTION_MARKS }.trim()
-    }
-
-    /**
-     * In a right-to-left sentence the sign, the symbol and the number of an amount would
-     * each find a place of their own: "-$84.30" becomes "$84.30-". This keeps them together,
-     * written from left to right as numbers are in every language.
-     */
-    private fun inOneDirection(text: String, locale: Locale): String =
-        if (locale.language in RIGHT_TO_LEFT) "$ISOLATE_START$text$ISOLATE_END" else text
-
-    /** "+" for money coming in and "-" for money going out, in front of the absolute amount. */
+    /** With "+" for money coming in and "-" for money going out. */
     fun formatSigned(
         amount: BigDecimal,
-        symbol: String,
+        unit: MoneyUnit,
         incoming: Boolean,
         locale: Locale = Locale.getDefault(Locale.Category.FORMAT)
-    ): String = inOneDirection((if (incoming) "+" else "-") + write(amount.abs(), symbol, locale), locale)
+    ): String = MoneyStyle.of(locale)
+        .compose(plain(amount.abs(), unit.decimals), sign = if (incoming) '+' else '-', unit.symbol)
+
+    /**
+     * The amount as plain text, "1234.50": what an amount field starts with, and what goes into
+     * a file for other programs.
+     */
+    fun plain(amount: BigDecimal, decimals: Int): String =
+        amount.setScale(decimalsToShow(amount, decimals), RoundingMode.UNNECESSARY).toPlainString()
+
+    private fun decimalsToShow(amount: BigDecimal, decimals: Int): Int {
+        val needed = amount.decimalsNeeded()
+        // One decimal alone does not look like money: "1500.50" and not "1500.5"
+        return if (needed <= decimals) decimals else maxOf(needed, CurrencyDecimals.DEFAULT)
+    }
 }
+
+/** How many decimals the number has when the zeros at its end are left out. */
+fun BigDecimal.decimalsNeeded(): Int = if (signum() == 0) 0 else stripTrailingZeros().scale().coerceAtLeast(0)

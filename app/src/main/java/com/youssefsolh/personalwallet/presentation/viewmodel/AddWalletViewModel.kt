@@ -8,10 +8,18 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
+import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -23,7 +31,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
+import java.math.BigDecimal
 import javax.inject.Inject
 
 /**
@@ -36,6 +44,8 @@ class AddWalletViewModel @Inject constructor(
     private val getWalletByIdUseCase: GetWalletByIdUseCase,
     private val editWalletUseCase: EditWalletUseCase,
     private val currencyRepository: CurrencyRepository,
+    private val addCurrency: AddCurrencyUseCase,
+    private val getOnlineRate: GetOnlineRateUseCase,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -45,8 +55,9 @@ class AddWalletViewModel @Inject constructor(
     private var started = false
     private var walletId: String? = null
 
-    /** The balance as it was put into the form, to tell whether the user changed it. */
+    /** The balance and the currency as they were put into the form, to tell whether the user changed them. */
     private var loadedBalance: String? = null
+    private var loadedCurrency: String? = null
 
     /** Loads the form for a new wallet, or for [walletId] when editing. Safe to call again. */
     fun start(walletId: String?) {
@@ -71,7 +82,9 @@ class AddWalletViewModel @Inject constructor(
                 mapOf(
                     "name" to it.name,
                     "balance" to it.balance.takeIf { text -> text != loadedBalance },
-                    "currency" to it.currencyCode
+                    "currency" to it.currencyCode,
+                    "rate" to it.newCurrency?.rate?.text,
+                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString()
                 )
             }
         }
@@ -83,7 +96,8 @@ class AddWalletViewModel @Inject constructor(
             it.copy(
                 name = form["name"].orEmpty(),
                 balance = form["balance"] ?: it.balance,
-                currencyCode = form["currency"] ?: it.currencyCode
+                currencyCode = form["currency"] ?: it.currencyCode,
+                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"])
             )
         }
     }
@@ -107,8 +121,9 @@ class AddWalletViewModel @Inject constructor(
             try {
                 val wallet = getWalletByIdUseCase(id) ?: throw DomainException(DomainError.WALLET_NOT_FOUND)
                 val locked = editWalletUseCase.hasTransactions(id)
-                val balance = wallet.balance.setScale(2, RoundingMode.HALF_UP).toPlainString()
+                val balance = MoneyFormatter.plain(wallet.balance, wallet.unit.decimals)
                 loadedBalance = balance
+                loadedCurrency = wallet.currency
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -127,12 +142,41 @@ class AddWalletViewModel @Inject constructor(
         }
     }
 
-    fun onNameChanged(name: String) = _uiState.update { it.copy(name = name, nameError = null) }
+    fun onNameChanged(name: String) = _uiState.update {
+        it.copy(name = name.cutTo(Limits.NAME_LENGTH), nameError = lengthError(name, Limits.NAME_LENGTH))
+    }
 
-    fun onBalanceChanged(balance: String) = _uiState.update { it.copy(balance = balance, balanceError = null) }
+    fun onBalanceChanged(balance: String) =
+        _uiState.update { it.copy(balance = MoneyParser.shorten(balance), balanceError = null) }
 
-    fun onCurrencySelected(currency: Currency) =
-        _uiState.update { it.copy(currencyCode = currency.code, currencyError = null) }
+    /** A currency of the app, or any other from the list of all. */
+    fun onCurrencyChosen(chosen: CatalogCurrency) = _uiState.update { state ->
+        state.copy(
+            currencyCode = chosen.code,
+            currencyError = null,
+            newCurrency = NewCurrency(chosen).takeIf { state.currencies.none { it.code == chosen.code } }
+        )
+    }
+
+    /** The user has added one of their own on the way, on a screen of its own. */
+    fun onCurrencyAdded(code: String) =
+        _uiState.update { it.copy(currencyCode = code, currencyError = null, newCurrency = null) }
+
+    fun onRateChanged(text: String) = updateNewCurrency { it.copy(rate = it.rate.typed(text)) }
+
+    fun fetchRate() {
+        val new = _uiState.value.newCurrency ?: return
+        if (new.rate.isFetching) return
+        viewModelScope.launch {
+            getOnlineRate.fetchInto(new.currency.code) { change ->
+                // Unless another currency was chosen while the answer was on its way
+                updateNewCurrency { if (it.currency.code == new.currency.code) it.copy(rate = change(it.rate)) else it }
+            }
+        }
+    }
+
+    private fun updateNewCurrency(change: (NewCurrency) -> NewCurrency) =
+        _uiState.update { it.copy(newCurrency = it.newCurrency?.let(change)) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -142,7 +186,7 @@ class AddWalletViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isSaving || state.isSaved || state.isLoading) return
 
-        val name = state.name.trim()
+        val name = state.name.trim().cutTo(Limits.NAME_LENGTH)
         val nameError = when {
             name.isEmpty() -> uiText(R.string.error_wallet_name_required)
             name.length < MIN_NAME_LENGTH -> uiText(R.string.error_wallet_name_short, MIN_NAME_LENGTH)
@@ -150,14 +194,26 @@ class AddWalletViewModel @Inject constructor(
         }
         // A new wallet may start empty. Negative balances are allowed (credit cards, overdrafts).
         val balanceText = if (!state.isEditMode && state.balance.isBlank()) "0" else state.balance
-        val parsedBalance = MoneyParser.parse(balanceText, allowZero = true, allowNegative = true)
-        val balanceError = (parsedBalance as? MoneyParser.Result.Error)?.toUiText()
+        // Something may have been booked while the form was open. A balance the user did not touch
+        // must not be "corrected" back to what the form still says. It is not checked either: it
+        // may have grown beyond what can be typed. Another currency can have fewer decimals, though
         val currencyCode = state.currencyCode
+        val decimals = state.selectedCurrency?.decimals ?: CurrencyDecimals.DEFAULT
+        val parsedBalance = if (state.balance == loadedBalance && currencyCode == loadedCurrency) {
+            null
+        } else {
+            MoneyParser.parsePlain(balanceText, decimals, allowZero = true, allowNegative = true)
+        }
+        val balanceError = (parsedBalance as? MoneyParser.Result.Error)?.toUiText(decimals)
+        val balance = (parsedBalance as? MoneyParser.Result.Ok)?.value
         val currencyError = if (currencyCode == null) uiText(R.string.error_currency_required) else null
+        val newCurrency = state.newCurrency?.checked()
 
-        if (nameError != null || balanceError != null || currencyCode == null || parsedBalance !is MoneyParser.Result.Ok) {
+        if (nameError != null || balanceError != null || currencyCode == null || newCurrency?.rate?.error != null) {
             _uiState.update {
-                it.copy(nameError = nameError, balanceError = balanceError, currencyError = currencyError)
+                it.copy(
+                    nameError = nameError, balanceError = balanceError, currencyError = currencyError, newCurrency = newCurrency
+                )
             }
             return
         }
@@ -165,18 +221,13 @@ class AddWalletViewModel @Inject constructor(
         _uiState.update { it.copy(isSaving = true, nameError = null, balanceError = null, currencyError = null) }
         viewModelScope.launch {
             val id = walletId
-            val result = if (id != null) {
-                // Something may have been booked while the form was open. A balance the user did
-                // not touch must not be "corrected" back to what the form still says
-                editWalletUseCase(id, name, parsedBalance.value.takeIf { state.balance != loadedBalance }, currencyCode)
-            } else {
-                try {
-                    createWalletUseCase(name = name, initialBalance = parsedBalance.value, currency = currencyCode)
-                    Result.success(Unit)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Result.failure(e)
+            val result = resultOf {
+                // It stays in the app even when the wallet cannot be saved: then it can be chosen again
+                if (newCurrency != null) add(newCurrency.toCurrency(now = System.currentTimeMillis()))
+                if (id != null) {
+                    editWalletUseCase(id, name, balance, currencyCode).getOrThrow()
+                } else {
+                    createWalletUseCase(name = name, initialBalance = balance ?: BigDecimal.ZERO, currency = currencyCode)
                 }
             }
             result.fold(
@@ -188,6 +239,13 @@ class AddWalletViewModel @Inject constructor(
         }
     }
 
+    private suspend fun add(currency: Currency) {
+        addCurrency(currency).getOrThrow()
+        _uiState.update { state ->
+            state.copy(currencies = state.currencies.filterNot { it.code == currency.code } + currency, newCurrency = null)
+        }
+    }
+
     private companion object {
         const val MIN_NAME_LENGTH = 2
     }
@@ -196,10 +254,13 @@ class AddWalletViewModel @Inject constructor(
 data class AddWalletUiState(
     val isEditMode: Boolean = false,
     val name: String = "",
-    /** The balance as typed. */
+    /** The balance as plain text, see [MoneyParser.parsePlain]. */
     val balance: String = "",
     val currencyCode: String? = null,
+    /** The currencies of the app. */
     val currencies: List<Currency> = emptyList(),
+    /** Set when the chosen currency is not one of them yet. It is added together with the wallet. */
+    val newCurrency: NewCurrency? = null,
     /** True when the wallet has transactions, so its currency can't change. */
     val currencyLocked: Boolean = false,
     val nameError: UiText? = null,
@@ -214,5 +275,9 @@ data class AddWalletUiState(
     /** One-off message for a snackbar, e.g. a failed save. */
     val message: UiText? = null
 ) {
-    val selectedCurrency: Currency? get() = currencies.firstOrNull { it.code == currencyCode }
+    val selectedCurrency: Currency?
+        get() = currencies.firstOrNull { it.code == currencyCode } ?: newCurrency?.preview(others = currencies)
+
+    /** What the rate of a new currency is counted from. Null while there is no currency at all. */
+    val defaultCurrencyCode: String? get() = currencies.firstOrNull { it.isDefault }?.code
 }

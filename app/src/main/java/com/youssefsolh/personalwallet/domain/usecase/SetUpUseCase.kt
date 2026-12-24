@@ -17,6 +17,7 @@ import javax.inject.Inject
  */
 class SetUpUseCase @Inject constructor(
     private val currencyRepository: CurrencyRepository,
+    private val addCurrency: AddCurrencyUseCase,
     private val createWallet: CreateWalletUseCase,
     private val transactionRunner: TransactionRunner
 ) {
@@ -26,15 +27,10 @@ class SetUpUseCase @Inject constructor(
     suspend operator fun invoke(currency: CatalogCurrency, walletName: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             if (!isNeeded()) return@runInTransaction
-            currencyRepository.insertCurrency(
-                Currency(
-                    code = currency.code,
-                    name = currency.name,
-                    symbol = currency.symbol,
-                    isDefault = true,
-                    decimals = currency.decimals
-                )
-            )
+            // The first one becomes the default
+            addCurrency(
+                Currency(code = currency.code, name = currency.name, symbol = currency.symbol, decimals = currency.decimals)
+            ).getOrThrow()
             createWallet(name = walletName, initialBalance = BigDecimal.ZERO, currency = currency.code)
         }
     }

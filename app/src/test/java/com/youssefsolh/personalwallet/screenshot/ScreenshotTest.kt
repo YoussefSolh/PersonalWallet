@@ -18,6 +18,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryActions
@@ -48,6 +49,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
@@ -197,7 +199,17 @@ class ScreenshotTest {
 
     @Test
     fun editPersonDebt() = capture("edit_person_debt") {
-        EditPersonDebtContent(state = SampleData.editPersonDebt, actions = EditPersonDebtActions(), onNavigateBack = {})
+        EditPersonDebtContent(
+            state = SampleData.editPersonDebt,
+            actions = EditPersonDebtActions(),
+            onNavigateBack = {},
+            onChooseCurrency = {}
+        )
+    }
+
+    @Test
+    fun startupFailed() = capture("startup_failed") {
+        StartupFailedContent(onRetry = {}, onStartEmpty = {})
     }
 
     /** Tall enough to show every setting. */
@@ -251,7 +263,9 @@ class ScreenshotTest {
         )
     }
 
+    /** Tall enough to show every section. */
     @Test
+    @Config(qualifiers = "+h1300dp")
     fun privacy() = capture("privacy") {
         PrivacyScreen(onNavigateBack = {})
     }
@@ -294,6 +308,23 @@ class ScreenshotTest {
         )
     }
 
+    /** After an update that left one rate for the user to decide on. */
+    @Test
+    fun currenciesWithRateToCheck() = capture("currencies_rate_to_check") {
+        ManageCurrenciesContent(
+            state = SampleData.currencyListWithRateToCheck,
+            onNavigateBack = {},
+            onAdd = {},
+            onEdit = {},
+            onMakeDefault = {},
+            onDelete = {},
+            onAutoRatesChanged = {},
+            onUpdateRates = {},
+            onRetry = {},
+            onMessageShown = {}
+        )
+    }
+
     @Test
     fun addCurrency() = capture("add_currency") {
         AddCurrencyContent(state = SampleData.addCurrency, actions = AddCurrencyActions(), onNavigateBack = {})
@@ -311,8 +342,8 @@ class ScreenshotTest {
     @Test
     fun widget() {
         val states = listOf(
-            BalanceWidgetState.Balance(BigDecimal("16031.62"), "$"),
-            BalanceWidgetState.Balance(BigDecimal("1234567890.12"), "LBP "),
+            BalanceWidgetState.Balance(BigDecimal("16031.62"), MoneyUnit("$")),
+            BalanceWidgetState.Balance(BigDecimal("1234567890"), MoneyUnit("L£", decimals = 0), withoutRate = listOf("KWD")),
             BalanceWidgetState.Locked,
             BalanceWidgetState.OpenApp
         )

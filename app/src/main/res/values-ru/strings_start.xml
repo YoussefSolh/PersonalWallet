@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">Наличные</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">Выберите валюту</string>
-    <string name="currency_picker_search">Поиск валюты</string>
-    <string name="currency_picker_empty">Такой валюты не нашлось.</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Восстановить копию</string>
     <string name="restore_start_file_message">Откройте копию, которую вы сохранили в файл.</string>

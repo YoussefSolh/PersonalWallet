@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_failed_message">আপনার ডেটা এখনও এই ডিভাইসেই আছে, কিন্তু অ্যাপটি এই মুহূর্তে তা পড়তে পারছে না। একটু অপেক্ষা করে আবার চেষ্টা করুন। তাতে কাজ না হলে ডিভাইসটি রিস্টার্ট করুন।</string>
+    <string name="startup_failed_keep_app">অ্যাপটি আনইনস্টল করবেন না। তাতে আপনার ডেটা মুছে যাবে।</string>
+    <string name="startup_start_empty">খালি অ্যাপ দিয়ে শুরু করুন</string>
+    <string name="startup_start_empty_title">খালি অ্যাপ দিয়ে শুরু করবেন?</string>
+    <string name="startup_start_empty_message">আপনি কোনো ওয়ালেট ছাড়া শুরু করবেন। আপনার ডেটা মোছা হবে না, তবে অ্যাপে আর দেখা যাবে না। অ্যাপটি যতদিন খালি থাকবে, ততদিন প্রতিবার খোলার সময় ডেটা ফিরিয়ে আনার চেষ্টা করবে। ব্যাকআপ থাকলে পরের স্ক্রিন থেকে তা পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="recovery_brought_back">আপনার আগের ডেটা আবার পড়া গেছে, তাই অ্যাপটি তা ফিরিয়ে এনেছে।</string>
+</resources>

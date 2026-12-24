@@ -3,22 +3,31 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.DatabaseKeyException
+import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.testutil.finish
 import dagger.Lazy
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -29,6 +38,9 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import java.math.BigDecimal
+import java.net.UnknownHostException
 
 /** In real time, because the database is opened on a real background thread. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,12 +54,14 @@ class StartupViewModelTest {
     private val updateRates: UpdateExchangeRatesUseCase = mockk()
     private val preferences: UserPreferences = mockk(relaxed = true)
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
+    private val exports: CsvExporter = mockk(relaxed = true)
     private val chores = ChoreSignal()
+    private val opener: DatabaseOpener = mockk(relaxed = true)
 
     @Before
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        every { database.get() } returns mockk()
+        every { database.get() } returns mockk(relaxed = true)
         coEvery { owner.id() } returns "guest_1"
         coEvery { setUp.isNeeded() } returns false
         coEvery { addDue(any()) } returns Result.success(0)
@@ -55,15 +69,25 @@ class StartupViewModelTest {
         every { preferences.ratesTriedAt } returns flowOf(null)
     }
 
+    private val viewModels = mutableListOf<StartupViewModel>()
+
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        viewModels.forEach { it.finish() }
+        Dispatchers.resetMain()
+    }
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, mockk(relaxed = true), chores, mockk(relaxed = true)
+            database, owner, setUp, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
+            opener
         )
+        viewModels += viewModel
+        return viewModel.also(::waitUntilLoaded)
+    }
+
+    private fun waitUntilLoaded(viewModel: StartupViewModel) {
         runBlocking { withTimeout(WAIT) { viewModel.state.first { it != StartupState.Loading } } }
-        return viewModel
     }
 
     @Test
@@ -80,6 +104,40 @@ class StartupViewModelTest {
     fun `an app that was not set up yet begins on its first screen`() {
         coEvery { setUp.isNeeded() } returns true
         assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = true))
+    }
+
+    @Test
+    fun `it can be tried again without starting the app anew`() {
+        every { database.get() } throws DatabaseKeyException("The Keystore does not answer")
+        val viewModel = start()
+        viewModel.open()
+        waitUntilLoaded(viewModel)
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Failed)
+
+        every { database.get() } returns mockk(relaxed = true)
+        viewModel.open()
+        waitUntilLoaded(viewModel)
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
+        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
+        verify(exactly = 0) { opener.setAside() }
+    }
+
+    @Test
+    fun `starting empty sets the old data aside before it opens a new database`() {
+        var isSetAside = false
+        val emptyDatabase: WalletDatabase = mockk(relaxed = true)
+        every { opener.setAside() } answers { isSetAside = true }
+        every { database.get() } answers {
+            if (isSetAside) emptyDatabase else throw DatabaseKeyException("The Keystore does not answer")
+        }
+        coEvery { setUp.isNeeded() } returns true
+        val viewModel = start()
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Failed)
+
+        viewModel.startEmpty()
+        waitUntilLoaded(viewModel)
+        // Which is the first screen, where a backup can be restored
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(needsSetUp = true))
     }
 
     @Test
@@ -109,6 +167,23 @@ class StartupViewModelTest {
     }
 
     @Test
+    fun `old exports and replaced data are cleared away each time the app is shown`() {
+        val viewModel = start()
+        coVerify(timeout = WAIT, exactly = 1) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(timeout = WAIT, exactly = 1) { exports.deleteOld() }
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(timeout = WAIT, exactly = 2) { exports.deleteOld() }
+    }
+
+    @Test
+    fun `old exports go even when clearing replaced data fails`() {
+        coEvery { backups.deleteExpiredReplacedData(any()) } throws IllegalStateException("database is locked")
+        start()
+        coVerify(timeout = WAIT) { exports.deleteOld() }
+    }
+
+    @Test
     fun `screens are told when something was added`() {
         coEvery { addDue(any()) } returns Result.success(1)
         start()
@@ -121,7 +196,86 @@ class StartupViewModelTest {
         coEvery { updateRates(any()) } returns Result.failure(DomainException(DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE))
         start()
         coVerify(timeout = WAIT) { preferences.setRatesTriedAt(any()) }
-        coVerify(exactly = 0) { preferences.setRatesUpdatedAt(any()) }
+        coVerify(exactly = 0) { preferences.setRatesUpdatedAt(any(), any()) }
+    }
+
+    /** Remembers the time of the last attempt, as the real settings do. */
+    private val ratesTriedAt = MutableStateFlow<Long?>(null)
+
+    private fun turnOnAutoRates() {
+        every { preferences.autoRates } returns flowOf(true)
+        every { preferences.ratesTriedAt } returns ratesTriedAt
+        coEvery { preferences.setRatesTriedAt(any()) } answers { ratesTriedAt.value = firstArg() }
+        coEvery { preferences.setRatesUpdatedAt(any(), any()) } answers { ratesTriedAt.value = firstArg() }
+    }
+
+    @Test
+    fun `an attempt is noted before there is an answer, which may be the end of the app`() {
+        turnOnAutoRates()
+        val notedWhenAsking = CompletableDeferred<Long?>()
+        coEvery { updateRates(any()) } coAnswers {
+            notedWhenAsking.complete(ratesTriedAt.value)
+            awaitCancellation()
+        }
+        start()
+        val noted = runBlocking { withTimeout(WAIT) { notedWhenAsking.await() } }
+        assertThat(noted).isNotNull()
+
+        // The app starts again, and the day is not over
+        coVerify(exactly = 1) { updateRates(any()) }
+        start()
+        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        coVerify(exactly = 1) { updateRates(any()) }
+    }
+
+    @Test
+    fun `without a connection the attempt does not count`() {
+        turnOnAutoRates()
+        ratesTriedAt.value = 7L
+        coEvery { updateRates(any()) } returns Result.failure(IllegalStateException("wrapped", UnknownHostException("host")))
+        val viewModel = start()
+        coVerify(timeout = WAIT) { preferences.setRatesTriedAt(7L) }
+        assertThat(ratesTriedAt.value).isEqualTo(7L)
+
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { updateRates(any()) }
+    }
+
+    @Test
+    fun `leaving the app during the download does not use up the attempt`() {
+        turnOnAutoRates()
+        val asked = MutableStateFlow(0)
+        coEvery { updateRates(any()) } coAnswers {
+            asked.value++
+            awaitCancellation()
+        }
+        val viewModel = start()
+        runBlocking { withTimeout(WAIT) { asked.first { it == 1 } } }
+
+        viewModel.onAppShown()
+        runBlocking { withTimeout(WAIT) { asked.first { it == 2 } } }
+    }
+
+    @Test
+    fun `any other failure waits for the next day`() {
+        turnOnAutoRates()
+        coEvery { updateRates(any()) } returns Result.failure(IOException("The rates service answered 503"))
+        val viewModel = start()
+        runBlocking { withTimeout(WAIT) { ratesTriedAt.first { it != null } } }
+
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        coVerify(exactly = 1) { updateRates(any()) }
+    }
+
+    @Test
+    fun `rates that were skipped are kept for the screen with the currencies`() {
+        turnOnAutoRates()
+        val skipped = listOf(SkippedRate("LBP", "USD", BigDecimal("89500")))
+        coEvery { updateRates(any()) } returns
+            Result.success(UpdateExchangeRatesUseCase.Outcome(updated = 1, unknown = emptyList(), skipped = skipped))
+        start()
+        coVerify(timeout = WAIT, exactly = 1) { preferences.setRatesUpdatedAt(any(), skipped) }
     }
 
     private companion object {

@@ -50,12 +50,16 @@ class FormerAccounts @Inject constructor(
         Unit
     }
 
-    /** The account that was signed in, if it has data here. Otherwise whoever changed something last. */
+    /**
+     * The account that was signed in, unless there is only data of others. Then it is whoever
+     * changed something last. In a database without any data the account counts too: its data may
+     * be in one that could not be opened, see [DatabaseOpener].
+     */
     private suspend fun ownerInUse(account: GoogleAccount?): String? {
         val lastChanges = userData.lastChanges().filterKeys {
             it != UserDataRepository.ORPHANED && !it.startsWith(UserDataRepository.REPLACED_PREFIX)
         }
-        return account?.id?.takeIf { it in lastChanges } ?: lastChanges.maxByOrNull { it.value }?.key
+        return account?.id?.takeIf { it in lastChanges || lastChanges.isEmpty() } ?: lastChanges.maxByOrNull { it.value }?.key
     }
 
     /** From the file in which Google's sign-in library remembered who was signed in. */

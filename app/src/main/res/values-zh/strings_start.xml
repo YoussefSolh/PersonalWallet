@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">现金</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">选择货币</string>
-    <string name="currency_picker_search">搜索货币</string>
-    <string name="currency_picker_empty">没有符合搜索条件的货币。</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">恢复备份</string>
     <string name="restore_start_file_message">打开你之前保存到文件的备份。</string>

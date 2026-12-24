@@ -12,10 +12,12 @@ import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
+import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import dagger.Lazy
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -34,7 +36,12 @@ import javax.inject.Singleton
 
 /** What the widget shows. */
 sealed interface BalanceWidgetState {
-    data class Balance(val total: BigDecimal, val currencySymbol: String) : BalanceWidgetState
+    data class Balance(
+        val total: BigDecimal,
+        val unit: MoneyUnit,
+        /** The codes of currencies that are not in [total], because they have no exchange rate. */
+        val withoutRate: List<String> = emptyList()
+    ) : BalanceWidgetState
 
     /** App lock is on. The home screen is open to anyone who holds the phone, so there is no amount. */
     data object Locked : BalanceWidgetState
@@ -46,7 +53,7 @@ sealed interface BalanceWidgetState {
 /** Reads what the widget may show. Anything that goes wrong shows no amount. */
 class BalanceWidgetLoader @Inject constructor(
     private val userPreferences: UserPreferences,
-    // Lazy, because creating them opens the database: not while app lock is on, and not on the main thread
+    // Lazy, so that the database is not touched at all while app lock is on
     private val getAllWallets: Lazy<GetAllWalletsUseCase>,
     private val currencyRepository: Lazy<CurrencyRepository>
 ) {
@@ -62,9 +69,11 @@ class BalanceWidgetLoader @Inject constructor(
     private suspend fun balance(): BalanceWidgetState {
         val currencies = currencyRepository.get().getAllCurrencies().first()
         val default = currencies.firstOrNull { it.isDefault } ?: return BalanceWidgetState.OpenApp
+        val total = TotalBalance.of(getAllWallets.get()().first(), currencies, default)
         return BalanceWidgetState.Balance(
-            total = TotalBalance.of(getAllWallets.get()().first(), currencies, default),
-            currencySymbol = default.symbol
+            total = total.amount,
+            unit = default.unit,
+            withoutRate = total.leftOut.map { it.currency }.distinct().sorted()
         )
     }
 }
@@ -75,13 +84,19 @@ object BalanceWidgetViews {
         val localized = ContextCompat.getContextForLanguage(context)
         val locale = localized.resources.configuration.locales[0]
         val text = when (state) {
-            is BalanceWidgetState.Balance -> MoneyFormatter.format(state.total, state.currencySymbol, locale)
+            is BalanceWidgetState.Balance -> MoneyFormatter.format(state.total, state.unit, locale)
             BalanceWidgetState.Locked -> localized.getString(R.string.widget_locked)
             BalanceWidgetState.OpenApp -> localized.getString(R.string.widget_open_app)
         }
+        val missing = (state as? BalanceWidgetState.Balance)?.withoutRate.orEmpty()
+        val title = if (missing.isEmpty()) {
+            localized.getString(R.string.dashboard_total_balance)
+        } else {
+            localized.getString(R.string.widget_total_without, formatList(missing, locale))
+        }
         val layout = if (state is BalanceWidgetState.Balance) R.layout.widget_balance else R.layout.widget_balance_message
         return RemoteViews(context.packageName, layout).apply {
-            setTextViewText(R.id.widget_title, localized.getString(R.string.dashboard_total_balance))
+            setTextViewText(R.id.widget_title, title)
             setTextViewText(R.id.widget_text, text)
             setOnClickPendingIntent(android.R.id.background, openApp(context))
         }

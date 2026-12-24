@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">Efectivo</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">Elige una moneda</string>
-    <string name="currency_picker_search">Buscar monedas</string>
-    <string name="currency_picker_empty">Ninguna moneda coincide con tu búsqueda.</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Restaurar una copia de seguridad</string>
     <string name="restore_start_file_message">Abre una copia de seguridad que hayas guardado en un archivo.</string>

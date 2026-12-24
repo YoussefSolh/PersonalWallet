@@ -11,6 +11,8 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,16 +22,24 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
 
 @HiltViewModel
-class WalletListViewModel @Inject constructor(
+class WalletListViewModel(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    /** Where the total is added up. This is the first screen, so it must not keep the main thread busy. */
+    private val calculating: CoroutineDispatcher
 ) : ViewModel() {
+
+    @Inject constructor(
+        getAllWalletsUseCase: GetAllWalletsUseCase,
+        currencyRepository: CurrencyRepository
+    ) : this(getAllWalletsUseCase, currencyRepository, Dispatchers.Default)
 
     private val _uiState = MutableStateFlow(WalletListUiState())
     val uiState: StateFlow<WalletListUiState> = _uiState.asStateFlow()
@@ -65,7 +75,7 @@ class WalletListViewModel @Inject constructor(
                             )
                         }
                     )
-                }.catch { e ->
+                }.flowOn(calculating).catch { e ->
                     Log.w(TAG, "Loading wallets failed", e)
                     emit(
                         WalletListUiState(
@@ -91,7 +101,7 @@ class WalletListViewModel @Inject constructor(
 
 data class WalletListUiState(
     val wallets: List<Wallet> = emptyList(),
-    val totalBalance: BigDecimal = BigDecimal.ZERO,
+    val totalBalance: TotalBalance = TotalBalance(BigDecimal.ZERO),
     val isLoading: Boolean = true,
     val error: UiText? = null,
     val defaultCurrency: Currency? = null

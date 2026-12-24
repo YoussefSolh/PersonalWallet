@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_covered">Другое приложение перекрывает экран, поэтому нажатия здесь не учитываются. Сначала закройте или отключите его.</string>
+</resources>

@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">Tunai</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">Pilih mata uang</string>
-    <string name="currency_picker_search">Cari mata uang</string>
-    <string name="currency_picker_empty">Tidak ada mata uang yang cocok dengan pencarian Anda.</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Pulihkan cadangan</string>
     <string name="restore_start_file_message">Buka cadangan yang pernah Anda simpan ke file.</string>

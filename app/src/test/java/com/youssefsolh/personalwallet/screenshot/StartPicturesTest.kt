@@ -1,9 +1,9 @@
 package com.youssefsolh.personalwallet.screenshot
 
 import androidx.compose.runtime.Composable
+import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.presentation.start.FirstStartContent
 import com.youssefsolh.personalwallet.presentation.start.RestoreContent
-import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyPickerContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import org.junit.Test
 
@@ -21,18 +21,13 @@ class StartPicturesTest : ScreenPictures() {
 
     @Composable
     private fun FirstStart() = FirstStartContent(
-        currency = SampleData.catalog.first { it.code == "EUR" },
+        currency = CatalogCurrency("EUR", "Euro", "€", 2),
         isStarting = false,
         error = null,
         onChangeCurrency = {},
         onStart = {},
         onHaveBackup = {}
     )
-
-    @Test
-    fun currencyPicker() = capture("currency_picker") {
-        CurrencyPickerContent(currencies = SampleData.catalog, selectedCode = "EUR", onSelected = {}, onNavigateBack = {})
-    }
 
     /** Before a Google Drive is connected. */
     @Test

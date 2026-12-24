@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_failed_message">आपका डेटा अब भी इसी डिवाइस पर है, लेकिन ऐप उसे अभी पढ़ नहीं पा रहा है। थोड़ी देर रुककर फिर से कोशिश करें। इससे काम न बने, तो डिवाइस रीस्टार्ट करें।</string>
+    <string name="startup_failed_keep_app">ऐप अनइंस्टॉल न करें। इससे आपका डेटा डिलीट हो जाएगा।</string>
+    <string name="startup_start_empty">खाली ऐप से शुरू करें</string>
+    <string name="startup_start_empty_title">खाली ऐप से शुरू करें?</string>
+    <string name="startup_start_empty_message">आप बिना किसी वॉलेट के शुरू करेंगे। आपका डेटा डिलीट नहीं होगा, लेकिन ऐप में दिखेगा नहीं। जब तक ऐप खाली है, वह हर बार खुलने पर आपका डेटा वापस लाने की कोशिश करेगा। अगर आपके पास बैकअप है, तो उसे अगली स्क्रीन पर रीस्टोर कर सकते हैं।</string>
+    <string name="recovery_brought_back">आपका पुराना डेटा फिर से पढ़ा जा सका, इसलिए ऐप उसे वापस ले आया है।</string>
+</resources>

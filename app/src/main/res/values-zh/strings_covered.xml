@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_covered">另一个应用遮住了屏幕，所以这里的点按无效。请先将其关闭或停用。</string>
+</resources>

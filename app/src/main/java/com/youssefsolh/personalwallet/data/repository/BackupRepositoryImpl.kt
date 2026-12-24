@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import android.database.sqlite.SQLiteConstraintException
 import android.util.Log
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.DataOwner
@@ -29,12 +28,13 @@ import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.BackupNames
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -72,7 +73,7 @@ class BackupRepositoryImpl @Inject constructor(
         private const val FIRST_CURRENCY = "USD"
     }
 
-    override suspend fun createBackup(): Result<BackupData> = resultOf { backupOf(owner.id()) }
+    override suspend fun createBackup(): Result<BackupData> = resultWithinMemory { backupOf(owner.id()) }
 
     private suspend fun backupOf(userId: String): BackupData {
         // One look at the database: a transaction saved half way through would be in the history
@@ -97,9 +98,11 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun uploadBackupToDrive(backupData: BackupData): Result<String> = resultOf {
+    override suspend fun uploadBackupToDrive(backupData: BackupData): Result<String> = resultWithinMemory {
         val name = BackupNames.create(System.currentTimeMillis(), owner.installationId())
-        val content = withContext(Dispatchers.Default) { BackupFormat.encode(backupData).toByteArray() }
+        val content = withContext(Dispatchers.Default) {
+            ByteArrayOutputStream().also { BackupFormat.write(backupData, it) }.toByteArray()
+        }
         val fileId = driveConnection.use { token -> driveFiles.upload(token, name, content) }
         backupTimeStore.releaseAutoBackup()
         backupTimeStore.setLastBackupTime(owner.id(), System.currentTimeMillis())
@@ -121,38 +124,26 @@ class BackupRepositoryImpl @Inject constructor(
         return backups.filter { BackupNames.mayBeFrom(it.name, installationId) }
     }
 
-    override suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData> = resultOf {
+    override suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData> = resultWithinMemory {
         val content = driveConnection.use { token -> driveFiles.download(token, fileId) }
         withContext(Dispatchers.Default) { BackupFormat.decode(content.toString(Charsets.UTF_8)) }
     }
 
-    override suspend fun restoreBackup(backupData: BackupData): Result<Unit> {
-        return try {
-            BackupFormat.requireReadable(backupData.version)
-            val userId = owner.id()
-            try {
-                replaceUserData(userId, backupData)
-            } catch (e: SQLiteConstraintException) {
-                // Data of another account on this phone holds the same rows, and ids are
-                // unique across all owners. Nothing was changed; use new ids instead
-                Log.w(TAG, "Backup ids are taken; restoring under new ones", e)
-                replaceUserData(userId, backupData.withFreshIds())
-            }
-            backupTimeStore.releaseAutoBackup()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    override suspend fun restoreBackup(backupData: BackupData): Result<Unit> = resultWithinMemory {
+        BackupFormat.requireReadable(backupData.version)
+        replaceUserData(owner.id(), backupData)
+        backupTimeStore.releaseAutoBackup()
     }
 
     /**
      * All-or-nothing: a failure part way through leaves the existing data intact.
      *
      * The data that is there is not deleted but set aside under an owner of its own, where
-     * no screen finds it, so that the restore can be undone. The backup often has the same
-     * ids as that data, so it goes in under new ones.
+     * no screen finds it, so that the restore can be undone.
+     *
+     * The backup goes in under new ids. The data that is set aside often has the same ones, and
+     * so can that of another account on this phone. And in a file they can be anything, while the
+     * lists on the screens rely on ids that are not used for something else.
      */
     private suspend fun replaceUserData(userId: String, backupData: BackupData) {
         val replacedId = replacedDataId(userId)
@@ -172,15 +163,15 @@ class BackupRepositoryImpl @Inject constructor(
     private suspend fun replaceInTransaction(
         userId: String,
         replacedId: String,
-        backupData: BackupData,
+        data: BackupData,
         onKept: (Boolean) -> Unit
     ) {
+        val backupData = data.withCurrencyDecimals()
         transactionRunner.runInTransaction {
-            addMissingCurrencies(backupData.withCurrencyDecimals())
+            addMissingCurrencies(backupData)
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
-            val incoming = if (keptReplacedData) backupData.withFreshIds() else backupData
-            val backup = incoming
+            val backup = backupData.withFreshIds()
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
 
@@ -267,9 +258,11 @@ class BackupRepositoryImpl @Inject constructor(
             }
             currencyDao.insertCurrency(
                 currency.copy(
-                    exchangeRateToDefault = rate.stripTrailingZeros(),
+                    exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
                     isDefault = false,
                     isSystemCurrency = false,
+                    // Without a rate the next update from the internet may bring one
+                    isManualRate = currency.isManualRate && rate.signum() > 0,
                     lastRateUpdate = null
                 ).toEntity()
             )
@@ -340,7 +333,7 @@ class BackupRepositoryImpl @Inject constructor(
             .sortedByDescending { it.lastChange }
     }
 
-    override suspend fun createBackupOf(otherOwner: String): Result<BackupData> = resultOf { backupOf(otherOwner) }
+    override suspend fun createBackupOf(otherOwner: String): Result<BackupData> = resultWithinMemory { backupOf(otherOwner) }
 
     override suspend fun deleteDataOf(otherOwner: String): Result<Unit> = resultOf {
         require(otherOwner != owner.id()) { "This is the data that is shown" }

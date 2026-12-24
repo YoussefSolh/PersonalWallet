@@ -21,7 +21,7 @@ class CurrencyCatalogTest {
     @Test
     fun `names are in the language asked for and sorted in it`() {
         val french = CurrencyCatalog.all(Locale.FRENCH)
-        assertThat(french.single { it.code == "USD" }.name).isEqualTo("dollar des États-Unis")
+        assertThat(french.single { it.code == "USD" }.name).isEqualTo("Dollar des États-Unis")
         val collator = java.text.Collator.getInstance(Locale.FRENCH)
         assertThat(french.map { it.name }).isInOrder(collator)
     }

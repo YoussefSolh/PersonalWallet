@@ -19,7 +19,7 @@ import java.net.ServerSocket
 class DriveClientTest {
 
     private val server = LocalServer()
-    private val client = DriveClient(server.address, maxDownloadBytes = 1_000, pauseMillis = 0)
+    private val client = DriveClient(server.address, maxBytes = 1_000, pauseMillis = 0)
     private val content = ByteArray(300) { (it % 100).toByte() }
 
     /** The address for the content, with the secret that lets anyone write to it. */
@@ -143,9 +143,15 @@ class DriveClientTest {
         }
 
         server.answer(200, "x".repeat(1_001))
-        assertThat(errorOf { client.download("t", "big") }).isEqualTo(DomainError.NOT_A_BACKUP_FILE)
+        assertThat(errorOf { client.download("t", "big") }).isEqualTo(DomainError.BACKUP_TOO_LARGE)
         server.answer(404, refusal("notFound"))
         assertThat(errorOf { client.download("t", "gone") }).isEqualTo(DomainError.BACKUP_GONE)
+    }
+
+    @Test
+    fun `what would be too large to read is not sent either`() {
+        assertThat(errorOf { client.upload("t", "b", ByteArray(1_001)) }).isEqualTo(DomainError.BACKUP_TOO_LARGE)
+        assertThat(server.requests).isEmpty()
     }
 
     @Test

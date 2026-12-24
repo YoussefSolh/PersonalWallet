@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.widget
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -50,7 +51,8 @@ class BalanceWidgetLoaderTest {
     fun `it shows all wallets together in the default currency`() = runTest {
         val state = loader.load() as BalanceWidgetState.Balance
         assertThat(state.total).isEquivalentAccordingToCompareTo(BigDecimal("50"))
-        assertThat(state.currencySymbol).isEqualTo("$")
+        assertThat(state.unit).isEqualTo(MoneyUnit("$", decimals = 2))
+        assertThat(state.withoutRate).isEmpty()
     }
 
     @Test

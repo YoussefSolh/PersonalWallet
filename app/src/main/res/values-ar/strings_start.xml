@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">نقد</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">اختر عملة</string>
-    <string name="currency_picker_search">البحث عن عملة</string>
-    <string name="currency_picker_empty">لا توجد عملة تطابق بحثك.</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">استعادة نسخة احتياطية</string>
     <string name="restore_start_file_message">افتح نسخة احتياطية سبق أن حفظتها في ملف.</string>

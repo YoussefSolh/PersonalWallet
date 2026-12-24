@@ -9,11 +9,6 @@
     <!-- The name of the wallet that every new app begins with -->
     <string name="first_wallet_name">Cash</string>
 
-    <!-- The list of all currencies -->
-    <string name="currency_picker_title">Choose a currency</string>
-    <string name="currency_picker_search">Search currencies</string>
-    <string name="currency_picker_empty">No currency matches your search.</string>
-
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Restore a backup</string>
     <string name="restore_start_file_message">Open a backup that you saved to a file.</string>

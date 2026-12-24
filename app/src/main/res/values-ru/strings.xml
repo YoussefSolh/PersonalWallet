@@ -54,7 +54,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Не удалось открыть данные приложения</string>
-    <string name="startup_failed_message">Закройте приложение и откройте снова. Если это повторяется, ваши данные всё ещё на этом устройстве. Их также можно вернуть, если переустановить приложение и восстановить копию с Google Диска.</string>
     <string name="recovery_title">Не удалось открыть данные кошелька</string>
     <string name="recovery_message">Сохранённые данные не удалось расшифровать на этом устройстве, поэтому приложение начало с пустого кошелька. Старые данные сохранены, а не удалены. Если у вас есть копия на Google Диске, восстановите её в настройках.</string>
     <string name="lock_title">Приложение заблокировано</string>
@@ -143,10 +142,8 @@
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Введите сумму.</string>
-    <string name="error_amount_invalid">Введите правильное число.</string>
     <string name="error_amount_decimals">Не больше %1$d знаков после запятой.</string>
     <string name="cd_amount_change_sign">Сменить знак: плюс или минус</string>
-    <string name="error_amount_ambiguous">Пишите тысячи без разделителя, например %1$d.</string>
     <string name="error_amount_not_positive">Введите сумму больше нуля.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -477,8 +474,6 @@
     <string name="currencies_load_failed">Не удалось загрузить валюты.</string>
     <string name="currency_default">Основная валюта</string>
     <string name="currency_no_rate">Курс не задан</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s; %2$s</string>
     <string name="cd_currency_more">Другие действия: %1$s</string>
@@ -513,7 +508,6 @@
     <string name="rates_nothing_to_update">Обновлять нечего. Все курсы задали вы.</string>
     <string name="rates_update_failed">Не удалось обновить курсы. Используются прежние.</string>
     <string name="error_no_online_rate">Для вашей основной валюты нет курсов в интернете.</string>
-    <string name="currency_online_label">Курс из интернета</string>
     <string name="currency_online_on">Заменяется при обновлении курсов</string>
     <string name="currency_online_off">Ваш курс. Он никогда не меняется.</string>
     <string name="currency_submit">Добавить валюту</string>
@@ -631,7 +625,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">На вашем устройстве</string>
-    <string name="privacy_device_text">Кошельки, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Данные, которые заменила восстановленная копия, удаляются через неделю. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. В приложении нет аккаунтов, и оно никогда не спрашивает ваше имя.</string>
+    <string name="privacy_device_text">Кошельки, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. В приложении нет аккаунтов, и оно никогда не спрашивает ваше имя.</string>
     <string name="privacy_drive_title">Копии на Google Диске</string>
     <string name="privacy_drive_text">Только если вы подключите Google Диск: копии попадают в скрытую папку приложения на вашем Google Диске, когда вы создаёте их сами или включаете автоматическое копирование. В копии есть всё, что вы ввели. Google хранит её в вашем аккаунте. Приложение её не шифрует, поэтому её может прочитать любой, кто может пользоваться вашим аккаунтом Google. Других ваших файлов приложение там не видит. На этом устройстве оно помнит адрес подключённого аккаунта, но не ваше имя и не фотографию. Если отключить Google Диск, оно забудет адрес. Копии останутся на вашем Google Диске, и разрешение приложения тоже. Его можно отозвать на странице myaccount.google.com/permissions; после этого Google может удалить копии.</string>
     <string name="privacy_files_title">Экспорт и файлы с копиями</string>
@@ -641,5 +635,5 @@
     <string name="privacy_nothing_title">Больше ничего</string>
     <string name="privacy_nothing_text">Нет рекламы, слежки и отчётов о сбоях. Ваши данные не продаются и не передаются.</string>
     <string name="privacy_delete_title">Удаление данных</string>
-    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет всё, что приложение хранит на этом устройстве. По вашему выбору оно удалит и копии на Google Диске и вернёт своё разрешение. Удаление приложения стирает всё, что есть на устройстве, но не копии на Google Диске.</string>
+    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет всё, что приложение хранит на этом устройстве. По вашему выбору оно удалит и копии на Google Диске и вернёт своё разрешение. Удаление приложения стирает всё, что оно хранит на этом устройстве. Копии на Google Диске и сохранённые вами файлы не удаляются.</string>
 </resources>

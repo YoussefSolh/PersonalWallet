@@ -3,17 +3,18 @@ package com.youssefsolh.personalwallet.domain.util
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
-import kotlinx.serialization.encodeToString
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.encodeToStream
+import java.io.ByteArrayOutputStream
+import java.io.OutputStream
 
 /** Turns a backup into the JSON file kept in Google Drive, and back. */
 object BackupFormat {
 
     private val json = Json {
-        prettyPrint = true
         // Fields that hold their default value are written too. The version is one of them,
         // and without it a later app's backup could not be told from this app's
         encodeDefaults = true
@@ -21,7 +22,22 @@ object BackupFormat {
         ignoreUnknownKeys = true
     }
 
-    fun encode(backup: BackupData): String = json.encodeToString(backup)
+    /** All that is read of a backup at first. */
+    @Serializable
+    private class Header(val version: JsonPrimitive? = null)
+
+    fun encode(backup: BackupData): String =
+        ByteArrayOutputStream().also { write(backup, it) }.toString(Charsets.UTF_8.name())
+
+    /**
+     * Writes the backup to [out] piece by piece. A long history as one text would take several
+     * times its size in memory.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun write(backup: BackupData, out: OutputStream) {
+        backup.requireWithinLimits()
+        json.encodeToStream(BackupData.serializer(), backup, out)
+    }
 
     /** Reads a file the user picked, which may be anything. Files saved by some editors start with a byte order mark. */
     fun decodeFile(text: String): BackupData = decode(text.removePrefix("\uFEFF"))
@@ -29,16 +45,19 @@ object BackupFormat {
     /**
      * Checks the version before reading the rest, which a newer format may lay out differently.
      *
-     * Something that is not a backup is a [DomainError.NOT_A_BACKUP_FILE]. The original error
-     * is left out on purpose: it quotes the text, which is the user's own data, and it would
-     * end up in the log.
+     * Something that is not a backup is a [DomainError.NOT_A_BACKUP_FILE], and so is a backup
+     * with a number, a date or anything else that the app could not work with. Texts that are
+     * too long are cut. The original error is left out on purpose: it quotes the text, which is
+     * the user's own data, and it would end up in the log.
      */
     fun decode(text: String): BackupData = try {
-        val content = json.parseToJsonElement(text)
-        val version = content.jsonObject["version"]?.jsonPrimitive?.content
+        requireShallow(text)
+        val version = json.decodeFromString(Header.serializer(), text).version?.content
         if (version != null) requireReadable(version)
-        val backup = json.decodeFromJsonElement<BackupData>(content)
-        if (version != null) backup else backup.copy(version = BackupData.FIRST_VERSION)
+        // Straight into the records. A tree of the whole text in between would take several times its size in memory
+        val backup = json.decodeFromString(BackupData.serializer(), text)
+        backup.requireWithinLimits()
+        backup.withTextsCut().let { if (version == null) it.copy(version = BackupData.FIRST_VERSION) else it }
     } catch (e: IllegalArgumentException) {
         throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a backup: ${e.javaClass.simpleName}")
     }
