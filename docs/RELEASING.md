@@ -22,10 +22,22 @@ release, then what can't be taken back, what to do when a release is bad, and wh
    sends something new. Then [PRIVACY.md](PRIVACY.md) and the answers under "Data safety" in the Play
    Console have to change with it.
 
-4. **Merge into `main`** and wait until all checks there are green. They include the tests on
+4. **Renew the baseline profile**, unless hardly any screen has changed since the last release. It
+   tells Android which code to compile when the app is installed, so that the first starts and the
+   first look at a screen are quick. On GitHub, open Actions > Baseline profile > Run workflow and
+   choose your branch. After about half an hour the run offers a file `baseline-profile` for download.
+   Put the two files in it into `app/src/release/generated/baselineProfiles/` and commit them. The
+   release build takes them from there and needs no emulator. An old profile does no harm; it only
+   helps less.
+
+   With an emulator of your own (Android 14, set to English) this does the same:
+   `./gradlew :app:generateReleaseBaselineProfile`. What the profile brings, and how long each screen
+   takes with the data of ten years, shows `scripts/measure.py`.
+
+5. **Merge into `main`** and wait until all checks there are green. They include the tests on
    emulators, which the release workflow doesn't repeat.
 
-5. **Set the tag**: a `v` and the version.
+6. **Set the tag**: a `v` and the version.
 
    ```bash
    git switch main
@@ -34,7 +46,7 @@ release, then what can't be taken back, what to do when a release is bad, and wh
    git push origin v0.4.0
    ```
 
-6. **Approve the signing.** The tag starts "Release build" on the Actions page of GitHub. It runs
+7. **Approve the signing.** The tag starts "Release build" on the Actions page of GitHub. It runs
    the unit tests, builds the app, checks that it works with 16 KB memory pages, and then waits for
    you: open the run, choose "Review deployments", tick `release` and approve. A minute later the
    run offers a file `release-N` for download. N is the version code. In it are:
@@ -45,7 +57,7 @@ release, then what can't be taken back, what to do when a release is bad, and wh
 
    GitHub deletes the file after 90 days. Google Play keeps the bundle, with the mapping inside.
 
-7. **Closed test.** In the Play Console, create a release in the closed test and upload the bundle.
+8. **Closed test.** In the Play Console, create a release in the closed test and upload the bundle.
    Update the app on your own phone from the store, over the version that holds your data, and check
    what no test here can:
 
@@ -60,7 +72,7 @@ release, then what can't be taken back, what to do when a release is bad, and wh
    signed with another key. First save a backup to a file and copy the file to a second place. Only
    then uninstall the app, because that deletes its data, and restore the file in the new one.
 
-8. **Release it.** Create a release under Production and take the tested bundle from the library.
+9. **Release it.** Create a release under Production and take the tested bundle from the library.
 
    - **The first time**, choose two countries whose people you can answer in their own language
      (Production > Countries/regions). Add more after two quiet weeks.
@@ -68,11 +80,11 @@ release, then what can't be taken back, what to do when a release is bad, and wh
      fifth and 100 on the eighth. Google Play doesn't raise the number by itself. Before each step
      look at crashes and freezes (Android vitals), at the reviews and at your mail.
 
-9. **Publish the text.** The workflow has left a draft on the Releases page of GitHub. Publish it
-   when the version is out. The app itself is not attached: Google Play signs it with another key,
-   and a phone can't update an app from one key to the other.
-   After the first release, also change the sentences in `README.md` and `SECURITY.md` that say the
-   app is not in a store yet.
+10. **Publish the text.** The workflow has left a draft on the Releases page of GitHub. Publish it
+    when the version is out. The app itself is not attached: Google Play signs it with another key,
+    and a phone can't update an app from one key to the other.
+    After the first release, also change the sentences in `README.md` and `SECURITY.md` that say the
+    app is not in a store yet.
 
 **A rehearsal**: Actions > Release build > Run workflow, on `main`. It tests and builds, but signs
 nothing and releases nothing.
