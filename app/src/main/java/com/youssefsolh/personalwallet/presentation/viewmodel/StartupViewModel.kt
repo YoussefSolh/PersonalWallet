@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.util.CsvExporter
@@ -36,7 +37,10 @@ sealed interface StartupState {
     /** The database is open. [signedIn] decides whether the app starts on Home or on the sign-in screen. */
     data class Ready(val signedIn: Boolean) : StartupState
 
-    /** The database could not be opened. The reason is logged; the screen shows a fixed explanation. */
+    /**
+     * The database could not be opened, and nothing was changed. The reason is logged; the screen shows a fixed
+     * explanation and offers [StartupViewModel.open] and [StartupViewModel.startEmpty].
+     */
     data object Failed : StartupState
 }
 
@@ -55,7 +59,8 @@ class StartupViewModel @Inject constructor(
     private val autoBackupScheduler: AutoBackupScheduler,
     private val csvExporter: CsvExporter,
     private val choreSignal: ChoreSignal,
-    private val balanceWidgetUpdater: BalanceWidgetUpdater
+    private val balanceWidgetUpdater: BalanceWidgetUpdater,
+    private val databaseOpener: DatabaseOpener
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -73,11 +78,23 @@ class StartupViewModel @Inject constructor(
                     runChores(isSignedIn = userId != null)
                 }
         }
+        open()
+    }
+
+    /** Opens the database, after a failure once more. That takes seconds when the Keystore does not answer. */
+    fun open() = start(prepare = {})
+
+    /** Goes on without the data that can't be opened. It is set aside, not deleted. */
+    fun startEmpty() = start(prepare = databaseOpener::setAside)
+
+    private fun start(prepare: () -> Unit) {
         viewModelScope.launch {
+            _state.value = StartupState.Loading
             _state.value = try {
                 withContext(Dispatchers.IO) {
-                    // Providing the database opens it, runs migrations, and records any recovery.
-                    database.get()
+                    prepare()
+                    // Runs the migrations as well
+                    database.get().openHelper.writableDatabase
                 }
                 val user = authRepository.restoreSession()
                 StartupState.Ready(signedIn = user != null)

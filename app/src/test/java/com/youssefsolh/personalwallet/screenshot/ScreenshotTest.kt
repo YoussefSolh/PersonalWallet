@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
@@ -211,6 +212,11 @@ class ScreenshotTest {
             state = AuthUiState(error = UiText.Resource(R.string.error_network)),
             actions = LoginActions()
         )
+    }
+
+    @Test
+    fun startupFailed() = capture("startup_failed") {
+        StartupFailedContent(onRetry = {}, onStartEmpty = {})
     }
 
     /** Tall enough to show every setting. */

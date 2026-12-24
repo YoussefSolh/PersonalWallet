@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">O Carteira Pessoal não conseguiu abrir os dados</string>
-    <string name="startup_failed_message">Feche o app e abra de novo. Se o problema continuar, seus dados ainda estão neste dispositivo; restaurar um backup do Google Drive depois de reinstalar o app traz os dados de volta.</string>
     <string name="recovery_title">Não foi possível desbloquear os dados das carteiras</string>
     <string name="recovery_message">Não foi possível descriptografar neste dispositivo os dados salvos das suas carteiras, por isso o app começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup no Google Drive, restaure-o em Ajustes.</string>
     <string name="lock_title">O Carteira Pessoal está bloqueado</string>

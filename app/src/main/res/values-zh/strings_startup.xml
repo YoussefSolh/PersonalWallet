@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_failed_message">你的数据仍在此设备上，但应用目前无法读取。请稍等片刻后重试。如果仍然不行，请重启设备。</string>
+    <string name="startup_failed_keep_app">请不要卸载应用，否则你的数据会被删除。</string>
+    <string name="startup_start_empty">以空白应用开始</string>
+    <string name="startup_start_empty_title">以空白应用开始？</string>
+    <string name="startup_start_empty_message">开始时将没有任何钱包。你的数据不会被删除，但应用不再显示。只要应用仍是空的，每次打开时都会尝试找回你的数据。如果你有备份，可以在“设置”中恢复。</string>
+    <string name="recovery_brought_back">你之前的数据又可以读取了，应用已将其找回。</string>
+</resources>

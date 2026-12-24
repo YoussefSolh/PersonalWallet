@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">“个人钱包”无法打开数据</string>
-    <string name="startup_failed_message">请关闭应用后重新打开。如果问题持续出现，你的数据仍在此设备上；重新安装应用后，可通过恢复 Google 云端硬盘备份找回数据。</string>
     <string name="recovery_title">无法解锁钱包数据</string>
     <string name="recovery_message">此设备无法解密已保存的钱包数据，因此应用以空钱包启动。旧数据已保留，并未删除。如果你有 Google 云端硬盘备份，可在“设置”中恢复。</string>
     <string name="lock_title">“个人钱包”已锁定</string>
