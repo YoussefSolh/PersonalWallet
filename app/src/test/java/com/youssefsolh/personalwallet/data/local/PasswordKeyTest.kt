@@ -10,6 +10,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Paths
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 /** With a file that the real SQLCipher has written. That it opens with the key as well is in DatabaseKeyTest, on a phone. */
 @RunWith(RobolectricTestRunner::class)
@@ -23,6 +29,13 @@ class PasswordKeyTest {
 
     /** The one in DatabaseWrongKeyTest, made up for the file. */
     private val password = ByteArray(32) { it.toByte() }
+
+    /** What Java by itself makes of it. All bytes are below 128, so the way through text changes nothing. */
+    private val key: ByteArray by lazy {
+        val characters = CharArray(password.size) { password[it].toInt().toChar() }
+        val salt = files.database.readBytes().copyOf(16)
+        keyNotation(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512").generateSecret(PBEKeySpec(characters, salt, 256_000, 256)).encoded)
+    }
 
     @Before
     fun putFilesInPlace() {
@@ -42,8 +55,7 @@ class PasswordKeyTest {
     fun `the key takes the place of the password, which stays in the old file`() {
         keyFile.write(password)
         keys.replacePassword()
-        val key = keyFile.read()
-        assertThat(String(key)).matches("x'[0-9a-f]{64}'")
+        assertThat(String(keyFile.read())).isEqualTo(String(key))
         assertThat(files.oldKey.readBytes()).isEqualTo(password)
 
         // Once is enough
@@ -64,5 +76,85 @@ class PasswordKeyTest {
     fun `without a database there is nothing to make a key for`() {
         files.database.delete()
         assertThrows(Exception::class.java) { PasswordKey.derive(password, files.database) }
+    }
+
+    /** Ends the app at one of its calls to the Keystore, before or after the Keystore has done what was asked. */
+    private class StoppingVault(private val vault: KeyVault, private var calls: Int, private val isDone: Boolean) : KeyVault {
+        class Stopped : Error()
+
+        private fun <T> call(work: () -> T): T {
+            if (calls-- > 0) return work()
+            if (isDone) work()
+            throw Stopped()
+        }
+
+        override fun find(alias: String) = call { vault.find(alias) }
+        override fun create(alias: String) = call { vault.create(alias) }
+        override fun delete(alias: String) = call { vault.delete(alias) }
+    }
+
+    @Test
+    fun `the app can be stopped anywhere on the way`() {
+        var stops = 0
+        for (isDone in listOf(false, true)) {
+            for (calls in 0..5) {
+                files.key.delete()
+                keyFile.write(password)
+                try {
+                    DatabaseKeyStore(files, StoppingVault(vault, calls, isDone), { it.readBytes() }).replacePassword()
+                } catch (_: StoppingVault.Stopped) {
+                    stops++
+                }
+                assertThat(String(keyFile.read())).isAnyOf(String(password), String(key))
+
+                keys.replacePassword()
+                assertThat(String(keyFile.read())).isEqualTo(String(key))
+            }
+        }
+        // It reads the old one, makes a key, encrypts with it and reads the new one back
+        assertThat(stops).isEqualTo(2 * 4)
+    }
+
+    @Test
+    fun `without room for the new file the old one stays`() {
+        keyFile.write(password)
+        val before = files.key.readBytes()
+        val unfinished = File("${files.key.path}.new").toPath()
+        // Everything that is written there meets a full disk
+        Files.createSymbolicLink(unfinished, Paths.get("/dev/full"))
+        val problem = assertThrows(DatabaseKeyException::class.java) { keys.replacePassword() }
+        assertThat(problem).hasCauseThat().isInstanceOf(IOException::class.java)
+        assertThat(files.key.readBytes()).isEqualTo(before)
+        assertThat(keyFile.read()).isEqualTo(password)
+        assertThat(vault.keys).hasSize(1)
+        assertThat(Files.exists(unfinished, LinkOption.NOFOLLOW_LINKS)).isFalse()
+    }
+
+    /** What the start of the app does: one copy after the other, until one fits. */
+    private fun opens(readOldKey: (File) -> ByteArray): Boolean = try {
+        DatabaseKeyStore(files, vault, readOldKey, pause = {}).useKey { secret ->
+            if (String(secret) !in listOf(String(password), String(key))) throw DatabaseKeyException("Does not fit", mayPass = false)
+        }
+        true
+    } catch (e: DatabaseKeyException) {
+        false
+    }
+
+    /** The phone may lose power before the Keystore has stored for good what it made last. */
+    @Test
+    fun `the data does not depend on the newest key of the Keystore`() {
+        val oldKeys = listOf<(File) -> ByteArray>(
+            { it.readBytes() },
+            { throw DatabaseKeyException("Could not read ${it.name}") }
+        )
+        for (readOldKey in oldKeys) {
+            files.key.delete()
+            vault.keys.clear()
+            keyFile.write(password)
+            val aliases = vault.keys.keys.toSet()
+            runCatching { DatabaseKeyStore(files, vault, readOldKey).replacePassword() }
+            (vault.keys.keys - aliases).forEach { vault.keys.remove(it) }
+            assertThat(opens(readOldKey)).isTrue()
+        }
     }
 }
