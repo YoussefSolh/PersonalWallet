@@ -1,0 +1,7 @@
+testDebugUnitTest
+--tests
+*WidgetLayoutTest
+--tests
+*LookPicturesTest
+--tests
+*.ScreenshotTest
