@@ -57,6 +57,8 @@ data class ListFilters(
         categories: List<Category>,
         /** What the user reads for a category. A search finds that too. */
         nameOf: (Category) -> String,
+        /** And for the fee of a transfer. */
+        feeName: String,
         periods: Periods,
         now: Long
     ): TransactionFilter {
@@ -68,6 +70,7 @@ data class ListFilters(
             } else {
                 categories.filter { nameOf(it).contains(text, ignoreCase = true) }.map { it.id }.toSet()
             },
+            textNamesFees = text.isNotEmpty() && feeName.contains(text, ignoreCase = true),
             type = type,
             walletId = walletId,
             categoryIds = when {
