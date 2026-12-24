@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*EntryPicturesTest
+--tests
+*screenshot.ScreenshotTest.addTransaction
+--tests
+*TranslationScreenshotTest.addTransaction
+--tests
+*screenshot.ScreenshotTest.editRecurring
+--tests
+*screenshot.ScreenshotTest.categories
+--tests
+*screenshot.ScreenshotTest.addCategory
+--tests
+*screenshot.ScreenshotTest.widget
+--continue
