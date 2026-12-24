@@ -5,6 +5,7 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.util.sameInSearch
 
 /**
  * Writes the query for a [TransactionFilter]. It has only the conditions that are set, so that
@@ -49,16 +50,21 @@ internal class TransactionQuery(private val userId: String, private val filter: 
     private fun isOneOf(ids: Set<String>): String = "categoryId IN (${ids.joinToString(",") { "?" }})"
 
     /**
-     * Upper and lower case are the same to someone who searches. LIKE knows that only of the letters
-     * A to Z, so each letter is written with its other form: "*[cC][aA][fF][éÉ]*". In brackets, the
-     * signs that stand for something else in a pattern are meant as they are, too.
+     * Upper and lower case, accents and the ways to write some Arabic letters are the same to someone
+     * who searches, as everywhere in the app, see forSearch. The database knows nothing of that, so each
+     * letter is written with its other forms: "*[cC...][aAàÀ...]*". In brackets, the signs that stand
+     * for something else in a pattern are meant as they are, too.
      */
-    private fun patternFor(text: String): String = text.toList().joinToString("", prefix = "*", postfix = "*") { char ->
-        val forms = setOf(char, char.lowercaseChar(), char.uppercaseChar())
-        if (forms.size > 1 || char in "*?[") forms.joinToString("", prefix = "[", postfix = "]") else char.toString()
-    }
+    private fun patternFor(text: String): String =
+        text.take(MAX_SEARCH_LENGTH).toList().joinToString("", prefix = "*", postfix = "*") { char ->
+            val forms = char.sameInSearch()
+            if (forms.size > 1 || char in "*?[") forms.joinToString("", prefix = "[", postfix = "]") else char.toString()
+        }
 
     private companion object {
+        /** The rest of a longer text makes no difference, and SQLite refuses patterns that are very long. */
+        const val MAX_SEARCH_LENGTH = 100
+
         const val AMOUNT_COLUMNS =
             "type, amount, fromWalletId, toWalletId, original_currency, destination_amount"
     }

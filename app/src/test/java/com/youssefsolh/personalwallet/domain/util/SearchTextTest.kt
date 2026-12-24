@@ -29,6 +29,18 @@ class SearchTextTest {
     }
 
     @Test
+    fun `the letters that are the same are known one by one`() {
+        for (letters in listOf("eEéÉèêëē", "oOóöőô", "иИйЙ", "еЕёЁ", "αΑά", "اأإآ", "هة", "يىئ")) {
+            for (letter in letters) {
+                assertThat(letter.sameInSearch()).containsAtLeastElementsIn(letters.toList())
+                assertThat(letter.sameInSearch().map { it.toString().forSearch() }.toSet()).hasSize(1)
+            }
+        }
+        // Nothing else belongs to these
+        for (char in "7 -*क🍕") assertThat(char.sameInSearch()).containsExactly(char)
+    }
+
+    @Test
     fun `vowel signs that make another word stay`() {
         assertThat("कल".forSearch()).isNotEqualTo("कुल".forSearch())
         assertThat("চা".forSearch()).isNotEqualTo("চ".forSearch())
