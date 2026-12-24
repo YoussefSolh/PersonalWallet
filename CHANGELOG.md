@@ -7,6 +7,14 @@ What each version means for the people who use the app. The form follows
 
 ### Added
 
+- Home shows what you spent this month compared with the same days of last month, budgets that are
+  nearly used up, what is due in the next seven days, and your latest transactions.
+- A tab for all transactions. Search and filters also find categories and wallets, and show what the
+  transactions found add up to.
+- A transaction can be repeated.
+- In reports a category opens up into its subcategories, and each number leads to its transactions.
+- A wallet can be left out of the total. Wallets without an exchange rate are named under it.
+- About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
   as spent.
@@ -16,6 +24,13 @@ What each version means for the people who use the app. The form follows
 
 ### Changed
 
+- Lists of transactions have one block for each day, with the day's total, and look the same everywhere.
+- A transaction opens with a tap and offers to edit, repeat or delete it. Deleting doesn't ask first
+  any more; it can be undone.
+- Settings are behind the gear on Home. Budgets, recurring transactions and debts are in the new
+  Planning tab. When the phone is turned, the tabs are at the side.
+- Debts with people are kept apart from transfers between your own wallets.
+- Screens change faster.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
 - Thousands are separated while you type an amount, and "1,500" is understood.
