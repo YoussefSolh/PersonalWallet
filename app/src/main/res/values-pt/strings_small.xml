@@ -5,7 +5,7 @@
     <string name="amount_hidden">oculto</string>
     <string name="compare_title">Comparar com o banco</string>
     <string name="compare_message">Digite o saldo que o banco mostra ou conte o dinheiro. Depois marque cada transação que você encontrar lá.</string>
-    <string name="compare_bank_label">Saldo no banco ou dinheiro contado</string>
+    <string name="compare_bank_label">Saldo do banco ou dinheiro</string>
     <string name="compare_open_title">Ainda não comparadas</string>
     <string name="compare_tick_all">Marcar todas</string>
     <string name="compare_all_ticked">Todas as transações foram marcadas</string>
@@ -29,11 +29,16 @@
     <string name="compare_tick">Marcar</string>
     <string name="compare_untick">Tirar a marca</string>
     <string name="compare_add_missing">Adicionar o que falta</string>
-    <string name="compare_adjust">Ajustar saldo: %1$s</string>
+    <string name="compare_adjust">Ajustar saldo</string>
     <string name="compare_adjusted">Saldo ajustado: %1$s</string>
     <string name="compare_save_failed">Não foi possível salvar. Nada foi alterado.</string>
     <string name="cd_compare_tick">Encontrada lá: %1$s, %2$s</string>
     <string name="compare_fact">Comparação com o banco ou o dinheiro</string>
     <string name="compare_found">Encontrada</string>
     <string name="cd_compare_found">comparada</string>
+    <string name="fee_add">Adicionar uma tarifa</string>
+    <string name="fee_label">Tarifa</string>
+    <string name="fee_hint">Sai de %1$s além do valor e conta como despesa.</string>
+    <string name="fee_title">Tarifa de transferência</string>
+    <string name="fee_edit">Editar transferência</string>
 </resources>

@@ -44,6 +44,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.canBeRepeated
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
@@ -62,6 +63,8 @@ class TransactionActions(
     val onDelete: (Transaction) -> Unit = {},
     val onUndo: (DeletedTransaction) -> Unit = {},
     val onMessageShown: () -> Unit = {},
+    /** Says what a transfer cost, or which transfer a fee is of. */
+    val fee: @Composable (Transaction) -> Unit = {},
     /** Shows the photos that belong to the transaction, with the ways to add and delete one. */
     val photos: @Composable (transactionId: String) -> Unit = {}
 )
@@ -127,6 +130,7 @@ fun TransactionDetailsHost(
                 open.close()
                 actions.onOpenDebts()
             },
+            fee = actions.fee,
             photos = actions.photos
         )
     }
@@ -143,6 +147,7 @@ fun TransactionDetailsContent(
     onRepeat: () -> Unit,
     onDelete: () -> Unit,
     onOpenDebts: () -> Unit,
+    fee: @Composable (Transaction) -> Unit = {},
     photos: @Composable (transactionId: String) -> Unit = {}
 ) {
     val transaction = row.item.transaction
@@ -176,7 +181,7 @@ fun TransactionDetailsContent(
                 )
             }
         }
-        Facts(row)
+        Facts(row, fee)
         photos(row.id)
         if (belongsToDebt) {
             Text(stringResource(R.string.error_transaction_belongs_to_debt), style = MaterialTheme.typography.bodyMedium)
@@ -185,7 +190,10 @@ fun TransactionDetailsContent(
             if (belongsToDebt) {
                 FilledTonalButton(onClick = onOpenDebts) { ButtonContent(Icons.Default.Handshake, stringResource(R.string.debts_title)) }
             } else {
-                FilledTonalButton(onClick = onEdit) { ButtonContent(Icons.Default.Edit, stringResource(R.string.action_edit)) }
+                FilledTonalButton(onClick = onEdit) {
+                    // A fee is changed where it was entered
+                    ButtonContent(Icons.Default.Edit, stringResource(if (transaction.isTransferFee) R.string.fee_edit else R.string.action_edit))
+                }
                 if (transaction.canBeRepeated) {
                     OutlinedButton(onClick = onRepeat) { ButtonContent(Icons.Default.Repeat, stringResource(R.string.action_repeat)) }
                 }
@@ -206,13 +214,14 @@ private fun ButtonContent(icon: ImageVector, label: String) {
 }
 
 @Composable
-private fun Facts(row: ListedTransaction) {
+private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit) {
     val transaction = row.item.transaction
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (transaction.type == TransactionType.TRANSFER) {
             Fact(stringResource(R.string.type_transfer), transferRoute(row))
         } else {
-            if (transaction.userDescription.isNotEmpty()) {
+            // Otherwise it is in the title already
+            if (transaction.userDescription.isNotEmpty() || transaction.isTransferFee) {
                 Fact(
                     stringResource(R.string.transaction_category_label),
                     categoryDisplayName(transaction.categoryId, row.item.category?.name)
@@ -223,6 +232,7 @@ private fun Facts(row: ListedTransaction) {
                 row.fromWalletName ?: row.toWalletName ?: stringResource(R.string.wallet_deleted_name)
             )
         }
+        fee(transaction)
         Fact(stringResource(R.string.transaction_date_label), formatDateTime(transaction.timestamp))
         if (transaction.isDebt) {
             Fact(
@@ -236,7 +246,7 @@ private fun Facts(row: ListedTransaction) {
 
 /** A name and what goes with it, read as one. */
 @Composable
-private fun Fact(name: String, value: String) {
+fun Fact(name: String, value: String) {
     Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
         Text(text = name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, style = MaterialTheme.typography.bodyLarge)

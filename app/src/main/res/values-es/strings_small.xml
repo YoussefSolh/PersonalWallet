@@ -5,7 +5,7 @@
     <string name="amount_hidden">oculto</string>
     <string name="compare_title">Comparar con el banco</string>
     <string name="compare_message">Escribe el saldo que muestra tu banco o cuenta tu efectivo. Después marca cada transacción que encuentres allí.</string>
-    <string name="compare_bank_label">Saldo en el banco o efectivo contado</string>
+    <string name="compare_bank_label">Saldo del banco o efectivo</string>
     <string name="compare_open_title">Aún sin comparar</string>
     <string name="compare_tick_all">Marcar todas</string>
     <string name="compare_all_ticked">Se marcaron todas las transacciones</string>
@@ -29,11 +29,16 @@
     <string name="compare_tick">Marcar</string>
     <string name="compare_untick">Quitar la marca</string>
     <string name="compare_add_missing">Agregar lo que falta</string>
-    <string name="compare_adjust">Ajustar saldo: %1$s</string>
+    <string name="compare_adjust">Ajustar saldo</string>
     <string name="compare_adjusted">Saldo ajustado: %1$s</string>
     <string name="compare_save_failed">No se pudo guardar. No se cambió nada.</string>
     <string name="cd_compare_tick">Encontrada allí: %1$s, %2$s</string>
     <string name="compare_fact">Comparación con el banco o el efectivo</string>
     <string name="compare_found">Encontrada</string>
     <string name="cd_compare_found">comparada</string>
+    <string name="fee_add">Agregar una comisión</string>
+    <string name="fee_label">Comisión</string>
+    <string name="fee_hint">Se paga desde %1$s, además del importe, y cuenta como gasto.</string>
+    <string name="fee_title">Comisión de transferencia</string>
+    <string name="fee_edit">Editar transferencia</string>
 </resources>

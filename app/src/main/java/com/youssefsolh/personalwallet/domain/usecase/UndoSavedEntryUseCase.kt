@@ -13,7 +13,9 @@ data class SavedEntry(
     /** As it is stored now. */
     val transaction: Transaction,
     /** As it was stored before; null when it is new. */
-    val previous: Transaction? = null
+    val previous: Transaction? = null,
+    /** The fee it had before. */
+    val previousFee: Transaction? = null
 )
 
 /**
@@ -28,6 +30,8 @@ class UndoSavedEntryUseCase @Inject constructor(
     private val balanceUpdater: WalletBalanceUpdater,
     private val transactionRunner: TransactionRunner
 ) {
+    private val fees = TransferFees(transactionRepository, balanceUpdater)
+
     suspend operator fun invoke(saved: SavedEntry): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val stored = transactionRepository.getTransactionById(saved.transaction.id)
@@ -37,9 +41,11 @@ class UndoSavedEntryUseCase @Inject constructor(
                     if (stored == null || stored.updatedAt != saved.transaction.updatedAt) {
                         throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "It was changed again or deleted")
                     }
+                    fees.of(stored)?.let { fees.delete(it) }
                     balanceUpdater.reverse(stored)
                     transactionRepository.updateTransaction(previous)
                     balanceUpdater.apply(previous)
+                    saved.previousFee?.let { fees.putBack(it) }
                 }
                 // Deleted in the meantime: then there is nothing left to undo
                 stored != null -> deleteTransactionUseCase(stored).getOrThrow()

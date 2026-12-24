@@ -5,7 +5,7 @@
     <string name="amount_hidden">masqué</string>
     <string name="compare_title">Comparer avec la banque</string>
     <string name="compare_message">Saisissez le solde affiché par votre banque, ou comptez vos espèces. Cochez ensuite chaque transaction que vous y trouvez.</string>
-    <string name="compare_bank_label">Solde à la banque ou espèces comptées</string>
+    <string name="compare_bank_label">Solde bancaire ou espèces</string>
     <string name="compare_open_title">Pas encore comparées</string>
     <string name="compare_tick_all">Tout cocher</string>
     <string name="compare_all_ticked">Toutes les transactions sont cochées</string>
@@ -29,11 +29,16 @@
     <string name="compare_tick">Cocher</string>
     <string name="compare_untick">Décocher</string>
     <string name="compare_add_missing">Ajouter ce qui manque</string>
-    <string name="compare_adjust">Ajuster le solde : %1$s</string>
+    <string name="compare_adjust">Ajuster le solde</string>
     <string name="compare_adjusted">Solde ajusté : %1$s</string>
     <string name="compare_save_failed">Impossible d\'enregistrer. Rien n\'a été modifié.</string>
     <string name="cd_compare_tick">Trouvée là-bas : %1$s, %2$s</string>
     <string name="compare_fact">Comparaison avec la banque ou les espèces</string>
     <string name="compare_found">Trouvée</string>
     <string name="cd_compare_found">comparée</string>
+    <string name="fee_add">Ajouter des frais</string>
+    <string name="fee_label">Frais</string>
+    <string name="fee_hint">Payés depuis %1$s en plus du montant. Ils comptent comme une dépense.</string>
+    <string name="fee_title">Frais de transfert</string>
+    <string name="fee_edit">Modifier le transfert</string>
 </resources>

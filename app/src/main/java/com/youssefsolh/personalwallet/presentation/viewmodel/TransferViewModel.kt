@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -60,6 +61,7 @@ class TransferViewModel @Inject constructor(
                 "to" to it.toWalletId,
                 "amount" to it.amount,
                 "received" to it.receivedInput,
+                "fee" to it.fee,
                 "description" to it.description,
                 "debt" to it.isDebt.toString()
             )
@@ -81,6 +83,7 @@ class TransferViewModel @Inject constructor(
                     toWalletId = kept["to"],
                     amount = kept["amount"].orEmpty(),
                     receivedInput = kept["received"],
+                    fee = kept["fee"].orEmpty(),
                     description = kept["description"].orEmpty(),
                     isDebt = kept["debt"].toBoolean()
                 )
@@ -124,6 +127,8 @@ class TransferViewModel @Inject constructor(
     fun onReceivedChanged(text: String) =
         _uiState.update { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
 
+    fun onFeeChanged(text: String) = _uiState.update { it.copy(fee = MoneyParser.shorten(text), feeError = null) }
+
     fun onDescriptionChanged(description: String) = _uiState.update {
         it.copy(
             description = description.cutTo(Limits.DESCRIPTION_LENGTH),
@@ -152,6 +157,8 @@ class TransferViewModel @Inject constructor(
             state.receivedInput == null && amountError != null -> null
             else -> received.toUiText(state.receivedDecimals)
         }
+        val fee = readFee(state.fee, from)
+        val feeError = (fee as? MoneyParser.Result.Error)?.toUiText(state.sentDecimals)
         val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         // A debt is found again by its description, so it needs one
         val descriptionError = if (state.isDebt && description.isEmpty()) uiText(R.string.error_description_required) else null
@@ -159,7 +166,7 @@ class TransferViewModel @Inject constructor(
         val toError = if (to == null) uiText(R.string.error_destination_required) else null
 
         val hasError = fromError != null || toError != null || amountError != null ||
-            receivedError != null || descriptionError != null
+            receivedError != null || feeError != null || descriptionError != null
         if (hasError || from == null || to == null || amount !is MoneyParser.Result.Ok) {
             _uiState.update {
                 it.copy(
@@ -167,6 +174,7 @@ class TransferViewModel @Inject constructor(
                     toError = toError,
                     amountError = amountError,
                     receivedError = receivedError,
+                    feeError = feeError,
                     descriptionError = descriptionError
                 )
             }
@@ -180,12 +188,14 @@ class TransferViewModel @Inject constructor(
                 toError = null,
                 amountError = null,
                 receivedError = null,
+                feeError = null,
                 descriptionError = null
             )
         }
         viewModelScope.launch {
             val result = addTransactionUseCase(
-                Transaction(
+                fee = (fee as? MoneyParser.Result.Ok)?.value?.takeIf { it.signum() > 0 },
+                transaction = Transaction(
                     id = UUID.randomUUID().toString(),
                     amount = amount.value,
                     type = TransactionType.TRANSFER,
@@ -219,12 +229,15 @@ data class TransferUiState(
     val amount: String = "",
     /** What the user typed as the amount received; null while it follows the saved rate. */
     val receivedInput: String? = null,
+    /** What the transfer cost, in the source wallet's currency. Mostly empty. */
+    val fee: String = "",
     val description: String = "",
     val isDebt: Boolean = false,
     val fromError: UiText? = null,
     val toError: UiText? = null,
     val amountError: UiText? = null,
     val receivedError: UiText? = null,
+    val feeError: UiText? = null,
     val descriptionError: UiText? = null,
     /** The wallets have not arrived yet. */
     val isLoading: Boolean = true,
@@ -271,11 +284,12 @@ data class TransferUiState(
     val received: String
         get() = receivedInput ?: convertedAmount?.let { MoneyFormatter.plain(it, receivedDecimals) }.orEmpty()
 
-    /** The transfer takes more than the source wallet holds. Allowed, but worth pointing out. */
+    /** The transfer takes more than the source wallet holds, its fee included. Allowed, but worth pointing out. */
     val overdraws: Boolean
         get() {
             val sent = parsedAmount ?: return false
             val from = fromWallet ?: return false
-            return sent > from.balance
+            val fee = (readFee(fee, from) as? MoneyParser.Result.Ok)?.value ?: BigDecimal.ZERO
+            return sent + fee > from.balance
         }
 }

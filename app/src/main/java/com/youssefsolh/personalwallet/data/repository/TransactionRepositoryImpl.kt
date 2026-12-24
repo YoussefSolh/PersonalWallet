@@ -69,8 +69,16 @@ class TransactionRepositoryImpl @Inject constructor(
         ids.chunked(MAX_VALUES).forEach { transactionDao.setChecked(it, isChecked, userId) }
     }
 
+    override suspend fun findFeeOf(transferId: String): Transaction? =
+        transactionDao.findFeeOf(owner.id(), transferId)?.toDomain()
+
     override suspend fun deleteTransaction(id: String) {
         transactionDao.deleteTransaction(id, owner.id())
+    }
+
+    override suspend fun removeDeleted(ids: Collection<String>) {
+        val userId = owner.id()
+        ids.chunked(MAX_VALUES).forEach { transactionDao.removeDeleted(it, userId) }
     }
 
     override suspend fun getDebtTransactions(): Flow<List<Transaction>> {

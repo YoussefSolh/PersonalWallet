@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -318,6 +319,55 @@ class TransferViewModelTest {
 
         assertThat(viewModel.uiState.value.isSaved).isTrue()
         assertThat(saved.captured.amount).isEqualTo(BigDecimal("500.01"))
+    }
+
+    @Test
+    fun `a fee is saved next to the transfer`() = runTest {
+        val fee = slot<BigDecimal>()
+        coEvery { addTransactionUseCase(capture(saved), capture(fee)) } returns Result.success(Unit)
+        start()
+        viewModel.onToWalletSelected(cash)
+        viewModel.onAmountChanged("498")
+
+        viewModel.onFeeChanged("2,5")
+        assertThat(viewModel.uiState.value.overdraws).isTrue()
+        viewModel.save()
+        idle()
+
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        assertThat(saved.captured.amount).isEqualTo(BigDecimal("498.00"))
+        assertThat(fee.captured).isEqualTo(BigDecimal("2.50"))
+    }
+
+    @Test
+    fun `a fee that is no amount is reported, one of zero is none`() = runTest {
+        start()
+        viewModel.onToWalletSelected(cash)
+        viewModel.onAmountChanged("10")
+        viewModel.onFeeChanged("abc")
+        viewModel.save()
+        assertThat(viewModel.uiState.value.feeError).isEqualTo(UiText.Resource(R.string.error_amount_not_a_number, listOf("1,250.50")))
+        coVerify(exactly = 0) { addTransactionUseCase(any(), any()) }
+
+        viewModel.onFeeChanged("0")
+        assertThat(viewModel.uiState.value.feeError).isNull()
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { addTransactionUseCase(any(), null) }
+    }
+
+    @Test
+    fun `a savings goal pays no fee, even if one was typed before it was chosen`() = runTest {
+        val goal = Wallet(id = "g", name = "Trip", balance = BigDecimal("50.00"), currency = "USD", kind = WalletKind.SAVINGS)
+        wallets.value += goal
+        start()
+        viewModel.onToWalletSelected(cash)
+        viewModel.onAmountChanged("10")
+        viewModel.onFeeChanged("1")
+        viewModel.onFromWalletSelected(goal)
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { addTransactionUseCase(any(), null) }
     }
 
     @Test

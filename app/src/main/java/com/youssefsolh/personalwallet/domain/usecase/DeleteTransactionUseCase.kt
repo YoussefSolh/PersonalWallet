@@ -13,7 +13,9 @@ import javax.inject.Inject
 data class DeletedTransaction(
     val transaction: Transaction,
     /** The debt that was opened again because this transaction had settled it. */
-    val reopenedDebtId: String? = null
+    val reopenedDebtId: String? = null,
+    /** The fee of a transfer, which was deleted with it. */
+    val fee: Transaction? = null
 )
 
 class DeleteTransactionUseCase @Inject constructor(
@@ -21,6 +23,8 @@ class DeleteTransactionUseCase @Inject constructor(
     private val balanceUpdater: WalletBalanceUpdater,
     private val transactionRunner: TransactionRunner
 ) {
+    private val fees = TransferFees(transactionRepository, balanceUpdater)
+
     /**
      * Returns what was deleted, or null when it already was. [fromDebt] is for a debt with a
      * person, which deletes its own transactions; nobody else may.
@@ -53,7 +57,8 @@ class DeleteTransactionUseCase @Inject constructor(
             // Deleting a settlement reopens the debt it settled
             val debt = transactionRepository.findDebtSettledBy(stored.id)
             if (debt != null) transactionRepository.reopenDebt(debt.id)
-            DeletedTransaction(stored, reopenedDebtId = debt?.id)
+            val fee = fees.of(stored)?.also { fees.delete(it) }
+            DeletedTransaction(stored, reopenedDebtId = debt?.id, fee = fee)
         }
     }
 }

@@ -7,8 +7,10 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import java.math.BigDecimal
 import javax.inject.Inject
 
 class UpdateTransactionUseCase @Inject constructor(
@@ -16,7 +18,17 @@ class UpdateTransactionUseCase @Inject constructor(
     private val balanceUpdater: WalletBalanceUpdater,
     private val transactionRunner: TransactionRunner
 ) {
-    suspend operator fun invoke(oldTransaction: Transaction, newTransaction: Transaction): Result<Unit> = resultOf {
+    private val fees = TransferFees(transactionRepository, balanceUpdater)
+
+    /**
+     * [fee] is what a transfer cost, in the currency of the wallet it leaves: zero takes a fee away,
+     * null leaves it as it is. Either way it goes along to another wallet and another day.
+     */
+    suspend operator fun invoke(
+        oldTransaction: Transaction,
+        newTransaction: Transaction,
+        fee: BigDecimal? = null
+    ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             // Reverse what is actually stored, not what the UI last saw
             val stored = transactionRepository.getTransactionById(oldTransaction.id)
@@ -28,44 +40,65 @@ class UpdateTransactionUseCase @Inject constructor(
             if (stored.categoryId in SystemCategories.personDebtIds) {
                 throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
             }
-            val walletsUnchanged = stored.type == newTransaction.type &&
-                stored.fromWalletId == newTransaction.fromWalletId &&
-                stored.toWalletId == newTransaction.toWalletId
-            val legsUnchanged = walletsUnchanged && stored.amount.compareTo(newTransaction.amount) == 0
-
-            if (!legsUnchanged && stored.isDebt && stored.debtSettled) {
-                throw DomainException(
-                    DomainError.DEBT_SETTLED_CANNOT_EDIT,
-                    "This debt has been settled. Delete its settlement before changing the amount, type or wallets."
-                )
-            }
-            if (!legsUnchanged && transactionRepository.findDebtSettledBy(stored.id) != null) {
-                throw DomainException(
-                    DomainError.SETTLEMENT_CANNOT_EDIT,
-                    "This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets."
-                )
-            }
-
-            balanceUpdater.reverse(stored)
-
-            val prepared = if (walletsUnchanged && stored.amount.signum() > 0) {
-                // Rows written before the credited amount was stored still need one
-                balanceUpdater.withDestinationAmount(balanceUpdater.withRecordedRate(newTransaction, stored))
-            } else {
-                // Other wallets, other currencies: convert again at current rates
-                balanceUpdater.prepare(
-                    newTransaction.copy(destinationAmount = null, originalCurrency = stored.originalCurrency)
-                )
-            }
-
-            // What was found at the bank was this amount, in this wallet and on this day
-            val isStillFound = legsUnchanged && LocalDays.number(stored.timestamp) == LocalDays.number(newTransaction.timestamp)
-            val updated = prepared.copy(
-                updatedAt = System.currentTimeMillis(),
-                isChecked = stored.isChecked && isStillFound
-            ).requireStorable()
-            transactionRepository.updateTransaction(updated)
-            balanceUpdater.apply(updated)
+            val storedFee = fees.of(stored)
+            changeFee(storedFee, change(stored, newTransaction), fee ?: storedFee?.amount ?: BigDecimal.ZERO)
         }
+    }
+
+    private suspend fun changeFee(stored: Transaction?, transfer: Transaction, amount: BigDecimal) {
+        when {
+            // Only a transfer has one
+            amount.signum() <= 0 || transfer.type != TransactionType.TRANSFER -> stored?.let { fees.delete(it) }
+            stored == null -> fees.add(transfer, amount)
+            else -> {
+                val changed = stored.copy(amount = amount, fromWalletId = transfer.fromWalletId, timestamp = transfer.timestamp)
+                if (changed != stored) change(stored, changed)
+            }
+        }
+    }
+
+    /** Returns what is stored now. */
+    private suspend fun change(stored: Transaction, newTransaction: Transaction): Transaction {
+        val walletsUnchanged = stored.type == newTransaction.type &&
+            stored.fromWalletId == newTransaction.fromWalletId &&
+            stored.toWalletId == newTransaction.toWalletId
+        val legsUnchanged = walletsUnchanged && stored.amount.compareTo(newTransaction.amount) == 0
+
+        if (!legsUnchanged && stored.isDebt && stored.debtSettled) {
+            throw DomainException(
+                DomainError.DEBT_SETTLED_CANNOT_EDIT,
+                "This debt has been settled. Delete its settlement before changing the amount, type or wallets."
+            )
+        }
+        if (!legsUnchanged && transactionRepository.findDebtSettledBy(stored.id) != null) {
+            throw DomainException(
+                DomainError.SETTLEMENT_CANNOT_EDIT,
+                "This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets."
+            )
+        }
+
+        balanceUpdater.reverse(stored)
+
+        val prepared = if (walletsUnchanged && stored.amount.signum() > 0) {
+            // Rows written before the credited amount was stored still need one
+            balanceUpdater.withDestinationAmount(balanceUpdater.withRecordedRate(newTransaction, stored))
+        } else {
+            // Other wallets, other currencies: convert again at current rates
+            balanceUpdater.prepare(
+                newTransaction.copy(destinationAmount = null, originalCurrency = stored.originalCurrency)
+            )
+        }
+
+        // What was found at the bank was this amount, in this wallet and on this day
+        val isStillFound = legsUnchanged && LocalDays.number(stored.timestamp) == LocalDays.number(newTransaction.timestamp)
+        val updated = prepared.copy(
+            updatedAt = System.currentTimeMillis(),
+            isChecked = stored.isChecked && isStillFound,
+            // Of another type it would mean something else: a settlement that became an expense is nobody's fee
+            relatedTransactionId = newTransaction.relatedTransactionId.takeIf { stored.type == newTransaction.type }
+        ).requireStorable()
+        transactionRepository.updateTransaction(updated)
+        balanceUpdater.apply(updated)
+        return updated
     }
 }

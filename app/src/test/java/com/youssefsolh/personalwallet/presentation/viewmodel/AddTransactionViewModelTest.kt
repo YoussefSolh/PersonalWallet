@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -880,7 +881,7 @@ class AddTransactionViewModelTest {
         val notice = savedEntries.notice.value!!
         assertThat(notice.entry).isEqualTo(SavedEntry(saved.captured))
         assertThat(notice.text)
-            .isEqualTo(uiText(R.string.entry_saved, UiText.Plain("Food"), "$3.50", UiText.Plain("Everyday")))
+            .isEqualTo(uiText(R.string.entry_saved, UiText.Plain("Food"), UiText.Money(BigDecimal("3.50"), MoneyUnit("$")), UiText.Plain("Everyday")))
     }
 
     @Test

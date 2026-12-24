@@ -66,7 +66,7 @@ class CompareContentTest {
         show(CompareSamples.difference)
 
         inList(isToggleable() and hasContentDescription("Found there: Weekly shop, -$84.30")).assertIsOff().performClick()
-        inList(isToggleable() and hasContentDescription("Found there: Restaurants, -$23.50")).assertIsOn().performClick()
+        inList(isToggleable() and hasContentDescription("Found there: Restaurants & bars, -$23.50")).assertIsOn().performClick()
         assertThat(done).containsExactly("shop" to true, "dinner" to false).inOrder()
 
         inList(hasContentDescription("Weekly shop, Expense $84.30, Groceries, with a photo")).performClick()
@@ -81,7 +81,7 @@ class CompareContentTest {
         rule.onNodeWithText("“Weekly shop” of Mar 15, 2026 is exactly this amount and is not marked.").assertExists()
         rule.onNodeWithText("Mark it").performScrollTo().performClick()
         rule.onNodeWithText("Add what is missing").performScrollTo().performClick()
-        rule.onNodeWithText("Adjust balance: -$84.30").performScrollTo().performClick()
+        rule.onNodeWithText("Adjust balance").performScrollTo().performClick()
 
         assertThat(done).containsExactly("shop" to true, TransactionType.EXPENSE to "84.30", "adjust").inOrder()
     }
@@ -128,6 +128,7 @@ class CompareContentTest {
 
         rule.onNodeWithText("Everything here is compared.").assertExists()
         rule.onNodeWithText("Mark all").assertDoesNotExist()
+        rule.onNodeWithText("Transactions").assertDoesNotExist()
         inList(hasText("Show what was compared before")).performClick()
 
         assertThat(done).containsExactly("earlier" to true)
@@ -140,7 +141,7 @@ class CompareContentTest {
 
         rule.onNodeWithText("••• less than what you marked").assertExists()
         // What is typed stays
-        rule.onNodeWithText("2,453.60", substring = true).assertExists()
+        rule.onNodeWithText("2,364.50", substring = true).assertExists()
         rule.onNodeWithContentDescription("Show amounts").performClick()
 
         assertThat(done).containsExactly("hidden" to false)

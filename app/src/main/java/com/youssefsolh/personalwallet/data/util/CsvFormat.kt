@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.util
 
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -24,6 +25,7 @@ object CsvFormat {
     private const val DETAILED_HEADER =
         "Date,Time,Type,Amount,Currency,Category,Category Color,Description,Wallet,Transaction ID"
     private const val NO_CATEGORY = "Uncategorized"
+    private const val TRANSFER_FEE = "Transfer fee"
     private const val MAX_NAME_IN_FILE_NAME = 40
 
     fun write(
@@ -41,6 +43,7 @@ object CsvFormat {
         rows.forEach { row ->
             val transaction = row.transaction
             val moment = Date(transaction.timestamp)
+            val description = transaction.description.ifEmpty { if (transaction.isTransferFee) TRANSFER_FEE else "" }
             val fields = if (detailed) {
                 listOf(
                     date.format(moment),
@@ -50,7 +53,7 @@ object CsvFormat {
                     text(walletCurrency),
                     text(row.category?.name ?: NO_CATEGORY),
                     text(row.category?.color.orEmpty()),
-                    text(transaction.description),
+                    text(description),
                     text(walletName),
                     text(transaction.id)
                 )
@@ -60,7 +63,7 @@ object CsvFormat {
                     transaction.type.name,
                     signedAmount(row),
                     text(row.category?.name ?: NO_CATEGORY),
-                    text(transaction.description),
+                    text(description),
                     text(walletName)
                 )
             }

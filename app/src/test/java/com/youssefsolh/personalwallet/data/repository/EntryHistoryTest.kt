@@ -70,7 +70,9 @@ class EntryHistoryTest {
             transaction("3", "To savings", 1, type = TRANSFER, category = SystemCategories.TRANSFER),
             transaction("4", "Sam", 1, category = SystemCategories.DEBT_LENT),
             transaction("5", "", 1, category = SystemCategories.ADJUSTMENT_EXPENSE),
-            transaction("6", "Mistake", 1).copy(isDeleted = true)
+            transaction("6", "Mistake", 1).copy(isDeleted = true),
+            // The fee of the transfer
+            transaction("8", "", 1, amount = "0.50").copy(relatedTransactionId = "3")
         ).forEach { transactions.insertTransaction(it) }
         database.transactionDao().insertTransaction(transaction("7", "Someone else's", 0).toEntity("sam"))
 

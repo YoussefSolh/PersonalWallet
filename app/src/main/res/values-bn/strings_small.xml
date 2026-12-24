@@ -28,11 +28,16 @@
     <string name="compare_tick">টিক দিন</string>
     <string name="compare_untick">টিক সরান</string>
     <string name="compare_add_missing">বাদ পড়াটি যোগ করুন</string>
-    <string name="compare_adjust">ব্যালেন্স সমন্বয় করুন: %1$s</string>
+    <string name="compare_adjust">ব্যালেন্স সমন্বয় করুন</string>
     <string name="compare_adjusted">ব্যালেন্স সমন্বয় করা হয়েছে: %1$s</string>
     <string name="compare_save_failed">এটি সেভ করা যায়নি। কিছুই বদলায়নি।</string>
     <string name="cd_compare_tick">সেখানে পাওয়া গেছে: %1$s, %2$s</string>
     <string name="compare_fact">ব্যাংক বা নগদের সঙ্গে মেলানো</string>
     <string name="compare_found">পাওয়া গেছে</string>
     <string name="cd_compare_found">মেলানো হয়েছে</string>
+    <string name="fee_add">ফি যোগ করুন</string>
+    <string name="fee_label">ফি</string>
+    <string name="fee_hint">পরিমাণের বাইরে %1$s থেকে যাবে, আর খরচ হিসেবে ধরা হবে।</string>
+    <string name="fee_title">ট্রান্সফার ফি</string>
+    <string name="fee_edit">ট্রান্সফার এডিট করুন</string>
 </resources>

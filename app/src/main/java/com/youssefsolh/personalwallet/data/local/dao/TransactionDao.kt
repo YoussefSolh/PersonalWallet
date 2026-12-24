@@ -55,6 +55,10 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND relatedTransactionId = :settlementId AND isDebt = 1 AND isDeleted = 0 LIMIT 1")
     suspend fun findDebtSettledBy(userId: String, settlementId: String): TransactionEntity?
 
+    /** An expense that names a transfer is its fee. What settles a debt names it as well, but is a transfer. */
+    @Query("SELECT * FROM transactions WHERE userId = :userId AND relatedTransactionId = :transferId AND type = 'EXPENSE' AND isDeleted = 0 LIMIT 1")
+    suspend fun findFeeOf(userId: String, transferId: String): TransactionEntity?
+
     @Query("UPDATE transactions SET userId = :toUserId WHERE userId IN (:fromUserIds)")
     suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int
 
@@ -76,6 +80,9 @@ interface TransactionDao {
     /** Of every owner: rows that were marked as deleted before [deletedBefore]. */
     @Query("DELETE FROM transactions WHERE isDeleted = 1 AND updatedAt < :deletedBefore")
     suspend fun deleteForGood(deletedBefore: Long): Int
+
+    @Query("DELETE FROM transactions WHERE userId = :userId AND isDeleted = 1 AND id IN (:ids)")
+    suspend fun removeDeleted(ids: List<String>, userId: String)
 
     @Query("DELETE FROM transactions WHERE userId = :userId")
     suspend fun deleteAllTransactionsForUser(userId: String)

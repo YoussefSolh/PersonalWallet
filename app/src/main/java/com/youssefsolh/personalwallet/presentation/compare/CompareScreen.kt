@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.compare
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
@@ -57,6 +59,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.Comparison
 import com.youssefsolh.personalwallet.domain.usecase.TickedBalance
@@ -85,7 +88,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
-import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import java.math.BigDecimal
 
@@ -223,15 +225,10 @@ private fun LazyListScope.entries(
     actions: CompareActions,
     openTransaction: OpenTransaction
 ) {
-    item(key = "open") { OpenHeading(canTickAll = ticked.openCount > 0, onTickAll = actions.onTickAll) }
     if (state.days.isEmpty()) {
-        item(key = "nothing") {
-            Text(
-                text = stringResource(R.string.compare_nothing_open),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        item(key = "nothing") { Text(stringResource(R.string.compare_nothing_open), Modifier.padding(16.dp)) }
+    } else {
+        item(key = "heading") { ListHeading(canTickAll = ticked.openCount > 0, onTickAll = actions.onTickAll) }
     }
     state.days.forEach { day ->
         // Without its total: not all of the day may be in the list
@@ -271,7 +268,7 @@ private fun LazyListScope.entries(
 }
 
 @Composable
-private fun OpenHeading(canTickAll: Boolean, onTickAll: () -> Unit) {
+private fun ListHeading(canTickAll: Boolean, onTickAll: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -279,7 +276,7 @@ private fun OpenHeading(canTickAll: Boolean, onTickAll: () -> Unit) {
             .padding(start = 16.dp, end = 4.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SectionHeading(stringResource(R.string.compare_open_title), Modifier.weight(1f))
+        SectionHeading(stringResource(R.string.wallet_transactions), Modifier.weight(1f))
         if (canTickAll) TextButton(onClick = onTickAll) { Text(stringResource(R.string.compare_tick_all)) }
     }
 }
@@ -301,8 +298,11 @@ private fun CompareRow(row: ListedTransaction, onTick: (Boolean) -> Unit, onOpen
 }
 
 /** What the comparison comes to so far, and what can be done about it. It stays below the list, whatever is ticked there. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Outcome(ticked: TickedBalance, state: CompareUiState, actions: CompareActions) {
+    // Together with the keyboard there is room for one sentence
+    val isTyping = WindowInsets.isImeVisible
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Box(
             modifier = Modifier
@@ -314,7 +314,7 @@ private fun Outcome(ticked: TickedBalance, state: CompareUiState, actions: Compa
                 modifier = Modifier
                     .widthIn(max = MAX_LINE_WIDTH)
                     .fillMaxWidth()
-                    // With large text it must leave some of the list
+                    // With large text it has to leave some of the list
                     .heightIn(max = 300.dp)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -324,6 +324,7 @@ private fun Outcome(ticked: TickedBalance, state: CompareUiState, actions: Compa
                 when {
                     state.comparison == null -> Quiet(ticked)
                     state.comparison == Comparison.Match -> Match(ticked.openCount)
+                    isTyping && difference != null -> Said(differenceText(difference, ticked.wallet.unit))
                     state.comparison == Comparison.SameBalance -> {
                         Said(stringResource(R.string.compare_same))
                         Button(onClick = actions.onTickAll) { Text(stringResource(R.string.compare_tick_all)) }
@@ -372,36 +373,37 @@ private fun Match(openCount: Int) {
 
 @Composable
 private fun Missing(difference: BigDecimal, ticked: TickedBalance, state: CompareUiState, actions: CompareActions) {
-    val unit = ticked.wallet.unit
-    val isMore = difference.signum() > 0
-    Said(stringResource(if (isMore) R.string.compare_more else R.string.compare_less, formatMoney(difference.abs(), unit)))
+    Said(differenceText(difference, ticked.wallet.unit))
     Quiet(ticked)
     if (ticked.openCount > 0) OpenCount(ticked.openCount)
     state.suspect?.let { Suspect(it, actions.onTick) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FilledTonalButton(
             onClick = {
-                val type = if (isMore) TransactionType.INCOME else TransactionType.EXPENSE
-                actions.onAddMissing(type, MoneyFormatter.plain(difference.abs(), unit.decimals))
+                val type = if (difference.signum() > 0) TransactionType.INCOME else TransactionType.EXPENSE
+                actions.onAddMissing(type, MoneyFormatter.plain(difference.abs(), ticked.wallet.unit.decimals))
             }
         ) { Text(stringResource(R.string.compare_add_missing)) }
-        OutlinedButton(onClick = actions.onAdjust, enabled = !state.isSaving) {
-            Text(stringResource(R.string.compare_adjust, formatSignedMoney(difference, unit, incoming = isMore)))
-        }
+        OutlinedButton(onClick = actions.onAdjust, enabled = !state.isSaving) { Text(stringResource(R.string.compare_adjust)) }
     }
 }
+
+@Composable
+private fun differenceText(difference: BigDecimal, unit: MoneyUnit): String =
+    stringResource(if (difference.signum() > 0) R.string.compare_more else R.string.compare_less, formatMoney(difference.abs(), unit))
 
 /** An entry that is just as much as the difference. More often than not that is the one. */
 @Composable
 private fun Suspect(row: ListedTransaction, onTick: (transactionId: String, isFound: Boolean) -> Unit) {
     val isTicked = row.item.transaction.isChecked
-    Column {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(
                 if (isTicked) R.string.compare_suspect_ticked else R.string.compare_suspect_open,
                 transactionTitle(row.item),
                 formatDate(row.item.transaction.timestamp)
             ),
+            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium
         )
         TextButton(onClick = { onTick(row.id, !isTicked) }) {

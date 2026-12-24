@@ -107,6 +107,22 @@ class TransactionQueryTest {
     }
 
     @Test
+    fun `what was deleted is only found when it is asked for`() = runBlocking {
+        insertAll()
+        listOf("early" to 5L, "late" to 7L).forEach { (id, deletedAt) ->
+            transactions.insertTransaction(all.first().copy(id = id, isDeleted = true, updatedAt = deletedAt))
+        }
+        assertThat(transactions.search(TransactionFilter()).first()).hasSize(all.size)
+        // Among them the one that all these tests have, deleted at 1_010
+        assertThat(transactions.search(TransactionFilter(deletedSince = 7)).first().map { it.id }).containsExactly("late", "deleted")
+        assertThat(transactions.search(TransactionFilter(deletedSince = 8)).first().map { it.id }).containsExactly("deleted")
+
+        transactions.removeDeleted(listOf("late", "lunch"))
+        assertThat(transactions.search(TransactionFilter(deletedSince = 0)).first().map { it.id }).containsExactly("early", "deleted")
+        assertThat(transactions.search(TransactionFilter()).first().map { it.id }).contains("lunch")
+    }
+
+    @Test
     fun `a limit counts what was found, the newest first`() = runBlocking {
         insertAll()
         val expenses = TransactionFilter(type = TransactionType.EXPENSE)

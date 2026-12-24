@@ -6,7 +6,10 @@ import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
 
-/** Reads the few columns of earlier transactions that suggestions are made of. */
+/**
+ * Reads the few columns of earlier transactions that suggestions are made of. The fee of a transfer,
+ * which names that, is entered with it and not by itself.
+ */
 @Dao
 interface EntryHistoryDao {
 
@@ -16,6 +19,7 @@ interface EntryHistoryDao {
         FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
+        AND relatedTransactionId IS NULL
         AND categoryId NOT IN (:notCategories)
         ORDER BY timestamp DESC
         LIMIT :limit

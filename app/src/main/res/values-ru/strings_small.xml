@@ -5,7 +5,7 @@
     <string name="amount_hidden">скрыто</string>
     <string name="compare_title">Сверить с банком</string>
     <string name="compare_message">Введите баланс, который показывает банк, или пересчитайте наличные. Затем отметьте каждую операцию, которую там найдёте.</string>
-    <string name="compare_bank_label">Баланс в банке или сумма наличных</string>
+    <string name="compare_bank_label">Баланс в банке или наличные</string>
     <string name="compare_open_title">Ещё не сверено</string>
     <string name="compare_tick_all">Отметить все</string>
     <string name="compare_all_ticked">Все операции отмечены</string>
@@ -30,11 +30,16 @@
     <string name="compare_tick">Отметить</string>
     <string name="compare_untick">Снять отметку</string>
     <string name="compare_add_missing">Добавить недостающее</string>
-    <string name="compare_adjust">Скорректировать баланс: %1$s</string>
+    <string name="compare_adjust">Скорректировать баланс</string>
     <string name="compare_adjusted">Баланс скорректирован: %1$s</string>
     <string name="compare_save_failed">Не удалось сохранить. Ничего не изменилось.</string>
     <string name="cd_compare_tick">Найдено там: %1$s, %2$s</string>
     <string name="compare_fact">Сверка с банком или наличными</string>
     <string name="compare_found">Найдено</string>
     <string name="cd_compare_found">сверено</string>
+    <string name="fee_add">Добавить комиссию</string>
+    <string name="fee_label">Комиссия</string>
+    <string name="fee_hint">Платится из «%1$s» сверх суммы и считается расходом.</string>
+    <string name="fee_title">Комиссия за перевод</string>
+    <string name="fee_edit">Изменить перевод</string>
 </resources>

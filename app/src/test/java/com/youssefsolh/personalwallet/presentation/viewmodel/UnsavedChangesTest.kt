@@ -100,7 +100,7 @@ class UnsavedChangesTest {
     }
 
     private fun openTransfer(handle: SavedStateHandle) = TransferViewModel(
-        addTransactionUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) },
+        addTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
         getAllWalletsUseCase = getWallets,
         currencyRepository = currencies,
         savedState = handle
@@ -110,14 +110,16 @@ class UnsavedChangesTest {
     fun `the form for a transfer`() = check(
         open = ::openTransfer,
         hasChanges = { hasChanges },
-        held = { uiState.value.run { listOf(fromWallet, toWallet, amount, received, description, isDebt) } },
+        held = { uiState.value.run { listOf(fromWallet, toWallet, amount, received, fee, description, isDebt) } },
         change = {
             onAmountChanged("25")
+            onFeeChanged("1.50")
             onDescriptionChanged("For the trip")
             onDebtToggled(true)
         },
         takeBack = {
             onAmountChanged("")
+            onFeeChanged("")
             onDescriptionChanged("")
             onDebtToggled(false)
         },

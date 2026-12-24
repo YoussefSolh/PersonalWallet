@@ -5,7 +5,7 @@
     <string name="amount_hidden">छिपी हुई</string>
     <string name="compare_title">बैंक से मिलान करें</string>
     <string name="compare_message">वह बैलेंस लिखें जो आपका बैंक दिखाता है, या अपना नकद गिनें। फिर वहाँ मिलने वाले हर लेन-देन पर टिक लगाएँ।</string>
-    <string name="compare_bank_label">बैंक का बैलेंस या गिना हुआ नकद</string>
+    <string name="compare_bank_label">बैंक बैलेंस या गिना हुआ नकद</string>
     <string name="compare_open_title">अभी मिलान नहीं हुआ</string>
     <string name="compare_tick_all">सभी पर टिक लगाएँ</string>
     <string name="compare_all_ticked">सभी लेन-देन पर टिक लगा दिया गया</string>
@@ -28,11 +28,16 @@
     <string name="compare_tick">टिक लगाएँ</string>
     <string name="compare_untick">टिक हटाएँ</string>
     <string name="compare_add_missing">छूटा हुआ जोड़ें</string>
-    <string name="compare_adjust">बैलेंस सुधारें: %1$s</string>
+    <string name="compare_adjust">बैलेंस सुधारें</string>
     <string name="compare_adjusted">बैलेंस सुधारा गया: %1$s</string>
     <string name="compare_save_failed">यह सेव नहीं हो सका। कुछ भी नहीं बदला।</string>
     <string name="cd_compare_tick">वहाँ मिला: %1$s, %2$s</string>
     <string name="compare_fact">बैंक या नकद से मिलान</string>
     <string name="compare_found">मिल गया</string>
     <string name="cd_compare_found">मिलान हो चुका</string>
+    <string name="fee_add">शुल्क जोड़ें</string>
+    <string name="fee_label">शुल्क</string>
+    <string name="fee_hint">यह रकम के अलावा %1$s से जाता है और खर्च में गिना जाता है।</string>
+    <string name="fee_title">ट्रांसफ़र शुल्क</string>
+    <string name="fee_edit">ट्रांसफ़र में बदलाव करें</string>
 </resources>

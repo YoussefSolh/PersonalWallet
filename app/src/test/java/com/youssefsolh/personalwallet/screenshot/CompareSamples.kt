@@ -22,14 +22,14 @@ object CompareSamples {
     val start = stateOf(ticked = emptySet())
 
     /** All but one are ticked, and that one is what the bank does not have yet. */
-    val difference = stateOf(ticked = days.ids() - "shop").copy(bank = "2453.60").let { state ->
+    val difference = stateOf(ticked = days.ids() - "shop").copy(bank = "2364.50").let { state ->
         state.copy(suspect = state.rows.first { it.id == "shop" })
     }
 
     /** What was found has to be entered or booked. */
-    val missing = stateOf(ticked = days.ids()).copy(bank = "2360.00")
+    val missing = stateOf(ticked = days.ids()).copy(bank = "2360.00") // $4.50 were spent and not written down
 
-    val match = stateOf(ticked = days.ids() - "shop").copy(bank = "2537.90")
+    val match = stateOf(ticked = days.ids() - "shop").copy(bank = "2448.80")
 
     /** Both balances are the same from the start. */
     val same = start.copy(bank = start.ticked!!.withAll.toPlainString())

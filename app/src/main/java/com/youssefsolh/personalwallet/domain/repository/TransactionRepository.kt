@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.repository
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
@@ -21,11 +22,15 @@ interface TransactionRepository {
     suspend fun updateTransaction(transaction: Transaction)
 
     /** Ticks these transactions as found at the bank, or takes the tick away. Nothing else about them changes. */
-    suspend fun setChecked(ids: Collection<String>, isChecked: Boolean) = ids.forEach { id ->
-        getTransactionById(id)?.let { updateTransaction(it.copy(isChecked = isChecked, updatedAt = System.currentTimeMillis())) }
-    }
+    suspend fun setChecked(ids: Collection<String>, isChecked: Boolean)
+
+    /** The fee of this transfer, see [isTransferFee]. Null when it has none, or that was deleted. */
+    suspend fun findFeeOf(transferId: String): Transaction?
 
     suspend fun deleteTransaction(id: String)
+
+    /** Removes transactions that were deleted before, so that nothing can bring them back. */
+    suspend fun removeDeleted(ids: Collection<String>)
     suspend fun getDebtTransactions(): Flow<List<Transaction>>
     suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String)
 

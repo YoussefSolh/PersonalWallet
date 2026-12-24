@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
+import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import com.youssefsolh.personalwallet.testutil.finish
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,11 +41,12 @@ class CompareViewModelTest {
     private val room = RoomWallet()
     private val savedEntries = SavedEntries()
     private val opened = mutableListOf<CompareViewModel>()
-    private val clock by lazy { time.at("2026-03-15T14:00") }
+    private var clock = 0L
 
     @Before
     fun setUp() = runBlocking {
         Dispatchers.setMain(UnconfinedTestDispatcher())
+        clock = time.at("2026-03-15T14:00")
         room.setUp()
         save(expense("shop", "30.00", from = "bank", time = clock - 1))
         save(expense("rent", "600.00", from = "bank", time = clock - 2))
@@ -121,9 +123,8 @@ class CompareViewModelTest {
         assertThat(viewModel.waitFor { it.suspect != null }.suspect!!.id).isEqualTo("rent")
 
         viewModel.tick("rent", isFound = true)
-        val after = viewModel.waitFor { it.comparison == Comparison.Match }
+        val after = viewModel.waitFor { it.comparison == Comparison.Match && it.ticked!!.openCount == 1 }
         assertThat(after.difference).isNull()
-        assertThat(after.ticked!!.openCount).isEqualTo(1)
         viewModel.waitFor { it.suspect == null }
     }
 
@@ -189,11 +190,12 @@ class CompareViewModelTest {
         before.tick("shop", isFound = true)
         before.waitFor { it.rows.first().item.transaction.isChecked }
 
-        clock.let { now -> open(saved).also { it.now = { now + 60_000 } } }.let { after ->
-            val state = after.waitFor { !it.isLoading }
-            assertThat(state.bank).isEqualTo("990")
-            assertThat(state.ids()).containsExactly("shop", "rent").inOrder()
-        }
+        // Hours later
+        clock = System.currentTimeMillis() + 10_000_000
+        val after = open(saved.afterProcessDeath()).waitFor { !it.isLoading }
+        assertThat(after.bank).isEqualTo("990")
+        // It goes on from when it was opened first: what was ticked then is still in sight
+        assertThat(after.ids()).containsExactly("shop", "rent").inOrder()
     }
 
     @Test

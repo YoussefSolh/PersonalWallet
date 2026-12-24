@@ -27,11 +27,16 @@
     <string name="compare_tick">勾选</string>
     <string name="compare_untick">取消勾选</string>
     <string name="compare_add_missing">补记缺少的交易</string>
-    <string name="compare_adjust">调整余额：%1$s</string>
+    <string name="compare_adjust">调整余额</string>
     <string name="compare_adjusted">余额已调整：%1$s</string>
     <string name="compare_save_failed">无法保存。没有任何更改。</string>
     <string name="cd_compare_tick">已在那里找到：%1$s，%2$s</string>
     <string name="compare_fact">与银行或现金核对</string>
     <string name="compare_found">已找到</string>
     <string name="cd_compare_found">已核对</string>
+    <string name="fee_add">添加手续费</string>
+    <string name="fee_label">手续费</string>
+    <string name="fee_hint">从“%1$s”额外支付，计为支出。</string>
+    <string name="fee_title">转账手续费</string>
+    <string name="fee_edit">编辑转账</string>
 </resources>

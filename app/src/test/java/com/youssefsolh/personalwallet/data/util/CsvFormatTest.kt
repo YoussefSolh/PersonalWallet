@@ -99,6 +99,14 @@ class CsvFormatTest {
     }
 
     @Test
+    fun `the fee of a transfer is named, because it has no description`() {
+        val fee = row(description = "").let { it.copy(transaction = it.transaction.copy(relatedTransactionId = "tx0")) }
+        assertThat(csv(listOf(fee))[1]).endsWith(",Transfer fee,Everyday")
+        assertThat(csv(listOf(fee), detailed = true)[1]).contains(",Transfer fee,Everyday,")
+        assertThat(csv(listOf(row(description = "")))[1]).endsWith(",,Everyday")
+    }
+
+    @Test
     fun `a transaction without a category is exported as uncategorized`() {
         assertThat(csv(listOf(row(category = null)))[1]).contains(",Uncategorized,")
     }

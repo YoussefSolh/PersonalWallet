@@ -5,7 +5,7 @@
     <string name="amount_hidden">مخفي</string>
     <string name="compare_title">المقارنة مع البنك</string>
     <string name="compare_message">أدخل الرصيد الذي يعرضه بنكك، أو عُدّ نقودك. ثم ضع علامة على كل معاملة تجدها هناك.</string>
-    <string name="compare_bank_label">الرصيد في البنك أو النقد المعدود</string>
+    <string name="compare_bank_label">رصيد البنك أو النقد المعدود</string>
     <string name="compare_open_title">لم تُقارَن بعد</string>
     <string name="compare_tick_all">وضع علامة على الكل</string>
     <string name="compare_all_ticked">وُضعت علامة على كل المعاملات</string>
@@ -32,11 +32,16 @@
     <string name="compare_tick">وضع علامة</string>
     <string name="compare_untick">إزالة العلامة</string>
     <string name="compare_add_missing">إضافة الناقص</string>
-    <string name="compare_adjust">تعديل الرصيد: %1$s</string>
+    <string name="compare_adjust">تعديل الرصيد</string>
     <string name="compare_adjusted">عُدّل الرصيد: %1$s</string>
     <string name="compare_save_failed">تعذّر الحفظ. لم يتغيّر شيء.</string>
     <string name="cd_compare_tick">موجودة هناك: %1$s، %2$s</string>
     <string name="compare_fact">المقارنة مع البنك أو النقد</string>
     <string name="compare_found">موجودة</string>
     <string name="cd_compare_found">تمت مقارنتها</string>
+    <string name="fee_add">إضافة رسوم</string>
+    <string name="fee_label">الرسوم</string>
+    <string name="fee_hint">تُدفع من %1$s إضافةً إلى المبلغ، وتُحتسب مصروفًا.</string>
+    <string name="fee_title">رسوم التحويل</string>
+    <string name="fee_edit">تعديل التحويل</string>
 </resources>

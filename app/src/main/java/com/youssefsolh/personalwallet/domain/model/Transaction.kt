@@ -53,8 +53,16 @@ val Transaction.userDescription: String
     }.trim()
 
 /**
- * Whether the form can start as a copy of this transaction. Not when it belongs to a debt or
- * the app booked it itself to correct a balance: those are made in other places.
+ * The fee of a transfer: an expense that names the transfer in [Transaction.relatedTransactionId].
+ * A debt between two wallets and what settles it name each other there as well, but both of those
+ * are transfers themselves.
+ */
+val Transaction.isTransferFee: Boolean get() = type == TransactionType.EXPENSE && relatedTransactionId != null
+
+/**
+ * Whether the form can start as a copy of this transaction. Not when it belongs to a debt or to a
+ * transfer, or the app booked it itself to correct a balance: those are made in other places.
  */
 val Transaction.canBeRepeated: Boolean
-    get() = !isDebt && (categoryId !in SystemCategories.ids || categoryId in SystemCategories.plainTransferIds)
+    get() = !isDebt && !isTransferFee &&
+        (categoryId !in SystemCategories.ids || categoryId in SystemCategories.plainTransferIds)

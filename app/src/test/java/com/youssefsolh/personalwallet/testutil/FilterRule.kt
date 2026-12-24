@@ -13,4 +13,5 @@ fun TransactionFilter.matches(transaction: Transaction): Boolean =
         transaction.timestamp in (start ?: Long.MIN_VALUE)..(end ?: Long.MAX_VALUE) &&
         (!onlyInReports || transaction.categoryId !in SystemCategories.notInReports) &&
         (isChecked == null || transaction.isChecked == isChecked) &&
-        (!transaction.isChecked || transaction.updatedAt >= (uncheckedSince ?: Long.MIN_VALUE))
+        (!transaction.isChecked || transaction.updatedAt >= (uncheckedSince ?: Long.MIN_VALUE)) &&
+        transaction.updatedAt >= (deletedSince ?: Long.MIN_VALUE)

@@ -7,12 +7,14 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import javax.inject.Inject
 
-/** Brings a deleted transaction back, with its effect on the balances and on the debt it settled. */
+/** Brings a deleted transaction back, with its fee, and with its effect on the balances and on the debt it settled. */
 class UndoDeleteTransactionUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val balanceUpdater: WalletBalanceUpdater,
     private val transactionRunner: TransactionRunner
 ) {
+    private val fees = TransferFees(transactionRepository, balanceUpdater)
+
     suspend operator fun invoke(deletion: DeletedTransaction): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val transaction = deletion.transaction
@@ -30,6 +32,7 @@ class UndoDeleteTransactionUseCase @Inject constructor(
             )
             balanceUpdater.apply(transaction)
             deletion.reopenedDebtId?.let { transactionRepository.settleDebt(it, transaction.id) }
+            deletion.fee?.let { fees.putBack(it) }
         }
     }
 }

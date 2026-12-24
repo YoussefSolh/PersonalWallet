@@ -27,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.fee.FeeField
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -48,6 +49,7 @@ class TransferActions(
     val onToSelected: (Wallet) -> Unit = {},
     val onAmountChanged: (String) -> Unit = {},
     val onReceivedChanged: (String) -> Unit = {},
+    val onFeeChanged: (String) -> Unit = {},
     val onDescriptionChanged: (String) -> Unit = {},
     val onDebtToggled: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
@@ -73,6 +75,7 @@ fun TransferScreen(
             onToSelected = viewModel::onToWalletSelected,
             onAmountChanged = viewModel::onAmountChanged,
             onReceivedChanged = viewModel::onReceivedChanged,
+            onFeeChanged = viewModel::onFeeChanged,
             onDescriptionChanged = viewModel::onDescriptionChanged,
             onDebtToggled = viewModel::onDebtToggled,
             onSave = viewModel::save,
@@ -167,6 +170,8 @@ private fun TransferForm(state: TransferUiState, actions: TransferActions) {
                 }
             )
         }
+
+        FeeField(state.fee, actions.onFeeChanged, wallet = from, error = state.feeError)
 
         FormTextField(
             value = state.description,

@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 
 @StringRes
@@ -100,6 +101,7 @@ fun transactionTitle(row: TransactionWithCategory): String {
     val transaction = row.transaction
     val description = transaction.userDescription
     return when {
+        description.isEmpty() && transaction.isTransferFee -> stringResource(R.string.fee_title)
         description.isEmpty() -> categoryDisplayName(transaction.categoryId, row.category?.name)
         transaction.categoryId == SystemCategories.SETTLEMENT ->
             stringResource(R.string.transaction_settlement_of, description)

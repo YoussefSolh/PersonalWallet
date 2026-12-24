@@ -19,5 +19,7 @@ data class TransactionFilter(
     /** Whether it was found at the bank, see [Transaction.isChecked]. */
     val isChecked: Boolean? = null,
     /** What is not ticked, and what was ticked or changed since this moment. */
-    val uncheckedSince: Long? = null
+    val uncheckedSince: Long? = null,
+    /** Set to find not what there is, but what was deleted at this moment or later. */
+    val deletedSince: Long? = null
 )

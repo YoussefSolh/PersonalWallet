@@ -20,7 +20,7 @@ internal class TransactionQuery(private val userId: String, private val filter: 
     fun amounts(): SupportSQLiteQuery = build(AMOUNT_COLUMNS, end = "")
 
     private fun build(columns: String, end: String): SupportSQLiteQuery {
-        val conditions = mutableListOf("userId = ?", "isDeleted = 0")
+        val conditions = mutableListOf("userId = ?", if (filter.deletedSince == null) "isDeleted = 0" else "isDeleted = 1")
         val arguments = mutableListOf<Any>(userId)
         fun add(condition: String, vararg values: Any) {
             conditions += condition
@@ -35,6 +35,8 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         }
         filter.start?.let { add("timestamp >= ?", it) }
         filter.end?.let { add("timestamp <= ?", it) }
+        // Nothing changes a deleted transaction, so its last change is when it was deleted
+        filter.deletedSince?.let { add("updatedAt >= ?", it) }
         filter.isChecked?.let { add("isChecked = ?", if (it) 1L else 0L) }
         filter.uncheckedSince?.let { add("(isChecked = 0 OR updatedAt >= ?)", it) }
         if (filter.text.isNotEmpty()) {

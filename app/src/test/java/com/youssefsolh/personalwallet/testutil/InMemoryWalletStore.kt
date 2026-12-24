@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
@@ -99,7 +100,10 @@ class InMemoryWalletStore {
         override suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>> =
             flowOf(active().filter { it.fromWalletId == walletId || it.toWalletId == walletId })
         override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> =
-            flowOf(active().filter(filter::matches).sortedByDescending { it.timestamp }.take(limit ?: Int.MAX_VALUE))
+            flowOf(
+                (if (filter.deletedSince == null) active() else transactions.values.filter { it.isDeleted })
+                    .filter(filter::matches).sortedByDescending { it.timestamp }.take(limit ?: Int.MAX_VALUE)
+            )
         override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> =
             flowOf(
                 active().filter(filter::matches).map {
@@ -114,6 +118,14 @@ class InMemoryWalletStore {
         override suspend fun deleteTransaction(id: String) {
             transactions[id]?.let { transactions[id] = it.copy(isDeleted = true) }
         }
+        override suspend fun removeDeleted(ids: Collection<String>) {
+            transactions.values.removeAll { it.isDeleted && it.id in ids }
+        }
+        override suspend fun setChecked(ids: Collection<String>, isChecked: Boolean) = ids.forEach { id ->
+            transactions[id]?.let { transactions[id] = it.copy(isChecked = isChecked) }
+        }
+        override suspend fun findFeeOf(transferId: String): Transaction? =
+            active().firstOrNull { it.isTransferFee && it.relatedTransactionId == transferId }
         override suspend fun getDebtTransactions(): Flow<List<Transaction>> =
             flowOf(active().filter { it.isDebt && !it.debtSettled })
         override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {

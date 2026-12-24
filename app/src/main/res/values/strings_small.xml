@@ -10,7 +10,7 @@
     <!-- Comparing a wallet with the balance at the bank or with counted cash. What the user finds there gets a mark -->
     <string name="compare_title">Compare with the bank</string>
     <string name="compare_message">Enter the balance your bank shows, or count your cash. Then mark every transaction you find there.</string>
-    <string name="compare_bank_label">Balance at the bank, or counted cash</string>
+    <string name="compare_bank_label">Bank balance or counted cash</string>
     <!-- The transactions without a mark, also as a filter of the list of a wallet -->
     <string name="compare_open_title">Not compared yet</string>
     <string name="compare_tick_all">Mark all</string>
@@ -37,8 +37,7 @@
     <string name="compare_tick">Mark it</string>
     <string name="compare_untick">Remove the mark</string>
     <string name="compare_add_missing">Add what is missing</string>
-    <!-- %1$s is an amount of money with its sign -->
-    <string name="compare_adjust">Adjust balance: %1$s</string>
+    <string name="compare_adjust">Adjust balance</string>
     <string name="compare_adjusted">Balance adjusted: %1$s</string>
     <string name="compare_save_failed">Couldn\'t save this. Nothing was changed.</string>
     <!-- For screen readers: the check box of a transaction and its amount -->
@@ -48,4 +47,15 @@
     <string name="compare_found">Found</string>
     <!-- For screen readers: the sign for a mark in the list of a wallet -->
     <string name="cd_compare_found">compared</string>
+
+    <!-- What a transfer cost. It is booked as an expense of its own -->
+    <!-- Opens a field in the form for a transfer -->
+    <string name="fee_add">Add a fee</string>
+    <string name="fee_label">Fee</string>
+    <!-- %1$s is the name of a wallet -->
+    <string name="fee_hint">Paid from %1$s on top of the amount. It counts as an expense.</string>
+    <!-- What the expense is called in lists -->
+    <string name="fee_title">Transfer fee</string>
+    <!-- In the details of a fee, which is changed together with its transfer -->
+    <string name="fee_edit">Edit transfer</string>
 </resources>
