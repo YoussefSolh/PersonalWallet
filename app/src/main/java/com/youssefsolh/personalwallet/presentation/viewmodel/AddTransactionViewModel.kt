@@ -110,6 +110,7 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
     val hasChanges: Flow<Boolean> = form.hasChanges
+    val isUntouched: Flow<Boolean> = form.isUntouched
 
     private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
 

@@ -64,19 +64,24 @@ class FormMemoryTest {
         fun fill(vararg fields: Pair<String, String?>) = memory.filledIn { state.update { it.orEmpty() + fields } }
         fun type(vararg fields: Pair<String, String?>) = state.update { it.orEmpty() + fields }
         val hasChanges get() = runBlocking { memory.hasChanges.first() }
+        val isUntouched get() = runBlocking { memory.isUntouched.first() }
     }
 
     @Test
     fun `only what the user does is a change, and taking it back by hand is none`() {
         val form = Form(SavedStateHandle())
         assertThat(form.hasChanges).isFalse()
+        // It may still turn out to have something in it, from before Android closed the app
+        assertThat(form.isUntouched).isFalse()
         form.fill("name" to "", "currency" to null)
         assertThat(form.hasChanges).isFalse()
+        assertThat(form.isUntouched).isTrue()
 
         form.type("name" to "Holiday")
         // Read from the database a little later than the user began to type
         form.fill("currency" to "USD")
         assertThat(form.hasChanges).isTrue()
+        assertThat(form.isUntouched).isFalse()
         form.type("name" to "")
         assertThat(form.hasChanges).isFalse()
 

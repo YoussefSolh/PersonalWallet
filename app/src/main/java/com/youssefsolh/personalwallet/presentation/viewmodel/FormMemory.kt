@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 private const val FORM = "form"
@@ -42,11 +43,17 @@ internal class FormMemory<S>(
         savedState.keepTexts(AT_FIRST) { atFirst.value ?: lastAtFirst }
     }
 
-    /** Whether something would be lost if the form was closed now. */
-    val hasChanges: Flow<Boolean> = combine(state, atFirst) { now, first ->
+    /** Null while there is no form yet. */
+    private val differs: Flow<Boolean?> = combine(state, atFirst) { now, first ->
         val fields = fieldsOf(now)
-        fields != null && first != null && fields.any { (name, value) -> name !in notes && first[name] != value }
-    }.distinctUntilChanged()
+        if (fields == null || first == null) null else fields.any { (name, value) -> name !in notes && first[name] != value }
+    }
+
+    /** Whether something would be lost if the form was closed now. */
+    val hasChanges: Flow<Boolean> = differs.map { it == true }.distinctUntilChanged()
+
+    /** Whether the form is there and nothing would be lost. Until it is loaded, there may be something from the last time. */
+    val isUntouched: Flow<Boolean> = differs.map { it == false }.distinctUntilChanged()
 
     /** Runs [change], in which the app fills in the form by itself. That is not a change by the user. */
     fun filledIn(change: () -> Unit) {

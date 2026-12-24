@@ -136,7 +136,7 @@ fun AddTransactionScreen(
             onNewCategoryUsed()
         }
     }
-    LaunchedEffect(hasChanges) { currentOnUntouchedChanged(!hasChanges) }
+    LaunchedEffect(viewModel) { viewModel.isUntouched.collect { currentOnUntouchedChanged(it) } }
     GoOnWhenSaved(state.isSaved, onNavigateBack)
 
     val actions = remember(viewModel) {
