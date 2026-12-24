@@ -4,20 +4,38 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.model.Budget
+import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
+import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.GoalLabel
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.goals.GoalFormViewModel
+import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyMode
+import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyViewModel
+import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
+import com.youssefsolh.personalwallet.presentation.planning.BillViewModel
+import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
@@ -261,4 +279,422 @@ class UnsavedChangesTest {
         takeBack = { onDescriptionChanged("Tickets") },
         save = { save() }
     )
+
+    // Wallets, categories and currencies
+
+    private fun openWallet(handle: SavedStateHandle, walletId: String?) = AddWalletViewModel(
+        createWalletUseCase = mockk { coEvery { this@mockk(any(), any(), any(), any()) } returns Unit },
+        getWalletByIdUseCase = mockk { coEvery { this@mockk("bank") } answers { storedBank } },
+        editWalletUseCase = mockk {
+            coEvery { hasTransactions(any()) } returns true
+            coEvery { this@mockk(any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        },
+        currencyRepository = currencies,
+        addCurrency = mockk(),
+        getOnlineRate = mockk(),
+        savedState = handle
+    ).apply { start(walletId) }
+
+    private var storedBank = bank
+
+    @Test
+    fun `the form for a new wallet`() = check(
+        open = { openWallet(it, walletId = null) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(name, balance, currencyCode, newCurrency, isInTotal) } },
+        change = {
+            onNameChanged("Holiday")
+            onBalanceChanged("20")
+            onCurrencyChosen(CurrencyCatalog.find("JPY")!!)
+            onRateChanged("150")
+            onInTotalChanged(false)
+        },
+        takeBack = {
+            onNameChanged("")
+            onBalanceChanged("")
+            onCurrencyAdded("USD")
+            onInTotalChanged(true)
+        },
+        save = {
+            onCurrencyAdded("USD")
+            save()
+        }
+    )
+
+    @Test
+    fun `the form for a wallet that exists`() = check(
+        open = { openWallet(it, walletId = "bank") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(name, balance, currencyCode, isInTotal) } },
+        change = { onNameChanged("Savings bank") },
+        takeBack = { onNameChanged("Bank") },
+        save = { save() }
+    )
+
+    @Test
+    fun `a balance that nobody has touched is the one of today after a break`() {
+        val handle = SavedStateHandle()
+        openWallet(handle, "bank").onNameChanged("Savings bank")
+        storedBank = bank.copy(balance = BigDecimal("1200"))
+        val back = openWallet(handle.afterProcessDeath(), "bank").uiState.value
+        assertThat(back.name).isEqualTo("Savings bank")
+        assertThat(back.balance).isEqualTo("1200.00")
+    }
+
+    private fun openCategory(handle: SavedStateHandle, categoryId: String?) = AddCategoryViewModel(
+        createCategoryUseCase = mockk(relaxed = true),
+        updateCategoryUseCase = mockk(relaxed = true),
+        getCategoryByIdUseCase = mockk { coEvery { this@mockk("hobbies") } returns food.copy(id = "hobbies", name = "Hobbies", isCustom = true) },
+        getCategoriesUseCase = getCategories,
+        savedState = handle
+    ).apply { start(categoryId, TransactionType.EXPENSE, initialName = "Climbing".takeIf { categoryId == null }.orEmpty()) }
+
+    @Test
+    fun `the form for a new category, which has the name that was searched for`() = check(
+        open = { openCategory(it, categoryId = null) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(name, icon, color, type, parentId) } },
+        change = {
+            onNameChanged("Climbing and shoes")
+            onColorChanged("#009688")
+            onParentChanged(food)
+        },
+        takeBack = {
+            onNameChanged("Climbing")
+            onColorChanged("#2196F3")
+            onParentChanged(null)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a category that exists`() = check(
+        open = { openCategory(it, categoryId = "hobbies") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(name, icon, color, type, parentId) } },
+        change = { onIconChanged("🎨") },
+        takeBack = { onIconChanged("x") },
+        save = { save() }
+    )
+
+    private val euro = Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.92"), isManualRate = true)
+
+    private fun openCurrency(handle: SavedStateHandle, code: String? = null, isOwn: Boolean = false): AddCurrencyViewModel {
+        val repository: CurrencyRepository = mockk(relaxed = true) {
+            every { getAllCurrencies() } returns flowOf(listOf(usd, euro))
+            coEvery { getCurrencyByCode("EUR") } returns euro
+        }
+        return AddCurrencyViewModel(repository, mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) }, mockk(), handle)
+            .apply { start(code, isOwn) }
+    }
+
+    private fun AddCurrencyUiState.fields() = listOf(isChoosing, code, name, symbol, decimals, rate, isUpdatedOnline)
+
+    @Test
+    fun `the form for a currency from the list of all`() = check(
+        open = { handle -> openCurrency(handle).apply { if (uiState.value.isChoosing) onCurrencyChosen(CurrencyCatalog.find("KWD")!!) } },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = {
+            onSymbolChanged("KD.")
+            onDecimalsChanged(2)
+        },
+        takeBack = {
+            onSymbolChanged(CurrencyCatalog.find("KWD")!!.symbol)
+            onDecimalsChanged(3)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a currency of the user's own`() = check(
+        open = { openCurrency(it, isOwn = true) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = {
+            onCodeChanged("pts")
+            onNameChanged("Points")
+            onSymbolChanged("pt")
+        },
+        takeBack = {
+            onCodeChanged("")
+            onNameChanged("")
+            onSymbolChanged("")
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a currency that exists`() = check(
+        open = { openCurrency(it, code = "EUR") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = { onRateChanged("0.95") },
+        takeBack = { onRateChanged("0.92") },
+        save = { save() }
+    )
+
+    /** Back from the form leads to the list of all currencies, and there is nothing to lose. */
+    @Test
+    fun `while a currency is being chosen nothing is asked`() {
+        val form = openCurrency(SavedStateHandle())
+        assertThat(runBlocking { form.hasChanges.first() }).isFalse()
+        form.onCurrencyChosen(CurrencyCatalog.find("KWD")!!)
+        form.onSymbolChanged("KD.")
+        form.chooseAgain()
+        assertThat(runBlocking { form.hasChanges.first() }).isFalse()
+        form.onCurrencyChosen(CurrencyCatalog.find("JPY")!!)
+        assertThat(runBlocking { form.hasChanges.first() }).isFalse()
+    }
+
+    // Planning and goals
+
+    private fun openBudget(handle: SavedStateHandle, budgetId: String?): EditBudgetViewModel {
+        val budget = Budget(id = "b", categoryId = "food", amount = BigDecimal("300.00"), currency = "USD")
+        val status = BudgetStatus(
+            budget = budget, category = food, limit = budget.amount, spent = BigDecimal.ZERO, start = 0L, end = 1L, daysLeft = 1
+        )
+        val budgets = GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), if (budgetId == null) emptyList() else listOf(status))
+        return EditBudgetViewModel(
+            getBudgetStatus = mockk { coEvery { this@mockk(any()) } returns Result.success(budgets) },
+            getCategories = getCategories,
+            getPeriods = GetPeriodsUseCase(FakePeriodSettings()),
+            saveBudget = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
+            budgetRepository = mockk(relaxed = true),
+            savedState = handle
+        ).apply { start(budgetId) }
+    }
+
+    @Test
+    fun `the form for a new budget`() = check(
+        open = { openBudget(it, budgetId = null) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(isForAllSpending, amount, period, carriesOver) } },
+        change = {
+            onForAllSelected(true)
+            onAmountChanged("150")
+            onPeriodSelected(BudgetPeriod.WEEK)
+            onCarriesOverChanged(true)
+        },
+        takeBack = {
+            onForAllSelected(false)
+            onAmountChanged("")
+            onPeriodSelected(BudgetPeriod.MONTH)
+            onCarriesOverChanged(false)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a budget that exists`() = check(
+        open = { openBudget(it, budgetId = "b") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(category, amount, period, carriesOver) } },
+        change = { onAmountChanged("350") },
+        takeBack = { onAmountChanged("300.00") },
+        save = { save() }
+    )
+
+    private val goals = GoalTestData().apply {
+        everyday("cash", "100")
+        everyday("bank", "1000")
+        goal("Trip", saved = "200", target = "1200")
+    }
+
+    private fun openGoal(handle: SavedStateHandle, goalId: String?) = GoalFormViewModel(
+        goals.store.walletRepository, goals.store.transactionRepository, goals.store.currencyRepository, goals.goals, goals.addCurrency,
+        mockk(), handle
+    ).apply { start(goalId) }
+
+    @Test
+    fun `the form for a new goal`() = check(
+        open = { openGoal(it, goalId = null) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(symbol, name, target, currencyCode, date, alreadySaved) } },
+        change = {
+            onSymbolChosen("🚲")
+            onNameChanged("Bicycle")
+            onTargetChanged("800")
+            onDatePicked(4_000_000_000_000L)
+        },
+        takeBack = {
+            onSymbolChosen(GoalLabel.DEFAULT_SYMBOL)
+            onNameChanged("")
+            onTargetChanged("")
+            onDatePicked(null)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a goal that exists`() = check(
+        open = { openGoal(it, goalId = "Trip") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(symbol, name, target, currencyCode, date, alreadySaved) } },
+        change = { onTargetChanged("1500") },
+        takeBack = { onTargetChanged("1200.00") },
+        save = { save() }
+    )
+
+    private fun openMoney(handle: SavedStateHandle, mode: GoalMoneyMode) = GoalMoneyViewModel(
+        goals.observe, goals.store.walletRepository, goals.store.transactionRepository, goals.store.currencyRepository, goals.goals,
+        goals.saveRecurring, goals.addDue, handle
+    ).apply { start("Trip", mode) }
+
+    @Test
+    fun `the form that takes money out of a goal`() = check(
+        open = { openMoney(it, GoalMoneyMode.TAKE_OUT) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.run { listOf(wallet?.id, transfer.receivedInput, frequency) } },
+        change = { onWalletSelected(goals.store.wallets.getValue("bank")) },
+        takeBack = { onWalletSelected(goals.store.wallets.getValue("cash")) },
+        save = {
+            onAmountChanged("50")
+            save()
+        }
+    )
+
+    /** The amount is a suggestion of the app until the user types another one. */
+    @Test
+    fun `an amount that was typed for a goal comes back, a suggested one asks nothing`() {
+        goals.goal("Trip", saved = "200", target = "1200", date = System.currentTimeMillis() + 200 * GoalTestData.DAY)
+        val handle = SavedStateHandle()
+        val form = openMoney(handle, GoalMoneyMode.PUT_ASIDE)
+        assertThat(form.uiState.value.transfer.amount).isNotEmpty()
+        assertThat(runBlocking { form.hasChanges.first() }).isFalse()
+
+        form.onAmountChanged("75")
+        val back = openMoney(handle.afterProcessDeath(), GoalMoneyMode.PUT_ASIDE)
+        assertThat(back.uiState.value.transfer.amount).isEqualTo("75")
+        assertThat(back.uiState.value.isSuggested).isFalse()
+        assertThat(runBlocking { back.hasChanges.first() }).isTrue()
+    }
+
+    private fun openBill(handle: SavedStateHandle): BillViewModel {
+        val rules: RecurringTransactionRepository = mockk { coEvery { getById("r") } answers { storedRule } }
+        return BillViewModel(
+            recurringRepository = rules,
+            categoryRepository = mockk { coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food)) },
+            walletRepository = mockk { coEvery { getAllWallets() } returns flowOf(listOf(cash, bank)) },
+            answerBill = mockk { coEvery { add(any(), any(), any(), any(), any()) } returns Result.success(true) },
+            reminderNotifier = mockk(relaxed = true),
+            savedState = handle
+        ).apply { start("r") }
+    }
+
+    @Test
+    fun `the page of a bill`() {
+        storedRule = rent.copy(asksFirst = true)
+        check(
+            open = ::openBill,
+            hasChanges = { hasChanges },
+            held = { uiState.value.run { listOf(amount, date) } },
+            change = { onAmountChanged("512.40") },
+            takeBack = { onAmountChanged("500.00") },
+            save = { add() }
+        )
+    }
+
+    @Test
+    fun `what was typed for a bill is not put on the next one`() {
+        storedRule = rent.copy(asksFirst = true)
+        val handle = SavedStateHandle()
+        openBill(handle).onAmountChanged("512.40")
+        // Answered in its notification while the app was closed
+        storedRule = storedRule.copy(nextIndex = 1)
+        val next = openBill(handle.afterProcessDeath())
+        assertThat(next.uiState.value.amount).isEqualTo("500.00")
+        assertThat(runBlocking { next.hasChanges.first() }).isFalse()
+    }
+
+    // Transactions
+
+    private val lunch = Transaction(
+        id = "tx", amount = BigDecimal("12.50"), type = TransactionType.EXPENSE, description = "Lunch", categoryId = "food",
+        fromWalletId = "bank", toWalletId = null, timestamp = 1_000L
+    )
+
+    private fun openEntry(handle: SavedStateHandle, transactionId: String? = null, repeatId: String? = null) = AddTransactionViewModel(
+        addTransactionUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) },
+        getCategoriesUseCase = getCategories,
+        getAllWalletsUseCase = getWallets,
+        getTransactionByIdUseCase = mockk { coEvery { this@mockk(any()) } returns lunch },
+        updateTransactionUseCase = mockk { coEvery { this@mockk(any(), any()) } returns Result.success(Unit) },
+        getCategoryByIdUseCase = mockk { coEvery { evenIfDeleted(any()) } returns food },
+        getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
+        findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        savedEntries = SavedEntries(),
+        savedState = handle
+    ).apply { start(transactionId = transactionId, repeatId = repeatId) }
+
+    private fun AddTransactionUiState.fields() = listOf(type, amount, description, categoryId, sourceWallet, destinationWallet)
+
+    @Test
+    fun `the form for a new transaction`() = check(
+        open = { openEntry(it) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = {
+            onAmountChanged("4.20")
+            onDescriptionChanged("Tea")
+            onWalletSelected(bank)
+        },
+        takeBack = {
+            onAmountChanged("")
+            onDescriptionChanged("")
+            onWalletSelected(cash)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a transaction that exists`() = check(
+        open = { openEntry(it, transactionId = "tx") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() + uiState.value.timestamp },
+        change = { onAmountChanged("13") },
+        takeBack = { onAmountChanged("12.50") },
+        save = { save() }
+    )
+
+    @Test
+    fun `the form for a copy of a transaction`() = check(
+        open = { openEntry(it, repeatId = "tx") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = { onDescriptionChanged("Lunch with Sam") },
+        takeBack = { onDescriptionChanged("Lunch") },
+        save = { save() }
+    )
+
+    @Test
+    fun `photos of a new transaction would be lost, those of a stored one are safe`() {
+        val new = openEntry(SavedStateHandle())
+        new.onHasPhotosChanged(true)
+        assertThat(runBlocking { new.hasChanges.first() }).isTrue()
+
+        val stored = openEntry(SavedStateHandle(), transactionId = "tx")
+        stored.onHasPhotosChanged(true)
+        assertThat(runBlocking { stored.hasChanges.first() }).isFalse()
+    }
+
+    /** The camera takes the place of the app, which is when Android likes to close it. The photo is for this very form. */
+    @Test
+    fun `a form without anything on it keeps its id`() {
+        val handle = SavedStateHandle()
+        val form = openEntry(handle)
+        val back = openEntry(handle.afterProcessDeath())
+        assertThat(back.uiState.value.recordId).isEqualTo(form.uiState.value.recordId)
+        assertThat(runBlocking { back.hasChanges.first() }).isFalse()
+    }
+
+    @Test
+    fun `what 'Repeat' has made of a stored transaction is new, and asked about`() {
+        val handle = SavedStateHandle()
+        openEntry(handle, transactionId = "tx").repeat()
+        val back = openEntry(handle.afterProcessDeath(), transactionId = "tx")
+        assertThat(back.uiState.value.isEditMode).isFalse()
+        assertThat(back.uiState.value.amount).isEqualTo("12.50")
+        assertThat(runBlocking { back.hasChanges.first() }).isTrue()
+    }
 }
