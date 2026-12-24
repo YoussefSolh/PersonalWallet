@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -60,6 +61,7 @@ class StartupViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     private val autoBackupScheduler: AutoBackupScheduler,
     private val csvExporter: CsvExporter,
+    private val checkData: CheckDataUseCase,
     private val choreSignal: ChoreSignal,
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val databaseOpener: DatabaseOpener
@@ -120,8 +122,8 @@ class StartupViewModel @Inject constructor(
 
     /**
      * Small chores each time the app comes to the front and right after signing in or out. For
-     * whoever is signed in: adding recurring transactions that are due and, if the user wants
-     * it, the daily rates. Always: clearing away data and files that are no longer needed,
+     * whoever is signed in: adding recurring transactions that are due, the monthly check of the
+     * data and, if the user wants it, the daily rates. Always: clearing away data and files that are no longer needed,
      * because their owner may never sign in here again. A failure is logged and tried again
      * next time.
      */
@@ -135,6 +137,8 @@ class StartupViewModel @Inject constructor(
             .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
 
         if (!isSignedIn) return
+        checkData(now)
+            .onFailure { Log.w(TAG, "Checking the data failed", it) }
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }
             .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.local
 
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.util.Log
 import androidx.room.withTransaction
 import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
@@ -12,21 +13,29 @@ import javax.inject.Singleton
 class RoomDataMaintenance @Inject constructor(private val database: WalletDatabase) : DataMaintenance {
 
     override suspend fun tidyUp(now: Long): Boolean {
+        if (!isSound()) {
+            // Writing to it could do more harm
+            Log.e(TAG, "The database file is damaged")
+            return false
+        }
         database.withTransaction {
             database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
             database.attachmentDao().deleteWithoutRecord()
         }
-        return withContext(Dispatchers.IO) {
-            val db = database.openHelper.writableDatabase
-            val report = db.query("PRAGMA quick_check").use { if (it.moveToFirst()) it.getString(0) else null }
-            val isSound = report.equals("ok", ignoreCase = true)
-            if (isSound) {
-                // A query only runs when its first row is asked for, also when it has none
-                db.query("PRAGMA optimize").use { it.moveToFirst() }
-            } else {
-                Log.e(TAG, "The database file is damaged")
-            }
-            isSound
+        // A query only runs when its first row is asked for, also when it has none
+        withContext(Dispatchers.IO) { database.openHelper.writableDatabase.query("PRAGMA optimize").use { it.moveToFirst() } }
+        return true
+    }
+
+    private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val report = database.openHelper.writableDatabase.query("PRAGMA quick_check")
+                .use { if (it.moveToFirst()) it.getString(0) else null }
+            report.equals("ok", ignoreCase = true)
+        } catch (e: SQLiteDatabaseCorruptException) {
+            // Too damaged to even be looked through
+            Log.e(TAG, "Checking the database file failed", e)
+            false
         }
     }
 
