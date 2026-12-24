@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -8,7 +9,6 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.balanceAdjustment
-import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -59,6 +59,7 @@ sealed interface Comparison {
 class CompareBalanceUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val transactionRepository: TransactionRepository,
+    private val listTransactions: ListTransactionsUseCase,
     private val sumTransactions: SumTransactionsUseCase,
     private val addTransactionUseCase: AddTransactionUseCase,
     private val transactionRunner: TransactionRunner
@@ -105,11 +106,15 @@ class CompareBalanceUseCase @Inject constructor(
      * The newest entry of the last weeks that is just as much as the [difference]. Either it is not
      * ticked but at the bank, or it is ticked and not there yet: a transfer can take days to arrive.
      */
-    suspend fun findSuspect(walletId: String, difference: BigDecimal, now: Long): Transaction? {
-        val start = LocalDays.start(LocalDays.number(now) - DAYS_TO_SEARCH)
-        return transactionRepository.search(TransactionFilter(walletId = walletId, start = start)).first().firstOrNull { entry ->
-            val change = listOf(entry).changesByWallet()[walletId] ?: BigDecimal.ZERO
-            (if (entry.isChecked) change.negate() else change).compareTo(difference) == 0
+    suspend fun findSuspect(walletId: String, difference: BigDecimal, now: Long): ListedTransaction? {
+        val today = LocalDays.number(now)
+        val lately = TransactionFilter(
+            walletId = walletId, start = LocalDays.start(today - DAYS_TO_SEARCH), end = LocalDays.end(today)
+        )
+        return listTransactions(lately).first().rows.firstOrNull { row ->
+            // A tick more would bring it nearer by the amount, a tick less by the opposite
+            val isPlus = row.item.isIncoming != row.item.transaction.isChecked
+            (if (isPlus) row.item.amountInWallet else row.item.amountInWallet.negate()).compareTo(difference) == 0
         }
     }
 

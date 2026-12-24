@@ -58,6 +58,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionSums
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.compare.UncheckedFilter
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
@@ -195,6 +196,9 @@ private fun ActiveFilters(state: TransactionSearchState, onFiltersChanged: (List
                 onFiltersChanged(filters.copy(categoryId = null, withoutSubcategories = false))
             }
         }
+        if (filters.onlyUnchecked) {
+            FilterChip(stringResource(R.string.compare_open_title)) { onFiltersChanged(filters.copy(onlyUnchecked = false)) }
+        }
     }
 }
 
@@ -326,6 +330,8 @@ fun FilterSheetContent(
                 noneLabel = stringResource(R.string.filter_all_wallets),
                 onNoneSelected = { onFiltersChanged(filters.copy(walletId = null)) }
             )
+        } else {
+            UncheckedFilter(filters.onlyUnchecked) { onFiltersChanged(filters.copy(onlyUnchecked = it)) }
         }
         val chosen = filters.categoryId
         // Transfers have none to choose from

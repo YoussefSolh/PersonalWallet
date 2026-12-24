@@ -3,4 +3,37 @@
     <string name="amounts_hide">Ocultar valores</string>
     <string name="amounts_show">Mostrar valores</string>
     <string name="amount_hidden">oculto</string>
+    <string name="compare_title">Comparar com o banco</string>
+    <string name="compare_message">Digite o saldo que o banco mostra ou conte o dinheiro. Depois marque cada transação que você encontrar lá.</string>
+    <string name="compare_bank_label">Saldo no banco ou dinheiro contado</string>
+    <string name="compare_open_title">Ainda não comparadas</string>
+    <string name="compare_tick_all">Marcar todas</string>
+    <string name="compare_all_ticked">Todas as transações foram marcadas</string>
+    <string name="compare_nothing_open">Aqui tudo já foi comparado.</string>
+    <string name="compare_show_earlier">Mostrar o que já foi comparado</string>
+    <string name="compare_hide_earlier">Ocultar o que já foi comparado</string>
+    <string name="compare_transfer_note">Uma transferência tem uma só marca para as duas carteiras. Quando você a encontra de um lado, ela conta também do outro.</string>
+    <string name="compare_ticked_sum">Saldo inicial e transações marcadas: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="one">%1$d transação sem marca</item>
+        <item quantity="many">%1$d de transações sem marca</item>
+        <item quantity="other">%1$d transações sem marca</item>
+    </plurals>
+    <string name="compare_match">Está certo</string>
+    <string name="compare_same">Os dois saldos são iguais. Marque todas as transações para concluir.</string>
+    <string name="compare_begin">Marque as transações que encontrar lá. Assim você vê o que falta.</string>
+    <string name="compare_more">%1$s a mais do que o marcado</string>
+    <string name="compare_less">%1$s a menos do que o marcado</string>
+    <string name="compare_suspect_open">“%1$s”, de %2$s, tem exatamente este valor e não está marcada.</string>
+    <string name="compare_suspect_ticked">“%1$s”, de %2$s, tem exatamente este valor e está marcada. Ela já aparece mesmo lá?</string>
+    <string name="compare_tick">Marcar</string>
+    <string name="compare_untick">Tirar a marca</string>
+    <string name="compare_add_missing">Adicionar o que falta</string>
+    <string name="compare_adjust">Ajustar saldo: %1$s</string>
+    <string name="compare_adjusted">Saldo ajustado: %1$s</string>
+    <string name="compare_save_failed">Não foi possível salvar. Nada foi alterado.</string>
+    <string name="cd_compare_tick">Encontrada lá: %1$s, %2$s</string>
+    <string name="compare_fact">Comparação com o banco ou o dinheiro</string>
+    <string name="compare_found">Encontrada</string>
+    <string name="cd_compare_found">comparada</string>
 </resources>

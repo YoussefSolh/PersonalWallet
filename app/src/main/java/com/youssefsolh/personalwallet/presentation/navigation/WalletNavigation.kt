@@ -58,6 +58,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
+import com.youssefsolh.personalwallet.presentation.compare.compareScreens
 import com.youssefsolh.personalwallet.presentation.entry.AppShortcutsEffect
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
@@ -398,6 +400,7 @@ private fun WalletNavHost(
                 onNavigateToAddTransaction = { walletId -> navController.from(entry) { navigate(AddTransactionRoute(walletId)) } },
                 onNavigateToTransfer = { walletId -> navController.from(entry) { navigate(TransferRoute(walletId)) } },
                 onNavigateToEditWallet = { walletId -> navController.from(entry) { navigate(EditWalletRoute(walletId)) } },
+                onNavigateToCompare = { walletId -> navController.from(entry) { navigate(CompareRoute(walletId)) } },
                 onNavigateToEditTransaction = { walletId, transactionId ->
                     navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
                 },
@@ -427,6 +430,8 @@ private fun WalletNavHost(
                 onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
             )
         }
+
+        compareScreens(navController)
 
         entryScreens(navController)
 

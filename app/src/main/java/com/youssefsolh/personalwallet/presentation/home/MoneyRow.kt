@@ -51,8 +51,8 @@ fun MoneyRow(
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     /** Something small below the amount. */
     note: String? = null,
-    /** A small sign behind the title. */
-    mark: ImageVector? = null,
+    /** Small signs behind the title. */
+    marks: List<ImageVector> = emptyList(),
     leading: (@Composable () -> Unit)? = null
 ) {
     val isLarge = isTextLarge()
@@ -81,7 +81,7 @@ fun MoneyRow(
                         maxLines = if (isLarge) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (mark != null) {
+                    marks.forEach { mark ->
                         Icon(
                             imageVector = mark,
                             contentDescription = null,

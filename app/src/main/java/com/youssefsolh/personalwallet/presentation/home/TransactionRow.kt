@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +56,7 @@ fun LazyListScope.transactionDays(
 }
 
 @Composable
-private fun DayHeader(day: TransactionDay, unit: MoneyUnit, today: Long) {
+fun DayHeader(day: TransactionDay, unit: MoneyUnit, today: Long) {
     val date = dayLabel(day.start, today)
     val total = day.total?.let { formatChange(it, unit) }
     val description = if (total == null) date else stringResource(R.string.cd_day_total, date, total)
@@ -90,11 +91,16 @@ private fun DayHeader(day: TransactionDay, unit: MoneyUnit, today: Long) {
 fun TransactionRow(
     row: ListedTransaction,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     showWallet: Boolean = true,
     /** Its date, where it is not below the heading of a day. */
-    date: String? = null
+    date: String? = null,
+    /** False where a check box stands in front of the line: then that says whether it is ticked. */
+    showPicture: Boolean = true
 ) {
     val item = row.item
+    // A tick is about the wallet the user has compared with the bank
+    val showTick = item.transaction.isChecked && !showWallet && showPicture
     val title = transactionTitle(item)
     val where = whereItBelongs(row, showWallet)
     val separator = stringResource(R.string.list_separator)
@@ -106,14 +112,20 @@ fun TransactionRow(
             stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), unsignedAmountText(row)),
             where.takeIf { it.isNotEmpty() }?.joinToString(separator),
             date,
-            stringResource(R.string.cd_transaction_with_photo).takeIf { row.hasPhoto }
+            stringResource(R.string.cd_transaction_with_photo).takeIf { row.hasPhoto },
+            stringResource(R.string.cd_compare_found).takeIf { showTick }
         ).joinToString(separator),
         onClick = onClick,
+        modifier = modifier,
         subtitle = where.joinToString(" · "),
         amountColor = amountColor(row),
         note = date ?: arrivedText(row),
-        mark = Icons.Default.AttachFile.takeIf { row.hasPhoto },
-        leading = { CategoryAvatar(icon = item.category?.icon ?: "💰", colorHex = item.category?.color, size = 36.dp) }
+        marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),
+        leading = if (showPicture) {
+            { CategoryAvatar(icon = item.category?.icon ?: "💰", colorHex = item.category?.color, size = 36.dp) }
+        } else {
+            null
+        }
     )
 }
 

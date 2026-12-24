@@ -95,7 +95,8 @@ class AddTransactionActions(
 
 /**
  * Adds a transaction: an empty one, for [type] and the wallet it was opened from, or a copy of
- * [repeatId]. With a [transactionId] it edits that one. [photos] shows the pictures of the record with that id.
+ * [repeatId]. With a [transactionId] it edits that one. [foundAmount] is one the bank has and the wallet has not.
+ * [photos] shows the pictures of the record with that id.
  */
 @Composable
 fun AddTransactionScreen(
@@ -106,6 +107,7 @@ fun AddTransactionScreen(
     type: TransactionType? = null,
     repeatId: String? = null,
     transactionId: String? = null,
+    foundAmount: String? = null,
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
     onUntouchedChanged: (Boolean) -> Unit = {},
@@ -118,7 +120,7 @@ fun AddTransactionScreen(
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     val currentOnUntouchedChanged by rememberUpdatedState(onUntouchedChanged)
 
-    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId) }
+    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId, foundAmount) }
     LaunchedEffect(newCategoryId) {
         if (newCategoryId != null) {
             viewModel.onCategoryCreated(newCategoryId)

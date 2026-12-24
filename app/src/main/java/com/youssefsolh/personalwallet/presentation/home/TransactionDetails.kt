@@ -230,6 +230,7 @@ private fun Facts(row: ListedTransaction) {
                 stringResource(if (transaction.debtSettled) R.string.debt_settled else R.string.debt_not_settled)
             )
         }
+        if (transaction.isChecked) Fact(stringResource(R.string.compare_fact), stringResource(R.string.compare_found))
     }
 }
 

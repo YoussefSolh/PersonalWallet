@@ -33,7 +33,8 @@ fun NavGraphBuilder.entryScreens(navController: NavHostController) {
             entry = entry,
             walletId = route.walletId,
             type = route.type?.let { TransactionType.valueOf(it) },
-            repeatId = route.repeatId
+            repeatId = route.repeatId,
+            foundAmount = route.foundAmount
         )
     }
 
@@ -77,7 +78,8 @@ private fun TransactionForm(
     walletId: String? = null,
     type: TransactionType? = null,
     repeatId: String? = null,
-    transactionId: String? = null
+    transactionId: String? = null,
+    foundAmount: String? = null
 ) {
     val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
     AddTransactionScreen(
@@ -85,6 +87,7 @@ private fun TransactionForm(
         type = type,
         repeatId = repeatId,
         transactionId = transactionId,
+        foundAmount = foundAmount,
         onNavigateBack = { navController.from(entry) { popBackStack() } },
         onNavigateToAddCategory = { ofType, name -> navController.from(entry) { navigate(AddCategoryRoute(ofType.name, name)) } },
         onNavigateToAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } },

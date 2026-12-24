@@ -46,7 +46,7 @@ class TransactionQueryTest {
         transaction("corrected", 60, TransactionType.INCOME, "", SystemCategories.ADJUSTMENT_INCOME, to = "cash"),
         transaction("coffee", 70, TransactionType.EXPENSE, "Кофе 100%_", "cafes", from = "cash"),
         transaction("odd", 80, TransactionType.EXPENSE, "a[l^]?*-🍕]", "odd", from = "bank")
-    )
+    ).map { it.copy(isChecked = it.id in setOf("lunch", "saved", "odd"), updatedAt = it.timestamp + 1_000) }
 
     private fun transaction(
         id: String, time: Long, type: TransactionType, description: String, category: String, from: String? = null, to: String? = null
@@ -84,7 +84,12 @@ class TransactionQueryTest {
             TransactionFilter(text = "[L^]?*-🍕"),
             TransactionFilter(text = "кОФЕ"),
             TransactionFilter(text = "é", textCategoryIds = setOf("cafes")),
-            TransactionFilter(text = "a", type = TransactionType.EXPENSE, walletId = "cash", start = 15, onlyInReports = false)
+            TransactionFilter(text = "a", type = TransactionType.EXPENSE, walletId = "cash", start = 15, onlyInReports = false),
+            TransactionFilter(isChecked = true),
+            TransactionFilter(isChecked = false, walletId = "cash"),
+            // What has been ticked since then, and all that is not
+            TransactionFilter(uncheckedSince = 1_040),
+            TransactionFilter(uncheckedSince = 1_041, walletId = "bank")
         )
         for (filter in filters) {
             val expected = all.filter(filter::matches).sortedByDescending { it.timestamp }.map { it.id }
@@ -97,6 +102,8 @@ class TransactionQueryTest {
         assertThat(transactions.search(TransactionFilter(text = "кОФЕ")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "[L^]?*-🍕")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "*")).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(uncheckedSince = 1_041)).first().map { it.id }).doesNotContain("saved")
+        assertThat(transactions.search(TransactionFilter(uncheckedSince = 1_040)).first().map { it.id }).contains("saved")
     }
 
     @Test

@@ -42,7 +42,12 @@ data class AddTransactionRoute(
     /** Name of the type to start with. */
     val type: String? = null,
     /** An entry to repeat: the form starts as a copy of it, dated today. */
-    val repeatId: String? = null
+    val repeatId: String? = null,
+    /**
+     * What the bank has and the wallet has not, as plain text such as "12.50". The form starts with
+     * this amount, and what is saved is ticked as found at the bank.
+     */
+    val foundAmount: String? = null
 )
 
 @Serializable
