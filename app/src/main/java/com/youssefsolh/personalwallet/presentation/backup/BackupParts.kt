@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.backup
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -43,13 +44,31 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /**
+ * Before Android 10 the system's picker hides the phone's own storage, and on a phone without a memory card it is
+ * empty then. It shows the storage to those who ask for it, by names that Android does not publish: the first one is
+ * that of Android 7, and the second one that of Android 8 and 9.
+ */
+private fun Intent.showPhoneStorage(): Intent =
+    putExtra("android.content.extra.SHOW_ADVANCED", true).putExtra("android.provider.extra.SHOW_ADVANCED", true)
+
+/** Lets the user choose a folder, see [showPhoneStorage]. */
+internal class ChooseFolder : ActivityResultContracts.OpenDocumentTree() {
+    override fun createIntent(context: Context, input: Uri?): Intent = super.createIntent(context, input).showPhoneStorage()
+}
+
+/** Lets the user choose a backup file, see [showPhoneStorage]. */
+internal class ChooseBackupFile : ActivityResultContracts.OpenDocument() {
+    override fun createIntent(context: Context, input: Array<String>): Intent = super.createIntent(context, input).showPhoneStorage()
+}
+
+/**
  * For choosing a folder in the system's picker. The result opens it, in the folder given if that is still there. The
  * user can then choose the same one again with a single tap. Some devices, such as those for a television, have no
  * picker; then [onNoPicker] is called.
  */
 @Composable
 internal fun rememberFolderPicker(onChosen: (Uri) -> Unit, onNoPicker: () -> Unit): (startIn: Uri?) -> Unit {
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> if (uri != null) onChosen(uri) }
+    val picker = rememberLauncherForActivityResult(ChooseFolder()) { uri -> if (uri != null) onChosen(uri) }
     return { startIn ->
         // The address of a folder that was chosen is not one that the picker can start in
         val start = startIn?.let { DocumentsContract.buildDocumentUriUsingTree(it, DocumentsContract.getTreeDocumentId(it)) }

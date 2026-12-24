@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.presentation.start
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,7 @@ import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.presentation.backup.BackupCard
 import com.youssefsolh.personalwallet.presentation.backup.BackupRow
 import com.youssefsolh.personalwallet.presentation.backup.ButtonLabel
+import com.youssefsolh.personalwallet.presentation.backup.ChooseBackupFile
 import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
 import com.youssefsolh.personalwallet.presentation.backup.FinishedRestore
 import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
@@ -100,9 +100,7 @@ fun RestoreScreen(
 
     val pickFolder = rememberFolderPicker(viewModel::openFolder, viewModel::onNoPicker)
     // Any type: some file apps do not know .json files and would grey them out
-    val openFile = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> if (uri != null) viewModel.restoreFile(uri) }
+    val openFile = rememberLauncherForActivityResult(ChooseBackupFile()) { uri -> if (uri != null) viewModel.restoreFile(uri) }
     GoogleScreenEffect(state.googleScreen, viewModel::onGoogleScreenOpened, viewModel::onGoogleAnswered)
 
     RestoreContent(

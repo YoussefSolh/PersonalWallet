@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.backup
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
@@ -219,6 +221,15 @@ class BackupScreensTest {
         backup = backup.copy(driveAccount = null)
         rule.onNodeWithText("Last backup: today, in the folder ${quoted("Documents")}.").performScrollTo()
         rule.onNodeWithText(hint).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the picker is asked to show the phone's own storage, which it hides on old versions of Android`() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        for (question in listOf(ChooseFolder().createIntent(context, null), ChooseBackupFile().createIntent(context, arrayOf("*/*")))) {
+            val asked = question.extras!!.keySet().filter { "SHOW_ADVANCED" in it && question.getBooleanExtra(it, false) }
+            assertThat(asked).containsExactly("android.content.extra.SHOW_ADVANCED", "android.provider.extra.SHOW_ADVANCED")
+        }
     }
 
     @Test
