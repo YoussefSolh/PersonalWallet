@@ -20,7 +20,9 @@ fun signingValue(key: String, env: String): String? =
 
 android {
     namespace = "com.youssefsolh.personalwallet"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.youssefsolh.personalwallet"
@@ -131,8 +133,7 @@ ksp {
 
 dependencies {
 
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -149,12 +150,11 @@ dependencies {
 
     // Room
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
     // SQLCipher for database encryption
     implementation(libs.sqlcipher.android)
-    implementation(libs.androidx.sqlite.ktx)
+    implementation(libs.androidx.sqlite)
 
     // Lifecycle & ViewModel
     implementation(libs.lifecycle.viewmodel.compose)
@@ -205,7 +205,6 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.androidx.test.core)
-    testImplementation(libs.androidx.espresso.core)
     testImplementation(libs.androidx.ui.test.junit4)
 
     androidTestImplementation(libs.androidx.junit)
@@ -213,7 +212,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.truth)
-    androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)
