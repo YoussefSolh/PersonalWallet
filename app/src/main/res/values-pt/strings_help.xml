@@ -20,7 +20,7 @@
     <string name="help_transfer_question">Como funcionam as transferências e as dívidas?</string>
     <string name="help_transfer_answer">Uma transferência move dinheiro entre duas carteiras suas, por isso não conta nem como receita nem como despesa. Se as carteiras têm moedas diferentes, você pode digitar o valor que realmente chegou. Uma dívida é dinheiro que você emprestou a alguém ou pegou emprestado de alguém. Você registra cada pagamento, e o app mostra quanto ainda falta.</string>
     <string name="help_export_question">Como tiro todos os meus dados do app?</string>
-    <string name="help_export_answer">“%1$s”, no menu de uma carteira, cria um arquivo que você pode abrir em uma planilha. Um arquivo de backup contém tudo de uma vez, inclusive orçamentos, dívidas e categorias. Quem consegue abrir esses arquivos consegue lê-los, por isso guarde-os em um lugar seguro.</string>
+    <string name="help_export_answer">“%2$s”, em %1$s, cria um só arquivo com uma tabela para cada coisa: transações, carteiras, orçamentos, dívidas e mais. Qualquer programa de planilhas pode abri-las. “%3$s”, no menu de uma carteira, faz o mesmo para uma só carteira. Para mudar de celular, use um backup, pois só ele pode ser restaurado. Quem tiver estes arquivos pode lê-los, por isso guarde-os em um lugar seguro.</string>
     <string name="help_delete_question">Como apago tudo?</string>
     <string name="help_delete_answer">Escolha “%2$s” em %1$s e digite a palavra que o app pedir. Isso remove tudo deste dispositivo e, se você quiser, também seus backups do Google Drive. Desinstalar o app também remove tudo deste dispositivo, mas não os backups e arquivos que você salvou em outro lugar. Só um backup traz de volta os dados apagados.</string>
     <string name="help_where_question">Onde estão meus dados e quem pode vê-los?</string>
@@ -41,6 +41,7 @@
         <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
         <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
         <item>Traga seu histórico de outro aplicativo ou do seu banco. Você vê tudo antes de ser adicionado.</item>
+        <item>Exportar tudo: todos os seus dados em um arquivo, em tabelas que abrem em qualquer programa de planilhas.</item>
         <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
         <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>
     </string-array>

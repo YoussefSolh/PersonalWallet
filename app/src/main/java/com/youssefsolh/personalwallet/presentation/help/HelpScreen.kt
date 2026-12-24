@@ -49,7 +49,10 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     LOCK(R.string.help_lock_question, R.string.help_lock_answer, R.string.settings_lock),
     CURRENCY(R.string.help_currency_question, R.string.help_currency_answer, R.string.settings_title, R.string.settings_currencies),
     TRANSFER(R.string.help_transfer_question, R.string.help_transfer_answer),
-    EXPORT(R.string.help_export_question, R.string.help_export_answer, R.string.wallet_menu_export),
+    EXPORT(
+        R.string.help_export_question, R.string.help_export_answer,
+        R.string.settings_title, R.string.settings_export, R.string.wallet_menu_export
+    ),
     DELETE(R.string.help_delete_question, R.string.help_delete_answer, R.string.settings_title, R.string.settings_delete_data),
     WHERE(R.string.help_where_question, R.string.help_where_answer)
 }
