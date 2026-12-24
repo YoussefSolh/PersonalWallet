@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.longuse.Books
+import com.youssefsolh.personalwallet.longuse.currenciesAsText
 import com.youssefsolh.personalwallet.longuse.withoutIds
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
 import kotlinx.coroutines.flow.first
@@ -40,33 +41,38 @@ class OldVersionsTest {
     private inner class OldDatabase(val number: Int, val name: String = "version_$number") {
         private val file = context.getDatabasePath(name)
         private val columns = mutableMapOf<String, List<String>>()
+        private lateinit var opened: SQLiteDatabase
 
         fun make(fill: OldDatabase.() -> Unit) {
             file.parentFile!!.mkdirs()
-            write {
-                // The first three versions had the tables of the fourth, and the very first knew no owners
-                for (table in tablesOf(maxOf(number, FIRST_WITH_SCHEMA))) {
-                    val tableName = table.getString("tableName")
-                    val fields = table.getJSONArray("fields").let { all -> List(all.length()) { all.getJSONObject(it).getString("columnName") } }
-                    columns[tableName] = fields.filterNot { number == 1 && it == "userId" }
-                    execSQL(table.getString("createSql").replace("\${TABLE_NAME}", tableName).let { if (number == 1) it.replace("`userId` TEXT NOT NULL, ", "") else it })
-                    val indices = table.optJSONArray("indices")
-                    for (i in 0 until (indices?.length() ?: 0)) execSQL(indices!!.getJSONObject(i).getString("createSql").replace("\${TABLE_NAME}", tableName))
-                }
+            SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
+                opened = database
+                database.beginTransaction()
+                makeTables()
+                fill()
+                database.version = number
+                database.setTransactionSuccessful()
+                database.endTransaction()
             }
-            fill()
-            write { version = number }
         }
 
-        private fun write(use: SQLiteDatabase.() -> Unit) = SQLiteDatabase.openOrCreateDatabase(file, null).use(use)
+        private fun makeTables() {
+            // The first three versions had the tables of the fourth, and the very first knew no owners
+            for (table in tablesOf(maxOf(number, FIRST_WITH_SCHEMA))) {
+                val tableName = table.getString("tableName")
+                val fields = table.getJSONArray("fields").let { all -> List(all.length()) { all.getJSONObject(it).getString("columnName") } }
+                columns[tableName] = fields.filterNot { number == 1 && it == "userId" }
+                val sql = table.getString("createSql").let { if (number == 1) it.replace("`userId` TEXT NOT NULL, ", "") else it }
+                val indices = table.optJSONArray("indices")?.let { all -> List(all.length()) { all.getJSONObject(it).getString("createSql") } }
+                (listOf(sql) + indices.orEmpty()).forEach { opened.execSQL(it.replace("\${TABLE_NAME}", tableName)) }
+            }
+        }
 
         /** Leaves out what this version had no place for yet. */
         fun insert(table: String, vararg values: Pair<String, Any?>) {
             val known = columns[table] ?: return
             val used = values.filter { (column, _) -> column in known }
-            write {
-                execSQL("INSERT INTO $table (${used.joinToString { it.first }}) VALUES (${used.joinToString { "?" }})", used.map { it.second }.toTypedArray())
-            }
+            opened.execSQL("INSERT INTO $table (${used.joinToString { it.first }}) VALUES (${used.joinToString { "?" }})", used.map { it.second }.toTypedArray())
         }
 
         fun wallet(id: String, balance: String, currency: String = "USD", name: String = id, owner: String = ME, isDeleted: Boolean = false) = insert(
@@ -107,8 +113,8 @@ class OldVersionsTest {
         }
 
         /** Every row as it was before the update, by table. */
-        fun rows(): Map<String, List<Map<String, String?>>> = columns.mapValues { (table, _) ->
-            SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
+        fun rows(): Map<String, List<Map<String, String?>>> = SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
+            columns.mapValues { (table, _) ->
                 database.rawQuery("SELECT * FROM $table", null).use { row ->
                     buildList { while (row.moveToNext()) add(row.columnNames.indices.associate { row.getColumnName(it) to row.getString(it) }) }
                 }
@@ -271,6 +277,41 @@ class OldVersionsTest {
             }
         }
     }
+
+    /** What the formats before this one had no place for. The first one is a file of its own in BackupFormatTest. */
+    @Test
+    fun `a file of an earlier format brings all that it knew`() = runBlocking {
+        val later = mapOf(
+            "wallets" to listOf("openingBalance", "currencyDecimals", "kind", "goalAmount", "goalDate", "isInTotal"),
+            "transactions" to listOf("importId", "isChecked"), "categories" to listOf("parentId"), "currencies" to listOf("decimals"),
+            "budgets" to listOf("period", "startDate", "carriesOver"), "recurring" to listOf("endDate", "asksFirst")
+        )
+        val lists = listOf("budgets", "recurring", "personDebts", "debtPayments")
+        // The app of the eighth database wrote the second format, that of the tenth the third
+        for ((version, format) in listOf(8 to "2", 10 to "3")) {
+            val old = OldDatabase(version).apply { make { aYear() } }
+            update(old).use { app ->
+                val backup = app.backups.createBackup().getOrThrow()
+                val file = JSONObject(BackupFormat.encode(backup)).put("version", format).apply {
+                    remove("attachments")
+                    if (format == "2") lists.forEach(::remove)
+                    for ((list, fields) in later) {
+                        val rows = optJSONArray(list) ?: continue
+                        for (i in 0 until rows.length()) fields.forEach(rows.getJSONObject(i)::remove)
+                    }
+                }
+                AppWithoutScreens(folder.newFolder(), "other_phone_$version").use { other ->
+                    other.backups.restoreBackup(BackupFormat.decode(file.toString())).getOrThrow()
+                    val arrived = other.backups.createBackup().getOrThrow()
+                    assertWithMessage("Format $format").that(arrived.withoutIds()).containsExactlyElementsIn(backup.withoutIds())
+                    assertWithMessage("Format $format").that(arrived.currenciesAsText()).containsExactlyElementsIn(backup.currenciesAsText())
+                    Books.of(other).requireSameSums(Books.of(app))
+                }
+            }
+        }
+    }
+
+    private fun Books.requireSameSums(other: Books) = assertThat(sum(entries)).isEqualTo(other.sum(other.entries))
 
     /** There was no limit for what could be typed. Such an amount has to be put right before a copy can be made. */
     @Test
