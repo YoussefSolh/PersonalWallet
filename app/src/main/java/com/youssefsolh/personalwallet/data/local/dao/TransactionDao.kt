@@ -55,13 +55,14 @@ interface TransactionDao {
     @Query("UPDATE transactions SET userId = :toUserId WHERE userId IN (:fromUserIds)")
     suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int
 
+    /** Only what a report needs: with all their columns, the transactions of some years take several times as long. */
     @Query("""
-        SELECT * FROM transactions
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
     """)
-    suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<TransactionEntity>
+    suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
     @Query("""
         SELECT * FROM transactions
@@ -85,3 +86,15 @@ interface TransactionDao {
     """)
     suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 }
+
+/** What is read of a transaction for a report. */
+data class ReportEntryRow(
+    val type: String,
+    val amount: String,
+    val categoryId: String,
+    val fromWalletId: String?,
+    val toWalletId: String?,
+    val timestamp: Long,
+    @ColumnInfo(name = "original_currency")
+    val originalCurrency: String
+)
