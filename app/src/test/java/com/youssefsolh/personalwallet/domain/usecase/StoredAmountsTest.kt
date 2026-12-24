@@ -142,6 +142,20 @@ class StoredAmountsTest {
     }
 
     @Test
+    fun `a new amount is not saved when only its worth in the default currency gets too large`() = runTest {
+        store.addCurrency("MID", "0.000000000001")
+        store.addWallet("mid", "0.00", "MID")
+        add(tx("a", TransactionType.EXPENSE, BigDecimal("0.01"), from = "mid")).getOrThrow()
+        val stored = store.transactions.getValue("a")
+
+        // The balance has room for it, the ten to the 27th dollars have not
+        assertTooLarge(update(stored, stored.copy(amount = most)))
+
+        assertThat(store.transactions.getValue("a")).isEqualTo(stored)
+        assertBalance("mid", BigDecimal("-0.01"))
+    }
+
+    @Test
     fun `from the lowest to the highest balance and back`() = runTest {
         editWallet("usd", "Bank", most, "USD").getOrThrow()
         editWallet("usd", "Bank", most.negate(), "USD").getOrThrow()
