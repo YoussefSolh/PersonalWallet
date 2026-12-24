@@ -125,7 +125,6 @@ class AuthRepositoryImpl @Inject constructor(
         id = userPreferences.getOrCreateGuestUserId(),
         email = "",
         displayName = null,
-        photoUrl = null,
         isGuest = true
     )
 }

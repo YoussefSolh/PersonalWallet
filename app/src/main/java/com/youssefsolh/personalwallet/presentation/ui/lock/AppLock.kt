@@ -50,7 +50,7 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * Leaving the app locks it again. Only when the app itself opened something else, such as
  * the Google sign-in screen, the share sheet or a file picker, there is time to come back:
- * [RELOCK_AFTER_MS], asked for with [expectReturn].
+ * [RELOCK_AFTER_MS], asked for with [expectReturn]. That is over once the app is in front again.
  */
 object AppLock {
     private const val AUTHENTICATORS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
@@ -85,6 +85,14 @@ object AppLock {
             _unlocked.value = false
         }
         leftAt = 0L
+        returnExpected = false
+    }
+
+    /**
+     * The app is in front, so whatever it had opened is closed again. A share sheet covers the app
+     * without hiding it: closing one shows only here, not in [onAppShown].
+     */
+    fun onAppInFront() {
         returnExpected = false
     }
 

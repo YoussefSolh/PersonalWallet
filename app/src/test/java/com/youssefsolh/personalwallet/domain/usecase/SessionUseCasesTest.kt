@@ -32,8 +32,8 @@ class SessionUseCasesTest {
         override suspend fun <T> runInTransaction(block: suspend () -> T): T = block()
     }
 
-    private val google = User(id = "google-1", email = "alex@example.com", displayName = "Alex", photoUrl = null)
-    private val guest = User(id = "guest_1", email = "", displayName = "Guest", photoUrl = null, isGuest = true)
+    private val google = User(id = "google-1", email = "alex@example.com", displayName = "Alex")
+    private val guest = User(id = "guest_1", email = "", displayName = "Guest", isGuest = true)
     private val currentUser = MutableStateFlow<User?>(google)
 
     private val claim = ClaimGuestDataUseCase(authRepository, userDataRepository, transactionRunner)
