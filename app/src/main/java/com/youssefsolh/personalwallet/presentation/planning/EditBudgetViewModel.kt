@@ -10,7 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeleteBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
@@ -23,6 +23,8 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.of
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -46,7 +48,8 @@ class EditBudgetViewModel @Inject constructor(
     private val getCategories: GetCategoriesUseCase,
     private val getPeriods: GetPeriodsUseCase,
     private val saveBudget: SaveBudgetUseCase,
-    private val budgetRepository: BudgetRepository,
+    private val deleteBudget: DeleteBudgetUseCase,
+    private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -181,7 +184,13 @@ class EditBudgetViewModel @Inject constructor(
         val state = _uiState.value
         val budget = state.existing ?: return
         if (state.isSaving || state.isDone) return
-        write(R.string.budget_delete_failed) { budgetRepository.deleteBudget(budget.id) }
+        write(R.string.budget_delete_failed) {
+            deleteBudget(budget).getOrThrow()
+            savedEntries.announce(
+                uiText(R.string.deleted_notice, budgetName(budget, state.category)),
+                Undo { deleteBudget.undo(budget).getOrDefault(false) }
+            )
+        }
     }
 
     private fun write(failure: Int, work: suspend () -> Unit) {

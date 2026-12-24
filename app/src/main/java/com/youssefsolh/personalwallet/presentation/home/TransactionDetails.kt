@@ -1,7 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.home
 
-import android.os.Build
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -49,6 +47,7 @@ import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 
@@ -120,7 +119,7 @@ fun TransactionDetailsHost(
             onDelete = {
                 open.close()
                 // It is gone at once and can be brought back, so there is no question before it
-                view.performHapticFeedback(deleteTick)
+                view.confirmTick()
                 actions.onDelete(row.item.transaction)
             },
             onOpenDebts = {
@@ -131,9 +130,6 @@ fun TransactionDetailsHost(
         )
     }
 }
-
-private val deleteTick: Int =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK
 
 /** Everything about one transaction, and what can be done with it. */
 @Composable

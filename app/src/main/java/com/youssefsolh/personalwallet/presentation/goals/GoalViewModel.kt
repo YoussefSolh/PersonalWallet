@@ -22,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.util.decimalsNeeded
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -50,7 +51,8 @@ class GoalViewModel @Inject constructor(
     private val listTransactions: ListTransactionsUseCase,
     private val recurringRepository: RecurringTransactionRepository,
     private val currencyRepository: CurrencyRepository,
-    private val goalUseCase: SavingsGoalUseCase
+    private val goalUseCase: SavingsGoalUseCase,
+    private val savedEntries: SavedEntries
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GoalUiState())
@@ -168,7 +170,10 @@ class GoalViewModel @Inject constructor(
             val arrived = (received as? MoneyParser.Result.Ok)?.value
             if (closing.isDeletion) {
                 goalUseCase.delete(goal.id, walletId, arrived).fold(
-                    onSuccess = { _uiState.update { it.copy(isBusy = false, isDeleted = true, closing = null) } },
+                    onSuccess = {
+                        savedEntries.announce(uiText(R.string.deleted_notice, goal.wallet.name))
+                        _uiState.update { it.copy(isBusy = false, isDeleted = true, closing = null) }
+                    },
                     onFailure = { fail(it, R.string.goal_delete_failed) }
                 )
             } else {

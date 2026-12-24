@@ -35,7 +35,6 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
-import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
@@ -102,7 +101,6 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var choosingCategory by rememberSaveable { mutableStateOf(false) }
     var choosingStart by rememberSaveable { mutableStateOf(false) }
-    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
 
     FormPage(
         title = stringResource(if (state.isEditMode) R.string.budget_edit else R.string.budget_add),
@@ -117,7 +115,7 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
         loadError = state.loadError,
         actions = {
             if (state.existing != null) {
-                IconButton(onClick = { confirmingDelete = true }) {
+                IconButton(onClick = actions.onDelete) {
                     Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
                 }
             }
@@ -155,19 +153,6 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
     }
     if (choosingStart) {
         DayPickerDialog(initial = state.startDate, onPicked = actions.onStartPicked, onDismiss = { choosingStart = false })
-    }
-    if (confirmingDelete) {
-        ConfirmDialog(
-            title = stringResource(R.string.budget_delete_title),
-            message = stringResource(R.string.budget_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                confirmingDelete = false
-                actions.onDelete()
-            },
-            onDismiss = { confirmingDelete = false }
-        )
     }
 }
 

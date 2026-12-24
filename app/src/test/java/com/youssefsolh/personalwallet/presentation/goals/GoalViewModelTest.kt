@@ -7,7 +7,10 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryNotice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -31,8 +34,9 @@ class GoalViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val data = GoalTestData()
     private val store = data.store
+    private val savedEntries = SavedEntries()
     private val viewModel = GoalViewModel(
-        data.observe, store.walletRepository, data.list, store.recurringRepository, store.currencyRepository, data.goals
+        data.observe, store.walletRepository, data.list, store.recurringRepository, store.currencyRepository, data.goals, savedEntries
     )
     private val state get() = viewModel.uiState.value
 
@@ -141,6 +145,7 @@ class GoalViewModelTest {
         advanceUntilIdle()
 
         assertThat(state.isDeleted).isTrue()
+        assertThat(savedEntries.notice.value).isEqualTo(SavedEntryNotice(uiText(R.string.deleted_notice, "Trip")))
         assertThat(data.balance("cash").compareTo(BigDecimal("840"))).isEqualTo(0)
         show()
         assertThat(state.loadError).isNull()

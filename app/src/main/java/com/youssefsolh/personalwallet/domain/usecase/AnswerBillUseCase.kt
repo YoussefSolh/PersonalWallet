@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.toTransaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -27,18 +28,22 @@ class AnswerBillUseCase @Inject constructor(
     /**
      * Adds the transaction, with the usual amount unless another [amount] is given, on the day the
      * bill was due unless another [date] is given. One that is paid early counts from today.
+     * [onAdded] is told the transaction.
      */
     suspend fun add(
         ruleId: String,
         index: Int,
         now: Long,
         amount: BigDecimal? = null,
-        date: Long? = null
+        date: Long? = null,
+        onAdded: (Transaction) -> Unit = {}
     ): Result<Boolean> = answer(ruleId, index, now) { rule ->
         if (listOfNotNull(rule.fromWalletId, rule.toWalletId).any { walletRepository.getWalletById(it) == null }) {
             throw DomainException(DomainError.WALLET_NOT_FOUND, "A wallet of this bill no longer exists")
         }
-        addTransactionUseCase(rule.toTransaction(now, amount ?: rule.amount, date ?: minOf(rule.nextDate, now))).getOrThrow()
+        val transaction = rule.toTransaction(now, amount ?: rule.amount, date ?: minOf(rule.nextDate, now))
+        addTransactionUseCase(transaction).getOrThrow()
+        onAdded(transaction)
     }
 
     suspend fun skip(ruleId: String, index: Int, now: Long): Result<Boolean> = answer(ruleId, index, now) { }

@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.ui.HoldStartScreen
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Centered spinner for a screen or list that is still loading. At the start of the app the start screen stays instead. */
 @Composable
@@ -263,8 +266,9 @@ val LocalFrameMessages = staticCompositionLocalOf<SnackbarHostState?> { null }
  * the snackbar has gone: when the phone is turned or the app is locked meanwhile, it comes
  * back, together with its button. A newer message takes its place at once.
  *
- * With an [actionLabel] the snackbar has a button, such as "Undo", that calls [onAction].
- * [actionKey] is what the button acts on; it tells two messages with the same text apart.
+ * With an [actionLabel] the snackbar has a button, such as "Undo", that calls [onAction], and stays
+ * long enough to reach it. [actionKey] is what the button acts on; it tells two messages with the
+ * same text apart.
  */
 @Composable
 fun SnackbarMessageEffect(
@@ -281,13 +285,22 @@ fun SnackbarMessageEffect(
         if (message == null) return@LaunchedEffect
         // Both are in the same place, and what the screen has to say is newer
         if (snackbarHostState !== frame) frame?.currentSnackbarData?.dismiss()
-        val result = snackbarHostState.showSnackbar(
-            message = message.asString(context),
-            actionLabel = actionLabel,
-            // With something to tap it stays longer than a plain message, but not for ever
-            duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short
-        )
+        val text = message.asString(context)
+        val result = when {
+            actionLabel == null -> snackbarHostState.showSnackbar(text)
+            context.isReadOut -> withTimeoutOrNull(READ_OUT_MILLIS) {
+                snackbarHostState.showSnackbar(text, actionLabel, withDismissAction = true, duration = SnackbarDuration.Indefinite)
+            }
+            else -> snackbarHostState.showSnackbar(text, actionLabel, duration = SnackbarDuration.Long)
+        }
         if (result == SnackbarResult.ActionPerformed) onAction()
         onConsumed()
     }
 }
+
+/** Whether a screen reader is on, with which it takes longer to hear a message and to find its button. */
+private val Context.isReadOut: Boolean
+    get() = getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+
+/** Ten times as long as for others, and a little more. */
+private const val READ_OUT_MILLIS = 120_000L

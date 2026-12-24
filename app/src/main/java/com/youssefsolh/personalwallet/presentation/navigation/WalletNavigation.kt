@@ -432,7 +432,11 @@ private fun WalletNavHost(
 
         composable<TransferRoute> { entry ->
             val route: TransferRoute = entry.toRoute()
-            TransferScreen(fromWalletId = route.fromWalletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
+            TransferScreen(
+                fromWalletId = route.fromWalletId,
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } }
+            )
         }
 
         composable<CurrenciesRoute> { entry ->
