@@ -1,0 +1,167 @@
+package com.youssefsolh.personalwallet.data.reminders
+
+import android.annotation.SuppressLint
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkManager
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
+import com.youssefsolh.personalwallet.testutil.FixedTime
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import java.util.concurrent.TimeUnit
+
+/** At which times the system is asked to wake the app. */
+@SuppressLint("RestrictedApi")
+class ReminderPlannerTest {
+
+    @get:Rule
+    val time = FixedTime("Europe/Berlin")
+
+    private val store = FakeReminderStore()
+    private val appLock = MutableStateFlow(false)
+    private val notifier: ReminderNotifier = mockk(relaxed = true)
+
+    /** The next time of each run that is planned now. */
+    private val planned = mutableMapOf<String, Long>()
+    private val workManager: WorkManager = mockk {
+        every { enqueueUniquePeriodicWork(any(), any(), any<PeriodicWorkRequest>()) } answers {
+            // Any other policy would stop a run that is going on, or keep an old time
+            assertThat(secondArg<ExistingPeriodicWorkPolicy>()).isEqualTo(ExistingPeriodicWorkPolicy.UPDATE)
+            val spec = thirdArg<PeriodicWorkRequest>().workSpec
+            assertThat(spec.intervalDuration).isEqualTo(TimeUnit.DAYS.toMillis(1))
+            planned[firstArg()] = spec.nextScheduleTimeOverride
+            mockk()
+        }
+        every { cancelUniqueWork(any()) } answers {
+            planned.remove(firstArg<String>())
+            mockk()
+        }
+        every { enqueueUniqueWork(any(), any(), any<OneTimeWorkRequest>()) } answers {
+            assertThat(secondArg<ExistingWorkPolicy>()).isEqualTo(ExistingWorkPolicy.REPLACE)
+            planned[firstArg()] = thirdArg<OneTimeWorkRequest>().workSpec.initialDelay
+            mockk()
+        }
+    }
+
+    private fun planner(store: ReminderStore = this.store) =
+        ReminderPlanner(mockk(), store, mockk<UserPreferences> { every { appLockEnabled } returns appLock }, notifier)
+            .also { it.workManager = { workManager } }
+
+    private fun day(text: String): Long = LocalDays.number(time.at(text))
+
+    @Test
+    fun `the daily run is planned even when every reminder is off, because it also adds what is due`() = runTest {
+        store.update { it.copy(bills = false, debts = false, added = false) }
+        planner().plan(time.at("2026-03-15T07:00"))
+        assertThat(planned).containsExactly("reminders_daily", time.at("2026-03-15T09:00"))
+    }
+
+    @Test
+    fun `the evening is planned only while it is switched on`() = runTest {
+        store.update { it.copy(evening = true, eveningTime = 21 * 60 + 15) }
+        planner().plan(time.at("2026-03-15T07:00"))
+        assertThat(planned["reminders_evening"]).isEqualTo(time.at("2026-03-15T21:15"))
+
+        store.update { it.copy(evening = false) }
+        planner().plan(time.at("2026-03-15T07:00"))
+        assertThat(planned.keys).containsExactly("reminders_daily")
+    }
+
+    @Test
+    fun `after today's run the next one is tomorrow, at the same time by the clock on the wall`() = runTest {
+        store.dailyRun = day("2026-03-28")
+        // The clocks go forward in the night
+        planner().plan(time.at("2026-03-28T09:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-29T09:00"))
+        assertThat(time.at("2026-03-29T09:00") - time.at("2026-03-28T09:00")).isEqualTo(TimeUnit.HOURS.toMillis(23))
+
+        // And back in October
+        store.dailyRun = day("2026-10-24")
+        planner().plan(time.at("2026-10-24T09:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-10-25T09:00"))
+        assertThat(time.at("2026-10-25T09:00") - time.at("2026-10-24T09:00")).isEqualTo(TimeUnit.HOURS.toMillis(25))
+    }
+
+    @Test
+    fun `a run that was missed while the phone was off is made up for right away`() = runTest {
+        store.dailyRun = day("2026-03-13")
+        val now = time.at("2026-03-15T14:20")
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(now)
+    }
+
+    @Test
+    fun `in another time zone it is planned for the morning there`() = runTest {
+        store.dailyRun = day("2026-03-15")
+        val now = time.at("2026-03-15T12:00")
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+
+        // Noon in Berlin is 20:00 in Tokyo: the next morning there comes eight hours earlier
+        time.moveTo("Asia/Tokyo")
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+        // And in New York it is the same morning again, on which everything was mentioned already
+        time.moveTo("America/New_York")
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+    }
+
+    @Test
+    fun `when the clock is set back, days that were done with a wrong clock do not count`() = runTest {
+        // The phone believed it was 2031
+        store.dailyRun = LocalDays.number(time.at("2031-01-01"))
+        planner().plan(time.at("2026-03-15T07:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-15T09:00"))
+    }
+
+    @Test
+    fun `later is in three hours, or in the morning when that would be at night`() = runTest {
+        val noon = time.at("2026-03-15T12:00")
+        assertThat(planner().remindLater("power", 2, noon)).isEqualTo(time.at("2026-03-15T15:00"))
+        assertThat(planned["reminders_later:power"]).isEqualTo(TimeUnit.HOURS.toMillis(3))
+
+        val evening = time.at("2026-03-15T20:00")
+        assertThat(planner().remindLater("power", 2, evening)).isEqualTo(time.at("2026-03-16T09:00"))
+        assertThat(planned["reminders_later:power"]).isEqualTo(TimeUnit.HOURS.toMillis(13))
+    }
+
+    @Test
+    fun `a failure while planning does not reach the app`() = runTest {
+        val broken = object : ReminderStore by store {
+            override val settings: Flow<Nothing> = flow { throw IllegalStateException("disk") }
+        }
+        planner(broken).plan(time.at("2026-03-15T07:00"))
+        assertThat(planned).isEmpty()
+    }
+
+    @Test
+    fun `switching app lock on takes away what is shown, because it may name something`() = runTest {
+        val planner = planner()
+        planner.onAppShown()
+        planner.onAppShown()
+        verify(timeout = 5_000, atLeast = 2) { workManager.enqueueUniquePeriodicWork("reminders_daily", any(), any<PeriodicWorkRequest>()) }
+        verify(exactly = 0) { notifier.removeAll() }
+
+        // The first value has to be seen before the change, or it would look like the state at the start
+        while (appLock.subscriptionCount.value == 0) Thread.sleep(5)
+        appLock.value = true
+        verify(timeout = 5_000, exactly = 1) { notifier.removeAll() }
+        appLock.value = false
+        appLock.value = true
+        verify(timeout = 5_000, atLeast = 1) { notifier.removeAll() }
+    }
+}

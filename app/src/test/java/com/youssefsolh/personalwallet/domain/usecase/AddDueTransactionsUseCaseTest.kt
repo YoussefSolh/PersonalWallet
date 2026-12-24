@@ -3,7 +3,9 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
@@ -45,9 +47,28 @@ class AddDueTransactionsUseCaseTest {
     }
 
     @Test
-    fun `nothing is added before the date`() = runTest {
-        assertThat(addDue(start - 1).getOrThrow()).isEqualTo(0)
+    fun `nothing is added before the day`() = runTest {
+        val midnight = LocalDays.start(LocalDays.number(start))
+        assertThat(addDue(midnight - 1).getOrThrow()).isEqualTo(0)
         assertThat(store.transactions).isEmpty()
+        // What is due today is there in the morning, whatever time of day the rule was made at
+        assertThat(addDue(midnight).getOrThrow()).isEqualTo(1)
+    }
+
+    @Test
+    fun `nothing is added after the last day of a rule`() = runTest {
+        store.recurring["rent"] = rent.copy(endDate = month(1))
+        assertThat(addDue(month(5)).getOrThrow()).isEqualTo(2)
+        assertThat(addDue(month(9)).getOrThrow()).isEqualTo(0)
+        assertThat(store.recurring.getValue("rent").hasEnded).isTrue()
+    }
+
+    @Test
+    fun `whoever asks is told what was added`() = runTest {
+        val told = mutableListOf<Transaction>()
+        addDue(month(1)) { told += it }.getOrThrow()
+        assertThat(told.map { it.id }).containsExactlyElementsIn(store.transactions.keys).inOrder()
+        assertThat(told.map { it.timestamp }).containsExactly(month(0), month(1)).inOrder()
     }
 
     @Test

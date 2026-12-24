@@ -613,7 +613,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Anggaran</string>
     <string name="budgets_empty_title">Belum ada anggaran</string>
-    <string name="budgets_empty_message">Tetapkan batas bulanan untuk kategori agar Anda tahu berapa sisanya.</string>
     <string name="budgets_load_failed">Tidak dapat memuat anggaran Anda.</string>
     <string name="budget_add">Tambah anggaran</string>
     <string name="budget_edit">Edit anggaran</string>
@@ -627,7 +626,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">Transaksi berulang</string>
     <string name="recurring_empty_title">Belum ada transaksi berulang</string>
-    <string name="recurring_empty_message">Tambahkan sewa, gaji, atau langganan satu kali saja. Aplikasi mencatatnya untuk setiap tanggal yang sudah tiba, saat Anda membuka aplikasi berikutnya.</string>
     <string name="recurring_load_failed">Tidak dapat memuat transaksi berulang Anda.</string>
     <string name="recurring_add">Tambah transaksi berulang</string>
     <string name="recurring_backlog_title">Tambahkan transaksi yang sudah lewat?</string>
