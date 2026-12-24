@@ -79,6 +79,16 @@ class TransactionActionsViewModelTest {
     }
 
     @Test
+    fun `a second tap leaves the way back that the first one offers`() {
+        coEvery { delete(lunch) } returnsMany listOf(Result.success(DeletedTransaction(lunch)), Result.success(null))
+
+        viewModel.delete(lunch)
+        viewModel.delete(lunch)
+
+        assertThat(state.undoable).isEqualTo(DeletedTransaction(lunch))
+    }
+
+    @Test
     fun `an undo that is no longer possible is explained`() {
         coEvery { undo(DeletedTransaction(lunch)) } returns Result.failure(DomainException(DomainError.UNDO_NOT_POSSIBLE))
 
