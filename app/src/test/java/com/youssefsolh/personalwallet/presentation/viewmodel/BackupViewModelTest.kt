@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.MemorySettings
@@ -46,6 +47,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -81,6 +83,7 @@ class BackupViewModelTest {
     private val owner: DataOwner = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
     private val attachmentRepository: AttachmentRepository = mockk()
+    private val traffic = BackupTraffic()
 
     /** What was said on another screen, because this one was closed. */
     private val toldLater = mutableListOf<UiText>()
@@ -101,7 +104,7 @@ class BackupViewModelTest {
     private val viewModel by lazy {
         BackupViewModel(
             backupRepository, keeper, watch, records, restorer, photoReturn, backupFiles, lock, folder, drive, driveStorage,
-            scheduler, owner, userPreferences, attachmentRepository, afterClosing
+            scheduler, owner, userPreferences, attachmentRepository, traffic, afterClosing
         )
     }
     private val state get() = viewModel.uiState.value
@@ -470,9 +473,14 @@ class BackupViewModelTest {
             clear()
         }
         assertThat(toldLater).isEmpty()
+        // Whoever wants to delete everything in the meantime has to wait for it
+        val deletion = async { traffic.stop { "nothing moves" } }
+        advanceUntilIdle()
+        assertThat(deletion.isCompleted).isFalse()
 
         isWritten.complete(Result.success(Unit))
         advanceUntilIdle()
+        assertThat(deletion.isCompleted).isTrue()
         assertThat(toldLater).containsExactly(UiText.Resource(R.string.backup_file_saved))
         assertThat(records.times(BackupRecords.FILE).first().madeAt).isEqualTo(7L)
     }

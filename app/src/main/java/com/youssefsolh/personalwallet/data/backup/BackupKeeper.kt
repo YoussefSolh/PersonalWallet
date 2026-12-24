@@ -155,9 +155,9 @@ class BackupKeeper @Inject constructor(
 
     /**
      * Copies the photos of [backup] that are not in [storage] yet, and deletes those there that no backup needs any more.
-     * Call it after [save].
+     * Call it after [save]. Before each photo it asks whether to [goOn]; if not, the next run does the rest.
      */
-    suspend fun copyPhotos(storage: BackupStorage, backup: BackupData): Result<Unit> = resultWithinMemory {
+    suspend fun copyPhotos(storage: BackupStorage, backup: BackupData, goOn: () -> Boolean = { true }): Result<Unit> = resultWithinMemory {
         val id = storage.recordId()
         inTurn("$id photos") {
             val there = storage.photos()
@@ -165,6 +165,7 @@ class BackupKeeper @Inject constructor(
             var toCome = missing.size
             records.notePhotosToCome(id, toCome)
             for (photo in missing) {
+                if (!goOn()) return@inTurn
                 val content = try {
                     withContext(Dispatchers.IO) { photoFiles.open(photo).use { it.readBytes() } }
                 } catch (e: IOException) {

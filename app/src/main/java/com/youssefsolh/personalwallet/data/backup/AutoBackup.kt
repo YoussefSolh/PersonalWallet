@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -229,12 +230,16 @@ class AutoBackupRun @Inject constructor(
     private val backupRepository: BackupRepository,
     private val preferences: UserPreferences,
     private val records: BackupRecords,
-    private val keeper: BackupKeeper
+    private val keeper: BackupKeeper,
+    private val traffic: BackupTraffic
 ) {
     enum class Outcome { NOT_DUE, DONE, TRY_AGAIN, FAILED }
 
     /** With [photosOnly] it does what a backup by hand has left to do. */
-    suspend operator fun invoke(target: AutoBackupTarget, now: Long, isLastTry: Boolean, photosOnly: Boolean = false): Outcome {
+    suspend operator fun invoke(target: AutoBackupTarget, now: Long, isLastTry: Boolean, photosOnly: Boolean = false): Outcome =
+        traffic.move { run(target, now, isLastTry, photosOnly) }
+
+    private suspend fun run(target: AutoBackupTarget, now: Long, isLastTry: Boolean, photosOnly: Boolean): Outcome {
         val settingsId = target.settingsId()
         val isHeld = preferences.isAutoBackupHeld()
         val isDue = !photosOnly && AutoBackupRule.isDue(preferences.autoBackup(settingsId).first(), isHeld, records.lastTime(settingsId), now)
@@ -253,7 +258,8 @@ class AutoBackupRun @Inject constructor(
             val backup = backupRepository.createBackup().getOrThrow()
             val storage = target.storage()
             if (isDue) keeper.save(storage, backup).getOrThrow()
-            keeper.copyPhotos(storage, backup).getOrThrow()
+            keeper.copyPhotos(storage, backup, goOn = { !traffic.isStopping }).getOrThrow()
+            if (traffic.isStopping) return Outcome.TRY_AGAIN
         }.exceptionOrNull()
         if (problem == null) {
             preferences.setAutoBackupFailed(settingsId, false)
