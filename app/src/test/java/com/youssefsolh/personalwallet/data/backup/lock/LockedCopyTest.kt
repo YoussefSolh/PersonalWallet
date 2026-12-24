@@ -266,7 +266,7 @@ class LockedCopyTest {
     @Test
     fun `absurd headers are refused at once`() {
         val file = lock(text(100))
-        for (rounds in listOf(0, -1, Int.MIN_VALUE, Int.MAX_VALUE, 10_000_001)) {
+        for (rounds in listOf(0, -1, Int.MIN_VALUE, Int.MAX_VALUE, 2_000_001)) {
             val hostile = file.copyOf().also { ByteBuffer.wrap(it).putInt(21, rounds) }
             val before = System.nanoTime()
             assertThat(problemOf(hostile)).isEqualTo(DomainError.BACKUP_DAMAGED)

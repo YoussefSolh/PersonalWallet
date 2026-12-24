@@ -35,7 +35,7 @@ except ImportError:
 MARK = b"locked wallet backup"
 VERSION = 1
 HEADER = 101
-MAX_ROUNDS = 10_000_000
+MAX_ROUNDS = 2_000_000
 PIECE = 64 * 1024
 TAG = 16
 
@@ -199,6 +199,8 @@ def main():
         target = open_backup(options.backup, getpass.getpass("Password: "), options.keep_damaged)
         if options.unpack and target.suffix == ".zip":
             unpack(target, free(target.with_suffix("")))
+    except zipfile.BadZipFile:
+        sys.exit("The archive has no proper end, so it can't be unpacked here. The app can still restore what is in it.")
     except (CannotOpen, OSError) as problem:
         sys.exit(str(problem))
 
