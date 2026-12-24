@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">Abandonner vos modifications ?</string>
+    <string name="discard_message">Ce que vous avez saisi ici n\'est pas encore enregistré.</string>
+    <string name="discard_confirm">Abandonner</string>
+    <string name="discard_keep">Continuer la saisie</string>
+</resources>
