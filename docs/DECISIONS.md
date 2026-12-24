@@ -16,6 +16,7 @@ fine, but it should be made on purpose.
 - **Two currencies with the same symbol** are both shown with a longer one: US$ and CA$.
 - **A balance and its transaction change together** in one database transaction, or not at all.
 - **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
+  Only a wallet without any transactions simply starts with what is entered.
 - **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
   missing ones and never overwrites a rate that is already there.
 - **A currency can be used without an exchange rate.** Nothing is ever counted one to one: what is

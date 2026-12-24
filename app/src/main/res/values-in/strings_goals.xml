@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Target tabungan</string>
-    <string name="goals_show_all">Semua target tabungan</string>
     <string name="goals_put_aside">Disisihkan</string>
     <string name="goals_empty_title">Belum ada target tabungan</string>
     <string name="goals_empty_message">Sisihkan uang untuk liburan, ponsel baru, atau keperluan mendadak. Uangnya tetap dihitung dalam total saldo, tetapi terpisah dari dompet sehari-hari.</string>

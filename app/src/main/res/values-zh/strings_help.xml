@@ -9,6 +9,14 @@
     <string name="open_source_title">开源许可</string>
     <string name="open_source_hint">此应用包含的软件</string>
 
+    <string name="help_mistake_question">记错了怎么改？</string>
+    <string name="help_mistake_answer">在列表中点按那笔交易，就可以编辑或删除。刚保存或删除之后，也可以点按屏幕底部的“%1$s”。</string>
+    <string name="help_balance_question">钱包的余额不对，怎么办？</string>
+    <string name="help_balance_answer">打开该钱包，在菜单中选择“%1$s”，然后输入实际有多少钱。应用会把差额记为余额调整，既不算收入，也不算支出。</string>
+    <string name="help_budget_question">预算有什么用，怎么开始？</string>
+    <string name="help_budget_answer">预算是支出的限额，可以针对某个分类，也可以针对全部支出。在“%1$s”中添加即可。应用会显示还剩多少，以及平均每天可用多少。超出限额时，你会看到超出了多少，但不会有任何限制。</string>
+    <string name="help_bill_question">账单和定期交易有什么区别？</string>
+    <string name="help_bill_answer">两者都会重复出现，例如房租或工资，只需在“%1$s”中添加一次。定期交易会在当天自动添加。开启“%2$s”后就是账单：当天应用会先询问你，你可以修改金额或跳过。</string>
     <string name="help_backup_question">怎样确保数据安全？</string>
     <string name="help_backup_answer">你的数据只保存在此设备上，所以请创建备份。在“%1$s”的“%2$s”中，可以把备份保存到文件夹、文件或你自己的 Google 云端硬盘。在那里开启后，应用也会自动备份。如果设备丢失，只存放在此设备上的备份就没有用了，所以请在别处也保存一份。</string>
     <string name="help_phone_question">怎样换到新手机？</string>
@@ -37,11 +45,14 @@
     <string-array name="whats_new_0_3_0">
         <item>全新首页：本月花了多少、近期有哪些到期，所有交易也有了单独的标签页。</item>
         <item>扣除账单和预算后，发薪日前还有多少可用。首页会显示，点按即可查看计算过程。</item>
+        <item>记账更快：输入金额，点按分类，再点按“保存”。经常输入的内容会自动给出建议。</item>
         <item>世界上的任何货币。可按名称、代码或国家查找。</item>
         <item>储蓄目标：为想要的东西存钱，并查看还差多少。</item>
         <item>可以为一周、两周或全部支出设置预算。每月可以从发薪日开始。</item>
         <item>账单和债务提醒。添加账单之前，应用也可以先询问你。</item>
+        <item>收据照片，每笔交易或债务最多五张，加密保存在你的手机上。</item>
         <item>把其他应用或银行里的记录带过来。添加之前，你可以先看到全部内容。</item>
+        <item>不再需要账号。你的数据只属于你的手机，Google 云端硬盘仅用于备份，由你决定是否使用。</item>
         <item>帮助：在“设置”中查看常见问题解答。</item>
         <item>如果应用意外关闭，你可以发送报告。发送前你会先看到全部内容，应用不会自动发送任何信息。</item>
     </string-array>

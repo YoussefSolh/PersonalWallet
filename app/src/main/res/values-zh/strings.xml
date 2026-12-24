@@ -569,7 +569,9 @@
     <string name="recurring_load_failed">无法加载你的定期交易。</string>
     <string name="recurring_add">添加定期交易</string>
     <string name="recurring_backlog_title">补记过去的交易？</string>
-    <string name="recurring_backlog_message">你选择的日期已过。将立即为此后的各个日期补记交易，数量：%1$d。</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="other">你选择的日期已过，因此会立即补记 %1$d 笔交易，此后的每个日期各一笔。</item>
+    </plurals>
     <string name="recurring_backlog_confirm">添加</string>
     <string name="recurring_edit">编辑定期交易</string>
     <string name="recurring_submit">添加</string>

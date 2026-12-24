@@ -22,7 +22,7 @@ the app behaves the way it does.
   and what you entered last.
 - **Wallets** in any currency, and their total in the currency you choose.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
-  expense takes an amount, a tap on a category and Done, and what you enter often is suggested.
+  expense takes an amount, a tap on a category and Save, and what you enter often is suggested.
   Saving and deleting can be undone.
 - **Recurring transactions**, such as rent or a salary, are added by themselves when they are due. A
   bill can ask first, and reminders come if you want them.
