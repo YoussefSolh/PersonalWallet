@@ -132,11 +132,19 @@ def tap(label, scroll=False):
     tap_middle(look_for(label, scroll=scroll)[1])
 
 
+def holds(field, text):
+    """A field for a password shows a dot for each letter. Only the one that is typed into counts: the others may be as long."""
+    shown = field.get("text") or ""
+    if field.get("password") == "true":
+        return field.get("focused") == "true" and len(shown) == len(text)
+    return text in shown
+
+
 def is_typed(text):
     """Whether one of the text fields has it now or in a moment."""
     deadline = time.time() + 5
     while time.time() < deadline:
-        if any(node.get("class") == TEXT_FIELD and text in (node.get("text") or "") for node in nodes()):
+        if any(node.get("class") == TEXT_FIELD and holds(node, text) for node in nodes()):
             return True
         time.sleep(0.5)
     return False
