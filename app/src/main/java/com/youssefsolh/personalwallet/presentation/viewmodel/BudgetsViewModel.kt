@@ -111,7 +111,7 @@ class BudgetsViewModel @Inject constructor(
 
     fun onCategorySelected(category: Category) = updateForm { it.copy(category = category, categoryError = null) }
 
-    fun onAmountChanged(amount: String) = updateForm { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) = updateForm { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     private fun updateForm(change: (BudgetForm) -> BudgetForm) =
         _uiState.update { state -> state.copy(form = state.form?.let(change)) }
