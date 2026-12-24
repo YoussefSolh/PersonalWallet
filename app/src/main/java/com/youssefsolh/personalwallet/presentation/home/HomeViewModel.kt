@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -70,8 +69,9 @@ class HomeViewModel @Inject constructor(
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
 
-    /** How often everything was asked for. The first time is when the screen is shown. */
+    /** How often everything was asked for again. The first time it is read at once, while the screen is being built. */
     private val asked = MutableStateFlow(0)
+    private var wasShown = false
 
     /** Who has provided the notice on the screen. */
     private var noticeSource: HomeNoticeSource? = null
@@ -83,9 +83,13 @@ class HomeViewModel @Inject constructor(
 
     /**
      * Reads everything again. The screen calls it each time it comes to the front: a new day or
-     * month may have begun, and budgets may have been changed.
+     * month may have begun, and budgets may have been changed. The first time, nothing is older
+     * than the screen.
      */
-    fun refresh() = asked.update { it + 1 }
+    fun refresh() {
+        if (wasShown) asked.update { it + 1 }
+        wasShown = true
+    }
 
     fun retry() {
         _uiState.update { it.copy(isLoading = true, error = null) }
@@ -95,7 +99,7 @@ class HomeViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeOverview() {
         viewModelScope.launch {
-            asked.filter { it > 0 }.flatMapLatest { overview(now()) }.collect { change ->
+            asked.flatMapLatest { overview(now()) }.collect { change ->
                 _uiState.update(change)
                 firstContent.onReady()
             }

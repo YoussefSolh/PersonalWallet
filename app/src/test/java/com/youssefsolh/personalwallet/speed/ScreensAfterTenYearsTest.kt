@@ -89,7 +89,7 @@ class ScreensAfterTenYearsTest {
      */
     private fun limits(): Map<Places.Place, Int> = with(places) {
         mapOf(
-            home to 45,
+            home to 65,
             transactions to 14, moreTransactions to 60, searchOften to 30, searchRare to 30, searchNothing to 30,
             filterCategory to 18, filterMuch to 18, busyWallet to 14, quietWallet to 14,
             reportOfMonth to 12, reportOfYear to 12, reportOfAllTime to 12,

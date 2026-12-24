@@ -313,6 +313,28 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.wallets).hasSize(1)
     }
 
+    /** By then the screen is still being built. When it is there, nothing has to be read twice. */
+    @Test
+    fun `everything is read as soon as somebody opens Home, and again when they come back`() {
+        val asked = mutableListOf<Long>()
+        coEvery { getTightBudgets(any()) } answers {
+            asked += firstArg<Long>()
+            Result.success(budgets(0))
+        }
+        val viewModel = home()
+        idle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        viewModel.refresh()
+        idle()
+        assertThat(asked).containsExactly(now)
+
+        val before = now
+        now = at(Calendar.MARCH, 16)
+        viewModel.refresh()
+        idle()
+        assertThat(asked).containsExactly(before, now).inOrder()
+    }
+
     @Test
     fun `work that can wait begins when everything is there`() {
         val firstContent = FirstContent()
@@ -321,12 +343,10 @@ class HomeViewModelTest {
             firstContent.await()
             hasBegun = true
         }
-        val viewModel = home(firstContent = firstContent)
-        dispatcher.scheduler.runCurrent()
         dispatcher.scheduler.advanceTimeBy(2_000)
         assertThat(hasBegun).isFalse()
 
-        viewModel.refresh()
+        val viewModel = home(firstContent = firstContent)
         dispatcher.scheduler.runCurrent()
         assertThat(viewModel.uiState.value.isLoading).isFalse()
         dispatcher.scheduler.advanceTimeBy(1_000)
