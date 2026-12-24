@@ -15,7 +15,6 @@ import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.CurrencySymbols
 import com.youssefsolh.personalwallet.domain.util.Limits
-import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.withShownSymbols
@@ -29,7 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import java.util.Locale
 import javax.inject.Inject
 

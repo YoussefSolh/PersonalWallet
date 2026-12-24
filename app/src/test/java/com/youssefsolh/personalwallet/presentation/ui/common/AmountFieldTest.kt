@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextRange
@@ -159,7 +161,7 @@ class AmountFieldTest {
         type("7")
         assertThat(value).isEqualTo("15007")
         assertThat(shown).isEqualTo("١٥٬٠٠٧")
-        rule.onNodeWithText("ج.م", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("ج.م", substring = true, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -219,7 +221,13 @@ class AmountFieldTest {
         val copied = runBlocking { clipboard.getClipEntry() }?.clipData?.getItemAt(0)?.text.toString()
         assertThat(copied).isEqualTo("1.234,5")
 
-        input.performTextReplacement(copied)
+        input.performTextReplacement("")
+        input.performSemanticsAction(SemanticsActions.PasteText)
+        rule.waitForIdle()
+        assertThat(value).isEqualTo("1234.5")
+        // The menu of a long press asks the clipboard whether there is something to paste
+        input.performTouchInput { longClick() }
+        rule.waitForIdle()
         assertThat(value).isEqualTo("1234.5")
     }
 }
