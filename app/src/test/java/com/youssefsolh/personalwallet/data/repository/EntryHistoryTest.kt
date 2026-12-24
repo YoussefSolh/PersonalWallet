@@ -3,7 +3,7 @@ package com.youssefsolh.personalwallet.data.repository
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -15,17 +15,12 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE
 import com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME
 import com.youssefsolh.personalwallet.domain.model.TransactionType.TRANSFER
-import com.youssefsolh.personalwallet.domain.model.User
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetEntryHabitsUseCase
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -41,21 +36,14 @@ class EntryHistoryTest {
         WalletDatabase::class.java
     ).allowMainThreadQueries().build()
 
-    private val auth: AuthRepository = mockk()
-    private val users = CurrentUserProvider(auth)
-    private val runner = RoomTransactionRunner(database, users)
-    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
-    private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), users)
-    private val history = EntryHistoryImpl(database.entryHistoryDao(), users)
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+    private val runner = RoomTransactionRunner(database, owner)
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
+    private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), owner)
+    private val history = EntryHistoryImpl(database.entryHistoryDao(), owner)
 
     private val day = 24L * 60 * 60 * 1000
     private val now = 2_000 * day
-
-    @Before
-    fun setup() {
-        every { auth.getCurrentUser() } returns flowOf(User(id = "alex", email = "", displayName = null))
-        coEvery { auth.getDeviceGuestId() } returns "guest_1"
-    }
 
     @After
     fun close() = database.close()

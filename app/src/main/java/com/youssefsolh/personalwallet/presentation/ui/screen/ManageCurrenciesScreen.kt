@@ -136,8 +136,11 @@ fun ManageCurrenciesContent(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                item(key = "rates") {
-                    OnlineRatesCard(state, onAutoRatesChanged, onUpdateRates)
+                // A single currency has nothing to be converted to
+                if (state.currencies.size > 1) {
+                    item(key = "rates") {
+                        OnlineRatesCard(state, onAutoRatesChanged, onUpdateRates)
+                    }
                 }
                 if (state.ratesToCheck.isNotEmpty()) {
                     item(key = "rates_to_check") {
@@ -324,16 +327,13 @@ private fun CurrencyMenu(currency: Currency, onMakeDefault: () -> Unit, onDelete
                     onMakeDefault()
                 }
             )
-            // The built-in currencies stay
-            if (!currency.isSystemCurrency) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_delete)) },
-                    onClick = {
-                        open = false
-                        onDelete()
-                    }
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_delete)) },
+                onClick = {
+                    open = false
+                    onDelete()
+                }
+            )
         }
     }
 }

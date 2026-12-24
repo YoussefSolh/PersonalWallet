@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Once on Home, after the app has crashed -->
+    <string name="crash_title">The app closed unexpectedly</string>
+    <string name="crash_notice_text">Would you like to send a report?</string>
+    <string name="crash_notice_action">View report</string>
+
+    <!-- The report. It is in English, because its reader is whoever mends the app -->
+    <string name="crash_report_title">Report a problem</string>
+    <string name="crash_report_text">This report helps to find the cause. It says which version of the app and of Android you have, which phone, when it happened and where in the app\'s code. It holds nothing about you or your data, and it is sent only if you send it.</string>
+    <string name="crash_report_whole">The whole report</string>
+    <string name="crash_send_mail">Send by email</string>
+    <string name="crash_share">Share report</string>
+    <string name="crash_none">There is no report.</string>
+
+    <!-- The subject of the mail. %1$s is the name of the app -->
+    <string name="crash_subject">%1$s closed unexpectedly</string>
+
+    <!-- Shown instead of the app when it crashed right after the last two starts. The title is crash_title -->
+    <string name="crash_first_text">This happened twice right after you opened it. Your data is still on this device. Don\'t uninstall the app, because that deletes your data.</string>
+    <string name="crash_open_app">Open the app</string>
+
+    <!-- A button on pages that explain a problem -->
+    <string name="crash_send_report">Send a report</string>
+</resources>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+  <title>A banknote with a folded corner</title>
+  <path fill="#FFFFFF" d="M13,22 a4,4,0,0,1,4,-4 H55 a4,4,0,0,1,4,4 V40 L45,54 H17 a4,4,0,0,1,-4,-4 Z M36,27 a9,9,0,1,0,0.01,0 Z"/>
+  <path fill="#8CDCB9" d="M47.5,56 L61,42.5 V52 a4,4,0,0,1,-4,4 Z"/>
+</svg>

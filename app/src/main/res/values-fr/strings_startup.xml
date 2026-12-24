@@ -4,6 +4,6 @@
     <string name="startup_failed_keep_app">Ne désinstallez pas l\'application, car cela supprimerait vos données.</string>
     <string name="startup_start_empty">Commencer avec une application vide</string>
     <string name="startup_start_empty_title">Commencer avec une application vide ?</string>
-    <string name="startup_start_empty_message">Vous commencerez sans portefeuille. Vos données ne sont pas supprimées, mais l\'application ne les affichera plus. Tant qu\'elle est vide, l\'application essaiera de les récupérer à chaque ouverture. Si vous avez une sauvegarde, vous pouvez la restaurer dans les Paramètres.</string>
+    <string name="startup_start_empty_message">Vous commencerez sans portefeuille. Vos données ne sont pas supprimées, mais l\'application ne les affichera plus. Tant qu\'elle est vide, l\'application essaiera de les récupérer à chaque ouverture. Si vous avez une sauvegarde, vous pouvez la restaurer sur l\'écran suivant.</string>
     <string name="recovery_brought_back">L\'application a de nouveau pu lire vos anciennes données et les a récupérées.</string>
 </resources>

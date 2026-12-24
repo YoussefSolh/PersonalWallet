@@ -1,0 +1,81 @@
+{
+  "about": "What the build needs to know to list the open-source software in the app. It is read by app/licenses.gradle.kts, which also explains what to do when a library brings a licence that is not here yet.",
+
+  "licenses": {
+    "Apache License 2.0": {
+      "addresses": ["apache.org/licenses/license-2.0", "opensource.org/licenses/apache-2.0"],
+      "text": "Apache-2.0.txt"
+    },
+    "MIT License": {
+      "addresses": ["opensource.org/licenses/mit"],
+      "namesItsAuthors": true
+    },
+    "BSD 3-Clause License": {
+      "addresses": ["opensource.org/licenses/bsd-3-clause"],
+      "namesItsAuthors": true
+    },
+    "SQLCipher license (BSD style)": {
+      "addresses": ["zetetic.net/sqlcipher/license"],
+      "text": "SQLCipher.txt"
+    },
+    "Android Software Development Kit License": {
+      "addresses": ["developer.android.com/studio/terms"],
+      "text": "Android-SDK.txt"
+    }
+  },
+
+  "names": {
+    "net.zetetic:sqlcipher-android": "SQLCipher for Android"
+  },
+
+  "textsOfLibraries": {
+    "com.google.auth:": "google-auth-library.txt"
+  },
+
+  "inside": [
+    {
+      "library": "net.zetetic:sqlcipher-android",
+      "sign": "net/zetetic/database/sqlcipher/SQLiteDatabase",
+      "name": "Android database classes",
+      "license": "Apache License 2.0",
+      "notice": "Copyright (C) 2006 The Android Open Source Project. Modified by the developers of SQLite and SQLCipher."
+    },
+    {
+      "library": "net.zetetic:sqlcipher-android",
+      "sign": "SQLite format 3",
+      "name": "SQLite",
+      "license": "Public domain",
+      "text": "SQLite.txt"
+    },
+    {
+      "library": "net.zetetic:sqlcipher-android",
+      "oneOf": "the cryptography library inside SQLCipher",
+      "sign": "OpenSSL 3.",
+      "name": "OpenSSL",
+      "license": "Apache License 2.0",
+      "notice": "Copyright (c) 1998-2024 The OpenSSL Project\nCopyright (c) 1995-1998 Eric A. Young, Tim J. Hudson\nAll rights reserved."
+    },
+    {
+      "library": "net.zetetic:sqlcipher-android",
+      "oneOf": "the cryptography library inside SQLCipher",
+      "sign": "/libtomcrypt/",
+      "name": "LibTomCrypt",
+      "license": "Public domain",
+      "text": "LibTomCrypt.txt"
+    },
+    {
+      "library": "androidx.datastore:",
+      "sign": "androidx/datastore/preferences/protobuf/",
+      "name": "Protocol Buffers",
+      "license": "BSD 3-Clause License",
+      "text": "Protocol-Buffers.txt"
+    },
+    {
+      "library": "com.google.crypto.tink:",
+      "sign": "com/google/crypto/tink/shaded/protobuf/",
+      "name": "Protocol Buffers",
+      "license": "BSD 3-Clause License",
+      "text": "Protocol-Buffers.txt"
+    }
+  ]
+}

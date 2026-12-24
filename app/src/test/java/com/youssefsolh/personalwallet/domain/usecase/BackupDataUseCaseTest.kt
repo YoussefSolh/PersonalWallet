@@ -150,7 +150,7 @@ class BackupDataUseCaseTest {
     }
 
     @Test
-    fun `invoke should handle guest user scenario`() = runTest {
+    fun `invoke should report that no Drive is connected`() = runTest {
         // Given
         val guestException = Exception("User not signed in. Please sign in with a Google account to use backup.")
         coEvery { backupRepository.createBackup() } returns Result.success(testBackupData)

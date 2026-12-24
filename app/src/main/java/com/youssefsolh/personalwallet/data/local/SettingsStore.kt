@@ -12,7 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
  * that keeps settings of its own takes the `DataStore<Preferences>` from Hilt.
  *
  * An unreadable file would otherwise fail every start of the app. The settings are lost, the
- * data is not: the id it is kept under is stored a second time, see [UserPreferences].
+ * data is not: the id it is kept under is stored a second time, see [DataOwner].
  */
 internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "user_preferences",

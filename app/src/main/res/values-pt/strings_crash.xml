@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">O app fechou inesperadamente</string>
+    <string name="crash_notice_text">Quer enviar um relatório?</string>
+    <string name="crash_notice_action">Ver relatório</string>
+
+    <string name="crash_report_title">Relatar um problema</string>
+    <string name="crash_report_text">Este relatório ajuda a encontrar a causa. Ele diz qual é a versão do app e do Android, o modelo do celular, quando aconteceu e em que parte do código do app. Não contém nada sobre você nem sobre seus dados, e só é enviado se você o enviar.</string>
+    <string name="crash_report_whole">O relatório completo</string>
+    <string name="crash_send_mail">Enviar por e-mail</string>
+    <string name="crash_share">Compartilhar relatório</string>
+    <string name="crash_none">Não há nenhum relatório.</string>
+
+    <string name="crash_subject">%1$s fechou inesperadamente</string>
+
+    <string name="crash_first_text">Isso aconteceu duas vezes logo depois de ele ser aberto. Seus dados ainda estão neste dispositivo. Não desinstale o app, porque isso apaga seus dados.</string>
+    <string name="crash_open_app">Abrir o app</string>
+
+    <string name="crash_send_report">Enviar um relatório</string>
+</resources>

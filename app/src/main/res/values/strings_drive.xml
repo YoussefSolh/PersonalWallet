@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Connect Google Drive</string>
+    <string name="drive_connect_message">Keep backups in your own Google Drive, so that you have them on a new device too. The app can see only its own hidden folder there.</string>
+    <string name="drive_connecting">Connecting…</string>
+    <string name="drive_connected">Google Drive connected</string>
+    <string name="drive_connect_failed">Couldn\'t connect Google Drive.</string>
+    <!-- The address of the connected Google account -->
+    <string name="drive_account">Connected account: %1$s</string>
+    <string name="drive_permission_message">The app no longer has permission to use your Google Drive. Allow access again to go on.</string>
+    <string name="drive_auto_stopped">Automatic backups have stopped, because Google Drive is no longer connected. Connect it again and they go on.</string>
+    <string name="drive_disconnect">Disconnect</string>
+    <string name="drive_disconnect_title">Disconnect Google Drive?</string>
+    <string name="drive_disconnect_message">The app forgets the account, and automatic backups stop. Your backups stay in your Google Drive, and you find them there when you connect it again. You can take back the app\'s permission at myaccount.google.com/permissions. Google may then delete the backups.</string>
+    <string name="drive_disconnecting">Disconnecting…</string>
+    <string name="drive_disconnected">Google Drive disconnected</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">Your Google Drive is full. Free up some space there and try again.</string>
+    <string name="error_drive_not_connected">Connect Google Drive first.</string>
+    <string name="error_drive_not_set_up">Google Drive isn\'t set up for this version of the app. You can save backups to a file instead.</string>
+    <string name="error_no_google_services">Google Drive can\'t be used on this device, because Google Play services are missing or too old. You can save backups to a file instead.</string>
+    <string name="error_backup_gone">This backup is no longer in your Google Drive.</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">Data of another account is on this device</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">It comes from an earlier version of the app. Wallets: %1$d. Last change: %2$s. You can save it as a backup file or delete it.</string>
+    <string name="other_data_save">Save as a backup file</string>
+    <string name="other_data_delete">Delete this data</string>
+    <string name="other_data_delete_title">Delete the data of the other account?</string>
+    <string name="other_data_delete_message">Its wallets, transactions, debts, budgets, recurring transactions and categories are deleted from this device for good. Your own data stays.</string>
+    <string name="other_data_deleted">Data of the other account deleted</string>
+    <string name="other_data_delete_failed">Couldn\'t delete the data of the other account.</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">If you keep your Google Drive backups, the app\'s permission for Google Drive stays too, because without it Google may delete them.</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">Your data and backups are deleted. Your Google Account may still list the app\'s permission for Google Drive. You can remove it at myaccount.google.com/permissions.</string>
+</resources>

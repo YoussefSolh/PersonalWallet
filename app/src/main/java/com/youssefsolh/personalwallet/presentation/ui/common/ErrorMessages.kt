@@ -1,8 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.annotation.StringRes
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAuthIOException
-import com.google.api.client.http.HttpResponseException
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
@@ -37,9 +35,14 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.CURRENCY_CANNOT_BE_DELETED -> R.string.error_currency_not_deletable
     DomainError.CURRENCY_HAS_NO_RATE -> R.string.error_currency_no_rate
     DomainError.NO_RATE_FOR_TRANSFER -> R.string.error_transfer_no_rate
-    DomainError.NOT_SIGNED_IN -> R.string.error_not_signed_in
-    DomainError.GOOGLE_ACCOUNT_REQUIRED -> R.string.error_google_account_required
-    DomainError.SIGN_IN_INCOMPLETE -> R.string.error_sign_in_incomplete
+    DomainError.NO_INTERNET -> R.string.error_network
+    DomainError.DRIVE_NOT_CONNECTED -> R.string.error_drive_not_connected
+    DomainError.DRIVE_PERMISSION_NEEDED -> R.string.error_drive_permission
+    DomainError.DRIVE_FULL -> R.string.error_drive_full
+    DomainError.DRIVE_NO_ANSWER -> R.string.error_drive
+    DomainError.DRIVE_NOT_SET_UP -> R.string.error_drive_not_set_up
+    DomainError.NO_GOOGLE_SERVICES -> R.string.error_no_google_services
+    DomainError.BACKUP_GONE -> R.string.error_backup_gone
     DomainError.BACKUP_FROM_NEWER_VERSION -> R.string.error_backup_newer_version
     DomainError.NOT_A_BACKUP_FILE -> R.string.error_not_a_backup_file
     DomainError.NOTHING_TO_UNDO -> R.string.error_nothing_to_undo
@@ -62,27 +65,15 @@ fun DomainError.messageRes(): Int = when (this) {
 
 /**
  * The one place a failure becomes text for the user. Exception messages are never
- * shown: a known [DomainError] gets its own sentence, Google Drive and connection
- * problems get theirs, and anything else gets [fallback], which should say what the
- * user was trying to do ("Couldn't save the transaction").
+ * shown: a known [DomainError] gets its own sentence, connection problems get theirs,
+ * and anything else gets [fallback], which should say what the user was trying to do
+ * ("Couldn't save the transaction").
  */
 fun Throwable.toUiText(@StringRes fallback: Int = R.string.error_generic): UiText {
     val chain = causes()
 
     chain.filterIsInstance<DomainException>().firstOrNull()?.let {
         return UiText.Resource(it.error.messageRes())
-    }
-    for (error in chain) {
-        when (error) {
-            is GoogleAuthIOException -> return UiText.Resource(R.string.error_drive_permission)
-            is HttpResponseException -> return UiText.Resource(
-                if (error.statusCode == 401 || error.statusCode == 403) {
-                    R.string.error_drive_permission
-                } else {
-                    R.string.error_drive
-                }
-            )
-        }
     }
     if (isConnectionProblem()) return UiText.Resource(R.string.error_network)
     return UiText.Resource(fallback)

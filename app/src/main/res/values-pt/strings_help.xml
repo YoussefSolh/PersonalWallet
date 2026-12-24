@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Ajuda</string>
+    <string name="help_hint">Respostas para perguntas comuns</string>
+    <string name="whats_new_title">Novidades</string>
+    <string name="whats_new_hint">O que mudou em cada versão</string>
+    <string name="contact_title">Contato</string>
+    <string name="contact_hint">Faça uma pergunta ou relate um problema por e-mail</string>
+    <string name="open_source_title">Licenças de código aberto</string>
+    <string name="open_source_hint">O software que há neste app</string>
+
+    <string name="help_backup_question">Como mantenho meus dados seguros?</string>
+    <string name="help_backup_answer">Seus dados estão só neste dispositivo, por isso faça backups. Em “%2$s”, em %1$s, você pode salvar um em uma pasta, em um arquivo ou no seu próprio Google Drive. O app também faz backups sozinho se você ativar isso ali. Um backup neste mesmo dispositivo não ajuda se ele for perdido, por isso guarde um em outro lugar também.</string>
+    <string name="help_phone_question">Como mudo para um celular novo?</string>
+    <string name="help_phone_answer">O Android não leva os dados deste app, por isso use um backup. No celular antigo, abra “%2$s” em %1$s e salve um backup em um arquivo ou no seu Google Drive. Instale o app no celular novo e restaure o backup nele. Compare os saldos nos dois celulares antes de apagar qualquer coisa no antigo.</string>
+    <string name="help_lock_question">O que o bloqueio do app faz e o que ele não faz?</string>
+    <string name="help_lock_answer">Com “%1$s” ativado, o app pede sua impressão digital, seu rosto ou o PIN do dispositivo ao ser aberto, e o widget da tela inicial não mostra nenhum valor. Isso ajuda quando outra pessoa está com o seu dispositivo desbloqueado. Não adianta contra quem sabe o seu PIN e não protege backups nem arquivos exportados.</string>
+    <string name="help_currency_question">Como adiciono ou mudo uma moeda, e de onde vêm as taxas?</string>
+    <string name="help_currency_answer">Abra “%2$s” em %1$s para adicionar uma moeda ou escolher a dos seus totais. Você digita as taxas de câmbio, ou o app as busca todos os dias em exchangerate-api.com se você ativar isso. As taxas que você digitou nunca são alteradas. Uma carteira que já tem transações mantém a moeda dela.</string>
+    <string name="help_transfer_question">Como funcionam as transferências e as dívidas?</string>
+    <string name="help_transfer_answer">Uma transferência move dinheiro entre duas carteiras suas, por isso não conta nem como receita nem como despesa. Se as carteiras têm moedas diferentes, você pode digitar o valor que realmente chegou. Uma dívida é dinheiro que você emprestou a alguém ou pegou emprestado de alguém. Você registra cada pagamento, e o app mostra quanto ainda falta.</string>
+    <string name="help_export_question">Como tiro todos os meus dados do app?</string>
+    <string name="help_export_answer">“%1$s”, no menu de uma carteira, cria um arquivo que você pode abrir em uma planilha. Um arquivo de backup contém tudo de uma vez, inclusive orçamentos, dívidas e categorias. Quem consegue abrir esses arquivos consegue lê-los, por isso guarde-os em um lugar seguro.</string>
+    <string name="help_delete_question">Como apago tudo?</string>
+    <string name="help_delete_answer">Escolha “%2$s” em %1$s e digite a palavra que o app pedir. Isso remove tudo deste dispositivo e, se você quiser, também seus backups do Google Drive. Desinstalar o app também remove tudo deste dispositivo, mas não os backups e arquivos que você salvou em outro lugar. Só um backup traz de volta os dados apagados.</string>
+    <string name="help_where_question">Onde estão meus dados e quem pode vê-los?</string>
+    <string name="help_where_answer">Seus dados estão neste dispositivo, em um banco de dados criptografado que outros apps não conseguem abrir. Não há conta nem servidor, e quem faz o app não consegue ver seus dados. Eles só saem deste dispositivo com os backups que você configurar e com os arquivos e relatórios que você mesmo enviar.</string>
+    <string name="help_more_title">Sua pergunta não está aqui?</string>
+    <string name="help_website">Mais ajuda no site</string>
+
+    <string name="contact_subject">Pergunta sobre %1$s</string>
+    <string name="contact_versions">Versão do app: %1$s\nVersão do Android: %2$s</string>
+    <string name="contact_no_mail_title">Nenhum app de e-mail encontrado</string>
+    <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
+
+    <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>Qualquer moeda do mundo. Busque por nome, código ou país.</item>
+        <item>Metas de poupança: guarde dinheiro para algo e veja quanto ainda falta.</item>
+        <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
+        <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
+        <item>Traga seu histórico de outro aplicativo ou do seu banco. Você vê tudo antes de ser adicionado.</item>
+        <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
+        <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>Carteiras em qualquer moeda, com um total único na sua.</item>
+        <item>Receitas, despesas e transferências com categorias, busca e filtros.</item>
+        <item>Orçamentos, transações recorrentes e relatórios.</item>
+        <item>Dívidas com outras pessoas, com pagamentos parciais.</item>
+        <item>Backups em um arquivo ou no seu próprio Google Drive.</item>
+        <item>Bloqueio do app, widget para a tela inicial e dez idiomas.</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">O app foi atualizado</string>
+    <string name="whats_new_notice_text">Veja as novidades desta versão.</string>
+    <string name="whats_new_notice_action">Ver</string>
+
+    <string name="open_source_app_text">Este app é software livre. Você pode usá-lo, estudá-lo, compartilhá-lo e modificá-lo de acordo com a GNU General Public License, versão 3. Não há nenhuma garantia.</string>
+    <string name="open_source_read_license">Ler a licença</string>
+    <string name="open_source_code">Código-fonte</string>
+    <string name="open_source_others">Software de outros autores</string>
+    <string name="open_source_others_text">O app contém o software a seguir. Toque em um item para ler a licença.</string>
+    <string name="open_source_inside">Parte de %1$s</string>
+
+    <string name="privacy_full_policy">Ler a política de privacidade completa</string>
+</resources>

@@ -3,7 +3,7 @@ package com.youssefsolh.personalwallet.data.repository
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -14,19 +14,14 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE
 import com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME
-import com.youssefsolh.personalwallet.domain.model.User
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateCategoryUseCase
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,20 +35,13 @@ class SubcategoriesTest {
         WalletDatabase::class.java
     ).allowMainThreadQueries().build()
 
-    private val auth: AuthRepository = mockk()
-    private val users = CurrentUserProvider(auth)
-    private val runner = RoomTransactionRunner(database, users)
-    private val categories = CategoryRepositoryImpl(database.categoryDao(), users)
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+    private val runner = RoomTransactionRunner(database, owner)
+    private val categories = CategoryRepositoryImpl(database.categoryDao(), owner)
 
     private val create = CreateCategoryUseCase(categories, runner)
     private val update = UpdateCategoryUseCase(categories, runner)
     private val delete = DeleteCategoryUseCase(categories, runner)
-
-    @Before
-    fun setup() {
-        every { auth.getCurrentUser() } returns flowOf(User(id = "alex", email = "", displayName = null))
-        coEvery { auth.getDeviceGuestId() } returns "guest_1"
-    }
 
     @After
     fun close() = database.close()

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The title stands at the bottom of its part of the height and the amount at the top of the rest,
-     so they stay together however large the widget is made -->
+     so they stay together however large the widget is made. An amount that is too long for the
+     smallest text ends in "…": without it, the digits that fit would look like a smaller amount -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -45,8 +46,9 @@
             android:layout_height="0dp"
             android:layout_weight="3"
             android:autoSizeMaxTextSize="44sp"
-            android:autoSizeMinTextSize="11dp"
+            android:autoSizeMinTextSize="9dp"
             android:autoSizeTextType="uniform"
+            android:ellipsize="end"
             android:fontFeatureSettings="tnum"
             android:gravity="start|top"
             android:includeFontPadding="false"

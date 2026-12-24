@@ -90,11 +90,31 @@ hours, plus up to three working days if a person at Google has to look at step 9
     - [ ] Connect Drive in the version from Google Play on a phone with Android 16 or older.
     - [ ] The same on a phone or emulator with Android 17.
     - [ ] The permission screen shows the name, the logo and the support address from step 1.
-    - [ ] Make a backup and restore it on a second phone.
+    - [ ] With several accounts on the phone, Google asks which one. Afterwards the app shows the right
+          address. It comes from Drive itself: if the app says that Google Drive didn't respond as expected,
+          that is the place to look.
+    - [ ] Close Google's question once, and once leave out the permission, if it has a box of its own. The app
+          goes on working and says what is missing.
+    - [ ] Make a backup and restore it on a second phone, from its first screen ("I have a backup"). Do the
+          same with a file, also with one from the version you use today, which has the oldest format.
+    - [ ] Undo the restore. Delete a backup.
     - [ ] Leave the phone alone for ten days. Automatic backups still work.
-    - [ ] Disconnect in the app and connect again: are the backups still there? Google deletes the hidden
-          folder [when a user removes the app from their Drive](https://developers.google.com/workspace/drive/api/guides/appdata).
-          If disconnecting has that effect too, the app has to say so before.
+    - [ ] Disconnect in the app and connect again: the backups are still there. The app only forgets the
+          account and leaves the permission, because Google deletes the hidden folder
+          [when a user removes the app from their Drive](https://developers.google.com/workspace/drive/api/guides/appdata).
+    - [ ] While the app is connected, take the permission back at
+          [myaccount.google.com/permissions](https://myaccount.google.com/permissions). The backup screen then
+          offers "Allow access", and that repairs it. Are the backups still there?
+    - [ ] Would they survive `revokeAccess` as well? The app calls it only after deleting them. To find out,
+          let "Disconnect" call `giveBackPermission()` instead of `disconnect()` in a build of your own, make a
+          backup, disconnect and connect again.
+    - [ ] "Back up now" in airplane mode, and with a test account whose Drive is full: the app says what is wrong.
+    - [ ] "Delete all my data", once without the box for the backups and once with it. Without it, connecting
+          again finds them. With it they are gone, and the app is no longer listed at
+          [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+    - [ ] Update a phone on which the old version was signed in with Google. It opens with the same wallets.
+          With the old project the list of backups is there as well, without a question. A new project has to
+          ask once, and does not see the old backups.
     - [ ] The steps under "Backups in Google Drive, without the app" on the help page are still right.
 
 ## What "Testing" would mean

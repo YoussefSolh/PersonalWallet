@@ -17,13 +17,6 @@ interface PersonDebtDao {
     @Query("SELECT * FROM debt_payments WHERE userId = :userId ORDER BY date DESC, createdAt DESC")
     fun getPayments(userId: String): Flow<List<DebtPaymentEntity>>
 
-    /** Everyone with a wallet or a debt whose user id starts with [prefix]. */
-    @Query("""
-        SELECT userId FROM wallets WHERE substr(userId, 1, length(:prefix)) = :prefix
-        UNION SELECT userId FROM person_debts WHERE substr(userId, 1, length(:prefix)) = :prefix
-    """)
-    suspend fun ownersStartingWith(prefix: String): List<String>
-
     @Query("SELECT COUNT(*) FROM person_debts WHERE userId = :userId")
     suspend fun countDebts(userId: String): Int
 

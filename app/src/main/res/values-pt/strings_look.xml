@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wallpaper_colors">Cores do papel de parede</string>
+    <string name="settings_wallpaper_colors_hint">Usar as cores do seu papel de parede</string>
+</resources>

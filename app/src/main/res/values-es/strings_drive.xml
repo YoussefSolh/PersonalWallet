@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Conectar Google Drive</string>
+    <string name="drive_connect_message">Guarda copias de seguridad en tu propio Google Drive para tenerlas también en un dispositivo nuevo. La app solo puede ver allí su propia carpeta oculta.</string>
+    <string name="drive_connecting">Conectando…</string>
+    <string name="drive_connected">Google Drive conectado</string>
+    <string name="drive_connect_failed">No se pudo conectar Google Drive.</string>
+    <!-- The address of the connected Google account -->
+    <string name="drive_account">Cuenta conectada: %1$s</string>
+    <string name="drive_permission_message">La app ya no tiene permiso para usar tu Google Drive. Vuelve a permitir el acceso para continuar.</string>
+    <string name="drive_auto_stopped">Las copias automáticas se han detenido porque Google Drive ya no está conectado. Vuelve a conectarlo para que continúen.</string>
+    <string name="drive_disconnect">Desconectar</string>
+    <string name="drive_disconnect_title">¿Desconectar Google Drive?</string>
+    <string name="drive_disconnect_message">La app olvida la cuenta y las copias automáticas se detienen. Tus copias de seguridad permanecen en tu Google Drive y las encontrarás allí cuando vuelvas a conectarlo. Puedes retirar el permiso de la app en myaccount.google.com/permissions. En ese caso, Google podría eliminar las copias.</string>
+    <string name="drive_disconnecting">Desconectando…</string>
+    <string name="drive_disconnected">Google Drive desconectado</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">Tu Google Drive está lleno. Libera algo de espacio e inténtalo de nuevo.</string>
+    <string name="error_drive_not_connected">Primero conecta Google Drive.</string>
+    <string name="error_drive_not_set_up">Google Drive no está configurado para esta versión de la app. En su lugar, puedes guardar copias de seguridad en un archivo.</string>
+    <string name="error_no_google_services">No se puede usar Google Drive en este dispositivo porque faltan los Servicios de Google Play o son demasiado antiguos. En su lugar, puedes guardar copias de seguridad en un archivo.</string>
+    <string name="error_backup_gone">Esta copia de seguridad ya no está en tu Google Drive.</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">Hay datos de otra cuenta en este dispositivo</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">Proceden de una versión anterior de la app. Billeteras: %1$d. Último cambio: %2$s. Puedes guardarlos en un archivo de copia de seguridad o eliminarlos.</string>
+    <string name="other_data_save">Guardar como copia de seguridad</string>
+    <string name="other_data_delete">Eliminar estos datos</string>
+    <string name="other_data_delete_title">¿Eliminar los datos de la otra cuenta?</string>
+    <string name="other_data_delete_message">Sus billeteras, transacciones, deudas, presupuestos, transacciones recurrentes y categorías se eliminarán de este dispositivo para siempre. Tus propios datos se conservan.</string>
+    <string name="other_data_deleted">Se eliminaron los datos de la otra cuenta</string>
+    <string name="other_data_delete_failed">No se pudieron eliminar los datos de la otra cuenta.</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">Si conservas tus copias de Google Drive, también se mantiene el permiso de la app para Google Drive, porque sin él Google podría eliminarlas.</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">Tus datos y copias de seguridad se han eliminado. Es posible que el permiso de la app para Google Drive siga apareciendo en tu cuenta de Google. Puedes quitarlo en myaccount.google.com/permissions.</string>
+</resources>

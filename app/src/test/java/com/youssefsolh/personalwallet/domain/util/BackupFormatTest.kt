@@ -110,9 +110,9 @@ class BackupFormatTest {
     }
 
     @Test
-    fun `a file without a version is from this format or older`() {
+    fun `a file without a version is of the first format, not of today's`() {
         val decoded = BackupFormat.decode("""{"wallets": [], "transactions": [], "categories": []}""")
-        assertThat(decoded.version).isEqualTo(BackupData.CURRENT_VERSION)
+        assertThat(BackupData.majorVersion(decoded.version)).isEqualTo(1)
         assertThat(decoded.currencies).isEmpty()
     }
 
