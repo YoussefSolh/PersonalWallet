@@ -41,13 +41,8 @@ PAGE_LIMIT = 300_000
 # Reference pictures of long screens are cut to the shape of a phone
 PICTURE_HEIGHT = 1600
 
-# What Google Play calls the languages of the app:
-# https://support.google.com/googleplay/android-developer/answer/9844778
-STORE_LOCALES = {
-    "en": "en-US", "ar": "ar", "bn": "bn-BD", "es": "es-419", "fr": "fr-FR",
-    "hi": "hi-IN", "id": "id", "pt": "pt-BR", "ru": "ru-RU", "zh": "zh-CN",
-}
-# How many characters it allows: https://support.google.com/googleplay/android-developer/answer/9859152
+# How many characters Google Play allows:
+# https://support.google.com/googleplay/android-developer/answer/9859152
 # and, for what is new in a version, https://support.google.com/googleplay/android-developer/answer/9859348
 STORE_LIMITS = {
     "title.txt": 30,
@@ -417,9 +412,11 @@ def fitting(titles, limit):
 
 def build_store(site, folder):
     """Writes the texts for Google Play and returns what to know about them, one line each."""
+    listing = json.loads(read(STORE / "pictures.json"))
+    locales = listing["locales"]
     config = xml.etree.ElementTree.parse(APP_TEXTS / "xml/locales_config.xml").getroot()
     app = {element.get("{http://schemas.android.com/apk/res/android}name") for element in config}
-    if odd := app ^ STORE_LOCALES.keys():
+    if odd := app ^ locales.keys():
         raise Problem(f"Languages of the app without a store page, or the reverse: {sorted(odd)}")
 
     def value(key, _):
@@ -428,7 +425,7 @@ def build_store(site, folder):
         return site[key]
 
     problems, lines = [], []
-    for locale in STORE_LOCALES.values():
+    for locale in locales.values():
         texts = {}
         for name, limit in STORE_LIMITS.items():
             file = pathlib.Path("metadata/android") / locale / name
@@ -444,10 +441,14 @@ def build_store(site, folder):
                 problems.append(f"{where}: {' '.join(found)} does not belong in a store text")
             write(folder / file, text + "\n")
             texts[name] = text
+        # The pictures are drawn by a test and not changed here
+        images = pathlib.Path("metadata/android") / locale / "images"
+        if (STORE / images).is_dir():
+            shutil.copytree(STORE / images, folder / images)
         lengths = ", ".join(f"{name.split('.')[0].split('/')[0].split('_')[0]} {len(text)}"
                             for name, text in texts.items())
         lines.append(f"{locale:7} {texts['title.txt']:32} {lengths}")
-    problems += picture_problems(json.loads(read(STORE / "pictures.json")))
+    problems += picture_problems(listing)
     if problems:
         raise Problem("The texts for Google Play are not in order:\n  " + "\n  ".join(problems))
     return lines
@@ -455,7 +456,7 @@ def build_store(site, folder):
 
 def picture_problems(listing):
     """Checks the headlines and descriptions of the pictures that a test will draw."""
-    locales = set(STORE_LOCALES.values())
+    locales = set(listing["locales"].values())
     for picture in listing["screenshots"]["pictures"]:
         for kind, limit in (("headline", HEADLINE_LIMIT), ("alt", ALT_LIMIT)):
             texts, where = picture[kind], f"pictures.json, {picture['id']}, {kind}"
@@ -570,7 +571,7 @@ def main():
     try:
         site = json.loads(read(WEBSITE / "site.json"))
         weights, store = build(site, WEBSITE / "build", STORE / "build", options.release)
-    except Problem as problem:
+    except (Problem, FileNotFoundError) as problem:
         print(problem, file=sys.stderr)
         return 1
     for path, weight in weights.items():

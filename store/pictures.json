@@ -2,9 +2,22 @@
   "about": [
     "The pictures Google Play needs, for a test that draws them. Paths start in store/metadata/android/<locale>/, as fastlane expects.",
     "Sizes: https://support.google.com/googleplay/android-developer/answer/9866151",
+    "locales says what Google Play calls each language of the app: https://support.google.com/googleplay/android-developer/answer/9844778",
     "alt is the description for screen readers that the Play Console asks for next to each picture.",
     "website/build.py checks that no language is missing and that the texts are short enough."
   ],
+  "locales": {
+    "en": "en-US",
+    "ar": "ar",
+    "bn": "bn-BD",
+    "es": "es-419",
+    "fr": "fr-FR",
+    "hi": "hi-IN",
+    "id": "id",
+    "pt": "pt-BR",
+    "ru": "ru-RU",
+    "zh": "zh-CN"
+  },
   "icon": {
     "file": "images/icon.png",
     "width": 512,

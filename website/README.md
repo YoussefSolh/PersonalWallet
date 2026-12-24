@@ -38,8 +38,11 @@ python3 website/build.py --release  # the real thing: stops while something is i
 ```
 
 On Windows it may be `python` or `py` instead of `python3`. The pages are then in `website/build/`, the store texts in
-`store/build/metadata/android/`. The three pictures come from `app/src/test/screenshots`. Names of buttons come from the
-texts of the app, so the script stops when the app no longer has such a text.
+`store/build/metadata/android/`, one folder for each language. Copy them into the Play Console by hand, or upload them with
+[fastlane](https://docs.fastlane.tools/actions/supply/).
+
+The three pictures come from `app/src/test/screenshots`. Names of buttons come from the texts of the app, so the script stops
+when the app no longer has such a text. `python3 website/build.py --self-test` tests the script itself.
 
 ## 3. Put the pages online
 
