@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.screenshot
 
 import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.goals.GoalsSummary
 import com.youssefsolh.personalwallet.presentation.home.HomeActions
 import com.youssefsolh.personalwallet.presentation.home.HomeContent
@@ -74,6 +75,12 @@ class SizePicturesTest : ScreenPictures() {
     @Test
     fun form() = captureSizes("form", SIZES + KEYBOARD) {
         TransferContent(SampleData.transfer, TransferActions(), onNavigateBack = {}, onAddWallet = {})
+    }
+
+    /** The search field stands in the place of the title there, or nothing would be left for the list. */
+    @Test
+    fun categories() = captureSizes("categories", SIZES + KEYBOARD) {
+        CategoryPage(EntrySampleData.expense, "expense_transport", EntrySampleData.categoryUse, {}, {}, {})
     }
 
     private companion object {

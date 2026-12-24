@@ -18,6 +18,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
+import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.WalletApplication
@@ -26,10 +27,13 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.navigation.OpenRequests
+import com.youssefsolh.personalwallet.presentation.navigation.TransactionsRoute
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -185,6 +189,56 @@ class HomeFlowTest {
         waitFor(hasText(name(R.string.budgets_title)))
         activity.get().onBackPressedDispatcher.onBackPressed()
         waitFor(home)
+    }
+
+    @Test
+    fun `a form with something on it is not lost by going back or by a notification`() {
+        val home = hasText(name(R.string.nav_home)) and isSelected()
+        val amount = hasSetTextAction() and hasText(name(R.string.transaction_amount_label))
+        fun goBack() = activity.get().onBackPressedDispatcher.onBackPressed()
+
+        // Nothing is asked about one that was only opened
+        tap(button(R.string.action_add))
+        waitFor(amount)
+        goBack()
+        waitFor(home)
+
+        tap(button(R.string.action_add))
+        waitFor(amount)
+        rule.onNode(amount).performTextInput("4.5")
+        rule.waitForIdle()
+        goBack()
+        tap(button(R.string.discard_keep))
+        val typed = hasSetTextAction() and hasText("4.5", substring = true)
+        waitFor(typed)
+
+        OpenRequests.ask(TransactionsRoute)
+        waitFor(line("Weekly shop"))
+        tap(button(R.string.action_back))
+        waitFor(typed)
+
+        tap(button(R.string.action_back))
+        tap(button(R.string.discard_confirm))
+        waitFor(home)
+        waitFor(line("$74.50"))
+    }
+
+    @Test
+    fun `what was deleted on one screen can be brought back on the next`() {
+        val climbing = Category("climbing", "Climbing", "🧗", "#009688", TransactionType.EXPENSE, isCustom = true)
+        runBlocking { database.categoryDao().insertCategory(climbing.toEntity(OWNER)) }
+        fun isThere() = runBlocking { database.categoryDao().getCategoryById(OWNER, climbing.id) } != null
+
+        tap(button(R.string.nav_settings))
+        tap(button(R.string.settings_categories))
+        tap(hasContentDescription(app.getString(R.string.cd_category_delete, climbing.name)) and hasClickAction())
+        waitFor(hasText(app.getString(R.string.deleted_notice, climbing.name)))
+        assertThat(isThere()).isFalse()
+
+        tap(button(R.string.action_back))
+        waitFor(hasText(name(R.string.settings_section_app)))
+        tap(button(R.string.action_undo))
+        rule.waitUntil(TIMEOUT_MS) { isThere() }
     }
 
     private companion object {

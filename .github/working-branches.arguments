@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*HomeFlowTest
+--tests
+*EntryFormTest
+--tests
+*KeyboardTest
+--tests
+*WidthsTest
+--tests
+*SizePicturesTest
+--tests
+*FormPageTest
+--continue
