@@ -17,9 +17,9 @@
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingTop="4dp"
+        android:paddingTop="2dp"
         android:paddingEnd="8dp"
-        android:paddingBottom="4dp"
+        android:paddingBottom="2dp"
         tools:ignore="RtlSymmetry">
 
         <TextView
@@ -43,8 +43,8 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="3"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="10dp"
+            android:autoSizeMaxTextSize="16sp"
+            android:autoSizeMinTextSize="8dp"
             android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:gravity="start|top"
