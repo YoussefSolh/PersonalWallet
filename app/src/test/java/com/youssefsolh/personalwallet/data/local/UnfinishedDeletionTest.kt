@@ -122,14 +122,15 @@ class UnfinishedDeletionTest {
             PhotoReturn(context, settings, database.attachmentDao(), owner, PhotoFilesImpl(photoStore), mockk(), folder, preferences, traffic)
         private val note = DeletionNoteFile(context)
 
+        // The real parts do the work. Only calling them through a mock lets the app end in between
         private val cleaner = DeviceDataCleanerImpl(
             context,
             crashNotes = spyk(CrashNotes.of(context)) { every { deleteAll() } answers { step(); callOriginal() } },
-            userPreferences = spyk(preferences) { coEvery { forgetEverything() } coAnswers { step(); callOriginal() } },
-            owner = spyk(owner) { coEvery { startOver() } coAnswers { step(); callOriginal() } },
+            userPreferences = mockk { coEvery { forgetEverything() } coAnswers { step(); preferences.forgetEverything() } },
+            owner = mockk { coEvery { startOver() } coAnswers { step(); owner.startOver() } },
             autoBackupScheduler = mockk { every { cancelAll() } answers { step() } },
-            photoReturn = spyk(photoReturn) { coEvery { cancel() } coAnswers { step(); callOriginal() } },
-            backupFolder = spyk(folder) { coEvery { forget() } coAnswers { step(); callOriginal() } },
+            photoReturn = mockk { coEvery { cancel() } coAnswers { step(); photoReturn.cancel() } },
+            backupFolder = mockk { coEvery { forget() } coAnswers { step(); folder.forget() } },
             csvExporter = mockk { every { deleteAll() } answers { step(); ExportFolder(context).deleteAll() } },
             reminderNotifier = mockk { every { removeAll() } answers { step() } },
             reminderPlanner = mockk { every { forgetLater() } answers { step() } },
