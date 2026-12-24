@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.local.DatabaseKeyException
 import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
@@ -58,6 +59,7 @@ class StartupViewModelTest {
     private val exports: CsvExporter = mockk(relaxed = true)
     private val chores = ChoreSignal()
     private val opener: DatabaseOpener = mockk(relaxed = true)
+    private val crashNotes: CrashNotes = mockk(relaxed = true)
 
     private val alex = User(id = "alex", email = "", displayName = null)
     private val weekly = AutoBackupSettings(AutoBackupInterval.WEEKLY)
@@ -86,7 +88,7 @@ class StartupViewModelTest {
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
             database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
-            opener
+            opener, crashNotes
         )
         viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
@@ -102,6 +104,15 @@ class StartupViewModelTest {
         session.value = alex
         assertThat(start().state.value).isEqualTo(StartupState.Failed)
         coVerify(exactly = 0) { addDue(any()) }
+    }
+
+    @Test
+    fun `the reason is kept for a report, but not needed to go on`() {
+        val reason = IllegalStateException("file is not a database")
+        every { database.get() } throws reason
+        every { crashNotes.record(any()) } throws IOException("No space left on device")
+        assertThat(start().state.value).isEqualTo(StartupState.Failed)
+        verify(exactly = 1) { crashNotes.record(reason) }
     }
 
     @Test

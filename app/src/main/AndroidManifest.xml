@@ -37,7 +37,8 @@
         <activity
             android:name=".presentation.help.CrashReportActivity"
             android:exported="false"
-            android:label="@string/crash_report_title" />
+            android:label="@string/crash_report_title"
+            android:taskAffinity="" />
 
         <!-- Lets AppCompat remember the chosen language before Android 13, which has its own setting -->
         <service

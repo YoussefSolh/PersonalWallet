@@ -196,7 +196,8 @@ abstract class ListOpenSource : DefaultTask() {
 
         val texts = Texts()
         fun part(title: String, text: String) = mapOf("title" to title, "text" to texts.add(text))
-        val appLicense = texts.add(licenseOfTheApp.get().asFile.readText())
+        // First what the README adds to it, because nobody would find that below the long licence
+        val appLicense = texts.add(knownText("Additional-permission.txt") + "\n" + licenseOfTheApp.get().asFile.readText())
         val entries = mutableListOf<Map<String, Any?>>()
 
         libraries.get().zip(files.get()).forEach { (library, file) ->

@@ -64,6 +64,8 @@ class MainActivity : AppCompatActivity() {
         // with the request is dropped here, before the navigation or a view model can look at it
         intent = Intent.makeMainActivity(componentName)
         super.onCreate(savedInstanceState)
+        // When the app crashed right after the last two starts, its report comes before everything else
+        if (CrashReportActivity.comesFirst(this)) return
         blockScreenshots(true)
         lifecycleScope.launch {
             userPreferences.appLockEnabled.collect { isOn ->
@@ -77,8 +79,6 @@ class MainActivity : AppCompatActivity() {
         window.decorView.filterTouchesWhenObscured = true
         AppLanguage.completeChoice(this)
         enableEdgeToEdge()
-        // When the app crashed right after the last two starts, its report comes before the database and the screens
-        if (CrashReportActivity.comesFirst(this)) return
         setContent {
             val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
 

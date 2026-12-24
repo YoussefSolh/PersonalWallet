@@ -61,7 +61,7 @@ fun HelpScreen(onNavigateBack: () -> Unit, onOpenReport: () -> Unit) {
         open = open,
         onToggle = { open = if (it in open) open - it else open + it },
         onNavigateBack = onNavigateBack,
-        more = { ReportAndContact(title = stringResource(R.string.help_more_title), onOpenReport = onOpenReport) }
+        more = { ReportAndContact(Modifier.padding(16.dp), stringResource(R.string.help_more_title), onOpenReport) }
     )
 }
 

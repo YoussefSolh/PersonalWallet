@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.help.CrashReportContent
 import com.youssefsolh.personalwallet.presentation.help.CrashReportUiState
@@ -25,6 +28,7 @@ class HelpPicturesTest : ScreenPictures() {
         onNavigateBack = {},
         more = {
             ReportAndContactButtons(
+                modifier = Modifier.padding(16.dp),
                 title = stringResource(R.string.help_more_title),
                 onOpenReport = {},
                 onContact = {},

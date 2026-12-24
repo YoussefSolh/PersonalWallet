@@ -29,11 +29,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
+import com.youssefsolh.personalwallet.presentation.help.ReportAndContact
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 
 /**
  * Shown when the database could not be opened. Nothing has been changed then, so trying again is the main way out.
- * [onStartEmpty] is called only after the user has read what it means. The technical reason goes to the log.
+ * [onStartEmpty] is called only after the user has read what it means. The technical reason goes to the log, and into a
+ * report that the user can send.
  */
 @Composable
 fun StartupFailedContent(onRetry: () -> Unit, onStartEmpty: () -> Unit, modifier: Modifier = Modifier) {
@@ -66,6 +68,7 @@ fun StartupFailedContent(onRetry: () -> Unit, onStartEmpty: () -> Unit, modifier
             textAlign = TextAlign.Center
         )
         Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+        ReportAndContact()
         TextButton(onClick = { askStartEmpty = true }) { Text(stringResource(R.string.startup_start_empty)) }
     }
 
