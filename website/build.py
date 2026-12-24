@@ -68,6 +68,15 @@ class Problem(Exception):
     """Something the person who runs this script has to put right."""
 
 
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 # ---------------------------------------------------------------- site.json
 
 def unchosen(site):
@@ -135,7 +144,7 @@ class Language:
         self.folder = "" if code == MAIN_LANGUAGE else f"{code}/"
         self.root = "../" if self.folder else ""
         self.source = WEBSITE / "pages" / code
-        self.frame = json.loads((self.source / "page.json").read_text(encoding="utf-8"))
+        self.frame = json.loads(read(self.source / "page.json"))
         self.app = app_texts(self.frame["app_texts"])
         self.pictures = set()
         self.values = {key: (html.escape(value), f"<bdi>{html.escape(value)}</bdi>")
@@ -268,7 +277,7 @@ def build_page(site, language, languages, page, release):
     if not release:
         head.append('<meta name="robots" content="noindex">')
         notice = '<p class="notice" lang="en" dir="ltr">Preview. Do not put this online.</p>'
-    content = (language.source / f"{page}.html").read_text(encoding="utf-8").strip()
+    content = read(language.source / f"{page}.html").strip()
     parts = {
         "lang": language.code,
         "dir": frame["direction"],
@@ -288,7 +297,7 @@ def build_page(site, language, languages, page, release):
     def value(key, in_tag):
         return parts[key] if key in parts else language.value(key, in_tag)
 
-    text = render((WEBSITE / "layout.html").read_text(encoding="utf-8"), value)
+    text = render(read(WEBSITE / "layout.html"), value)
     return re.sub(r"\n{2,}", "\n", text)
 
 
@@ -339,7 +348,7 @@ class PageCheck(html.parser.HTMLParser):
 
 def check_pages(folder):
     """Follows every link and measures every page. Returns the weight of each in bytes."""
-    checked = {path: PageCheck(path.read_text(encoding="utf-8")) for path in sorted(folder.rglob("*.html"))}
+    checked = {path: PageCheck(read(path)) for path in sorted(folder.rglob("*.html"))}
     problems, weights = [], {}
     for path, page in checked.items():
         problems += [f"{path.relative_to(folder)}: {problem}" for problem in page.problems]
@@ -362,7 +371,7 @@ def check_pages(folder):
         weights[path.relative_to(folder)] = weight
         if weight > PAGE_LIMIT:
             problems.append(f"{path.relative_to(folder)}: {weight:,} bytes, the limit is {PAGE_LIMIT:,}")
-    if re.search(r"url\(|@import", (folder / "style.css").read_text(encoding="utf-8")):
+    if re.search(r"url\(|@import", read(folder / "style.css")):
         problems.append("style.css: loads something; the pages promise that they load nothing")
     if problems:
         raise Problem("The pages are not in order:\n  " + "\n  ".join(problems))
@@ -375,9 +384,8 @@ def build_website(site, folder, release):
     languages = [Language(code, site) for code in codes]
     for language in languages:
         for page in PAGES:
-            path = folder / language.folder / file_name(page)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(build_page(site, language, languages, page, release), encoding="utf-8")
+            write(folder / language.folder / file_name(page),
+                  build_page(site, language, languages, page, release))
     shutil.copy(WEBSITE / "style.css", folder)
     (folder / "pictures").mkdir()
     for picture in set().union(*(language.pictures for language in languages)):
@@ -386,7 +394,7 @@ def build_website(site, folder, release):
     # and without the other one it treats the pages as templates of its own
     (folder / ".nojekyll").touch()
     if release:
-        (folder / "CNAME").write_text(site["domain"] + "\n", encoding="utf-8")
+        write(folder / "CNAME", site["domain"] + "\n")
     return check_pages(folder)
 
 
@@ -423,8 +431,8 @@ def build_store(site, folder):
     for locale in STORE_LOCALES.values():
         texts = {}
         for name, limit in STORE_LIMITS.items():
-            source = STORE / "metadata/android" / locale / name
-            text = render(source.read_text(encoding="utf-8").strip(), value)
+            file = pathlib.Path("metadata/android") / locale / name
+            text = render(read(STORE / file).strip(), value)
             if name == "title.txt":
                 text = fitting(text.split("\n"), limit)
             where = f"{locale}/{name}"
@@ -434,14 +442,12 @@ def build_store(site, folder):
                 problems.append(f"{where}: has to be one line")
             if found := unsuitable(text.replace(site["name"], "")):
                 problems.append(f"{where}: {' '.join(found)} does not belong in a store text")
-            target = folder / "metadata/android" / locale / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text + "\n", encoding="utf-8")
+            write(folder / file, text + "\n")
             texts[name] = text
         lengths = ", ".join(f"{name.split('.')[0].split('/')[0].split('_')[0]} {len(text)}"
                             for name, text in texts.items())
         lines.append(f"{locale:7} {texts['title.txt']:32} {lengths}")
-    problems += picture_problems(json.loads((STORE / "pictures.json").read_text(encoding="utf-8")))
+    problems += picture_problems(json.loads(read(STORE / "pictures.json")))
     if problems:
         raise Problem("The texts for Google Play are not in order:\n  " + "\n  ".join(problems))
     return lines
@@ -475,13 +481,13 @@ def build(site, website, store, release):
     result = build_website(site, website, release), build_store(site, store)
     if release:
         for path in [*website.rglob("*.html"), *store.rglob("*.txt")]:
-            if re.search(r"\{\{|\}\}|\[[^\]]*\]", path.read_text(encoding="utf-8")):
+            if re.search(r"\{\{|\}\}|\[[^\]]*\]", read(path)):
                 raise Problem(f"{path.name} still holds a placeholder")
     return result
 
 
 def self_test():
-    example = json.loads((WEBSITE / "site.json").read_text(encoding="utf-8"))
+    example = json.loads(read(WEBSITE / "site.json"))
     real = {
         "name": "Tally & Co", "developer": "Sam <Sample>", "domain": "tally.test",
         "mail": "help@tally.test", "repository": "https://github.com/sample/tally",
@@ -539,14 +545,14 @@ def self_test():
             assert all(key in message for key in unchosen(example)), message
             assert not (folder / "a").exists()
         build(example, folder / "a", folder / "b", False)
-        assert "Do not put this online" in (folder / "a/index.html").read_text(encoding="utf-8")
+        assert "Do not put this online" in read(folder / "a/index.html")
         build(real, folder / "a", folder / "b", True)
-        page = (folder / "a/ar/privacy.html").read_text(encoding="utf-8")
+        page = read(folder / "a/ar/privacy.html")
         assert "Do not put this online" not in page and 'dir="rtl"' in page and "٤ يناير ٢٠٢٧" in page
-        assert (folder / "a/CNAME").read_text(encoding="utf-8") == "tally.test\n"
+        assert read(folder / "a/CNAME") == "tally.test\n"
         address_in_play = "https://play.google.com/store/apps/details?id=test.tally"
         build({**real, "play": address_in_play}, folder / "a", folder / "b", True)
-        assert address_in_play in (folder / "a/index.html").read_text(encoding="utf-8")
+        assert address_in_play in read(folder / "a/index.html")
     print("Self-test passed.")
 
 
@@ -556,11 +562,13 @@ def main():
                         help="fail while a value in site.json is still to be chosen")
     parser.add_argument("--self-test", action="store_true", help="test this script")
     options = parser.parse_args()
+    # Windows would otherwise not know the letters of most languages when the output goes to a file
+    sys.stdout.reconfigure(encoding="utf-8")
     if options.self_test:
         self_test()
         return 0
     try:
-        site = json.loads((WEBSITE / "site.json").read_text(encoding="utf-8"))
+        site = json.loads(read(WEBSITE / "site.json"))
         weights, store = build(site, WEBSITE / "build", STORE / "build", options.release)
     except Problem as problem:
         print(problem, file=sys.stderr)
