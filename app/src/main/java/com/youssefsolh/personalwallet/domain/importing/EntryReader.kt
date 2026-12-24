@@ -24,6 +24,9 @@ class EntryReader(
     currencies: List<Currency> = emptyList()
 ) {
     private val app = reading.app
+
+    /** In its own files this app means exactly what it has written. */
+    private val isOwn = app == SourceApp.THIS_APP
     private val columns = IntArray(ImportField.entries.size) { reading.columns[ImportField.entries[it]] ?: -1 }
     private val header = reading.headerRow?.let { table.cells(it) }
     private val dates = DateReader(reading.dateOrder, now, zone)
@@ -71,6 +74,9 @@ class EntryReader(
 
         /** The row is a whole transfer, not one half. */
         var isWhole = false
+
+        /** And it is seen from the wallet that the money reached. */
+        var isArrival = false
     }
 
     private val unreadable = ArrayList<UnreadableRow>()
@@ -240,12 +246,12 @@ class EntryReader(
 
     /** Some programs write "12.299999999999999". Two decimals stay even where the currency usually has none. */
     private fun round(amount: BigDecimal, currency: String): BigDecimal {
+        if (isOwn) return amount
         val places = maxOf(decimals.getOrPut(currency) { CurrencyDecimals.of(currency) }, CurrencyDecimals.DEFAULT)
         return if (amount.scale() in 0..places) amount else amount.setScale(amount.scale().coerceIn(0, places), RoundingMode.HALF_UP)
     }
 
-    private fun text(cells: List<String>, field: ImportField): String =
-        if (app == SourceApp.THIS_APP) withoutGuards(cells[field]) else cells[field]
+    private fun text(cells: List<String>, field: ImportField): String = if (isOwn) withoutGuards(cells[field]) else cells[field]
 
     /**
      * In its own exports this app puts an apostrophe in front of "=" and the like, where a
@@ -265,7 +271,7 @@ class EntryReader(
 
     private fun categoryOf(main: String, sub: String): FileCategory? = when {
         main.isEmpty() && sub.isEmpty() -> null
-        sub.isEmpty() || main.fold() == sub.fold() -> FileCategory(main.name())
+        sub.isEmpty() || (!isOwn && main.fold() == sub.fold()) -> FileCategory(main.name())
         main.isEmpty() -> FileCategory(sub.name())
         else -> FileCategory(sub.name(), main.name())
     }
@@ -282,6 +288,11 @@ class EntryReader(
         when (app) {
             SourceApp.THIS_APP -> {
                 row.id = cells[ImportField.ENTRY_ID].ifEmpty { null }
+                val other = text(cells, ImportField.OTHER_WALLET)
+                if (row.role == Role.TRANSFER && other.isNotEmpty()) {
+                    completeTransfer(row, other, cells)
+                    row.isArrival = row.amount.signum() > 0
+                }
                 when (row.category?.name) {
                     "Uncategorized" -> row.category = null
                     // Money lent, for example. Without the debt it belongs to, it only changed the balance
@@ -358,7 +369,9 @@ class EntryReader(
         row.otherWallet = otherWallet.name()
         row.receivedCurrency = marks.inColumn(cells[ImportField.OTHER_CURRENCY])
         row.receivedAmount = (amounts.read(cells[ImportField.OTHER_AMOUNT]) as? FileAmount.Number)
-            ?.let { round(it.value.abs(), row.receivedCurrency ?: row.currency) }?.takeIf { it.signum() > 0 }
+            ?.let { round(it.value.abs(), row.receivedCurrency ?: row.currency) }
+            // So little can be worth nothing in the other currency. Elsewhere a zero only fills the cell
+            ?.takeIf { it.signum() > 0 || isOwn }
     }
 
     /**
@@ -452,7 +465,9 @@ class EntryReader(
                 refuse(row.place, RowProblem.SAME_WALLET)
                 continue
             }
-            val turnsAround = isTransfer && row.isIn && arrival == null && !row.isWhole
+            val turnsAround = isTransfer && row.isIn && arrival == null && (row.isArrival || !row.isWhole)
+            val sent = received?.takeIf { row.isArrival } ?: row.amount.abs()
+            val arrived = if (row.isArrival) row.amount.abs() else received
             entries.add(
                 FileEntry(
                     line = if (arrival == null) row.line else minOf(row.line, arrival.line),
@@ -464,10 +479,10 @@ class EntryReader(
                             if (row.isIn) EntryKind.INCOME else EntryKind.EXPENSE
                         else -> if (row.isIn) EntryKind.BALANCE_UP else EntryKind.BALANCE_DOWN
                     },
-                    amount = row.amount.abs(),
-                    wallet = if (turnsAround) other!! else wallet,
+                    amount = if (isTransfer) sent else row.amount.abs(),
+                    wallet = if (turnsAround) other else wallet,
                     toWallet = if (!isTransfer) null else if (turnsAround) wallet else other,
-                    receivedAmount = received?.takeIf { isTransfer && (other?.currency != wallet.currency || it.compareTo(row.amount.abs()) != 0) },
+                    receivedAmount = arrived?.takeIf { isTransfer && (other.currency != wallet.currency || it.compareTo(sent) != 0) },
                     category = row.category.takeIf { row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null && !isTransfer) },
                     description = if (arrival == null) row.description else descriptionOf(row, arrival),
                     id = row.id

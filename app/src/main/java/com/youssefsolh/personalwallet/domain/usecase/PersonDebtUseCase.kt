@@ -70,7 +70,6 @@ class PersonDebtUseCase @Inject constructor(
     /** Records that a part, or all, of the debt was paid back. */
     suspend fun addPayment(debtId: String, amount: BigDecimal, date: Long, walletId: String?): Result<Unit> = resultOf {
         transactionRunner.runInTransaction { pay(debtId, amount, date, walletId) }
-        Unit
     }
 
     /**

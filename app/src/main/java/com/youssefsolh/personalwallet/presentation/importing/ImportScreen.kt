@@ -228,8 +228,8 @@ private fun ImportSteps(state: ImportUiState, actions: ImportActions, openCurren
 
 /** The one button that leads on. It stays in sight however long the page is. */
 @Composable
-private fun BottomButton(text: String, enabled: Boolean, onClick: () -> Unit) {
-    Surface(tonalElevation = 3.dp) {
+internal fun BottomButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Surface(modifier = Modifier.fillMaxWidth(), tonalElevation = 3.dp) {
         Button(
             onClick = onClick,
             enabled = enabled,
