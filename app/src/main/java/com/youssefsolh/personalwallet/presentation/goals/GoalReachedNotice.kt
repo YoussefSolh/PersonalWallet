@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.presentation.home.HomeNoticeSource
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -34,7 +35,7 @@ class GoalReachedNotice @Inject constructor(
                 destination = GoalRoute(goal.id)
             )
         }
-    }
+    }.distinctUntilChanged()
 
     /** Only what is reached now is kept, so a goal that needs money again can be told about again. */
     override suspend fun onDismissed() {
