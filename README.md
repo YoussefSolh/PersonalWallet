@@ -18,7 +18,9 @@ the app behaves the way it does.
 ## What it does
 
 - **Wallets** in any currency, and their total in the currency you choose.
-- **Income, expenses and transfers** with categories, search and filters. Deleting one can be undone.
+- **Income, expenses and transfers** with categories and subcategories, search and filters. An
+  expense takes an amount, a tap on a category and Done, and what you enter often is suggested.
+  Saving and deleting can be undone.
 - **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
   the next time you open the app.
 - **Budgets**: a monthly limit for a category, with what is spent and what is left.
@@ -33,7 +35,8 @@ the app behaves the way it does.
 - **Export** of transactions to CSV.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, and a button that deletes all your
   data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone, and when.
-- **Home-screen widget** with the total balance. It shows no amount while app lock is on.
+- **Home-screen widget** with the total balance and a button for a new expense. It shows no amount
+  while app lock is on. A long press on the app's icon adds an expense or income, too.
 - **Ten languages**: Arabic, Bengali, Chinese, English, French, Hindi, Indonesian, Portuguese,
   Russian and Spanish. Light and dark theme, labels for screen readers, right-to-left layout.
 

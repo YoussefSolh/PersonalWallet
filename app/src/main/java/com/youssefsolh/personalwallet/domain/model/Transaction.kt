@@ -51,3 +51,10 @@ val Transaction.userDescription: String
             if (description == "Balance adjustment") "" else description
         else -> description
     }.trim()
+
+/**
+ * Whether the form can start as a copy of this transaction. Not when it belongs to a debt or
+ * the app booked it itself to correct a balance: those are made in other places.
+ */
+val Transaction.canBeRepeated: Boolean
+    get() = !isDebt && (categoryId !in SystemCategories.ids || categoryId in SystemCategories.plainTransferIds)

@@ -22,7 +22,7 @@ def main(apk):
         start()
         tap("Start")
         # The first wallet, which the first start creates
-        find("Cash")
+        look_for("Cash")
         tap("Add wallet")
         look_for("Wallet name")
         tap_field(0)

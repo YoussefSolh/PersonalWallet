@@ -226,7 +226,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Новая операция</string>
     <string name="edit_transaction_title">Изменить операцию</string>
-    <string name="transaction_wallet">Кошелёк: %1$s</string>
     <string name="transaction_type_label">Тип</string>
     <string name="transaction_amount_label">Сумма</string>
     <string name="transaction_category_label">Категория</string>
@@ -240,7 +239,6 @@
     <string name="transaction_description_optional_label">Описание (необязательно)</string>
     <string name="transaction_description_hint">Например: Продукты на неделю</string>
     <string name="transaction_date_label">Дата</string>
-    <string name="add_transaction_submit">Добавить операцию</string>
     <string name="error_category_required">Выберите категорию.</string>
     <string name="error_destination_required">Выберите, в какой кошелёк перевести.</string>
     <string name="error_destination_same">Выберите другой кошелёк.</string>

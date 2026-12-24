@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_today">Сегодня</string>
+    <string name="entry_yesterday">Вчера</string>
+    <string name="entry_more_categories">Ещё</string>
+    <string name="entry_repeat">Повторить</string>
+    <string name="entry_repeated">Это копия с сегодняшней датой. Исходная операция не изменится.</string>
+    <string name="entry_no_wallet_title">Сначала добавьте кошелёк</string>
+    <string name="entry_no_wallet_message">Каждая операция относится к какому-то кошельку, например к наличным или банковскому счёту.</string>
+    <string name="entry_suggestion_use">заполнить форму</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">Сохранено: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">Не удалось отменить. Возможно, операция с тех пор изменилась.</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">Добавить расход</string>
+    <string name="shortcut_add_income">Добавить доход</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">Поиск категорий</string>
+    <string name="category_search_nothing">Категории с таким названием нет.</string>
+    <string name="category_most_used">Используются чаще всего</string>
+    <string name="category_others">Другие</string>
+    <string name="category_all">Все категории</string>
+    <string name="cd_category_below">%1$s, входит в «%2$s»</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">Входит в</string>
+    <string name="category_parent_none">Ни в какую, это основная категория</string>
+    <string name="category_parent_locked_hint">У этой категории есть подкатегории, поэтому она не может входить в другую.</string>
+    <string name="error_category_parent">Эта категория не может входить в выбранную. Выберите другую.</string>
+    <plurals name="category_delete_children">
+        <item quantity="one">%1$d подкатегория станет основной.</item>
+        <item quantity="few">%1$d подкатегории станут основными.</item>
+        <item quantity="many">%1$d подкатегорий станут основными.</item>
+        <item quantity="other">%1$d подкатегории станут основными.</item>
+    </plurals>
+</resources>
