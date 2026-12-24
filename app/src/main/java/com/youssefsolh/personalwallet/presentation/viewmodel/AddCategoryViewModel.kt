@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -28,7 +29,8 @@ import javax.inject.Inject
 class AddCategoryViewModel @Inject constructor(
     private val createCategoryUseCase: CreateCategoryUseCase,
     private val updateCategoryUseCase: UpdateCategoryUseCase,
-    private val getCategoryByIdUseCase: GetCategoryByIdUseCase
+    private val getCategoryByIdUseCase: GetCategoryByIdUseCase,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddCategoryUiState())
@@ -43,9 +45,12 @@ class AddCategoryViewModel @Inject constructor(
         started = true
         if (categoryId == null) {
             if (initialType != null) _uiState.update { it.copy(type = initialType) }
+            restoreForm()
+            keepForm()
             return
         }
 
+        keepForm()
         _uiState.update { it.copy(isEditMode = true, isLoading = true) }
         viewModelScope.launch {
             try {
@@ -61,11 +66,30 @@ class AddCategoryViewModel @Inject constructor(
                         type = category.type
                     )
                 }
+                restoreForm()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.category_load_failed)) }
             }
+        }
+    }
+
+    private fun keepForm() = savedState.keepForm {
+        _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
+            mapOf("name" to it.name, "icon" to it.icon, "color" to it.color, "type" to it.type.name)
+        }
+    }
+
+    private fun restoreForm() {
+        val form = savedState.keptForm() ?: return
+        _uiState.update {
+            it.copy(
+                name = form["name"].orEmpty(),
+                icon = form["icon"] ?: it.icon,
+                color = form["color"] ?: it.color,
+                type = form["type"]?.let { name -> TransactionType.valueOf(name) } ?: it.type
+            )
         }
     }
 

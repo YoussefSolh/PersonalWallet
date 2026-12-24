@@ -3,11 +3,25 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import android.annotation.SuppressLint
 import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /** On Robolectric for its Bundle, which is what Android keeps while an app is closed. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class FormMemoryTest {
 
@@ -31,5 +45,31 @@ class FormMemoryTest {
         assertThat(SavedStateHandle().keptForm()).isNull()
         val saved = SavedStateHandle().apply { keepForm { null } }
         assertThat(saved.afterProcessDeath().keptForm()).isNull()
+    }
+
+    @Test
+    fun `an open budget form comes back once its budgets are read`() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            val food = Category(id = "food", name = "Food", icon = "x", color = "#000000", type = TransactionType.EXPENSE)
+            val getStatus: GetBudgetStatusUseCase = mockk()
+            coEvery { getStatus(any()) } returns Result.success(mockk(relaxed = true) { every { budgets } returns emptyList() })
+            val getCategories: GetCategoriesUseCase = mockk()
+            coEvery { getCategories(any()) } returns flowOf(listOf(food))
+            fun open(handle: SavedStateHandle) = BudgetsViewModel(getStatus, getCategories, mockk(), ChoreSignal(), handle)
+
+            val before = SavedStateHandle()
+            open(before).apply {
+                refresh()
+                startNew()
+                onCategorySelected(food)
+                onAmountChanged("150")
+            }
+            val after = open(before.afterProcessDeath()).apply { refresh() }
+
+            assertThat(after.uiState.value.form).isEqualTo(BudgetForm(category = food, amount = "150"))
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 }

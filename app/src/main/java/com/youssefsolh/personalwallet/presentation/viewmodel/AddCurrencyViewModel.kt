@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -25,7 +26,8 @@ import javax.inject.Inject
 /** The form for adding a currency, or changing the name, symbol and rate of one. */
 @HiltViewModel
 class AddCurrencyViewModel @Inject constructor(
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddCurrencyUiState())
@@ -42,6 +44,18 @@ class AddCurrencyViewModel @Inject constructor(
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = code != null, isLoading = true) }
+        savedState.keepForm {
+            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
+                mapOf(
+                    "code" to it.code,
+                    "name" to it.name,
+                    "symbol" to it.symbol,
+                    // Only one the user typed; otherwise the stored rate counts, which may be newer
+                    "rate" to it.rate.takeIf { text -> text != loadedRate },
+                    "online" to it.isOnlineRate.toString()
+                )
+            }
+        }
 
         viewModelScope.launch {
             try {
@@ -63,11 +77,25 @@ class AddCurrencyViewModel @Inject constructor(
                         isOnlineRate = currency?.isManualRate == false
                     )
                 }
+                restoreForm()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.currency_load_failed)) }
             }
+        }
+    }
+
+    private fun restoreForm() {
+        val form = savedState.keptForm() ?: return
+        _uiState.update {
+            it.copy(
+                code = form["code"].orEmpty(),
+                name = form["name"].orEmpty(),
+                symbol = form["symbol"].orEmpty(),
+                rate = form["rate"] ?: it.rate,
+                isOnlineRate = form["online"].toBoolean()
+            )
         }
     }
 

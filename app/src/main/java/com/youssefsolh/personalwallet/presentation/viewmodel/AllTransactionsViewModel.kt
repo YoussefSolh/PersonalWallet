@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -36,7 +37,8 @@ import javax.inject.Inject
 class AllTransactionsViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
-    private val walletRepository: WalletRepository
+    private val walletRepository: WalletRepository,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AllTransactionsUiState())
@@ -48,6 +50,11 @@ class AllTransactionsViewModel @Inject constructor(
     private val reload = MutableStateFlow(0)
 
     init {
+        savedState.keptForm()?.let { kept ->
+            onQueryChanged(kept["query"].orEmpty())
+            onTypeSelected(kept["type"]?.let { TransactionType.valueOf(it) })
+        }
+        savedState.keepForm { mapOf("query" to query.value, "type" to type.value?.name) }
         observe()
     }
 

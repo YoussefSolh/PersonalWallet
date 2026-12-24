@@ -3,10 +3,12 @@ package com.youssefsolh.personalwallet
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -83,6 +85,17 @@ class MainFlowTest {
 
         waitFor(hasText("74.50", substring = true))
         waitFor(hasText("25.50", substring = true))
+
+        // Signing out leaves nothing behind that would act on the next session
+        tap(button(R.string.action_back))
+        tap(button(R.string.nav_settings))
+        waitFor(button(R.string.settings_sign_out))
+        rule.onNode(button(R.string.settings_sign_out)).performScrollTo().performClick()
+        tap(button(R.string.settings_sign_out) and hasAnyAncestor(isDialog()))
+        tap(button(R.string.login_guest))
+        waitFor(hasContentDescription("Pocket", substring = true))
+        tap(button(R.string.nav_settings))
+        waitFor(button(R.string.settings_sign_out))
     }
 
     private companion object {

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -35,7 +36,8 @@ class BudgetsViewModel @Inject constructor(
     private val getBudgetStatus: GetBudgetStatusUseCase,
     private val getCategories: GetCategoriesUseCase,
     private val budgetRepository: BudgetRepository,
-    choreSignal: ChoreSignal
+    choreSignal: ChoreSignal,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BudgetsUiState())
@@ -43,7 +45,15 @@ class BudgetsViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
+    /** The form that was open when Android closed the app, until the budgets it refers to are read. */
+    private var keptForm = savedState.keptForm()
+
     init {
+        savedState.keepForm {
+            _uiState.value.form?.let {
+                mapOf("budget" to it.existing?.id, "category" to it.category?.id, "amount" to it.amount)
+            } ?: keptForm
+        }
         viewModelScope.launch { choreSignal.finished.drop(1).collect { refresh() } }
     }
 
@@ -57,11 +67,29 @@ class BudgetsViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(month = month, categories = categories, isLoading = false, loadError = null)
                     }
+                    reopenForm()
                 },
                 onFailure = { e ->
                     Log.w(TAG, "Loading budgets failed", e)
                     _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.budgets_load_failed)) }
                 }
+            )
+        }
+    }
+
+    private fun reopenForm() {
+        val kept = keptForm ?: return
+        keptForm = null
+        val state = _uiState.value
+        val budgets = state.month?.budgets.orEmpty()
+        val edited = kept["budget"]?.let { id -> budgets.find { it.budget.id == id } ?: return }
+        _uiState.update {
+            it.copy(
+                form = BudgetForm(
+                    existing = edited?.budget,
+                    category = edited?.category ?: state.categories.find { category -> category.id == kept["category"] },
+                    amount = kept["amount"].orEmpty()
+                )
             )
         }
     }

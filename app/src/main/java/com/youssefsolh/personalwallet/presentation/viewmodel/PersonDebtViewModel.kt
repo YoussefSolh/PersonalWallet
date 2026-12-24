@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -31,7 +32,8 @@ class PersonDebtViewModel @Inject constructor(
     private val debtRepository: PersonDebtRepository,
     private val currencyRepository: CurrencyRepository,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
-    private val personDebtUseCase: PersonDebtUseCase
+    private val personDebtUseCase: PersonDebtUseCase,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PersonDebtUiState())
@@ -42,6 +44,23 @@ class PersonDebtViewModel @Inject constructor(
     fun start(debtId: String) {
         if (this.debtId != null) return
         this.debtId = debtId
+        savedState.keptForm()?.let { kept ->
+            _uiState.update {
+                it.copy(
+                    payment = PaymentForm(
+                        amount = kept["amount"].orEmpty(),
+                        walletId = kept["wallet"],
+                        date = kept["date"]?.toLongOrNull() ?: System.currentTimeMillis()
+                    )
+                )
+            }
+        }
+        savedState.keepForm {
+            // Not while it is being saved: it would come back as a second payment
+            _uiState.value.takeUnless { it.isBusy }?.payment?.let {
+                mapOf("amount" to it.amount, "wallet" to it.walletId, "date" to it.date.toString())
+            }
+        }
         viewModelScope.launch {
             try {
                 combine(
