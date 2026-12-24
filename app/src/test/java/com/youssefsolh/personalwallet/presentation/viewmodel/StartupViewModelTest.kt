@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.User
@@ -45,6 +46,7 @@ class StartupViewModelTest {
     private val updateRates: UpdateExchangeRatesUseCase = mockk()
     private val preferences: UserPreferences = mockk(relaxed = true)
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
+    private val exports: CsvExporter = mockk(relaxed = true)
     private val chores = ChoreSignal()
 
     private val alex = User(id = "alex", email = "", displayName = null)
@@ -68,7 +70,7 @@ class StartupViewModelTest {
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, auth, addDue, backups, updateRates, preferences, scheduler, mockk(relaxed = true), chores, mockk(relaxed = true)
+            database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true)
         )
         runBlocking { withTimeout(WAIT) { viewModel.state.first { it != StartupState.Loading } } }
         return viewModel
@@ -92,6 +94,29 @@ class StartupViewModelTest {
         coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
         viewModel.onAppShown()
         coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+    }
+
+    @Test
+    fun `old exports and replaced data are cleared away, whether or not someone is signed in`() {
+        every { preferences.autoRates } returns flowOf(true)
+        val viewModel = start()
+        coVerify(timeout = WAIT, exactly = 1) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(timeout = WAIT, exactly = 1) { exports.deleteOld() }
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { exports.deleteOld() }
+        coVerify(exactly = 0) { addDue(any()) }
+        coVerify(exactly = 0) { updateRates(any()) }
+
+        session.value = alex
+        coVerify(timeout = WAIT, exactly = 3) { backups.deleteExpiredReplacedData(any()) }
+        coVerify(timeout = WAIT, exactly = 3) { exports.deleteOld() }
+    }
+
+    @Test
+    fun `old exports go even when clearing replaced data fails`() {
+        coEvery { backups.deleteExpiredReplacedData(any()) } throws IllegalStateException("database is locked")
+        start()
+        coVerify(timeout = WAIT) { exports.deleteOld() }
     }
 
     @Test
