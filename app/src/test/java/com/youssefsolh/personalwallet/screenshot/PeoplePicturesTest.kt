@@ -1,9 +1,14 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.presentation.people.PersonActions
 import com.youssefsolh.personalwallet.presentation.people.PersonContent
 import com.youssefsolh.personalwallet.presentation.people.PersonNavigation
@@ -12,6 +17,7 @@ import com.youssefsolh.personalwallet.presentation.people.PersonPaymentContent
 import com.youssefsolh.personalwallet.presentation.people.PersonPaymentUiState
 import com.youssefsolh.personalwallet.presentation.people.PersonUiState
 import com.youssefsolh.personalwallet.presentation.people.RenameDialogs
+import com.youssefsolh.personalwallet.presentation.people.RenameFields
 import com.youssefsolh.personalwallet.presentation.people.RenameForm
 import com.youssefsolh.personalwallet.presentation.people.StatementActions
 import com.youssefsolh.personalwallet.presentation.people.StatementContent
@@ -81,8 +87,15 @@ class PeoplePicturesTest : ScreenPictures() {
 
     // Correcting the name
 
+    /** What is in the dialog. In a window of its own the field has the focus in one run and not in the next. */
     @Composable
-    private fun Rename(form: RenameForm) = RenameDialogs(form, hasNewName = true, isBusy = false, actions = PersonActions())
+    private fun Rename(form: RenameForm) = Column(
+        modifier = Modifier.padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) { RenameFields(form, PersonActions()) }
+
+    @Composable
+    private fun Join() = RenameDialogs(PeopleSamples.renameJoins, hasNewName = true, isBusy = false, actions = PersonActions())
 
     @Test
     fun rename() = capture("person_rename") { Rename(PeopleSamples.rename) }
@@ -94,10 +107,10 @@ class PeoplePicturesTest : ScreenPictures() {
     fun renameWithoutName() = captureLargeText("person_rename_wrong") { Rename(PeopleSamples.renameWrong) }
 
     @Test
-    fun join() = capture("person_join") { Rename(PeopleSamples.renameJoins) }
+    fun join() = capture("person_join") { Join() }
 
     @Test
-    fun joinInArabic() = captureArabic("person_join") { Rename(PeopleSamples.renameJoins) }
+    fun joinInArabic() = captureArabic("person_join") { Join() }
 
     // One payment for several debts
 

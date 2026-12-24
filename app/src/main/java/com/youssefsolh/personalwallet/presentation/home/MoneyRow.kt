@@ -48,7 +48,7 @@ fun MoneyRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    /** More below the title than the one line of a [subtitle]. */
+    /** More below the title than the one line of a [subtitle]. The line is higher then. */
     details: (@Composable () -> Unit)? = null,
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     /** Something small below the amount. */

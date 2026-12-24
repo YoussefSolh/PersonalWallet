@@ -3,14 +3,18 @@ package com.youssefsolh.personalwallet.presentation.people
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -39,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -282,42 +287,55 @@ private fun LabeledAmount(label: String, amount: String, style: TextStyle, modif
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionButtons(state: PersonUiState, navigation: PersonNavigation) {
-    val height = Modifier.heightIn(min = 48.dp)
-    // Two of them stand next to each other, and the words are long in some languages
-    val padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    val settleUp = @Composable { modifier: Modifier ->
+        QuietButton(stringResource(R.string.settle_up), modifier, enabled = !state.isBusy) { navigation.onSettleUp(state.name) }
+    }
+    val send = @Composable { modifier: Modifier ->
+        QuietButton(stringResource(R.string.statement_send), modifier, icon = Icons.Default.Share) {
+            navigation.onSendStatement(state.name)
+        }
+    }
+    val wide = Modifier.fillMaxWidth()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.balances.isNotEmpty()) {
-            Button(onClick = { navigation.onPay(state.name) }, enabled = !state.isBusy, modifier = height.fillMaxWidth()) {
+            Button(onClick = { navigation.onPay(state.name) }, enabled = !state.isBusy, modifier = wide.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.debt_payment_add))
             }
         }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            maxItemsInEachRow = if (isTextLarge()) 1 else 2
-        ) {
-            val half = height.weight(1f).fillMaxRowHeight()
-            if (state.canSettleUp) {
-                FilledTonalButton(
-                    onClick = { navigation.onSettleUp(state.name) },
-                    enabled = !state.isBusy,
-                    modifier = half,
-                    contentPadding = padding
-                ) { Text(text = stringResource(R.string.settle_up), textAlign = TextAlign.Center) }
+        if (state.canSettleUp && !isTextLarge()) {
+            // Of one height, also in a language in which one of them takes two lines
+            Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val half = Modifier.weight(1f).fillMaxHeight()
+                settleUp(half)
+                send(half)
             }
-            FilledTonalButton(onClick = { navigation.onSendStatement(state.name) }, modifier = half, contentPadding = padding) {
-                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                Text(
-                    text = stringResource(R.string.statement_send),
-                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
-                    textAlign = TextAlign.Center
-                )
-            }
+        } else {
+            if (state.canSettleUp) settleUp(wide)
+            send(wide)
         }
     }
+}
+
+@Composable
+private fun QuietButton(
+    text: String,
+    modifier: Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+    onClick: () -> Unit
+) = FilledTonalButton(
+    onClick = onClick,
+    modifier = modifier.heightIn(min = 48.dp),
+    enabled = enabled,
+    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+) {
+    if (icon != null) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    }
+    Text(text = text, textAlign = TextAlign.Center)
 }
 
 /** So many payments of a debt are listed. The page of the debt has all of them. */
