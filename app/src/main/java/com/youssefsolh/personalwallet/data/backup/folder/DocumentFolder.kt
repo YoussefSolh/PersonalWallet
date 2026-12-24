@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
@@ -48,7 +49,7 @@ class DocumentFolder(
         resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission && it.isWritePermission }
 
     suspend fun <T> use(work: suspend Access.() -> T): T = try {
-        patience.wait { moved -> Access(moved).work() }
+        patience.wait { moved -> Access(isWanted = { isActive }, moved).work() }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -68,7 +69,7 @@ class DocumentFolder(
     }
 
     private suspend fun isThere(): Boolean = try {
-        patience.wait { moved -> Access(moved).describe() != null }
+        patience.wait { moved -> Access(isWanted = { isActive }, moved).describe() != null }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -76,7 +77,7 @@ class DocumentFolder(
     }
 
     /** The calls to the app that answers for the folder. Each may block, and fail in any way that app thinks of. */
-    inner class Access internal constructor(private val moved: () -> Unit) {
+    inner class Access internal constructor(private val isWanted: () -> Boolean, private val moved: () -> Unit) {
 
         /** The folder itself. Null when it is not there. */
         fun describe(): Description? =
@@ -182,9 +183,12 @@ class DocumentFolder(
             moved()
         }
 
-        /** For what is of no use any more. Whether that works is not important. */
+        /**
+         * For what is of no use any more. Whether that works is not important: the next run clears it away, too. When this
+         * one has been given up it leaves that to the next, which may have put a good file in the same place by now.
+         */
         fun tryToDelete(file: Uri) {
-            runCatching { DocumentsContract.deleteDocument(resolver, file) }
+            if (isWanted()) runCatching { DocumentsContract.deleteDocument(resolver, file) }
         }
 
         private fun <T> query(address: Uri, vararg columns: String, read: (Cursor) -> T): T {

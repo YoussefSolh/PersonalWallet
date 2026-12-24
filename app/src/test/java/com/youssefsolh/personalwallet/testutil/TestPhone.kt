@@ -99,7 +99,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     }
 
     private val traffic = BackupTraffic()
-    val folder = BackupFolder(context.contentResolver, settings, records, owner, Patience(5_000))
+    val folder = BackupFolder(context.contentResolver, settings, records, owner, Patience())
     val keeper = BackupKeeper(records, preferences, checkRecord, lock, photoFiles).also { it.now = { now } }
     val watch = BackupWatch(records, preferences, owner, userData, checkRecord).also { it.now = { now } }
     val photoReturn = PhotoReturn(context, settings, database.attachmentDao(), owner, photoFiles, driveStorage, folder, preferences, traffic)

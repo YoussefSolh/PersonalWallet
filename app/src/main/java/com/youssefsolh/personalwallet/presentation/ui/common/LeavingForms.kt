@@ -42,6 +42,17 @@ fun askBeforeLeaving(hasChanges: Boolean, onLeave: () -> Unit): () -> Unit {
     return { if (hasToAsk) isAsking = true else onLeave() }
 }
 
+/**
+ * What the arrow of a form does while it [isSaving]: nothing, and neither do the back button, the back
+ * gesture and Esc. The form closes by itself in a moment. Whoever left before that would stop the
+ * saving halfway, and nothing would say so.
+ */
+@Composable
+fun stayWhileSaving(isSaving: Boolean, onNavigateBack: () -> Unit): () -> Unit {
+    BackHandler(enabled = isSaving) { }
+    return { if (!isSaving) onNavigateBack() }
+}
+
 /** Asks before something that was entered and not saved is thrown away. */
 @Composable
 fun DiscardDialog(onDiscard: () -> Unit, onKeep: () -> Unit) = ConfirmDialog(

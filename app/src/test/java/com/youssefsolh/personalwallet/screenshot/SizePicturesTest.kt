@@ -19,6 +19,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
@@ -67,9 +68,17 @@ class SizePicturesTest : ScreenPictures() {
 
     /** The form that people fill in every day. */
     @Test
-    fun entry() = captureSizes("entry", SIZES + KEYBOARD) {
-        AddTransactionContent(EntrySampleData.typing, AddTransactionActions(), onNavigateBack = {}, onNavigateToAddCategory = {})
+    fun entry() = captureSizes("entry") { Entry(EntrySampleData.typing) }
+
+    /** The keyboard is there from the start, for the amount. */
+    @Test
+    fun entryAboveTheKeyboard() = captureSizes("entry", mapOf(KEYBOARD)) {
+        Entry(EntrySampleData.typing.copy(description = "", matches = emptyList()))
     }
+
+    @Composable
+    private fun Entry(state: AddTransactionUiState) =
+        AddTransactionContent(state, AddTransactionActions(), onNavigateBack = {}, onNavigateToAddCategory = {})
 
     /** One of the other forms: they all have the same page around them. */
     @Test

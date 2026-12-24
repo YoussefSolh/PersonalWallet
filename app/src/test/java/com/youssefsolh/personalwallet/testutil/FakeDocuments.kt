@@ -42,6 +42,9 @@ class FakeDocuments : DocumentsProvider() {
     var canCreate = true
     var canRename = true
 
+    /** As in the phone's own storage: a new file in the place of one that was deleted has the same address. */
+    var hasPathsAsIds = false
+
     /** What a new file is really called. */
     var nameFor: (String) -> String = { it }
 
@@ -84,7 +87,12 @@ class FakeDocuments : DocumentsProvider() {
     }
 
     private fun newEntry(parent: String?, name: String, type: String): Entry {
-        val id = if (parent == null) root else "$root/${++lastId}"
+        lastId++
+        val id = when {
+            parent == null -> root
+            hasPathsAsIds -> "$parent/$name"
+            else -> "$root/$lastId"
+        }
         val content = if (type == Document.MIME_TYPE_DIR) null else File(space, "$lastId").apply { createNewFile() }
         return Entry(id, parent, name, type, content).also { entries[id] = it }
     }

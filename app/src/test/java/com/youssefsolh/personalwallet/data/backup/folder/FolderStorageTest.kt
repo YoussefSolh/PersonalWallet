@@ -23,6 +23,7 @@ import java.io.FileNotFoundException
 import java.io.FilterOutputStream
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Backups in a folder that another app answers for, and that can fail at every step. */
 @RunWith(RobolectricTestRunner::class)
@@ -283,6 +284,27 @@ class FolderStorageTest {
             assertWithMessage("$hanging").that(result.error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
             end.countDown()
         }
+    }
+
+    @Test(timeout = 20_000)
+    fun `a call that comes back late takes nothing away that another run has made meanwhile`() = runBlocking {
+        val documents = folder().apply { hasPathsAsIds = true }
+        val photo = "a".repeat(32) + ".photo"
+        val end = CountDownLatch(1)
+        documents.before = { if (it == Step.OPEN_TO_READ) end.await() }
+        val first = runCatching { storage(documents, patienceMillis = 200).addPhoto(photo, content) }
+        assertThat(first.error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
+
+        documents.before = {}
+        val second = storage(documents)
+        second.photos().forEach { second.deletePhoto(it) }
+        second.addPhoto(photo, content)
+
+        val isDeleted = CountDownLatch(1)
+        documents.before = { if (it == Step.DELETE) isDeleted.countDown() }
+        end.countDown()
+        assertThat(isDeleted.await(1, TimeUnit.SECONDS)).isFalse()
+        assertThat(second.photos().single().size).isEqualTo(content.size)
     }
 
     @Test
