@@ -16,9 +16,11 @@ Toutes les devises
 Toutes les devises du monde sont là, chacune avec le bon nombre de décimales. Pour les transferts entre devises, vous saisissez le taux vous-même, ou l'application le récupère une fois par jour.
 
 Vos données vous appartiennent
-L'application enregistre des sauvegardes dans un dossier de votre choix, dans un fichier ou dans un dossier caché de votre propre Google Drive, avec un mot de passe si vous le souhaitez. Vous pouvez reprendre vos transactions d'une autre application dans un fichier CSV et tout exporter à tout moment. L'application peut être verrouillée avec votre empreinte, votre visage ou le code PIN du téléphone.
+L'application enregistre des sauvegardes dans un dossier de votre choix, dans un fichier ou dans un dossier caché de votre propre Google Drive™, avec un mot de passe si vous le souhaitez. Vous pouvez reprendre vos transactions d'une autre application dans un fichier CSV et tout exporter à tout moment. L'application peut être verrouillée avec votre empreinte, votre visage ou le code PIN du téléphone.
 
 Bon à savoir
 L'application ne se connecte pas à votre banque, ne déplace pas d'argent et ne donne pas de conseils financiers. Noter, voir, protéger et exporter vos données est gratuit et le restera. Le code source est public, sous licence GPL-3.0.
 
 Une question ou une idée ? Écrivez à {{mail}}.
+
+Google Drive est une marque de Google LLC.

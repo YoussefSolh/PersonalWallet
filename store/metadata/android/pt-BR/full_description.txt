@@ -16,9 +16,11 @@ Todas as moedas
 Todas as moedas do mundo estão lá, cada uma com o número certo de casas decimais. Nas transferências entre moedas, você digita a taxa de câmbio ou deixa o app buscá-la uma vez por dia.
 
 Seus dados são seus
-O app salva backups em uma pasta que você escolhe, em um arquivo ou em uma pasta oculta do seu próprio Google Drive, com senha se você quiser. Você pode trazer transações de outro app em um arquivo CSV e exportar tudo a qualquer momento. O app pode ser bloqueado com sua impressão digital, seu rosto ou o PIN do celular.
+O app salva backups em uma pasta que você escolhe, em um arquivo ou em uma pasta oculta do seu próprio Google Drive™, com senha se você quiser. Você pode trazer transações de outro app em um arquivo CSV e exportar tudo a qualquer momento. O app pode ser bloqueado com sua impressão digital, seu rosto ou o PIN do celular.
 
 Bom saber
 O app não se conecta ao seu banco, não movimenta dinheiro e não dá consultoria financeira. Registrar, ver, proteger e exportar seus dados é grátis e vai continuar grátis. O código-fonte é público, sob a licença GPL-3.0.
 
 Dúvidas ou ideias? Escreva para {{mail}}.
+
+Google Drive é uma marca da Google LLC.

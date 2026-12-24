@@ -81,7 +81,9 @@ hours, plus up to three working days if a person at Google has to look at step 9
 
    Google looks for four things that the pages in `website/` already have: a home page on your own domain, a
    description of what the app does, a link to the privacy policy, and in the policy what happens with data
-   from Google.
+   from Google. In the app it looks at the button that connects Drive. There are
+   [rules for name and logo](https://developers.google.com/workspace/drive/api/guides/branding): always the full
+   name "Google Drive", a verb in front ("Back up to Google Drive"), and the logo unchanged.
 
 10. **Try it** with a Google account that has nothing to do with the project:
     - [ ] Connect Drive in the version from Google Play on a phone with Android 16 or older.

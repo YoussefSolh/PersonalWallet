@@ -9,7 +9,8 @@
   "menu_label": "الصفحات",
   "languages_label": "اللغات",
   "footer": "{{name}} من تطوير {{developer}}.",
-  "play_ready": "فتح في Google Play",
+  "marks": "Android وGoogle Drive وGoogle Play علامات تجارية لشركة Google LLC.",
+  "play_ready": "متوفر على Google Play",
   "play_testing": "التطبيق قيد الاختبار الآن، وسيصل بعد ذلك إلى Google Play.",
   "pages": {
     "home": {

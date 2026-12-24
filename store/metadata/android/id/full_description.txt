@@ -16,9 +16,11 @@ Semua mata uang
 Semua mata uang dunia tersedia, masing-masing dengan jumlah desimal yang benar. Untuk transfer antarmata uang, ketik kursnya sendiri atau biarkan aplikasi mengambilnya sekali sehari.
 
 Data Anda milik Anda
-Aplikasi menyimpan cadangan ke folder pilihan Anda, ke sebuah file, atau ke folder tersembunyi di Google Drive Anda sendiri, dengan kata sandi jika Anda mau. Anda bisa membawa transaksi dari aplikasi lain dalam file CSV dan mengekspor semuanya kapan saja. Aplikasi bisa dikunci dengan sidik jari, wajah, atau PIN ponsel Anda.
+Aplikasi menyimpan cadangan ke folder pilihan Anda, ke sebuah file, atau ke folder tersembunyi di Google Drive™ Anda sendiri, dengan kata sandi jika Anda mau. Anda bisa membawa transaksi dari aplikasi lain dalam file CSV dan mengekspor semuanya kapan saja. Aplikasi bisa dikunci dengan sidik jari, wajah, atau PIN ponsel Anda.
 
 Perlu diketahui
 Aplikasi ini tidak terhubung ke bank Anda, tidak memindahkan uang, dan tidak memberi nasihat keuangan. Mencatat, melihat, melindungi, dan mengekspor data Anda gratis dan akan tetap gratis. Kode sumbernya terbuka dengan lisensi GPL-3.0.
 
 Ada pertanyaan atau ide? Tulis ke {{mail}}.
+
+Google Drive adalah merek dagang Google LLC.

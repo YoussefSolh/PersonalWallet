@@ -287,7 +287,7 @@ def build_page(site, language, languages, page, release):
         "content": render(content, language.value),
         "footer": render(html.escape(frame["footer"]), language.value),
     }
-    parts.update({key: html.escape(frame[key]) for key in ("skip", "menu_label", "languages_label")})
+    parts.update({key: html.escape(frame[key]) for key in ("skip", "menu_label", "languages_label", "marks")})
 
     def value(key, in_tag):
         return parts[key] if key in parts else language.value(key, in_tag)
@@ -397,7 +397,8 @@ def build_website(site, folder, release):
 
 def unsuitable(text):
     """What Google's rules for store texts and our own do not want to see in a text."""
-    found = {char for char in text if unicodedata.category(char) == "So" or char in "!！¡"}
+    # Google wants the sign ™ next to the first "Google Drive", but no other symbols
+    found = {char for char in text.replace("™", "") if unicodedata.category(char) == "So" or char in "!！¡"}
     found |= {word for word in re.findall(r"[^\W\d_]{4,}", text) if word.isupper()}
     return sorted(found)
 
@@ -522,7 +523,7 @@ def self_test():
     assert fitting(["Tally: Expense tracker for all", "Tally"], 30) == "Tally: Expense tracker for all"
     assert fitting(["Tally: Expense tracker for you all", "Tally"], 30) == "Tally"
     refused(fitting, ["x" * 31], 30)
-    assert unsuitable("Free GPL-3.0 app, PIN") == []
+    assert unsuitable("Free GPL-3.0 app, PIN, Drive™") == []
     assert unsuitable("BEST app ★!") == ["!", "BEST", "★"]
 
     broken = "<h1>a</h1><h3 id='a'>b</h3><p id='a'><img src='x'></b><script src='https://x'></script><ul>"

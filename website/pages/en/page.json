@@ -9,7 +9,8 @@
   "menu_label": "Pages",
   "languages_label": "Languages",
   "footer": "{{name}} is made by {{developer}}.",
-  "play_ready": "Open in Google Play",
+  "marks": "Android, Google Drive and Google Play are trademarks of Google LLC.",
+  "play_ready": "Get it on Google Play",
   "play_testing": "The app is being tested and will come to Google Play after that.",
   "pages": {
     "home": {

@@ -275,6 +275,8 @@ For Spain, add `es-ES` once somebody from Spain has read the text.
 
 - [ ] Once a week: Android vitals, reviews, mailbox. Google's limits are
       [1.09% crashes and 0.47% freezes](https://developer.android.com/google/play/vitals).
+- [ ] More countries only after two quiet weeks, and a language only after
+      [a native speaker has read it](closed-test.md#6-for-native-readers).
 - [ ] If data gets lost or amounts are wrong: stop the rollout, publish a repaired version, then answer the people.
 - [ ] Mark the version in Git and in the change log. Leave the installable file (APK) out of the public GitHub release: it is
       signed with another key, so Google Play could not update it, and changing over would delete the user's data.

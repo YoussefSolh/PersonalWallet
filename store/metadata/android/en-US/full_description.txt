@@ -16,9 +16,11 @@ Every currency
 All currencies of the world are there, each with the right number of decimals. For transfers between currencies you type the rate yourself, or let the app fetch it once a day.
 
 Your data belongs to you
-The app saves backups to a folder you choose, to a file or to a hidden folder in your own Google Drive, with a password if you set one. You can bring your entries along from another app as a CSV file, and export everything at any time. The app can be locked with your fingerprint, your face or the PIN of your phone.
+The app saves backups to a folder you choose, to a file or to a hidden folder in your own Google Drive™, with a password if you set one. You can bring your entries along from another app as a CSV file, and export everything at any time. The app can be locked with your fingerprint, your face or the PIN of your phone.
 
 Good to know
 The app does not connect to your bank, does not move money and gives no financial advice. Recording, seeing, protecting and exporting your data is free and stays free. The source code is public under the GPL-3.0 licence.
 
 Questions or ideas? Write to {{mail}}.
+
+Google Drive is a trademark of Google LLC.
