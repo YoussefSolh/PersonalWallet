@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.PaymentPart
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.screenshot.SampleData
@@ -26,7 +27,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import java.math.BigDecimal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +44,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.math.BigDecimal
 
 /** The page of a person, and the form for one payment that goes to several debts. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,7 +63,7 @@ class PeopleViewModelsTest {
     private val photos: AttachmentRepository = mockk { every { observeRecordsWithPhotos() } returns flowOf(setOf("tickets")) }
     private val getWallets: GetAllWalletsUseCase = mockk { coEvery { this@mockk() } returns flowOf(SampleData.wallets) }
     private val useCase: PersonDebtUseCase = mockk()
-    private val recorded = RecordedPayments()
+    private val savedEntries = SavedEntries()
 
     private fun debt(
         id: String,
@@ -98,7 +99,7 @@ class PeopleViewModelsTest {
     // The page
 
     private fun page(savedState: SavedStateHandle = SavedStateHandle()) =
-        PersonViewModel(repository, currencies, photos, useCase, recorded, savedState).also { it.start("sam") }
+        PersonViewModel(repository, currencies, photos, useCase, savedState).also { it.start("sam") }
 
     private val PersonViewModel.state get() = uiState.value
 
@@ -239,47 +240,10 @@ class PeopleViewModelsTest {
         assertThat(again.state.rename?.text).isEqualTo("Sami")
     }
 
-    @Test
-    fun `the last payment can be taken back from the page`() = runTest(dispatcher) {
-        coEvery { useCase.undoPayments(any()) } returns Result.success(Unit)
-        val parts = listOf(DebtPayment("a", "tickets", BigDecimal.TEN, date = 1), DebtPayment("b", "lunch", BigDecimal.ONE, date = 1))
-        val viewModel = page()
-        advanceUntilIdle()
-        recorded.announce(RecordedPayment("Somebody else", parts, uiText(R.string.settle_up_done)))
-        advanceUntilIdle()
-        assertThat(viewModel.state.message).isNull()
-
-        val payment = RecordedPayment("Sam", parts, uiText(R.string.debt_payment_saved))
-        recorded.announce(payment)
-        advanceUntilIdle()
-        assertThat(viewModel.state.message).isEqualTo(UiText.Resource(R.string.debt_payment_saved))
-        assertThat(viewModel.state.undoable).isEqualTo(payment)
-
-        viewModel.undoPayment(payment)
-        viewModel.onMessageShown()
-        advanceUntilIdle()
-        coVerify(exactly = 1) { useCase.undoPayments(parts) }
-        assertThat(viewModel.state.message).isNull()
-        assertThat(recorded.latest.value).isNull()
-    }
-
-    @Test
-    fun `when the payment can't be taken back the page says so`() = runTest(dispatcher) {
-        coEvery { useCase.undoPayments(any()) } returns Result.failure(IllegalStateException("closed"))
-        val viewModel = page()
-        advanceUntilIdle()
-        viewModel.undoPayment(RecordedPayment("Sam", emptyList(), uiText(R.string.debt_payment_saved)))
-        viewModel.onMessageShown()
-        advanceUntilIdle()
-        assertThat(viewModel.state.message).isEqualTo(UiText.Resource(R.string.person_payment_undo_failed))
-        assertThat(viewModel.state.undoable).isNull()
-        assertThat(viewModel.state.isBusy).isFalse()
-    }
-
     // The payment
 
     private fun form(settlesUp: Boolean = false, savedState: SavedStateHandle = SavedStateHandle()) =
-        PersonPaymentViewModel(repository, currencies, getWallets, useCase, recorded, savedState).also { it.start("Sam", settlesUp) }
+        PersonPaymentViewModel(repository, currencies, getWallets, useCase, savedEntries, savedState).also { it.start("Sam", settlesUp) }
 
     private val PersonPaymentViewModel.state get() = uiState.value
 
@@ -316,7 +280,24 @@ class PeopleViewModelsTest {
         val parts = listOf(PaymentPart("tickets", BigDecimal("60.00")), PaymentPart("lunch", BigDecimal("5.00")))
         coVerify(exactly = 1) { useCase.addPayments(parts, any(), "w4") }
         assertThat(viewModel.state.isSaved).isTrue()
-        assertThat(recorded.latest.value).isEqualTo(RecordedPayment("Sam", saved, uiText(R.string.debt_payment_saved)))
+    }
+
+    @Test
+    fun `a payment can be taken back, whatever page is open by then`() = runTest(dispatcher) {
+        val saved = listOf(DebtPayment("a", "tickets", BigDecimal("60.00"), date = 1), DebtPayment("b", "lunch", BigDecimal.ONE, date = 1))
+        coEvery { useCase.addPayments(any(), any(), any()) } returns Result.success(saved)
+        val viewModel = form()
+        advanceUntilIdle()
+        viewModel.save()
+        advanceUntilIdle()
+
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(UiText.Resource(R.string.debt_payment_saved))
+        val undo = notice.undo!!
+        coEvery { useCase.undoPayments(saved) } returns Result.success(Unit)
+        assertThat(undo.act()).isTrue()
+        coEvery { useCase.undoPayments(saved) } returns Result.failure(IllegalStateException("closed"))
+        assertThat(undo.act()).isFalse()
     }
 
     @Test
@@ -393,7 +374,7 @@ class PeopleViewModelsTest {
 
         viewModel.save()
         advanceUntilIdle()
-        assertThat(recorded.latest.value?.text).isEqualTo(UiText.Resource(R.string.settle_up_done))
+        assertThat(savedEntries.notice.value?.text).isEqualTo(UiText.Resource(R.string.settle_up_done))
     }
 
     @Test

@@ -11,9 +11,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,6 +50,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
@@ -58,6 +62,7 @@ import kotlin.math.floor
 /** What the budgets screen can ask for. */
 class BudgetsActions(
     val onAdd: () -> Unit = {},
+    val onOpen: (BudgetStatus) -> Unit = {},
     val onEdit: (budgetId: String) -> Unit = {},
     val onRetry: () -> Unit = {}
 )
@@ -66,6 +71,7 @@ class BudgetsActions(
 fun BudgetsScreen(
     onNavigateBack: () -> Unit,
     onAdd: () -> Unit,
+    onOpen: (BudgetStatus) -> Unit,
     onEdit: (budgetId: String) -> Unit,
     viewModel: BudgetsViewModel = hiltViewModel()
 ) {
@@ -73,7 +79,7 @@ fun BudgetsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     BudgetsContent(
         state = state,
-        actions = BudgetsActions(onAdd = onAdd, onEdit = onEdit, onRetry = viewModel::refresh),
+        actions = BudgetsActions(onAdd = onAdd, onOpen = onOpen, onEdit = onEdit, onRetry = viewModel::refresh),
         onNavigateBack = onNavigateBack
     )
 }
@@ -124,7 +130,12 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
                         )
                     }
                     items(group.budgets, key = { it.budget.id }) { status ->
-                        BudgetRow(status, overview.unit, onClick = { actions.onEdit(status.budget.id) })
+                        BudgetRow(
+                            status = status,
+                            unit = overview.unit,
+                            onOpen = { actions.onOpen(status) },
+                            onEdit = { actions.onEdit(status.budget.id) }
+                        )
                     }
                 }
                 item(key = "without_rate") { WithoutRateNote(overview.withoutRate) }
@@ -164,19 +175,21 @@ fun BudgetBar(status: BudgetStatus, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit) {
+private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit, onEdit: () -> Unit) {
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    val name = budgetName(status).asString()
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().asButton()) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            // The pencil brings the space around it along
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             BudgetAvatar(status)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = budgetName(status).asString(),
+                        text = name,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f)
@@ -187,35 +200,50 @@ private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit
                             // Rounded down: 100% only when all of it is used
                             text = formatPercent(floor(status.fraction * 100.0) / 100),
                             style = MaterialTheme.typography.labelLarge,
-                            color = budgetColor(status)
+                            color = budgetColor(status),
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                    IconButton(onClick = onEdit) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.cd_category_edit, name),
+                            tint = quiet
                         )
                     }
                 }
-                BudgetBar(status)
-                Text(
-                    text = stringResource(
-                        R.string.budget_spent_of,
-                        formatMoney(status.spent, unit),
-                        formatMoney(status.limit, unit)
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = quiet
-                )
-                Text(
-                    text = budgetRemainder(status, unit),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = budgetDays(status, unit),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = quiet
-                )
-                carriedText(status, unit)?.let { text ->
-                    Text(text = text, style = MaterialTheme.typography.bodySmall, color = quiet)
-                }
+                BudgetNumbers(status, unit, quiet)
             }
+        }
+    }
+}
+
+@Composable
+private fun BudgetNumbers(status: BudgetStatus, unit: MoneyUnit, quiet: Color) {
+    Column(modifier = Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        BudgetBar(status)
+        Text(
+            text = stringResource(
+                R.string.budget_spent_of,
+                formatMoney(status.spent, unit),
+                formatMoney(status.limit, unit)
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = quiet
+        )
+        Text(
+            text = budgetRemainder(status, unit),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = budgetDays(status, unit),
+            style = MaterialTheme.typography.bodyMedium,
+            color = quiet
+        )
+        carriedText(status, unit)?.let { text ->
+            Text(text = text, style = MaterialTheme.typography.bodySmall, color = quiet)
         }
     }
 }

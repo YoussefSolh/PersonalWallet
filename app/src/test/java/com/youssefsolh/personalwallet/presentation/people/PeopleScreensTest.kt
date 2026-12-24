@@ -1,6 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.people
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -23,12 +26,12 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtConte
 import com.youssefsolh.personalwallet.screenshot.PeopleSamples
 import com.youssefsolh.personalwallet.screenshot.SampleData
 import com.youssefsolh.personalwallet.testutil.FixedTime
-import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 /** Where a tap on the page of a person leads, and what the forms around it do. */
 @RunWith(RobolectricTestRunner::class)
@@ -164,6 +167,25 @@ class PeopleScreensTest {
         rule.onNodeWithText("Maya").assertDoesNotExist()
         rule.onNodeWithText("Samira").performClick()
         assertThat(log).containsExactly("Samira")
+    }
+
+    @Test
+    fun `the form for a debt that exists says how to correct what is not in it`() {
+        val hint = "To correct the amount, the wallet or the date, delete the debt and add it again."
+        var isEditMode by mutableStateOf(false)
+        rule.setContent {
+            EditPersonDebtContent(
+                state = SampleData.editPersonDebt.copy(isEditMode = isEditMode),
+                actions = EditPersonDebtActions(),
+                onNavigateBack = {},
+                onChooseCurrency = {}
+            )
+        }
+        rule.onNodeWithText("Amount").assertExists()
+        rule.onNodeWithText(hint).assertDoesNotExist()
+        isEditMode = true
+        rule.onNodeWithText("Amount").assertDoesNotExist()
+        rule.onNodeWithText(hint).assertIsDisplayed()
     }
 
     /** Without the dialog around it: with a text field in one the rule never comes to rest on Robolectric. */

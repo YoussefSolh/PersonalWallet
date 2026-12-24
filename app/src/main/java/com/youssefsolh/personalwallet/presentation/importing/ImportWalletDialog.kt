@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.importing.WalletChoice
 import com.youssefsolh.personalwallet.domain.importing.WalletPlan
@@ -96,6 +97,7 @@ internal fun WalletDialog(
 
     AlertDialog(
         onDismissRequest = { if (hasChanges) isAsking = true else onDismiss() },
+        properties = DialogProperties(dismissOnClickOutside = !hasChanges),
         title = { Text(plan.file.name.ifEmpty { stringResource(R.string.import_wallet_which) }) },
         text = {
             // What more there is to say about an answer comes right below it

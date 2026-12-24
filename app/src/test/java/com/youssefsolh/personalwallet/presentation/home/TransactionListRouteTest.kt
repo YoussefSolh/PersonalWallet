@@ -36,7 +36,7 @@ class TransactionListRouteTest {
             }
         }
 
-        val narrow = TransactionListRoute("EXPENSE", "expense_food", withoutSubcategories = true, start = 0L, end = 1_775_001_599_999L)
+        val narrow = TransactionListRoute("EXPENSE", "expense_food", withoutSubcategories = true, start = 0L, end = 1_775_001_599_999L, budgetId = "b")
         for (route in listOf(narrow, TransactionListRoute(), AddTransactionRoute(), AddTransactionRoute(repeatId = "t1"))) {
             arrived.clear()
             rule.runOnIdle { navController.navigate(route) }

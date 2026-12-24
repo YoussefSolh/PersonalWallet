@@ -50,10 +50,8 @@
     <string name="person_payment_preview">这笔还款用于</string>
     <string name="person_payment_order">先还最早到期的。</string>
     <string name="person_payment_left">还剩 %1$s</string>
-    <string name="person_payment_undo_failed">无法撤销这笔还款。</string>
 
     <!-- After "Undo" for a payment that was deleted -->
-    <string name="debt_payment_restore_failed">无法恢复这笔还款。</string>
 
     <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
     <string name="settle_up">结算</string>

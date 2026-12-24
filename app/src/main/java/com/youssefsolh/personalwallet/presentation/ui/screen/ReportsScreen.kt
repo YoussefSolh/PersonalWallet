@@ -3,11 +3,11 @@ package com.youssefsolh.personalwallet.presentation.ui.screen
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -208,9 +208,8 @@ private fun ReportPeriod.labelRes(): Int = when (this) {
 @Composable
 private fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPickRange: () -> Unit) {
     Column(modifier = Modifier.asWideAsTwoParts()) {
-        Row(
+        FlowRow(
             modifier = Modifier
-                .horizontalScroll(rememberScrollState())
                 .selectableGroup()
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)

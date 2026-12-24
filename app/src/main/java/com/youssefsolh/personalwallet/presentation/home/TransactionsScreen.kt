@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
@@ -58,6 +59,7 @@ fun TransactionsScreen(
     onAdd: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onNavigateBack: (() -> Unit)? = null,
+    onEditBudget: (() -> Unit)? = null,
     initial: ListFilters = ListFilters(),
     viewModel: TransactionsViewModel = hiltViewModel(),
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
@@ -71,7 +73,8 @@ fun TransactionsScreen(
         transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts),
         onAdd = onAdd,
         onNavigateBack = onNavigateBack,
-        onExport = onExport
+        onExport = onExport,
+        onEditBudget = onEditBudget
     )
 }
 
@@ -105,7 +108,9 @@ fun TransactionsContent(
     transactionActions: TransactionActions,
     onAdd: (() -> Unit)?,
     onNavigateBack: (() -> Unit)?,
-    onExport: (() -> Unit)? = null
+    onExport: (() -> Unit)? = null,
+    /** For the list of what a budget has been spent on. */
+    onEditBudget: (() -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val controls = rememberSearchControls(state)
@@ -139,6 +144,11 @@ fun TransactionsContent(
                 state.error != null -> ErrorState(message = state.error.asString(), onRetry = searchActions.onRetry)
 
                 else -> MoneyList(rememberListStateFor(state)) {
+                    if (onEditBudget != null) {
+                        item(key = "budget") {
+                            ListButton(stringResource(R.string.budget_edit), icon = Icons.Default.Edit, onClick = onEditBudget)
+                        }
+                    }
                     foundTransactions(state, searchActions, onOpen = openTransaction::open) {
                         EmptyState(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,

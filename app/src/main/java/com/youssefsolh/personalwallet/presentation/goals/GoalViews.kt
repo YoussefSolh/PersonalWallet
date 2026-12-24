@@ -31,13 +31,14 @@ import com.youssefsolh.personalwallet.domain.model.GoalStep
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import java.math.BigDecimal
 
 /** One goal in a list: how far it is, and what gets it there. */
 @Composable
 fun GoalCard(goal: SavingsGoal, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth().asButton()) {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CategoryAvatar(icon = goal.symbol, colorHex = null, size = 40.dp)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

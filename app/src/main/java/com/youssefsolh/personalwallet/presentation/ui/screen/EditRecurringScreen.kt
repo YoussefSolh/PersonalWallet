@@ -189,12 +189,9 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
         } else {
             PickerField(
                 label = stringResource(R.string.transaction_category_label),
-                value = state.categoryId?.let { id ->
-                    categoryDisplayName(id, state.categories.firstOrNull { it.id == id }?.name)
-                },
-                placeholder = stringResource(R.string.transaction_category_select),
-                onClick = { choosingCategory = true },
-                error = state.categoryError
+                value = categoryDisplayName(state.categoryId, state.categories.firstOrNull { it.id == state.categoryId }?.name),
+                placeholder = "",
+                onClick = { choosingCategory = true }
             )
         }
         FormTextField(

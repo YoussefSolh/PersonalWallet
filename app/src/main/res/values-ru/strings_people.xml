@@ -59,10 +59,8 @@
     <string name="person_payment_preview">Что погасит этот платёж</string>
     <string name="person_payment_order">Сначала погашается то, что нужно вернуть раньше.</string>
     <string name="person_payment_left">Останется %1$s</string>
-    <string name="person_payment_undo_failed">Не удалось отменить платёж.</string>
 
     <!-- After "Undo" for a payment that was deleted -->
-    <string name="debt_payment_restore_failed">Не удалось восстановить платёж.</string>
 
     <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
     <string name="settle_up">Рассчитаться</string>

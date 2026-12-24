@@ -41,6 +41,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.AddPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.BudgetsRoute
@@ -108,7 +109,7 @@ fun PlanningContent(
                     onStart = { onOpen(EditBudgetRoute()) },
                     // Without budgets there is nothing more to see. The other two may have some that are paused or paid
                     onShowAll = if (state.budgets.items.isEmpty() && !state.areBudgetsLeftOut) null else ({ onOpen(BudgetsRoute) })
-                ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(EditBudgetRoute(it.budget.id)) }) }
+                ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(transactionsOf(it)) }) }
 
                 Part(
                     title = R.string.bills_title,
