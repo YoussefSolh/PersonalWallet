@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -82,6 +83,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -215,33 +217,25 @@ private fun LazyListScope.overview(state: HomeUiState, actions: HomeActions, ope
     }
 }
 
-/** What a budget has been spent on. */
-private fun transactionsOf(status: BudgetStatus) = TransactionListRoute(
-    type = TransactionType.EXPENSE.name,
-    categoryId = status.budget.categoryId.takeUnless { status.budget.isForAllSpending },
-    start = status.start,
-    end = status.end
-)
-
 private fun LazyListScope.wallets(state: HomeUiState, onOpen: (route: Any) -> Unit) {
     item(key = "wallets") { Heading(stringResource(R.string.dashboard_wallets)) }
     items(state.wallets, key = { "wallet-" + it.id }) { wallet ->
         WalletRow(wallet, state, onOpen = { onOpen(WalletDetailRoute(wallet.id)) })
     }
     item(key = "add-wallet") {
-        ListButton(stringResource(R.string.dashboard_add_wallet), icon = true, onClick = { onOpen(AddWalletRoute) })
+        ListButton(stringResource(R.string.dashboard_add_wallet), icon = Icons.Default.Add, onClick = { onOpen(AddWalletRoute) })
     }
 }
 
 @Composable
 private fun Heading(text: String) = SectionHeading(text, Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
 
-/** A quiet button at the end of a part of the list. */
+/** A quiet button in a list, as wide as its text. */
 @Composable
-private fun ListButton(text: String, onClick: () -> Unit, icon: Boolean = false) {
+internal fun ListButton(text: String, onClick: () -> Unit, icon: ImageVector? = null) {
     TextButton(onClick = onClick, modifier = Modifier.padding(horizontal = 4.dp).heightIn(min = 48.dp)) {
-        if (icon) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
         Text(text)
@@ -359,6 +353,7 @@ private fun SpendingCard(spending: MonthSpending, onOpen: () -> Unit) {
     Card(
         onClick = onOpen,
         modifier = Modifier
+            .asButton()
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp)
     ) {

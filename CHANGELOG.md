@@ -81,14 +81,18 @@ What each version means for the people who use the app. The form follows
   Planning tab. When the phone is turned, the tabs are at the side.
 - Debts with people are kept apart from transfers between your own wallets, and the list has one line
   for each person.
-- Deleting the payment of a debt can be undone, so the app doesn't ask first any more.
+- Deleting the payment of a debt can be undone, so the app doesn't ask first any more. So can
+  recording one.
 - Screens change faster.
-- A transaction without a category goes under "Other". It used to be refused.
+- A transaction without a category goes under "Other", and so does a recurring one. It used to be
+  refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
 - Thousands are separated while you type an amount, and "1,500" is understood.
 - Recurring transactions are also added while the app is closed, in the morning of their day.
 - A budget for a main category includes its subcategories.
+- A tap on a budget shows what was spent from it. From there, or with the pencil next to it, you
+  change the budget.
 - A wallet whose currency has no exchange rate is left out of the total, and the app says so. It
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
