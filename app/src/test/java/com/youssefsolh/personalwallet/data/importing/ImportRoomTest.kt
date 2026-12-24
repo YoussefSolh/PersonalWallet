@@ -68,6 +68,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Locale
 
 /** Imports of the sample files into a real database in memory, and taking them back. */
@@ -114,12 +115,17 @@ class ImportRoomTest {
         settingsScope.cancel()
     }
 
-    private suspend fun planOf(bytes: ByteArray, choices: ImportChoices = ImportChoices(), fileName: String = "file.csv"): Pair<ImportPlan, SourceApp?> {
-        val file = OpenedFile.open(bytes, null, currencies.getAllCurrencies().first(), ImportSamples.NOW, ImportSamples.utc, Locale.UK)
+    private suspend fun planOf(
+        bytes: ByteArray,
+        choices: ImportChoices = ImportChoices(),
+        fileName: String = "file.csv",
+        now: Long = ImportSamples.NOW
+    ): Pair<ImportPlan, SourceApp?> {
+        val file = OpenedFile.open(bytes, null, currencies.getAllCurrencies().first(), now, ImportSamples.utc, Locale.UK)
         val reading = file.findReading()
         val content = file.read(reading)
         val planner = ImportPlanner(
-            content, reading, surroundings(content), ImportSamples.builtInNames, fileName, ImportSamples.NOW, ImportSamples.utc, Locale.US
+            content, reading, surroundings(content), ImportSamples.builtInNames, fileName, now, ImportSamples.utc, Locale.US
         )
         return planner.plan(choices) to reading.app
     }
@@ -246,6 +252,39 @@ class ImportRoomTest {
         assertThat(state("cash")).isEqualTo("200" to "200")
         assertThat(state("bank")).isEqualTo("50" to "50")
         assertThat(allWallets()).hasSize(2)
+        assertBalancesAddUp()
+    }
+
+    @Test
+    fun `undoing also takes back what was dated after today`() = runBlocking {
+        wallets.insertWallet(Wallet(id = "cash", name = "Cash", balance = BigDecimal("200.00"), openingBalance = BigDecimal("200.00"), currency = "USD"))
+        // The rent of next month is still to come: it changes the balance also where that was right today
+        val (past, toCome) = LocalDate.now().let { it.minusDays(9) to it.plusDays(20) }
+        val file = "Date,Wallet,Amount,Currency\n$past,Cash,-10,USD\n$toCome,Cash,-50,USD\n$past,New,-1,USD\n$toCome,New,-7,USD\n"
+        val choices = ImportChoices(
+            wallets = mapOf(
+                FileWallet("Cash", "USD") to WalletChoice.Existing("cash", keepsBalance = true),
+                FileWallet("New", "USD") to WalletChoice.Create("New", balanceToday = BigDecimal("30"))
+            ),
+            withFuture = true
+        )
+        val (plan, app) = planOf(file.toByteArray(), choices, now = System.currentTimeMillis())
+        val import = save()(plan, app).getOrThrow()
+        suspend fun balances() = allWallets().associate { it.name to it.balance.plain() }
+        assertThat(balances()).containsExactly("Cash", "150", "New", "23")
+
+        // One that is used by now stays, and with it what was in it before
+        val new = allWallets().first { it.name == "New" }
+        AddTransactionUseCase(transactions, balances, runner)(
+            Transaction(
+                id = "own", amount = BigDecimal("4"), type = TransactionType.EXPENSE, description = "", categoryId = "expense_food",
+                fromWalletId = new.id, toWalletId = null
+            )
+        ).getOrThrow()
+        undo(import.id).getOrThrow()
+
+        assertThat(balances()).containsExactly("Cash", "200", "New", "26")
+        assertThat(wallets.getWalletById("cash")!!.openingBalance.plain()).isEqualTo("200")
         assertBalancesAddUp()
     }
 

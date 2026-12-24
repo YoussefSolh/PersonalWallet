@@ -17,6 +17,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
+import java.util.TimeZone
 import java.util.UUID
 import javax.inject.Inject
 
@@ -275,7 +276,7 @@ class UndoImportUseCase @Inject constructor(
             val entries = importRepository.getEntriesOf(import.id)
             importRepository.deleteEntriesOf(import.id)
             importRepository.deleteUnusedWallets(import.newWalletIds)
-            val staying = updateBalances(import, entries.changes())
+            val staying = updateBalances(import, entries)
             importRepository.deleteUnusedCategories(import.newCategoryIds)
             importRepository.deleteUnusedCurrencies(import.newCurrencyCodes)
             UndoneImport(entries.size, staying)
@@ -286,22 +287,28 @@ class UndoImportUseCase @Inject constructor(
     }
 
     /** Returns the names of the wallets that came with the import and are still there. */
-    private suspend fun updateBalances(import: LastImport, changes: Map<String, BigDecimal>): List<String> {
+    private suspend fun updateBalances(import: LastImport, entries: List<SavedEntry>): List<String> {
         val now = System.currentTimeMillis()
         val staying = ArrayList<String>()
         val imported = import.newWalletIds.toSet()
         // Those that kept their balance keep it now too, and so do those the user goes on using
         val keeping = imported + import.keptWalletIds
+        // What was still to come on the day of the import was no part of that balance, and is taken back
+        val zone = TimeZone.getDefault()
+        val changes = entries.changes()
+        val changesUntilThen = entries.filter { localDay(it.time, zone) <= localDay(import.time, zone) }.changes()
         for (id in changes.keys + imported) {
             val wallet = walletRepository.getWalletById(id) ?: continue
             if (id in imported) staying.add(wallet.name)
-            val change = changes[id]?.takeIf { it.signum() != 0 } ?: continue
+            val change = changes[id] ?: continue
+            val explained = changesUntilThen[id]?.takeIf { id in keeping } ?: BigDecimal.ZERO
+            if (change.signum() == 0 && explained.signum() == 0) continue
             walletRepository.updateWallet(
-                if (id in keeping) {
-                    wallet.copy(openingBalance = (wallet.openingBalance + change).requireStorable(), updatedAt = now)
-                } else {
-                    wallet.copy(balance = (wallet.balance - change).requireStorable(), updatedAt = now)
-                }
+                wallet.copy(
+                    balance = (wallet.balance - change + explained).requireStorable(),
+                    openingBalance = (wallet.openingBalance + explained).requireStorable(),
+                    updatedAt = now
+                )
             )
         }
         return staying
