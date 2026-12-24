@@ -35,12 +35,12 @@
     <string name="error_currency_not_found">Mata uang ini sudah tidak ada.</string>
     <string name="error_currency_exists">Mata uang dengan kode ini sudah ada.</string>
     <string name="error_wallet_currency_locked">Mata uang tidak dapat diubah karena dompet ini sudah memiliki transaksi.</string>
-    <string name="error_debt_settled_delete">Utang ini sudah lunas. Hapus pelunasannya terlebih dahulu.</string>
+    <string name="error_debt_settled_delete">Utang ini sudah lunas. Hapus dulu pelunasannya.</string>
     <string name="error_debt_settled_edit">Utang ini sudah lunas. Hapus pelunasannya sebelum mengubah jumlah, jenis, atau dompet.</string>
     <string name="error_settlement_edit">Transfer ini melunasi utang. Untuk mengubah jumlah, jenis, atau dompet, hapus transfer ini dan lunasi lagi utangnya.</string>
-    <string name="error_currency_in_use">Mata uang ini masih digunakan oleh dompet, anggaran, atau utang, jadi tidak dapat dihapus.</string>
-    <string name="error_currency_not_deletable">Mata uang ini tidak dapat dihapus.</string>
-    <string name="error_currency_no_rate">Mata uang ini tidak memiliki kurs.</string>
+    <string name="error_currency_in_use">Mata uang ini masih digunakan oleh dompet, target tabungan, anggaran, atau utang, jadi tidak dapat dihapus.</string>
+    <string name="error_currency_not_deletable">Ini mata uang utama Anda. Jadikan dulu mata uang lain sebagai yang utama.</string>
+    <string name="error_currency_no_rate">Mata uang ini belum memiliki kurs. Masukkan dulu kursnya, lalu jadikan utama.</string>
     <string name="error_not_a_backup_file">File ini bukan cadangan Dompet Pribadi.</string>
     <string name="error_nothing_to_undo">Data dari sebelum pemulihan sudah tidak disimpan.</string>
     <string name="error_undo_not_possible">Tindakan ini tidak dapat diurungkan lagi karena utangnya sudah berubah.</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Dompet Pribadi tidak dapat membuka datanya</string>
-    <string name="recovery_title">Data dompet tidak dapat dibuka</string>
-    <string name="recovery_message">Data dompet yang tersimpan tidak dapat didekripsi di perangkat ini, jadi aplikasi dimulai dengan dompet kosong. Data lama tetap disimpan, tidak dihapus. Jika Anda memiliki cadangan Google Drive, pulihkan dari Pengaturan.</string>
+    <string name="recovery_title">Data Anda tidak dapat dibuka</string>
+    <string name="recovery_message">Aplikasi tidak dapat membaca data yang tersimpan di perangkat ini, jadi aplikasi dimulai dalam keadaan kosong. Data lama tetap disimpan, tidak dihapus. Jika Anda memiliki cadangan, Anda dapat memulihkannya di layar berikutnya.</string>
     <string name="lock_title">Dompet Pribadi terkunci</string>
     <string name="lock_unlock">Buka kunci</string>
     <string name="lock_unavailable">Kunci aplikasi menggunakan kunci layar perangkat ini, tetapi kunci layar sudah tidak diatur. Atur PIN, pola, sandi, atau sidik jari untuk membuka aplikasi.</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">Total saldo</string>
-    <string name="dashboard_total_balance_in">Dalam %1$s dengan kurs saat ini</string>
+    <string name="dashboard_total_balance_in">Dalam %1$s, dengan kurs tersimpan</string>
     <string name="dashboard_wallets">Dompet</string>
     <string name="dashboard_add_wallet">Tambah dompet</string>
     <string name="dashboard_empty_title">Belum ada dompet</string>
-    <string name="dashboard_empty_message">Buat dompet pertama Anda untuk mulai mencatat keuangan.</string>
+    <string name="dashboard_empty_message">Tambahkan dompet pertama Anda, misalnya uang tunai atau rekening bank.</string>
     <string name="dashboard_load_failed">Dompet Anda tidak dapat dimuat.</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">Perubahan dicatat sebagai penyesuaian saldo.</string>
     <string name="wallet_currency_label">Mata uang</string>
     <string name="wallet_currency_locked_hint">Tidak dapat diubah karena dompet ini memiliki transaksi.</string>
-    <string name="add_wallet_submit">Buat dompet</string>
+    <string name="add_wallet_submit">Tambah dompet</string>
     <string name="error_wallet_name_required">Masukkan nama dompet.</string>
     <string name="error_wallet_name_short">Gunakan minimal %1$d karakter.</string>
     <string name="error_currency_required">Pilih mata uang.</string>
@@ -180,7 +180,7 @@
     </plurals>
     <string name="wallet_menu_transfer">Transfer uang</string>
     <string name="wallet_menu_edit">Edit dompet</string>
-    <string name="wallet_menu_export">Ekspor ke CSV</string>
+    <string name="wallet_menu_export">Ekspor transaksi</string>
     <string name="wallet_menu_delete">Hapus dompet</string>
     <string name="wallet_empty_title">Belum ada transaksi</string>
     <string name="wallet_empty_message">Tambahkan pemasukan atau pengeluaran pertama untuk mulai memakai dompet ini.</string>
@@ -207,7 +207,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Ekspor transaksi</string>
-    <string name="export_message">Membuat file CSV berisi transaksi yang ditampilkan, yang dapat dibuka di aplikasi spreadsheet. Versi terperinci menambahkan waktu, mata uang, dan ID transaksi.</string>
+    <string name="export_message">Membuat tabel (file CSV) berisi transaksi yang ditampilkan, yang dapat dibuka di aplikasi spreadsheet. Versi terperinci menambahkan waktu, mata uang, dan kode untuk setiap transaksi.</string>
     <string name="export_basic">Ringkas</string>
     <string name="export_detailed">Terperinci</string>
     <string name="export_nothing">Tidak ada transaksi untuk diekspor.</string>
@@ -249,7 +249,7 @@
     <string name="transfer_overdraw_warning">Jumlah ini melebihi isi dompet (%1$s). Saldonya akan menjadi kurang dari nol.</string>
     <string name="transfer_description_hint">Contoh: Tabungan bulanan</string>
     <string name="transfer_debt_title">Tandai sebagai utang</string>
-    <string name="transfer_debt_message">Catat transfer ini sebagai utang yang akan dilunasi nanti.</string>
+    <string name="transfer_debt_message">Untuk uang yang ingin Anda kembalikan nanti. Anda menemukannya di “Utang”.</string>
     <string name="transfer_submit">Transfer</string>
     <string name="transfer_need_two_wallets_title">Anda memerlukan dua dompet</string>
     <string name="transfer_need_two_wallets_message">Tambahkan dompet lain untuk memindahkan uang di antara keduanya.</string>
@@ -261,10 +261,10 @@
     <string name="reports_period_week">Minggu</string>
     <string name="reports_period_month">Bulan</string>
     <string name="reports_period_year">Tahun</string>
-    <string name="reports_period_custom">Kustom</string>
+    <string name="reports_period_custom">Tanggal</string>
     <string name="cd_reports_previous">Periode sebelumnya</string>
     <string name="cd_reports_next">Periode berikutnya</string>
-    <string name="reports_net">Selisih</string>
+    <string name="reports_net">Pemasukan dikurangi pengeluaran</string>
     <string name="reports_income">Pemasukan</string>
     <string name="reports_expenses">Pengeluaran</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -291,7 +291,7 @@
     </plurals>
     <string name="reports_empty_title">Tidak ada data pada periode ini</string>
     <string name="reports_empty_message">Pemasukan dan pengeluaran dengan tanggal pada periode ini akan muncul di sini.</string>
-    <string name="reports_converted_note">Jumlah dalam mata uang lain dikonversi ke %1$s dengan kurs hari ini.</string>
+    <string name="reports_converted_note">Jumlah dalam mata uang lain dikonversi ke %1$s dengan kurs tersimpan.</string>
     <string name="reports_load_failed">Tidak dapat memuat laporan.</string>
     <string name="chart_axis_thousands">%1$s rb</string>
     <string name="chart_axis_millions">%1$s jt</string>
@@ -340,7 +340,7 @@
     <string name="settings_categories">Kategori</string>
     <string name="settings_categories_hint">Tambah dan ubah kategori Anda sendiri</string>
     <string name="settings_currencies">Mata uang</string>
-    <string name="settings_currencies_default">Utama: %1$s. Kurs</string>
+    <string name="settings_currencies_default">Utama: %1$s · Kurs</string>
     <string name="settings_currencies_hint">Mata uang utama dan kurs</string>
     <string name="settings_backup">Cadangkan dan pulihkan</string>
     <string name="settings_backup_auto_failed">Pencadangan otomatis terakhir gagal</string>
@@ -396,7 +396,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Hapus semua data saya?</string>
-    <string name="delete_data_message">Semua yang disimpan aplikasi di perangkat ini akan dihapus secara permanen: dompet, target tabungan, transaksi, utang, anggaran, transaksi berulang, dan kategori buatan Anda.</string>
+    <string name="delete_data_message">Semua yang disimpan aplikasi di perangkat ini akan dihapus secara permanen: dompet, target tabungan, transaksi, utang, anggaran, transaksi berulang, kategori buatan Anda, dan foto yang Anda tambahkan.</string>
     <string name="delete_data_drive">Hapus juga cadangan saya di Google Drive</string>
     <string name="delete_data_word">HAPUS</string>
     <string name="delete_data_type_word">Ketik %1$s untuk mengonfirmasi</string>
@@ -423,7 +423,7 @@
     <string name="category_icon_choose">Pilih ikon</string>
     <string name="category_color_label">Warna</string>
     <string name="category_color_choose">Pilih warna</string>
-    <string name="category_submit">Buat kategori</string>
+    <string name="category_submit">Tambah kategori</string>
     <string name="error_category_name_required">Masukkan nama kategori.</string>
     <string name="category_save_failed">Tidak dapat menyimpan kategori.</string>
     <string name="category_load_failed">Tidak dapat memuat kategori ini.</string>
@@ -462,7 +462,7 @@
     <string name="currency_default_changed">%1$s sekarang menjadi mata uang utama</string>
     <string name="currency_default_failed">Tidak dapat mengubah mata uang utama.</string>
     <string name="currency_delete_title">Hapus %1$s?</string>
-    <string name="currency_delete_message">Jika dompet, anggaran, atau utang menggunakan mata uang ini, mata uang ini tidak dapat dihapus.</string>
+    <string name="currency_delete_message">Jika dompet, target tabungan, anggaran, atau utang menggunakan mata uang ini, mata uang ini tidak dapat dihapus.</string>
     <string name="currency_deleted">%1$s dihapus</string>
     <string name="currency_delete_failed">Tidak dapat menghapus mata uang.</string>
     <string name="currency_add_title">Tambah mata uang</string>
@@ -475,7 +475,7 @@
     <string name="currency_symbol_hint">Contoh: £</string>
     <string name="currency_rate_label">Kurs untuk %2$d %1$s</string>
     <string name="currency_rate_hint">Berapa banyak mata uang ini yang Anda dapatkan untuk satu unit mata uang utama Anda.</string>
-    <string name="currency_default_rate_hint">Ini adalah mata uang utama Anda. Kurs mata uang lain ditetapkan terhadap mata uang ini.</string>
+    <string name="currency_default_rate_hint">Ini mata uang utama Anda. Mata uang ini tidak memerlukan kurs, karena mata uang lain dibandingkan dengannya.</string>
     <string name="rates_auto_title">Perbarui kurs setiap hari</string>
     <string name="rates_auto_message">Saat Anda membuka aplikasi. Kurs yang Anda atur sendiri tidak pernah diubah.</string>
     <string name="rates_last_update">Pembaruan terakhir: %1$s</string>
@@ -566,7 +566,7 @@
     <string name="recurring_backlog_message">Tanggal yang Anda pilih sudah lewat. Jumlah transaksi yang langsung ditambahkan untuk tanggal-tanggal sejak itu: %1$d.</string>
     <string name="recurring_backlog_confirm">Tambahkan</string>
     <string name="recurring_edit">Edit transaksi berulang</string>
-    <string name="recurring_submit">Buat</string>
+    <string name="recurring_submit">Tambah</string>
     <string name="recurring_description_hint">Contoh: Sewa</string>
     <string name="recurring_frequency_label">Pengulangan</string>
     <string name="recurring_first_label">Tanggal pertama</string>
@@ -574,8 +574,8 @@
     <string name="recurring_next">Berikutnya: %1$s</string>
     <string name="recurring_paused">Dijeda</string>
     <string name="recurring_pause">Jeda</string>
-    <string name="recurring_delete_title">Hentikan pengulangan ini?</string>
-    <string name="recurring_delete_message">Transaksi yang sudah ditambahkan tetap ada.</string>
+    <string name="recurring_delete_title">Hapus transaksi berulang ini?</string>
+    <string name="recurring_delete_message">Transaksi ini tidak berulang lagi. Transaksi yang sudah ditambahkan tetap ada.</string>
     <string name="recurring_save_failed">Tidak dapat menyimpan transaksi berulang.</string>
     <string name="recurring_delete_failed">Tidak dapat menghapus transaksi berulang.</string>
     <string name="error_wallet_required">Pilih dompet.</string>

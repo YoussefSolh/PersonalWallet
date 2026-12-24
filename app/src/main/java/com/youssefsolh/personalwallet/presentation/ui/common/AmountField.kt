@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.AndroidClipboard
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -120,7 +121,10 @@ fun NumberField(
             value = state.field,
             onValueChange = { state.change(it, input)?.let(onValueChange) },
             label = { Text(label) },
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier
+                .fillMaxWidth()
+                .showsProblem(error)
+                .then(if (onDone == null) Modifier.goesOnWithEnter() else Modifier),
             enabled = enabled,
             singleLine = true,
             // Numbers run from left to right in every language, but start where the language does
@@ -142,7 +146,10 @@ fun NumberField(
                     IconButton(
                         onClick = { onValueChange(if (value.startsWith('-')) value.drop(1) else "-$value") },
                         enabled = enabled,
-                        modifier = Modifier.semantics { contentDescription = changeSign }
+                        modifier = Modifier
+                            // Whoever goes through the form with a real keyboard has a minus there
+                            .focusProperties { canFocus = false }
+                            .semantics { contentDescription = changeSign }
                     ) {
                         Text("±", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
                     }

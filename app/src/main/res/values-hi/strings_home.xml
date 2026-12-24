@@ -12,7 +12,7 @@
     <string name="home_put_aside">इसमें से %1$s अलग रखे हैं</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">आपकी पसंद के अनुसार गिने नहीं गए: %1$s</string>
+    <string name="home_not_counted">आपकी पसंद के अनुसार कुल में शामिल नहीं: %1$s</string>
     <string name="home_set_rate">एक्सचेंज रेट सेट करें</string>
     <string name="home_spent_this_month">इस महीने का खर्च</string>
 
