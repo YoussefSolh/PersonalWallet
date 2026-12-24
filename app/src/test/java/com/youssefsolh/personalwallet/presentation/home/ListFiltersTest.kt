@@ -96,6 +96,8 @@ class ListFiltersTest {
         assertThat(found.textCategoryIds).containsExactly("food")
         assertThat(found.text).isEqualTo("ESS")
         assertThat(filter(ListFilters()).textCategoryIds).isEmpty()
+        // Accents make no difference, as in the list of categories itself
+        assertThat(filter(ListFilters(), text = "Càfés").textCategoryIds).containsExactly("cafes")
     }
 
     @Test
