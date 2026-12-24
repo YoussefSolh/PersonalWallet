@@ -88,13 +88,14 @@ class WalletBalanceUpdater @Inject constructor(
             TransactionType.INCOME -> transaction.toWalletId
             TransactionType.EXPENSE, TransactionType.TRANSFER -> transaction.fromWalletId
         }
-        val wallet = walletId?.let { walletRepository.getWalletById(it) } ?: return transaction
+        // The wallet may have been deleted since; the row remembers its currency
+        val code = walletId?.let { walletRepository.getWalletById(it) }?.currency ?: transaction.originalCurrency
         val defaultCurrency = currencyRepository.getDefaultCurrencySync()
-        val walletCurrency = currencyRepository.getCurrencyByCode(wallet.currency)
+        val walletCurrency = currencyRepository.getCurrencyByCode(code)
         val inDefault = defaultCurrency?.let { walletCurrency?.convert(transaction.amount, it) }
         return transaction.copy(
-            originalCurrency = wallet.currency,
-            defaultCurrency = defaultCurrency?.code ?: wallet.currency,
+            originalCurrency = code,
+            defaultCurrency = defaultCurrency?.code ?: code,
             // Zero when there was no rate, so that nobody takes the amount for one in the default currency
             exchangeRate = if (inDefault == null || walletCurrency == null) BigDecimal.ZERO else walletCurrency.exchangeRateToDefault,
             amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO
