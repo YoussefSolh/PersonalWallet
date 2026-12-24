@@ -5,7 +5,8 @@ The shrinker can remove something that is only missed when the app runs, so buil
 release is not enough. This goes through the first start, creates a wallet, stops the app,
 starts it again and looks for the wallet: that covers dependency injection, navigation, the
 encrypted database and its key. Then it changes the language, which builds the screen anew, and
-makes sure that the app comes to rest.
+makes sure that the app comes to rest. At the end it sets a password for backups: before the app
+takes one, it tries all of its encryption.
 
 Usage: python3 scripts/smoke_release.py app/build/outputs/apk/release/app-release.apk
 """
@@ -49,6 +50,16 @@ def main(apk):
             set_language("")
             look_for("Personal Wallet")
             print("The language changes and changes back.")
+
+        tap("Settings")
+        tap("Backup and restore", scroll=True)
+        tap("Lock backups with a password", scroll=True)
+        for field in (0, 1):
+            tap_field(field)
+            type_text("my-dog-eats-blue-socks")
+        tap("Turn on the lock", scroll=True)
+        look_for("New backups are locked")
+        print("Backups can be locked.")
         print("The release build works.")
         return 0
     except (RuntimeError, subprocess.TimeoutExpired) as error:

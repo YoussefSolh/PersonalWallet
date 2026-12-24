@@ -9,7 +9,10 @@ import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
+import com.youssefsolh.personalwallet.domain.model.DataUse
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,6 +35,11 @@ class UserDataRepositoryImpl @Inject constructor(
         countWallets(owner) > 0 || personDebtDao.countDebts(owner) > 0
 
     override suspend fun lastChanges(): Map<String, Long> = ownerDao.lastChanges().associate { it.owner to it.lastChange }
+
+    override fun observeUse(owner: String): Flow<DataUse> =
+        ownerDao.observeUse(owner, enough = COUNTED_ENTRIES).map { DataUse(it.entries, it.since, isEmpty = !it.holdsData) }
+
+    override suspend fun wasChangedAfter(owner: String, time: Long): Boolean = ownerDao.wasChangedAfter(owner, time)
 
     override suspend fun moveData(fromOwners: List<String>, toOwner: String) {
         walletDao.reassignUser(fromOwners, toOwner)
@@ -59,5 +67,10 @@ class UserDataRepositoryImpl @Inject constructor(
     override suspend fun deleteEverything() {
         lastChanges().keys.forEach { deleteAllData(it) }
         currencyDao.deleteAll()
+    }
+
+    private companion object {
+        /** Nobody asks whether there are more. Counting all of a long history takes a while. */
+        const val COUNTED_ENTRIES = 100
     }
 }

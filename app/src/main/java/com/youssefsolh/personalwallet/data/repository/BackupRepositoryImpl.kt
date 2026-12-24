@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import android.util.Log
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
@@ -15,17 +14,16 @@ import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveFiles
+import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
-import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
-import com.youssefsolh.personalwallet.domain.util.BackupNames
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.requireStorable
@@ -35,14 +33,12 @@ import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -66,7 +62,6 @@ class BackupRepositoryImpl @Inject constructor(
 ) : BackupRepository {
 
     companion object {
-        private const val TAG = "BackupRepository"
         private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 
         /** What everything was in before the app knew currencies. */
@@ -96,37 +91,6 @@ class BackupRepositoryImpl @Inject constructor(
                 attachments = attachmentDao.getAll(userId).first().map { it.toDomain() }
             )
         }
-    }
-
-    override suspend fun uploadBackupToDrive(backupData: BackupData): Result<String> = resultWithinMemory {
-        val name = BackupNames.create(System.currentTimeMillis(), owner.installationId())
-        val content = withContext(Dispatchers.Default) {
-            ByteArrayOutputStream().also { BackupFormat.write(backupData, it) }.toByteArray()
-        }
-        val fileId = driveConnection.use { token -> driveFiles.upload(token, name, content) }
-        backupTimeStore.releaseAutoBackup()
-        backupTimeStore.setLastBackupTime(owner.id(), System.currentTimeMillis())
-        // The new backup is safe by now, so a failure here is not one of the backup
-        resultOf { deleteOldBackups() }.onFailure { Log.w(TAG, "Could not delete old backups", it) }
-        fileId
-    }
-
-    /** Each phone clears away its own: one with little on it must not push out the other's. */
-    private suspend fun deleteOldBackups() = driveConnection.use { token ->
-        ownBackups(driveFiles.list(token))
-            .sortedByDescending { it.timestamp }
-            .drop(BackupRepository.KEEP_BACKUPS)
-            .forEach { driveFiles.delete(token, it.id) }
-    }
-
-    private suspend fun ownBackups(backups: List<DriveBackupInfo>): List<DriveBackupInfo> {
-        val installationId = owner.installationId()
-        return backups.filter { BackupNames.mayBeFrom(it.name, installationId) }
-    }
-
-    override suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData> = resultWithinMemory {
-        val content = driveConnection.use { token -> driveFiles.download(token, fileId) }
-        withContext(Dispatchers.Default) { BackupFormat.decode(content.toString(Charsets.UTF_8)) }
     }
 
     override suspend fun restoreBackup(backupData: BackupData): Result<Unit> = resultWithinMemory {
@@ -303,25 +267,8 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getLastBackupTimestamp(): Long? = observeLastBackupTimestamp().first()
-
-    override fun observeLastBackupTimestamp(): Flow<Long?> = flow {
-        emitAll(backupTimeStore.lastBackupTime(owner.id()))
-    }
-
-    override suspend fun listDriveBackups(): Result<List<DriveBackupInfo>> = resultOf {
-        val backups = driveConnection.use { token -> driveFiles.list(token) }
-        // What is really there counts. The newest may have been deleted, or be from before Drive was connected again
-        backupTimeStore.setLastBackupTime(owner.id(), ownBackups(backups).maxOfOrNull { it.timestamp })
-        backups
-    }
-
-    override suspend fun deleteDriveBackup(fileId: String): Result<Unit> = resultOf {
-        driveConnection.use { token -> driveFiles.delete(token, fileId) }
-    }
-
     override suspend fun deleteAllDriveBackups(): Result<Unit> = resultOf {
-        driveConnection.use { token -> driveFiles.list(token).forEach { driveFiles.delete(token, it.id) } }
+        DriveStorage(driveFiles, driveConnection, owner).deleteEverything()
         backupTimeStore.setLastBackupTime(owner.id(), null)
     }
 

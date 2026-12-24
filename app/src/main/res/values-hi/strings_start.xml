@@ -11,7 +11,6 @@
 
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">बैकअप रीस्टोर करें</string>
-    <string name="restore_start_file_message">वह बैकअप खोलें, जिसे आपने फ़ाइल में सेव किया था।</string>
     <string name="restore_start_drive_message">वह Google खाता कनेक्ट करें, जिसमें आपके बैकअप हैं। ऐप वहाँ सिर्फ़ अपना छिपा हुआ फ़ोल्डर देख सकता है।</string>
     <string name="restore_start_drive_empty">इस Google Drive में इस ऐप का कोई बैकअप नहीं है।</string>
 </resources>

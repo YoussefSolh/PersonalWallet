@@ -261,6 +261,7 @@ class MainActivityTest {
             File(app.noBackupFilesDir, "database_key.unreadable-$now"),
             File(app.noBackupFilesDir, "encrypted_db_prefs.unreadable-$now.xml"),
             File(app.noBackupFilesDir, "crash/$now.txt"),
+            File(app.noBackupFilesDir, "backup_lock"),
             // A photo that belongs to a database that was set aside
             File(app.noBackupFilesDir, "photos/${"a".repeat(32)}.photo")
         )

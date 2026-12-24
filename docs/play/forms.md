@@ -40,7 +40,7 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >
 > I am a single developer and want to publish a free budgeting app for Android. The user types in what they
 > earn and spend, or imports it from a file. The app adds it up and shows budgets and reports. The data stays on
-> the phone. Users can save a backup to a file or to their own Google Drive.
+> the phone. Users can save backups to a folder, to a file or to their own Google Drive.
 >
 > The app does not hold, send, receive, lend or invest money. It is not connected to banks, cards or payment
 > services, it sells no financial products, and it gives no personal advice. People can also write down who owes
@@ -313,7 +313,8 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | Google Drive: only the hidden folder, and only the address of the account | One permission, `drive.appdata`. The question about the account asks for the address and nothing else |
 | Replaced data 7 days, deleted entries one to two months, exports one day, five backups in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS` and the monthly check, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS` |
 | Photos of receipts are encrypted on the phone | the files next to the database, not only the database |
-| Exports are not encrypted; backups only with a password | the texts on the screens say the same |
+| Exports are not encrypted; backups only with a password | Everything that writes a backup does it through `BackupLock.seal`. The texts on the screens say the same |
+| The app does not store that password | `BackupLockFile` keeps a random key that the password opens, and nothing of the password |
 | The crash note holds the time, the versions of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
 | Crash notes are deleted after 30 days | Cleared each time the app starts, not only when somebody opens the note |
 | "Delete all my data" leaves nothing on the phone | `DeviceDataCleaner` also removes photos, crash notes, exports and data that could not be opened |

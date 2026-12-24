@@ -11,7 +11,6 @@
 
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Восстановить копию</string>
-    <string name="restore_start_file_message">Откройте копию, которую вы сохранили в файл.</string>
     <string name="restore_start_drive_message">Подключите аккаунт Google, в котором хранятся ваши копии. Приложение видит там только свою скрытую папку.</string>
     <string name="restore_start_drive_empty">На этом Google Диске нет копий этого приложения.</string>
 </resources>

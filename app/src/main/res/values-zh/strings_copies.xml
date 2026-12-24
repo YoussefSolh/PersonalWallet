@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">上次备份：%1$s，%2$s。</string>
+    <string name="backup_day_today">今天</string>
+    <string name="backup_day_yesterday">昨天</string>
+    <string name="backup_place_file">保存在文件中</string>
+    <string name="backup_place_folder">保存在文件夹“%1$s”中</string>
+    <string name="backup_place_some_folder">保存在文件夹中</string>
+    <string name="backup_place_drive">保存在 Google 云端硬盘中</string>
+    <string name="backup_health_complete">其中包含你输入的所有内容。</string>
+    <string name="backup_health_changed">此后输入的内容不在其中。</string>
+    <string name="backup_health_changed_automatic">此后输入的内容会包含在下一次备份中。</string>
+    <string name="backup_health_none">还没有备份。</string>
+    <string name="backup_health_none_text">你的数据只保存在此设备上。如果设备损坏或丢失，所有数据都会丢失。</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">保存数据的文件已损坏。新的备份可能不完整，因此较早的备份也会保留。</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">此后应用未能自动备份。</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">自 %2$s 以来，没有自动备份%1$s。</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">文件夹</string>
+    <string name="backup_folder_message">应用可以自动将备份保存到一个文件夹。最合适的位置是存储卡，或由云端应用同步的文件夹。</string>
+    <string name="backup_folder_not_encrypted">那里的备份未加密：任何能打开这些文件的人都可以看到你的交易。</string>
+    <string name="backup_folder_choose">选择文件夹</string>
+    <string name="backup_folder_choose_again">重新选择文件夹</string>
+    <string name="backup_folder_change">选择其他文件夹</string>
+    <string name="backup_folder_on_device">此文件夹位于此设备上。如果设备丢失，备份也会丢失，除非有其他应用将该文件夹复制到别处。</string>
+    <string name="backup_folder_choose_failed">无法使用此文件夹。</string>
+    <string name="backup_folder_stop">停止使用此文件夹</string>
+    <string name="backup_folder_stop_title">要停止使用此文件夹吗？</string>
+    <string name="backup_folder_stop_message">应用不会再把备份保存到“%1$s”。那里已有的备份会保留。</string>
+    <string name="backup_folder_stopped">备份不再保存到此文件夹</string>
+    <string name="no_app_for_choosing">此设备上没有可用于选择文件夹或文件的应用。</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">每月</string>
+    <string name="backup_nothing_new">自上次备份以来没有变化</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">尚待复制的照片：%1$d。</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">连接 Wi-Fi 后会继续。</string>
+    <string name="backup_file_last">上次保存的文件：%1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">备份可以恢复其中的所有内容，无论是在此设备还是新设备上。</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">文件夹和 Google 云端硬盘中各保留此设备最新的 %1$d 份。</string>
+    <string name="restore_choose">选择备份</string>
+    <string name="restore_folder_message">请选择存放备份的文件夹。照片会一并恢复。</string>
+    <string name="restore_folder_choose">选择该文件夹</string>
+    <string name="restore_folder_empty">“%1$s”中没有本应用的备份。</string>
+    <string name="restore_folder_incomplete">此文件夹中有一个备份不完整，因此未在此处显示。云端应用可能仍在加载它。</string>
+    <string name="restore_file_message">打开单个备份文件。如果文件旁边有照片文件夹，请改为在上方选择整个文件夹，以便一并恢复照片。</string>
+    <string name="backup_from_this_device">来自此设备</string>
+    <string name="backup_from_another_device">来自其他设备</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">会一并恢复的照片：%1$d。</string>
+    <string name="restore_photos_not_in_file">不在此文件中的照片：%1$d。如需一并恢复，请选择该文件所在的文件夹。</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">你的数据已恢复</string>
+    <string name="restore_photos_to_come">仍在恢复的照片：%1$d。</string>
+    <string name="restore_photos_missing">缺少的照片：%1$d。</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">是否继续将备份%1$s，有变化时每天备份一次？</string>
+    <string name="restore_go_on_yes">每天</string>
+    <string name="restore_go_on_no">暂不</string>
+    <string name="photo_return_title">正在恢复你的照片</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">还没有备份</string>
+    <string name="notice_backup_none_action">创建备份</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">你上次备份是在 %1$s</string>
+    <string name="notice_backup_old_text">此后输入的内容只保存在此设备上。</string>
+    <string name="notice_backup_not_working_title">自动备份没有正常进行</string>
+    <string name="notice_backup_not_working_action">查看解决办法</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s%2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">找不到该文件夹。它可能已被删除、移动或重命名，或者存储卡已取出。</string>
+    <string name="error_folder_not_allowed">应用不再有权使用该文件夹。请重新选择以授予权限。</string>
+    <string name="error_folder_full">该文件夹的可用空间不足。请在那里腾出一些空间，或选择其他文件夹。</string>
+    <string name="error_folder_no_answer">该文件夹没有响应。如果它属于某个云端应用，请检查该应用和你的网络连接。</string>
+    <string name="error_folder_not_usable">应用无法在此文件夹中保存内容。请选择其他文件夹。</string>
+    <string name="error_backup_differs">备份到达后与发送时不一致，因此不算数。请重试，或选择其他位置。</string>
+    <string name="error_backup_not_kept">上一个备份未完整送达。请检查该文件夹所属的应用：是否已登录，是否有可用空间？</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">设备可能不允许应用在后台运行。你可以在设备设置的应用或电池部分允许。</string>
+    <string name="error_backups_without_wifi">可能没有可用的 Wi-Fi。如果有，则设备可能不允许应用在后台运行。</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">文件夹“%1$s”中的备份会保留在那里。你可以自行删除。</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">文件夹中的备份</string>
+    <string name="privacy_folder_text">仅在你选择文件夹后：应用会自动将备份保存到那里，其中包含你输入的所有内容和你的照片，并删除自己较早的备份。它不会打开或更改该文件夹中的任何其他文件。任何能打开该文件夹的人都可以读取备份，除非你为备份设置了密码。如果有其他应用将该文件夹复制到云端，则在那里适用该应用的规则。</string>
+</resources>

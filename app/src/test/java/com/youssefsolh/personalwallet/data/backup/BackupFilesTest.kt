@@ -12,11 +12,15 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
+import com.youssefsolh.personalwallet.testutil.backupLockIn
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -29,8 +33,14 @@ class BackupFilesTest {
     private val file: Uri = mockk { every { scheme } returns "content" }
     private val photoFiles: PhotoFiles = mockk()
 
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val vault = FakeKeyVault()
+    private val lock by lazy { backupLockIn(folder.root, vault) }
+
     /** A limit small enough to reach without filling the memory of the test. */
-    private val files = BackupFiles(context, photoFiles, maxBytes = 5_000)
+    private val files by lazy { BackupFiles(context, photoFiles, lock, maxBytes = 5_000) }
 
     private val backup = backupOf(transactions = 3)
 
@@ -123,6 +133,29 @@ class BackupFilesTest {
         assertThat(BackupFormat.encode(tooMuch).length).isGreaterThan(5_000)
 
         assertThat(runBlocking { files.write(file, tooMuch) }.error()).isEqualTo(DomainError.BACKUP_TOO_LARGE)
+        verify(exactly = 0) { resolver.openOutputStream(any(), any()) }
+    }
+
+    @Test
+    fun `with a password for backups the file is locked with it`() = runBlocking {
+        lock.turnOn("my dog eats blue socks".toCharArray())
+        val written = ByteArrayOutputStream()
+        every { resolver.openOutputStream(file, "wt") } returns written
+
+        assertThat(files.write(file, backup).isSuccess).isTrue()
+
+        assertThat(String(written.toByteArray())).doesNotContain("wallets")
+        assertThat(lock.isLocked(written.toByteArray().inputStream().buffered())).isTrue()
+        val opened = lock.open(written.toByteArray().inputStream(), "my dog eats blue socks".toCharArray())
+        assertThat(BackupFormat.decode(String(opened.readBytes()))).isEqualTo(backup)
+    }
+
+    @Test
+    fun `when it can't be locked nothing is written, and the picked file is not touched`() = runBlocking {
+        lock.turnOn("my dog eats blue socks".toCharArray())
+        vault.keys.clear()
+
+        assertThat(files.write(file, backup).error()).isEqualTo(DomainError.BACKUP_LOCK_NEEDS_PASSWORD)
         verify(exactly = 0) { resolver.openOutputStream(any(), any()) }
     }
 
