@@ -7,4 +7,23 @@
     <string name="without_rate_note">Não incluído por falta de taxa de câmbio: %1$s</string>
     <string name="error_transfer_no_rate">Não há taxa de câmbio entre estas moedas. Use “Transferir dinheiro” para digitar o valor que chegou ou defina uma taxa em Ajustes.</string>
     <string name="widget_total_without">Total sem %1$s</string>
+    <string name="currency_list_search">Buscar por nome, código ou país</string>
+    <string name="currency_list_in_use">No app</string>
+    <string name="currency_list_nearby">Para a sua região</string>
+    <string name="currency_list_all">Todas as moedas</string>
+    <string name="currency_list_empty_title">Nenhuma moeda encontrada</string>
+    <string name="currency_list_empty_message">Tente o código ou o nome de um país onde ela é usada.</string>
+    <string name="currency_list_add_own">Adicionar sua própria moeda</string>
+    <string name="currency_decimals_label">Casas decimais</string>
+    <string name="currency_decimals_hint">Os valores aparecem assim: %1$s</string>
+    <string name="currency_symbol_shared">%1$s tem o mesmo símbolo, por isso os valores aparecem com %2$s.</string>
+    <string name="currency_rate_optional">Você pode deixar em branco. Nesse caso, as carteiras nesta moeda não entram no total.</string>
+    <string name="currency_rate_missing">Esta moeda não tem taxa de câmbio, por isso a carteira não entra no total. Você pode definir uma em Ajustes.</string>
+    <string name="currency_rate_fetch">Obter a taxa online</string>
+    <string name="currency_rate_fetch_failed">Não foi possível obter a taxa online. Digite uma taxa ou tente mais tarde.</string>
+    <string name="error_currency_no_online_rate">Não há taxa online para esta moeda. Digite uma taxa.</string>
+    <string name="currency_rate_online">Taxa online, %1$s</string>
+    <string name="currency_rate_own">Taxa definida por você</string>
+    <string name="currency_rate_not_updated">Ainda não atualizada online</string>
+    <string name="currency_update_online">Atualizar online</string>
 </resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_covered">Outro app está cobrindo a tela, por isso os toques não contam aqui. Primeiro feche ou desative esse app.</string>
+</resources>

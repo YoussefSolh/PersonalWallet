@@ -210,6 +210,9 @@ object CurrencySymbols {
     /** A symbol that stands for this currency only. */
     fun clear(code: String): String = table[code]?.clear ?: code
 
+    /** Whether a reader takes the two for the same symbol. */
+    fun looksLike(symbol: String, other: String): Boolean = comparable(symbol) == comparable(other)
+
     /** What is left of a symbol when differences are taken out that nobody notices: "Rs." and "Rs" are the same. */
     fun comparable(symbol: String): String =
         symbol.filterNot { it == '.' || it.isWhitespace() || MoneyStyle.isInvisible(it) }.lowercase(Locale.ROOT)

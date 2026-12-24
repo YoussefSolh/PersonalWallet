@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_covered">يغطي تطبيق آخر الشاشة، لذلك لا تُحتسب اللمسات هنا. أغلقه أو أوقفه أولًا.</string>
+</resources>

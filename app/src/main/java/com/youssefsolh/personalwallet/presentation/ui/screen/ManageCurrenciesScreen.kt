@@ -35,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -44,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
@@ -56,13 +54,14 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.RatesCredit
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.formatRate
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyViewModel
-import java.math.BigDecimal
 
 @Composable
 fun ManageCurrenciesScreen(
@@ -189,7 +188,6 @@ fun ManageCurrenciesContent(
 /** Updating rates from the internet, with the credit the rates service asks for. */
 @Composable
 private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean) -> Unit, onUpdate: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SwitchRow(
@@ -210,14 +208,7 @@ private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean
             } else {
                 OutlinedButton(onClick = onUpdate) { Text(stringResource(R.string.rates_update_now)) }
             }
-            TextButton(
-                onClick = {
-                    AppLock.expectReturn()
-                    uriHandler.openUri(OpenExchangeRateSource.WEBSITE)
-                }
-            ) {
-                Text(stringResource(R.string.rates_credit))
-            }
+            RatesCredit()
         }
     }
 }
@@ -242,14 +233,14 @@ private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (S
                     Text(
                         text = stringResource(
                             R.string.rates_skipped_saved,
-                            rateText(skipped.baseCode, currency.exchangeRateToDefault, currency.code)
+                            formatRate(skipped.baseCode, currency.exchangeRateToDefault, currency.code)
                         ),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
                         text = stringResource(
                             R.string.rates_skipped_online,
-                            rateText(skipped.baseCode, skipped.rate, currency.code)
+                            formatRate(skipped.baseCode, skipped.rate, currency.code)
                         ),
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -261,11 +252,6 @@ private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (S
         }
     }
 }
-
-/** "1 USD = 0.92 EUR". */
-@Composable
-private fun rateText(baseCode: String, rate: BigDecimal, code: String): String =
-    stringResource(R.string.currency_rate_value, baseCode, formatRate(rate), code, 1)
 
 @Composable
 private fun CurrencyRow(
@@ -287,22 +273,21 @@ private fun CurrencyRow(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.currency_option, currency.code, currency.symbol, currency.name),
+                    text = currencyLabel(currency),
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
                     text = when {
                         currency.isDefault -> stringResource(R.string.currency_default)
-                        currency.exchangeRateToDefault.signum() <= 0 || defaultCode == null ->
-                            stringResource(R.string.currency_no_rate)
-                        else -> rateText(defaultCode, currency.exchangeRateToDefault, currency.code)
+                        !currency.hasRate || defaultCode == null -> stringResource(R.string.currency_no_rate)
+                        else -> formatRate(defaultCode, currency.exchangeRateToDefault, currency.code)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!currency.isDefault && !currency.isManualRate) {
+                if (!currency.isDefault && currency.hasRate) {
                     Text(
-                        text = stringResource(R.string.currency_online_label),
+                        text = rateOrigin(currency),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -312,6 +297,17 @@ private fun CurrencyRow(
                 CurrencyMenu(currency = currency, onMakeDefault = onMakeDefault, onDelete = onDelete)
             }
         }
+    }
+}
+
+/** Where the rate is from: "online" is only said about one that was really fetched, with the date. */
+@Composable
+private fun rateOrigin(currency: Currency): String {
+    val fetched = currency.onlineSince
+    return when {
+        currency.isManualRate -> stringResource(R.string.currency_rate_own)
+        fetched != null -> stringResource(R.string.currency_rate_online, formatDate(fetched))
+        else -> stringResource(R.string.currency_rate_not_updated)
     }
 }
 

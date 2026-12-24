@@ -1,0 +1,158 @@
+"""What the scripts that try the app on a connected emulator have in common."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ElementTree
+
+PACKAGE = "com.youssefsolh.personalwallet"
+APP_NAME = "Personal Wallet"
+TIMEOUT = 60
+TRANSFER_TRIES = 3
+
+
+def adb(*arguments, check=True, timeout=180):
+    result = subprocess.run(["adb", *arguments], capture_output=True, text=True, errors="replace", timeout=timeout)
+    if check and result.returncode != 0:
+        raise RuntimeError(f"adb {' '.join(arguments)} failed: {result.stdout}{result.stderr}")
+    return result.stdout
+
+
+def nodes():
+    """The elements on screen; empty while the screen is still moving."""
+    adb("shell", "uiautomator", "dump", "/sdcard/window.xml", check=False)
+    text = adb("shell", "cat", "/sdcard/window.xml", check=False)
+    try:
+        return list(ElementTree.fromstring(text[text.index("<"):]).iter("node"))
+    except (ValueError, ElementTree.ParseError):
+        return []
+
+
+def labels():
+    return [node.get(key) for node in nodes() for key in ("text", "content-desc") if node.get(key)]
+
+
+def bounds(node):
+    return map(int, re.findall(r"\d+", node.get("bounds")))
+
+
+def is_visible(node):
+    left, top, right, bottom = bounds(node)
+    return right > left and bottom > top
+
+
+def tap_middle(node):
+    left, top, right, bottom = bounds(node)
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def close_system_dialog():
+    """Closes a dialog about another app that crashed or hangs, which covers this one.
+
+    The old emulator images have apps of their own that do this. When the dialog is about
+    this app, it is exactly what the test is looking for.
+    """
+    on_screen = nodes()
+    texts = [node.get("text") or "" for node in on_screen]
+    problem = next((t for t in texts if re.search(r"has stopped|keeps stopping|isn't responding", t)), None)
+    if problem is None:
+        return
+    if APP_NAME in problem:
+        raise RuntimeError(problem)
+    print(f"Closing a dialog about another app: {problem}")
+    for node in on_screen:
+        if (node.get("text") or "").lower() in ("close app", "close", "ok"):
+            tap_middle(node)
+            return
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+
+
+def look_for(*wanted, anywhere=False):
+    """Waits for an element whose text or description begins with one of the labels, or contains it.
+
+    Returns the label and the element.
+    """
+    deadline = time.time() + TIMEOUT
+    while time.time() < deadline:
+        # The last one: a button comes after a title with the same words
+        for node in reversed(nodes()):
+            if not is_visible(node):
+                continue
+            for label in wanted:
+                for text in (node.get("text") or "", node.get("content-desc") or ""):
+                    if text.startswith(label) or (anywhere and label in text):
+                        return label, node
+        close_system_dialog()
+        time.sleep(1)
+    raise RuntimeError(f"'{' or '.join(wanted)}' did not appear. On screen: {labels()}")
+
+
+def tap_field(index):
+    """Text fields have their label in a separate element, so go by what they are and by their order."""
+    deadline = time.time() + TIMEOUT
+    while time.time() < deadline:
+        fields = [node for node in nodes() if node.get("class") == "android.widget.EditText"]
+        if len(fields) > index:
+            tap_middle(fields[index])
+            return
+        close_system_dialog()
+        time.sleep(1)
+    raise RuntimeError(f"Text field {index + 1} did not appear. On screen: {labels()}")
+
+
+def tap(label):
+    tap_middle(look_for(label)[1])
+
+
+def type_text(text):
+    """Into the field that was tapped. The keyboard may cover the next button; Back closes only the keyboard."""
+    adb("shell", "input", "text", text)
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+
+
+def install(apk):
+    """Copies an app to the emulator and installs it there.
+
+    On Android 7 the connection to the emulator now and then freezes in the middle of a
+    large transfer, whether adb or Gradle sends it, and the phone never sees the app. So
+    the transfer gets three tries, each on a fresh connection. An app that did arrive and
+    that the phone refuses gets no second try: that is a failure of the app.
+    """
+    remote = "/data/local/tmp/app-to-install.apk"
+    for attempt in range(1, TRANSFER_TRIES + 1):
+        try:
+            adb("push", apk, remote, timeout=60)
+            break
+        except subprocess.TimeoutExpired:
+            print(f"Copying {apk} stalled (try {attempt} of {TRANSFER_TRIES})", flush=True)
+            if attempt == TRANSFER_TRIES:
+                raise
+            adb("reconnect", check=False, timeout=30)
+            adb("wait-for-device", timeout=60)
+    result = adb("shell", "pm", "install", "-r", "-t", remote, check=False)
+    adb("shell", "rm", "-f", remote, check=False)
+    if "Success" not in result:
+        raise RuntimeError(f"{apk} was not installed: {result.strip()}")
+
+
+def start():
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+
+
+def close_app():
+    """As when Android needs the memory: the app has no say in it."""
+    adb("shell", "am", "force-stop", PACKAGE)
+
+
+def prepare():
+    """Takes away what an earlier run has left."""
+    # Google's check of installed apps can wait for an answer nobody gives here
+    adb("shell", "settings", "put", "global", "package_verifier_enable", "0")
+    for name in (PACKAGE, f"{PACKAGE}.test"):
+        adb("uninstall", name, check=False)
+
+
+def print_log():
+    """What the phone wrote about the app, for when a test has failed."""
+    lines = adb("logcat", "-d", check=False).split("\n")
+    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line][-120:]))

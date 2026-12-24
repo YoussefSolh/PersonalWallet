@@ -156,17 +156,7 @@ data class CurrencyUiState(
 ) {
     val defaultCurrency: Currency? get() = currencies.firstOrNull { it.isDefault }
 
-    /**
-     * The currencies whose online rate the user should look at, with that rate. Those are gone
-     * from the list that have been deleted or given another rate since, and all of them are
-     * when there is another default currency, because the rates were counted from the old one.
-     */
-    val ratesToCheck: List<Pair<Currency, SkippedRate>>
-        get() = skippedRates.filter { it.baseCode == defaultCurrency?.code }.mapNotNull { skipped ->
-            currencies
-                .find { it.code == skipped.code && !it.isManualRate }
-                ?.takeIf { RateJumpRule.isJump(saved = it.exchangeRateToDefault, online = skipped.rate) }
-                ?.let { it to skipped }
-        }
+    /** The currencies whose online rate the user should look at, with that rate. */
+    val ratesToCheck: List<Pair<Currency, SkippedRate>> get() = RateJumpRule.stillToCheck(skippedRates, currencies)
 }
 

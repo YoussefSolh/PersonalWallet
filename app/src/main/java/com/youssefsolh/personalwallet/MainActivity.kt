@@ -2,7 +2,10 @@ package com.youssefsolh.personalwallet
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -52,6 +55,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Null until the settings have been read. */
     private var lockEnabled by mutableStateOf<Boolean?>(null)
+
+    private var nextCoveredNotice = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The app has no deep links, so every start is one from the launcher icon. Whatever else came
@@ -138,6 +143,18 @@ class MainActivity : AppCompatActivity() {
         if (block) window.addFlags(flag) else window.clearFlags(flag)
     }
 
+    /** Whoever uses a screen filter would think that the app hangs, because their taps do not count. */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val isCovered = event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
+        val now = SystemClock.elapsedRealtime()
+        // Not at every tap: on older Android versions the notice itself lies over the app for a moment
+        if (isCovered && event.actionMasked == MotionEvent.ACTION_DOWN && now >= nextCoveredNotice) {
+            nextCoveredNotice = now + COVERED_NOTICE_PAUSE_MS
+            Toast.makeText(this, R.string.screen_covered, Toast.LENGTH_LONG).show()
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onStart() {
         super.onStart()
         AppLock.onAppShown()
@@ -154,5 +171,9 @@ class MainActivity : AppCompatActivity() {
         // Not when the activity is only being rebuilt, for a rotation or another language
         if (!isChangingConfigurations) AppLock.onAppHidden()
         balanceWidgetUpdater.updateSoon()
+    }
+
+    private companion object {
+        const val COVERED_NOTICE_PAUSE_MS = 10_000L
     }
 }

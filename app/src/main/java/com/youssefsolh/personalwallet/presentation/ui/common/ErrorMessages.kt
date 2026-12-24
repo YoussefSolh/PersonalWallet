@@ -40,6 +40,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.NOTHING_TO_UNDO -> R.string.error_nothing_to_undo
     DomainError.UNDO_NOT_POSSIBLE -> R.string.error_undo_not_possible
     DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_no_online_rate
+    DomainError.CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_currency_no_online_rate
     DomainError.DEBT_NOT_FOUND -> R.string.error_debt_not_found
     DomainError.DEBT_NOT_OPEN -> R.string.error_debt_not_open
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
