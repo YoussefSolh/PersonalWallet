@@ -20,7 +20,11 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
             return false
         }
         database.withTransaction {
-            database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
+            val deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS
+            database.transactionDao().deleteForGood(deletedBefore)
+            database.walletDao().emptyDeleted(deletedBefore)
+            // After the transactions, which may have been the last ones to need a category
+            database.categoryDao().deleteForGood(deletedBefore)
             database.attachmentDao().deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
         }
         // A query only runs when its first row is asked for, also when it has none
