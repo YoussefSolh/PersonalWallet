@@ -71,6 +71,8 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.left.LeftRoute
+import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
@@ -382,6 +384,7 @@ private fun WalletNavHost(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onNavigateToCategories = { navController.from(entry) { navigate(CategoriesRoute) } },
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
+                onNavigateToLeft = { navController.from(entry) { navigate(LeftRoute) } },
                 onNavigateToReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
@@ -398,6 +401,8 @@ private fun WalletNavHost(
         }
 
         planningScreens(navController)
+
+        leftScreens(navController)
 
         composable<AddPersonDebtRoute> { entry ->
             val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()

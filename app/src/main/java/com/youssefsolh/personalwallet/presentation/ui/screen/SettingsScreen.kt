@@ -55,6 +55,7 @@ import com.youssefsolh.personalwallet.presentation.help.HelpRoute
 import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
 import com.youssefsolh.personalwallet.presentation.help.rememberContact
+import com.youssefsolh.personalwallet.presentation.left.LeftSetting
 import com.youssefsolh.personalwallet.presentation.planning.MonthStartSetting
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -97,6 +98,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToCategories: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
+    onNavigateToLeft: () -> Unit,
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToImport: () -> Unit,
@@ -160,7 +162,10 @@ fun SettingsScreen(
             onDataDeleted = onDataDeleted,
             onMessageShown = viewModel::clearMessage
         ),
-        monthStart = { MonthStartSetting() },
+        monthStart = {
+            MonthStartSetting()
+            LeftSetting(onOpen = onNavigateToLeft)
+        },
         wallpaperColorsRow = { WallpaperColorsRow() }
     )
 }

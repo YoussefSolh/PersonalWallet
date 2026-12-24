@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Left until pay day": a card on Home, the page behind it that explains the number, and the choice of the pay day -->
+<resources>
+    <string name="left_title">المتبقي حتى يوم الراتب</string>
+    <!-- Instead of the title above, when the money is not enough. Calm, without blame -->
+    <string name="left_missing_title">الناقص حتى يوم الراتب</string>
+    <!-- %1$s is the last day before pay day, such as Tue, Mar 24. %2$s is an amount of money, rounded down -->
+    <string name="left_until_per_day">حتى %1$s، نحو %2$s في اليوم</string>
+    <string name="left_until">حتى %1$s</string>
+    <string name="left_missing_until">حتى %1$s، ما لم يصلك مال آخر</string>
+    <string name="left_today">لليوم فقط. غدًا يوم الراتب.</string>
+    <string name="left_pay_due">حان موعد راتبك. سيُحسب بعد إضافته.</string>
+
+    <!-- The question on Home. It is asked once -->
+    <string name="left_ask_title">متى تقبض راتبك؟</string>
+    <string name="left_ask_message">عندها سترى كم يمكنك أن تنفق حتى ذلك اليوم.</string>
+    <string name="left_ask_first">أول يوم من الشهر</string>
+    <string name="left_ask_last">آخر يوم من الشهر</string>
+    <string name="left_ask_other">اختيار يوم آخر</string>
+    <string name="cd_left_ask_close">لا تسألني مرة أخرى</string>
+
+    <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
+    <string name="left_wallets">في محافظك</string>
+    <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
+    <string name="left_without_later">بدون المعاملات المؤرخة بعد اليوم</string>
+    <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
+    <string name="left_not_counted">غير محسوب: %1$s</string>
+    <string name="left_planned">المخطط قبل يوم الراتب</string>
+    <string name="left_planned_none">لا شيء مخطط.</string>
+    <!-- A payment that comes several times before pay day. %2$s is the day of the first one, such as Wed, Mar 18 -->
+    <plurals name="left_times">
+        <item quantity="zero">%1$d مرة، أولاها %2$s</item>
+        <item quantity="one">مرة واحدة، %2$s</item>
+        <item quantity="two">مرتان، أولاهما %2$s</item>
+        <item quantity="few">%1$d مرات، أولاها %2$s</item>
+        <item quantity="many">%1$d مرة، أولاها %2$s</item>
+        <item quantity="other">%1$d مرة، أولاها %2$s</item>
+    </plurals>
+    <string name="left_budgets">المتبقي في ميزانياتك</string>
+    <string name="left_budgets_message">ما تبقّى فيها للأيام حتى ذلك الحين. لا يُحسب شيء مرتين.</string>
+    <!-- Notes below a budget that say how its amount comes about -->
+    <string name="left_budget_planned">مدفوعات مخططة: %1$s</string>
+    <string name="left_budget_days">الأيام قبل يوم الراتب: %1$d من %2$d</string>
+    <string name="left_budget_later">للفترة التالية: %1$s</string>
+    <!-- %1$s is an amount of money, %2$s the names of other budgets that are a part of this one -->
+    <string name="left_budget_inside">محسوب أعلاه: %1$s (%2$s)</string>
+    <!-- %1$s is a list of budgets -->
+    <string name="left_budgets_empty">لم يبقَ شيء في: %1$s</string>
+    <string name="left_expected">لم يُحسب بعد</string>
+    <string name="left_expected_message">المال المنتظر يُحسب فور وصوله.</string>
+    <string name="left_load_failed">تعذّر حساب المبلغ المتبقي.</string>
+    <string name="left_on_home_title">الإظهار في «الرئيسية»</string>
+    <string name="left_on_home_message">كم تبقّى حتى يوم الراتب</string>
+
+    <!-- In Settings. %1$s is the next pay day, such as Wed, Mar 25 -->
+    <string name="left_setting">يوم الراتب: %1$s</string>
+
+    <!-- Choosing the pay day -->
+    <string name="left_pay_day">يوم الراتب</string>
+    <string name="left_pay_day_choose">اختر يوم الراتب</string>
+    <string name="left_pay_day_month_start">اليوم الذي يبدأ فيه شهري</string>
+    <!-- For someone who is paid twice a month, for example. The hint is below it -->
+    <string name="left_pay_day_next_income">دخلي المتكرر التالي</string>
+    <string name="left_pay_day_next_income_hint">أيّها يأتي أولًا</string>
+    <string name="left_pay_day_of_month">يوم محدد من الشهر</string>
+    <string name="left_pay_day_pick_next">تختار يوم راتبك التالي</string>
+    <string name="left_pay_day_grid_title">أي يوم من الشهر؟</string>
+
+    <!-- Help. %1$s is Settings, %2$s is the title of this page -->
+    <string name="help_left_question">كيف يُحسب «المتبقي حتى يوم الراتب»؟</string>
+    <string name="help_left_answer">يأخذ التطبيق المال الموجود في محافظك، من دون أهداف الادخار ومن دون المحافظ التي تستثنيها من الإجمالي. ويطرح منه كل ما هو مخطط قبل يوم الراتب: الفواتير والمصاريف المتكررة والتحويلات إلى أهداف الادخار والديون التي عليك سدادها. ويطرح أيضًا ما تبقّى في ميزانياتك للأيام حتى ذلك الحين. والدفعة المخططة التي تخص ميزانية تُحسب مرة واحدة فقط. أما المال المنتظر فيُحسب فور وصوله. اضغط على «%2$s» في «الرئيسية» لترى كل سطر ولتغيّر يوم راتبك. وتجده أيضًا في %1$s.</string>
+</resources>
