@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.backup
 
+import android.util.Base64
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.data.photos.PhotoCipher
@@ -37,6 +38,9 @@ import java.math.BigDecimal
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import kotlin.random.Random
 
 /** Archives as the app makes them, as people treat them, and as somebody would make them to do harm. */
@@ -360,6 +364,36 @@ class BackupArchiveTest {
             add("backup.json", json)
         }
         assertThat(errorOf(strangers)).isEqualTo(DomainError.NOT_A_BACKUP_FILE)
+    }
+
+    /** A photo that fits its key, in a file of nothing but zeros. */
+    private fun photoOfZeros(number: Int): Pair<Attachment, ByteArray> {
+        val key = Random(number).nextBytes(32)
+        val nonce = ByteArray(12)
+        fun encrypt(picture: ByteArray) = Cipher.getInstance("AES/GCM/NoPadding").run {
+            init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, nonce))
+            updateAAD(byteArrayOf(1))
+            doFinal(picture)
+        }
+        val picture = encrypt(ByteArray(1_000_000)).copyOf(1_000_000)
+        val photo = Attachment(
+            id = "z$number", recordId = "t", fileName = "%032x.photo".format(number), fileKey = Base64.encodeToString(key, Base64.NO_WRAP),
+            checksum = PhotoStore.checksum(picture), size = picture.size.toLong(), createdAt = 1L
+        )
+        return photo to byteArrayOf(1) + nonce + encrypt(picture)
+    }
+
+    @Test
+    fun `photos do not take much more room on the phone than in the archive`() {
+        val zeros = List(20, ::photoOfZeros)
+        val file = zip { zeros.forEach { (photo, content) -> add("photos/${photo.fileName}", content) } }
+        assertThat(file.size).isLessThan(100_000)
+
+        val restored = takeIn(file, photos = zeros.map { it.first })
+
+        // The first one is a photo as it should be, and shows what kind of archive this is
+        assertThat(newPhone.canRead(restored).count { it }).isEqualTo(1)
+        assertThat(File(temporary.root, "new phone").walk().filter { it.isFile }.sumOf { it.length() }).isLessThan(1_100_000)
     }
 
     @Test(timeout = 60_000)

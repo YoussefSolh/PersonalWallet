@@ -293,8 +293,8 @@
     <string name="reports_categories_empty">لا إنفاق في هذه الفترة.</string>
     <plurals name="reports_category_detail">
         <item quantity="zero">%1$s من الإنفاق · %2$d معاملة</item>
-        <item quantity="one">%1$s من الإنفاق · معاملة واحدة (%2$d)</item>
-        <item quantity="two">%1$s من الإنفاق · معاملتان (%2$d)</item>
+        <item quantity="one">%1$s من الإنفاق · معاملة واحدة</item>
+        <item quantity="two">%1$s من الإنفاق · معاملتان</item>
         <item quantity="few">%1$s من الإنفاق · %2$d معاملات</item>
         <item quantity="many">%1$s من الإنفاق · %2$d معاملة</item>
         <item quantity="other">%1$s من الإنفاق · %2$d معاملة</item>
@@ -584,7 +584,14 @@
     <string name="recurring_load_failed">تعذّر تحميل معاملاتك المتكررة.</string>
     <string name="recurring_add">إضافة معاملة متكررة</string>
     <string name="recurring_backlog_title">إضافة المعاملات السابقة؟</string>
-    <string name="recurring_backlog_message">التاريخ الذي اخترته في الماضي. عدد المعاملات التي ستُضاف فورًا عن المواعيد منذ ذلك الحين: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="zero">التاريخ الذي اخترته مضى. لن تُضاف أي معاملة الآن.</item>
+        <item quantity="one">التاريخ الذي اخترته مضى، لذلك تُضاف معاملة واحدة الآن.</item>
+        <item quantity="two">التاريخ الذي اخترته مضى، لذلك تُضاف معاملتان الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+        <item quantity="few">التاريخ الذي اخترته مضى، لذلك تُضاف %1$d معاملات الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+        <item quantity="many">التاريخ الذي اخترته مضى، لذلك تُضاف %1$d معاملة الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+        <item quantity="other">التاريخ الذي اخترته مضى، لذلك تُضاف %1$d معاملة الآن، واحدة عن كل موعد منذ ذلك الحين.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">إضافتها</string>
     <string name="recurring_edit">تعديل المعاملة المتكررة</string>
     <string name="recurring_submit">إضافة</string>
@@ -619,9 +626,9 @@
     <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>
     <string name="privacy_files_text">لا يذهب ملف CSV أو ملف النسخة الاحتياطية إلا إلى حيث ترسله أو تحفظه. هذه الملفات غير مشفّرة، فاحفظها في مكان آمن.</string>
     <string name="privacy_rates_title">أسعار الصرف</string>
-    <string name="privacy_rates_text">إذا حدّثت أسعار الصرف من الإنترنت، يطلب التطبيق من exchangerate-api.com قائمته العامة للأسعار. الطلب نفسه للجميع ولا يحتوي على أي شيء عنك أو عن عملاتك. وكأي موقع، تستطيع الخدمة رؤية عنوانك على الإنترنت.</string>
+    <string name="privacy_rates_text">إذا حدّثت أسعار الصرف من الإنترنت، يطلب التطبيق من open.er-api.com، وهي خدمة من exchangerate-api.com، قائمتها العامة للأسعار. الطلب نفسه للجميع ولا يحتوي على أي شيء عنك أو عن عملاتك. وكأي موقع، تستطيع الخدمة رؤية عنوانك على الإنترنت.</string>
     <string name="privacy_nothing_title">لا شيء آخر</string>
     <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال تلقائية. لا تُباع بياناتك ولا تُشارَك.</string>
     <string name="privacy_delete_title">حذف بياناتك</string>
-    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. وإن اخترت ذلك، يحذف أيضًا نسخك الاحتياطية على Google Drive ويعيد إذن التطبيق. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive والملفات التي حفظتها فلا تُحذف.</string>
+    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. ولا تبقى إلا إعدادات المظهر واللغة وقفل التطبيق. وإن اخترت ذلك، يحذف أيضًا نسخك الاحتياطية على Google Drive ويعيد إذن التطبيق. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive والملفات التي حفظتها فلا تُحذف.</string>
 </resources>

@@ -20,12 +20,27 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
             return false
         }
         database.withTransaction {
-            database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
+            val deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS
+            database.transactionDao().deleteForGood(deletedBefore)
+            database.walletDao().emptyDeleted(deletedBefore)
+            // After the transactions, which may have been the last ones to need a category
+            database.categoryDao().deleteForGood(deletedBefore)
             database.attachmentDao().deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
         }
         // A query only runs when its first row is asked for, also when it has none
         withContext(Dispatchers.IO) { database.openHelper.writableDatabase.query("PRAGMA optimize").use { it.moveToFirst() } }
         return true
+    }
+
+    /**
+     * When all data is deleted, the records are gone, but the file is as large as before, and the statistics
+     * that [tidyUp] has SQLite make still hold how many there were, with samples of their ids and dates.
+     */
+    suspend fun forgetSizes() = withContext(Dispatchers.IO) {
+        with(database.openHelper.writableDatabase) {
+            execSQL("ANALYZE")
+            execSQL("VACUUM")
+        }
     }
 
     private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {

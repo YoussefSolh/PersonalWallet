@@ -569,7 +569,9 @@
     <string name="recurring_load_failed">Tidak dapat memuat transaksi berulang Anda.</string>
     <string name="recurring_add">Tambah transaksi berulang</string>
     <string name="recurring_backlog_title">Tambahkan transaksi yang sudah lewat?</string>
-    <string name="recurring_backlog_message">Tanggal yang Anda pilih sudah lewat. Jumlah transaksi yang langsung ditambahkan untuk tanggal-tanggal sejak itu: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="other">Tanggal yang Anda pilih sudah lewat, jadi %1$d transaksi langsung ditambahkan, satu untuk setiap tanggal sejak itu.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Tambahkan</string>
     <string name="recurring_edit">Edit transaksi berulang</string>
     <string name="recurring_submit">Tambah</string>
@@ -604,9 +606,9 @@
     <string name="privacy_files_title">File ekspor dan cadangan</string>
     <string name="privacy_files_text">File ekspor CSV atau file cadangan hanya dikirim ke atau disimpan di tempat yang Anda pilih. File ini tidak dienkripsi, jadi simpanlah di tempat yang aman.</string>
     <string name="privacy_rates_title">Kurs</string>
-    <string name="privacy_rates_text">Jika Anda memperbarui kurs secara online, aplikasi meminta daftar kurs publik dari exchangerate-api.com. Permintaannya sama untuk semua orang dan tidak memuat apa pun tentang Anda atau mata uang Anda. Seperti situs web lainnya, layanan tersebut dapat melihat alamat internet Anda.</string>
+    <string name="privacy_rates_text">Jika Anda memperbarui kurs secara online, aplikasi meminta daftar kurs publik dari open.er-api.com, layanan dari exchangerate-api.com. Permintaannya sama untuk semua orang dan tidak memuat apa pun tentang Anda atau mata uang Anda. Seperti situs web lainnya, layanan tersebut dapat melihat alamat internet Anda.</string>
     <string name="privacy_nothing_title">Tidak ada yang lain</string>
     <string name="privacy_nothing_text">Tidak ada iklan, pelacakan, atau pelaporan error otomatis. Data Anda tidak dijual atau dibagikan.</string>
     <string name="privacy_delete_title">Menghapus data Anda</string>
-    <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus semua yang disimpan aplikasi di perangkat ini. Jika Anda memilihnya, cadangan Google Drive Anda juga dihapus dan izin aplikasi dikembalikan. Menghapus instalan aplikasi akan menghapus semua yang disimpan aplikasi di perangkat ini. Cadangan Google Drive dan file yang Anda simpan tidak ikut terhapus.</string>
+    <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus semua yang disimpan aplikasi di perangkat ini. Hanya pengaturan tema, bahasa, dan kunci aplikasi yang tetap ada. Jika Anda memilihnya, cadangan Google Drive Anda juga dihapus dan izin aplikasi dikembalikan. Menghapus instalan aplikasi akan menghapus semua yang disimpan aplikasi di perangkat ini. Cadangan Google Drive dan file yang Anda simpan tidak ikut terhapus.</string>
 </resources>

@@ -15,7 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.usecase.GoalsOverview
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.planning.PartHeading
 
 private const val MOST = 3
 
@@ -33,7 +33,7 @@ fun GoalsSummary(
 ) {
     if (overview.open.isEmpty() && onAddGoal == null) return
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeading(stringResource(R.string.goals_title))
+        PartHeading(stringResource(R.string.goals_title), onOpenGoals.takeUnless { overview.isEmpty })
         if (overview.open.isEmpty() && onAddGoal != null) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -46,11 +46,6 @@ fun GoalsSummary(
         }
         overview.open.take(MOST).forEach { goal ->
             GoalCard(goal, onClick = { onOpenGoal(goal.id) })
-        }
-        if (!overview.isEmpty) {
-            TextButton(onClick = onOpenGoals, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.goals_show_all))
-            }
         }
     }
 }

@@ -9,6 +9,14 @@
     <string name="open_source_title">Licences open source</string>
     <string name="open_source_hint">Les logiciels contenus dans cette application</string>
 
+    <string name="help_mistake_question">J\'ai saisi quelque chose de faux. Comment le corriger ?</string>
+    <string name="help_mistake_answer">Appuyez sur la transaction dans la liste. Vous pouvez alors la modifier ou la supprimer. Juste après un enregistrement ou une suppression, « %1$s », en bas de l\'écran, permet de revenir en arrière.</string>
+    <string name="help_balance_question">Le solde d\'un portefeuille n\'est pas juste. Que faire ?</string>
+    <string name="help_balance_answer">Ouvrez le portefeuille, choisissez « %1$s » dans son menu et saisissez combien il contient vraiment. L\'application note la différence comme ajustement du solde. Elle ne compte ni comme revenu ni comme dépense.</string>
+    <string name="help_budget_question">À quoi sert un budget, et comment commencer ?</string>
+    <string name="help_budget_answer">Un budget est une limite pour vos dépenses, dans une catégorie ou dans toutes. Vous l\'ajoutez dans « %1$s ». L\'application montre ce qu\'il reste, et combien cela fait par jour. Si vous le dépassez, vous voyez de combien. Rien n\'est bloqué.</string>
+    <string name="help_bill_question">Quelle est la différence entre une facture et une transaction récurrente ?</string>
+    <string name="help_bill_answer">Les deux reviennent régulièrement, comme un loyer ou un salaire, et vous les ajoutez une seule fois, dans « %1$s ». Une transaction récurrente s\'ajoute toute seule à sa date. Si vous activez « %2$s », c\'est une facture : ce jour-là, l\'application vous demande, et vous pouvez changer le montant ou l\'ignorer.</string>
     <string name="help_backup_question">Comment protéger mes données ?</string>
     <string name="help_backup_answer">Vos données se trouvent uniquement sur cet appareil, créez donc des sauvegardes. Dans « %2$s », dans les %1$s, vous pouvez en enregistrer une dans un dossier, dans un fichier ou sur votre propre Google Drive. L\'application crée aussi des sauvegardes toute seule si vous l\'activez à cet endroit. Une sauvegarde sur ce même appareil ne sert à rien si vous le perdez, gardez-en donc aussi une ailleurs.</string>
     <string name="help_phone_question">Comment passer à un nouveau téléphone ?</string>
@@ -36,11 +44,15 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
+        <item>Ce qu\'il vous reste jusqu\'au jour de paie, après les factures et les budgets. L\'accueil l\'affiche, et un appui l\'explique.</item>
+        <item>Une saisie plus rapide : un montant, un appui sur une catégorie, puis « Enregistrer ». Ce que vous saisissez souvent vous est proposé.</item>
         <item>Toutes les devises du monde. Recherchez-les par nom, code ou pays.</item>
         <item>Objectifs d\'épargne : mettez de l\'argent de côté et voyez combien il manque.</item>
         <item>Des budgets pour une semaine, pour deux semaines ou pour toutes vos dépenses. Votre mois peut commencer votre jour de paie.</item>
         <item>Des rappels de factures et de dettes. L\'application peut aussi vous demander avant d\'ajouter une facture.</item>
+        <item>Des photos de vos reçus, jusqu\'à cinq par transaction ou dette. Elles sont conservées chiffrées sur votre téléphone.</item>
         <item>Reprenez votre historique depuis une autre application ou votre banque. Vous voyez tout avant l\'ajout.</item>
+        <item>Plus besoin de compte. Vos données appartiennent à votre téléphone, et Google Drive ne sert qu\'aux sauvegardes, si vous le souhaitez.</item>
         <item>Aide : des réponses aux questions courantes, dans les Paramètres.</item>
         <item>Si l\'application se ferme de façon inattendue, vous pouvez envoyer un rapport. Vous le lisez d\'abord, et rien n\'est envoyé automatiquement.</item>
     </string-array>

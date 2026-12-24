@@ -31,6 +31,18 @@ fun dueText(date: Long, daysLeft: Int, locale: Locale = Locale.getDefault(Locale
     else -> uiText(R.string.bill_due_on, formatDate(date, locale))
 }
 
+/** When a recurring transaction comes next. One that asks first is due that day; a salary just comes. */
+fun nextText(
+    rule: RecurringTransaction,
+    daysLeft: Int,
+    locale: Locale = Locale.getDefault(Locale.Category.FORMAT)
+): UiText = when {
+    rule.asksFirst -> dueText(rule.nextDate, daysLeft, locale)
+    daysLeft == 0 -> uiText(R.string.day_today)
+    daysLeft == 1 -> uiText(R.string.day_tomorrow)
+    else -> uiText(R.string.recurring_next, formatDate(rule.nextDate, locale))
+}
+
 /** What a budget is for. */
 fun budgetName(status: BudgetStatus): UiText =
     if (status.budget.isForAllSpending) {

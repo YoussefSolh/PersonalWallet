@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.help
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +24,15 @@ class HelpTextsTest {
                 val answer = context.getString(topic.answer, *names.toTypedArray())
                 names.forEach { assertWithMessage("$topic in $language").that(answer).contains(it) }
             }
+        }
+    }
+
+    @Test
+    fun `the question about what is left calls it by its name, in every language`() {
+        AppLanguage.entries.forEach { language ->
+            RuntimeEnvironment.setQualifiers("+${language.tag}")
+            assertWithMessage("$language").that(context.getString(R.string.help_left_question))
+                .contains(context.getString(R.string.left_title))
         }
     }
 

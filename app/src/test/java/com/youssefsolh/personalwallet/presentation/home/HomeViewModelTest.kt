@@ -28,6 +28,7 @@ import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -375,6 +376,37 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.notice).isNull()
         // Nothing left to close
         viewModel.dismissNotice()
+    }
+
+    @Test
+    fun `notices are worked out and closed away from the main thread`() {
+        // As above: whatever runs on the main dispatcher stays on the thread of the test
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val threads = CopyOnWriteArraySet<String>()
+        val isClosed = CompletableDeferred<Unit>()
+        val source = object : HomeNoticeSource {
+            override fun observe(): Flow<HomeNotice?> = flow {
+                threads += Thread.currentThread().name.substringBefore(" @")
+                emit(notice(HomeNotice.Importance.HINT))
+            }
+            override suspend fun onDismissed() {
+                threads += Thread.currentThread().name.substringBefore(" @")
+                isClosed.complete(Unit)
+            }
+        }
+
+        Executors.newSingleThreadExecutor { Thread(it, "calculator") }.asCoroutineDispatcher().use { calculator ->
+            val viewModel = home(source, background = calculator)
+            runBlocking {
+                withTimeout(5_000) {
+                    viewModel.uiState.first { it.notice != null }
+                    viewModel.dismissNotice()
+                    isClosed.await()
+                }
+            }
+            viewModel.finish()
+        }
+        assertThat(threads).containsExactly("calculator")
     }
 
     @Test

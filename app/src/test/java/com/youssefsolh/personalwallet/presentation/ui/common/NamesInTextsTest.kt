@@ -41,7 +41,10 @@ class NamesInTextsTest {
 
     private fun inEveryLanguage(check: (AppLanguage, Map<String, String>) -> Unit) = AppLanguage.entries.forEach { language ->
         RuntimeEnvironment.setQualifiers("+${language.tag}")
-        val texts = R.string::class.java.fields.associate { it.name to context.getString(it.getInt(null)) }
+        val texts = R.string::class.java.fields.associate { it.name to context.getString(it.getInt(null)) } +
+            R.array::class.java.fields.flatMap { field ->
+                context.resources.getStringArray(field.getInt(null)).mapIndexed { i, text -> "${field.name}[$i]" to text }
+            }
         assertThat(texts.size).isGreaterThan(900)
         check(language, texts)
     }

@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">储蓄目标</string>
-    <string name="goals_show_all">全部储蓄目标</string>
     <string name="goals_put_aside">已存金额</string>
     <string name="goals_empty_title">还没有储蓄目标</string>
     <string name="goals_empty_message">为旅行、新手机或应急存一笔钱。这些钱仍计入总余额，但与日常钱包分开。</string>

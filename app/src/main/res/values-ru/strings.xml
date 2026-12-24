@@ -242,7 +242,7 @@
     <string name="transaction_load_failed">Не удалось загрузить операцию.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Перевод</string>
+    <string name="transfer_title">Перевести деньги</string>
     <string name="transfer_from_label">Из кошелька</string>
     <string name="transfer_to_label">В кошелёк</string>
     <string name="transfer_received_label">Полученная сумма</string>
@@ -578,7 +578,12 @@
     <string name="recurring_load_failed">Не удалось загрузить регулярные операции.</string>
     <string name="recurring_add">Добавить регулярную операцию</string>
     <string name="recurring_backlog_title">Добавить прошлые операции?</string>
-    <string name="recurring_backlog_message">Выбранная дата уже прошла. Сколько операций будет добавлено сразу за прошедшие даты: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">Выбранная дата уже прошла, поэтому сразу будет добавлена %1$d операция.</item>
+        <item quantity="few">Выбранная дата уже прошла, поэтому сразу будут добавлены %1$d операции, по одной за каждую дату с тех пор.</item>
+        <item quantity="many">Выбранная дата уже прошла, поэтому сразу будет добавлено %1$d операций, по одной за каждую дату с тех пор.</item>
+        <item quantity="other">Выбранная дата уже прошла, поэтому сразу будет добавлено %1$d операции, по одной за каждую дату с тех пор.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Добавить</string>
     <string name="recurring_edit">Изменить регулярную операцию</string>
     <string name="recurring_submit">Добавить</string>
@@ -613,9 +618,9 @@
     <string name="privacy_files_title">Экспорт и файлы с копиями</string>
     <string name="privacy_files_text">CSV-файл или файл с копией попадает только туда, куда вы его отправите или сохраните. Эти файлы не зашифрованы, храните их в надёжном месте.</string>
     <string name="privacy_rates_title">Курсы валют</string>
-    <string name="privacy_rates_text">Если вы обновляете курсы из интернета, приложение запрашивает у exchangerate-api.com общий список курсов. Запрос одинаков для всех и не содержит ничего о вас и ваших валютах. Как и любой сайт, сервис видит ваш интернет-адрес.</string>
+    <string name="privacy_rates_text">Если вы обновляете курсы из интернета, приложение запрашивает у open.er-api.com, сервиса exchangerate-api.com, общий список курсов. Запрос одинаков для всех и не содержит ничего о вас и ваших валютах. Как и любой сайт, сервис видит ваш интернет-адрес.</string>
     <string name="privacy_nothing_title">Больше ничего</string>
     <string name="privacy_nothing_text">Нет рекламы, слежки и автоматических отчётов о сбоях. Ваши данные не продаются и не передаются.</string>
     <string name="privacy_delete_title">Удаление данных</string>
-    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет всё, что приложение хранит на этом устройстве. По вашему выбору оно удалит и копии на Google Диске и вернёт своё разрешение. Удаление приложения стирает всё, что оно хранит на этом устройстве. Копии на Google Диске и сохранённые вами файлы не удаляются.</string>
+    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет всё, что приложение хранит на этом устройстве. Остаются только настройки темы, языка и блокировки приложения. По вашему выбору оно удалит и копии на Google Диске и вернёт своё разрешение. Удаление приложения стирает всё, что оно хранит на этом устройстве. Копии на Google Диске и сохранённые вами файлы не удаляются.</string>
 </resources>

@@ -107,8 +107,7 @@ fun MonthStartSetting(viewModel: MonthStartViewModel = hiltViewModel()) {
     }
 }
 
-/** Chooses a day from 1 to 31, laid out like a page of a calendar. [monthWith] is this month if it started on a day. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Chooses a day from 1 to 31. [monthWith] is this month if it started on a day. */
 @Composable
 fun MonthStartDialog(
     stored: Int,
@@ -127,14 +126,7 @@ fun MonthStartDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.month_start_message))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().selectableGroup(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Periods.MONTH_START_DAYS.forEach { day ->
-                        DayCell(day, isChosen = day == chosen, onClick = { chosen = day })
-                    }
-                }
+                DaysOfMonth(chosen, onChosen = { chosen = it })
                 val month = monthWith(chosen)
                 Text(
                     text = stringResource(R.string.month_start_now, formatPeriod(LocalContext.current, month.start, month.end)),
@@ -150,7 +142,21 @@ fun MonthStartDialog(
     )
 }
 
-private const val SHORTEST_MONTH = 28
+internal const val SHORTEST_MONTH = 28
+
+/** The days from 1 to 31, laid out like a page of a calendar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DaysOfMonth(chosen: Int, onChosen: (Int) -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Periods.MONTH_START_DAYS.forEach { day ->
+            DayCell(day, isChosen = day == chosen, onClick = { onChosen(day) })
+        }
+    }
+}
 
 @Composable
 private fun DayCell(day: Int, isChosen: Boolean, onClick: () -> Unit) {
