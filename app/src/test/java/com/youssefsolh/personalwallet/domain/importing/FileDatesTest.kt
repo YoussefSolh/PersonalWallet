@@ -72,10 +72,11 @@ class FileDatesTest {
     }
 
     @Test
-    fun `every medium date the phone can write in ten languages is read`() {
+    fun `every date the phone can write in ten languages is read`() {
         val random = Random(3)
-        for (tag in listOf("en-US", "en-GB", "zh-CN", "hi", "es", "ar", "ar-LB", "fr", "bn", "pt-BR", "ru", "in")) {
-            val format = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.forLanguageTag(tag)).apply { timeZone = utc }
+        val tags = listOf("en-US", "en-GB", "zh-CN", "hi", "es", "ar", "ar-LB", "fr", "bn", "pt-BR", "ru", "in")
+        for ((tag, style) in tags.flatMap { listOf(it to DateFormat.MEDIUM, it to DateFormat.LONG) }) {
+            val format = DateFormat.getDateInstance(style, Locale.forLanguageTag(tag)).apply { timeZone = utc }
             repeat(60) {
                 val day = GregorianCalendar(utc).apply { clear(); set(random.nextInt(2000, 2027), random.nextInt(12), random.nextInt(1, 29)) }
                 val text = format.format(day.time)
