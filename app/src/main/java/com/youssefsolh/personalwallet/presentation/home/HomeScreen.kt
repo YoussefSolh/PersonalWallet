@@ -274,7 +274,7 @@ private fun TotalCard(state: HomeUiState, onOpen: (route: Any) -> Unit) {
             if (total.notCounted.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.home_not_counted, formatList(total.notCounted.map { it.name })),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
             if (total.leftOut.isNotEmpty()) {
