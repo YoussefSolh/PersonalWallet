@@ -40,6 +40,8 @@ class DeleteCategoryUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val id = deleted.category.id
             categoryRepository.restoreCategory(id)
+            // What was deleted is cleared away for good after a while
+            if (categoryRepository.getCategoryById(id) == null) categoryRepository.insertCategory(deleted.category)
             val all = categoryRepository.getCategoriesByType(deleted.category.type).first()
             val possibleParents = all.possibleParents(ownId = null).map { it.id }
             all.filter { it.id == id && it.parentId != null && it.parentId !in possibleParents }

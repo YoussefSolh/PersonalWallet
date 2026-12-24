@@ -158,6 +158,20 @@ class SubcategoriesTest {
     }
 
     @Test
+    fun `it also comes back when the deleted ones have been cleared away in the meantime`() = runBlocking {
+        create(category("transport"))
+        create(category("fuel", parent = "transport"))
+        val transport = categories.getCategoryById("transport")
+        val deleted = delete("transport").getOrThrow()
+        assertThat(database.categoryDao().deleteForGood(deletedBefore = Long.MAX_VALUE)).isEqualTo(1)
+
+        delete.undo(deleted).getOrThrow()
+
+        assertThat(categories.getCategoryById("transport")).isEqualTo(transport)
+        assertThat(parentOf("fuel")).isEqualTo("transport")
+    }
+
+    @Test
     fun `a category that is not there is not deleted`() = runBlocking {
         val error = delete("gone").exceptionOrNull() as DomainException
         assertThat(error.error).isEqualTo(DomainError.CATEGORY_NOT_FOUND)
