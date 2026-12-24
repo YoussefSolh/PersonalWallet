@@ -107,7 +107,8 @@ class CsvExporterTest {
     @Test
     fun `the columns have their names in the language of the app`() = runBlocking<Unit> {
         RuntimeEnvironment.setQualifiers("+ru")
-        val table = table(export("points", detailed = false).second)
+        // Russians write 12,50, so the columns are separated by something else
+        val table = Spreadsheet("the wallet's file", export("points", detailed = false).second, separator = ';', decimalSign = ',')
         assertThat(table.headings).containsExactly("Дата", "Тип", "Кошелёк", "Сумма", "Валюта", "Категория", "Подкатегория", "Описание").inOrder()
         assertThat(table.rows.map { it["Тип"] }.toSet()).containsExactly("Доход", "Расход")
     }

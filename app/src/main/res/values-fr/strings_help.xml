@@ -20,7 +20,7 @@
     <string name="help_transfer_question">Comment fonctionnent les transferts et les dettes ?</string>
     <string name="help_transfer_answer">Un transfert déplace de l\'argent entre deux de vos portefeuilles, il ne compte donc ni comme revenu ni comme dépense. Si les portefeuilles ont des devises différentes, vous pouvez saisir le montant réellement reçu. Une dette est de l\'argent que vous avez prêté ou emprunté à quelqu\'un. Vous enregistrez chaque paiement, et l\'application indique ce qu\'il reste à rembourser.</string>
     <string name="help_export_question">Comment sortir toutes mes données de l\'application ?</string>
-    <string name="help_export_answer">« %2$s », dans les %1$s, crée un seul fichier avec un tableau pour chaque type de données : transactions, portefeuilles, budgets, dettes, etc. Tout tableur peut les ouvrir. « %3$s », dans le menu d\'un portefeuille, fait de même pour un seul portefeuille. Pour changer de téléphone, utilisez plutôt une sauvegarde : elle seule peut être restaurée. Toute personne qui a ces fichiers peut les lire, conservez-les donc en lieu sûr.</string>
+    <string name="help_export_answer">« %2$s », dans les %1$s, crée un seul fichier avec un tableau pour chaque type de données : transactions, portefeuilles, budgets, dettes, etc. Tout tableur peut les ouvrir. « %3$s », dans le menu d\'un portefeuille, fait de même pour un seul portefeuille. Pour changer de téléphone, utilisez plutôt une sauvegarde : elle seule peut être restaurée. Toute personne qui a ces fichiers peut les lire, conservez-les donc en lieu sûr.</string>
     <string name="help_delete_question">Comment tout supprimer ?</string>
     <string name="help_delete_answer">Choisissez « %2$s » dans les %1$s et tapez le mot demandé par l\'application. Cela supprime tout de cet appareil et, si vous le souhaitez, vos sauvegardes Google Drive. Désinstaller l\'application supprime aussi tout de cet appareil, mais pas les sauvegardes ni les fichiers que vous avez enregistrés ailleurs. Seule une sauvegarde permet de retrouver des données supprimées.</string>
     <string name="help_where_question">Où sont mes données, et qui peut les voir ?</string>
@@ -41,7 +41,7 @@
         <item>Des budgets pour une semaine, pour deux semaines ou pour toutes vos dépenses. Votre mois peut commencer votre jour de paie.</item>
         <item>Des rappels de factures et de dettes. L\'application peut aussi vous demander avant d\'ajouter une facture.</item>
         <item>Reprenez votre historique depuis une autre application ou votre banque. Vous voyez tout avant l\'ajout.</item>
-        <item>Tout exporter : toutes vos données dans un seul fichier, en tableaux que tout tableur peut ouvrir.</item>
+        <item>Tout exporter : toutes vos données dans un seul fichier, en tableaux que tout tableur peut ouvrir.</item>
         <item>Aide : des réponses aux questions courantes, dans les Paramètres.</item>
         <item>Si l\'application se ferme de façon inattendue, vous pouvez envoyer un rapport. Vous le lisez d\'abord, et rien n\'est envoyé automatiquement.</item>
     </string-array>
