@@ -1,4 +1,4 @@
-{{name}} suit votre argent sans compte, sans publicité et sans pistage. Vos transactions restent sur votre téléphone, dans une base de données chiffrée. Il n'y a aucun serveur derrière l'application, son auteur ne les reçoit donc jamais.
+{{name}} montre où va votre argent, sans compte à créer, sans publicité et sans pistage. Vos transactions restent sur votre téléphone, dans une base de données chiffrée. Il n'y a aucun serveur derrière l'application, son auteur ne les reçoit donc jamais.
 
 Noter rapidement
 Une dépense se note en trois gestes : ouvrez l'application, saisissez le montant, choisissez une catégorie. L'application propose ce que vous avez déjà saisi. Vous pouvez ajouter une photo du reçu.
@@ -7,7 +7,7 @@ Voir le mois
 Les rapports comparent revenus et dépenses par semaine, par mois ou par année et montrent à quelles catégories l'argent est allé. La recherche retrouve n'importe quelle transaction.
 
 Prévoir
-Un budget peut commencer le jour de votre paie, ou durer une ou deux semaines. Loyer, salaire et autres factures se répètent tout seuls, et un rappel arrive avant l'échéance. Les objectifs d'épargne montrent ce qu'il manque encore.
+Un budget peut commencer le jour de votre paie, ou durer une ou deux semaines. Loyer, salaire et abonnements se répètent tout seuls, et un rappel arrive avant l'échéance d'une facture. Les objectifs d'épargne montrent ce qu'il manque encore.
 
 Qui doit à qui
 Notez l'argent que vous avez donné à quelqu'un ou emprunté, avec les remboursements partiels et une date d'échéance.

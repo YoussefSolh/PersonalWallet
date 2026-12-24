@@ -1,6 +1,6 @@
 <h1>Help</h1>
 <p class="intro">Is your question not here? Write to {{mail}}. The person who makes the app reads every message.</p>
-<p>Please do not send amounts, account numbers or copies of your data. Nobody needs them to help you.</p>
+<p>Please do not send amounts, account numbers or backups. Nobody needs them to help you.</p>
 
 <nav aria-labelledby="contents">
 <h2 id="contents">On this page</h2>
@@ -8,8 +8,8 @@
 <li><a href="#delete">How to delete your data</a></li>
 <li><a href="#new-phone">How to move to a new phone</a></li>
 <li><a href="#where">Where is my data, and who can see it?</a></li>
-<li><a href="#copies">How does the app make copies by itself?</a></li>
-<li><a href="#password">I forgot the password of my copies. What now?</a></li>
+<li><a href="#backups">How does the app make backups by itself?</a></li>
+<li><a href="#password">I forgot the password of my backups. What now?</a></li>
 <li><a href="#import">Can I bring in entries from another app or from my bank?</a></li>
 <li><a href="#balance">The balance is not what my bank says. What now?</a></li>
 <li><a href="#currency">How do I change the currency or an exchange rate?</a></li>
@@ -22,31 +22,31 @@
 <h3>In the app</h3>
 <ol>
 <li>Open {{app:nav_settings}} and tap {{app:settings_delete_data}}.</li>
-<li>If you have copies in Google Drive, tick {{app:delete_data_drive}}.</li>
+<li>If you have backups in Google Drive, tick {{app:delete_data_drive}}.</li>
 <li>Type the word the app asks for, and confirm.</li>
 </ol>
-<p>This deletes everything the app keeps on the phone, for good. Removing the app from the phone does the same, but it leaves copies in Google Drive and in folders where they are.</p>
-<h3>Copies in Google Drive, without the app</h3>
+<p>This deletes everything the app keeps on the phone, for good. Removing the app from the phone does the same, but it leaves backups in Google Drive and in folders where they are.</p>
+<h3>Backups in Google Drive, without the app</h3>
 <ol>
 <li>On a computer, open <a href="https://drive.google.com">Google Drive</a>, click the gear for the settings and then “Manage apps”.</li>
 <li>Next to {{name}}, click “Options” and choose “Delete hidden app data”.</li>
 <li>If you do not want to use the app with Google Drive any more, choose “Disconnect from Drive” there as well.</li>
 </ol>
 <h3>Files you saved yourself</h3>
-<p>Copies in a folder you chose and files you exported belong to you. Delete them where you put them.</p>
+<p>Backups in a folder you chose and files you exported belong to you. Delete them where you put them.</p>
 <h3>Messages you sent</h3>
 <p>If you wrote to {{mail}}, ask there and your messages will be deleted.</p>
 
 <h2 id="new-phone">How to move to a new phone</h2>
 <p>Keep the old phone until you have checked the new one. Android’s own transfer to a new phone does not bring your entries along. They are encrypted with a key that never leaves the old phone.</p>
 <ol>
-<li>On the old phone, open {{app:nav_settings}}, then {{app:settings_backup}}, and make a copy: in Google Drive, or with {{app:backup_file_save}}.</li>
+<li>On the old phone, open {{app:nav_settings}}, then {{app:settings_backup}}, and make a backup: in Google Drive, or with {{app:backup_file_save}}.</li>
 <li>If you saved a file, bring it to the new phone, for example with a cable.</li>
-<li>Install {{name}} on the new phone. On its first screen, say that you have a copy. Then choose the file, or connect the same Google account.</li>
-<li>If your copies have a password, enter it.</li>
+<li>Install {{name}} on the new phone. On its first screen, say that you have a backup. Then choose the file, or connect the same Google account.</li>
+<li>If your backups have a password, enter it.</li>
 <li>Compare the balances of your wallets on both phones. Only then delete the data on the old one.</li>
 </ol>
-<p>Set up the app lock, the folder for copies and the connection to Google Drive again on the new phone.</p>
+<p>Set up the app lock, the folder for backups and the connection to Google Drive again on the new phone.</p>
 <p>Using two phones at the same time does not work well: the app does not keep them in step.</p>
 
 <h2>Questions and answers</h2>
@@ -55,11 +55,11 @@
 <p>On your phone, in an encrypted database that other apps cannot open. The maker of the app cannot see it. There is no server behind the app that it could be sent to.</p>
 <p>Someone who holds your unlocked phone can open the app, unless you turn on {{app:settings_lock}}. It then asks for your fingerprint, your face or the PIN of the phone. It does not help against someone who knows that PIN.</p>
 
-<h3 id="copies">How does the app make copies by itself?</h3>
-<p>Open {{app:nav_settings}}, then {{app:settings_backup}}. Choose a folder or connect Google Drive, and choose how often. A copy that lies only on the same phone does not help you if the phone is lost.</p>
+<h3 id="backups">How does the app make backups by itself?</h3>
+<p>Open {{app:nav_settings}}, then {{app:settings_backup}}. Choose a folder or connect Google Drive, and choose how often. A backup that lies only on the same phone does not help you if the phone is lost.</p>
 
-<h3 id="password">I forgot the password of my copies. What now?</h3>
-<p>Nobody can open those copies any more, not even the maker of the app. The entries in the app are not affected. Set a new password and make a new copy right away.</p>
+<h3 id="password">I forgot the password of my backups. What now?</h3>
+<p>Nobody can open those backups any more, not even the maker of the app. The entries in the app are not affected. Set a new password and make a new backup right away.</p>
 
 <h3 id="import">Can I bring in entries from another app or from my bank?</h3>
 <p>Yes, if the other app or the bank can save them as a CSV file. Put the file on your phone and import it in the app. There is no direct connection to banks, so you never have to give the app a bank password.</p>

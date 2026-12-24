@@ -1,4 +1,4 @@
-{{name}} mencatat keuangan Anda tanpa akun, tanpa iklan, dan tanpa pelacakan. Transaksi Anda tetap berada di ponsel, dalam database terenkripsi. Tidak ada server di balik aplikasi ini, jadi pembuatnya tidak pernah menerima data Anda.
+{{name}} menunjukkan ke mana uang Anda pergi, tanpa akun, tanpa iklan, dan tanpa pelacakan. Transaksi Anda tetap berada di ponsel, dalam database terenkripsi. Tidak ada server di balik aplikasi ini, jadi pembuatnya tidak pernah menerima data Anda.
 
 Catat dengan cepat
 Satu pengeluaran cukup tiga ketukan: buka aplikasi, ketik jumlahnya, pilih kategori. Aplikasi menyarankan apa yang pernah Anda catat. Foto struk juga bisa ditambahkan.
@@ -7,7 +7,7 @@ Lihat bulan Anda
 Laporan membandingkan pemasukan dan pengeluaran per minggu, bulan, atau tahun, dan menunjukkan ke kategori mana uang Anda pergi. Pencarian menemukan kembali transaksi mana pun.
 
 Rencanakan
-Anggaran bisa dimulai pada hari gajian, atau berlaku satu atau dua minggu. Sewa, gaji, dan tagihan lain berulang dengan sendirinya, dan pengingat muncul sebelum jatuh tempo. Target tabungan menunjukkan berapa yang masih kurang.
+Anggaran bisa dimulai pada hari gajian, atau berlaku satu atau dua minggu. Sewa, gaji, dan langganan berulang dengan sendirinya, dan pengingat muncul sebelum tagihan jatuh tempo. Target tabungan menunjukkan berapa yang masih kurang.
 
 Siapa berutang kepada siapa
 Catat uang yang Anda berikan kepada seseorang atau yang Anda pinjam, lengkap dengan pembayaran sebagian dan tanggal pengembaliannya.

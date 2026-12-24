@@ -1,6 +1,6 @@
 # Google Drive: what to set up at Google
 
-The app can keep copies in a hidden folder of the user's own Google Drive. Google allows that only
+The app can keep backups in a hidden folder of the user's own Google Drive. Google allows that only
 to apps it knows. You tell it about the app once, in [Google Cloud](https://console.cloud.google.com):
 which permission the app asks for, who is behind it, and with which keys it is signed. Nothing secret
 goes into the code, and a project on the free tier
@@ -22,7 +22,7 @@ hours, plus up to three working days if a person at Google has to look at step 9
    turn on two-step verification, and do everything below with it.
 
 2. **A project.** [Create a new one](https://console.cloud.google.com/projectcreate), named after the app.
-   The hidden folder in Drive belongs to the project. Copies that the old version made with the old
+   The hidden folder in Drive belongs to the project. Backups that the old version made with the old
    project can't be seen from the new one, so move your own data with a backup file.
 
 3. **The Drive service.** Open the
@@ -87,12 +87,12 @@ hours, plus up to three working days if a person at Google has to look at step 9
     - [ ] Connect Drive in the version from Google Play on a phone with Android 16 or older.
     - [ ] The same on a phone or emulator with Android 17.
     - [ ] The permission screen shows the name, the logo and the support address from step 1.
-    - [ ] Make a copy, bring it back on a second phone.
-    - [ ] Leave the phone alone for ten days. Automatic copies still work.
-    - [ ] Disconnect in the app and connect again: are the copies still there? Google deletes the hidden
+    - [ ] Make a backup and restore it on a second phone.
+    - [ ] Leave the phone alone for ten days. Automatic backups still work.
+    - [ ] Disconnect in the app and connect again: are the backups still there? Google deletes the hidden
           folder [when a user removes the app from their Drive](https://developers.google.com/workspace/drive/api/guides/appdata).
           If disconnecting has that effect too, the app has to say so before.
-    - [ ] The steps under "Copies in Google Drive, without the app" on the help page are still right.
+    - [ ] The steps under "Backups in Google Drive, without the app" on the help page are still right.
 
 ## What "Testing" would mean
 
@@ -102,7 +102,7 @@ A new permission screen starts in *Testing*. That is not for test groups like ou
 |---|---|---|
 | Who can connect | [up to 100 people](https://support.google.com/cloud/answer/15549945) whom you add by hand | everybody with a Google account |
 | What they see | a warning that the app is not checked | the normal screen |
-| How long it lasts | [seven days](https://developers.google.com/identity/protocols/oauth2#expiration). Then automatic copies stop until the person connects again | until the person takes the permission back |
+| How long it lasts | [seven days](https://developers.google.com/identity/protocols/oauth2#expiration). Then automatic backups stop until the person connects again | until the person takes the permission back |
 
 Our permission is non-sensitive. So *In production* needs no review, and the limit of 100 users does not
 count: it is only for [sensitive permissions that Google has not approved](https://support.google.com/cloud/answer/15549945).
@@ -127,4 +127,4 @@ count: it is only for [sensitive permissions that Google has not approved](https
 | It works on one phone but not on a newer one | the two fingerprints for Android 17 |
 | "Access blocked", error 403 | The screen is still in *Testing* (step 8) |
 | Drive says that the service is not enabled | step 3 |
-| A person with an account from work or school can't connect | Their administrator [may forbid it](https://support.google.com/a/answer/7281227). They can use a folder or a file for their copies |
+| A person with an account from work or school can't connect | Their administrator [may forbid it](https://support.google.com/a/answer/7281227). They can use a folder or a file for their backups |

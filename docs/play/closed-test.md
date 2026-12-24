@@ -17,7 +17,7 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
 ## 1. Setting it up
 
 - [ ] All declarations in [forms.md](forms.md) are done. Without them a closed test cannot start.
-- [ ] Google's permission screen is [in production](google-cloud.md). Otherwise the copies in Drive stop after seven days,
+- [ ] Google's permission screen is [in production](google-cloud.md). Otherwise the backups in Drive stop after seven days,
       in the middle of the test.
 - [ ] Twenty people are invited and at least fifteen have said yes. Some will leave. A mix helps: people who speak Arabic and
       people who speak English, old and new phones, somebody who is paid in cash, somebody with two currencies, somebody
@@ -108,11 +108,11 @@ One small task every other day. Together they touch every part of the app, becau
 |---|---|---|---|
 | 1 | Install the app, choose a currency, write down one thing paid for today | first screen, quick entry | What was not clear? |
 | 3 | Enter what was spent since. Use a suggestion, add a photo of a receipt, find an old entry with the search | suggestions, photos, search | Where did it take too long? |
-| 5 | Turn on the app lock. Make a copy with a password: in a folder, a file or Google Drive | lock, copies | Did you know where the copy went? |
+| 5 | Turn on the app lock. Make a backup with a password: in a folder, a file or Google Drive | lock, backups | Did you know where the backup went? |
 | 7 | Set a budget that starts on the pay day. Enter a bill that is due in two days, with a reminder | budgets, bills, reminders | Did the reminder come at the right time? |
 | 9 | Add a second wallet in another currency and move money into it. Note a debt, real or invented, and a part payment | currencies, transfers, debts | Do all sums look right? |
 | 11 | Put the widget on the home screen, set a savings goal, open the reports. Who has a CSV file from another app or a bank imports it | widget, goals, reports, import | Can you see where your money went? |
-| 13 | Export everything and open the file. Make a new copy, bring back the one from day 5, look at it, then undo it | export, bringing back, undo | Would you trust it with your real numbers? |
+| 13 | Export everything and open the file. Make a new backup, restore the one from day 5, look at it, then undo it | export, restoring, undo | Would you trust it with your real numbers? |
 
 **What you do meanwhile**
 
@@ -188,8 +188,8 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 >
 > thank you for your answers. Most of you said: [one sentence]. I am working on it.
 >
-> **Tomorrow:** turn on the app lock in the settings. Then make a copy of your data with a password: in a folder, in a file or in your
-> own Google Drive. Did you know where the copy went?
+> **Tomorrow:** turn on the app lock in the settings. Then make a backup with a password: in a folder, in a file or in your own Google Drive. Did you
+> know where it went?
 >
 > **On day 7:** set a budget that starts on your pay day. Enter a bill that is due in two days, with a reminder. Did it come at the
 > right time?
@@ -256,10 +256,10 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 >
 > these things have changed because of you: [two or three points].
 >
-> **On day 13:** export everything and open the file on a computer or on your phone. Then make a new copy, bring back the older one from
-> day 5, look at it, and undo it in the same place. Would you trust the app with your real numbers?
+> **On day 13:** export everything and open the file on a computer or on your phone. Then make a new backup, restore the older one
+> from day 5, look at it, and undo it in the same place. Would you trust the app with your real numbers?
 >
-> If anything about this worries you, just skip the part with the older copy.
+> If anything about this worries you, just skip the part with the older backup.
 >
 > [your name]
 
@@ -340,7 +340,7 @@ true. The right column shows what a good answer holds.
 |---|---|
 | **The closed test** | |
 | How easy was it to find testers? | Choose what fits. Any answer is fine |
-| Did the testers use all functions? | "[14] people for [16] days. Every other day they got a task; together the tasks cover every function. [12] wrote back. Everybody used entry and copies, [9] budgets, [7] debts, [4] the import." Name what was used least, and why |
+| Did the testers use all functions? | "[14] people for [16] days. Every other day they got a task; together the tasks cover every function. [12] wrote back. Everybody used entry and backups, [9] budgets, [7] debts, [4] the import." Name what was used least, and why |
 | Did they use it as real users would? What was different? | "They entered their own spending, on [8] days on average. Different: they got tasks, so they opened reports and export earlier than a normal user would" |
 | What did they say, and how did you collect it? | "By mail, by private feedback in Google Play, and with five questions at the end. Most often: [first], [second], [third]" |
 | **The app** | |
@@ -349,7 +349,7 @@ true. The right column shows what a good answer holds.
 | How many installs in the first year? | The lowest range that you believe in |
 | **Ready for the public** | |
 | What did you change because of the test? | Three things with the version, taken from your list. "[0.9.2]: the reminder came an hour late on some phones. It is on time now" |
-| How did you decide that it is ready? | "No open fault loses data, shows a wrong amount or closes the app. Google's automatic report shows no crash. The app was tested on Android [7 to 17]. Copies were brought back on a second phone" |
+| How did you decide that it is ready? | "No open fault loses data, shows a wrong amount or closes the app. Google's automatic report shows no crash. The app was tested on Android [7 to 17]. Backups were restored on a second phone" |
 
 The answer comes by mail, [usually within seven days](https://support.google.com/googleplay/android-developer/answer/14151465). If Google wants more testing,
 look at which of the two reasons applies: fewer than 12 people for the whole 14 days, or too little use. Then invite more people, or give
@@ -364,8 +364,8 @@ sound right. You do not have to know anything about computers or accounting.
 
 **Before you start,** write down the word that you yourself would use for these twelve things, without looking into the app:
 
-> wallet (cash, a bank account) · entry or transaction · income · expense · budget · debt · "owes you" · "you owe" · copy or backup · to bring a
-> copy back · app lock · exchange rate
+> wallet (cash, a bank account) · entry or transaction · income · expense · budget · debt · "owes you" · "you owe" · backup · to restore a
+> backup · app lock · exchange rate
 
 Then set the app to your language (*Settings > Language*) and use it for half an hour as if it were yours. Compare the words.
 
@@ -373,7 +373,7 @@ Then set the app to your language (*Settings > Language*) and use it for half an
 
 1. **Words about money.** One wrong word here costs the most trust. Would people in your country say it this way? Is it clear who owes whom?
 2. **Tone.** Short and polite, as a helpful person would speak. Not too formal, not too familiar, the same form of address everywhere.
-3. **Meaning.** Does a message tell you what happened and what you can do? Look closely at texts about deleting, copies, passwords and the
+3. **Meaning.** Does a message tell you what happened and what you can do? Look closely at texts about deleting, backups, passwords and the
    app lock. A misunderstanding there costs people their data.
 4. **One word for one thing.** The same thing must not have two names.
 5. **Numbers, dates and currencies.** Are they written as in your country?

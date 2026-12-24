@@ -1,13 +1,13 @@
-{{name}} acompanha o seu dinheiro sem cadastro, sem anúncios e sem rastreamento. Suas transações ficam no seu celular, em um banco de dados criptografado. Não há nenhum servidor por trás do app, então quem o faz nunca as recebe.
+{{name}} mostra para onde vai o seu dinheiro, sem cadastro, sem anúncios e sem rastreamento. Suas transações ficam no seu celular, em um banco de dados criptografado. Não há nenhum servidor por trás do app, então quem o faz nunca as recebe.
 
 Anote rápido
-Uma despesa são três toques: abra o app, digite o valor e escolha uma categoria. O app sugere o que você já anotou antes. Você também pode adicionar uma foto do recibo.
+Para anotar uma despesa bastam três toques: abra o app, digite o valor e escolha uma categoria. O app sugere o que você já anotou antes. Você também pode adicionar uma foto do recibo.
 
 Veja o seu mês
 Os relatórios comparam receitas e despesas por semana, mês ou ano e mostram para quais categorias o dinheiro foi. A busca encontra qualquer transação.
 
 Planeje
-Um orçamento pode começar no dia do seu pagamento ou durar uma ou duas semanas. Aluguel, salário e outras contas se repetem sozinhos, e um lembrete chega antes do vencimento. As metas de economia mostram quanto ainda falta.
+Um orçamento pode começar no dia do seu pagamento ou durar uma ou duas semanas. Aluguel, salário e assinaturas se repetem sozinhos, e um lembrete chega antes do vencimento de uma conta. As metas de economia mostram quanto ainda falta.
 
 Quem deve a quem
 Anote o dinheiro que você deu a alguém ou pegou emprestado, com pagamentos parciais e uma data para devolver.

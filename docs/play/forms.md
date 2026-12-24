@@ -1,6 +1,6 @@
 # Google Play: every form, with the answer for this app
 
-For version 1.0: no account, no advertising, no server of ours, copies to a folder, a file or the user's own
+For version 1.0: no account, no advertising, no server of ours, backups to a folder, a file or the user's own
 Google Drive, exchange rates from the internet if switched on, notes about crashes through the user's mail app.
 **If the app changes, the answers change.** Section 6 is the check list for that.
 
@@ -37,8 +37,8 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 > before I create my developer account, I would like to choose the right type.
 >
 > I am a single developer and want to publish a free budgeting app for Android. The user types in what they
-> earn and spend, or imports it from a file. The app adds it up and shows budgets and reports. All data stays on
-> the phone.
+> earn and spend, or imports it from a file. The app adds it up and shows budgets and reports. The data stays on
+> the phone. Users can save a backup to a file or to their own Google Drive.
 >
 > The app does not hold, send, receive, lend or invest money. It is not connected to banks, cards or payment
 > services, it sells no financial products, and it gives no personal advice. People can also write down who owes
@@ -51,13 +51,15 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >    one's own spending. Is that right?
 > 2. In the Financial features declaration, is "My app doesn't provide any financial features" the right answer
 >    for this app? If not, which feature should I select?
+> 3. Would the answers change if I later offered extra functions, for example reports as a PDF, for a one-time
+>    payment?
 >
 > Thank you very much for your help.
 >
 > Kind regards
 > [your name]
 
-**Message B: do copies in the user's own Google Drive have to be declared?**
+**Message B: do backups in the user's own Google Drive have to be declared?**
 
 > Subject: Data safety form: backups in the user's own Google Drive
 >
@@ -145,7 +147,8 @@ does, a library has brought in something new: find out which before you answer.
 |---|---|---|
 | [Photos and videos](https://support.google.com/googleplay/android-developer/answer/16935362) | `READ_MEDIA_IMAGES` | Receipts are chosen in the phone's own picker or taken with its camera app |
 | [Contacts](https://support.google.com/googleplay/android-developer/answer/16935362) (from 27 January 2027) | `READ_CONTACTS` | Names of people are typed |
-| [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821) | `FOREGROUND_SERVICE_...` with a type | Copies and reminders are short jobs in the background |
+| [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821) | `FOREGROUND_SERVICE_...` with a type | Backups and reminders are short jobs in the background |
+| [Full-screen messages](https://support.google.com/googleplay/android-developer/answer/13392821) | `USE_FULL_SCREEN_INTENT` | Reminders are ordinary notifications |
 | [Permissions declaration](https://support.google.com/googleplay/android-developer/answer/9214102) | SMS, call log and others | The app has nothing to do with them |
 
 ### Note for the reviewers (sign-in details)
@@ -176,22 +179,22 @@ and *share* means to pass it on to somebody else. This is everything that leaves
 
 | What | Why it need not be declared |
 |---|---|
-| Copies in the user's own Google Drive | Google names this case: nothing to declare if the user chooses the upload, Google Drive's own terms apply, and the app "never collects or accesses the data in question" |
+| Backups in the user's own Google Drive | Google names this case: nothing to declare if the user chooses the upload, Google Drive's own terms apply, and the app "never collects or accesses the data in question" |
 | The address of the connected Google account | It comes from Google and stays on the phone |
 | The request for exchange rates | It holds nothing about the user. The service sees the internet address, but nobody uses it to find out where someone is, and only [such a use](https://support.google.com/googleplay/android-developer/answer/10787469) would count |
 | Notes about crashes | The app sends nothing. It hands a text to the user's own mail app, and the user decides. Google exempts what a user starts and expects |
-| Exports and copies in a folder | The same: the user starts it and chooses where |
+| Exports and backups in a folder | The same: the user starts it and chooses where |
 | Entries, photos, names of people | They stay on the phone |
 
-**The open word is "accesses".** When a user brings back a copy, the app reads it. Two readings are possible:
+**The open word is "accesses".** When a user restores a backup, the app reads it. Two readings are possible:
 
 - *For "No":* the reading happens on the user's phone. Google says that data "only processed locally on the user's
   device" is out of scope. Nobody but the user gets it. "Accesses" then means access by us, which does not exist.
 - *Against:* the sentence says "your app", not "you". Read word for word, the app does access the file.
 
-The answer above follows the first reading, but only Google can settle it. A copy with a password is safe either way:
+The answer above follows the first reading, but only Google can settle it. A backup with a password is safe either way:
 files that [nobody in between can read](https://support.google.com/googleplay/android-developer/answer/10787469) are
-exempt. That does not cover copies without one. A wrong answer can block updates or remove the app, so wait for the
+exempt. That does not cover backups without one. A wrong answer can block updates or remove the app, so wait for the
 reply to message B.
 
 **If Google wants it declared**, enter this instead:
@@ -200,8 +203,8 @@ reply to message B.
 |---|---|
 | Collect or share? | Yes |
 | Encrypted in transit? | Yes |
-| Can users ask for deletion? | Yes. The app deletes the copies, and `https://<domain>/support.html#delete` explains it without the app |
-| Data type | Financial info > *Other financial info*. Photos and videos > *Photos*, if receipts are part of the copies |
+| Can users ask for deletion? | Yes. The app deletes the backups, and `https://<domain>/support.html#delete` explains it without the app |
+| Data type | Financial info > *Other financial info*. Photos and videos > *Photos*, if receipts are part of the backups |
 | Collected or shared | Collected, not shared |
 | Processed ephemerally? | No |
 | Required or optional? | Users can choose |
@@ -273,7 +276,8 @@ For Spain, add `es-ES` once somebody from Spain has read the text.
 - [ ] Once a week: Android vitals, reviews, mailbox. Google's limits are
       [1.09% crashes and 0.47% freezes](https://developer.android.com/google/play/vitals).
 - [ ] If data gets lost or amounts are wrong: stop the rollout, publish a repaired version, then answer the people.
-- [ ] Mark the version in Git and in the change log.
+- [ ] Mark the version in Git and in the change log. Leave the installable file (APK) out of the public GitHub release: it is
+      signed with another key, so Google Play could not update it, and changing over would delete the user's data.
 
 ## 7. What the privacy policy promises
 
@@ -284,9 +288,9 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | The app talks only to `open.er-api.com` and, if connected, to Google Drive | Search for `https://` in `app/src/main/java`. Any other address is a link for the user or a mistake |
 | The request for rates is the same for everyone | `OpenExchangeRateSource`: one fixed address, no name of the phone or its Android version |
 | Google Drive: only the hidden folder, and only the address of the account | One permission, `drive.appdata`. The question about the account asks for the address and nothing else |
-| Replaced data 7 days, deleted entries one to two months, exports one day, five copies in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS` and the monthly check, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS` |
+| Replaced data 7 days, deleted entries one to two months, exports one day, five backups in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS` and the monthly check, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS` |
 | Photos of receipts are encrypted on the phone | the files next to the database, not only the database |
-| Exports are not encrypted; copies only with a password | the texts on the screens say the same |
+| Exports are not encrypted; backups only with a password | the texts on the screens say the same |
 | The crash note holds the version of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
 | The widget shows no amount while the app lock is on | |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |

@@ -1,13 +1,13 @@
-{{name}} lleva el control de tu dinero sin cuenta, sin anuncios y sin rastreo. Tus transacciones se quedan en tu teléfono, en una base de datos cifrada. No hay ningún servidor detrás de la app, así que quien la hace nunca las recibe.
+{{name}} muestra a dónde va tu dinero, sin crear una cuenta, sin anuncios y sin rastreo. Tus transacciones se quedan en tu teléfono, en una base de datos cifrada. No hay ningún servidor detrás de la app, así que quien la hace nunca las recibe.
 
 Anota rápido
-Un gasto son tres toques: abre la app, escribe el importe y elige una categoría. La app te sugiere lo que ya anotaste antes. También puedes agregar una foto del recibo.
+Para anotar un gasto bastan tres toques: abre la app, escribe el importe y elige una categoría. La app te sugiere lo que ya anotaste antes. También puedes agregar una foto del recibo.
 
 Mira tu mes
 Los informes comparan ingresos y gastos por semana, mes o año y muestran en qué categorías se fue el dinero. Con la búsqueda encuentras cualquier transacción.
 
 Planifica
-Un presupuesto puede empezar el día en que te pagan, o durar una o dos semanas. El alquiler, el salario y las demás facturas se repiten por sí solos, y un recordatorio te avisa antes de la fecha. Las metas de ahorro muestran cuánto falta.
+Un presupuesto puede empezar el día en que te pagan, o durar una o dos semanas. El alquiler, el salario y las suscripciones se repiten por sí solos, y un recordatorio te avisa antes de que venza una factura. Las metas de ahorro muestran cuánto falta.
 
 Quién le debe a quién
 Anota el dinero que le diste a alguien o que te prestaron, con pagos parciales y una fecha para devolverlo.

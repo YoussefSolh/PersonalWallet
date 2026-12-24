@@ -1,1 +1,1 @@
-This is the first version. It has wallets in every currency, quick entry of expenses, budgets, bills with reminders, debts, savings goals, reports, photos of receipts, and copies of your data wherever you want them.
+This is the first version. It has wallets in every currency, quick entry of expenses, budgets, bills with reminders, debts, savings goals, reports, photos of receipts, and backups wherever you want them.
