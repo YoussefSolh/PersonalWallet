@@ -440,21 +440,22 @@ class BackupRepositoryImplTest {
     @Test
     fun `restore inserts rows under the owner and skips built-in categories`() = runTest {
         val walletSlot = slot<WalletEntity>()
-        val transactionSlot = slot<TransactionEntity>()
+        val transactions = slot<List<TransactionEntity>>()
         val categories = mutableListOf<CategoryEntity>()
         coEvery { walletDao.insertWallet(capture(walletSlot)) } returns Unit
-        coEvery { transactionDao.insertTransaction(capture(transactionSlot)) } returns Unit
+        coEvery { transactionDao.insertTransactions(capture(transactions)) } returns Unit
         coEvery { categoryDao.insertCategory(capture(categories)) } returns Unit
 
         repository.restoreBackup(backupData).getOrThrow()
 
         assertThat(walletSlot.captured.userId).isEqualTo(USER_ID)
-        assertThat(transactionSlot.captured.userId).isEqualTo(USER_ID)
+        val transaction = transactions.captured.single()
+        assertThat(transaction.userId).isEqualTo(USER_ID)
         assertThat(categories.map { it.name }).containsExactly("Coffee")
         assertThat(categories.single().userId).isEqualTo(USER_ID)
         // Both under new ids, and still tied together
-        assertThat(transactionSlot.captured.categoryId).isEqualTo(categories.single().id)
-        assertThat(transactionSlot.captured.fromWalletId).isEqualTo(walletSlot.captured.id)
+        assertThat(transaction.categoryId).isEqualTo(categories.single().id)
+        assertThat(transaction.fromWalletId).isEqualTo(walletSlot.captured.id)
     }
 
     @Test
@@ -474,9 +475,9 @@ class BackupRepositoryImplTest {
         // Another account on the device may have the old ones. And a file can hold any id, such as
         // the name of something else in the same list on a screen
         val wallets = mutableListOf<WalletEntity>()
-        val transactions = mutableListOf<TransactionEntity>()
+        val transactions = slot<List<TransactionEntity>>()
         coEvery { walletDao.insertWallet(capture(wallets)) } returns Unit
-        coEvery { transactionDao.insertTransaction(capture(transactions)) } returns Unit
+        coEvery { transactionDao.insertTransactions(capture(transactions)) } returns Unit
         val prepared = backupData.copy(
             wallets = listOf(wallet.copy(id = "header")),
             transactions = listOf(transaction.copy(fromWalletId = "header"))
@@ -486,8 +487,8 @@ class BackupRepositoryImplTest {
 
         assertThat(transactionCount).isEqualTo(1)
         assertThat(wallets.single().id).isNotEqualTo("header")
-        assertThat(transactions.single().id).isNotEqualTo("tx1")
-        assertThat(transactions.single().fromWalletId).isEqualTo(wallets.single().id)
+        assertThat(transactions.captured.single().id).isNotEqualTo("tx1")
+        assertThat(transactions.captured.single().fromWalletId).isEqualTo(wallets.single().id)
     }
 
     @Test
@@ -614,7 +615,7 @@ class BackupRepositoryImplTest {
 
         coVerify { walletDao.deleteAllWalletsForUser(USER_ID) }
         coVerify(exactly = 0) { walletDao.insertWallet(any()) }
-        coVerify(exactly = 0) { transactionDao.insertTransaction(any()) }
+        coVerify(exactly = 0) { transactionDao.insertTransactions(any()) }
         coVerify(exactly = 0) { categoryDao.insertCategory(any()) }
     }
 

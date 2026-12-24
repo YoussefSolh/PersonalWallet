@@ -46,6 +46,10 @@ interface TransactionDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTransaction(transaction: TransactionEntity)
 
+    /** Many at once are several times as quick as one after the other. */
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTransactions(transactions: List<TransactionEntity>)
+
     @Update
     suspend fun updateTransaction(transaction: TransactionEntity)
 
