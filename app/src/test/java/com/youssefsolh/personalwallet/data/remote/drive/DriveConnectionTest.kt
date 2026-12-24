@@ -9,7 +9,6 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.remote.drive.GoogleAuthorization.Answer
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
-import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import io.mockk.coEvery
 import io.mockk.every
@@ -59,17 +58,12 @@ class DriveConnectionTest {
     }
 
     /** Only says whose Drive it is, and refuses the tokens in [refused]. */
-    private class FakeDrive : DriveFiles {
+    private class FakeDrive : DriveFiles by mockk() {
         var account = "alex@example.com"
         val refused = mutableSetOf<String>()
 
         override suspend fun accountAddress(token: String): String =
             if (token in refused) throw TokenRejectedException() else account
-
-        override suspend fun list(token: String): List<DriveBackupInfo> = error("not used")
-        override suspend fun upload(token: String, name: String, content: ByteArray): String = error("not used")
-        override suspend fun download(token: String, fileId: String): ByteArray = error("not used")
-        override suspend fun delete(token: String, fileId: String) = error("not used")
     }
 
     private val google = FakeGoogle()
