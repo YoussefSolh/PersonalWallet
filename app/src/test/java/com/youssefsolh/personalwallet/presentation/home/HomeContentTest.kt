@@ -10,14 +10,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
+import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.CurrenciesRoute
+import com.youssefsolh.personalwallet.presentation.navigation.EditWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
@@ -28,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.math.BigDecimal
 import java.util.Locale
 import java.util.TimeZone
 
@@ -162,8 +166,27 @@ class HomeContentTest {
         show(HomeSamples.homeNew)
 
         rule.onNodeWithText("Latest transactions").assertDoesNotExist()
-        rule.onNodeWithText("Add transaction").performClick()
+        rule.onNodeWithText("Add expense").performClick()
         assertThat(opened).containsExactly(AddTransactionRoute())
+    }
+
+    /** Otherwise the first expense takes the total below zero. */
+    @Test
+    fun `someone new can say what is there already, or bring it along`() {
+        show(HomeSamples.homeNew)
+
+        rule.onNodeWithText("Enter how much you have now").performScrollTo().performClick()
+        rule.onNodeWithText("Import transactions").performScrollTo().performClick()
+        assertThat(opened).containsExactly(EditWalletRoute(HomeSamples.homeNew.wallets.single().id), ImportRoute).inOrder()
+    }
+
+    @Test
+    fun `whoever has entered a balance is not asked for it`() {
+        val wallet = HomeSamples.homeNew.wallets.single().copy(balance = BigDecimal("500"))
+        show(HomeSamples.homeNew.copy(wallets = listOf(wallet)))
+
+        rule.onNodeWithText("Add expense").assertExists()
+        rule.onNodeWithText("Enter how much you have now").assertDoesNotExist()
     }
 
     @Test

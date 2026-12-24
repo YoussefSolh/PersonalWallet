@@ -9,6 +9,14 @@
     <string name="open_source_title">Licenças de código aberto</string>
     <string name="open_source_hint">O software que há neste app</string>
 
+    <string name="help_mistake_question">Digitei algo errado. Como corrijo?</string>
+    <string name="help_mistake_answer">Toque na transação na lista. Ali você pode editá-la ou apagá-la. Logo depois de salvar ou apagar, “%1$s”, na parte de baixo da tela, volta atrás.</string>
+    <string name="help_balance_question">O saldo de uma carteira não está certo. O que faço?</string>
+    <string name="help_balance_answer">Abra a carteira, escolha “%1$s” no menu dela e digite quanto há de verdade. O app anota a diferença como ajuste de saldo. Ela não conta nem como receita nem como despesa.</string>
+    <string name="help_budget_question">Para que serve um orçamento e como começo?</string>
+    <string name="help_budget_answer">Um orçamento é um limite para o que você gasta, em uma categoria ou em todas. Você o adiciona em “%1$s”. O app mostra quanto resta e quanto isso dá por dia. Se você passar do limite, vê em quanto. Nada é bloqueado.</string>
+    <string name="help_bill_question">Qual é a diferença entre uma conta e uma transação recorrente?</string>
+    <string name="help_bill_answer">As duas se repetem, como o aluguel ou o salário, e você as adiciona uma única vez em “%1$s”. Uma transação recorrente é adicionada sozinha na data dela. Se você ativar “%2$s”, ela é uma conta: nesse dia o app pergunta a você, e você pode mudar o valor ou pular.</string>
     <string name="help_backup_question">Como mantenho meus dados seguros?</string>
     <string name="help_backup_answer">Seus dados estão só neste dispositivo, por isso faça backups. Em “%2$s”, em %1$s, você pode salvar um em uma pasta, em um arquivo ou no seu próprio Google Drive. O app também faz backups sozinho se você ativar isso ali. Um backup neste mesmo dispositivo não ajuda se ele for perdido, por isso guarde um em outro lugar também.</string>
     <string name="help_phone_question">Como mudo para um celular novo?</string>
@@ -36,11 +44,14 @@
     <string name="about_version">Versão %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Um novo início: o que você gastou neste mês, o que vence em breve e todas as transações em uma aba própria.</item>
+        <item>Anotar ficou mais rápido: um valor, um toque em uma categoria e “Salvar”. O que você digita com frequência é sugerido.</item>
         <item>Qualquer moeda do mundo. Busque por nome, código ou país.</item>
         <item>Metas de poupança: guarde dinheiro para algo e veja quanto ainda falta.</item>
         <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
         <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
+        <item>Fotos de recibos, até cinco por transação ou dívida. Elas ficam criptografadas no seu celular.</item>
         <item>Traga seu histórico de outro app ou do seu banco. Você vê tudo antes de ser adicionado.</item>
+        <item>Não é mais preciso ter uma conta. Seus dados pertencem ao seu celular, e o Google Drive serve só para backups, se você quiser.</item>
         <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
         <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>
     </string-array>

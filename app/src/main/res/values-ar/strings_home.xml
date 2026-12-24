@@ -27,6 +27,10 @@
     <string name="home_latest">آخر المعاملات</string>
     <string name="home_first_title">سجّل أول مصروف لك</string>
     <string name="home_first_message">يكفي أن تكتب المبلغ وفيمَ أُنفق. وبعد بضعة أيام سترى هنا أين تذهب أموالك.</string>
+    <string name="home_first_balance">إدخال ما لديك الآن</string>
+    <string name="notice_below_zero_title">رصيد «%1$s» أقل من الصفر</string>
+    <string name="notice_below_zero_text">إذا كان فيها مال قبل أول معاملة سجّلتها، فأدخل كم فيها الآن.</string>
+    <string name="notice_below_zero_action">إدخال الرصيد</string>
     <string name="cd_notice_close">إغلاق هذا التنبيه</string>
 
     <!-- Whether a wallet counts in the total balance -->
@@ -54,8 +58,8 @@
     <string name="cd_filter_remove">إزالة التصفية: %1$s</string>
     <plurals name="transactions_found">
         <item quantity="zero">%1$d معاملة</item>
-        <item quantity="one">معاملة واحدة (%1$d)</item>
-        <item quantity="two">معاملتان (%1$d)</item>
+        <item quantity="one">معاملة واحدة</item>
+        <item quantity="two">معاملتان</item>
         <item quantity="few">%1$d معاملات</item>
         <item quantity="many">%1$d معاملة</item>
         <item quantity="other">%1$d معاملة</item>

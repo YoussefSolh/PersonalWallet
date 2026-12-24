@@ -128,7 +128,7 @@ fun RecurringListContent(state: RecurringListUiState, actions: RecurringListActi
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = { AddButton(label = stringResource(R.string.recurring_add), onClick = actions.onAdd) }
+        floatingActionButton = { AddButton(label = stringResource(R.string.action_add), onClick = actions.onAdd) }
     ) { padding ->
         when {
             state.isLoading -> LoadingState(Modifier.padding(padding))

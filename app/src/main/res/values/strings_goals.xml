@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Savings goals</string>
-    <string name="goals_show_all">All savings goals</string>
     <string name="goals_put_aside">Put aside</string>
     <string name="goals_empty_title">No savings goals yet</string>
     <string name="goals_empty_message">Put money aside for a trip, a new phone or a rainy day. It still counts in your total, but it is kept apart from your everyday wallets.</string>

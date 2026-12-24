@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -281,7 +282,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
     state.backlog?.let { count ->
         ConfirmDialog(
             title = stringResource(R.string.recurring_backlog_title),
-            message = stringResource(R.string.recurring_backlog_message, count),
+            message = pluralStringResource(R.plurals.recurring_backlog_message, count, count),
             confirmLabel = stringResource(R.string.recurring_backlog_confirm),
             onConfirm = { actions.onBacklogAnswered(true) },
             onDismiss = { actions.onBacklogAnswered(false) }
