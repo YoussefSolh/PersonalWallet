@@ -6,7 +6,6 @@ import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
-import androidx.test.uiautomator.By
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,8 +56,7 @@ class StartBenchmark(private val withProfile: Boolean) {
         setupBlock = {
             pressHome()
             openHome()
-            tap("Transactions")
-            waitFor(By.text("Today"))
+            openTransactions()
         }
     ) { scrollDown(6) }
 

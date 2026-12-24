@@ -4,7 +4,6 @@ import android.graphics.Point
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -32,17 +31,34 @@ fun fillTheApp() {
 /** Home with everything on it. */
 fun MacrobenchmarkScope.openHome() {
     startActivityAndWait()
-    waitFor(By.text("Total balance"))
+    waitFor("Total balance")
 }
 
-fun MacrobenchmarkScope.waitFor(what: BySelector): UiObject2 =
-    checkNotNull(device.wait(Until.findObject(what), TIMEOUT_MS)) { "$what did not appear" }
+/** The tab with all transactions, with those of the last days on it. */
+fun MacrobenchmarkScope.openTransactions() {
+    tap("Transactions")
+    // The magnifying glass is only there
+    waitFor("Search")
+    waitFor("Today")
+}
 
-/** By its text, or by what a screen reader says for it. */
-fun MacrobenchmarkScope.tap(name: String) {
-    val exactly = Pattern.compile(Pattern.quote(name))
-    val found = device.wait({ it.findObject(By.text(exactly)) ?: it.findObject(By.desc(exactly)) }, TIMEOUT_MS)
-    checkNotNull(found) { "$name did not appear" }.click()
+/** Until something on the screen has [words] in its text, or in what a screen reader says for it. */
+fun MacrobenchmarkScope.waitFor(words: String) {
+    find(Pattern.compile(".*${Pattern.quote(words)}.*", Pattern.DOTALL))
+}
+
+/** By its whole name: its text, or what a screen reader says for it. */
+fun MacrobenchmarkScope.tap(name: String) = find(Pattern.compile(Pattern.quote(name))).click()
+
+/** The only field for text on the screen, or the first one. */
+fun MacrobenchmarkScope.type(text: String) {
+    val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT_MS)
+    checkNotNull(field) { "There is no field for $text" }.text = text
+}
+
+private fun MacrobenchmarkScope.find(pattern: Pattern): UiObject2 {
+    val found = device.wait({ it.findObject(By.text(pattern)) ?: it.findObject(By.desc(pattern)) }, TIMEOUT_MS)
+    return checkNotNull(found) { "$pattern did not appear" }
 }
 
 /** Pushes the list up by most of the screen, as with a thumb in a hurry. */
