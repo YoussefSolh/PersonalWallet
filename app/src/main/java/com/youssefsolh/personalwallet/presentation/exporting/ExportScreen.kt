@@ -76,6 +76,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.screen.leaving
 
@@ -171,7 +172,7 @@ private enum class ExportDialog { DATES, WALLETS }
 private fun ChoiceStep(state: ExportUiState, actions: ExportActions, modifier: Modifier) {
     var dialog by rememberSaveable { mutableStateOf<ExportDialog?>(null) }
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(stringResource(R.string.export_all_intro), style = MaterialTheme.typography.bodyLarge)
@@ -378,7 +379,7 @@ private fun ReadyStep(file: ReadyFile, isSaving: Boolean, actions: ExportActions
 @Composable
 private fun CenteredPage(modifier: Modifier, content: @Composable () -> Unit) {
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) { content() }

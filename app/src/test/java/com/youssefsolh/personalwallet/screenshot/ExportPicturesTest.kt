@@ -75,6 +75,14 @@ class ExportPicturesTest : ScreenPictures() {
     fun `choice of some dates and wallets`() = show("export_choice_narrowed", narrowed)
 
     @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun `on a phone held sideways`() = show("export_choice_landscape", choosing())
+
+    @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun `ready on a phone held sideways`() = show("export_ready_landscape", ready)
+
+    @Test
     @Config(qualifiers = "+h1250dp")
     fun `choice in Arabic`() = captureArabic("export_choice") { ExportContent(narrowed, ExportActions()) }
 

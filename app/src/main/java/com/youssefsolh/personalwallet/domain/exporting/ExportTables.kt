@@ -75,7 +75,7 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         laterChanges.addAll(later)
         return inPeriod.filter(::isInFile).map { transaction ->
             usedCategories.addAll(categoryNames.withMain(transaction.categoryId))
-            usedCurrencies.addAll(listOfNotNull(transaction.defaultCurrency, currencyOf[transaction.fromWalletId], currencyOf[transaction.toWalletId]))
+            usedCurrencies.addAll(listOf(transaction.fromWalletId, transaction.toWalletId).mapNotNull { currencyOf[it] } + transaction.defaultCurrency)
             this.transactions.row(transaction, walletIds::contains)
         }
     }
@@ -205,7 +205,8 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
 
     private val debts = data.debts
         .filter { debt ->
-            choice.isAboutEverything || walletOf(debt.debt.transactionId) in walletIds || debt.payments.any { walletOf(it.transactionId) in walletIds }
+            val transactions = debt.payments.map { it.transactionId } + debt.debt.transactionId
+            choice.isAboutEverything || transactions.any { walletOf(it) in walletIds }
         }
         .sortedBy { it.debt.date }
 
