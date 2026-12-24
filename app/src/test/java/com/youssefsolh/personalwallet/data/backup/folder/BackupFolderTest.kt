@@ -39,7 +39,7 @@ class BackupFolderTest {
     private val owner: DataOwner = mockk { coEvery { installationId() } returns "guest_this" }
 
     /** Also what a new start of the app has. */
-    private fun folder() = BackupFolder(resolver, settings, records, owner, Patience(1_000))
+    private fun folder() = BackupFolder(resolver, settings, records, owner, Patience())
 
     private val card by lazy { FakeDocuments.install(File(space.root, "card")) }
     private val cloud by lazy { FakeDocuments.install(File(space.root, "cloud"), FakeDocuments.CLOUD, name = "Money") }
