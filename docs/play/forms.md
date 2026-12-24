@@ -23,7 +23,9 @@ The texts for the store page come from `python3 website/build.py --release` and 
 
 Two answers below depend on how Google reads its own words. Ask before you pay for the account and before the
 closed test. Without an account, use the
-[contact form](https://support.google.com/googleplay/android-developer/contact/general_contact); with one, the
+[contact form](https://support.google.com/googleplay/android-developer/contact/general_contact). Google names it
+[for people who have no Play Console](https://support.google.com/googleplay/android-developer/answer/13628312), but the form
+itself could not be opened for this check. With an account, use the
 [Help page of the Play Console](https://play.google.com/console/developers/help-and-support). Send each question once:
 [repeating it delays the answer](https://support.google.com/googleplay/android-developer/answer/10357403).
 Keep the replies. If Google later decides otherwise, they are your best argument.
