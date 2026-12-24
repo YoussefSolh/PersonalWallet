@@ -188,7 +188,7 @@
     <string name="wallet_no_results_message">请尝试其他搜索词或更改筛选条件。</string>
     <string name="wallet_clear_filters">清除搜索和筛选</string>
     <string name="wallet_delete_title">删除钱包？</string>
-    <string name="wallet_delete_message">“%1$s”及其收入和支出将被删除。与其他钱包之间的转账会保留，以确保其他钱包的余额正确。</string>
+    <string name="wallet_delete_message">“%1$s”及其收入和支出将被永久删除。与其他钱包之间的转账会保留，以确保其他钱包的余额正确。</string>
     <string name="wallet_delete_failed">无法删除钱包。</string>
     <string name="wallet_deleted_name">已删除的钱包</string>
     <string name="wallet_filter_title">筛选交易</string>

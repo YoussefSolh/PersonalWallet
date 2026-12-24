@@ -190,7 +190,7 @@
     <string name="wallet_no_results_message">Tente outra busca ou mude os filtros.</string>
     <string name="wallet_clear_filters">Limpar busca e filtros</string>
     <string name="wallet_delete_title">Apagar carteira?</string>
-    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
+    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas para sempre. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
     <string name="wallet_delete_failed">Não foi possível apagar a carteira.</string>
     <string name="wallet_deleted_name">Carteira apagada</string>
     <string name="wallet_filter_title">Filtrar transações</string>
@@ -595,7 +595,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">No seu dispositivo</string>
-    <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app não tem contas e nunca pede seu nome.</string>
+    <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app funciona sem cadastro e nunca pede seu nome.</string>
     <string name="privacy_drive_title">Backups no Google Drive</string>
     <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou, inclusive as fotos. O Google o guarda na sua conta. Se você criar uma senha para os backups, o app o criptografa antes, e sem a senha ninguém consegue lê-lo, nem o Google. Caso contrário, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
     <string name="privacy_files_title">Exportações e arquivos de backup</string>
