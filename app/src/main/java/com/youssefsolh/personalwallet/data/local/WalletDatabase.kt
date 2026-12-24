@@ -95,7 +95,7 @@ abstract class WalletDatabase : RoomDatabase() {
                                     INSERT OR IGNORE INTO categories
                                     (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
                                     VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
-                                """, arrayOf(
+                                """, arrayOf<Any>(
                                     category.id,
                                     category.name,
                                     category.icon,
@@ -171,7 +171,7 @@ abstract class WalletDatabase : RoomDatabase() {
                         (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
                         VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
                         """,
-                        arrayOf(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
+                        arrayOf<Any>(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
                     )
                 }
             }
@@ -450,7 +450,7 @@ abstract class WalletDatabase : RoomDatabase() {
                             INSERT OR REPLACE INTO categories
                             (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
                             VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
-                        """, arrayOf(
+                        """, arrayOf<Any>(
                             category.id,
                             category.name,
                             category.icon,
@@ -600,7 +600,7 @@ abstract class WalletDatabase : RoomDatabase() {
                         (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
                         VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
                         """,
-                        arrayOf(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
+                        arrayOf<Any>(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
                     )
                 }
 

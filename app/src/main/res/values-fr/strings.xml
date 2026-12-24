@@ -57,7 +57,6 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Portefeuille personnel n\'a pas pu ouvrir ses données</string>
-    <string name="startup_failed_message">Fermez l\'application et rouvrez-la. Si le problème persiste, vos données sont toujours sur cet appareil ; vous pourrez les récupérer en restaurant une sauvegarde Google Drive après avoir réinstallé l\'application.</string>
     <string name="recovery_title">Les données des portefeuilles n\'ont pas pu être déverrouillées</string>
     <string name="recovery_message">Vos données enregistrées n\'ont pas pu être déchiffrées sur cet appareil. L\'application a donc démarré avec un portefeuille vide. Les anciennes données ont été conservées, pas supprimées. Si vous avez une sauvegarde Google Drive, restaurez-la depuis les Paramètres.</string>
     <string name="lock_title">Portefeuille personnel est verrouillé</string>
@@ -678,9 +677,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>
-    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Les données remplacées par une restauration sont supprimées après une semaine. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom, votre adresse e-mail et votre photo de profil, pour distinguer les comptes et indiquer qui est connecté.</string>
+    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom et votre adresse e-mail, pour distinguer les comptes et indiquer qui est connecté.</string>
     <string name="privacy_drive_title">Sauvegardes Google Drive</string>
-    <string name="privacy_drive_text">Les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent, et personne d\'autre ne peut voir vos sauvegardes.</string>
+    <string name="privacy_drive_text">Les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Google conserve les sauvegardes avec votre compte. L\'application ne les chiffre pas : toute personne qui peut utiliser votre compte Google peut les lire.</string>
     <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>
     <string name="privacy_files_text">Un export CSV ou un fichier de sauvegarde ne va que là où vous l\'envoyez ou l\'enregistrez. Ces fichiers ne sont pas chiffrés : conservez-les en lieu sûr.</string>
     <string name="privacy_rates_title">Taux de change</string>
@@ -688,5 +687,5 @@
     <string name="privacy_nothing_title">Rien d\'autre</string>
     <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports de plantage. Vos données ne sont ni vendues ni partagées.</string>
     <string name="privacy_delete_title">Suppression de vos données</string>
-    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime vos données de cet appareil et, si vous le choisissez, vos sauvegardes Google Drive. Désinstaller l\'application supprime tout ce qui se trouve sur l\'appareil.</string>
+    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime vos données de cet appareil et, si vous le choisissez, vos sauvegardes Google Drive. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes Google Drive et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
 </resources>

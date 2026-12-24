@@ -1,14 +1,13 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
-import java.math.BigDecimal
-import java.math.RoundingMode
 import javax.inject.Inject
 
 class UpdateTransactionUseCase @Inject constructor(
@@ -49,23 +48,8 @@ class UpdateTransactionUseCase @Inject constructor(
             balanceUpdater.reverse(stored)
 
             val prepared = if (walletsUnchanged && stored.amount.signum() > 0) {
-                // Keep the rate the row was recorded at, which may be the bank's rather
-                // than ours, and scale the converted amounts with the new amount
-                fun rescale(recorded: BigDecimal): BigDecimal = if (legsUnchanged) {
-                    recorded
-                } else {
-                    recorded.multiply(newTransaction.amount).divide(stored.amount, 2, RoundingMode.HALF_UP)
-                }
-                balanceUpdater.withDestinationAmount(
-                    newTransaction.copy(
-                        // Null on rows written before it existed, which still need one
-                        destinationAmount = stored.destinationAmount?.let(::rescale),
-                        originalCurrency = stored.originalCurrency,
-                        defaultCurrency = stored.defaultCurrency,
-                        exchangeRate = stored.exchangeRate,
-                        amountInDefaultCurrency = rescale(stored.amountInDefaultCurrency)
-                    )
-                )
+                // Rows written before the credited amount was stored still need one
+                balanceUpdater.withDestinationAmount(balanceUpdater.withRecordedRate(newTransaction, stored))
             } else {
                 // Other wallets, other currencies: convert again at current rates
                 balanceUpdater.prepare(
@@ -73,7 +57,7 @@ class UpdateTransactionUseCase @Inject constructor(
                 )
             }
 
-            val updated = prepared.copy(updatedAt = System.currentTimeMillis())
+            val updated = prepared.copy(updatedAt = System.currentTimeMillis()).requireStorable()
             transactionRepository.updateTransaction(updated)
             balanceUpdater.apply(updated)
         }

@@ -8,14 +8,18 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -122,9 +126,12 @@ class EditPersonDebtViewModel @Inject constructor(
 
     fun onDirectionSelected(direction: DebtDirection) = _uiState.update { it.copy(direction = direction) }
 
-    fun onPersonChanged(person: String) = _uiState.update { it.copy(person = person, personError = null) }
+    fun onPersonChanged(person: String) = _uiState.update {
+        it.copy(person = person.cutTo(Limits.NAME_LENGTH), personError = lengthError(person, Limits.NAME_LENGTH))
+    }
 
-    fun onAmountChanged(amount: String) = _uiState.update { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) =
+        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     /** Null when the money does not go through a wallet of the app. */
     fun onWalletSelected(wallet: Wallet?) = _uiState.update { it.copy(walletId = wallet?.id) }
@@ -132,7 +139,12 @@ class EditPersonDebtViewModel @Inject constructor(
     fun onCurrencySelected(currency: Currency) =
         _uiState.update { it.copy(currencyCode = currency.code, currencyError = null) }
 
-    fun onDescriptionChanged(description: String) = _uiState.update { it.copy(description = description) }
+    fun onDescriptionChanged(description: String) = _uiState.update {
+        it.copy(
+            description = description.cutTo(Limits.DESCRIPTION_LENGTH),
+            descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+        )
+    }
 
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
         it.copy(date = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.date))
@@ -149,7 +161,8 @@ class EditPersonDebtViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isLoading || state.isSaving || state.isSaved) return
 
-        val person = state.person.trim()
+        val person = state.person.trim().cutTo(Limits.NAME_LENGTH)
+        val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         val personError = if (person.isEmpty()) uiText(R.string.error_person_required) else null
         val id = debtId
         if (id != null) {
@@ -157,17 +170,18 @@ class EditPersonDebtViewModel @Inject constructor(
                 _uiState.update { it.copy(personError = personError) }
                 return
             }
-            write { personDebtUseCase.edit(id, person, state.description.trim(), state.dueDate) }
+            write { personDebtUseCase.edit(id, person, description, state.dueDate) }
             return
         }
 
-        val amount = MoneyParser.parse(state.amount)
+        val decimals = state.unit?.decimals ?: CurrencyDecimals.DEFAULT
+        val amount = MoneyParser.parsePlain(state.amount, decimals)
         val currency = state.wallet?.currency ?: state.currencyCode
         if (personError != null || amount !is MoneyParser.Result.Ok || currency == null) {
             _uiState.update {
                 it.copy(
                     personError = personError,
-                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText(),
+                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals),
                     currencyError = if (currency == null) uiText(R.string.error_currency_required) else null
                 )
             }
@@ -179,7 +193,7 @@ class EditPersonDebtViewModel @Inject constructor(
             direction = state.direction,
             amount = amount.value,
             currency = currency,
-            description = state.description.trim(),
+            description = description,
             date = state.date,
             dueDate = state.dueDate
         )
@@ -216,6 +230,7 @@ data class EditPersonDebtUiState(
     val personError: UiText? = null,
     val amountError: UiText? = null,
     val currencyError: UiText? = null,
+    val descriptionError: UiText? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
@@ -224,5 +239,7 @@ data class EditPersonDebtUiState(
 ) {
     val wallet: Wallet? get() = wallets.firstOrNull { it.id == walletId }
     val currency: Currency? get() = currencies.firstOrNull { it.code == currencyCode }
-    val currencySymbol: String get() = wallet?.currencySymbol ?: currency?.symbol.orEmpty()
+
+    /** How the amount is written; null while no currency is chosen. */
+    val unit: MoneyUnit? get() = wallet?.unit ?: currency?.unit
 }

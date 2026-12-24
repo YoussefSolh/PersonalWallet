@@ -42,7 +42,7 @@ class TransactionWithCategoryTest {
     )
 
     private fun row(transaction: Transaction, walletId: String = "wallet1", symbol: String = "$") =
-        TransactionWithCategory(transaction, category = null, currentWalletId = walletId, currencySymbol = symbol)
+        TransactionWithCategory(transaction, category = null, currentWalletId = walletId, unit = MoneyUnit(symbol))
 
     @Test
     fun `an expense leaves the wallet`() {

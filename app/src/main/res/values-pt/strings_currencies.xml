@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Digite apenas um número, como %1$s.</string>
+    <string name="error_amount_too_many_decimals">Há casas decimais demais. Escreva assim: %1$s.</string>
+    <string name="error_amount_whole_only">Os valores nesta moeda não têm casas decimais. Escreva assim: %1$s.</string>
+    <string name="error_amount_unclear">Isto pode ser lido de duas formas. Escreva assim: %1$s.</string>
+    <string name="without_rate_note">Não incluído por falta de taxa de câmbio: %1$s</string>
+    <string name="error_transfer_no_rate">Não há taxa de câmbio entre estas moedas. Use “Transferir dinheiro” para digitar o valor que chegou ou defina uma taxa em Ajustes.</string>
+    <string name="widget_total_without">Total sem %1$s</string>
+</resources>
