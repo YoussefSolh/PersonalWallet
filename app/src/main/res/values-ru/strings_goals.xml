@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Цели накоплений</string>
-    <string name="goals_show_all">Все цели накоплений</string>
     <string name="goals_put_aside">Отложено</string>
     <string name="goals_empty_title">Целей накоплений пока нет</string>
     <string name="goals_empty_message">Откладывайте деньги на отпуск, новый телефон или на чёрный день. Они входят в общий баланс, но хранятся отдельно от повседневных кошельков.</string>

@@ -24,7 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,8 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,7 +51,6 @@ import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
@@ -157,16 +153,7 @@ private fun <T> Part(
     line: @Composable (T) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val name = stringResource(title)
-        val showAll = stringResource(R.string.cd_planning_show_all, name)
-        Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            SectionHeading(text = name, modifier = Modifier.weight(1f))
-            if (onShowAll != null) {
-                TextButton(onClick = onShowAll, modifier = Modifier.semantics { contentDescription = showAll }) {
-                    Text(stringResource(R.string.planning_show_all))
-                }
-            }
-        }
+        PartHeading(stringResource(title), onShowAll)
         Card(modifier = Modifier.fillMaxWidth()) {
             when {
                 part.isLoading -> CircularProgressIndicator(

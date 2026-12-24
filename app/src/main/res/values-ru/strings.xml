@@ -242,7 +242,7 @@
     <string name="transaction_load_failed">Не удалось загрузить операцию.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Перевод</string>
+    <string name="transfer_title">Перевести деньги</string>
     <string name="transfer_from_label">Из кошелька</string>
     <string name="transfer_to_label">В кошелёк</string>
     <string name="transfer_received_label">Полученная сумма</string>
