@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetUpcomingUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -89,7 +90,8 @@ class HomeViewModelTest {
     private fun home(
         vararg notices: HomeNoticeSource,
         wallets: WalletRepository = store.walletRepository,
-        background: CoroutineDispatcher = dispatcher
+        background: CoroutineDispatcher = dispatcher,
+        firstContent: FirstContent = FirstContent()
     ) = HomeViewModel(
         GetAllWalletsUseCase(wallets),
         store.currencyRepository,
@@ -98,7 +100,8 @@ class HomeViewModelTest {
         getTightBudgets,
         getUpcoming,
         notices.toSet(),
-        background
+        background,
+        firstContent
     ).apply { now = { this@HomeViewModelTest.now } }
 
     /** What Home shows once it has been opened. */

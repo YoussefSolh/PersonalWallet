@@ -38,6 +38,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import java.io.File
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -108,7 +110,8 @@ class MeasureActivity : AppCompatActivity() {
         private val places = Places(this@MeasureActivity, data)
 
         suspend fun all() {
-            measure("Opening the database, already open") { withContext(Dispatchers.IO) { database.get().openHelper.writableDatabase } }
+            openAnother("a key", "x'${"1".repeat(64)}'".toByteArray())
+            openAnother("a password, as in old versions of the app", ByteArray(32) { 1 })
             places.all.forEach { place -> measure(place.name) { places.visit(place) } }
             measure("Adding an entry and deleting it again") { addAndDelete() }
             measure("Widget") { widget.load() }
@@ -130,6 +133,18 @@ class MeasureActivity : AppCompatActivity() {
             measure("Restore: writing the data", times = 1) { backups.restoreBackup(backup).getOrThrow() }
             measure("Restore: undoing it", times = 1) { backups.undoRestore().getOrThrow() }
             importAndUndo()
+        }
+
+        private suspend fun openAnother(kind: String, secret: ByteArray) {
+            val name = "measured_${secret.size}"
+            measure("Opening a database with $kind") {
+                withContext(Dispatchers.IO) {
+                    val database = WalletDatabase.buildDatabase(this@MeasureActivity, SupportOpenHelperFactory(secret.copyOf()), name)
+                    database.openHelper.writableDatabase
+                    database.close()
+                }
+            }
+            deleteDatabase(name)
         }
 
         private suspend fun addAndDelete() {
@@ -164,6 +179,12 @@ class MeasureActivity : AppCompatActivity() {
 
         /** Once to warm up, and then [times] times. */
         private suspend fun measure(name: String, times: Int = rounds, block: suspend () -> Unit) {
+            Log.i(TAG, "begins: $name")
+            // Something that never comes should be told with its name, and not end with the patience of the script
+            withTimeoutOrNull(LONGEST_MS) { measureInTime(name, times, block) } ?: error("$name takes too long")
+        }
+
+        private suspend fun measureInTime(name: String, times: Int, block: suspend () -> Unit) {
             if (times > 1) block()
             val main = MainThread()
             val took = List(times) {
@@ -195,5 +216,6 @@ class MeasureActivity : AppCompatActivity() {
     private companion object {
         const val TAG = "Measured"
         const val PAUSE_MS = 150L
+        const val LONGEST_MS = 180_000L
     }
 }

@@ -1,0 +1,11 @@
+testDebugUnitTest
+--tests
+*.speed.*
+--tests
+*.domain.usecase.*
+--tests
+*StartupViewModelTest
+--tests
+*AppShortcutsTest
+--continue
+-i
