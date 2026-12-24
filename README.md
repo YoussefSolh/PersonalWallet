@@ -59,6 +59,15 @@ on Android 7 (API 24) and later.
 python3 scripts/check_hardcoded_text.py  # text for people belongs in the string resources
 ```
 
+**How quick it is** after ten years of use, with 20,000 transactions, shows a build that fills itself with
+them. It replaces the app on the connected phone or emulator and deletes its data:
+
+```bash
+./gradlew :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
+python3 scripts/measure.py app/build/outputs/apk/benchmarkRelease/app-benchmarkRelease.apk \
+  baselineprofile/build/outputs/apk/benchmarkRelease/baselineprofile-benchmarkRelease.apk
+```
+
 **Pictures of the screens.** The unit tests draw the main screens in light and dark and compare
 them with the images in `app/src/test/screenshots`. When you change a screen on purpose, look at
 the new image in `app/build/outputs/roborazzi` (or in the `screenshots` artifact of the CI run) and
@@ -81,7 +90,9 @@ app/src/main/java/com/youssefsolh/personalwallet/
   presentation/  screens, view models, navigation, app lock
   widget/        the home-screen widget
   di/            Hilt modules
+app/src/testShared/  the data of ten years, for tests and for measuring
 app/schemas/     the layout of each database version
+baselineprofile/ measures the app from outside and makes its baseline profile
 scripts/         checks that CI runs
 docs/            roadmap, decisions, privacy policy, how to release
 ```

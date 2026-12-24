@@ -61,6 +61,9 @@ What each version means for the people who use the app. The form follows
   Planning tab. When the phone is turned, the tabs are at the side.
 - Debts with people are kept apart from transfers between your own wallets.
 - Screens change faster.
+- The app stays quick after years of use. With 20,000 transactions, Home, a wallet with few entries
+  and a report of several years open many times as fast, and nothing stands still meanwhile.
+- The app opens faster, and the download is smaller.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
@@ -86,6 +89,8 @@ What each version means for the people who use the app. The form follows
 
 ### Fixed
 
+- On a phone set to a language that the app doesn't speak, it uses the next of your languages that it
+  knows. It used to be English.
 - Backups made with the first version of the app get their currencies and starting balances.
 - Settling a debt with a wallet that was deleted names the amount that really comes back.
 
