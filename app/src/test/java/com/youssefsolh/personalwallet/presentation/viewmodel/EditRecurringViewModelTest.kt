@@ -181,6 +181,19 @@ class EditRecurringViewModelTest {
     }
 
     @Test
+    fun `a rule that is brought back goes on after what was added while the form was open`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returnsMany listOf(rent, rent.copy(nextIndex = 3))
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.delete()
+        advanceUntilIdle()
+
+        assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
+
+        coVerify(exactly = 1) { repository.insert(match { it.nextIndex == 3 }) }
+    }
+
+    @Test
     fun `a rule can be deleted, and brought back as it was`() = runTest(testDispatcher) {
         viewModel.start("r1")
         advanceUntilIdle()

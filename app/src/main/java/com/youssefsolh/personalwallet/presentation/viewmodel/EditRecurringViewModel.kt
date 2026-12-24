@@ -338,13 +338,15 @@ class EditRecurringViewModel @Inject constructor(
         if (state.isSaving || state.isDone) return
         _uiState.update { it.copy(isSaving = true) }
         write(R.string.recurring_delete_failed) {
+            // As it is by now: the app may have added a transaction for it while this was open
+            val latest = recurringRepository.getById(rule.id) ?: rule
             recurringRepository.delete(rule.id)
             savedEntries.announce(
                 uiText(
                     R.string.deleted_notice,
                     ruleName(rule, state.categories.find { it.id == rule.categoryId }, state.wallets.find { it.id == rule.toWalletId })
                 ),
-                Undo { resultOf { recurringRepository.insert(rule) }.isSuccess }
+                Undo { resultOf { recurringRepository.insert(latest) }.isSuccess }
             )
         }
     }
