@@ -1,157 +1,276 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.material3.CardDefaults
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
+import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
+import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
+import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** What the debts screen can ask for. */
+class DebtListActions(
+    val onSettle: (debtId: String) -> Unit = {},
+    val onRetry: () -> Unit = {},
+    val onMessageShown: () -> Unit = {}
+)
+
 @Composable
 fun DebtListScreen(
-    onNavigateBack: () -> Unit,
-    viewModel: DebtViewModel = hiltViewModel()
+    onAddDebt: () -> Unit,
+    onOpenDebt: (debtId: String) -> Unit,
+    viewModel: DebtViewModel = hiltViewModel(),
+    peopleViewModel: PersonDebtsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var selectedDebt by remember { mutableStateOf<Transaction?>(null) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val people by peopleViewModel.uiState.collectAsStateWithLifecycle()
+    val actions = remember(viewModel, peopleViewModel) {
+        DebtListActions(
+            onSettle = viewModel::settle,
+            onRetry = {
+                viewModel.retry()
+                peopleViewModel.retry()
+            },
+            onMessageShown = viewModel::clearMessage
+        )
+    }
+    DebtListContent(state = state, people = people, actions = actions, onAddDebt = onAddDebt, onOpenDebt = onOpenDebt)
+}
+
+/** The debts screen, drawn from state alone so it can be previewed and screenshot-tested. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DebtListContent(
+    state: DebtUiState,
+    people: PersonDebtsUiState,
+    actions: DebtListActions,
+    onAddDebt: () -> Unit,
+    onOpenDebt: (debtId: String) -> Unit
+) {
+    val loadError = state.loadError ?: people.loadError
+    var showSettled by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+
+    // The debt waiting for a yes or no. Kept by id, so it survives a rotation
+    var confirmingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Active Debts") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+            TopAppBar(title = { Text(stringResource(R.string.debts_title)) })
+        },
+        floatingActionButton = { AddButton(label = stringResource(R.string.debt_add), onClick = onAddDebt) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        when {
+            loadError == null && (state.isLoading || people.isLoading) -> LoadingState(Modifier.padding(padding))
+
+            loadError != null -> ErrorState(
+                message = loadError.asString(),
+                modifier = Modifier.padding(padding),
+                onRetry = actions.onRetry
+            )
+
+            state.debts.isEmpty() && people.open.isEmpty() && people.settled.isEmpty() -> EmptyState(
+                icon = Icons.Default.Handshake,
+                title = stringResource(R.string.debts_empty_title),
+                message = stringResource(R.string.debts_empty_message),
+                modifier = Modifier.padding(padding)
+            )
+
+            else -> LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (people.open.isNotEmpty()) {
+                    item(key = "totals") { DebtTotals(people) }
+                    items(people.open, key = { it.item.debt.id }) { row ->
+                        PersonDebtCard(row, onClick = { onOpenDebt(row.item.debt.id) })
                     }
                 }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
-            // Messages
-            uiState.errorMessage?.let { error ->
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp)
-                ) {
-                    Text(
-                        text = error,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
-
-            uiState.successMessage?.let { success ->
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp)
-                ) {
-                    Text(
-                        text = success,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-
-            // Loading
-            if (uiState.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            // Empty state
-            else if (uiState.debts.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "No active debts",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = "All your debts are settled!",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (state.debts.isNotEmpty()) {
+                    item(key = "count") {
+                        SectionHeading(
+                            text = pluralStringResource(R.plurals.debts_open_count, state.debts.size, state.debts.size),
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     }
                 }
-            }
-
-            // Debts list
-            else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(uiState.debts) { debt ->
-                        DebtCard(
-                            debt = debt,
-                            onSettle = { selectedDebt = debt }
-                        )
+                items(state.debts, key = { it.debt.id }) { row ->
+                    DebtCard(
+                        row = row,
+                        // One settlement at a time
+                        settleEnabled = state.settlingId == null,
+                        onSettle = { confirmingId = row.debt.id }
+                    )
+                }
+                if (people.settled.isNotEmpty()) {
+                    item(key = "settled") {
+                        TextButton(onClick = { showSettled = !showSettled }, modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                if (showSettled) {
+                                    stringResource(R.string.debts_hide_settled)
+                                } else {
+                                    pluralStringResource(
+                                        R.plurals.debts_show_settled, people.settled.size, people.settled.size
+                                    )
+                                }
+                            )
+                        }
+                    }
+                    if (showSettled) {
+                        items(people.settled, key = { it.item.debt.id }) { row ->
+                            PersonDebtCard(row, onClick = { onOpenDebt(row.item.debt.id) })
+                        }
                     }
                 }
             }
+        }
+    }
 
-            // Settle confirmation dialog
-            if (selectedDebt != null) {
-                AlertDialog(
-                    onDismissRequest = { selectedDebt = null },
-                    title = { Text("Settle Debt") },
-                    text = {
-                        Text("Are you sure you want to settle this debt of $${selectedDebt!!.amount}? This will create a reverse transaction.")
-                    },
-                    confirmButton = {
-                        Button(
-                            onClick = {
-                                viewModel.settleDebt(selectedDebt!!)
-                                selectedDebt = null
-                            }
-                        ) {
-                            Text("Settle")
+    // Looked up in the current list: a debt settled meanwhile takes its question with it
+    val confirming = state.debts.firstOrNull { it.debt.id == confirmingId }
+    if (confirming != null) {
+        SettleDialog(
+            row = confirming,
+            onConfirm = {
+                confirmingId = null
+                actions.onSettle(confirming.debt.id)
+            },
+            onDismiss = { confirmingId = null }
+        )
+    }
+}
+
+/** Both sides next to each other, in the default currency. */
+@Composable
+private fun DebtTotals(people: PersonDebtsUiState) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            listOf(
+                R.string.debts_total_owed_to_you to people.owedToUser,
+                R.string.debts_total_you_owe to people.owedByUser
+            ).forEach { (label, amount) ->
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics(mergeDescendants = true) { }
+                ) {
+                    Text(text = stringResource(label), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = formatMoney(amount, people.totalsSymbol),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonDebtCard(row: PersonDebtRow, onClick: () -> Unit) {
+    val debt = row.item.debt
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = debt.person,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (debt.description.isNotEmpty()) {
+                    Text(
+                        text = debt.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                DueText(row)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = formatMoney(if (row.item.isSettled) debt.amount else row.item.remaining, row.currencySymbol),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(
+                        when {
+                            row.item.isSettled -> R.string.debt_settled
+                            debt.direction == DebtDirection.LENT -> R.string.debt_owes_you
+                            else -> R.string.debt_you_owe
                         }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { selectedDebt = null }) {
-                            Text("Cancel")
-                        }
-                    }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -159,54 +278,101 @@ fun DebtListScreen(
 }
 
 @Composable
-fun DebtCard(
-    debt: Transaction,
-    onSettle: () -> Unit
-) {
-    val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-    val date = dateFormat.format(Date(debt.timestamp))
+private fun DebtCard(row: DebtRow, settleEnabled: Boolean, onSettle: () -> Unit) {
+    val debt = row.debt
+    val deletedWallet = stringResource(R.string.wallet_deleted_name)
+    val title = debt.userDescription.ifEmpty { stringResource(R.string.debts_untitled) }
+    val settleDescription = stringResource(R.string.cd_debts_settle, title)
 
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = debt.description,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp
-                )
-                Text(
-                    text = date,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-                Text(
-                    text = com.youssefsolh.personalwallet.domain.model.Wallet.formatAmountWithCurrency(
-                        debt.amount,
-                        "$"  // TODO: Use default currency symbol
-                    ),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Read out as one item, before the button that acts on it
+                    .semantics(mergeDescendants = true) { },
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.debts_route,
+                            row.fromWallet?.name ?: deletedWallet,
+                            row.toWallet?.name ?: deletedWallet
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = formatDate(debt.timestamp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = formatMoney(debt.amount, row.fromWallet?.currencySymbol.orEmpty()),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    if (row.isCrossCurrency) {
+                        // The other wallet's currency: this is the amount that goes back
+                        Text(
+                            text = stringResource(
+                                R.string.debts_received,
+                                formatMoney(row.amountToReturn, row.toWallet?.currencySymbol.orEmpty())
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
-
-            IconButton(onClick = onSettle) {
-                Icon(
-                    Icons.Default.CheckCircle,
-                    contentDescription = "Settle",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            FilledTonalButton(
+                onClick = onSettle,
+                enabled = settleEnabled,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    // Every card has this button: say which debt it settles
+                    .semantics { contentDescription = settleDescription }
+            ) {
+                Text(stringResource(R.string.debts_settle))
             }
         }
     }
+}
+
+@Composable
+private fun SettleDialog(row: DebtRow, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val deletedWallet = stringResource(R.string.wallet_deleted_name)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.debts_settle_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.debts_settle_message,
+                    formatMoney(row.amountToReturn, row.toWallet?.currencySymbol.orEmpty()),
+                    row.toWallet?.name ?: deletedWallet,
+                    row.fromWallet?.name ?: deletedWallet
+                )
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.debts_settle)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        }
+    )
 }

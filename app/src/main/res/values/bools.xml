@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whether large numbers are counted in ten thousands (万) rather than thousands -->
+    <bool name="chart_counts_in_ten_thousands">false</bool>
+</resources>

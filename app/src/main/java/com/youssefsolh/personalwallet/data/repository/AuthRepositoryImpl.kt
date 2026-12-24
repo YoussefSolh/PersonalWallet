@@ -1,20 +1,31 @@
 package com.youssefsolh.personalwallet.data.repository
 
 import android.util.Log
+import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.remote.auth.AuthService
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import java.util.UUID
 
+/**
+ * The single source of truth for who the current user is. View models and
+ * [com.youssefsolh.personalwallet.data.local.CurrentUserProvider] both read it from here.
+ */
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val userPreferences: UserPreferences
 ) : AuthRepository {
 
     companion object {
@@ -22,107 +33,99 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     private val _currentUser = MutableStateFlow<User?>(null)
+    private val restoreMutex = Mutex()
+    private var restored = false
 
-    init {
-        // Check if user is already signed in
-        try {
-            authService.getCurrentGoogleAccount()?.let { account ->
-                val user = authService.accountToUser(account)
-                _currentUser.value = user
-                Log.d(TAG, "User already signed in: ${account.email}")
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error checking existing sign-in", e)
+    override suspend fun restoreSession(): User? = restoreMutex.withLock {
+        _currentUser.value?.let { return it }
+        if (restored) return null
+
+        val mode = userPreferences.getSessionMode()
+        val account = authService.getCurrentGoogleAccount()
+        val user = when {
+            // Older installs did not store a mode; a cached Google account means they were signed in.
+            account != null && (mode == null || mode == UserPreferences.SESSION_GOOGLE) -> authService.accountToUser(account)
+            mode == UserPreferences.SESSION_GUEST -> guestUser()
+            else -> null
         }
+        _currentUser.value = user
+        // Only now: after a failed read the next caller has to try again, not be told "signed out"
+        restored = true
+        user
     }
 
-    override suspend fun signInWithGoogle(idToken: String): Result<User> {
+    override suspend fun completeGoogleSignIn(): Result<User> {
         return try {
-            Log.d(TAG, "Attempting Google Sign-In with ID token")
-
-            // Check if Google Sign-In is configured
-            if (!authService.isGoogleSignInConfigured()) {
-                val errorMsg = "Google Sign-In not configured. Please add your Web Client ID to strings.xml"
-                Log.e(TAG, errorMsg)
-                return Result.failure(Exception(errorMsg))
+            val account = authService.getCurrentGoogleAccount()
+                ?: return Result.failure(
+                    DomainException(
+                        DomainError.SIGN_IN_INCOMPLETE,
+                        "Google sign-in did not return an account. Please try again."
+                    )
+                )
+            val user = authService.accountToUser(account)
+            if (user.id.isBlank()) {
+                return Result.failure(DomainException(DomainError.SIGN_IN_INCOMPLETE, "Google account has no id"))
             }
-
-            // Verify the ID token and get account
-            val account = authService.verifyIdToken(idToken)
-
-            if (account != null && account.idToken != null) {
-                // Token is valid, convert to user and save
-                val user = authService.accountToUser(account)
-                _currentUser.value = user
-                Log.d(TAG, "Successfully signed in: ${user.email}")
-                Result.success(user)
-            } else {
-                // Try to get current account as fallback
-                val fallbackAccount = authService.getCurrentGoogleAccount()
-                if (fallbackAccount != null) {
-                    val user = authService.accountToUser(fallbackAccount)
-                    _currentUser.value = user
-                    Log.d(TAG, "Signed in using fallback account: ${user.email}")
-                    Result.success(user)
-                } else {
-                    val errorMsg = "Failed to get Google account. Please try signing in again."
-                    Log.e(TAG, errorMsg)
-                    Result.failure(Exception(errorMsg))
-                }
-            }
+            userPreferences.setSessionMode(UserPreferences.SESSION_GOOGLE)
+            _currentUser.value = user
+            restored = true
+            Result.success(user)
         } catch (e: Exception) {
-            Log.e(TAG, "Error during Google Sign-In", e)
+            Log.e(TAG, "Error completing Google sign-in", e)
             Result.failure(e)
         }
     }
 
     override suspend fun signInAsGuest(): Result<User> {
         return try {
-            Log.d(TAG, "Signing in as guest")
-
-            val guestUser = User(
-                id = "guest_${UUID.randomUUID()}",
-                email = "guest@personalwallet.com",
-                displayName = "Guest User",
-                photoUrl = null,
-                isGuest = true
-            )
-            _currentUser.value = guestUser
-            Log.d(TAG, "Guest sign-in successful")
-            Result.success(guestUser)
+            val user = guestUser()
+            userPreferences.setSessionMode(UserPreferences.SESSION_GUEST)
+            _currentUser.value = user
+            restored = true
+            Result.success(user)
         } catch (e: Exception) {
             Log.e(TAG, "Error during guest sign-in", e)
             Result.failure(e)
         }
     }
 
+    /**
+     * Ends the session on this device. That always works, so it is a success even when
+     * Google could not be told; the stored mode keeps the cached Google account from
+     * being signed in again at the next start.
+     */
     override suspend fun signOut(): Result<Unit> {
-        return try {
-            Log.d(TAG, "Signing out user: ${_currentUser.value?.email}")
-
-            val wasGuest = _currentUser.value?.isGuest ?: false
-
-            // Only sign out from Google if not a guest
-            if (!wasGuest) {
-                authService.signOut()
-            }
-
-            _currentUser.value = null
-            Log.d(TAG, "Sign out successful")
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error during sign out", e)
-            // Even if sign out fails, clear local state
-            _currentUser.value = null
-            Result.failure(e)
+        val wasGuest = _currentUser.value?.isGuest ?: true
+        try {
+            userPreferences.setSessionMode(UserPreferences.SESSION_SIGNED_OUT)
+        } catch (e: IOException) {
+            Log.e(TAG, "Signing out could not be saved", e)
+            return Result.failure(e)
         }
+        try {
+            if (!wasGuest) authService.signOut()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Google sign-out failed; signed out on this device only", e)
+        } finally {
+            _currentUser.value = null
+        }
+        return Result.success(Unit)
     }
 
-    override fun getCurrentUser(): Flow<User?> {
-        return _currentUser.asStateFlow()
-    }
+    override suspend fun getDeviceGuestId(): String = userPreferences.getOrCreateGuestUserId()
 
-    override fun isUserSignedIn(): Flow<Boolean> {
-        return _currentUser.map { it != null }
-    }
+    override fun getCurrentUser(): Flow<User?> = _currentUser.asStateFlow()
+
+    override fun isUserSignedIn(): Flow<Boolean> = _currentUser.map { it != null }
+
+    private suspend fun guestUser() = User(
+        id = userPreferences.getOrCreateGuestUserId(),
+        email = "",
+        displayName = null,
+        photoUrl = null,
+        isGuest = true
+    )
 }

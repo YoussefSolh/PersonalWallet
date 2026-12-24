@@ -1,0 +1,710 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المحفظة الشخصية</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_reports">التقارير</string>
+    <string name="nav_debts">الديون</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Actions used on more than one screen -->
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_ok">حسنًا</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_done">تم</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_undo">تراجع</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_more">خيارات أخرى</string>
+
+    <!-- Loading, empty and error states -->
+    <string name="state_loading">جارٍ التحميل</string>
+    <string name="state_error_title">حدث خطأ ما</string>
+
+    <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
+    <string name="error_generic">حدث خطأ ما. حاول مرة أخرى.</string>
+    <string name="error_network">لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="error_drive_permission">يحتاج Google Drive إلى إذنك. اسمح بالوصول من الإعدادات، ثم النسخ الاحتياطي والاستعادة، وحاول مرة أخرى.</string>
+    <string name="error_drive">لم يستجب Google Drive كما هو متوقع. حاول مرة أخرى بعد قليل.</string>
+    <string name="error_wallet_not_found">هذه المحفظة لم تعد موجودة.</string>
+    <string name="error_transaction_not_found">هذه المعاملة لم تعد موجودة.</string>
+    <string name="error_category_not_found">هذه الفئة لم تعد موجودة.</string>
+    <string name="error_currency_not_found">هذه العملة لم تعد موجودة.</string>
+    <string name="error_currency_exists">توجد عملة بهذا الرمز بالفعل.</string>
+    <string name="error_wallet_currency_locked">لا يمكن تغيير العملة لأن هذه المحفظة تحتوي على معاملات.</string>
+    <string name="error_debt_settled_delete">تمت تسوية هذا الدين. احذف التسوية أولًا.</string>
+    <string name="error_debt_settled_edit">تمت تسوية هذا الدين. احذف التسوية قبل تغيير المبلغ أو النوع أو المحافظ.</string>
+    <string name="error_settlement_edit">هذا التحويل يسوّي دينًا. احذفه وسوِّ الدين من جديد بدلًا من تغيير المبلغ أو النوع أو المحافظ.</string>
+    <string name="error_currency_in_use">ما زالت هذه العملة مستخدمة في محفظة أو ميزانية أو دين، لذلك لا يمكن حذفها.</string>
+    <string name="error_currency_not_deletable">لا يمكن حذف هذه العملة.</string>
+    <string name="error_currency_no_rate">لا يوجد سعر صرف لهذه العملة.</string>
+    <string name="error_not_signed_in">لم تسجّل الدخول.</string>
+    <string name="error_google_account_required">سجّل الدخول بحساب Google لاستخدام هذه الميزة.</string>
+    <string name="error_sign_in_incomplete">لم يكتمل تسجيل الدخول عبر Google. حاول مرة أخرى.</string>
+    <string name="error_not_a_backup_file">هذا الملف ليس نسخة احتياطية من المحفظة الشخصية.</string>
+    <string name="error_nothing_to_undo">لم تعد البيانات السابقة للاستعادة محفوظة.</string>
+    <string name="error_undo_not_possible">لم يعد التراجع ممكنًا لأن الدين تغيّر.</string>
+    <string name="error_backup_newer_version">أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق. حدّث التطبيق لاستعادتها.</string>
+
+    <!-- Transaction types -->
+    <string name="type_income">دخل</string>
+    <string name="type_expense">مصروف</string>
+    <string name="type_transfer">تحويل</string>
+
+    <!-- Startup and app lock -->
+    <string name="startup_failed_title">تعذّر على المحفظة الشخصية فتح بياناتها</string>
+    <string name="startup_failed_message">أغلق التطبيق وافتحه من جديد. إذا تكرر ذلك، فبياناتك ما زالت على هذا الجهاز، ويمكنك استرجاعها بإعادة تثبيت التطبيق ثم استعادة نسخة احتياطية من Google Drive.</string>
+    <string name="recovery_title">تعذّر فتح بيانات المحفظة</string>
+    <string name="recovery_message">تعذّر فك تشفير بيانات محفظتك المحفوظة على هذا الجهاز، لذلك بدأ التطبيق بمحفظة فارغة. احتُفظ بالبيانات القديمة ولم تُحذف. إذا كانت لديك نسخة احتياطية على Google Drive، فاستعدها من الإعدادات.</string>
+    <string name="lock_title">المحفظة الشخصية مقفلة</string>
+    <string name="lock_unlock">فتح القفل</string>
+    <string name="lock_unavailable">يستخدم قفل التطبيق قفل شاشة هذا الجهاز، ولم يعد هناك قفل معدّ. أعدّ رمز PIN أو نقشًا أو كلمة مرور أو بصمة لفتح التطبيق.</string>
+    <string name="lock_open_settings">فتح إعدادات الأمان</string>
+    <string name="lock_prompt_title">فتح قفل المحفظة الشخصية</string>
+
+    <!-- Home -->
+    <string name="dashboard_welcome">مرحبًا، %1$s</string>
+    <string name="dashboard_guest_name">ضيف</string>
+    <string name="dashboard_total_balance">إجمالي الرصيد</string>
+    <string name="dashboard_total_balance_in">بعملة %1$s حسب الأسعار الحالية</string>
+    <string name="dashboard_wallets">المحافظ</string>
+    <string name="dashboard_add_wallet">إضافة محفظة</string>
+    <string name="dashboard_empty_title">لا توجد محافظ بعد</string>
+    <string name="dashboard_empty_message">أنشئ محفظتك الأولى لتبدأ بمتابعة أموالك.</string>
+    <string name="dashboard_load_failed">تعذّر تحميل محافظك.</string>
+    <string name="wallet_row_description">%1$s، %2$s، الرصيد %3$s</string>
+
+    <!-- Categories of transactions that belong to a debt with a person -->
+    <string name="category_debt_lent">مال أقرضته</string>
+    <string name="category_debt_borrowed">مال اقترضته</string>
+    <string name="category_debt_repaid_to_me">دين سُدّد لك</string>
+    <string name="category_debt_repaid_by_me">دين سدّدته</string>
+
+    <!-- Built-in categories. Custom categories keep the name the user typed. -->
+    <string name="category_unknown">بلا فئة</string>
+    <string name="category_transfer">تحويل</string>
+    <string name="category_settlement">تسوية دين</string>
+    <string name="category_adjustment">تعديل الرصيد</string>
+    <string name="category_income_salary">راتب</string>
+    <string name="category_income_freelance">عمل حر</string>
+    <string name="category_income_investment">استثمار</string>
+    <string name="category_income_gift">هدية</string>
+    <string name="category_income_bonus">مكافأة</string>
+    <string name="category_income_rental">دخل الإيجار</string>
+    <string name="category_income_refund">استرداد</string>
+    <string name="category_income_other">دخل آخر</string>
+    <string name="category_expense_rent">الإيجار أو القرض العقاري</string>
+    <string name="category_expense_food">الطعام</string>
+    <string name="category_expense_groceries">البقالة</string>
+    <string name="category_expense_transport">المواصلات</string>
+    <string name="category_expense_utilities">الماء والكهرباء</string>
+    <string name="category_expense_entertainment">الترفيه</string>
+    <string name="category_expense_shopping">التسوق</string>
+    <string name="category_expense_health">الصحة والعلاج</string>
+    <string name="category_expense_education">التعليم</string>
+    <string name="category_expense_travel">السفر</string>
+    <string name="category_expense_bills">الفواتير</string>
+    <string name="category_expense_fitness">الرياضة واللياقة</string>
+    <string name="category_expense_pets">الحيوانات الأليفة</string>
+    <string name="category_expense_home">المنزل والحديقة</string>
+    <string name="category_expense_subscriptions">الاشتراكات</string>
+    <string name="category_expense_insurance">التأمين</string>
+    <string name="category_expense_personal_care">العناية الشخصية</string>
+    <string name="category_expense_clothing">الملابس</string>
+    <string name="category_expense_fuel">الوقود</string>
+    <string name="category_expense_internet">الإنترنت والهاتف</string>
+    <string name="category_expense_coffee">القهوة والوجبات الخفيفة</string>
+    <string name="category_expense_gifts">هدايا للآخرين</string>
+    <string name="category_expense_charity">الصدقات والتبرعات</string>
+    <string name="category_expense_car_maintenance">صيانة السيارة</string>
+    <string name="category_expense_restaurants">المطاعم والمقاهي</string>
+    <string name="category_expense_loans">القروض والديون</string>
+    <string name="category_expense_savings">المدخرات</string>
+    <string name="category_expense_children">الأطفال ورعايتهم</string>
+    <string name="category_expense_business">مصاريف العمل</string>
+    <string name="category_expense_parking">المواقف ورسوم الطرق</string>
+    <string name="category_expense_laundry">الغسيل والتنظيف</string>
+    <string name="category_expense_books">الكتب والوسائط</string>
+    <string name="category_expense_furniture">الأثاث والأجهزة</string>
+    <string name="category_expense_taxes">الضرائب</string>
+    <string name="category_expense_other">مصروف آخر</string>
+
+    <!-- Words used on several screens -->
+    <string name="action_search">بحث</string>
+    <string name="action_filter">تصفية</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_save_changes">حفظ التغييرات</string>
+    <string name="state_saving">جارٍ الحفظ</string>
+    <string name="filter_all">الكل</string>
+    <string name="wallet_select">اختر محفظة</string>
+    <string name="wallet_balance_value">الرصيد: %1$s</string>
+    <string name="currency_select">اختر عملة</string>
+    <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
+    <string name="currency_option">%1$s (%2$s) – %3$s</string>
+
+    <!-- Messages under an amount field -->
+    <string name="error_amount_required">أدخل مبلغًا.</string>
+    <string name="error_amount_invalid">أدخل رقمًا صحيحًا.</string>
+    <string name="error_amount_decimals">الحد الأقصى لعدد المنازل العشرية: %1$d.</string>
+    <string name="cd_amount_change_sign">التبديل بين الموجب والسالب</string>
+    <string name="error_amount_ambiguous">اكتب الآلاف بلا فاصلة، مثل %1$d.</string>
+    <string name="error_amount_not_positive">أدخل مبلغًا أكبر من صفر.</string>
+
+    <!-- Periods for filtering a list of transactions -->
+    <string name="period_all">كل الأوقات</string>
+    <string name="period_this_month">هذا الشهر</string>
+    <string name="period_last_30_days">آخر %1$d يومًا</string>
+    <string name="period_this_year">هذه السنة</string>
+
+    <!-- Add or edit a wallet -->
+    <string name="add_wallet_title">إضافة محفظة</string>
+    <string name="edit_wallet_title">تعديل المحفظة</string>
+    <string name="wallet_name_label">اسم المحفظة</string>
+    <string name="wallet_name_hint">مثال: نقد، حساب بنكي</string>
+    <string name="wallet_starting_balance_label">الرصيد الابتدائي</string>
+    <string name="wallet_current_balance_label">الرصيد الحالي</string>
+    <string name="wallet_balance_adjust_hint">يُسجَّل أي تغيير كتعديل للرصيد.</string>
+    <string name="wallet_currency_label">العملة</string>
+    <string name="wallet_currency_locked_hint">لا يمكن تغييرها لأن هذه المحفظة تحتوي على معاملات.</string>
+    <string name="add_wallet_submit">إنشاء المحفظة</string>
+    <string name="error_wallet_name_required">أدخل اسم المحفظة.</string>
+    <string name="error_wallet_name_short">الحد الأدنى لعدد الأحرف: %1$d.</string>
+    <string name="error_currency_required">اختر عملة.</string>
+    <string name="wallet_save_failed">تعذّر حفظ المحفظة.</string>
+    <string name="wallet_load_failed">تعذّر تحميل هذه المحفظة.</string>
+
+    <!-- One wallet and its transactions -->
+    <string name="wallet_title_fallback">المحفظة</string>
+    <string name="wallet_balance">الرصيد الحالي</string>
+    <string name="wallet_transactions">المعاملات</string>
+    <string name="wallet_add_transaction">إضافة معاملة</string>
+    <string name="wallet_search_hint">البحث في المعاملات</string>
+    <string name="cd_close_search">إغلاق البحث</string>
+    <string name="cd_clear_search">مسح البحث</string>
+    <plurals name="wallet_filters_active">
+        <item quantity="zero">التصفية، لا شيء مفعّل (%1$d)</item>
+        <item quantity="one">التصفية، %1$d مفعّلة</item>
+        <item quantity="two">التصفية، %1$d مفعّلتان</item>
+        <item quantity="few">التصفية، %1$d مفعّلة</item>
+        <item quantity="many">التصفية، %1$d مفعّلة</item>
+        <item quantity="other">التصفية، %1$d مفعّلة</item>
+    </plurals>
+    <string name="wallet_menu_transfer">تحويل أموال</string>
+    <string name="wallet_menu_edit">تعديل المحفظة</string>
+    <string name="wallet_menu_export">تصدير إلى CSV</string>
+    <string name="wallet_menu_delete">حذف المحفظة</string>
+    <string name="wallet_empty_title">لا توجد معاملات بعد</string>
+    <string name="wallet_empty_message">أضف أول دخل أو مصروف لتبدأ بمتابعة هذه المحفظة.</string>
+    <string name="wallet_no_results_title">لا توجد معاملات مطابقة</string>
+    <string name="wallet_no_results_message">جرّب بحثًا آخر أو غيّر التصفية.</string>
+    <string name="wallet_clear_filters">مسح البحث والتصفية</string>
+    <string name="wallet_delete_title">حذف المحفظة؟</string>
+    <string name="wallet_delete_message">ستُحذف «%1$s» مع دخلها ومصاريفها. أما التحويلات من المحافظ الأخرى وإليها فتبقى حتى تظل أرصدتها صحيحة.</string>
+    <string name="wallet_delete_failed">تعذّر حذف المحفظة.</string>
+    <string name="wallet_deleted_name">محفظة محذوفة</string>
+    <string name="wallet_filter_title">تصفية المعاملات</string>
+    <string name="wallet_filter_type">النوع</string>
+    <string name="wallet_filter_period">الفترة</string>
+    <string name="wallet_filter_category">الفئة</string>
+
+    <!-- A transaction in a list, and the dialog that opens when it is tapped -->
+    <string name="transaction_transfer_to">تحويل إلى %1$s</string>
+    <string name="transaction_transfer_from">تحويل من %1$s</string>
+    <string name="transaction_settlement_of">تسوية: %1$s</string>
+    <string name="transaction_debt_open">دين</string>
+    <string name="transaction_debt_settled">دين تمت تسويته</string>
+    <string name="transaction_delete_title">حذف المعاملة؟</string>
+    <string name="transaction_delete_message">سيُحدَّث رصيد المحفظة.</string>
+    <string name="transaction_deleted">حُذفت المعاملة</string>
+    <string name="transaction_undo_failed">تعذّرت إعادة المعاملة.</string>
+    <string name="transaction_delete_failed">تعذّر حذف المعاملة.</string>
+
+    <!-- Export to CSV -->
+    <string name="export_title">تصدير المعاملات</string>
+    <string name="export_message">يُنشئ ملف CSV بالمعاملات المعروضة يمكنك فتحه في برنامج جداول. النسخة المفصّلة تضيف الوقت والعملة ومعرّف المعاملة.</string>
+    <string name="export_basic">أساسي</string>
+    <string name="export_detailed">مفصّل</string>
+    <string name="export_nothing">لا توجد معاملات لتصديرها.</string>
+    <string name="export_failed">تعذّر إنشاء ملف التصدير.</string>
+    <string name="export_share_title">مشاركة ملف CSV</string>
+    <string name="export_share_subject">معاملات %1$s</string>
+
+    <!-- Add or edit a transaction -->
+    <string name="add_transaction_title">إضافة معاملة</string>
+    <string name="edit_transaction_title">تعديل المعاملة</string>
+    <string name="transaction_wallet">المحفظة: %1$s</string>
+    <string name="transaction_type_label">النوع</string>
+    <string name="transaction_amount_label">المبلغ</string>
+    <string name="transaction_category_label">الفئة</string>
+    <string name="transaction_category_select">اختر فئة</string>
+    <string name="transaction_category_dialog_title">اختر فئة</string>
+    <string name="transaction_category_add">إضافة فئة جديدة</string>
+    <string name="transaction_category_none">لا توجد فئات من هذا النوع بعد.</string>
+    <string name="transaction_destination_label">إلى محفظة</string>
+    <string name="transaction_no_other_wallets">أضف محفظة ثانية لإجراء التحويلات.</string>
+    <string name="transaction_description_label">الوصف</string>
+    <string name="transaction_description_optional_label">الوصف (اختياري)</string>
+    <string name="transaction_description_hint">مثال: مشتريات البقالة</string>
+    <string name="transaction_date_label">التاريخ</string>
+    <string name="add_transaction_submit">إضافة المعاملة</string>
+    <string name="error_category_required">اختر فئة.</string>
+    <string name="error_destination_required">اختر المحفظة التي تريد التحويل إليها.</string>
+    <string name="error_destination_same">اختر محفظة أخرى.</string>
+    <string name="error_description_required">أدخل وصفًا.</string>
+    <string name="transaction_save_failed">تعذّر حفظ المعاملة.</string>
+    <string name="transaction_load_failed">تعذّر تحميل المعاملة.</string>
+
+    <!-- Transfer between wallets -->
+    <string name="transfer_title">تحويل أموال</string>
+    <string name="transfer_from_label">من محفظة</string>
+    <string name="transfer_to_label">إلى محفظة</string>
+    <string name="transfer_received_label">المبلغ المستلم</string>
+    <string name="transfer_received_hint">محوّل بالسعر المحفوظ. غيّره إذا وصل مبلغ مختلف.</string>
+    <string name="transfer_received_rate">بالسعر المحفوظ: %1$s</string>
+    <string name="transfer_received_no_rate">لا يوجد سعر محفوظ بين هاتين العملتين. أدخل المبلغ الذي وصل.</string>
+    <string name="transfer_overdraw_warning">هذا أكثر مما في المحفظة (%1$s). سيصبح رصيدها أقل من الصفر.</string>
+    <string name="transfer_description_hint">مثال: ادخار شهري</string>
+    <string name="transfer_debt_title">تسجيله كدين</string>
+    <string name="transfer_debt_message">تابع هذا التحويل كدين تسوّيه لاحقًا.</string>
+    <string name="transfer_submit">تحويل</string>
+    <string name="transfer_need_two_wallets_title">تحتاج إلى محفظتين</string>
+    <string name="transfer_need_two_wallets_message">أضف محفظة أخرى لنقل الأموال بينهما.</string>
+    <string name="error_source_required">اختر المحفظة التي تريد التحويل منها.</string>
+    <string name="transfer_failed">تعذّر إجراء التحويل.</string>
+
+    <!-- Reports -->
+    <string name="reports_title">التقارير</string>
+    <string name="reports_period_week">أسبوع</string>
+    <string name="reports_period_month">شهر</string>
+    <string name="reports_period_year">سنة</string>
+    <string name="reports_period_custom">مخصص</string>
+    <string name="cd_reports_previous">الفترة السابقة</string>
+    <string name="cd_reports_next">الفترة التالية</string>
+    <string name="reports_net">الصافي</string>
+    <string name="reports_income">الدخل</string>
+    <string name="reports_expenses">المصاريف</string>
+    <!-- How income or spending changed since the period before. %1$s is a percentage. -->
+    <string name="reports_change_more">أكثر بنسبة %1$s</string>
+    <string name="reports_change_less">أقل بنسبة %1$s</string>
+    <string name="reports_change_same">كما في السابق</string>
+    <string name="reports_compared">مقارنةً بالفترة السابقة.</string>
+    <string name="reports_compared_partial">مقارنةً بالجزء نفسه من الفترة السابقة.</string>
+    <string name="reports_trend_title">الدخل والمصاريف</string>
+    <string name="reports_trend_by_day">حسب اليوم، بعملة %1$s</string>
+    <string name="reports_trend_by_week">حسب الأسبوع، بعملة %1$s</string>
+    <string name="reports_trend_by_month">حسب الشهر، بعملة %1$s</string>
+    <string name="reports_trend_by_year">حسب السنة، بعملة %1$s</string>
+    <string name="reports_trend_hint">اضغط على عمودين متجاورين لعرض مبالغهما.</string>
+    <string name="reports_trend_readout">%1$s: الدخل %2$s، المصاريف %3$s</string>
+    <string name="reports_trend_chart_description">رسم بأعمدة يقارن الدخل والمصاريف خلال الفترة. عرض الجدول يسرد المبالغ.</string>
+    <string name="cd_reports_show_table">عرض كجدول</string>
+    <string name="cd_reports_show_chart">عرض كرسم بياني</string>
+    <string name="reports_table_period">الفترة</string>
+    <string name="reports_categories_title">الإنفاق حسب الفئة</string>
+    <string name="reports_categories_empty">لا إنفاق في هذه الفترة.</string>
+    <plurals name="reports_category_detail">
+        <item quantity="zero">%1$s من الإنفاق · %2$d معاملة</item>
+        <item quantity="one">%1$s من الإنفاق · معاملة واحدة (%2$d)</item>
+        <item quantity="two">%1$s من الإنفاق · معاملتان (%2$d)</item>
+        <item quantity="few">%1$s من الإنفاق · %2$d معاملات</item>
+        <item quantity="many">%1$s من الإنفاق · %2$d معاملة</item>
+        <item quantity="other">%1$s من الإنفاق · %2$d معاملة</item>
+    </plurals>
+    <string name="reports_empty_title">لا شيء في هذه الفترة</string>
+    <string name="reports_empty_message">سيظهر هنا الدخل والمصاريف المؤرخة في هذه الفترة.</string>
+    <string name="reports_converted_note">المبالغ بالعملات الأخرى محوّلة إلى %1$s بأسعار صرف اليوم.</string>
+    <string name="reports_load_failed">تعذّر تحميل التقرير.</string>
+    <string name="chart_axis_thousands">%1$s ألف</string>
+    <string name="chart_axis_millions">%1$s مليون</string>
+    <string name="chart_axis_billions">%1$s مليار</string>
+
+    <!-- Debts -->
+    <string name="debts_title">الديون</string>
+    <plurals name="debts_open_count">
+        <item quantity="zero">لا ديون بين محافظك (%1$d)</item>
+        <item quantity="one">دين واحد بين محافظك (%1$d)</item>
+        <item quantity="two">دينان بين محافظك (%1$d)</item>
+        <item quantity="few">%1$d ديون بين محافظك</item>
+        <item quantity="many">%1$d دينًا بين محافظك</item>
+        <item quantity="other">%1$d دين بين محافظك</item>
+    </plurals>
+    <string name="debts_untitled">دين</string>
+    <string name="debts_route">من %1$s إلى %2$s</string>
+    <string name="debts_received">وصل %1$s</string>
+    <string name="debts_settle">تسوية</string>
+    <string name="cd_debts_settle">تسوية الدين: %1$s</string>
+    <string name="debts_settle_title">تسوية هذا الدين؟</string>
+    <string name="debts_settle_message">سيُعاد %1$s من %2$s إلى %3$s.</string>
+    <string name="debts_settled">تمت تسوية الدين</string>
+    <string name="debts_settle_failed">تعذّرت تسوية الدين.</string>
+    <string name="debts_load_failed">تعذّر تحميل ديونك.</string>
+    <string name="debts_empty_title">لا توجد ديون مفتوحة</string>
+    <string name="debts_empty_message">أضف مالًا أقرضته أو اقترضته. ويظهر هنا أيضًا أي تحويل بين محافظك تسجّله كدين.</string>
+
+    <!-- Sign in -->
+    <string name="login_message">تابع محافظك ومصاريفك وديونك.</string>
+    <string name="login_google">تسجيل الدخول عبر Google</string>
+    <string name="login_guest">المتابعة كضيف</string>
+    <string name="login_guest_hint">تبقى بياناتك دائمًا على هذا الجهاز. تسجيل الدخول يضيف نسخًا احتياطية إلى Google Drive الخاص بك.</string>
+    <string name="login_signing_in">جارٍ تسجيل الدخول…</string>
+    <string name="login_looking_for_backups">جارٍ البحث عن نسخ احتياطية…</string>
+    <string name="login_error_google">تعذّر تسجيل الدخول عبر Google. حاول مرة أخرى أو تابع كضيف.</string>
+    <string name="login_error_not_configured">تسجيل الدخول عبر Google غير معدّ في هذا الإصدار من التطبيق. يمكنك المتابعة كضيف.</string>
+    <string name="login_error_no_google">تسجيل الدخول عبر Google غير متاح على هذا الجهاز. يمكنك المتابعة كضيف.</string>
+    <string name="login_error_guest">تعذّر البدء كضيف. حاول مرة أخرى.</string>
+
+    <!-- Moving wallets made without an account to the signed-in account -->
+    <string name="move_data_title">نقل المحافظ إلى حسابك؟</string>
+    <plurals name="move_data_message">
+        <item quantity="zero">على هذا الجهاز %1$d محفظة أُنشئت دون تسجيل الدخول. هل تريد نقلها إلى %2$s؟</item>
+        <item quantity="one">على هذا الجهاز محفظة واحدة (%1$d) أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
+        <item quantity="two">على هذا الجهاز محفظتان (%1$d) أُنشئتا دون تسجيل الدخول. هل تريد نقلهما مع معاملاتهما وفئاتك الخاصة إلى %2$s؟ إذا أبقيتهما منفصلتين، فستظلان متاحتين في وضع الضيف.</item>
+        <item quantity="few">على هذا الجهاز %1$d محافظ أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
+        <item quantity="many">على هذا الجهاز %1$d محفظة أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
+        <item quantity="other">على هذا الجهاز %1$d محفظة أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
+    </plurals>
+    <string name="move_data_confirm">نقل</string>
+    <string name="move_data_keep">إبقاؤها منفصلة</string>
+    <string name="move_data_progress">جارٍ النقل…</string>
+    <string name="move_data_failed">تعذّر نقل المحافظ. لم يتغيّر شيء.</string>
+
+    <!-- Restoring a backup -->
+    <string name="restore_title">استعادة النسخة الاحتياطية</string>
+    <string name="restore_progress">جارٍ استعادة بياناتك…</string>
+    <string name="restore_done">استُعيدت النسخة الاحتياطية</string>
+    <string name="restore_failed">تعذّرت استعادة النسخة الاحتياطية. لم تتغيّر بياناتك على هذا الجهاز.</string>
+    <string name="restore_confirm">استعادة</string>
+    <string name="restore_confirm_title">استعادة هذه النسخة الاحتياطية؟</string>
+    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
+    <string name="restore_offer_title">استعادة نسختك الاحتياطية؟</string>
+    <string name="restore_offer_message">توجد على Google Drive الخاص بك نسخة احتياطية بتاريخ %1$s.</string>
+    <plurals name="restore_offer_replaces">
+        <item quantity="zero">ستحل محل %1$d محفظة نقلتها للتو إلى حسابك.</item>
+        <item quantity="one">ستحل محل المحفظة (%1$d) التي نقلتها للتو إلى حسابك.</item>
+        <item quantity="two">ستحل محل المحفظتين (%1$d) اللتين نقلتهما للتو إلى حسابك.</item>
+        <item quantity="few">ستحل محل %1$d محافظ نقلتها للتو إلى حسابك.</item>
+        <item quantity="many">ستحل محل %1$d محفظة نقلتها للتو إلى حسابك.</item>
+        <item quantity="other">ستحل محل %1$d محفظة نقلتها للتو إلى حسابك.</item>
+    </plurals>
+    <string name="restore_offer_decline">ليس الآن</string>
+    <string name="restore_offer_keep">إبقاء البيانات الحالية</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_account">الحساب</string>
+    <string name="settings_section_money">المال</string>
+    <string name="settings_budgets_hint">حدّد سقفًا شهريًا لفئة</string>
+    <string name="settings_recurring_hint">الإيجار والراتب وغيرهما مما يتكرر</string>
+    <string name="settings_section_app">التطبيق</string>
+    <string name="settings_section_data">البيانات</string>
+    <string name="settings_section_about">حول التطبيق</string>
+    <string name="settings_guest">ضيف</string>
+    <string name="settings_google_account">حساب Google</string>
+    <string name="settings_guest_hint">تبقى بياناتك على هذا الجهاز ولا تُنسخ احتياطيًا.</string>
+    <string name="settings_sign_out">تسجيل الخروج</string>
+    <string name="settings_sign_out_hint">تبقى بياناتك على هذا الجهاز.</string>
+    <string name="settings_sign_out_guest_hint">الخروج من وضع الضيف. تبقى بياناتك على هذا الجهاز.</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_system">مثل الجهاز</string>
+    <string name="settings_lock">قفل التطبيق</string>
+    <string name="settings_lock_on">يطلب بصمتك أو وجهك أو رمز PIN للجهاز</string>
+    <string name="settings_lock_off">متوقف</string>
+    <string name="settings_lock_unavailable">أعدّ قفل شاشة على هذا الجهاز لاستخدام هذه الميزة</string>
+    <string name="settings_lock_turn_on">تشغيل قفل التطبيق</string>
+    <string name="settings_lock_turn_off">إيقاف قفل التطبيق</string>
+    <string name="settings_categories">الفئات</string>
+    <string name="settings_categories_hint">أضف فئاتك الخاصة وعدّلها</string>
+    <string name="settings_currencies">العملات</string>
+    <string name="settings_currencies_default">الافتراضية: %1$s. أسعار الصرف</string>
+    <string name="settings_currencies_hint">العملة الافتراضية وأسعار الصرف</string>
+    <string name="settings_backup">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_backup_auto_failed">لم ينجح آخر نسخ احتياطي تلقائي</string>
+    <string name="settings_backup_last">آخر نسخة احتياطية: %1$s</string>
+    <string name="settings_backup_none">لا توجد نسخة احتياطية بعد</string>
+    <string name="settings_delete_data">حذف كل بياناتي</string>
+    <string name="settings_delete_data_hint">إزالة محافظك ومعاملاتك نهائيًا</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_privacy_hint">ماذا يفعل التطبيق ببياناتك</string>
+    <string name="settings_version">الإصدار %1$s (%2$d)</string>
+    <string name="sign_out_title">تسجيل الخروج؟</string>
+    <string name="sign_out_message">تبقى بياناتك على هذا الجهاز وتعود عند تسجيل الدخول من جديد.</string>
+    <string name="sign_out_failed">تعذّر تسجيل الخروج. حاول مرة أخرى.</string>
+
+    <!-- Backups on Google Drive -->
+    <string name="backup_message">تُحفظ النسخ الاحتياطية في مجلد خاص بالتطبيق على Google Drive الخاص بك. يُحتفظ بأحدث النسخ من هذا الجهاز، وعددها %1$d.</string>
+    <string name="backup_now">نسخ احتياطي الآن</string>
+    <string name="backup_progress">جارٍ إنشاء النسخة الاحتياطية…</string>
+    <string name="backup_created">أُنشئت النسخة الاحتياطية</string>
+    <string name="backup_failed">تعذّر إنشاء النسخة الاحتياطية.</string>
+    <string name="backup_list_title">نسخك الاحتياطية</string>
+    <string name="cd_backup_restore">استعادة النسخة الاحتياطية بتاريخ %1$s</string>
+    <string name="backup_list_empty">لا توجد نسخ احتياطية بعد.</string>
+    <string name="backup_list_failed">تعذّر تحميل نسخك الاحتياطية.</string>
+    <string name="cd_backup_delete">حذف النسخة الاحتياطية بتاريخ %1$s</string>
+    <string name="backup_delete_title">حذف هذه النسخة الاحتياطية؟</string>
+    <string name="backup_delete_message">ستُزال النسخة الاحتياطية بتاريخ %1$s من Google Drive الخاص بك.</string>
+    <string name="backup_delete_progress">جارٍ حذف النسخة الاحتياطية…</string>
+    <string name="backup_deleted">حُذفت النسخة الاحتياطية</string>
+    <string name="backup_delete_failed">تعذّر حذف النسخة الاحتياطية.</string>
+
+    <string name="backup_drive_title">Google Drive</string>
+    <string name="backup_drive_guest">سجّل الدخول عبر Google للنسخ الاحتياطي إلى Google Drive الخاص بك. كضيف يمكنك حفظ النسخ الاحتياطية في ملف.</string>
+    <string name="backup_permission_message">يحتاج Google Drive إلى إذنك قبل إنشاء نسخ احتياطية.</string>
+    <string name="backup_permission_action">السماح بالوصول</string>
+    <string name="backup_auto_title">النسخ الاحتياطي التلقائي</string>
+    <string name="backup_auto_off">متوقف</string>
+    <string name="backup_auto_held">النسخ التلقائي متوقف مؤقتًا، لأن البيانات على هذا الجهاز تعذّرت قراءتها. يُستأنف بعد أن تستعيد نسخة احتياطية أو تنشئ واحدة بنفسك.</string>
+    <string name="backup_auto_daily">كل يوم</string>
+    <string name="backup_auto_weekly">كل أسبوع</string>
+    <string name="backup_auto_wifi">عبر Wi-Fi فقط</string>
+    <string name="backup_auto_failed">لم ينجح آخر نسخ احتياطي تلقائي. أنشئ نسخة الآن لمعرفة السبب.</string>
+    <string name="backup_file_title">ملف نسخة احتياطية</string>
+    <string name="backup_file_message">احفظ نسخة احتياطية حيثما تريد. الملف غير مشفّر: كل من يستطيع فتحه يمكنه قراءة معاملاتك.</string>
+    <string name="backup_file_save">حفظ في ملف</string>
+    <string name="backup_file_restore">استعادة من ملف</string>
+    <string name="backup_file_saved">حُفظ ملف النسخة الاحتياطية</string>
+    <string name="backup_file_save_failed">تعذّر حفظ ملف النسخة الاحتياطية.</string>
+    <string name="backup_file_read_failed">تعذّرت قراءة هذا الملف.</string>
+    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
+    <string name="restore_undo_title">التراجع عن آخر استعادة؟</string>
+    <string name="restore_undo_message">في %1$s حلّت نسخة مستعادة محل البيانات على هذا الجهاز. يُحتفظ بالبيانات السابقة لمدة %2$d أيام.</string>
+    <string name="restore_undo_action">التراجع عن الاستعادة</string>
+    <string name="restore_undo_confirm">سيعيد هذا البيانات السابقة للاستعادة، وسيُفقد كل ما أضفته منذ ذلك الحين.</string>
+    <string name="restore_undone">عادت بياناتك السابقة</string>
+    <string name="restore_undo_failed">تعذّر التراجع عن الاستعادة. لم يتغيّر شيء.</string>
+
+    <!-- Deleting all data. The word is typed by the user to confirm. -->
+    <string name="delete_data_title">حذف كل بياناتي؟</string>
+    <string name="delete_data_message">ستُحذف نهائيًا كل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك الخاصة على هذا الجهاز، وسيُسجَّل خروجك.</string>
+    <string name="delete_data_drive">حذف نسخي الاحتياطية على Google Drive أيضًا</string>
+    <string name="delete_data_word">حذف</string>
+    <string name="delete_data_type_word">اكتب «%1$s» للتأكيد</string>
+    <string name="delete_data_confirm">حذف كل شيء</string>
+    <string name="delete_data_progress">جارٍ الحذف…</string>
+    <string name="delete_data_failed">تعذّر حذف بياناتك.</string>
+
+    <!-- Categories -->
+    <string name="categories_expense">فئات المصاريف</string>
+    <string name="categories_income">فئات الدخل</string>
+    <string name="categories_load_failed">تعذّر تحميل فئاتك.</string>
+    <string name="cd_category_edit">تعديل %1$s</string>
+    <string name="cd_category_delete">حذف %1$s</string>
+    <string name="category_delete_title">حذف الفئة؟</string>
+    <string name="category_delete_message">لن يعود بالإمكان اختيار «%1$s». المعاملات التي تستخدمها ستحتفظ بها.</string>
+    <string name="category_deleted">حُذفت الفئة</string>
+    <string name="category_delete_failed">تعذّر حذف الفئة.</string>
+    <string name="category_add_title">إضافة فئة</string>
+    <string name="category_edit_title">تعديل الفئة</string>
+    <string name="category_name_label">اسم الفئة</string>
+    <string name="category_name_hint">مثال: الهوايات</string>
+    <string name="category_type_locked_hint">لا يمكن تغيير النوع، لأن معاملات قد تستخدم هذه الفئة بالفعل.</string>
+    <string name="category_icon_label">الأيقونة</string>
+    <string name="category_icon_choose">اختر أيقونة</string>
+    <string name="category_color_label">اللون</string>
+    <string name="category_color_choose">اختر لونًا</string>
+    <string name="category_submit">إنشاء الفئة</string>
+    <string name="error_category_name_required">أدخل اسم الفئة.</string>
+    <string name="category_save_failed">تعذّر حفظ الفئة.</string>
+    <string name="category_load_failed">تعذّر تحميل هذه الفئة.</string>
+    <string name="color_red">أحمر</string>
+    <string name="color_pink">وردي</string>
+    <string name="color_purple">بنفسجي</string>
+    <string name="color_deep_purple">بنفسجي غامق</string>
+    <string name="color_indigo">نيلي</string>
+    <string name="color_blue">أزرق</string>
+    <string name="color_light_blue">أزرق فاتح</string>
+    <string name="color_cyan">سماوي</string>
+    <string name="color_teal">أخضر مزرق</string>
+    <string name="color_green">أخضر</string>
+    <string name="color_light_green">أخضر فاتح</string>
+    <string name="color_lime">ليموني</string>
+    <string name="color_yellow">أصفر</string>
+    <string name="color_amber">كهرماني</string>
+    <string name="color_orange">برتقالي</string>
+    <string name="color_deep_orange">برتقالي غامق</string>
+    <string name="color_brown">بني</string>
+    <string name="color_gray">رمادي</string>
+    <string name="color_blue_gray">رمادي مزرق</string>
+    <string name="color_black">أسود</string>
+    <string name="color_custom">مخصص</string>
+
+    <!-- Currencies -->
+    <string name="currencies_load_failed">تعذّر تحميل عملاتك.</string>
+    <string name="currency_default">العملة الافتراضية</string>
+    <string name="currency_no_rate">لم يُحدَّد سعر صرف</string>
+    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
+    <string name="currency_rate_value">⁦%4$d %1$s = %2$s %3$s⁩</string>
+    <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
+    <string name="currency_rate_preview">%1$s، %2$s</string>
+    <string name="cd_currency_more">خيارات أخرى لعملة %1$s</string>
+    <string name="currency_make_default">جعلها افتراضية</string>
+    <string name="currency_make_default_title">جعل %1$s العملة الافتراضية؟</string>
+    <string name="currency_make_default_message">ستظهر الإجماليات والتقارير بعملة %1$s. يُعاد حساب أسعار الصرف وفقًا لذلك، فتبقى نتائج التحويل كما هي.</string>
+    <string name="currency_default_changed">أصبحت %1$s العملة الافتراضية</string>
+    <string name="currency_default_failed">تعذّر تغيير العملة الافتراضية.</string>
+    <string name="currency_delete_title">حذف %1$s؟</string>
+    <string name="currency_delete_message">إذا كانت محفظة أو ميزانية أو دين يستخدم هذه العملة، فلا يمكن حذفها.</string>
+    <string name="currency_deleted">حُذفت %1$s</string>
+    <string name="currency_delete_failed">تعذّر حذف العملة.</string>
+    <string name="currency_add_title">إضافة عملة</string>
+    <string name="currency_edit_title">تعديل العملة</string>
+    <string name="currency_code_label">الرمز الدولي</string>
+    <string name="currency_code_hint">ثلاثة أحرف لاتينية، مثل GBP</string>
+    <string name="currency_name_label">الاسم</string>
+    <string name="currency_name_hint">مثال: الجنيه الإسترليني</string>
+    <string name="currency_symbol_label">العلامة</string>
+    <string name="currency_symbol_hint">مثال: £</string>
+    <string name="currency_rate_label">سعر الصرف مقابل %2$d %1$s</string>
+    <string name="currency_rate_hint">كم تساوي وحدة واحدة من عملتك الافتراضية بهذه العملة.</string>
+    <string name="currency_default_rate_hint">هذه عملتك الافتراضية. تُحدَّد أسعار العملات الأخرى مقابلها.</string>
+    <string name="rates_auto_title">تحديث الأسعار كل يوم</string>
+    <string name="rates_auto_message">عند فتح التطبيق. الأسعار التي تحددها بنفسك لا تتغيّر أبدًا.</string>
+    <string name="rates_last_update">آخر تحديث: %1$s</string>
+    <string name="rates_update_now">تحديث الآن</string>
+    <string name="rates_updating">جارٍ تحديث الأسعار…</string>
+    <!-- The credit the rates service requires, word for word -->
+    <string name="rates_updated">حُدّثت أسعار الصرف</string>
+    <string name="rates_updated_except">تم التحديث. لا توجد أسعار على الإنترنت لـ: %1$s</string>
+    <string name="rates_nothing_to_update">لا شيء لتحديثه. أنت من حدّد كل الأسعار.</string>
+    <string name="rates_update_failed">تعذّر تحديث أسعار الصرف. ما زالت الأسعار القديمة مستخدمة.</string>
+    <string name="error_no_online_rate">لا توجد أسعار على الإنترنت لعملتك الافتراضية.</string>
+    <string name="currency_online_label">سعر من الإنترنت</string>
+    <string name="currency_online_on">يُستبدل عند تحديث الأسعار</string>
+    <string name="currency_online_off">سعرك الخاص. لا يتغيّر أبدًا.</string>
+    <string name="currency_submit">إضافة العملة</string>
+    <string name="error_currency_code">أدخل رمزًا من ثلاثة أحرف لاتينية، مثل GBP.</string>
+    <string name="error_currency_name_required">أدخل اسمًا.</string>
+    <string name="error_currency_symbol_required">أدخل علامة العملة.</string>
+    <string name="error_rate_required">أدخل سعر الصرف.</string>
+    <string name="error_rate_not_positive">أدخل سعرًا أكبر من صفر.</string>
+    <string name="currency_save_failed">تعذّر حفظ العملة.</string>
+    <string name="currency_load_failed">تعذّر تحميل هذه العملة.</string>
+
+    <!-- All transactions -->
+    <string name="transactions_title">كل المعاملات</string>
+    <string name="transactions_empty_message">سيظهر هنا الدخل والمصاريف والتحويلات من كل محافظك.</string>
+    <string name="transactions_load_failed">تعذّر تحميل معاملاتك.</string>
+
+    <!-- Debts with people -->
+    <string name="debts_total_owed_to_you">لك عند الآخرين</string>
+    <string name="debts_total_you_owe">عليك للآخرين</string>
+    <plurals name="debts_show_settled">
+        <item quantity="zero">إظهار الديون المسوّاة (%1$d)</item>
+        <item quantity="one">إظهار الديون المسوّاة (%1$d)</item>
+        <item quantity="two">إظهار الديون المسوّاة (%1$d)</item>
+        <item quantity="few">إظهار الديون المسوّاة (%1$d)</item>
+        <item quantity="many">إظهار الديون المسوّاة (%1$d)</item>
+        <item quantity="other">إظهار الديون المسوّاة (%1$d)</item>
+    </plurals>
+    <string name="debts_hide_settled">إخفاء الديون المسوّاة</string>
+    <string name="debt_owes_you">مدين لك</string>
+    <string name="debt_you_owe">عليك</string>
+    <string name="debt_settled">تمت التسوية</string>
+    <string name="debt_due_on">يستحق في %1$s</string>
+    <string name="debt_overdue">متأخر منذ %1$s</string>
+    <string name="debt_lent_on">أقرضته في %1$s</string>
+    <string name="debt_borrowed_on">اقترضته في %1$s</string>
+    <string name="debt_paid_of">سُدّد %1$s من %2$s</string>
+    <string name="debt_add">إضافة دين</string>
+    <string name="debt_edit">تعديل الدين</string>
+    <string name="debt_submit">إضافة الدين</string>
+    <string name="debt_direction_lent">أقرضتُ</string>
+    <string name="debt_direction_borrowed">اقترضتُ</string>
+    <string name="debt_person_label">الشخص</string>
+    <string name="debt_description_hint">مثال: تذاكر حفلة</string>
+    <string name="debt_no_wallet">بلا محفظة</string>
+    <string name="debt_due_label">تاريخ الاستحقاق (اختياري)</string>
+    <string name="debt_due_none">بلا تاريخ استحقاق</string>
+    <string name="debt_due_remove">إزالة تاريخ الاستحقاق</string>
+    <string name="debt_save_failed">تعذّر حفظ الدين.</string>
+    <string name="debt_delete_title">حذف هذا الدين؟</string>
+    <string name="debt_delete_message">يُزال الدين ودفعاته، وتعود المحافظ التي مرّت بها إلى ما كانت عليه من دونه. أما الدين الذي سُدّد فيمكنك تركه كما هو.</string>
+    <string name="debt_delete_failed">تعذّر حذف الدين.</string>
+    <string name="debt_payments_title">الدفعات</string>
+    <string name="debt_payments_empty">لم يُسدَّد شيء بعد.</string>
+    <string name="debt_payment_add">تسجيل دفعة</string>
+    <string name="debt_payment_no_wallet">%1$s · بلا محفظة</string>
+    <string name="debt_payment_saved">سُجّلت الدفعة</string>
+    <string name="debt_payment_failed">تعذّر تسجيل الدفعة.</string>
+    <string name="cd_debt_payment_delete">حذف دفعة %1$s بتاريخ %2$s</string>
+    <string name="debt_payment_delete_title">حذف هذه الدفعة؟</string>
+    <string name="debt_payment_delete_message">يزيد الدين من جديد ويُصحَّح رصيد المحفظة.</string>
+    <string name="debt_payment_deleted">حُذفت الدفعة</string>
+    <string name="debt_payment_delete_failed">تعذّر حذف الدفعة.</string>
+    <string name="error_person_required">أدخل اسمًا.</string>
+    <string name="error_debt_not_found">هذا الدين لم يعد موجودًا.</string>
+    <string name="error_debt_not_open">سُوّي هذا الدين أو حُذف من قبل.</string>
+    <string name="error_payment_too_large">هذا أكثر مما تبقّى من الدين.</string>
+    <string name="error_wallet_currency_differs">اختر محفظة بعملة الدين.</string>
+    <string name="error_transaction_belongs_to_debt">هذه المعاملة تابعة لدين. غيّرها من صفحة الديون.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_title">الميزانيات</string>
+    <string name="budgets_empty_title">لا توجد ميزانيات بعد</string>
+    <string name="budgets_empty_message">حدّد سقفًا شهريًا لفئة لترى كم تبقّى منه.</string>
+    <string name="budgets_load_failed">تعذّر تحميل ميزانياتك.</string>
+    <string name="budget_add">إضافة ميزانية</string>
+    <string name="budget_edit">تعديل الميزانية</string>
+    <string name="budget_amount_label">السقف الشهري</string>
+    <string name="budget_spent_of">أُنفق %1$s من %2$s</string>
+    <string name="budget_left">المتبقي %1$s</string>
+    <string name="budget_over">تجاوزت السقف بمقدار %1$s</string>
+    <string name="budget_save_failed">تعذّر حفظ الميزانية.</string>
+    <string name="budget_delete_failed">تعذّر حذف الميزانية.</string>
+
+    <!-- Recurring transactions -->
+    <string name="recurring_title">المعاملات المتكررة</string>
+    <string name="recurring_empty_title">لا شيء يتكرر بعد</string>
+    <string name="recurring_empty_message">أضف الإيجار أو الراتب أو اشتراكًا مرة واحدة. يسجّله التطبيق في كل موعد عند فتحه في المرة التالية.</string>
+    <string name="recurring_load_failed">تعذّر تحميل معاملاتك المتكررة.</string>
+    <string name="recurring_add">إضافة معاملة متكررة</string>
+    <string name="recurring_backlog_title">إضافة المعاملات السابقة؟</string>
+    <string name="recurring_backlog_message">التاريخ الذي اخترته في الماضي. عدد المعاملات التي ستُضاف فورًا عن المواعيد منذ ذلك الحين: %1$d.</string>
+    <string name="recurring_backlog_confirm">إضافتها</string>
+    <string name="recurring_edit">تعديل المعاملة المتكررة</string>
+    <string name="recurring_submit">إنشاء</string>
+    <string name="recurring_description_hint">مثال: الإيجار</string>
+    <string name="recurring_frequency_label">التكرار</string>
+    <string name="recurring_first_label">أول تاريخ</string>
+    <string name="recurring_next_label">التاريخ التالي</string>
+    <string name="recurring_next">التالي: %1$s</string>
+    <string name="recurring_paused">متوقفة مؤقتًا</string>
+    <string name="recurring_pause">إيقاف مؤقت</string>
+    <string name="recurring_delete_title">إيقاف هذا التكرار؟</string>
+    <string name="recurring_delete_message">تبقى المعاملات التي أُضيفت من قبل.</string>
+    <string name="recurring_save_failed">تعذّر حفظ المعاملة المتكررة.</string>
+    <string name="recurring_delete_failed">تعذّر حذف المعاملة المتكررة.</string>
+    <string name="error_wallet_required">اختر محفظة.</string>
+    <string name="frequency_daily">كل يوم</string>
+    <string name="frequency_weekly">كل أسبوع</string>
+    <string name="frequency_two_weeks">كل أسبوعين</string>
+    <string name="frequency_monthly">كل شهر</string>
+    <string name="frequency_yearly">كل سنة</string>
+
+    <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
+    <string name="widget_description">إجمالي رصيدك. يُخفى المبلغ عندما يكون قفل التطبيق مفعّلًا.</string>
+    <string name="widget_locked">مخفي لأن قفل التطبيق مفعّل</string>
+    <string name="widget_open_app">اضغط لفتح التطبيق</string>
+
+    <!-- Privacy. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_device_title">على جهازك</string>
+    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتُحذف بعد أسبوع البيانات التي حلّت محلها نسخة مستعادة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني وصورتك الشخصية، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>
+    <string name="privacy_drive_title">النسخ الاحتياطية على Google Drive</string>
+    <string name="privacy_drive_text">تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. لا يرى التطبيق ملفاتك الأخرى هناك، ولا يرى أحد غيرك نسخك الاحتياطية.</string>
+    <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>
+    <string name="privacy_files_text">لا يذهب ملف CSV أو ملف النسخة الاحتياطية إلا إلى حيث ترسله أو تحفظه. هذه الملفات غير مشفّرة، فاحفظها في مكان آمن.</string>
+    <string name="privacy_rates_title">أسعار الصرف</string>
+    <string name="privacy_rates_text">إذا حدّثت أسعار الصرف من الإنترنت، يطلب التطبيق من exchangerate-api.com قائمته العامة للأسعار. الطلب نفسه للجميع ولا يحتوي على أي شيء عنك أو عن عملاتك. وكأي موقع، تستطيع الخدمة رؤية عنوانك على الإنترنت.</string>
+    <string name="privacy_nothing_title">لا شيء آخر</string>
+    <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال. لا تُباع بياناتك ولا تُشارَك.</string>
+    <string name="privacy_delete_title">حذف بياناتك</string>
+    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل بياناتك من هذا الجهاز، ونسخك الاحتياطية على Google Drive إن اخترت ذلك. إلغاء تثبيت التطبيق يزيل كل ما على الجهاز.</string>
+</resources>

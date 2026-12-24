@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +9,16 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Release signing is read from keystore.properties (not committed) or from environment
+// variables in CI. Without either, release builds fall back to the debug key so that
+// CI can still produce a minified build for R8 checks.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)
+
 android {
     namespace = "com.youssefsolh.personalwallet"
     compileSdk = 36
@@ -15,10 +27,10 @@ android {
         applicationId = "com.youssefsolh.personalwallet"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
+        versionName = "0.1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.youssefsolh.personalwallet.HiltTestRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -29,8 +41,21 @@ android {
         }
     }
 
+    signingConfigs {
+        val storeFilePath = signingValue("storeFile", "RELEASE_STORE_FILE")
+        if (storeFilePath != null) {
+            create("release") {
+                storeFile = rootProject.file(storeFilePath)
+                storePassword = signingValue("storePassword", "RELEASE_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "RELEASE_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -50,21 +75,17 @@ android {
             isReturnDefaultValues = true
             all {
                 it.jvmArgs("-Xmx2048m")
-                // Temporarily exclude failing tests until they can be updated
-                it.exclude(
-                    "**/BackupRepositoryImplTest.class",
-                    "**/WalletRepositoryImplTest.class",
-                    "**/BackupDataUseCaseTest.class",
-                    "**/CreateCategoryUseCaseTest.class",
-                    "**/CreateTransactionUseCaseTest.class",
-                    "**/CreateWalletUseCaseTest.class",
-                    "**/GetCategoriesUseCaseTest.class",
-                    "**/GetTransactionsUseCaseTest.class",
-                    "**/GetWalletsUseCaseTest.class",
-                    "**/UpdateCategoryUseCaseTest.class",
-                    "**/UpdateTransactionUseCaseTest.class",
-                    "**/UpdateWalletUseCaseTest.class"
-                )
+
+                // Screenshot tests (app/src/test/screenshots). They compare by default, which
+                // never fails a test: new or changed images are written to build/outputs/roborazzi.
+                //   -Proborazzi.test.record=true   overwrite the reference images
+                //   -Proborazzi.test.verify=true   fail the test when an image differs
+                val screenshotMode = listOf("record", "verify", "compare")
+                    .firstOrNull { mode -> providers.gradleProperty("roborazzi.test.$mode").orNull == "true" }
+                    ?: "compare"
+                it.systemProperty("roborazzi.test.$screenshotMode", "true")
+                // Draw with the real Android renderer, so shadows look as they do on a device
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             }
         }
     }
@@ -77,9 +98,25 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
+    bundle {
+        // Play would leave out the languages the phone is not set to, and with them most of
+        // the choices in Settings
+        language { enableSplit = false }
+    }
+    sourceSets {
+        // Room schema JSON files, used by MigrationTestHelper
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        checkReleaseBuilds = false
+        xmlReport = true
+        htmlReport = true
+        // Warnings that are not in the baseline also show in the build log
+        textReport = true
     }
     packaging {
         resources {
@@ -91,6 +128,13 @@ android {
             // Keep native libraries uncompressed for better compatibility
             useLegacyPackaging = false
         }
+    }
+}
+
+kapt {
+    arguments {
+        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.incremental", "true")
     }
 }
 
@@ -138,12 +182,13 @@ dependencies {
 
     // Google Drive
     implementation(libs.google.drive)
-    implementation(libs.google.auth)
     implementation(libs.google.api.client)
     implementation(libs.google.api.client.android)
 
     // Security & Biometric
     implementation(libs.androidx.biometric)
+    // The app theme extends Theme.AppCompat and MainActivity is an AppCompatActivity (for BiometricPrompt and the language setting)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.security)
 
     // Serialization
@@ -151,6 +196,9 @@ dependencies {
 
     // DataStore
     implementation(libs.androidx.datastore.preferences)
+
+    // Automatic backups
+    implementation(libs.androidx.work.runtime)
 
     // Testing
     testImplementation(libs.junit)
@@ -163,7 +211,21 @@ dependencies {
     testImplementation("io.mockk:mockk:1.13.8")
     testImplementation("io.mockk:mockk-android:1.13.8")
 
+    // Screenshot tests: the screens are drawn on the JVM and compared with reference images
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.espresso.core)
+    testImplementation(libs.androidx.ui.test.junit4)
+
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.room:room-testing:2.6.1")
+    androidTestImplementation("com.google.truth:truth:1.1.5")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)

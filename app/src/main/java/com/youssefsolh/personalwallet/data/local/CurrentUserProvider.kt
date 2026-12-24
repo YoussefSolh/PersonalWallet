@@ -1,65 +1,41 @@
 package com.youssefsolh.personalwallet.data.local
 
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 /**
- * Provides the current user ID for data isolation
+ * Provides the current user's id for data isolation. The user comes from
+ * [AuthRepository]; with no signed-in user, the device's guest id is used.
  */
 @Singleton
 class CurrentUserProvider @Inject constructor(
-    private val authRepository: AuthRepository,
-    private val userPreferences: UserPreferences
+    private val authRepository: AuthRepository
 ) {
-    companion object {
-        private var guestUserId: String? = null
-    }
-
-    /**
-     * Get the current user's ID for database filtering
-     * Returns unique guest ID for guest users, email for Google users
-     */
+    /** Inside a database transaction this is the user the transaction began with, see [PinnedUser]. */
     suspend fun getCurrentUserId(): String {
-        val user = authRepository.getCurrentUser().first()
-        return if (user == null || user.isGuest) {
-            getGuestUserId()
-        } else {
-            user.id
-        }
+        currentCoroutineContext()[PinnedUser]?.let { return it.id }
+        val user = currentUser()
+        return if (user == null || user.isGuest) authRepository.getDeviceGuestId() else user.id
     }
 
-    /**
-     * Get or create a unique guest user ID
-     * This ID persists per device until the user signs in with Google
-     */
-    private suspend fun getGuestUserId(): String {
-        // Check in-memory cache first
-        if (guestUserId != null) {
-            return guestUserId!!
-        }
+    /** True for a guest and when nobody is signed in. */
+    suspend fun isGuest(): Boolean = currentUser()?.isGuest ?: true
 
-        // Check if we have a stored guest ID
-        val storedGuestId = userPreferences.getGuestUserId()
-        if (storedGuestId != null) {
-            guestUserId = storedGuestId
-            return storedGuestId
-        }
+    /** An id of this installation. It does not change with the account. */
+    suspend fun getDeviceId(): String = authRepository.getDeviceGuestId()
 
-        // Generate a new unique guest ID
-        val newGuestId = "guest_${UUID.randomUUID()}"
-        userPreferences.setGuestUserId(newGuestId)
-        guestUserId = newGuestId
-        return newGuestId
-    }
+    private suspend fun currentUser() = authRepository.getCurrentUser().first() ?: authRepository.restoreSession()
+}
 
-    /**
-     * Clear the guest user ID (called when signing in with Google)
-     */
-    suspend fun clearGuestUserId() {
-        guestUserId = null
-        userPreferences.clearGuestUserId()
-    }
+/**
+ * The user a database transaction works for. Someone signing out half way through must not
+ * leave the first half of a change with one owner and the second half with another.
+ */
+class PinnedUser(val id: String) : AbstractCoroutineContextElement(PinnedUser) {
+    companion object Key : CoroutineContext.Key<PinnedUser>
 }

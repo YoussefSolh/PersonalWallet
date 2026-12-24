@@ -1,0 +1,195 @@
+package com.youssefsolh.personalwallet.presentation.viewmodel
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import java.math.BigDecimal
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EditRecurringViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setMainDispatcher() = Dispatchers.setMain(testDispatcher)
+
+    @After
+    fun resetMainDispatcher() = Dispatchers.resetMain()
+
+    private val repository: RecurringTransactionRepository = mockk(relaxed = true)
+    private val getCategories: GetCategoriesUseCase = mockk()
+    private val getWallets: GetAllWalletsUseCase = mockk()
+    private val addDue: AddDueTransactionsUseCase = mockk()
+    private val save = SaveRecurringTransactionUseCase(repository, InMemoryWalletStore().runner)
+    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue) }
+    private val state get() = viewModel.uiState.value
+
+    private val bank = Wallet(id = "bank", name = "Bank", balance = BigDecimal("1000"))
+    private val cash = Wallet(id = "cash", name = "Cash", balance = BigDecimal("10"))
+    private val rentCategory = Category(id = "rent", name = "Rent", icon = "🏠", color = "#000000", type = TransactionType.EXPENSE)
+
+    // Started long ago and was used twice; the next date is still to come
+    private val start = System.currentTimeMillis() - 45L * 24 * 60 * 60 * 1000
+    private val rent = RecurringTransaction(
+        id = "r1", amount = BigDecimal("500"), type = TransactionType.EXPENSE, description = "Flat", categoryId = "rent",
+        fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = start, nextIndex = 2,
+        createdAt = 7
+    )
+
+    @Before
+    fun setup() {
+        coEvery { getWallets() } returns flowOf(listOf(bank, cash))
+        coEvery { getCategories(any()) } returns flowOf(listOf(rentCategory))
+        coEvery { addDue(any()) } returns Result.success(0)
+        coEvery { repository.getById("r1") } returns rent
+    }
+
+    @Test
+    fun `tapping save twice creates one rule, and adds what is due`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("500")
+        viewModel.onCategorySelected(rentCategory)
+        viewModel.save()
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertThat(state.isDone).isTrue()
+        coVerify(exactly = 1) {
+            repository.insert(match { it.fromWalletId == "bank" && it.toWalletId == null && it.nextIndex == 0 })
+        }
+        coVerify(exactly = 1) { addDue(any()) }
+    }
+
+    @Test
+    fun `every problem is shown next to its field`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.save()
+        assertThat(state.amountError).isEqualTo(UiText.Resource(R.string.error_amount_required))
+        assertThat(state.categoryError).isEqualTo(UiText.Resource(R.string.error_category_required))
+
+        viewModel.onTypeSelected(TransactionType.TRANSFER)
+        viewModel.save()
+        assertThat(state.categoryError).isNull()
+        assertThat(state.destinationError).isEqualTo(UiText.Resource(R.string.error_destination_required))
+        coVerify(exactly = 0) { repository.insert(any()) }
+    }
+
+    @Test
+    fun `income goes into the wallet`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onTypeSelected(TransactionType.INCOME)
+        viewModel.onCategorySelected(rentCategory)
+        viewModel.onAmountChanged("10")
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify { repository.insert(match { it.fromWalletId == null && it.toWalletId == "bank" }) }
+    }
+
+    @Test
+    fun `changing the amount keeps counting from the first date`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.nextDate).isEqualTo(rent.nextDate)
+        viewModel.onAmountChanged("550")
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify {
+            repository.update(
+                match { it.startDate == start && it.nextIndex == 2 && it.createdAt == 7L && it.amount.toInt() == 550 }
+            )
+        }
+    }
+
+    @Test
+    fun `another date starts the schedule anew`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.onDatePicked(PickerDates.toPickerMillis(rent.nextDate + 5L * 24 * 60 * 60 * 1000))
+        val picked = state.nextDate
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify { repository.update(match { it.startDate == picked && it.nextIndex == 0 }) }
+    }
+
+    @Test
+    fun `dates that passed during a pause are not caught up on`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returns rent.copy(nextIndex = 0, isPaused = true)
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.onPausedChanged(false)
+        viewModel.save()
+        advanceUntilIdle()
+
+        val expected = Recurrence.firstIndexAfter(System.currentTimeMillis(), start, RecurrenceFrequency.MONTHLY, 0)
+        assertThat(expected).isGreaterThan(0)
+        coVerify { repository.update(match { !it.isPaused && it.nextIndex == expected }) }
+    }
+
+    @Test
+    fun `a rule can be deleted`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.delete()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { repository.delete("r1") }
+        assertThat(state.isDone).isTrue()
+    }
+
+    @Test
+    fun `a first date long ago asks before it adds everything since`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("500")
+        viewModel.onCategorySelected(rentCategory)
+        viewModel.onDatePicked(PickerDates.toPickerMillis(start))
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.backlog).isEqualTo(2)
+        coVerify(exactly = 0) { repository.insert(any()) }
+
+        viewModel.onBacklogAnswered(add = false)
+        advanceUntilIdle()
+        assertThat(state.backlog).isNull()
+        coVerify(exactly = 0) { repository.insert(any()) }
+
+        viewModel.save()
+        viewModel.onBacklogAnswered(add = true)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.insert(any()) }
+        assertThat(state.isDone).isTrue()
+    }
+}

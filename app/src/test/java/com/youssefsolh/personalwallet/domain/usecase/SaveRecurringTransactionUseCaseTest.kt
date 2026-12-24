@@ -1,0 +1,75 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Test
+import java.math.BigDecimal
+
+class SaveRecurringTransactionUseCaseTest {
+
+    private val store = InMemoryWalletStore()
+    private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+    private val addDue = AddDueTransactionsUseCase(
+        store.recurringRepository,
+        store.walletRepository,
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner),
+        store.runner
+    )
+    private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner)
+
+    private val start = 1_773_570_600_000L
+    private val rule = RecurringTransaction(
+        id = "r", amount = BigDecimal("10.00"), type = TransactionType.EXPENSE, description = "Bus", categoryId = "c",
+        fromWalletId = "cash", toWalletId = null, frequency = RecurrenceFrequency.DAILY, startDate = start
+    )
+
+    private fun day(index: Int) = Recurrence.date(start, RecurrenceFrequency.DAILY, index)
+
+    @Before
+    fun setup() = runTest {
+        store.addCurrency("USD", "1", isDefault = true)
+        store.addWallet("cash", "100.00")
+        save.create(rule).getOrThrow()
+    }
+
+    @Test
+    fun `a transaction added while the form was open is not added again`() = runTest {
+        val seenByTheForm = store.recurring.getValue("r")
+        addDue(start).getOrThrow()
+
+        save.update(seenByTheForm.copy(description = "Metro", startDate = seenByTheForm.nextDate), keepSchedule = true, now = start)
+            .getOrThrow()
+        addDue(start).getOrThrow()
+
+        assertThat(store.transactions).hasSize(1)
+        assertThat(store.balanceOf("cash")).isEquivalentAccordingToCompareTo(BigDecimal("90"))
+        assertThat(store.recurring.getValue("r").description).isEqualTo("Metro")
+    }
+
+    @Test
+    fun `another date or frequency starts the schedule anew`() = runTest {
+        addDue(start).getOrThrow()
+        save.update(rule.copy(startDate = day(5), nextIndex = 7), keepSchedule = false, now = start).getOrThrow()
+        assertThat(store.recurring.getValue("r").nextDate).isEqualTo(day(5))
+    }
+
+    @Test
+    fun `dates that passed during a pause are not caught up on`() = runTest {
+        store.recurring["r"] = rule.copy(isPaused = true)
+        save.update(rule, keepSchedule = true, now = day(3)).getOrThrow()
+        assertThat(store.recurring.getValue("r").nextDate).isEqualTo(day(4))
+    }
+
+    @Test
+    fun `a rule that is gone is not brought back`() = runTest {
+        store.recurring.clear()
+        assertThat(save.update(rule, keepSchedule = true, now = start).isFailure).isTrue()
+        assertThat(store.recurring).isEmpty()
+    }
+}

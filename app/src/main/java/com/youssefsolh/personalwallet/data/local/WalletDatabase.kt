@@ -1,5 +1,12 @@
 package com.youssefsolh.personalwallet.data.local
 
+import com.youssefsolh.personalwallet.data.local.entity.DebtPaymentEntity
+import com.youssefsolh.personalwallet.data.local.entity.PersonDebtEntity
+import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
+import com.youssefsolh.personalwallet.data.local.entity.RecurringTransactionEntity
+import com.youssefsolh.personalwallet.data.local.entity.BudgetEntity
+import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -16,6 +23,7 @@ import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -25,29 +33,38 @@ import kotlinx.coroutines.launch
         WalletEntity::class,
         TransactionEntity::class,
         CategoryEntity::class,
-        CurrencyEntity::class
+        CurrencyEntity::class,
+        BudgetEntity::class,
+        RecurringTransactionEntity::class,
+        PersonDebtEntity::class,
+        DebtPaymentEntity::class
     ],
-    version = 6,
-    exportSchema = false
+    version = WalletDatabase.VERSION,
+    exportSchema = true
 )
 abstract class WalletDatabase : RoomDatabase() {
     abstract fun walletDao(): WalletDao
     abstract fun transactionDao(): TransactionDao
     abstract fun categoryDao(): CategoryDao
     abstract fun currencyDao(): CurrencyDao
+    abstract fun budgetDao(): BudgetDao
+    abstract fun recurringTransactionDao(): RecurringTransactionDao
+    abstract fun personDebtDao(): PersonDebtDao
 
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
+        const val VERSION = 10
 
         fun buildDatabase(
             context: Context,
-            factory: androidx.sqlite.db.SupportSQLiteOpenHelper.Factory? = null
+            factory: androidx.sqlite.db.SupportSQLiteOpenHelper.Factory? = null,
+            name: String = DATABASE_NAME
         ): WalletDatabase {
             val builder = Room.databaseBuilder(
                 context.applicationContext,
                 WalletDatabase::class.java,
-                DATABASE_NAME
+                name
             )
 
             // Apply encryption factory if provided
@@ -69,7 +86,7 @@ abstract class WalletDatabase : RoomDatabase() {
                             val timestamp = System.currentTimeMillis()
                             var categoryCount = 0
 
-                            DefaultCategories.getDefaultCategories().forEach { category ->
+                            (DefaultCategories.getDefaultCategories() + SystemCategories.all()).forEach { category ->
                                 db.execSQL("""
                                     INSERT OR IGNORE INTO categories
                                     (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
@@ -109,8 +126,85 @@ abstract class WalletDatabase : RoomDatabase() {
                         }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                 .build()
+        }
+
+        /** Adds debts with people, their payments, and the categories of their transactions. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `person_debts` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `person` TEXT NOT NULL,
+                        `direction` TEXT NOT NULL, `amount` TEXT NOT NULL, `currency` TEXT NOT NULL,
+                        `description` TEXT NOT NULL, `date` INTEGER NOT NULL, `dueDate` INTEGER,
+                        `transactionId` TEXT, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_person_debts_userId` ON `person_debts` (`userId`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `debt_payments` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `debtId` TEXT NOT NULL,
+                        `amount` TEXT NOT NULL, `date` INTEGER NOT NULL, `transactionId` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_userId` ON `debt_payments` (`userId`)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_debtId` ON `debt_payments` (`debtId`)")
+                val timestamp = System.currentTimeMillis()
+                SystemCategories.all().filter { it.id in SystemCategories.personDebtIds }.forEach { category ->
+                    database.execSQL(
+                        """
+                        INSERT OR IGNORE INTO categories
+                        (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
+                        VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
+                        """,
+                        arrayOf(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
+                    )
+                }
+            }
+        }
+
+        /**
+         * Adds budgets and recurring transactions, and indices for the transaction lists.
+         * Existing rows are not touched.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_userId_timestamp` ON `transactions` (`userId`, `timestamp`)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_fromWalletId` ON `transactions` (`fromWalletId`)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_toWalletId` ON `transactions` (`toWalletId`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `budgets` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `categoryId` TEXT NOT NULL,
+                        `amount` TEXT NOT NULL, `currency` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_budgets_userId` ON `budgets` (`userId`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `recurring_transactions` (
+                        `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `amount` TEXT NOT NULL,
+                        `type` TEXT NOT NULL, `description` TEXT NOT NULL, `categoryId` TEXT NOT NULL,
+                        `fromWalletId` TEXT, `toWalletId` TEXT, `frequency` TEXT NOT NULL,
+                        `startDate` INTEGER NOT NULL, `nextIndex` INTEGER NOT NULL, `isPaused` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_userId` ON `recurring_transactions` (`userId`)")
+            }
         }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -451,6 +545,79 @@ abstract class WalletDatabase : RoomDatabase() {
                     Log.e(TAG, "MIGRATION_5_6 FAILED: ${e.message}", e)
                     throw e
                 }
+            }
+        }
+    
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                Log.i(TAG, "Starting MIGRATION_6_7: Adding destination_amount to transactions")
+                database.execSQL("ALTER TABLE transactions ADD COLUMN destination_amount TEXT")
+
+                // Same-currency transfers credited exactly the transferred amount
+                database.execSQL("UPDATE transactions SET destination_amount = amount WHERE type = 'TRANSFER'")
+
+                // Cross-currency transfers credited amount / fromRate * toRate (see AddTransactionUseCase)
+                database.execSQL("""
+                    UPDATE transactions
+                    SET destination_amount = printf('%.2f',
+                        CAST(amount AS REAL)
+                        / CAST((SELECT c.exchange_rate_to_default FROM wallets w JOIN currencies c ON c.code = w.currency WHERE w.id = transactions.fromWalletId) AS REAL)
+                        * CAST((SELECT c.exchange_rate_to_default FROM wallets w JOIN currencies c ON c.code = w.currency WHERE w.id = transactions.toWalletId) AS REAL))
+                    WHERE type = 'TRANSFER'
+                    AND (SELECT currency FROM wallets WHERE id = transactions.fromWalletId)
+                        <> (SELECT currency FROM wallets WHERE id = transactions.toWalletId)
+                    AND (SELECT c.exchange_rate_to_default FROM wallets w JOIN currencies c ON c.code = w.currency WHERE w.id = transactions.fromWalletId) IS NOT NULL
+                    AND (SELECT c.exchange_rate_to_default FROM wallets w JOIN currencies c ON c.code = w.currency WHERE w.id = transactions.toWalletId) IS NOT NULL
+                """)
+                Log.i(TAG, "MIGRATION_6_7 completed successfully")
+            }
+        }
+
+        /**
+         * Data only, no schema change:
+         * 1. Seeds the app's own categories (transfer, settlement, balance adjustment) as
+         *    shared rows so lists can always name them.
+         * 2. Fills the currency record on existing rows. MIGRATION_5_6 assumed every row was
+         *    in USD and skipped income. Rows now get their wallet's currency, the current
+         *    default currency, the current rate, and the amount converted at that rate.
+         *    Historical rates are unknown, so for rows written before this version the
+         *    converted amount is an estimate.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                Log.i(TAG, "Starting MIGRATION_7_8")
+                val timestamp = System.currentTimeMillis()
+                SystemCategories.all().forEach { category ->
+                    database.execSQL(
+                        """
+                        INSERT OR IGNORE INTO categories
+                        (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
+                        VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
+                        """,
+                        arrayOf(category.id, category.name, category.icon, category.color, category.type.name, timestamp, timestamp)
+                    )
+                }
+
+                database.execSQL(
+                    """
+                    UPDATE transactions SET original_currency = COALESCE(
+                        (SELECT currency FROM wallets WHERE wallets.id =
+                            CASE WHEN transactions.type = 'INCOME' THEN transactions.toWalletId ELSE transactions.fromWalletId END),
+                        original_currency)
+                    """
+                )
+                database.execSQL(
+                    """
+                    UPDATE transactions SET
+                        default_currency = COALESCE((SELECT code FROM currencies WHERE is_default = 1 LIMIT 1), default_currency),
+                        exchange_rate = COALESCE((SELECT exchange_rate_to_default FROM currencies WHERE code = transactions.original_currency), '1'),
+                        amount_in_default_currency = COALESCE(
+                            (SELECT printf('%.2f', CAST(transactions.amount AS REAL) / CAST(exchange_rate_to_default AS REAL))
+                             FROM currencies WHERE code = transactions.original_currency AND CAST(exchange_rate_to_default AS REAL) > 0),
+                            transactions.amount)
+                    """
+                )
+                Log.i(TAG, "MIGRATION_7_8 completed successfully")
             }
         }
     }

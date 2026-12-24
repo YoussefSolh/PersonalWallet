@@ -33,18 +33,21 @@ interface WalletDao {
     """)
     suspend fun getWalletById(id: String, userId: String): WalletWithCurrencySymbol?
 
-    @Query("SELECT balance FROM wallets WHERE id = :id AND userId = :userId AND isDeleted = 0")
-    fun getWalletBalance(id: String, userId: String): Flow<String>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertWallet(wallet: WalletEntity)
 
     @Update
     suspend fun updateWallet(wallet: WalletEntity)
 
-    @Query("UPDATE wallets SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id")
-    suspend fun deleteWallet(id: String, timestamp: Long = System.currentTimeMillis())
+    @Query("UPDATE wallets SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
+    suspend fun deleteWallet(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("DELETE FROM wallets")
-    suspend fun deleteAllWallets()
+    @Query("SELECT COUNT(*) FROM wallets WHERE userId IN (:userIds) AND isDeleted = 0")
+    suspend fun countWalletsForUsers(userIds: List<String>): Int
+
+    @Query("UPDATE wallets SET userId = :toUserId WHERE userId IN (:fromUserIds)")
+    suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int
+
+    @Query("DELETE FROM wallets WHERE userId = :userId")
+    suspend fun deleteAllWalletsForUser(userId: String)
 }

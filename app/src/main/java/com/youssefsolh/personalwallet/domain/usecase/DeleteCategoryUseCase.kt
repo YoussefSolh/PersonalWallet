@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import javax.inject.Inject
 
@@ -9,12 +10,7 @@ import javax.inject.Inject
 class DeleteCategoryUseCase @Inject constructor(
     private val categoryRepository: CategoryRepository
 ) {
-    suspend operator fun invoke(categoryId: String): Result<Unit> {
-        return try {
-            categoryRepository.deleteCategory(categoryId)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    suspend operator fun invoke(categoryId: String): Result<Unit> = resultOf {
+        categoryRepository.deleteCategory(categoryId)
     }
 }

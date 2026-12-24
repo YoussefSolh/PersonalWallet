@@ -24,5 +24,25 @@ data class Transaction(
     val originalCurrency: String = "USD", // ISO code of the wallet's currency
     val defaultCurrency: String = "USD", // ISO code of default currency at time of transaction
     val amountInDefaultCurrency: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ZERO, // Converted amount
-    val exchangeRate: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ONE // Immutable rate at time of transaction
+    val exchangeRate: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ONE, // Immutable rate at time of transaction
+
+    // Amount credited to toWalletId for transfers, in the destination wallet's currency.
+    // Stored so edits and deletes reverse exactly what was credited.
+    val destinationAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
 )
+
+/**
+ * What the user wrote about this transaction.
+ *
+ * Older versions stored text of their own in the description: "Debt Settlement: " in
+ * front of a settlement's description, and "Balance adjustment" on adjustments. That
+ * text is taken out here, so the screens can add their own wording in the device's
+ * language.
+ */
+val Transaction.userDescription: String
+    get() = when (categoryId) {
+        SystemCategories.SETTLEMENT -> description.removePrefix("Debt Settlement: ")
+        SystemCategories.ADJUSTMENT_INCOME, SystemCategories.ADJUSTMENT_EXPENSE ->
+            if (description == "Balance adjustment") "" else description
+        else -> description
+    }.trim()

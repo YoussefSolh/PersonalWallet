@@ -4,6 +4,8 @@ import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
@@ -18,9 +20,9 @@ class CategoryRepositoryImpl @Inject constructor(
     private val currentUserProvider: CurrentUserProvider
 ) : CategoryRepository {
 
-    override suspend fun getAllCategories(): Flow<List<Category>> {
+    override suspend fun getAllCategoriesIncludingDeleted(): Flow<List<Category>> {
         val userId = currentUserProvider.getCurrentUserId()
-        return categoryDao.getAllCategories(userId).map { entities ->
+        return categoryDao.getAllCategoriesIncludingDeleted(userId).map { entities ->
             entities.map { it.toDomain() }
         }
     }
@@ -44,11 +46,15 @@ class CategoryRepositoryImpl @Inject constructor(
 
     override suspend fun updateCategory(category: Category) {
         val userId = currentUserProvider.getCurrentUserId()
+        // Built-in categories are shared by every account; saving one here would take it from the others
+        if (categoryDao.getCategoryById(userId, category.id)?.userId != userId) {
+            throw DomainException(DomainError.CATEGORY_NOT_FOUND, "Not a category of this user")
+        }
         categoryDao.updateCategory(category.toEntity(userId))
     }
 
     override suspend fun deleteCategory(id: String) {
-        categoryDao.deleteCategory(id)
+        categoryDao.deleteCategory(id, currentUserProvider.getCurrentUserId())
     }
 
     override suspend fun getDefaultCategories(): List<Category> {

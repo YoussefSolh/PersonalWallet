@@ -14,24 +14,14 @@ data class Wallet(
     val updatedAt: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false
 ) {
-    /**
-     * Format balance with currency symbol and thousand separators.
-     * Example: $1,234,456.08
-     */
+    /** The balance with the wallet's currency symbol, e.g. "$1,234.50". */
     fun getFormattedBalance(): String {
         return formatAmountWithCurrency(balance, currencySymbol)
     }
 
     companion object {
-        /**
-         * Format an amount with currency symbol and thousand separators.
-         * @param amount The amount to format
-         * @param symbol The currency symbol to use
-         * @return Formatted string like "$1,234,456.08"
-         */
-        fun formatAmountWithCurrency(amount: BigDecimal, symbol: String): String {
-            val formatter = java.text.DecimalFormat("#,##0.00")
-            return "$symbol${formatter.format(amount)}"
-        }
+        /** The amount with its currency symbol, written the way the device's locale writes money. */
+        fun formatAmountWithCurrency(amount: BigDecimal, symbol: String): String =
+            com.youssefsolh.personalwallet.domain.util.MoneyFormatter.format(amount, symbol)
     }
 }

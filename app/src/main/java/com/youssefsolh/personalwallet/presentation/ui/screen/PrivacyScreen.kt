@@ -1,0 +1,57 @@
+package com.youssefsolh.personalwallet.presentation.ui.screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+
+/** What the app does with the user's data, in short. The full policy is docs/PRIVACY.md; keep the two in step. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PrivacyScreen(onNavigateBack: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_privacy)) },
+                navigationIcon = { BackButton(onNavigateBack) }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SECTIONS.forEach { (title, text) ->
+                SectionHeading(text = stringResource(title), modifier = Modifier.padding(top = 8.dp))
+                Text(text = stringResource(text), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+private val SECTIONS = listOf(
+    R.string.privacy_device_title to R.string.privacy_device_text,
+    R.string.privacy_drive_title to R.string.privacy_drive_text,
+    R.string.privacy_files_title to R.string.privacy_files_text,
+    R.string.privacy_rates_title to R.string.privacy_rates_text,
+    R.string.privacy_nothing_title to R.string.privacy_nothing_text,
+    R.string.privacy_delete_title to R.string.privacy_delete_text
+)

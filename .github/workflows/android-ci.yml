@@ -1,0 +1,178 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main, "dev/**" ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # No later step needs to talk to the repository with the job's token
+          persist-credentials: false
+
+      - name: Check for text outside the string resources
+        run: |
+          python3 scripts/check_hardcoded_text.py --self-test
+          python3 scripts/check_hardcoded_text.py
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          # By default only the default branch saves the cache, and main has no Gradle build
+          # yet. Without a cache every run downloads every library, and Maven Central
+          # sometimes refuses that with "429 Too Many Requests".
+          cache-read-only: false
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      # Each step below runs even when an earlier one failed, so that one push reports
+      # everything that is wrong with it.
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: |
+          if [ ! -f app/lint-baseline.xml ]; then ./gradlew lintDebug || true; fi
+          ./gradlew lintDebug
+
+      - name: Release build (minified)
+        if: ${{ !cancelled() }}
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Compile instrumented tests
+        if: ${{ !cancelled() }}
+        run: ./gradlew assembleDebugAndroidTest --stacktrace
+
+      - name: Check generated files are committed
+        if: ${{ !cancelled() }}
+        run: |
+          changed=$(git status --porcelain -- app/schemas app/lint-baseline.xml)
+          if [ -n "$changed" ]; then
+            echo "::error::Room schema or lint baseline changed but is not committed:"
+            echo "$changed"
+            echo "----- BEGIN GENERATED FILES (tar.gz, base64) -----"
+            git ls-files --others --modified --exclude-standard -- app/schemas app/lint-baseline.xml \
+              | tar czf - -T - | base64 -w 0
+            echo
+            echo "----- END GENERATED FILES -----"
+            exit 1
+          fi
+
+      # The unit tests draw the main screens and compare them with the reference images
+      # in app/src/test/screenshots. A new or changed screen leaves NAME_actual.png in
+      # app/build/outputs/roborazzi. To accept it, copy it over the reference image
+      # (app/src/test/screenshots/NAME.png) and commit. The pictures are attached to the
+      # run as the "screenshots" artifact, and printed below for when it can't be downloaded.
+      - name: Check screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          cd app/build/outputs/roborazzi 2>/dev/null || { echo "No screenshots were taken."; exit 0; }
+          changed=(*_actual.png)
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo "Screenshots match the reference images."
+            exit 0
+          fi
+          echo "::error::${#changed[@]} screenshot(s) are new or differ from app/src/test/screenshots. See the 'screenshots' artifact."
+          printf '%s\n' "${changed[@]}"
+          echo "----- BEGIN SCREENSHOTS (tar, base64) -----"
+          tar cf - "${changed[@]}" | base64 -w 120
+          echo "----- END SCREENSHOTS -----"
+          exit 1
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: screenshots
+          path: app/build/outputs/roborazzi/
+          if-no-files-found: ignore
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore
+
+  instrumented:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Android version the app supports. Plain Android: in the old image with
+          # Google's apps, those crash and cover ours, and the tests need none of them
+          - api-level: 24
+            target: default
+          - api-level: 34
+            target: google_apis
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # No later step needs to talk to the repository with the job's token
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          # By default only the default branch saves the cache, and main has no Gradle build
+          # yet. Without a cache every run downloads every library, and Maven Central
+          # sometimes refuses that with "429 Too Many Requests".
+          cache-read-only: false
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build the apps to test
+        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
+
+      - name: Instrumented tests and release smoke test
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            python3 scripts/instrumented_tests.py
+            python3 scripts/smoke_release.py app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload instrumented test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: instrumented-reports-api${{ matrix.api-level }}
+          path: app/build/reports/androidTests/
+          if-no-files-found: ignore

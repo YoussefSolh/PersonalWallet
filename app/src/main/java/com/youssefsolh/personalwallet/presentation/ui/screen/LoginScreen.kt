@@ -1,286 +1,260 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import android.app.Activity
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
+import com.youssefsolh.personalwallet.presentation.ui.common.MoveDataDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AuthViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.SignInStep
+
+/** What the sign-in screen can ask for. */
+class LoginActions(
+    val onSignInWithGoogle: () -> Unit = {},
+    val onContinueAsGuest: () -> Unit = {},
+    val onMoveAnswered: (move: Boolean) -> Unit = {},
+    val onRestore: () -> Unit = {},
+    val onDeclineRestore: () -> Unit = {}
+)
 
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnLoginSuccess by rememberUpdatedState(onLoginSuccess)
 
-    // Google Sign-In launcher
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
-            val account = task.getResult(ApiException::class.java)
-            if (account != null) {
-                // Sign in with the account directly, no idToken needed for basic auth
-                viewModel.signInWithGoogleAccount(account)
-            } else {
-                viewModel.handleGoogleSignInError("Failed to retrieve account information")
-            }
+            GoogleSignIn.getSignedInAccountFromIntent(result.data).getResult(ApiException::class.java)
+            viewModel.onGoogleSignInSucceeded()
         } catch (e: ApiException) {
-            // Log the error for debugging
-            android.util.Log.e("LoginScreen", "Google Sign-In failed", e)
-            android.util.Log.e("LoginScreen", "Error code: ${e.statusCode}")
-            android.util.Log.e("LoginScreen", "Status message: ${e.statusMessage}")
-
-            when (e.statusCode) {
-                12501 -> {
-                    // User cancelled - this is normal, don't show error
-                    // Just stay on login screen silently
-                }
-                12500 -> {
-                    viewModel.handleGoogleSignInError("Google Sign-In is not configured. Please use Guest mode.\n\nTo set up Google Sign-In:\n1. Create a Google Cloud project\n2. Enable Google Sign-In API\n3. Add SHA-1 fingerprint\n4. Add Web Client ID to strings.xml")
-                }
-                10 -> {
-                    // DEVELOPER_ERROR - usually means SHA-1 not configured
-                    viewModel.handleGoogleSignInError("Google Sign-In setup incomplete. SHA-1 fingerprint may not be registered.\n\nPlease use Guest mode for now.")
-                }
-                else -> {
-                    viewModel.handleGoogleSignInError("Sign-in error (${e.statusCode}): ${e.statusMessage ?: "Unknown error"}\n\nPlease use Guest mode.")
-                }
-            }
+            Log.w(TAG, "Google sign-in failed with status ${e.statusCode}", e)
+            viewModel.onGoogleSignInFailed(e.statusCode)
         }
     }
 
-    // Navigate on successful login
-    LaunchedEffect(uiState.isSignedIn, uiState.showRestorePrompt, uiState.isCheckingBackups, uiState.isRestoring) {
-        if (uiState.isSignedIn && !uiState.showRestorePrompt && !uiState.isCheckingBackups && !uiState.isRestoring) {
-            onLoginSuccess()
-        }
+    LaunchedEffect(state.step) {
+        if (state.step == SignInStep.Done) currentOnLoginSuccess()
     }
 
-    // Restore backup dialog
-    val availableBackups = uiState.availableBackups
-    if (uiState.showRestorePrompt && availableBackups != null) {
-        RestoreBackupDialog(
-            backups = availableBackups,
-            onRestore = { backupId ->
-                viewModel.restoreFromBackup(backupId)
-            },
-            onDismiss = {
-                viewModel.dismissRestorePrompt()
-            }
-        )
-    }
-
-    // Show loading overlay when restoring
-    if (uiState.isRestoring) {
-        AlertDialog(
-            onDismissRequest = { },
-            title = { Text("Restoring Backup") },
-            text = {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text("Please wait while we restore your data...")
-                }
-            },
-            confirmButton = { }
-        )
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Personal Wallet",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
-
-        Text(
-            text = "Welcome to your personal wallet app",
-            fontSize = 16.sp,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
-
-        // Error Message
-        if (uiState.errorMessage != null) {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "⚠️ Sign-In Error",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                    Text(
-                        text = uiState.errorMessage!!,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
-        }
-
-        Button(
-            onClick = {
+    val actions = remember(viewModel, googleSignInLauncher) {
+        LoginActions(
+            onSignInWithGoogle = {
                 try {
-                    val signInIntent = viewModel.getGoogleSignInIntent(context)
-                    googleSignInLauncher.launch(signInIntent)
+                    AppLock.expectReturn()
+                    googleSignInLauncher.launch(viewModel.googleSignInIntent())
                 } catch (e: Exception) {
-                    // If Google Sign-In fails (no account on device), show error and suggest guest mode
-                    viewModel.handleGoogleSignInError("No Google account found on this device. Please use Guest mode or add a Google account in your device settings.")
+                    // No Google Play services on this device, for example
+                    Log.w(TAG, "Google sign-in could not be opened", e)
+                    viewModel.onGoogleSignInFailed(null)
                 }
             },
+            onContinueAsGuest = viewModel::signInAsGuest,
+            onMoveAnswered = viewModel::onMoveAnswered,
+            onRestore = viewModel::restoreOfferedBackup,
+            onDeclineRestore = viewModel::declineRestore
+        )
+    }
+    LoginContent(state = state, actions = actions)
+}
+
+/** The sign-in screen, drawn from state alone so it can be previewed and screenshot-tested. */
+@Composable
+fun LoginContent(state: AuthUiState, actions: LoginActions) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
             modifier = Modifier
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .height(48.dp),
-            enabled = !uiState.isLoading
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text("Sign in with Google")
+            Icon(
+                imageVector = Icons.Default.AccountBalanceWallet,
+                contentDescription = null,
+                modifier = Modifier.size(72.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = stringResource(R.string.login_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+
+            state.error?.let { error ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                ) {
+                    Text(
+                        text = error.asString(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+
+            when (state.step) {
+                SignInStep.SignedOut -> SignInButtons(actions)
+                SignInStep.LookingForBackups -> ProgressRow(stringResource(R.string.login_looking_for_backups))
+                else -> ProgressRow(stringResource(R.string.login_signing_in))
             }
         }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
+    when (val step = state.step) {
+        is SignInStep.AskToMove -> MoveDataDialog(
+            walletCount = step.walletCount,
+            email = step.email,
+            error = step.error,
+            onMove = { actions.onMoveAnswered(true) },
+            onKeepSeparate = { actions.onMoveAnswered(false) }
+        )
 
-        OutlinedButton(
-            onClick = { viewModel.signInAsGuest() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            enabled = !uiState.isLoading
-        ) {
-            Text("Continue as Guest")
-        }
+        is SignInStep.AskToRestore -> RestoreOfferDialog(
+            step = step,
+            onRestore = actions.onRestore,
+            onDecline = actions.onDeclineRestore
+        )
+
+        SignInStep.Restoring -> AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.restore_title)) },
+            text = { ProgressRow(stringResource(R.string.restore_progress)) },
+            confirmButton = {}
+        )
+
+        else -> Unit
     }
 }
 
 @Composable
-private fun RestoreBackupDialog(
-    backups: List<com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo>,
-    onRestore: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault()) }
-    val mostRecentBackup = backups.maxByOrNull { it.timestamp }
+private fun SignInButtons(actions: LoginActions) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Button(
+            onClick = actions.onSignInWithGoogle,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) { Text(stringResource(R.string.login_google)) }
+        OutlinedButton(
+            onClick = actions.onContinueAsGuest,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) { Text(stringResource(R.string.login_guest)) }
+        Text(
+            text = stringResource(R.string.login_guest_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
 
+/** Offers the newest backup, and says so when restoring would replace wallets on this device. */
+@Composable
+private fun RestoreOfferDialog(step: SignInStep.AskToRestore, onRestore: () -> Unit, onDecline: () -> Unit) {
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "Backup Found!",
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        },
+        // Has to be answered: a stray tap outside must not decide it
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.restore_offer_title)) },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "We found ${backups.size} backup${if (backups.size > 1) "s" else ""} in your Google Drive.",
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (mostRecentBackup != null) {
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.Start
-                        ) {
-                            Text(
-                                text = "Most Recent Backup:",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = dateFormat.format(Date(mostRecentBackup.timestamp)),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "${mostRecentBackup.size / 1024} KB",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        }
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.restore_offer_message, formatDateTime(step.backup.timestamp)))
+                if (step.walletsReplaced > 0) {
+                    Text(
+                        pluralStringResource(
+                            R.plurals.restore_offer_replaces,
+                            step.walletsReplaced,
+                            step.walletsReplaced
+                        )
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "Would you like to restore your data from this backup?",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                step.error?.let { InlineError(it) }
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    mostRecentBackup?.let { onRestore(it.id) }
-                }
-            ) {
-                Text("Restore")
+            TextButton(onClick = onRestore) {
+                Text(stringResource(if (step.error != null) R.string.action_retry else R.string.restore_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Not Now")
+            TextButton(onClick = onDecline) {
+                Text(
+                    stringResource(
+                        if (step.walletsReplaced > 0) R.string.restore_offer_keep else R.string.restore_offer_decline
+                    )
+                )
             }
         }
     )
 }
+
+private const val TAG = "LoginScreen"

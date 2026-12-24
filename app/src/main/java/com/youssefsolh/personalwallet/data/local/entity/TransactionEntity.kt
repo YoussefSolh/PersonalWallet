@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.local.entity
 
+import androidx.room.Index
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -7,7 +8,11 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
 
-@Entity(tableName = "transactions")
+@Entity(
+    tableName = "transactions",
+    // For the lists (one wallet, newest first; everything, newest first) and the reports
+    indices = [Index("userId", "timestamp"), Index("fromWalletId"), Index("toWalletId")]
+)
 data class TransactionEntity(
     @PrimaryKey
     val id: String,
@@ -37,7 +42,10 @@ data class TransactionEntity(
     val amountInDefaultCurrency: String = "0.0",  // Converted amount (stored as String for precision)
 
     @ColumnInfo(name = "exchange_rate")
-    val exchangeRate: String = "1.0"  // Rate used for conversion (immutable, stored as String for precision)
+    val exchangeRate: String = "1.0",  // Rate used for conversion (immutable, stored as String for precision)
+
+    @ColumnInfo(name = "destination_amount")
+    val destinationAmount: String? = null  // Amount credited to toWalletId for transfers
 )
 
 fun TransactionEntity.toDomain(): Transaction {
@@ -59,7 +67,8 @@ fun TransactionEntity.toDomain(): Transaction {
         originalCurrency = originalCurrency,
         defaultCurrency = defaultCurrency,
         amountInDefaultCurrency = BigDecimal(amountInDefaultCurrency),
-        exchangeRate = BigDecimal(exchangeRate)
+        exchangeRate = BigDecimal(exchangeRate),
+        destinationAmount = destinationAmount?.let { BigDecimal(it) }
     )
 }
 
@@ -83,6 +92,7 @@ fun Transaction.toEntity(userId: String): TransactionEntity {
         originalCurrency = originalCurrency,
         defaultCurrency = defaultCurrency,
         amountInDefaultCurrency = amountInDefaultCurrency.toString(),
-        exchangeRate = exchangeRate.toString()
+        exchangeRate = exchangeRate.toString(),
+        destinationAmount = destinationAmount?.toPlainString()
     )
 }

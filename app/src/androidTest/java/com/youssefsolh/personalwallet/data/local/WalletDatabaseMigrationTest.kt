@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -275,8 +276,10 @@ class WalletDatabaseMigrationTest {
     @Test
     @Throws(IOException::class)
     fun testNewDatabaseCreation_hasDefaultCategories() {
-        // Create a new database using buildDatabase method
-        val database = WalletDatabase.buildDatabase(context)
+        // Create a new database using buildDatabase method, under its own name so it
+        // never touches the app's encrypted database
+        context.deleteDatabase(CREATION_DB)
+        val database = WalletDatabase.buildDatabase(context, name = CREATION_DB)
 
         // Wait a bit for onCreate callback to complete
         Thread.sleep(500)
@@ -294,10 +297,181 @@ class WalletDatabaseMigrationTest {
         val count = cursor.getInt(0)
         cursor.close()
 
-        val expectedCount = DefaultCategories.getDefaultCategories().size
-        assertEquals("New database should have all default categories", expectedCount, count)
+        val expectedCount = DefaultCategories.getDefaultCategories().size + SystemCategories.all().size
+        assertEquals("New database should have all default and system categories", expectedCount, count)
 
         database.close()
+        context.deleteDatabase(CREATION_DB)
+    }
+
+    // ========== 5 -> 6 -> 7 -> 8 ==========
+
+    private fun insertWallet(db: androidx.sqlite.db.SupportSQLiteDatabase, id: String, currency: String, balance: String = "100.00") {
+        db.execSQL(
+            "INSERT INTO wallets (id, userId, name, balance, currency, createdAt, updatedAt, isDeleted) VALUES (?, 'u', ?, ?, ?, 1, 1, 0)",
+            arrayOf(id, id, balance, currency)
+        )
+    }
+
+    private fun queryString(db: androidx.sqlite.db.SupportSQLiteDatabase, sql: String, vararg args: Any?): String? {
+        db.query(sql, args).use { c ->
+            return if (c.moveToFirst()) c.getString(0) else null
+        }
+    }
+
+    /**
+     * Version 5 as it was before MIGRATION_5_6: no currencies table and no currency
+     * columns on transactions. Running every migration from here and validating against
+     * the current schema checks MIGRATION_5_6's DDL against the entities.
+     */
+    @Test
+    @Throws(IOException::class)
+    fun testMigration5To10_chainMatchesCurrentSchema() {
+        helper.createDatabase(TEST_DB, 5).apply {
+            insertWallet(this, "w1", "USD")
+            insertWallet(this, "w2", "USD")
+            execSQL(
+                "INSERT INTO transactions (id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted) " +
+                    "VALUES ('t1', 'u', '10.00', 'INCOME', 'pay', 'income_salary', NULL, 'w1', 0, 0, NULL, 1, 1, 1, 0)"
+            )
+            execSQL(
+                "INSERT INTO transactions (id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted) " +
+                    "VALUES ('t2', 'u', '4.00', 'TRANSFER', 'move', 'transfer', 'w1', 'w2', 0, 0, NULL, 1, 1, 1, 0)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 10, true,
+            WalletDatabase.MIGRATION_5_6, WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8,
+            WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10
+        )
+
+        assertEquals("4.00", queryString(db, "SELECT destination_amount FROM transactions WHERE id = 't2'"))
+        assertEquals("USD", queryString(db, "SELECT original_currency FROM transactions WHERE id = 't1'"))
+        assertEquals("10.00", queryString(db, "SELECT amount_in_default_currency FROM transactions WHERE id = 't1'"))
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun testMigration6To7_setsDestinationAmount() {
+        helper.createDatabase(TEST_DB, 6).apply {
+            execSQL(
+                "INSERT INTO currencies (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update) " +
+                    "VALUES ('USD', 'US Dollar', '$', '1', 1, 1, 0, 1, 1, NULL), ('EUR', 'Euro', '€', '0.5', 0, 0, 1, 1, 1, NULL)"
+            )
+            insertWallet(this, "usd1", "USD")
+            insertWallet(this, "usd2", "USD")
+            insertWallet(this, "eur", "EUR")
+            insertWallet(this, "gbp", "GBP") // no currency row
+            val cols = "(id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted, original_currency, default_currency, amount_in_default_currency, exchange_rate)"
+            execSQL("INSERT INTO transactions $cols VALUES ('same', 'u', '10.00', 'TRANSFER', 'x', 'transfer', 'usd1', 'usd2', 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '10.00', '1')")
+            execSQL("INSERT INTO transactions $cols VALUES ('cross', 'u', '10.00', 'TRANSFER', 'x', 'transfer', 'usd1', 'eur', 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '10.00', '1')")
+            execSQL("INSERT INTO transactions $cols VALUES ('norate', 'u', '7.00', 'TRANSFER', 'x', 'transfer', 'usd1', 'gbp', 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '7.00', '1')")
+            execSQL("INSERT INTO transactions $cols VALUES ('exp', 'u', '3.00', 'EXPENSE', 'x', 'expense_food', 'usd1', NULL, 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '3.00', '1')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 7, true, WalletDatabase.MIGRATION_6_7)
+
+        assertEquals("10.00", queryString(db, "SELECT destination_amount FROM transactions WHERE id = 'same'"))
+        assertEquals("5.00", queryString(db, "SELECT destination_amount FROM transactions WHERE id = 'cross'"))
+        // No rate for GBP: falls back to the transferred amount
+        assertEquals("7.00", queryString(db, "SELECT destination_amount FROM transactions WHERE id = 'norate'"))
+        assertNull(queryString(db, "SELECT destination_amount FROM transactions WHERE id = 'exp'"))
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun testMigration7To8_seedsSystemCategoriesAndFillsCurrencyRecord() {
+        helper.createDatabase(TEST_DB, 7).apply {
+            execSQL(
+                "INSERT INTO currencies (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, created_at, updated_at, last_rate_update) " +
+                    "VALUES ('USD', 'US Dollar', '$', '1', 1, 1, 0, 1, 1, NULL), ('EUR', 'Euro', '€', '0.8', 0, 0, 1, 1, 1, NULL)"
+            )
+            insertWallet(this, "eur", "EUR")
+            val cols = "(id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted, original_currency, default_currency, amount_in_default_currency, exchange_rate, destination_amount)"
+            // Income was skipped by MIGRATION_5_6 and left as USD / 0.0
+            execSQL("INSERT INTO transactions $cols VALUES ('inc', 'u', '8.00', 'INCOME', 'x', 'income_salary', NULL, 'eur', 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '0.0', '1.0', NULL)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 8, true, WalletDatabase.MIGRATION_7_8)
+
+        assertEquals("EUR", queryString(db, "SELECT original_currency FROM transactions WHERE id = 'inc'"))
+        assertEquals("10.00", queryString(db, "SELECT amount_in_default_currency FROM transactions WHERE id = 'inc'"))
+        assertEquals("0.8", queryString(db, "SELECT exchange_rate FROM transactions WHERE id = 'inc'"))
+        SystemCategories.all().forEach { category ->
+            assertEquals(
+                "default",
+                queryString(db, "SELECT userId FROM categories WHERE id = ?", category.id)
+            )
+        }
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun testMigration8To9_keepsTransactionsAndAddsTheNewTables() {
+        helper.createDatabase(TEST_DB, 8).apply {
+            insertWallet(this, "w1", "USD")
+            val cols = "(id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted, original_currency, default_currency, amount_in_default_currency, exchange_rate, destination_amount)"
+            execSQL("INSERT INTO transactions $cols VALUES ('t1', 'u', '8.00', 'EXPENSE', 'tea', 'expense_food', 'w1', NULL, 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '8.00', '1', NULL)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 9, true, WalletDatabase.MIGRATION_8_9)
+
+        assertEquals("8.00", queryString(db, "SELECT amount FROM transactions WHERE id = 't1'"))
+        assertEquals("0", queryString(db, "SELECT COUNT(*) FROM budgets"))
+        assertEquals("0", queryString(db, "SELECT COUNT(*) FROM recurring_transactions"))
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun testMigration9To10_addsDebtsWithPeopleAndTheirCategories() {
+        helper.createDatabase(TEST_DB, 9).apply {
+            insertWallet(this, "w1", "USD")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 10, true, WalletDatabase.MIGRATION_9_10)
+
+        assertEquals("1", queryString(db, "SELECT COUNT(*) FROM wallets"))
+        assertEquals("0", queryString(db, "SELECT COUNT(*) FROM person_debts"))
+        assertEquals("0", queryString(db, "SELECT COUNT(*) FROM debt_payments"))
+        SystemCategories.personDebtIds.forEach { id ->
+            assertEquals("default", queryString(db, "SELECT userId FROM categories WHERE id = ?", id))
+        }
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun testMigratedDatabaseOpensWithRoom() {
+        helper.createDatabase(TEST_DB, 6).close()
+        val migrations = arrayOf(
+            WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8,
+            WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10
+        )
+        helper.runMigrationsAndValidate(TEST_DB, 10, true, *migrations).close()
+
+        // Room validates the final schema against the entities when it opens the file
+        val database = Room.databaseBuilder(context, WalletDatabase::class.java, TEST_DB)
+            .addMigrations(*migrations)
+            .build()
+        val count = database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM wallets").use { c ->
+            c.moveToFirst(); c.getInt(0)
+        }
+        assertEquals(0, count)
+        database.close()
+    }
+
+    companion object {
+        private const val CREATION_DB = "creation-test"
     }
 
     @Test

@@ -9,6 +9,10 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND isDeleted = 0 ORDER BY isDefault DESC, name ASC")
     fun getAllCategories(userId: String): Flow<List<CategoryEntity>>
 
+    /** For naming the category of past transactions, whose category may have been deleted since. */
+    @Query("SELECT * FROM categories WHERE userId = :userId OR userId = 'default' ORDER BY isDefault DESC, name ASC")
+    fun getAllCategoriesIncludingDeleted(userId: String): Flow<List<CategoryEntity>>
+
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND type = :type AND isDeleted = 0 ORDER BY isDefault DESC, name ASC")
     fun getCategoriesByType(userId: String, type: String): Flow<List<CategoryEntity>>
 
@@ -18,15 +22,20 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND isDefault = 1 AND isDeleted = 0")
     suspend fun getDefaultCategories(userId: String): List<CategoryEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCategory(category: CategoryEntity)
 
     @Update
     suspend fun updateCategory(category: CategoryEntity)
 
-    @Query("UPDATE categories SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id")
-    suspend fun deleteCategory(id: String, timestamp: Long = System.currentTimeMillis())
+    // Only the user's own categories can be deleted, never the shared defaults
+    @Query("UPDATE categories SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
+    suspend fun deleteCategory(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("DELETE FROM categories")
-    suspend fun deleteAllCategories()
+    @Query("UPDATE categories SET userId = :toUserId WHERE userId IN (:fromUserIds)")
+    suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int
+
+    // Never matches the shared 'default' categories
+    @Query("DELETE FROM categories WHERE userId = :userId")
+    suspend fun deleteAllCategoriesForUser(userId: String)
 }

@@ -11,11 +11,11 @@ import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.domain.util.BackupNames
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,8 +27,6 @@ class DriveService @Inject constructor(
     companion object {
         private const val TAG = "DriveService"
     }
-
-    private val json = Json { prettyPrint = true }
 
     private fun getDriveService(accountName: String): Drive {
         Log.d(TAG, "Creating Drive service for account: $accountName")
@@ -54,7 +52,8 @@ class DriveService @Inject constructor(
             .build()
     }
 
-    suspend fun uploadBackup(accountName: String, backupData: BackupData): Result<String> = withContext(Dispatchers.IO) {
+    /** [device] marks the file, so that another phone of the same person does not count it as its own. */
+    suspend fun uploadBackup(accountName: String, backupData: BackupData, device: String): Result<String> = withContext(Dispatchers.IO) {
         try {
             Log.d(TAG, "Starting backup upload for account: $accountName")
 
@@ -64,10 +63,10 @@ class DriveService @Inject constructor(
             }
 
             val drive = getDriveService(accountName)
-            val jsonContent = json.encodeToString(backupData)
+            val jsonContent = BackupFormat.encode(backupData)
             Log.d(TAG, "Backup data serialized, size: ${jsonContent.length} bytes")
 
-            val fileName = "wallet_backup_${System.currentTimeMillis()}.json"
+            val fileName = BackupNames.create(System.currentTimeMillis(), device)
             Log.d(TAG, "Creating file with name: $fileName")
 
             val fileMetadata = File()
@@ -90,7 +89,7 @@ class DriveService @Inject constructor(
             Result.success(file.id)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to upload backup", e)
-            Result.failure(Exception("Failed to upload backup: ${e.message}", e))
+            Result.failure(e)
         }
     }
 
@@ -104,7 +103,7 @@ class DriveService @Inject constructor(
 
             val jsonContent = outputStream.toString("UTF-8")
             Log.d(TAG, "Downloaded backup data, size: ${jsonContent.length} bytes")
-            val backupData = json.decodeFromString<BackupData>(jsonContent)
+            val backupData = BackupFormat.decode(jsonContent)
 
             Log.d(TAG, "Backup download successful")
             Result.success(backupData)
