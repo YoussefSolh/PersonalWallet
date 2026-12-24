@@ -2,11 +2,15 @@ package com.youssefsolh.personalwallet.data.backup.lock
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
+import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
 import com.youssefsolh.personalwallet.testutil.FakeKeyVault
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.ProviderException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
@@ -15,9 +19,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.security.ProviderException
 
 class BackupLockImplTest {
 
@@ -168,8 +169,44 @@ class BackupLockImplTest {
     }
 
     @Test
+    fun `whoever watches hears of every change, also when the Keystore works again by itself`() = runBlocking {
+        lock.state.test {
+            assertThat(awaitItem()).isEqualTo(BackupLockState.OFF)
+            lock.turnOn("a password".toCharArray())
+            assertThat(awaitItem()).isEqualTo(BackupLockState.ON)
+
+            vault.showsNothing = true
+            assertThat(errorOf { seal() }).isEqualTo(DomainError.BACKUP_LOCK_NEEDS_PASSWORD)
+            assertThat(awaitItem()).isEqualTo(BackupLockState.NEEDS_PASSWORD)
+            vault.showsNothing = false
+            seal()
+            assertThat(awaitItem()).isEqualTo(BackupLockState.ON)
+
+            vault.error = ProviderException("Keystore operation failed")
+            errorOf { seal() }
+            assertThat(awaitItem()).isEqualTo(BackupLockState.NEEDS_PASSWORD)
+            vault.error = null
+            assertThat(lock.confirm("a password".toCharArray())).isTrue()
+            assertThat(awaitItem()).isEqualTo(BackupLockState.ON)
+
+            lock.turnOff()
+            assertThat(awaitItem()).isEqualTo(BackupLockState.OFF)
+        }
+        lock.isOn.test {
+            assertThat(awaitItem()).isFalse()
+            lock.turnOn("a password".toCharArray())
+            assertThat(awaitItem()).isTrue()
+            lock.turnOff()
+            assertThat(awaitItem()).isFalse()
+        }
+    }
+
+    @Test
     fun `a damaged lock file does not turn the lock off`() = runBlocking {
         lock.turnOn("a password".toCharArray())
+        // Its header says that a later version made it
+        lockFile.writeBytes(lockFile.readBytes().also { it[1 + 16 + 20] = 9 })
+        assertThat(lock.confirm("a password".toCharArray())).isFalse()
         lockFile.writeBytes(ByteArray(10))
         assertThat(lock.isOn.first()).isTrue()
         assertThat(newLock().state.first()).isEqualTo(BackupLockState.NEEDS_PASSWORD)
