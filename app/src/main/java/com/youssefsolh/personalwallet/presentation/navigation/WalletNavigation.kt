@@ -40,6 +40,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
+import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
@@ -252,9 +254,12 @@ private fun WalletNavHost(
                 onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
+                onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
                 onSignedOut = navController::showSignIn
             )
         }
+
+        importScreens(navController)
 
         composable<BackupRoute> { entry ->
             BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
