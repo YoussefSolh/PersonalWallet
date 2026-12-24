@@ -56,10 +56,11 @@
     <string name="goal_money_failed">पैसे नहीं भेजे जा सके।</string>
     <string name="goal_regular_title">नियमित ट्रांसफ़र</string>
     <string name="goal_regular_add">नियमित ट्रांसफ़र सेट करें</string>
-    <string name="goal_regular_note">हर तारीख के पैसे ऐप अगली बार खोलने पर भेजे जाते हैं।</string>
+    <string name="goal_regular_note">हर तय तारीख पर पैसे अपने-आप ट्रांसफ़र हो जाते हैं।</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">हर बार %1$s से %2$s तक लक्ष्य पूरा हो जाएगा।</string>
+    <string name="goal_regular_no_rate">इन करेंसी के बीच कोई एक्सचेंज रेट नहीं है। पहले सेटिंग में “करेंसी” से रेट डालें।</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">लक्ष्य समाप्त करें</string>
@@ -80,14 +81,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">लक्ष्य जोड़ें</string>
     <string name="goal_edit">लक्ष्य में बदलाव करें</string>
-    <string name="goal_submit">लक्ष्य बनाएँ</string>
+    <string name="goal_submit">लक्ष्य जोड़ें</string>
     <string name="goal_name_label">नाम</string>
     <string name="goal_name_hint">जैसे: छुट्टियाँ</string>
-    <string name="goal_symbol_choose">चिह्न चुनें</string>
+    <string name="goal_symbol_choose">आइकॉन चुनें</string>
     <string name="goal_symbol_own">या कोई इमोजी डालें</string>
     <string name="goal_target_label">कितनी रकम चाहिए</string>
     <string name="goal_currency_locked">इसे बदला नहीं जा सकता, क्योंकि इस लक्ष्य में ट्रांसफ़र हैं।</string>
-    <string name="goal_currency_no_rate">इस करेंसी का कोई एक्सचेंज रेट नहीं है, इसलिए लक्ष्य कुल में शामिल नहीं होगा। आप सेटिंग में रेट डाल सकते हैं।</string>
+    <string name="goal_currency_no_rate">इस करेंसी का कोई एक्सचेंज रेट नहीं है, इसलिए लक्ष्य कुल में शामिल नहीं होगा। आप सेटिंग में “करेंसी” से रेट डाल सकते हैं।</string>
     <string name="goal_date_label">कब तक (वैकल्पिक)</string>
     <string name="goal_date_none">कोई तारीख नहीं</string>
     <string name="goal_date_remove">तारीख हटाएँ</string>

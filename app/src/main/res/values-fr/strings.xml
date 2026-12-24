@@ -38,9 +38,9 @@
     <string name="error_debt_settled_delete">Cette dette a été réglée. Supprimez d\'abord son règlement.</string>
     <string name="error_debt_settled_edit">Cette dette a été réglée. Supprimez son règlement avant de modifier le montant, le type ou les portefeuilles.</string>
     <string name="error_settlement_edit">Ce transfert règle une dette. Au lieu de modifier le montant, le type ou les portefeuilles, supprimez-le et réglez de nouveau la dette.</string>
-    <string name="error_currency_in_use">Cette devise est encore utilisée par un portefeuille, un budget ou une dette et ne peut pas être supprimée.</string>
-    <string name="error_currency_not_deletable">Cette devise ne peut pas être supprimée.</string>
-    <string name="error_currency_no_rate">Cette devise n\'a pas de taux de change.</string>
+    <string name="error_currency_in_use">Cette devise est encore utilisée par un portefeuille, un objectif d\'épargne, un budget ou une dette et ne peut pas être supprimée.</string>
+    <string name="error_currency_not_deletable">C\'est votre devise par défaut. Définissez-en d\'abord une autre par défaut.</string>
+    <string name="error_currency_no_rate">Cette devise n\'a pas encore de taux de change. Saisissez-en un d\'abord, puis définissez-la par défaut.</string>
     <string name="error_not_a_backup_file">Ce fichier n\'est pas une sauvegarde de Portefeuille personnel.</string>
     <string name="error_nothing_to_undo">Les données d\'avant la restauration ne sont plus conservées.</string>
     <string name="error_undo_not_possible">Cette action ne peut plus être annulée, car la dette a changé.</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Portefeuille personnel n\'a pas pu ouvrir ses données</string>
-    <string name="recovery_title">Les données des portefeuilles n\'ont pas pu être déverrouillées</string>
-    <string name="recovery_message">Vos données enregistrées n\'ont pas pu être déchiffrées sur cet appareil. L\'application a donc démarré avec un portefeuille vide. Les anciennes données ont été conservées, pas supprimées. Si vous avez une sauvegarde Google Drive, restaurez-la depuis les Paramètres.</string>
+    <string name="recovery_title">Vos données n\'ont pas pu être ouvertes</string>
+    <string name="recovery_message">L\'application ne peut pas lire les données enregistrées sur cet appareil, elle a donc démarré vide. Les anciennes données sont conservées, pas supprimées. Si vous avez une sauvegarde, vous pouvez la restaurer sur l\'écran suivant.</string>
     <string name="lock_title">Portefeuille personnel est verrouillé</string>
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_unavailable">Le verrouillage de l\'application utilise le verrouillage de l\'écran de cet appareil, qui n\'est plus configuré. Configurez un code PIN, un schéma, un mot de passe ou une empreinte digitale pour ouvrir l\'application.</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">Solde total</string>
-    <string name="dashboard_total_balance_in">En %1$s aux taux actuels</string>
+    <string name="dashboard_total_balance_in">En %1$s, aux taux de change enregistrés</string>
     <string name="dashboard_wallets">Portefeuilles</string>
     <string name="dashboard_add_wallet">Ajouter un portefeuille</string>
     <string name="dashboard_empty_title">Aucun portefeuille</string>
-    <string name="dashboard_empty_message">Créez votre premier portefeuille pour commencer à suivre votre argent.</string>
+    <string name="dashboard_empty_message">Ajoutez votre premier portefeuille, comme vos espèces ou un compte bancaire.</string>
     <string name="dashboard_load_failed">Impossible de charger vos portefeuilles.</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">Toute modification est enregistrée comme un ajustement du solde.</string>
     <string name="wallet_currency_label">Devise</string>
     <string name="wallet_currency_locked_hint">Non modifiable, car ce portefeuille contient des transactions.</string>
-    <string name="add_wallet_submit">Créer le portefeuille</string>
+    <string name="add_wallet_submit">Ajouter le portefeuille</string>
     <string name="error_wallet_name_required">Saisissez un nom de portefeuille.</string>
     <string name="error_wallet_name_short">Utilisez au moins %1$d caractères.</string>
     <string name="error_currency_required">Choisissez une devise.</string>
@@ -182,7 +182,7 @@
     </plurals>
     <string name="wallet_menu_transfer">Transférer de l\'argent</string>
     <string name="wallet_menu_edit">Modifier le portefeuille</string>
-    <string name="wallet_menu_export">Exporter en CSV</string>
+    <string name="wallet_menu_export">Exporter les transactions</string>
     <string name="wallet_menu_delete">Supprimer le portefeuille</string>
     <string name="wallet_empty_title">Aucune transaction</string>
     <string name="wallet_empty_message">Ajoutez votre premier revenu ou votre première dépense pour commencer à suivre ce portefeuille.</string>
@@ -209,7 +209,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Exporter les transactions</string>
-    <string name="export_message">Crée un fichier CSV des transactions affichées, que vous pouvez ouvrir dans un tableur. La version détaillée ajoute l\'heure, la devise et l\'identifiant de la transaction.</string>
+    <string name="export_message">Crée un tableau (un fichier CSV) des transactions affichées, que vous pouvez ouvrir dans un tableur. La version détaillée ajoute l\'heure, la devise et un code pour chaque transaction.</string>
     <string name="export_basic">Simple</string>
     <string name="export_detailed">Détaillée</string>
     <string name="export_nothing">Il n\'y a aucune transaction à exporter.</string>
@@ -251,7 +251,7 @@
     <string name="transfer_overdraw_warning">Ce montant dépasse le contenu du portefeuille (%1$s). Son solde deviendra négatif.</string>
     <string name="transfer_description_hint">Par exemple : Épargne mensuelle</string>
     <string name="transfer_debt_title">Marquer comme dette</string>
-    <string name="transfer_debt_message">Suivre ce transfert comme une dette à régler plus tard.</string>
+    <string name="transfer_debt_message">Pour de l\'argent que vous voulez remettre plus tard. Vous le retrouvez sous « Dettes ».</string>
     <string name="transfer_submit">Transférer</string>
     <string name="transfer_need_two_wallets_title">Il vous faut deux portefeuilles</string>
     <string name="transfer_need_two_wallets_message">Ajoutez un autre portefeuille pour transférer de l\'argent de l\'un à l\'autre.</string>
@@ -266,7 +266,7 @@
     <string name="reports_period_custom">Dates</string>
     <string name="cd_reports_previous">Période précédente</string>
     <string name="cd_reports_next">Période suivante</string>
-    <string name="reports_net">Net</string>
+    <string name="reports_net">Revenus moins dépenses</string>
     <string name="reports_income">Revenus</string>
     <string name="reports_expenses">Dépenses</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -280,7 +280,7 @@
     <string name="reports_trend_by_week">Par semaine, en %1$s</string>
     <string name="reports_trend_by_month">Par mois, en %1$s</string>
     <string name="reports_trend_by_year">Par an, en %1$s</string>
-    <string name="reports_trend_hint">Touchez une paire de barres pour voir ses montants.</string>
+    <string name="reports_trend_hint">Appuyez sur une paire de barres pour voir ses montants.</string>
     <string name="reports_trend_readout">%1$s : revenus %2$s, dépenses %3$s</string>
     <string name="reports_trend_chart_description">Graphique à barres comparant les revenus et les dépenses sur la période. Le tableau indique les montants.</string>
     <string name="cd_reports_show_table">Afficher en tableau</string>
@@ -295,7 +295,7 @@
     </plurals>
     <string name="reports_empty_title">Rien sur cette période</string>
     <string name="reports_empty_message">Les revenus et dépenses datés de cette période apparaîtront ici.</string>
-    <string name="reports_converted_note">Les montants dans d\'autres devises sont convertis en %1$s aux taux de change du jour.</string>
+    <string name="reports_converted_note">Les montants dans d\'autres devises sont convertis en %1$s aux taux de change enregistrés.</string>
     <string name="reports_load_failed">Impossible de charger le rapport.</string>
     <string name="chart_axis_thousands">%1$s k</string>
     <string name="chart_axis_millions">%1$s M</string>
@@ -344,7 +344,7 @@
     <string name="settings_categories">Catégories</string>
     <string name="settings_categories_hint">Ajoutez et modifiez vos propres catégories</string>
     <string name="settings_currencies">Devises</string>
-    <string name="settings_currencies_default">Par défaut : %1$s. Taux de change</string>
+    <string name="settings_currencies_default">Par défaut : %1$s · Taux de change</string>
     <string name="settings_currencies_hint">Devise par défaut et taux de change</string>
     <string name="settings_backup">Sauvegarde et restauration</string>
     <string name="settings_backup_auto_failed">La dernière sauvegarde automatique a échoué</string>
@@ -400,7 +400,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Supprimer toutes mes données ?</string>
-    <string name="delete_data_message">Tout ce que l\'application conserve sur cet appareil sera définitivement supprimé : vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories personnelles.</string>
+    <string name="delete_data_message">Tout ce que l\'application conserve sur cet appareil sera définitivement supprimé : vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes, catégories personnelles et les photos que vous avez ajoutées.</string>
     <string name="delete_data_drive">Supprimer aussi mes sauvegardes Google Drive</string>
     <string name="delete_data_word">SUPPRIMER</string>
     <string name="delete_data_type_word">Saisissez %1$s pour confirmer</string>
@@ -427,7 +427,7 @@
     <string name="category_icon_choose">Choisir une icône</string>
     <string name="category_color_label">Couleur</string>
     <string name="category_color_choose">Choisir une couleur</string>
-    <string name="category_submit">Créer la catégorie</string>
+    <string name="category_submit">Ajouter la catégorie</string>
     <string name="error_category_name_required">Saisissez un nom de catégorie.</string>
     <string name="category_save_failed">Impossible d\'enregistrer la catégorie.</string>
     <string name="category_load_failed">Impossible de charger cette catégorie.</string>
@@ -466,7 +466,7 @@
     <string name="currency_default_changed">%1$s est désormais la devise par défaut</string>
     <string name="currency_default_failed">Impossible de changer la devise par défaut.</string>
     <string name="currency_delete_title">Supprimer %1$s ?</string>
-    <string name="currency_delete_message">Si un portefeuille, un budget ou une dette utilise cette devise, elle ne peut pas être supprimée.</string>
+    <string name="currency_delete_message">Si un portefeuille, un objectif d\'épargne, un budget ou une dette utilise cette devise, elle ne peut pas être supprimée.</string>
     <string name="currency_deleted">Devise %1$s supprimée</string>
     <string name="currency_delete_failed">Impossible de supprimer la devise.</string>
     <string name="currency_add_title">Ajouter une devise</string>
@@ -479,7 +479,7 @@
     <string name="currency_symbol_hint">Par exemple : £</string>
     <string name="currency_rate_label">Taux de change pour %2$d %1$s</string>
     <string name="currency_rate_hint">Combien d\'unités de cette devise vous obtenez pour une unité de votre devise par défaut.</string>
-    <string name="currency_default_rate_hint">C\'est votre devise par défaut. Les taux des autres devises sont définis par rapport à elle.</string>
+    <string name="currency_default_rate_hint">C\'est votre devise par défaut. Elle n\'a pas besoin de taux, car les autres sont comparées à elle.</string>
     <string name="rates_auto_title">Actualiser les taux chaque jour</string>
     <string name="rates_auto_message">À l\'ouverture de l\'application. Les taux que vous avez définis vous-même ne sont jamais modifiés.</string>
     <string name="rates_last_update">Dernière actualisation : %1$s</string>
@@ -573,12 +573,12 @@
     <!-- Recurring transactions -->
     <string name="recurring_empty_title">Aucune transaction récurrente</string>
     <string name="recurring_load_failed">Impossible de charger vos transactions récurrentes.</string>
-    <string name="recurring_add">Ajouter une récurrence</string>
+    <string name="recurring_add">Ajouter une transaction récurrente</string>
     <string name="recurring_backlog_title">Ajouter les transactions passées ?</string>
     <string name="recurring_backlog_message">La date choisie est passée. Transactions ajoutées immédiatement pour les échéances écoulées depuis : %1$d.</string>
     <string name="recurring_backlog_confirm">Les ajouter</string>
-    <string name="recurring_edit">Modifier la récurrence</string>
-    <string name="recurring_submit">Créer</string>
+    <string name="recurring_edit">Modifier la transaction récurrente</string>
+    <string name="recurring_submit">Ajouter</string>
     <string name="recurring_description_hint">Par exemple : Loyer</string>
     <string name="recurring_frequency_label">Fréquence</string>
     <string name="recurring_first_label">Première date</string>
@@ -586,8 +586,8 @@
     <string name="recurring_next">Prochaine : %1$s</string>
     <string name="recurring_paused">En pause</string>
     <string name="recurring_pause">Mettre en pause</string>
-    <string name="recurring_delete_title">Arrêter cette récurrence ?</string>
-    <string name="recurring_delete_message">Les transactions déjà ajoutées sont conservées.</string>
+    <string name="recurring_delete_title">Supprimer cette transaction récurrente ?</string>
+    <string name="recurring_delete_message">Elle ne se répète plus. Les transactions déjà ajoutées sont conservées.</string>
     <string name="recurring_save_failed">Impossible d\'enregistrer la transaction récurrente.</string>
     <string name="recurring_delete_failed">Impossible de supprimer la transaction récurrente.</string>
     <string name="error_wallet_required">Choisissez un portefeuille.</string>
@@ -600,7 +600,7 @@
     <!-- Home-screen widget. The first text is shown where widgets are chosen. -->
     <string name="widget_description">Votre solde total. Le montant est masqué quand le verrouillage de l\'application est activé.</string>
     <string name="widget_locked">Masqué : verrouillage activé</string>
-    <string name="widget_open_app">Touchez pour ouvrir l\'application</string>
+    <string name="widget_open_app">Appuyez pour ouvrir l\'application</string>
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>

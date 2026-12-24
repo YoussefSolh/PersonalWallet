@@ -22,10 +22,10 @@
     <string name="budget_period_two_weeks">Duas semanas</string>
     <!-- The period that is going on. %1$s is a stretch of days -->
     <string name="budget_period_now">Agora: %1$s</string>
-    <string name="budget_period_month_hint">O dia em que seu mês começa fica nos Ajustes.</string>
+    <string name="budget_period_month_hint">Você pode mudar o dia em que seu mês começa em Ajustes.</string>
     <string name="budget_start_label">As duas semanas começam em</string>
     <string name="budget_carry_title">Levar a sobra adiante</string>
-    <string name="budget_carry_message">O que sobra, ou foi gasto a mais, passa para o próximo período; quando você altera o orçamento, essa conta recomeça.</string>
+    <string name="budget_carry_message">O que sobra no fim é somado ao próximo período, e o que foi gasto a mais é descontado dele. A conta recomeça quando você altera o orçamento.</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="one">Resta %1$d dia, %2$s por dia</item>
@@ -45,7 +45,7 @@
     <string name="budget_delete_message">Suas transações continuam.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
-    <string name="bills_title">Contas e recorrentes</string>
+    <string name="bills_title">Contas e transações recorrentes</string>
     <string name="bills_none_message">Adicione o aluguel, um salário ou uma assinatura uma única vez. O app adiciona em cada data ou pergunta antes a você.</string>
     <string name="bills_due">Pendentes</string>
     <string name="bills_next">Próximas</string>
@@ -114,10 +114,10 @@
     <string name="reminders_inexact_note">Para economizar bateria, seu celular pode mostrar um lembrete um pouco mais tarde.</string>
     <string name="reminders_blocked_title">Seu celular não permite que o app envie notificações</string>
     <string name="reminders_blocked_message">Os lembretes só chegam depois que você permitir as notificações.</string>
-    <string name="reminders_refused_message">Sem a sua permissão, nenhum lembrete pode chegar. Você continua vendo tudo o que vence no Início e em Planejamento. Para mudar isso, permita as notificações nos ajustes do seu celular.</string>
+    <string name="reminders_refused_message">Sem a sua permissão, nenhum lembrete pode chegar. Você continua vendo tudo o que vence no Início e em Planejamento. Para mudar isso, permita as notificações nas configurações do seu celular.</string>
     <string name="reminders_allow">Permitir notificações</string>
-    <string name="reminders_open_settings">Abrir os ajustes do celular</string>
-    <string name="reminders_kind_blocked">Desativado nos ajustes do seu celular. Toque para mudar isso.</string>
+    <string name="reminders_open_settings">Abrir as configurações do celular</string>
+    <string name="reminders_kind_blocked">Desativado nas configurações do seu celular. Toque para mudar isso.</string>
     <string name="reminders_save_failed">Não foi possível salvar este ajuste.</string>
 
     <!-- Notifications. The names of the groups are shown in the phone's settings. -->
