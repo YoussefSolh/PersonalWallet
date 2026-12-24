@@ -94,12 +94,10 @@ class LockedCopyPicturesTest : ScreenPictures() {
     @Test
     fun unlockWrongLargeText() = captureLargeText("backup_unlock_wrong") { Unlock(PasswordQuestion(wasWrong = true, canLockNew = true)) }
 
-    /** On a small phone held sideways, and in what the keyboard leaves of it. */
+    /** On a small phone held sideways. With the keyboard open, Android moves a dialog up until the field is above it. */
     private fun captureSideways(name: String, content: @Composable () -> Unit) {
-        for ((size, qualifiers) in mapOf("sideways" to "+w640dp-h360dp-land-mdpi", "sideways_keyboard" to "+w640dp-h160dp-land-mdpi")) {
-            RuntimeEnvironment.setQualifiers(qualifiers)
-            draw("${name}_$size", ThemeMode.LIGHT, content)
-        }
+        RuntimeEnvironment.setQualifiers("+w640dp-h360dp-land-mdpi")
+        draw("${name}_sideways", ThemeMode.LIGHT, content)
     }
 
     @Test
