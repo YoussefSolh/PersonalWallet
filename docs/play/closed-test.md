@@ -30,7 +30,8 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
 - [ ] The countries of all testers are chosen for the track.
 - [ ] The first version is with Google for its check. That can take up to a week. After it is published, the link for testers can
       [take some hours](https://support.google.com/googleplay/android-developer/answer/9845334) to work.
-- [ ] Day 1 is the day on which the twelfth person has joined, not the day of the first mail. Note it: ____________
+- [ ] The first mail goes out as soon as the link works. For Google, the 14 days of each tester begin when that tester joins.
+      So you can apply 14 days after the twelfth person has joined. Note both days: ____________ and ____________
 
 **No money and no gifts for taking part, and no public reviews on request.** Google counts both as
 [manipulation](https://support.google.com/googleplay/android-developer/answer/9898684).
@@ -52,7 +53,7 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
 >
 > - an Android phone and a Google account (it does not work on an iPhone)
 > - about five minutes every other day, from [first day] to [last day]. Twice a week I send you a small task.
-> - that you stay in the test the whole time. Who leaves early does not count, not even after coming back.
+> - that you stay in the test the whole time. If somebody leaves and comes back, their 14 days start again.
 > - that you tell me what you do not like. That helps me more than praise.
 >
 > How to join:
@@ -83,7 +84,7 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
 >
 > - هاتف أندرويد وحساب Google (لا يعمل التطبيق على iPhone)
 > - نحو خمس دقائق كل يومين، من [أول يوم] إلى [آخر يوم]. أرسل إليك مهمة صغيرة مرتين في الأسبوع.
-> - أن تبقى مشتركًا في الاختبار طوال المدة. من يغادر قبل نهايتها لا يُحتسب، حتى إن عاد.
+> - أن تبقى مشتركًا في الاختبار طوال المدة. إذا غادر أحد ثم عاد، بدأت أيامه الأربعة عشر من جديد.
 > - أن تخبرني بما لا يعجبك. هذا يفيدني أكثر من المديح.
 >
 > كيف تشارك:
@@ -109,7 +110,7 @@ One small task every other day. Together they touch every part of the app, becau
 | 1 | Install the app, choose a currency, write down one thing paid for today | first screen, quick entry | What was not clear? |
 | 3 | Enter what was spent since. Use a suggestion, add a photo of a receipt, find an old entry with the search | suggestions, photos, search | Where did it take too long? |
 | 5 | Turn on the app lock. Make a backup with a password: in a folder, a file or Google Drive | lock, backups | Did you know where the backup went? |
-| 7 | Set a budget that starts on the pay day. Enter a bill that is due in two days, with a reminder | budgets, bills, reminders | Did the reminder come at the right time? |
+| 7 | Make a category of one's own and set a budget for it that starts on the pay day. Enter a bill that is due in two days, with a reminder | categories, budgets, bills, reminders | Did the reminder come at the right time? |
 | 9 | Add a second wallet in another currency and move money into it. Note a debt, real or invented, and a part payment | currencies, transfers, debts | Do all sums look right? |
 | 11 | Put the widget on the home screen, set a savings goal, open the reports. Who has a CSV file from another app or a bank imports it | widget, goals, reports, import | Can you see where your money went? |
 | 13 | Export everything and open the file. Make a new backup, restore the one from day 5, look at it, then undo it | export, restoring, undo | Would you trust it with your real numbers? |
@@ -188,11 +189,11 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 >
 > thank you for your answers. Most of you said: [one sentence]. I am working on it.
 >
-> **Tomorrow:** turn on the app lock in the settings. Then make a backup with a password: in a folder, in a file or in your own Google Drive. Did you
-> know where it went?
+> **Tomorrow:** turn on the app lock in the settings. Then make a backup with a password: in a folder, in a file or in your own
+> Google Drive. Did you know where it went?
 >
-> **On day 7:** set a budget that starts on your pay day. Enter a bill that is due in two days, with a reminder. Did it come at the
-> right time?
+> **On [date of day 7]:** make a category of your own and set a budget for it that starts on your pay day. Enter a bill that is due in two days,
+> with a reminder. Did the reminder come at the right time?
 >
 > [your name]
 
@@ -207,7 +208,7 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 > **غدًا:** شغّل قفل التطبيق في الإعدادات. ثم أنشئ نسخة احتياطية من بياناتك بكلمة مرور: في مجلد أو في ملف أو على Google Drive الخاص بك. هل
 > عرفت أين ذهبت النسخة؟
 >
-> **في اليوم السابع:** ضع ميزانية تبدأ يوم راتبك. وسجّل فاتورة موعدها بعد يومين مع تذكير. هل جاء التذكير في وقته؟
+> **في [تاريخ اليوم السابع]:** أنشئ فئة خاصة بك وضع لها ميزانية تبدأ يوم راتبك. وسجّل فاتورة موعدها بعد يومين مع تذكير. هل جاء التذكير في وقته؟
 >
 > [اسمك]
 
@@ -225,7 +226,7 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 > **Tomorrow:** add a second wallet in another currency and move some money into it. Then note a debt, real or invented, and a part
 > payment. Do all sums look right?
 >
-> **On day 11:** put the widget on your home screen, set a savings goal and open the reports. If you have a CSV file from another app or
+> **On [date of day 11]:** put the widget on your home screen, set a savings goal and open the reports. If you have a CSV file from another app or
 > from your bank, import it. Can you see where your money went?
 >
 > [your name]
@@ -241,7 +242,7 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 > **غدًا:** أضف محفظة ثانية بعملة أخرى وحوّل إليها بعض المال. ثم سجّل دينًا، حقيقيًا أو من خيالك، ودفعة جزئية منه. هل تبدو كل المجاميع
 > صحيحة؟
 >
-> **في اليوم الحادي عشر:** ضع الأداة على شاشتك الرئيسية، وحدّد هدف ادخار، وافتح التقارير. وإن كان لديك ملف CSV من تطبيق آخر أو من بنكك،
+> **في [تاريخ اليوم الحادي عشر]:** ضع الأداة على شاشتك الرئيسية، وحدّد هدف ادخار، وافتح التقارير. وإن كان لديك ملف CSV من تطبيق آخر أو من بنكك،
 > فاستورده. هل ترى أين ذهب مالك؟
 >
 > [اسمك]
@@ -256,8 +257,8 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 >
 > these things have changed because of you: [two or three points].
 >
-> **On day 13:** export everything and open the file on a computer or on your phone. Then make a new backup, restore the older one
-> from day 5, look at it, and undo it in the same place. Would you trust the app with your real numbers?
+> **On [date of day 13]:** export everything and open the file on a computer or on your phone. Then make a new backup, restore the older one
+> from last week, look at it, and undo it in the same place. Would you trust the app with your real numbers?
 >
 > If anything about this worries you, just skip the part with the older backup.
 >
@@ -271,7 +272,7 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 >
 > تغيّرت هذه الأمور بفضلكم: [نقطتان أو ثلاث].
 >
-> **في اليوم الثالث عشر:** صدّر كل شيء وافتح الملف على كمبيوتر أو على هاتفك. ثم أنشئ نسخة جديدة، واستعد النسخة القديمة من اليوم الخامس، وانظر
+> **في [تاريخ اليوم الثالث عشر]:** صدّر كل شيء وافتح الملف على كمبيوتر أو على هاتفك. ثم أنشئ نسخة جديدة، واستعد النسخة القديمة من الأسبوع الماضي، وانظر
 > إليها، ثم تراجع عن الاستعادة من المكان نفسه. هل تأتمن التطبيق على أرقامك الحقيقية؟
 >
 > إن أقلقك شيء في ذلك، فاترك الجزء الخاص بالنسخة القديمة.
@@ -311,7 +312,7 @@ Two a week. Send them so that nobody sees the other addresses (put them in *Bcc*
 >
 > خمسة أسئلة قصيرة، ويكفي سطر واحد لكل منها:
 >
-> ١. في كم يومًا فتحت التطبيق؟ (ولا يوم، من ١ إلى ٣، من ٤ إلى ٨، أكثر)
+> ١. في كم يومًا فتحت التطبيق؟ (لم أفتحه، من ١ إلى ٣، من ٤ إلى ٨، أكثر)
 >
 > ٢. أي جزء لم تستخدمه، ولماذا؟
 >
