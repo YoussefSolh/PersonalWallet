@@ -34,6 +34,9 @@ fun MacrobenchmarkScope.openHome() {
     waitFor("Total balance")
 }
 
+/** Home again, scrolled to where it was left. The gear at the top is only there. */
+fun MacrobenchmarkScope.waitForHome() = waitFor("Settings")
+
 /** The tab with all transactions, with those of the last days on it. */
 fun MacrobenchmarkScope.openTransactions() {
     tap("Transactions")

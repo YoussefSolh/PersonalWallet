@@ -40,7 +40,7 @@ class BaselineProfileGenerator {
         type("4.50")
         tapFirstChoice()
         tap("Save")
-        waitFor("Total balance")
+        waitForHome()
     }
 
     private fun MacrobenchmarkScope.lookThroughTransactions() {
@@ -65,6 +65,6 @@ class BaselineProfileGenerator {
         waitFor("Budgets")
         scrollDown()
         tap("Home")
-        waitFor("Total balance")
+        waitForHome()
     }
 }
