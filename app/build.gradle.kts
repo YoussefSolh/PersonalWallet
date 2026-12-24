@@ -27,6 +27,8 @@ android {
     defaultConfig {
         applicationId = "com.youssefsolh.personalwallet"
         minSdk = 24
+        // The rules of Android 17 come with tests of their own
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = "0.1.0"
@@ -133,9 +135,9 @@ ksp {
 
 // The Android system that Robolectric runs the tests on. It would download this by itself during
 // the tests, past Gradle's cache and without a second try when the server is busy.
-val robolectricAndroid: Configuration by configurations.creating { isTransitive = false }
+val robolectricAndroid = configurations.create("robolectricAndroid") { isTransitive = false }
 
-val prepareRobolectric by tasks.registering(Copy::class) {
+val prepareRobolectric = tasks.register<Copy>("prepareRobolectric") {
     from(robolectricAndroid)
     into(layout.buildDirectory.dir("robolectric"))
 }

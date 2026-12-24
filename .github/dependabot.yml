@@ -17,6 +17,13 @@ updates:
       libraries:
         update-types: [ minor, patch ]
     ignore:
+      # Version 5 writes another kind of file and does not open those of version 4 by itself, so
+      # the app needs a conversion first
+      - dependency-name: net.zetetic:sqlcipher-android
+        versions: [ ">= 5" ]
+      # The comments in gradle/libs.versions.toml say why these two stay as they are
+      - dependency-name: androidx.security:security-crypto
+      - dependency-name: org.robolectric:android-all-instrumented
       # Version 22 no longer has GoogleSignIn, which the backups to Google Drive still use.
       # Delete this rule once they use AuthorizationClient instead.
       - dependency-name: com.google.android.gms:play-services-auth
