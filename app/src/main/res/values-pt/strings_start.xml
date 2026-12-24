@@ -11,7 +11,6 @@
 
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">Restaurar um backup</string>
-    <string name="restore_start_file_message">Abra um backup que você salvou em um arquivo.</string>
     <string name="restore_start_drive_message">Conecte a conta do Google em que estão seus backups. O app só consegue ver a própria pasta oculta lá.</string>
     <string name="restore_start_drive_empty">Este Google Drive não tem backups deste app.</string>
 </resources>

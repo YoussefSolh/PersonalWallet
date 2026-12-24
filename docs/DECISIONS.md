@@ -139,11 +139,47 @@ fine, but it should be made on purpose.
 - **Disconnecting Google Drive leaves the permission**, because Google may delete the copies of an
   app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
 - **"Delete all my data"** keeps the theme, the language and the app lock, and ends on the first
-  screen, as if the app had just been installed.
-- **Automatic copies** are off until switched on, never run for an empty app, and wait after
-  data was lost, so that they can't push out the good copies. Each phone clears away only its own.
+  screen, as if the app had just been installed. Backups in a folder stay, and the question before
+  it says so.
 - **Exported tables** have English headers and ISO dates in every language, so that other
   programs can read them. For the same reason they are never locked.
+
+## Backups
+
+- **The app says whether the data is safe**, before anything else on the backup screen. Home speaks of
+  it when there is no backup after ten entries or a week, when the newest is older than 30 days and
+  something has changed since, and when automatic ones have been missing for two of their periods. The
+  clock decides, and not whether something has failed: a phone that never lets the app work in the
+  background reports nothing. A notice that was closed comes back after a week, a different one at once.
+- **A backup on the phone itself is not called safe.** Such a folder is allowed, and the app says at the
+  top that the backups would be lost with the phone, unless another app copies them or there are others.
+- **A folder and Google Drive follow the same rules** (`BackupKeeper`), and both can be on. The newest
+  five of each phone stay, and each phone clears away only its own. Automatic backups never run for an
+  empty app, and wait after data was lost, so that they can't push out the good ones.
+- **A backup is only made when something has changed**, also by hand. Rates from the internet don't
+  count, or there would be a new one every day and five days of history.
+- **A folder needs no account and no permission for the storage.** The user picks it, and the app gets
+  that one and nothing else. Choosing it turns on a daily backup and makes the first one at once, so
+  that everybody sees that it works.
+- **A backup in a folder counts when it was read back.** On the phone and on a memory card it is written
+  under another name, and gets its own when it is known to be right. The app of a cloud service may send
+  a file on before that, so there it has its name from the beginning. The length is in the name: a file
+  that is shorter is no backup. If the last one has not arrived as a whole after half a day, the next one
+  doesn't count before it was seen there, and the user hears of it.
+- **The app deletes only what it has named itself** on this phone. The times in the names are UTC, so
+  that they stay in order on a journey.
+- **It looks every day whether a backup is due**, for weekly and monthly ones too. One that did not work,
+  because the memory card was out, is made up for on the next day, and one that the phone did not let run
+  when the app is opened. A month has 28 days here, so that the reminder after 30 days is never a false
+  alarm.
+- **Records come first, their photos after them**, one by one and in the background: there can be hundreds.
+  A photo goes when no backup needs it any more. While another phone has backups in the same place, all
+  photos stay, because only that phone knows what its backups need.
+- **When the data file is damaged, backups go on**, but they are kept besides the five good ones and never
+  push one out.
+- **A restore asks only where there is something to lose**, and after it has read the backup, so that it
+  can say what is in it. The data is back at once, and the photos follow. On a new phone the app asks
+  whether it should go on in the place that the backup came from.
 
 ## The password for backups
 
@@ -202,8 +238,9 @@ fine, but it should be made on purpose.
   the files can be copied as they are, each one only once.
 - **Adding and deleting take effect at once**, not when the form is saved. Photos of an entry that
   is not saved are deleted with the form. If Android closed the app meanwhile, they wait a week.
-- **A backup file contains the photos**, the copies in Google Drive do not yet. A photo that is
-  missing after a restore keeps its place and is shown as missing.
+- **Photos are part of every backup**: inside a file that was saved by hand, next to the records in a
+  folder and in Google Drive. A photo that is missing after a restore keeps its place and is shown as
+  missing.
 - **Up to five** for each entry or debt, so that all of them fit next to each other.
 
 ## App

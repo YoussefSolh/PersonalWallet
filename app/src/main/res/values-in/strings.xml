@@ -314,11 +314,9 @@
 
     <!-- Restoring a backup -->
     <string name="restore_progress">Memulihkan data Anda…</string>
-    <string name="restore_done">Cadangan dipulihkan</string>
     <string name="restore_failed">Tidak dapat memulihkan cadangan. Data Anda di perangkat ini tidak diubah.</string>
     <string name="restore_confirm">Pulihkan</string>
     <string name="restore_confirm_title">Pulihkan cadangan ini?</string>
-    <string name="restore_confirm_message">Dompet, target tabungan, transaksi, utang, anggaran, transaksi berulang, dan kategori Anda di perangkat ini akan diganti dengan cadangan dari %1$s. Anda dapat mengurungkannya selama %2$d hari.</string>
 
     <!-- Settings -->
     <string name="settings_title">Pengaturan</string>
@@ -353,14 +351,11 @@
     <string name="settings_version">Versi %1$s (%2$d)</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Cadangan disimpan di folder aplikasi pribadi di Google Drive Anda. Hanya %1$d cadangan terbaru dari perangkat ini yang dipertahankan.</string>
     <string name="backup_now">Cadangkan sekarang</string>
     <string name="backup_progress">Membuat cadangan…</string>
     <string name="backup_created">Cadangan dibuat</string>
     <string name="backup_failed">Tidak dapat membuat cadangan.</string>
-    <string name="backup_list_title">Cadangan Anda</string>
     <string name="cd_backup_restore">Pulihkan cadangan dari %1$s</string>
-    <string name="backup_list_empty">Belum ada cadangan.</string>
     <string name="backup_list_failed">Tidak dapat memuat cadangan Anda.</string>
     <string name="cd_backup_delete">Hapus cadangan dari %1$s</string>
     <string name="backup_delete_title">Hapus cadangan ini?</string>
@@ -385,8 +380,8 @@
     <string name="backup_file_saved">File cadangan disimpan</string>
     <string name="backup_file_save_failed">Tidak dapat menyimpan file cadangan.</string>
     <string name="backup_file_read_failed">Tidak dapat membaca file ini.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">File ini dari %1$s. Dompet: %2$d. Transaksi: %3$d. Isinya akan mengganti dompet, target tabungan, transaksi, utang, anggaran, transaksi berulang, dan kategori Anda di perangkat ini. Anda dapat mengurungkannya selama %4$d hari.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">Cadangan ini dari %1$s. Dompet: %2$d. Transaksi: %3$d. Isinya akan mengganti dompet, target tabungan, transaksi, utang, anggaran, transaksi berulang, dan kategori Anda di perangkat ini. Anda dapat mengurungkannya selama %4$d hari.</string>
     <string name="restore_undo_title">Urungkan pemulihan terakhir?</string>
     <string name="restore_undo_message">Pada %1$s, pemulihan mengganti data di perangkat ini. Data yang diganti disimpan selama %2$d hari.</string>
     <string name="restore_undo_action">Urungkan pemulihan</string>
@@ -596,7 +591,7 @@
     <string name="privacy_device_title">Di perangkat Anda</string>
     <string name="privacy_device_text">Dompet, target tabungan, transaksi, anggaran, kategori, dan utang Anda, termasuk nama yang Anda tulis di dalamnya, disimpan di perangkat ini, dalam database terenkripsi. Widget di layar utama menampilkan total saldo Anda, kecuali jika kunci aplikasi aktif. Aplikasi tidak memiliki akun dan tidak pernah menanyakan nama Anda.</string>
     <string name="privacy_drive_title">Cadangan Google Drive</string>
-    <string name="privacy_drive_text">Hanya jika Anda menghubungkan Google Drive: cadangan disimpan di folder aplikasi tersembunyi di Google Drive Anda sendiri, saat Anda membuatnya atau jika Anda mengaktifkan pencadangan otomatis. Cadangan berisi semua yang Anda masukkan. Google menyimpannya bersama akun Anda. Jika Anda membuat sandi untuk cadangan, aplikasi mengenkripsinya lebih dulu, dan tidak ada yang bisa membacanya tanpa sandi itu, bahkan Google. Jika tidak, siapa pun yang dapat menggunakan akun Google Anda dapat membacanya. Aplikasi tidak dapat melihat file Anda yang lain di sana. Di perangkat ini, aplikasi mengingat alamat akun yang terhubung, tetapi bukan nama atau foto Anda. Jika Anda memutuskan koneksi, aplikasi melupakan alamat itu. Cadangan tetap ada di Google Drive Anda, begitu pula izin aplikasi. Anda dapat mencabutnya di myaccount.google.com/permissions; setelah itu, Google mungkin menghapus cadangan tersebut.</string>
+    <string name="privacy_drive_text">Hanya jika Anda menghubungkan Google Drive: cadangan disimpan di folder aplikasi tersembunyi di Google Drive Anda sendiri, saat Anda membuatnya atau jika Anda mengaktifkan pencadangan otomatis. Cadangan berisi semua yang Anda masukkan, termasuk foto. Google menyimpannya bersama akun Anda. Jika Anda membuat sandi untuk cadangan, aplikasi mengenkripsinya lebih dulu, dan tidak ada yang bisa membacanya tanpa sandi itu, bahkan Google. Jika tidak, siapa pun yang dapat menggunakan akun Google Anda dapat membacanya. Aplikasi tidak dapat melihat file Anda yang lain di sana. Di perangkat ini, aplikasi mengingat alamat akun yang terhubung, tetapi bukan nama atau foto Anda. Jika Anda memutuskan koneksi, aplikasi melupakan alamat itu. Cadangan tetap ada di Google Drive Anda, begitu pula izin aplikasi. Anda dapat mencabutnya di myaccount.google.com/permissions; setelah itu, Google mungkin menghapus cadangan tersebut.</string>
     <string name="privacy_files_title">File ekspor dan cadangan</string>
     <string name="privacy_files_text">File ekspor CSV atau file cadangan hanya dikirim ke atau disimpan di tempat yang Anda pilih. Ekspor CSV tidak pernah dienkripsi, dan file cadangan hanya jika Anda membuat sandi untuk cadangan, yang tidak disimpan oleh aplikasi sendiri. Jaga file-file ini baik-baik.</string>
     <string name="privacy_rates_title">Kurs</string>
@@ -604,5 +599,5 @@
     <string name="privacy_nothing_title">Tidak ada yang lain</string>
     <string name="privacy_nothing_text">Tidak ada iklan, pelacakan, atau pelaporan error otomatis. Data Anda tidak dijual atau dibagikan.</string>
     <string name="privacy_delete_title">Menghapus data Anda</string>
-    <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus semua yang disimpan aplikasi di perangkat ini. Hanya pengaturan tema, bahasa, dan kunci aplikasi yang tetap ada. Jika Anda memilihnya, cadangan Google Drive Anda juga dihapus dan izin aplikasi dikembalikan. Menghapus instalan aplikasi akan menghapus semua yang disimpan aplikasi di perangkat ini. Cadangan Google Drive dan file yang Anda simpan tidak ikut terhapus.</string>
+    <string name="privacy_delete_text">“Hapus semua data saya” di Pengaturan menghapus semua yang disimpan aplikasi di perangkat ini. Hanya pengaturan tema, bahasa, dan kunci aplikasi yang tetap ada. Jika Anda memilihnya, cadangan Google Drive Anda juga dihapus dan izin aplikasi dikembalikan. Menghapus instalan aplikasi akan menghapus semua yang disimpan aplikasi di perangkat ini. Cadangan di Google Drive atau di folder serta file yang Anda simpan tidak ikut terhapus.</string>
 </resources>

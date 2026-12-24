@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">Último backup: %1$s, %2$s.</string>
+    <string name="backup_day_today">hoje</string>
+    <string name="backup_day_yesterday">ontem</string>
+    <string name="backup_place_file">em um arquivo</string>
+    <string name="backup_place_folder">na pasta “%1$s”</string>
+    <string name="backup_place_some_folder">em uma pasta</string>
+    <string name="backup_place_drive">no Google Drive</string>
+    <string name="backup_health_complete">Nada mudou desde então.</string>
+    <string name="backup_health_changed">O que você registrou desde então não está nele.</string>
+    <string name="backup_health_changed_automatic">O que você registrou desde então estará no próximo.</string>
+    <string name="backup_health_none">Ainda não há nenhum backup.</string>
+    <string name="backup_health_none_text">Seus dados estão só neste dispositivo. Se ele quebrar ou for perdido, tudo estará perdido.</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">O arquivo que guarda seus dados está danificado. Um backup novo pode não ter tudo, por isso os mais antigos também são mantidos.</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">Desde então, o app não conseguiu fazer nenhum sozinho.</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">Nenhum backup automático foi feito %1$s desde %2$s.</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">Pasta</string>
+    <string name="backup_folder_message">O app pode salvar backups em uma pasta sozinho. O melhor lugar é um cartão de memória ou uma pasta que um app de nuvem copie.</string>
+    <string name="backup_folder_not_encrypted">Lá os backups não são criptografados: qualquer pessoa que consiga abrir os arquivos pode ler suas transações.</string>
+    <string name="backup_folder_choose">Escolher uma pasta</string>
+    <string name="backup_folder_choose_again">Escolher a pasta de novo</string>
+    <string name="backup_folder_change">Escolher outra pasta</string>
+    <string name="backup_folder_on_device">Esta pasta está neste dispositivo. Se ele for perdido, os backups se perdem também, a não ser que outro app copie a pasta para outro lugar.</string>
+    <string name="backup_folder_choose_failed">Não foi possível usar esta pasta.</string>
+    <string name="backup_folder_stop">Parar de usar esta pasta</string>
+    <string name="backup_folder_stop_title">Parar de usar esta pasta?</string>
+    <string name="backup_folder_stop_message">O app não fará mais backups em “%1$s”. Os que estão lá continuam.</string>
+    <string name="backup_folder_stopped">Esta pasta não recebe mais backups</string>
+    <string name="backup_no_folder_picker">Este dispositivo não tem um app para escolher uma pasta ou um arquivo.</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">Todos os meses</string>
+    <string name="backup_nothing_new">Nada mudou desde o último backup</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">Fotos que ainda falta copiar: %1$d.</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">Isso continua assim que houver Wi-Fi.</string>
+    <string name="backup_file_last">Último arquivo: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">Um backup traz de volta tudo o que está nele, neste dispositivo ou em um novo.</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">Em uma pasta e no Google Drive, os %1$d mais recentes deste dispositivo são mantidos.</string>
+    <string name="restore_choose">Escolher um backup</string>
+    <string name="restore_folder_message">Escolha a pasta em que estão seus backups. As fotos vêm junto.</string>
+    <string name="restore_folder_choose">Escolher a pasta</string>
+    <string name="restore_folder_empty">Não há backups deste app em “%1$s”.</string>
+    <string name="restore_folder_incomplete">Um backup desta pasta não está completo, por isso não aparece aqui. Talvez um app de nuvem ainda o esteja carregando.</string>
+    <string name="restore_file_message">Abra um único arquivo de backup. Se houver uma pasta com fotos ao lado dele, prefira escolher a pasta acima, para que as fotos venham junto.</string>
+    <string name="backup_from_this_device">Deste dispositivo</string>
+    <string name="backup_from_another_device">De outro dispositivo</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">Fotos que vêm junto: %1$d.</string>
+    <string name="restore_photos_not_in_file">Fotos que não estão neste arquivo: %1$d. Para trazê-las também, escolha a pasta em que o arquivo está.</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">Seus dados estão de volta</string>
+    <string name="restore_photos_to_come">Fotos que ainda estão a caminho: %1$d.</string>
+    <string name="restore_photos_missing">Fotos que faltam: %1$d.</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">O app deve continuar fazendo backups %1$s, todos os dias em que algo mudar?</string>
+    <string name="restore_go_on_yes">Todos os dias</string>
+    <string name="restore_go_on_no">Agora não</string>
+    <string name="photo_return_title">Suas fotos estão voltando</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">Ainda não há nenhum backup</string>
+    <string name="notice_backup_none_action">Fazer um backup</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">Seu último backup é de %1$s</string>
+    <string name="notice_backup_old_text">O que você registrou desde então está só neste dispositivo.</string>
+    <string name="notice_backup_not_working_title">Os backups automáticos não estão funcionando</string>
+    <string name="notice_backup_not_working_action">Ver o que fazer</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">A pasta não foi encontrada. Ela pode ter sido apagada, movida ou renomeada, ou o cartão de memória não está no dispositivo.</string>
+    <string name="error_folder_not_allowed">O app não tem mais permissão para usar a pasta. Escolha-a de novo para permitir.</string>
+    <string name="error_folder_full">Não há espaço livre suficiente na pasta. Libere espaço lá ou escolha outra pasta.</string>
+    <string name="error_folder_no_answer">A pasta não responde. Se ela for de um app de nuvem, verifique esse app e sua conexão com a internet.</string>
+    <string name="error_folder_not_usable">O app não consegue salvar nada nesta pasta. Escolha outra.</string>
+    <string name="error_backup_differs">O backup não chegou como foi enviado, por isso não conta. Tente de novo ou escolha outro lugar.</string>
+    <string name="error_backup_not_kept">O backup anterior não chegou inteiro. Verifique o app a que a pasta pertence: você está conectado à sua conta nele, e há espaço livre?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Talvez o dispositivo não deixe o app funcionar em segundo plano. Você pode permitir isso nas configurações do dispositivo, em apps ou bateria.</string>
+    <string name="error_backups_without_wifi">Talvez não houvesse Wi-Fi. Se havia, talvez o dispositivo não deixe o app funcionar em segundo plano.</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">Os backups na pasta “%1$s” continuam lá. Você pode apagá-los por conta própria.</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">Backups em uma pasta</string>
+    <string name="privacy_folder_text">Só se você escolher uma pasta: o app salva backups lá sozinho, com tudo o que você registrou e suas fotos, e apaga os próprios backups mais antigos. Ele não abre nem altera nenhum outro arquivo da pasta. Qualquer pessoa que consiga abrir a pasta pode ler os backups, a não ser que você crie uma senha para eles. Se outro app copiar a pasta para a nuvem, lá valem as regras desse app.</string>
+</resources>

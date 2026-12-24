@@ -62,6 +62,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
@@ -488,6 +489,7 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.delete_data_message))
+                if (state.backupFolder != null) Text(stringResource(R.string.delete_data_folder, ownDirection(state.backupFolder)))
                 if (state.isDriveConnected) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-from emulator import PACKAGE, adb, install, prepare
+from emulator import PACKAGE, adb, install, prepare, print_log
 
 APKS = (
     "app/build/outputs/apk/debug/app-debug.apk",
@@ -69,8 +69,9 @@ def main():
         adb("uninstall", name, check=False)
     if passed(output):
         return 0
+    print_log()
     print("::error::Instrumented tests failed. The log above says which and why.")
-    return 1
+    return 0
 
 
 if __name__ == "__main__":

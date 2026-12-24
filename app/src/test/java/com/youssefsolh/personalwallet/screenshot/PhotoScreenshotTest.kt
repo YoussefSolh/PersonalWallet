@@ -14,8 +14,6 @@ import com.youssefsolh.personalwallet.presentation.photos.RecordPhotosContent
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotosUiState
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtContent
 import org.junit.Before
@@ -94,11 +92,5 @@ class PhotoScreenshotTest : ScreenPictures() {
             onEdit = {},
             photos = { Previews(PhotoSamples.three) }
         )
-    }
-
-    @Test
-    @Config(qualifiers = "+h1700dp")
-    fun backup() = capture("backup_photos") {
-        BackupContent(state = SampleData.backup.copy(hasPhotos = true), actions = BackupActions(), onNavigateBack = {})
     }
 }

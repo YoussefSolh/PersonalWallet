@@ -40,7 +40,7 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >
 > I am a single developer and want to publish a free budgeting app for Android. The user types in what they
 > earn and spend, or imports it from a file. The app adds it up and shows budgets and reports. The data stays on
-> the phone. Users can save a backup to a file or to their own Google Drive.
+> the phone. Users can save backups to a folder, to a file or to their own Google Drive.
 >
 > The app does not hold, send, receive, lend or invest money. It is not connected to banks, cards or payment
 > services, it sells no financial products, and it gives no personal advice. People can also write down who owes

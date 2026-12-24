@@ -20,7 +20,7 @@
     <string name="help_backup_question">怎样确保数据安全？</string>
     <string name="help_backup_answer">你的数据只保存在此设备上，所以请创建备份。在“%1$s”的“%2$s”中，可以把备份保存到文件夹、文件或你自己的 Google 云端硬盘。在那里开启后，应用也会自动备份。如果设备丢失，只存放在此设备上的备份就没有用了，所以请在别处也保存一份。</string>
     <string name="help_phone_question">怎样换到新手机？</string>
-    <string name="help_phone_answer">Android 不会把此应用的数据转移到新手机，所以请使用备份。在旧手机上打开“%1$s”中的“%2$s”，把备份保存到文件或你的 Google 云端硬盘。在新手机上安装应用，然后恢复该备份。删除旧手机上的任何内容之前，请先核对两部手机上的余额。</string>
+    <string name="help_phone_answer">Android 不会把此应用的数据转移到新手机，所以请使用备份。在旧手机上打开“%1$s”中的“%2$s”，把备份保存到你的 Google 云端硬盘，或保存到会转移到新手机的文件夹或文件中。在新手机上安装应用，然后恢复该备份。删除旧手机上的任何内容之前，请先核对两部手机上的余额。</string>
     <string name="help_lock_question">应用锁能做什么，不能做什么？</string>
     <string name="help_lock_answer">开启“%1$s”后，打开应用时需要验证指纹、面孔或设备 PIN 码，主屏幕小部件也不显示金额。当别人拿着你已解锁的设备时，它能起到保护作用。它防不住知道你 PIN 码的人，也不保护导出的文件和备份。备份可以单独设置密码。</string>
     <string name="help_currency_question">怎样添加或更换货币，汇率从哪里来？</string>
@@ -54,6 +54,7 @@
         <item>按人查看债务：全部内容都在一个页面上，一笔还款可还多笔债务，还能发送明细。</item>
         <item>把其他应用或银行里的记录带过来。添加之前，你可以先看到全部内容。</item>
         <item>不再需要账号。你的数据只属于你的手机，Google 云端硬盘仅用于备份，由你决定是否使用。</item>
+        <item>应用可以自动将备份保存到文件夹，照片也包括在内；没有备份时会提醒你。</item>
         <item>可以用只有你知道的密码锁定备份。</item>
         <item>帮助：在“设置”中查看常见问题解答。</item>
         <item>如果应用意外关闭，你可以发送报告。发送前你会先看到全部内容，应用不会自动发送任何信息。</item>

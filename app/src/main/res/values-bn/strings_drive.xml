@@ -6,8 +6,6 @@
     <string name="drive_connecting">সংযুক্ত হচ্ছে…</string>
     <string name="drive_connected">Google Drive সংযুক্ত হয়েছে</string>
     <string name="drive_connect_failed">Google Drive সংযুক্ত করা যায়নি।</string>
-    <!-- The address of the connected Google account -->
-    <string name="drive_account">সংযুক্ত অ্যাকাউন্ট: %1$s</string>
     <string name="drive_permission_message">অ্যাপটির আর আপনার Google Drive ব্যবহারের অনুমতি নেই। চালিয়ে যেতে আবার অনুমতি দিন।</string>
     <string name="drive_auto_stopped">Google Drive আর সংযুক্ত নেই বলে স্বয়ংক্রিয় ব্যাকআপ বন্ধ হয়ে গেছে। আবার সংযুক্ত করলে তা চলতে থাকবে।</string>
     <string name="drive_disconnect">সংযোগ বিচ্ছিন্ন করুন</string>

@@ -370,7 +370,7 @@ class AttachmentRepositoryTest {
             context, crashNotes = mockk(relaxed = true), userPreferences = mockk(relaxed = true), owner = mockk(relaxed = true),
             autoBackupScheduler = mockk(relaxed = true), csvExporter = mockk(relaxed = true), reminderNotifier = mockk(relaxed = true),
             reminderPlanner = mockk(relaxed = true), pictureInbox = inbox, attachmentRepository = photos, backupLock = backupLock,
-            maintenance = mockk(relaxed = true)
+            maintenance = mockk(relaxed = true), photoReturn = mockk(relaxed = true), backupFolder = mockk(relaxed = true)
         )
 
         userData.deleteEverything()

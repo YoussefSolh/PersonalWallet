@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -10,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -47,11 +49,13 @@ class UserPreferences @Inject constructor(
         /** The address of the connected Google account, for the backups in its Drive. */
         internal val DRIVE_ACCOUNT = stringPreferencesKey("drive_account")
 
-        private fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
+        internal fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
         private fun restoreTimeKey(userId: String) = longPreferencesKey("restore_time_$userId")
         private fun autoBackupIntervalKey(userId: String) = stringPreferencesKey("auto_backup_interval_$userId")
         private fun autoBackupWifiKey(userId: String) = booleanPreferencesKey("auto_backup_wifi_only_$userId")
         private fun autoBackupFailedKey(userId: String) = booleanPreferencesKey("auto_backup_failed_$userId")
+        private fun autoBackupProblemKey(userId: String) = stringPreferencesKey("auto_backup_problem_$userId")
+        private fun autoBackupSinceKey(userId: String) = longPreferencesKey("auto_backup_since_$userId")
         private val AUTO_RATES_KEY = booleanPreferencesKey("auto_exchange_rates")
         private val RATES_UPDATED_KEY = longPreferencesKey("exchange_rates_updated_at")
         private val RATES_TRIED_KEY = longPreferencesKey("exchange_rates_tried_at")
@@ -105,11 +109,14 @@ class UserPreferences @Inject constructor(
 
     /** Each target of automatic backups has settings of its own. For Google Drive [userId] is the owner of the data. */
     fun autoBackup(userId: String): Flow<AutoBackupSettings> = store.data.map { preferences ->
-        val stored = preferences[autoBackupIntervalKey(userId)]
+        val interval = preferences[autoBackupIntervalKey(userId)]
+        val problem = preferences[autoBackupProblemKey(userId)]
         AutoBackupSettings(
-            interval = AutoBackupInterval.entries.firstOrNull { it.name == stored } ?: AutoBackupInterval.OFF,
+            interval = AutoBackupInterval.entries.firstOrNull { it.name == interval } ?: AutoBackupInterval.OFF,
             wifiOnly = preferences[autoBackupWifiKey(userId)] ?: true,
-            lastFailed = preferences[autoBackupFailedKey(userId)] ?: false
+            lastFailed = preferences[autoBackupFailedKey(userId)] ?: false,
+            problem = DomainError.entries.firstOrNull { it.name == problem },
+            since = preferences[autoBackupSinceKey(userId)]
         )
     }
 
@@ -117,12 +124,19 @@ class UserPreferences @Inject constructor(
         store.edit {
             it[autoBackupIntervalKey(userId)] = settings.interval.name
             it[autoBackupWifiKey(userId)] = settings.wifiOnly
-            it[autoBackupFailedKey(userId)] = settings.lastFailed
+            it.setFailed(userId, settings.lastFailed, settings.problem)
+            if (settings.since == null) it.remove(autoBackupSinceKey(userId)) else it[autoBackupSinceKey(userId)] = settings.since
         }
     }
 
-    suspend fun setAutoBackupFailed(userId: String, failed: Boolean) {
-        store.edit { it[autoBackupFailedKey(userId)] = failed }
+    /** [problem] is the reason, if there is one that the user can be told. */
+    suspend fun setAutoBackupFailed(userId: String, failed: Boolean, problem: DomainError? = null) {
+        store.edit { it.setFailed(userId, failed, problem) }
+    }
+
+    private fun MutablePreferences.setFailed(userId: String, failed: Boolean, problem: DomainError?) {
+        this[autoBackupFailedKey(userId)] = failed
+        if (problem == null) remove(autoBackupProblemKey(userId)) else this[autoBackupProblemKey(userId)] = problem.name
     }
 
     /** See [DatabaseRecovery.isAutoBackupHeld]. */

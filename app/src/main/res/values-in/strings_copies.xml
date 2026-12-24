@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">Cadangan terakhir: %1$s, %2$s.</string>
+    <string name="backup_day_today">hari ini</string>
+    <string name="backup_day_yesterday">kemarin</string>
+    <string name="backup_place_file">di sebuah file</string>
+    <string name="backup_place_folder">di folder “%1$s”</string>
+    <string name="backup_place_some_folder">di sebuah folder</string>
+    <string name="backup_place_drive">di Google Drive</string>
+    <string name="backup_health_complete">Sejak itu tidak ada yang berubah.</string>
+    <string name="backup_health_changed">Yang Anda masukkan sejak itu belum ada di dalamnya.</string>
+    <string name="backup_health_changed_automatic">Yang Anda masukkan sejak itu akan masuk ke cadangan berikutnya.</string>
+    <string name="backup_health_none">Belum ada cadangan.</string>
+    <string name="backup_health_none_text">Data Anda hanya ada di perangkat ini. Jika perangkat rusak atau hilang, semuanya ikut hilang.</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">File tempat data Anda disimpan rusak. Cadangan baru mungkin tidak lengkap, jadi cadangan yang lebih lama juga tetap disimpan.</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">Sejak itu aplikasi tidak bisa membuat cadangan sendiri.</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">Tidak ada cadangan otomatis %1$s sejak %2$s.</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">Folder</string>
+    <string name="backup_folder_message">Aplikasi dapat menyimpan cadangan sendiri ke sebuah folder. Tempat terbaik adalah kartu memori, atau folder yang disalin oleh aplikasi cloud.</string>
+    <string name="backup_folder_not_encrypted">Cadangan di sana tidak dienkripsi: siapa pun yang dapat membuka file-nya bisa membaca transaksi Anda.</string>
+    <string name="backup_folder_choose">Pilih folder</string>
+    <string name="backup_folder_choose_again">Pilih ulang folder</string>
+    <string name="backup_folder_change">Pilih folder lain</string>
+    <string name="backup_folder_on_device">Folder ini ada di perangkat ini. Jika perangkat hilang, cadangannya ikut hilang, kecuali ada aplikasi lain yang menyalin folder ini ke tempat lain.</string>
+    <string name="backup_folder_choose_failed">Folder ini tidak dapat digunakan.</string>
+    <string name="backup_folder_stop">Berhenti menggunakan folder ini</string>
+    <string name="backup_folder_stop_title">Berhenti menggunakan folder ini?</string>
+    <string name="backup_folder_stop_message">Aplikasi tidak akan lagi membuat cadangan di “%1$s”. Yang sudah ada di sana tetap ada.</string>
+    <string name="backup_folder_stopped">Cadangan tidak lagi disimpan ke folder ini</string>
+    <string name="backup_no_folder_picker">Perangkat ini tidak memiliki aplikasi untuk memilih folder atau file.</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">Setiap bulan</string>
+    <string name="backup_nothing_new">Tidak ada yang berubah sejak cadangan terakhir</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">Foto yang masih harus disalin: %1$d.</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">Ini berlanjut begitu ada Wi-Fi.</string>
+    <string name="backup_file_last">File terakhir: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">Cadangan mengembalikan semua isinya, di perangkat ini atau di perangkat baru.</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">Di folder dan di Google Drive, hanya %1$d cadangan terbaru dari perangkat ini yang dipertahankan.</string>
+    <string name="restore_choose">Pilih cadangan</string>
+    <string name="restore_folder_message">Pilih folder tempat cadangan Anda berada. Fotonya ikut kembali.</string>
+    <string name="restore_folder_choose">Pilih foldernya</string>
+    <string name="restore_folder_empty">Tidak ada cadangan dari aplikasi ini di “%1$s”.</string>
+    <string name="restore_folder_incomplete">Ada cadangan di folder ini yang tidak lengkap, jadi tidak ditampilkan di sini. Mungkin aplikasi cloud masih memuatnya.</string>
+    <string name="restore_file_message">Buka satu file cadangan. Jika di sebelahnya ada folder berisi foto, sebaiknya pilih foldernya di atas agar fotonya ikut kembali.</string>
+    <string name="backup_from_this_device">Dari perangkat ini</string>
+    <string name="backup_from_another_device">Dari perangkat lain</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">Foto yang ikut kembali: %1$d.</string>
+    <string name="restore_photos_not_in_file">Foto yang tidak ada dalam file ini: %1$d. Agar ikut kembali, pilih folder tempat file ini berada.</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">Data Anda sudah kembali</string>
+    <string name="restore_photos_to_come">Foto yang masih dalam perjalanan: %1$d.</string>
+    <string name="restore_photos_missing">Foto yang hilang: %1$d.</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">Apakah aplikasi perlu terus membuat cadangan %1$s, setiap hari jika ada yang berubah?</string>
+    <string name="restore_go_on_yes">Setiap hari</string>
+    <string name="restore_go_on_no">Jangan sekarang</string>
+    <string name="photo_return_title">Foto Anda sedang dikembalikan</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">Belum ada cadangan</string>
+    <string name="notice_backup_none_action">Buat cadangan</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">Cadangan terakhir Anda dari %1$s</string>
+    <string name="notice_backup_old_text">Yang Anda masukkan sejak itu hanya ada di perangkat ini.</string>
+    <string name="notice_backup_not_working_title">Pencadangan otomatis tidak berjalan</string>
+    <string name="notice_backup_not_working_action">Lihat yang perlu dilakukan</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">Folder tidak ditemukan. Mungkin folder itu dihapus, dipindahkan, atau diganti namanya, atau kartu memorinya dilepas.</string>
+    <string name="error_folder_not_allowed">Aplikasi tidak lagi diizinkan menggunakan folder ini. Pilih lagi foldernya untuk mengizinkannya.</string>
+    <string name="error_folder_full">Ruang kosong di folder tidak cukup. Kosongkan sebagian ruang di sana, atau pilih folder lain.</string>
+    <string name="error_folder_no_answer">Folder tidak merespons. Jika folder itu milik aplikasi cloud, periksa aplikasi tersebut dan koneksi internet Anda.</string>
+    <string name="error_folder_not_usable">Aplikasi tidak dapat menyimpan apa pun di folder ini. Pilih folder lain.</string>
+    <string name="error_backup_differs">Cadangan tidak sampai seperti saat dikirim, jadi tidak dihitung. Coba lagi, atau pilih tempat lain.</string>
+    <string name="error_backup_not_kept">Cadangan sebelumnya tidak sampai secara utuh. Periksa aplikasi pemilik folder itu: apakah Anda sudah login di sana, dan apakah ada ruang kosong?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Mungkin perangkat tidak mengizinkan aplikasi bekerja di latar belakang. Anda dapat mengizinkannya di setelan perangkat, di bagian aplikasi atau baterai.</string>
+    <string name="error_backups_without_wifi">Mungkin tidak ada Wi-Fi. Jika ada, mungkin perangkat tidak mengizinkan aplikasi bekerja di latar belakang.</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">Cadangan di folder “%1$s” tetap ada di sana. Anda dapat menghapusnya sendiri.</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">Cadangan di folder</string>
+    <string name="privacy_folder_text">Hanya jika Anda memilih folder: aplikasi menyimpan cadangan di sana sendiri, dengan semua yang Anda masukkan dan foto Anda, serta menghapus cadangannya yang lebih lama. Aplikasi tidak membuka atau mengubah file lain di folder itu. Siapa pun yang dapat membuka folder itu bisa membaca cadangannya, kecuali Anda membuat sandi untuknya. Jika aplikasi lain menyalin folder itu ke cloud, aturan aplikasi tersebut yang berlaku di sana.</string>
+</resources>

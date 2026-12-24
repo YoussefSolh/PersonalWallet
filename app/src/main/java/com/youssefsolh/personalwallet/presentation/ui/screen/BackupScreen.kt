@@ -1,36 +1,27 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
-import android.app.PendingIntent
-import android.content.Intent
-import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -39,62 +30,76 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
-import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.backup.BackupArchive
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
+import com.youssefsolh.personalwallet.data.backup.folder.ChosenFolder
+import com.youssefsolh.personalwallet.data.backup.lock.LockedCopy
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.BackupPlace
+import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
-import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
+import com.youssefsolh.personalwallet.presentation.backup.BackupCard
+import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
+import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
+import com.youssefsolh.personalwallet.presentation.backup.HealthAction
+import com.youssefsolh.personalwallet.presentation.backup.HealthCard
+import com.youssefsolh.personalwallet.presentation.backup.leaving
+import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
+import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRow
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.PlaceProblem
+import com.youssefsolh.personalwallet.presentation.viewmodel.PlaceUiState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /** What the backup screen can ask for. */
 class BackupActions(
-    val onBackUp: () -> Unit = {},
-    val onRestore: (fileId: String) -> Unit = {},
-    val onDelete: (fileId: String) -> Unit = {},
-    val onReload: () -> Unit = {},
+    /** For the first time, for another one, or for the same one again. */
+    val onChooseFolder: () -> Unit = {},
+    val onBackUpToFolder: () -> Unit = {},
+    val onFolderIntervalSelected: (AutoBackupInterval) -> Unit = {},
+    val onStopFolder: () -> Unit = {},
     /** Also when Google wants to be asked for the permission again. */
     val onConnectDrive: () -> Unit = {},
-    val onDisconnectDrive: () -> Unit = {},
-    val onIntervalSelected: (AutoBackupInterval) -> Unit = {},
+    val onBackUpToDrive: () -> Unit = {},
+    val onDriveIntervalSelected: (AutoBackupInterval) -> Unit = {},
     val onWifiOnlyChanged: (Boolean) -> Unit = {},
+    val onDisconnectDrive: () -> Unit = {},
     val onSaveToFile: () -> Unit = {},
-    val onOpenFile: () -> Unit = {},
-    val onPickedFileAnswered: (restore: Boolean) -> Unit = {},
+    /** The page about the password that backups can be locked with. */
+    val onOpenLock: () -> Unit = {},
+    val onRestore: () -> Unit = {},
+    val onReturnPhotos: () -> Unit = {},
     val onUndoRestore: () -> Unit = {},
     val onSaveOtherData: (owner: String) -> Unit = {},
     val onDeleteOtherData: (owner: String) -> Unit = {},
@@ -102,21 +107,28 @@ class BackupActions(
 )
 
 @Composable
-fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel()) {
+fun BackupScreen(
+    onNavigateBack: () -> Unit,
+    onRestore: () -> Unit,
+    onOpenLock: () -> Unit,
+    viewModel: BackupViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val fileType = if (state.hasPhotos) BackupArchive.MIME_TYPE else BackupFiles.MIME_TYPE
+    val pickFolder = rememberFolderPicker(viewModel::chooseFolder, viewModel::onNoPicker)
+    val fileType = when {
+        state.isLocked -> LockedCopy.MIME_TYPE
+        state.hasPhotos -> BackupArchive.MIME_TYPE
+        else -> BackupFiles.MIME_TYPE
+    }
     val saveFile = rememberLauncherForActivityResult(
         remember(fileType) { ActivityResultContracts.CreateDocument(fileType) }
     ) { uri -> if (uri != null) viewModel.saveToFile(uri) }
-    // Any type: some file apps do not know .json files and would grey them out
-    val openFile = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> if (uri != null) viewModel.openFile(uri) }
     // Kept with the screen: the phone may close the app while the file picker is open
     var savedOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    val otherFileType = if (state.isLocked) LockedCopy.MIME_TYPE else BackupFiles.MIME_TYPE
     val saveOtherData = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(BackupFiles.MIME_TYPE)
+        remember(otherFileType) { ActivityResultContracts.CreateDocument(otherFileType) }
     ) { uri ->
         val owner = savedOwner
         if (uri != null && owner != null) viewModel.saveOtherToFile(uri, owner)
@@ -125,23 +137,31 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
 
     BackupContent(
         state = state,
+        now = System.currentTimeMillis(),
         onNavigateBack = onNavigateBack,
+        lockRow = { BackupLockRow(onOpen = onOpenLock) },
         actions = BackupActions(
-            onBackUp = viewModel::backUpToDrive,
-            onRestore = viewModel::restoreFromDrive,
-            onDelete = viewModel::deleteDriveBackup,
-            onReload = viewModel::loadDriveBackups,
+            onChooseFolder = { pickFolder(state.chosenFolder?.uri) },
+            onBackUpToFolder = viewModel::backUpToFolder,
+            onFolderIntervalSelected = viewModel::setFolderInterval,
+            onStopFolder = viewModel::stopFolder,
             onConnectDrive = viewModel::connectDrive,
+            onBackUpToDrive = viewModel::backUpToDrive,
+            onDriveIntervalSelected = viewModel::setDriveInterval,
+            onWifiOnlyChanged = viewModel::setWifiOnly,
             onDisconnectDrive = viewModel::disconnectDrive,
-            onIntervalSelected = viewModel::setAutoBackupInterval,
-            onWifiOnlyChanged = viewModel::setAutoBackupWifiOnly,
-            onSaveToFile = { leaving { saveFile.launch(backupFileName(System.currentTimeMillis(), withPhotos = state.hasPhotos)) } },
-            onOpenFile = { leaving { openFile.launch(arrayOf("*/*")) } },
-            onPickedFileAnswered = viewModel::onPickedFileAnswered,
+            onSaveToFile = {
+                leaving(viewModel::onNoPicker) { saveFile.launch(backupFileName(System.currentTimeMillis(), fileType)) }
+            },
+            onOpenLock = onOpenLock,
+            onRestore = onRestore,
+            onReturnPhotos = viewModel::returnPhotos,
             onUndoRestore = viewModel::undoRestore,
             onSaveOtherData = { owner ->
                 savedOwner = owner
-                leaving { saveOtherData.launch(backupFileName(System.currentTimeMillis(), "other-account-")) }
+                leaving(viewModel::onNoPicker) {
+                    saveOtherData.launch(backupFileName(System.currentTimeMillis(), otherFileType, "other-account-"))
+                }
             },
             onDeleteOtherData = viewModel::deleteOtherData,
             onMessageShown = viewModel::clearMessage
@@ -149,38 +169,29 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
     )
 }
 
-/** Opens a screen of the system that comes back with an answer, without locking the app meanwhile. */
-internal fun leaving(open: () -> Unit) {
-    AppLock.expectReturn()
-    open()
-}
-
-/** Opens the screen on which Google asks for permission, when there is one, and passes its answer on. */
-@Composable
-internal fun GoogleScreenEffect(screen: PendingIntent?, onOpened: () -> Unit, onAnswered: (Intent?) -> Unit) {
-    val currentOnOpened by rememberUpdatedState(onOpened)
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        onAnswered(result.data)
-    }
-    LaunchedEffect(screen) {
-        if (screen == null) return@LaunchedEffect
-        leaving { launcher.launch(IntentSenderRequest.Builder(screen).build()) }
-        currentOnOpened()
-    }
-}
-
 /** The same in every language, so the files sort by date. */
-private fun backupFileName(now: Long, what: String = "", withPhotos: Boolean = false): String =
-    "personal-wallet-" + what + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + if (withPhotos) ".zip" else ".json"
+private fun backupFileName(now: Long, type: String, what: String = ""): String {
+    val end = when (type) {
+        LockedCopy.MIME_TYPE -> "-locked." + LockedCopy.EXTENSION
+        BackupArchive.MIME_TYPE -> ".zip"
+        else -> ".json"
+    }
+    return "personal-wallet-" + what + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + end
+}
 
 /** The backup screen, drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: () -> Unit) {
+fun BackupContent(
+    state: BackupUiState,
+    now: Long,
+    actions: BackupActions,
+    onNavigateBack: () -> Unit,
+    lockRow: @Composable () -> Unit = {}
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
-    var confirmingUndo by rememberSaveable { mutableStateOf(false) }
-    var deletingOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    val enabled = state.job == null
 
     Scaffold(
         topBar = {
@@ -201,169 +212,230 @@ fun BackupContent(state: BackupUiState, actions: BackupActions, onNavigateBack: 
         ) {
             state.job?.let { ProgressRow(stringResource(it.progressRes())) }
 
-            if (state.undoableRestore != null) {
-                BackupCard(stringResource(R.string.restore_undo_title)) {
-                    Text(
-                        stringResource(
-                            R.string.restore_undo_message,
-                            formatDateTime(state.undoableRestore),
-                            BackupRepository.KEEP_REPLACED_DATA_DAYS
-                        )
-                    )
-                    OutlinedButton(onClick = { confirmingUndo = true }, enabled = state.job == null) {
-                        Text(stringResource(R.string.restore_undo_action))
-                    }
-                }
-            }
-
-            DriveCard(state, actions)
-
-            BackupCard(stringResource(R.string.backup_file_title)) {
-                Text(stringResource(R.string.backup_file_message))
-                if (state.hasPhotos) Text(stringResource(R.string.backup_file_with_photos))
-                Button(onClick = actions.onSaveToFile, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.backup_file_save))
-                }
-                OutlinedButton(
-                    onClick = actions.onOpenFile,
-                    enabled = state.job == null,
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.backup_file_restore)) }
-            }
-
-            state.otherAccounts.forEach { account ->
-                OtherAccountCard(
-                    account = account,
-                    enabled = state.job == null,
-                    onSave = { actions.onSaveOtherData(account.owner) },
-                    onDelete = { deletingOwner = account.owner }
+            val isOnlyOnThisPhone = state.isOnlyOnThisPhone(now)
+            state.health?.let { health ->
+                HealthCard(
+                    health = health,
+                    folderName = state.chosenFolder?.name,
+                    isOnlyOnThisPhone = isOnlyOnThisPhone,
+                    isAutomatic = state.chosenFolder != null && state.folder.isAutomatic || state.driveAccount != null && state.drive.isAutomatic,
+                    now = now,
+                    enabled = enabled,
+                    action = helpFor(health.warning, state, actions)
                 )
             }
+            UndoCard(state, enabled, actions.onUndoRestore)
+            PhotoReturnCard(state, actions.onReturnPhotos)
+
+            FolderCard(state, isOnlyOnThisPhone, enabled, actions)
+            DriveCard(state, enabled, actions)
+            FileCard(state, enabled, actions.onSaveToFile)
+            lockRow()
+            BackupCard(stringResource(R.string.restore_start_title)) {
+                Text(stringResource(R.string.restore_message))
+                Hint(stringResource(R.string.backup_newest_kept, BackupRepository.KEEP_BACKUPS))
+                OutlinedButton(onClick = actions.onRestore, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.restore_choose))
+                }
+            }
+
+            OtherAccountCards(state.otherAccounts, enabled, actions)
         }
     }
+}
 
-    if (confirmingUndo) {
+/** Nobody should take a backup for safe that would be lost together with the phone. That is said at the top then. */
+private fun BackupUiState.isOnlyOnThisPhone(now: Long): Boolean {
+    if (chosenFolder?.isOnThisPhone != true || health?.newest?.place != BackupPlace.FOLDER) return false
+    val others = listOfNotNull(lastFile, drive.times.madeAt.takeIf { driveAccount != null })
+    return others.none { now - it <= RECENT_MILLIS }
+}
+
+private const val RECENT_MILLIS = 30L * 24 * 60 * 60 * 1000
+
+/** What the button of the first card does about a [warning]. */
+private fun helpFor(warning: BackupWarning?, state: BackupUiState, actions: BackupActions): HealthAction? {
+    val toFolder = HealthAction(uiText(R.string.backup_now), actions.onBackUpToFolder)
+    val toDrive = HealthAction(uiText(R.string.backup_now), actions.onBackUpToDrive)
+    // What was lost should come back, before anything new is saved
+    if (warning != null && state.isAutoBackupHeld) return HealthAction(uiText(R.string.restore_choose), actions.onRestore)
+    return when (warning) {
+        null -> null
+        is BackupWarning.NotWorking -> when {
+            warning.problem == DomainError.BACKUP_LOCK_NEEDS_PASSWORD ->
+                HealthAction(uiText(R.string.backup_password_lost_notice_action), actions.onOpenLock)
+            warning.problem in SOLVED_BY_CHOOSING_AGAIN -> HealthAction(uiText(R.string.backup_folder_choose_again), actions.onChooseFolder)
+            warning.place == BackupPlace.FOLDER -> toFolder
+            state.driveAccount == null -> HealthAction(uiText(R.string.drive_connect), actions.onConnectDrive)
+            state.needsPermission || warning.problem == DomainError.DRIVE_PERMISSION_NEEDED ->
+                HealthAction(uiText(R.string.backup_permission_action), actions.onConnectDrive)
+            else -> toDrive
+        }
+        BackupWarning.DamagedFile, BackupWarning.None, is BackupWarning.Old -> when {
+            state.chosenFolder != null -> toFolder
+            state.driveAccount != null -> toDrive
+            // It needs no account, and from then on backups are made without a thought
+            else -> HealthAction(uiText(R.string.backup_folder_choose), actions.onChooseFolder)
+        }
+    }
+}
+
+/** The first card says why a place has not worked for a while. Then it is not said a second time at the place itself. */
+private fun BackupUiState.isToldAtTheTop(place: BackupPlace, reason: DomainError?): Boolean =
+    (health?.warning as? BackupWarning.NotWorking)?.let { it.place == place && it.problem == reason } == true
+
+/** When the folder itself is the problem, trying again does not help. */
+private val SOLVED_BY_CHOOSING_AGAIN = setOf(DomainError.FOLDER_GONE, DomainError.FOLDER_NOT_ALLOWED, DomainError.FOLDER_NOT_USABLE)
+
+@StringRes
+private fun BackupJob.progressRes(): Int = when (this) {
+    BackupJob.CONNECTING -> R.string.drive_connecting
+    BackupJob.DISCONNECTING -> R.string.drive_disconnecting
+    BackupJob.BACKING_UP -> R.string.backup_progress
+    BackupJob.CHANGING, BackupJob.SAVING_FILE -> R.string.state_saving
+    BackupJob.UNDOING -> R.string.restore_progress
+    BackupJob.DELETING_DATA -> R.string.delete_data_progress
+}
+
+@Composable
+private fun UndoCard(state: BackupUiState, enabled: Boolean, onUndo: () -> Unit) {
+    val restoredAt = state.undoableRestore ?: return
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    BackupCard(stringResource(R.string.restore_undo_title)) {
+        Text(stringResource(R.string.restore_undo_message, formatDateTime(restoredAt), BackupRepository.KEEP_REPLACED_DATA_DAYS))
+        OutlinedButton(onClick = { confirming = true }, enabled = enabled) { Text(stringResource(R.string.restore_undo_action)) }
+    }
+    if (confirming) {
         ConfirmDialog(
             title = stringResource(R.string.restore_undo_title),
             message = stringResource(R.string.restore_undo_confirm),
             confirmLabel = stringResource(R.string.restore_undo_action),
             destructive = true,
             onConfirm = {
-                confirmingUndo = false
-                actions.onUndoRestore()
+                confirming = false
+                onUndo()
             },
-            onDismiss = { confirmingUndo = false }
+            onDismiss = { confirming = false }
         )
     }
-    deletingOwner?.let { owner ->
+}
+
+/** While the photos of a restored backup are on their way back, and when something keeps them. */
+@Composable
+private fun PhotoReturnCard(state: BackupUiState, onTryAgain: () -> Unit) {
+    if (state.photoReturn.toCome == 0) return
+    BackupCard(stringResource(R.string.photo_return_title)) {
+        Text(stringResource(R.string.restore_photos_to_come, state.photoReturn.toCome))
+        val problem = state.photoReturn.problem
+        if (problem != null) {
+            InlineError(uiText(problem.messageRes()))
+            OutlinedButton(onClick = onTryAgain) { Text(stringResource(R.string.action_retry)) }
+        } else if (state.photoReturn.isOnlyOverWifi) {
+            Hint(stringResource(R.string.photos_wait_for_wifi))
+        }
+    }
+}
+
+@Composable
+private fun FolderCard(state: BackupUiState, isOnlyOnThisPhone: Boolean, enabled: Boolean, actions: BackupActions) {
+    BackupCard(stringResource(R.string.backup_folder_title)) {
+        val folder = state.chosenFolder
+        if (folder == null) {
+            Text(stringResource(R.string.backup_folder_message))
+            if (!state.isLocked) Hint(stringResource(R.string.backup_folder_not_encrypted))
+            OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.backup_folder_choose))
+            }
+        } else {
+            FolderInUse(folder, state, hasHint = folder.isOnThisPhone && !isOnlyOnThisPhone, enabled, actions)
+        }
+    }
+}
+
+@Composable
+private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boolean, enabled: Boolean, actions: BackupActions) {
+    var stopping by rememberSaveable { mutableStateOf(false) }
+
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(Icons.Default.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column {
+            Text(text = folder.name, style = MaterialTheme.typography.bodyLarge)
+            LastBackup(state.folder)
+        }
+    }
+    val problem = state.folder.shownProblem?.takeIf { !state.isToldAtTheTop(BackupPlace.FOLDER, it.reason) }
+    PlaceProblems(problem, state, state.folder)
+    if (problem?.reason in SOLVED_BY_CHOOSING_AGAIN) {
+        OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.backup_folder_choose_again))
+        }
+    }
+    OutlinedButton(onClick = actions.onBackUpToFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.backup_now))
+    }
+    IntervalChoice(state.folder.settings.interval, actions.onFolderIntervalSelected)
+    if (hasHint) Hint(stringResource(R.string.backup_folder_on_device))
+    Column {
+        TextButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.backup_folder_change))
+        }
+        TextButton(onClick = { stopping = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.backup_folder_stop))
+        }
+    }
+
+    if (stopping) {
         ConfirmDialog(
-            title = stringResource(R.string.other_data_delete_title),
-            message = stringResource(R.string.other_data_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
+            title = stringResource(R.string.backup_folder_stop_title),
+            message = stringResource(R.string.backup_folder_stop_message, ownDirection(folder.name)),
+            confirmLabel = stringResource(R.string.backup_folder_stop),
             onConfirm = {
-                deletingOwner = null
-                actions.onDeleteOtherData(owner)
+                stopping = false
+                actions.onStopFolder()
             },
-            onDismiss = { deletingOwner = null }
-        )
-    }
-    state.pickedFile?.let { file ->
-        ConfirmDialog(
-            title = stringResource(R.string.restore_confirm_title),
-            message = stringResource(
-                R.string.restore_file_confirm_message,
-                formatDateTime(file.timestamp),
-                file.walletCount,
-                file.transactionCount,
-                BackupRepository.KEEP_REPLACED_DATA_DAYS
-            ) + if (file.photoCount > 0) "\n\n" + stringResource(R.string.restore_file_photos, file.photoCount) else "",
-            confirmLabel = stringResource(R.string.restore_confirm),
-            destructive = true,
-            onConfirm = { actions.onPickedFileAnswered(true) },
-            onDismiss = { actions.onPickedFileAnswered(false) }
+            onDismiss = { stopping = false }
         )
     }
 }
 
-@StringRes
-internal fun BackupJob.progressRes(): Int = when (this) {
-    BackupJob.CONNECTING -> R.string.drive_connecting
-    BackupJob.DISCONNECTING -> R.string.drive_disconnecting
-    BackupJob.BACKING_UP -> R.string.backup_progress
-    BackupJob.RESTORING, BackupJob.UNDOING -> R.string.restore_progress
-    BackupJob.DELETING -> R.string.backup_delete_progress
-    BackupJob.SAVING_FILE -> R.string.state_saving
-    BackupJob.READING_FILE -> R.string.state_loading
-    BackupJob.DELETING_DATA -> R.string.delete_data_progress
-}
-
 @Composable
-internal fun BackupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeading(title)
-            content()
-        }
-    }
-}
-
-/** The data an earlier version of the app left of another account. */
-@Composable
-private fun OtherAccountCard(account: OtherAccount, enabled: Boolean, onSave: () -> Unit, onDelete: () -> Unit) {
-    BackupCard(stringResource(R.string.other_data_title)) {
-        Text(stringResource(R.string.other_data_message, account.walletCount, formatDate(account.lastChange)))
-        OutlinedButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.other_data_save))
-        }
-        TextButton(onClick = onDelete, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.other_data_delete),
-                color = if (enabled) MaterialTheme.colorScheme.error else Color.Unspecified
-            )
-        }
-    }
-}
-
-@Composable
-private fun DriveCard(state: BackupUiState, actions: BackupActions) {
+private fun DriveCard(state: BackupUiState, enabled: Boolean, actions: BackupActions) {
     BackupCard(stringResource(R.string.backup_drive_title)) {
         if (state.driveAccount == null) {
-            if (state.autoBackup.interval != AutoBackupInterval.OFF) {
+            if (state.drive.isAutomatic && !state.isToldAtTheTop(BackupPlace.DRIVE, DomainError.DRIVE_NOT_CONNECTED)) {
                 Text(stringResource(R.string.drive_auto_stopped), color = MaterialTheme.colorScheme.error)
             }
             Text(stringResource(R.string.drive_connect_message))
-            Button(onClick = actions.onConnectDrive, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.drive_connect))
             }
-            return@BackupCard
+        } else {
+            ConnectedDrive(state.driveAccount, state, enabled, actions)
         }
-        ConnectedDrive(state, state.driveAccount, actions)
     }
 }
 
 @Composable
-private fun ConnectedDrive(state: BackupUiState, account: String, actions: BackupActions) {
+private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boolean, actions: BackupActions) {
     var disconnecting by rememberSaveable { mutableStateOf(false) }
 
-    Text(stringResource(R.string.backup_message, BackupRepository.KEEP_BACKUPS))
-    if (state.hasPhotos) Text(stringResource(R.string.backup_drive_without_photos))
-    Text(text = stringResource(R.string.drive_account, account), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(
-        text = state.lastBackup?.let { stringResource(R.string.settings_backup_last, formatDateTime(it)) }
-            ?: stringResource(R.string.settings_backup_none),
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    if (state.needsPermission) DrivePermission(enabled = state.job == null, onAllow = actions.onConnectDrive)
-    Button(onClick = actions.onBackUp, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
+    Column {
+        Text(text = account, style = MaterialTheme.typography.bodyLarge)
+        LastBackup(state.drive, waitsForWifi = state.drive.settings.wifiOnly)
+    }
+    val problem = state.drive.shownProblem?.takeIf { !state.isToldAtTheTop(BackupPlace.DRIVE, it.reason) }
+    when {
+        !state.needsPermission -> PlaceProblems(problem, state, state.drive)
+        !state.isToldAtTheTop(BackupPlace.DRIVE, DomainError.DRIVE_PERMISSION_NEEDED) ->
+            DrivePermission(enabled, onAllow = actions.onConnectDrive)
+    }
+    OutlinedButton(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.backup_now))
     }
-    HorizontalDivider()
-    AutoBackupChoice(state.autoBackup, state.isAutoBackupHeld, actions)
-    HorizontalDivider()
-    DriveBackupList(state, actions)
-    HorizontalDivider()
-    TextButton(onClick = { disconnecting = true }, enabled = state.job == null, modifier = Modifier.fillMaxWidth()) {
+    IntervalChoice(state.drive.settings.interval, actions.onDriveIntervalSelected)
+    // Photos are what makes it matter, also when backups are only made by hand
+    if (state.drive.isAutomatic || state.hasPhotos) WifiOnly(state.drive.settings.wifiOnly, actions.onWifiOnlyChanged)
+    TextButton(onClick = { disconnecting = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.drive_disconnect))
     }
 
@@ -381,144 +453,111 @@ private fun ConnectedDrive(state: BackupUiState, account: String, actions: Backu
     }
 }
 
-/** Google wants the user to allow access again, after a long time or because the user took it away. */
 @Composable
-internal fun DrivePermission(enabled: Boolean, onAllow: () -> Unit) {
-    Text(stringResource(R.string.drive_permission_message), color = MaterialTheme.colorScheme.error)
-    OutlinedButton(onClick = onAllow, enabled = enabled) { Text(stringResource(R.string.backup_permission_action)) }
+private fun LastBackup(place: PlaceUiState, waitsForWifi: Boolean = false) {
+    val madeAt = place.times.madeAt
+    val photosToCome = place.times.photosToCome
+    Hint(if (madeAt == null) stringResource(R.string.settings_backup_none) else stringResource(R.string.settings_backup_last, formatDateTime(madeAt)))
+    if (photosToCome > 0) {
+        Hint(stringResource(R.string.backup_photos_to_come, photosToCome))
+        if (waitsForWifi) Hint(stringResource(R.string.photos_wait_for_wifi))
+    }
+}
+
+/** What keeps the app from making backups by itself in this [place]: that data was lost, or a [problem] with the place. */
+@Composable
+private fun PlaceProblems(problem: PlaceProblem?, state: BackupUiState, place: PlaceUiState) {
+    val isTold = (state.health?.warning as? BackupWarning.NotWorking)?.problem == DomainError.BACKUPS_ON_HOLD
+    if (state.isAutoBackupHeld && place.isAutomatic && !isTold) {
+        Text(stringResource(R.string.backup_auto_held), color = MaterialTheme.colorScheme.error)
+    }
+    problem?.let { InlineError(it.text) }
 }
 
 @Composable
-private fun AutoBackupChoice(settings: AutoBackupSettings, isHeld: Boolean, actions: BackupActions) {
-    SectionHeading(stringResource(R.string.backup_auto_title))
-    if (isHeld && settings.interval != AutoBackupInterval.OFF) {
-        Text(stringResource(R.string.backup_auto_held), color = MaterialTheme.colorScheme.error)
-    }
-    if (settings.lastFailed) {
-        Text(stringResource(R.string.backup_auto_failed), color = MaterialTheme.colorScheme.error)
-    }
-    Column(modifier = Modifier.selectableGroup()) {
-        AutoBackupInterval.entries.forEach { interval ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .selectable(
-                        selected = settings.interval == interval,
-                        role = Role.RadioButton,
-                        onClick = { actions.onIntervalSelected(interval) }
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                RadioButton(selected = settings.interval == interval, onClick = null)
-                Text(
-                    stringResource(
+private fun Hint(text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IntervalChoice(selected: AutoBackupInterval, onSelected: (AutoBackupInterval) -> Unit) {
+    Column {
+        Text(text = stringResource(R.string.backup_auto_title), style = MaterialTheme.typography.titleSmall)
+        FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AutoBackupInterval.entries.forEach { interval ->
+                ChoiceChip(
+                    selected = interval == selected,
+                    onClick = { onSelected(interval) },
+                    label = stringResource(
                         when (interval) {
                             AutoBackupInterval.OFF -> R.string.backup_auto_off
                             AutoBackupInterval.DAILY -> R.string.backup_auto_daily
                             AutoBackupInterval.WEEKLY -> R.string.backup_auto_weekly
+                            AutoBackupInterval.MONTHLY -> R.string.backup_auto_monthly
                         }
                     )
                 )
             }
         }
     }
-    if (settings.interval != AutoBackupInterval.OFF) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(value = settings.wifiOnly, role = Role.Switch, onValueChange = actions.onWifiOnlyChanged),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = stringResource(R.string.backup_auto_wifi), modifier = Modifier.weight(1f))
-            Switch(checked = settings.wifiOnly, onCheckedChange = null)
-        }
+}
+
+@Composable
+private fun WifiOnly(checked: Boolean, onChanged: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChanged),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = stringResource(R.string.backup_auto_wifi), modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
 @Composable
-private fun DriveBackupList(state: BackupUiState, actions: BackupActions) {
-    var restoringId by rememberSaveable { mutableStateOf<String?>(null) }
-    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
-
-    SectionHeading(stringResource(R.string.backup_list_title))
-    state.backups.forEach { backup ->
-        BackupRow(
-            backup = backup,
-            enabled = state.job == null,
-            onRestore = { restoringId = backup.id },
-            onDelete = { deletingId = backup.id }
-        )
-    }
-    when {
-        state.isLoadingBackups -> if (state.backups.isEmpty()) ProgressRow(stringResource(R.string.state_loading))
-
-        // Also below a list from before, which may be out of date now
-        state.backupsError != null -> {
-            // The permission message above already says what is wrong
-            if (!state.needsPermission) InlineError(state.backupsError)
-            TextButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
+private fun FileCard(state: BackupUiState, enabled: Boolean, onSave: () -> Unit) {
+    BackupCard(stringResource(R.string.backup_file_title)) {
+        Text(stringResource(if (state.isLocked) R.string.backup_file_message_locked else R.string.backup_file_message))
+        if (state.hasPhotos && !state.isLocked) Text(stringResource(R.string.backup_file_with_photos))
+        state.lastFile?.let { Hint(stringResource(R.string.backup_file_last, formatDateTime(it))) }
+        OutlinedButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.backup_file_save))
         }
-
-        state.backups.isEmpty() -> Text(
-            text = stringResource(R.string.backup_list_empty),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
+}
 
-    state.backups.firstOrNull { it.id == restoringId }?.let { backup ->
-        ConfirmDialog(
-            title = stringResource(R.string.restore_confirm_title),
-            message = stringResource(R.string.restore_confirm_message, formatDateTime(backup.timestamp), BackupRepository.KEEP_REPLACED_DATA_DAYS),
-            confirmLabel = stringResource(R.string.restore_confirm),
-            destructive = true,
-            onConfirm = {
-                restoringId = null
-                actions.onRestore(backup.id)
-            },
-            onDismiss = { restoringId = null }
-        )
+/** The data an earlier version of the app left of other accounts. */
+@Composable
+private fun OtherAccountCards(accounts: List<OtherAccount>, enabled: Boolean, actions: BackupActions) {
+    var deletingOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    accounts.forEach { account ->
+        BackupCard(stringResource(R.string.other_data_title)) {
+            Text(stringResource(R.string.other_data_message, account.walletCount, formatDate(account.lastChange)))
+            OutlinedButton(onClick = { actions.onSaveOtherData(account.owner) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.other_data_save))
+            }
+            TextButton(onClick = { deletingOwner = account.owner }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.other_data_delete),
+                    color = if (enabled) MaterialTheme.colorScheme.error else Color.Unspecified
+                )
+            }
+        }
     }
-    state.backups.firstOrNull { it.id == deletingId }?.let { backup ->
+    deletingOwner?.let { owner ->
         ConfirmDialog(
-            title = stringResource(R.string.backup_delete_title),
-            message = stringResource(R.string.backup_delete_message, formatDateTime(backup.timestamp)),
+            title = stringResource(R.string.other_data_delete_title),
+            message = stringResource(R.string.other_data_delete_message),
             confirmLabel = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = {
-                deletingId = null
-                actions.onDelete(backup.id)
+                deletingOwner = null
+                actions.onDeleteOtherData(owner)
             },
-            onDismiss = { deletingId = null }
+            onDismiss = { deletingOwner = null }
         )
-    }
-}
-
-@Composable
-internal fun BackupRow(backup: DriveBackupInfo, enabled: Boolean, onRestore: () -> Unit, onDelete: (() -> Unit)? = null) {
-    val date = formatDateTime(backup.timestamp)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = date, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = Formatter.formatShortFileSize(LocalContext.current, backup.size),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        val restoreDescription = stringResource(R.string.cd_backup_restore, date)
-        TextButton(
-            onClick = onRestore,
-            enabled = enabled,
-            // Every row has this button: say which backup it restores
-            modifier = Modifier.semantics { contentDescription = restoreDescription }
-        ) { Text(stringResource(R.string.restore_confirm)) }
-        if (onDelete != null) {
-            IconButton(onClick = onDelete, enabled = enabled) {
-                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_backup_delete, date))
-            }
-        }
     }
 }

@@ -50,7 +50,8 @@ def main(apk):
             look_for("Personal Wallet")
             print("The language changes and changes back.")
         print("The release build works.")
-        return 0
+        import try_locked
+        return try_locked.main(apk)
     except (RuntimeError, subprocess.TimeoutExpired) as error:
         print(f"::error::Release smoke test failed: {error}")
         print_log()

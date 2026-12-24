@@ -2,12 +2,15 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
-import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.backup.BackupWatch
+import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
+import com.youssefsolh.personalwallet.data.backup.folder.ChosenFolder
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.model.BackupHealth
+import com.youssefsolh.personalwallet.domain.model.BackupPlace
+import com.youssefsolh.personalwallet.domain.model.BackupRecord
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveAccount
 import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
@@ -41,21 +44,24 @@ class SettingsViewModelTest {
     @After
     fun resetMainDispatcher() = Dispatchers.resetMain()
 
-    private val backupRepository: BackupRepository = mockk()
+    private val watch: BackupWatch = mockk()
+    private val folder: BackupFolder = mockk()
     private val deleteAllUserDataUseCase: DeleteAllUserDataUseCase = mockk()
     private val driveAccount: DriveAccount = mockk()
-    private val owner: DataOwner = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
 
     private val address = MutableStateFlow<String?>(null)
+    private val health = MutableStateFlow(BackupHealth())
+    private val places = MutableStateFlow(listOf(BackupRecord(BackupPlace.FILE)))
+    private val chosen = MutableStateFlow<ChosenFolder?>(null)
 
     private val viewModel by lazy {
         SettingsViewModel(
-            backupRepository,
+            watch,
+            folder,
             deleteAllUserDataUseCase,
             driveAccount,
-            owner,
             currencyRepository,
             userPreferences
         )
@@ -64,29 +70,57 @@ class SettingsViewModelTest {
 
     @Before
     fun setup() {
-        every { backupRepository.observeLastBackupTimestamp() } returns flowOf(null)
+        every { watch.health() } returns health
+        every { watch.places() } returns places
+        every { folder.chosen } returns chosen
         every { userPreferences.themeMode } returns flowOf(ThemeMode.DARK)
-        every { userPreferences.autoBackup(any()) } returns flowOf(AutoBackupSettings())
         every { userPreferences.appLockEnabled } returns flowOf(false)
         every { currencyRepository.getDefaultCurrency() } returns
             flowOf(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))
         every { driveAccount.address } returns address
-        coEvery { owner.id() } returns "guest_1"
     }
 
     @Test
     fun `it shows what is set, and whether a Drive is connected`() = runTest(testDispatcher) {
-        every { userPreferences.autoBackup("guest_1") } returns flowOf(AutoBackupSettings(lastFailed = true))
         viewModel
         advanceUntilIdle()
         assertThat(state.themeMode).isEqualTo(ThemeMode.DARK)
         assertThat(state.defaultCurrency).isEqualTo("USD")
-        assertThat(state.autoBackupFailed).isTrue()
         assertThat(state.isDriveConnected).isFalse()
 
         address.value = "alex@example.com"
         advanceUntilIdle()
         assertThat(state.isDriveConnected).isTrue()
+    }
+
+    @Test
+    fun `the newest backup counts wherever it is, and a failure in any place is mentioned`() = runTest(testDispatcher) {
+        viewModel
+        advanceUntilIdle()
+        assertThat(state.lastBackupTimestamp).isNull()
+        assertThat(state.autoBackupFailed).isFalse()
+
+        health.value = BackupHealth(newest = BackupRecord(BackupPlace.FILE, madeAt = 5L))
+        // Failed long ago, and switched off since
+        places.value = listOf(BackupRecord(BackupPlace.DRIVE, everyDays = null, hasFailed = true))
+        advanceUntilIdle()
+        assertThat(state.lastBackupTimestamp).isEqualTo(5L)
+        assertThat(state.autoBackupFailed).isFalse()
+
+        places.value += BackupRecord(BackupPlace.FOLDER, everyDays = 1, hasFailed = true)
+        advanceUntilIdle()
+        assertThat(state.autoBackupFailed).isTrue()
+    }
+
+    @Test
+    fun `who deletes everything learns that the backups in the folder stay`() = runTest(testDispatcher) {
+        chosen.value = ChosenFolder(mockk(), "Backups", isOnThisPhone = false)
+        viewModel
+        advanceUntilIdle()
+        assertThat(state.backupFolder).isEqualTo("Backups")
+        chosen.value = null
+        advanceUntilIdle()
+        assertThat(state.backupFolder).isNull()
     }
 
     @Test

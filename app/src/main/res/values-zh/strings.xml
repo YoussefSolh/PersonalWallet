@@ -314,11 +314,9 @@
 
     <!-- Restoring a backup -->
     <string name="restore_progress">正在恢复你的数据…</string>
-    <string name="restore_done">备份已恢复</string>
     <string name="restore_failed">无法恢复备份。此设备上的数据未被更改。</string>
     <string name="restore_confirm">恢复</string>
     <string name="restore_confirm_title">恢复此备份？</string>
-    <string name="restore_confirm_message">此设备上的钱包、储蓄目标、交易、债务、预算、定期交易和分类将被替换为 %1$s 的备份。你可以在 %2$d 天内撤销此操作。</string>
 
     <!-- Settings -->
     <string name="settings_title">设置</string>
@@ -353,14 +351,11 @@
     <string name="settings_version">版本 %1$s (%2$d)</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">备份会保存到你的 Google 云端硬盘中的应用专用文件夹。只保留此设备最新的 %1$d 份。</string>
     <string name="backup_now">立即备份</string>
     <string name="backup_progress">正在创建备份…</string>
     <string name="backup_created">备份已创建</string>
     <string name="backup_failed">无法创建备份。</string>
-    <string name="backup_list_title">你的备份</string>
     <string name="cd_backup_restore">恢复 %1$s 的备份</string>
-    <string name="backup_list_empty">还没有备份。</string>
     <string name="backup_list_failed">无法加载你的备份。</string>
     <string name="cd_backup_delete">删除 %1$s 的备份</string>
     <string name="backup_delete_title">删除此备份？</string>
@@ -385,8 +380,8 @@
     <string name="backup_file_saved">备份文件已保存</string>
     <string name="backup_file_save_failed">无法保存备份文件。</string>
     <string name="backup_file_read_failed">无法读取此文件。</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">此文件的备份日期为 %1$s。钱包：%2$d。交易：%3$d。它将替换此设备上的钱包、储蓄目标、交易、债务、预算、定期交易和分类。你可以在 %4$d 天内撤销此操作。</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">此备份的日期为 %1$s。钱包：%2$d。交易：%3$d。它将替换此设备上的钱包、储蓄目标、交易、债务、预算、定期交易和分类。你可以在 %4$d 天内撤销此操作。</string>
     <string name="restore_undo_title">撤销上次恢复？</string>
     <string name="restore_undo_message">%1$s 的恢复操作替换了此设备上的数据。被替换的数据会保留 %2$d 天。</string>
     <string name="restore_undo_action">撤销恢复</string>
@@ -596,7 +591,7 @@
     <string name="privacy_device_title">在你的设备上</string>
     <string name="privacy_device_text">你的钱包、储蓄目标、交易、预算、分类和债务（包括你为债务填写的姓名）保存在此设备上的加密数据库中。主屏幕小部件会显示你的总余额，除非已开启应用锁。应用没有账号，也绝不会询问你的姓名。</string>
     <string name="privacy_drive_title">Google 云端硬盘备份</string>
-    <string name="privacy_drive_text">仅在你连接 Google 云端硬盘后：当你手动创建备份或开启自动备份时，备份会保存到你自己的 Google 云端硬盘中的隐藏应用文件夹。备份包含你输入的所有内容。Google 会将其随你的账号一起保存。如果你为备份设置了密码，应用会先加密，没有密码谁也无法读取，包括 Google。否则，任何能使用你的 Google 账号的人都可以读取。应用无法查看你云端硬盘中的其他文件。在此设备上，它会记住所连接账号的地址，但不会保存你的姓名或照片。断开连接后，应用会忘记该地址。备份仍会保留在你的 Google 云端硬盘中，应用的权限也会保留。你可以在 myaccount.google.com/permissions 收回该权限，但 Google 随后可能会删除这些备份。</string>
+    <string name="privacy_drive_text">仅在你连接 Google 云端硬盘后：当你手动创建备份或开启自动备份时，备份会保存到你自己的 Google 云端硬盘中的隐藏应用文件夹。备份包含你输入的所有内容，也包括照片。Google 会将其随你的账号一起保存。如果你为备份设置了密码，应用会先加密，没有密码谁也无法读取，包括 Google。否则，任何能使用你的 Google 账号的人都可以读取。应用无法查看你云端硬盘中的其他文件。在此设备上，它会记住所连接账号的地址，但不会保存你的姓名或照片。断开连接后，应用会忘记该地址。备份仍会保留在你的 Google 云端硬盘中，应用的权限也会保留。你可以在 myaccount.google.com/permissions 收回该权限，但 Google 随后可能会删除这些备份。</string>
     <string name="privacy_files_title">导出文件和备份文件</string>
     <string name="privacy_files_text">导出的 CSV 文件或备份文件只会发送或保存到你选择的位置。导出的 CSV 文件从不加密；备份文件只有在你为备份设置密码后才会加密，应用本身不会保存该密码。请妥善保管这些文件。</string>
     <string name="privacy_rates_title">汇率</string>
@@ -604,5 +599,5 @@
     <string name="privacy_nothing_title">仅此而已</string>
     <string name="privacy_nothing_text">没有广告，没有跟踪，也没有自动崩溃报告。你的数据不会被出售或共享。</string>
     <string name="privacy_delete_title">删除你的数据</string>
-    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。只有主题、语言和应用锁的设置会保留。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘备份和你保存的文件不会被删除。</string>
+    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。只有主题、语言和应用锁的设置会保留。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘或文件夹中的备份以及你保存的文件不会被删除。</string>
 </resources>
