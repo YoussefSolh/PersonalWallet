@@ -49,7 +49,8 @@ when the app no longer has such a text. `python3 website/build.py --self-test` t
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) costs nothing for a
 public repository.
 
-1. Buy the domain, for example where you can also set up mail forwarding.
+1. Buy the domain where you can also set up mail forwarding, and where your name and address stay out of the public register
+   ("WHOIS privacy"). Turn on automatic renewal: without the domain, the store and Google Drive lose the privacy policy.
 2. Fill in `site.json`, commit it and run `python3 website/build.py --release`.
 3. Put the pages into a branch of their own. On Windows, use Git Bash:
 

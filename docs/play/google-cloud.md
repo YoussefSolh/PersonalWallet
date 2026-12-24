@@ -18,8 +18,9 @@ hours, plus up to three working days if a person at Google has to look at step 9
 1. **A Google account for the outside.** The permission screen shows every user a support address, and
    Google offers only [the address you are signed in with](https://support.google.com/cloud/answer/15549049)
    or a Google Group of yours. With your private account that would be your private address. So make a
-   Google account [with the address on your domain](https://support.google.com/accounts/answer/27441),
-   turn on two-step verification, and do everything below with it.
+   Google account with the address on your domain
+   ([*Use your existing email*](https://support.google.com/accounts/answer/27441)), turn on two-step
+   verification, and do everything below with it.
 
 2. **A project.** [Create a new one](https://console.cloud.google.com/projectcreate), named after the app.
    The hidden folder in Drive belongs to the project. Backups that the old version made with the old
@@ -129,4 +130,4 @@ count: it is only for [sensitive permissions that Google has not approved](https
 | It works on one phone but not on a newer one | the two fingerprints for Android 17 |
 | "Access blocked", error 403 | The screen is still in *Testing* (step 8) |
 | Drive says that the service is not enabled | step 3 |
-| A person with an account from work or school can't connect | Their administrator [may forbid it](https://support.google.com/a/answer/7281227). They can use a folder or a file for their backups |
+| A person with an account from work or school can't connect | Their administrator, or Google's Advanced Protection, [may forbid it](https://support.google.com/cloud/answer/15549945). They can use a folder or a file for their backups |

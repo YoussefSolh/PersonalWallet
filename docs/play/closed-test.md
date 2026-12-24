@@ -29,8 +29,9 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
       That includes you.
 - [ ] The countries of all testers are chosen for the track. What counts is
       [where their Google Play account is registered](https://support.google.com/googleplay/android-developer/answer/7550024), not where they live.
-- [ ] The first version is with Google for its check. That can take up to a week. After it is published, the link for testers can
-      [take some hours](https://support.google.com/googleplay/android-developer/answer/9845334) to work.
+- [ ] The first version is with Google for its check. That can take
+      [seven days, rarely longer](https://support.google.com/googleplay/android-developer/answer/9859751). After it is published,
+      the link for testers can [take some hours](https://support.google.com/googleplay/android-developer/answer/9845334) to work.
 - [ ] The first mail goes out as soon as the link works. For Google, the 14 days of each tester begin when that tester joins.
       So you can apply 14 days after the twelfth person has joined. Note both days: ____________ and ____________
 
