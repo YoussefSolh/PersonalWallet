@@ -67,6 +67,7 @@ class MainFlowTest {
     private fun type(matcher: SemanticsMatcher, value: String) {
         waitFor(matcher)
         rule.onNode(matcher).performTextInput(value)
+        waitForKeyboard(rule.activity)
     }
 
     @Test
@@ -92,6 +93,7 @@ class MainFlowTest {
         // What was typed has to survive the activity being rebuilt, as on a rotation
         rule.activityRule.scenario.recreate()
         waitFor(field(R.string.transaction_amount_label) and hasText("25.5"))
+        waitForKeyboard(rule.activity)
 
         // One of the categories a new user finds as a button
         rule.onNode(button(R.string.category_expense_bills)).performScrollTo().performClick()
