@@ -203,7 +203,7 @@ class HiddenAmountsTest {
         "Instalments" to { RecurringListContent(TimesSamples.list, RecurringListActions(), onNavigateBack = {}) },
         "Debts" to {
             DebtListContent(
-                state = SampleData.debts, people = SampleData.personDebts, actions = DebtListActions(),
+                state = SampleData.debts, people = PeopleSamples.list, actions = DebtListActions(),
                 onNavigateBack = {}, onAddDebt = {}, onOpenPerson = {}
             )
         },
