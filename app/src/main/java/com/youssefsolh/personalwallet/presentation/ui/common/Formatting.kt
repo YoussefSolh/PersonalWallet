@@ -24,13 +24,18 @@ private fun formatLocale(): Locale = Locale.getDefault(Locale.Category.FORMAT)
 
 fun formatMoney(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
 
-/** Several names the way the language writes a list, such as "Cash, Trip, and Bank". */
-fun formatList(names: List<String>, locale: Locale = formatLocale()): String =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        ListFormatter.getInstance(locale).format(names)
+/** Nobody reads more names than that in one sentence, and all it says has to fit on a screen or into the widget. */
+private const val MOST_NAMES = 20
+
+/** Several names the way the language writes a list, such as "Cash, Trip, and Bank". Of very many only the first ones. */
+fun formatList(names: List<String>, locale: Locale = formatLocale()): String {
+    val shown = if (names.size > MOST_NAMES) names.take(MOST_NAMES) + "…" else names
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        ListFormatter.getInstance(locale).format(shown)
     } else {
-        names.joinToString(", ")
+        shown.joinToString(", ")
     }
+}
 
 /**
  * A name that keeps its own direction and does not change that of what is beside it. Two Latin names in
