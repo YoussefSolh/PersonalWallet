@@ -15,13 +15,13 @@
     <string name="backup_password_again">Mot de passe, encore une fois</string>
     <string name="backup_password_hint">Au moins %1$d caractères. Quelques mots à la suite sont faciles à retenir et difficiles à deviner.</string>
     <string name="backup_password_hint_number">Un nombre seul se trouve vite à force d\'essais. Des mots sont plus sûrs.</string>
-    <string name="backup_password_keep">Notez-le et conservez-le ailleurs que sur cet appareil, ou enregistrez-le dans votre gestionnaire de mots de passe.</string>
+    <string name="backup_password_keep">Notez-le et conservez-le ailleurs que sur cet appareil, ou enregistrez-le dans votre gestionnaire de mots de passe. Mais si c\'est celui de Google, Google pourrait ouvrir vos sauvegardes sur Google Drive.</string>
     <string name="backup_password_turn_on">Verrouiller les nouvelles sauvegardes</string>
     <string name="backup_password_show">Afficher le mot de passe</string>
     <string name="backup_password_hide">Masquer le mot de passe</string>
 
     <!-- What is wrong with a new password -->
-    <string name="backup_password_too_short">Trop court : un ordinateur le trouverait vite à force d\'essais. Utilisez au moins %1$d caractères.</string>
+    <string name="backup_password_too_short">Trop court : un ordinateur le trouverait vite à force d\'essais. Utilisez au moins %1$d caractères.</string>
     <string name="backup_password_too_common">C\'est l\'un des premiers mots de passe que l\'on essaierait. Choisissez-en un autre.</string>
     <string name="backup_password_different">Les deux mots de passe ne sont pas identiques.</string>
     <string name="backup_password_save_failed">Impossible d\'enregistrer le mot de passe. Rien n\'a changé.</string>
@@ -29,16 +29,16 @@
     <!-- The same screen, while there is a password -->
     <string name="backup_password_on_title">Les nouvelles sauvegardes sont verrouillées</string>
     <string name="backup_password_on_text">Elles ne s\'ouvrent qu\'avec votre mot de passe, sur cet appareil comme sur tout autre. Les sauvegardes d\'avant restent telles quelles. Dès qu\'il y en a une nouvelle, vous pouvez les supprimer.</string>
-    <string name="backup_password_try_title">Vous en souvenez-vous encore ?</string>
+    <string name="backup_password_try_title">Vous en souvenez-vous encore ?</string>
     <string name="backup_password_try_text">Essayez le mot de passe de temps en temps. Vous verrez ainsi à temps si vous l\'avez oublié.</string>
     <string name="backup_password_try_action">Vérifier le mot de passe</string>
     <string name="backup_password_right">C\'est le bon mot de passe.</string>
     <string name="backup_password_wrong">Ce n\'est pas le mot de passe. Vérifiez les majuscules et la langue du clavier. Si vous ne vous en souvenez plus, choisissez-en un nouveau, pour qu\'au moins vos prochaines sauvegardes puissent s\'ouvrir.</string>
     <string name="backup_password_change">Choisir un nouveau mot de passe</string>
-    <string name="backup_password_change_text">Les nouvelles sauvegardes s\'ouvriront avec le nouveau mot de passe. Celles que vous avez déjà gardent l\'ancien : ne le jetez pas.</string>
+    <string name="backup_password_change_text">Les nouvelles sauvegardes s\'ouvriront avec le nouveau mot de passe. Celles que vous avez déjà gardent l\'ancien : ne le jetez pas.</string>
     <string name="backup_password_change_action">Utiliser le nouveau mot de passe</string>
     <string name="backup_password_turn_off">Désactiver le verrouillage</string>
-    <string name="backup_password_turn_off_title">Désactiver le verrouillage des sauvegardes ?</string>
+    <string name="backup_password_turn_off_title">Désactiver le verrouillage des sauvegardes ?</string>
     <string name="backup_password_turn_off_text">Toute personne qui obtient une nouvelle sauvegarde pourra alors la lire. Celles qui sont verrouillées demanderont toujours le mot de passe.</string>
     <string name="backup_password_turned_on">Les nouvelles sauvegardes sont désormais verrouillées</string>
     <string name="backup_password_changed">Les nouvelles sauvegardes s\'ouvrent avec le nouveau mot de passe</string>
@@ -57,7 +57,7 @@
     <string name="backup_unlock_checking">Vérification du mot de passe…</string>
 
     <!-- On Home -->
-    <string name="backup_password_notice_title">Vous souvenez-vous du mot de passe de vos sauvegardes ?</string>
+    <string name="backup_password_notice_title">Vous souvenez-vous du mot de passe de vos sauvegardes ?</string>
     <string name="backup_password_notice_text">Sans lui, personne ne peut ouvrir vos sauvegardes. Essayez-le maintenant, tant que vous pouvez encore en choisir un nouveau.</string>
     <string name="backup_password_notice_action">Essayer</string>
     <string name="backup_password_lost_notice_title">Aucune nouvelle sauvegarde n\'est créée</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">Ce mot de passe n\'ouvre pas la sauvegarde. Vérifiez les majuscules et la langue du clavier. Une sauvegarde plus ancienne garde le mot de passe avec lequel elle a été créée. Si vous êtes sûr de vous, le fichier est peut-être endommagé.</string>
     <string name="error_backup_damaged">Cette sauvegarde est endommagée et ne peut pas être ouverte. Essayez-en une autre.</string>
     <string name="error_backup_lock_needs_password">Aucune sauvegarde n\'a été créée, car cet appareil a perdu la clé pour la verrouiller. Saisissez d\'abord de nouveau le mot de passe de vos sauvegardes.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">Puis-je protéger mes sauvegardes par un mot de passe ?</string>
+    <string name="help_password_answer">Oui. Ouvrez « %2$s » dans les %1$s et choisissez « %3$s ». Les nouvelles sauvegardes ne s\'ouvrent alors qu\'avec ce mot de passe, sur cet appareil comme sur tout autre. Personne ne peut les ouvrir sans lui, notez-le donc. Si vous l\'avez oublié, choisissez-en un nouveau et créez aussitôt une nouvelle sauvegarde. Vos données dans l\'application ne sont pas touchées.</string>
 </resources>

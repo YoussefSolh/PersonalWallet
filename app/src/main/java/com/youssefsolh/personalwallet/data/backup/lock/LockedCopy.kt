@@ -83,7 +83,7 @@ object LockedCopy {
 
     /** What stands in front of the content. It is the same in all backups that are locked with one password. */
     class Header private constructor(internal val bytes: ByteArray) {
-        private val rounds: Int get() = ByteBuffer.wrap(bytes).getInt(ROUNDS_AT)
+        val rounds: Int get() = ByteBuffer.wrap(bytes).getInt(ROUNDS_AT)
         private val salt: ByteArray get() = bytes.copyOfRange(SALT_AT, WRAPPED_KEY_AT)
 
         /** The key of the content, or null when the password is wrong or the header damaged. Nobody can tell which. */

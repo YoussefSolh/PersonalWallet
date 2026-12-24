@@ -25,8 +25,8 @@ class BackupLockImplTest {
     private val settings by lazy { PreferenceDataStoreFactory.create { File(folder.root, "settings.preferences_pb") } }
     private var now = 1_000_000_000_000L
 
-    private fun newLock(pauses: List<Long> = listOf(0, 0)) =
-        BackupLockImpl(folder.root, vault, settings, rounds = 3, pausesMs = pauses, now = { now })
+    private fun newLock(rounds: Int = 3) =
+        BackupLockImpl(folder.root, vault, settings, rounds = rounds, pausesMs = listOf(0, 0), now = { now })
 
     private val lock by lazy { newLock() }
     private val lockFile get() = File(folder.root, "backup_lock")
@@ -183,6 +183,23 @@ class BackupLockImplTest {
         assertThat(read(seal(), "a password")).isEqualTo("my records")
         // It is not known any more when the password was entered last, so the question is due
         assertThat(lock.askAgainAt.first()).isEqualTo(0)
+    }
+
+    @Test
+    fun `when a later version makes guessing slower, the next right password brings that to new backups`() = runBlocking {
+        lock.turnOn("a password".toCharArray())
+        val before = seal()
+        val later = newLock(rounds = 7)
+        suspend fun sealed() = ByteArrayOutputStream().also { out -> later.seal(out).use { it.write("new".toByteArray()) } }.toByteArray()
+        assertThat(LockedCopy.Header.read(sealed().inputStream()).rounds).isEqualTo(3)
+
+        assertThat(later.confirm("a wrong one".toCharArray())).isFalse()
+        assertThat(LockedCopy.Header.read(sealed().inputStream()).rounds).isEqualTo(3)
+        assertThat(later.confirm("a password".toCharArray())).isTrue()
+
+        assertThat(LockedCopy.Header.read(sealed().inputStream()).rounds).isEqualTo(7)
+        assertThat(read(sealed(), "a password")).isEqualTo("new")
+        assertThat(read(before, "a password")).isEqualTo("my records")
     }
 
     @Test

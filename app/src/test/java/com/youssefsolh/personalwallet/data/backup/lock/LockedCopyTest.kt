@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
@@ -15,6 +16,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.SequenceInputStream
 import java.nio.ByteBuffer
+import java.text.Normalizer
 import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.SecretKeyFactory
@@ -128,6 +130,27 @@ class LockedCopyTest {
 
     private fun hmac(key: ByteArray, content: ByteArray): ByteArray =
         Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key, "HmacSHA256")) }.doFinal(content)
+
+    /**
+     * These files were written when version 1 was new. People keep files like them for years, so what this test wants
+     * may never change. A later version gets files and a test of its own. scripts/open_backup.py opens them as well.
+     */
+    @Test
+    fun `files of version 1 open for ever`() {
+        val password = "correct horse battery staple"
+        assertThat(read(fixedFile("version-1.backup"), password)).isEqualTo(fixedFile("backup.json"))
+        assertThat(BackupFormat.decode(String(read(fixedFile("version-1.backup"), password))).wallets.single().name)
+            .isEqualTo("Cash – نقد")
+
+        // Two pieces, another number of rounds, and a password with letters that can be composed in two ways
+        val otherPassword = "Ünï côdé – كلمة سر 🐢"
+        for (form in listOf(Normalizer.Form.NFC, Normalizer.Form.NFD)) {
+            assertThat(read(fixedFile("version-1-long.backup"), Normalizer.normalize(otherPassword, form)))
+                .isEqualTo("0123456789".repeat(7_000).toByteArray())
+        }
+    }
+
+    private fun fixedFile(name: String): ByteArray = javaClass.getResourceAsStream("/locked/$name")!!.use { it.readBytes() }
 
     @Test
     fun `any single byte that changes is noticed`() {

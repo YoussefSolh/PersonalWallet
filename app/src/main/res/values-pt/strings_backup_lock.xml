@@ -15,7 +15,7 @@
     <string name="backup_password_again">Senha de novo</string>
     <string name="backup_password_hint">Pelo menos %1$d caracteres. Algumas palavras seguidas são fáceis de lembrar e difíceis de adivinhar.</string>
     <string name="backup_password_hint_number">Só um número é logo descoberto por tentativas. Palavras são mais seguras.</string>
-    <string name="backup_password_keep">Anote-a e guarde-a em um lugar que não seja este dispositivo, ou salve-a no seu gerenciador de senhas.</string>
+    <string name="backup_password_keep">Anote-a e guarde-a em um lugar que não seja este dispositivo, ou salve-a no seu gerenciador de senhas. Mas, se for o do Google, o Google poderia abrir seus backups no Google Drive.</string>
     <string name="backup_password_turn_on">Bloquear novos backups</string>
     <string name="backup_password_show">Mostrar senha</string>
     <string name="backup_password_hide">Ocultar senha</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">Esta senha não abre o backup. Confira as letras maiúsculas e o idioma do teclado. Um backup mais antigo mantém a senha com que foi feito. Se você tem certeza de que ela está certa, o arquivo pode estar danificado.</string>
     <string name="error_backup_damaged">Este backup está danificado e não pode ser aberto. Tente outro.</string>
     <string name="error_backup_lock_needs_password">Nenhum backup foi feito, porque este dispositivo perdeu a chave para bloqueá-lo. Digite primeiro a senha dos backups de novo.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">Posso proteger meus backups com uma senha?</string>
+    <string name="help_password_answer">Sim. Abra “%2$s” em %1$s e escolha “%3$s”. Os novos backups passam a abrir só com essa senha, neste dispositivo e em qualquer outro. Sem ela ninguém consegue abri-los, por isso anote-a. Se você a esqueceu, escolha uma nova e faça logo um novo backup. Seus dados no app não são afetados.</string>
 </resources>

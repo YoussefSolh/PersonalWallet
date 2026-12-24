@@ -16,7 +16,7 @@
     <string name="backup_password_again">Password again</string>
     <string name="backup_password_hint">At least %1$d characters. A few words in a row are easy to remember and hard to guess.</string>
     <string name="backup_password_hint_number">A number alone is quickly found by trying. Words are safer.</string>
-    <string name="backup_password_keep">Write it down and keep it somewhere other than on this device, or save it in your password manager.</string>
+    <string name="backup_password_keep">Write it down and keep it somewhere other than on this device, or save it in your password manager. If that is Google\'s, though, Google could open your backups in Google Drive.</string>
     <string name="backup_password_turn_on">Lock new backups</string>
     <string name="backup_password_show">Show password</string>
     <string name="backup_password_hide">Hide password</string>
@@ -70,4 +70,8 @@
     <string name="error_backup_wrong_password">This password doesn\'t open the backup. Check capital letters and the language of the keyboard. An older backup keeps the password it was made with. If you\'re sure it\'s right, the file may be damaged.</string>
     <string name="error_backup_damaged">This backup is damaged and can\'t be opened. Try another one.</string>
     <string name="error_backup_lock_needs_password">No backup was made, because this device has lost the key for locking it. Enter your backup password again first.</string>
+
+    <!-- Help. %1$s stands for the settings, %2$s for the backup screen and %3$s for the row about the password there -->
+    <string name="help_password_question">Can I protect my backups with a password?</string>
+    <string name="help_password_answer">Yes. Open “%2$s” in %1$s and choose “%3$s”. New backups then open only with that password, on this device and on any other. Nobody can open them without it, so write it down. If you have forgotten it, choose a new one and make a new backup right away. Your data in the app is not affected.</string>
 </resources>

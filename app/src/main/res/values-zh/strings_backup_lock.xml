@@ -15,7 +15,7 @@
     <string name="backup_password_again">再次输入密码</string>
     <string name="backup_password_hint">至少 %1$d 个字符。连续的几个词容易记住，也很难猜中。</string>
     <string name="backup_password_hint_number">只用数字很快就会被试出来。用词语更安全。</string>
-    <string name="backup_password_keep">请把它写下来，放在此设备以外的地方，或保存到你的密码管理器中。</string>
+    <string name="backup_password_keep">请把它写下来，放在此设备以外的地方，或保存到你的密码管理器中。但如果用的是 Google 的密码管理工具，Google 就能打开你在 Google 云端硬盘中的备份。</string>
     <string name="backup_password_turn_on">锁定新备份</string>
     <string name="backup_password_show">显示密码</string>
     <string name="backup_password_hide">隐藏密码</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">此密码无法打开该备份。请检查大小写和键盘语言。较早的备份仍使用创建时的密码。如果你确定密码正确，文件可能已损坏。</string>
     <string name="error_backup_damaged">此备份已损坏，无法打开。请尝试另一个备份。</string>
     <string name="error_backup_lock_needs_password">未创建备份，因为此设备丢失了用来锁定备份的密钥。请先重新输入备份密码。</string>
+
+    <!-- Help -->
+    <string name="help_password_question">可以用密码保护备份吗？</string>
+    <string name="help_password_answer">可以。打开“%1$s”中的“%2$s”，选择“%3$s”。之后，新备份无论在此设备还是其他设备上，都只有用这个密码才能打开。没有密码，谁也打不开，所以请把它写下来。如果忘记了，请设置新密码并立即创建新备份。应用中的数据不受影响。</string>
 </resources>

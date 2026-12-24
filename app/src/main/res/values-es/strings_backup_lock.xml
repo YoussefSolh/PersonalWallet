@@ -15,7 +15,7 @@
     <string name="backup_password_again">Contraseña otra vez</string>
     <string name="backup_password_hint">Al menos %1$d caracteres. Unas cuantas palabras seguidas son fáciles de recordar y difíciles de adivinar.</string>
     <string name="backup_password_hint_number">Un número solo se descubre pronto probando. Las palabras son más seguras.</string>
-    <string name="backup_password_keep">Anótala y guárdala en un lugar que no sea este dispositivo, o guárdala en tu administrador de contraseñas.</string>
+    <string name="backup_password_keep">Anótala y guárdala en un lugar que no sea este dispositivo, o guárdala en tu administrador de contraseñas. Pero si es el de Google, Google podría abrir tus copias de Google Drive.</string>
     <string name="backup_password_turn_on">Bloquear las copias nuevas</string>
     <string name="backup_password_show">Mostrar contraseña</string>
     <string name="backup_password_hide">Ocultar contraseña</string>
@@ -69,4 +69,8 @@
     <string name="error_backup_wrong_password">Esta contraseña no abre la copia de seguridad. Revisa las mayúsculas y el idioma del teclado. Una copia más antigua conserva la contraseña con la que se creó. Si no tienes dudas de que es la correcta, puede que el archivo esté dañado.</string>
     <string name="error_backup_damaged">Esta copia de seguridad está dañada y no se puede abrir. Prueba con otra.</string>
     <string name="error_backup_lock_needs_password">No se creó ninguna copia de seguridad, porque este dispositivo perdió la clave para bloquearla. Primero escribe de nuevo la contraseña de tus copias.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">¿Puedo proteger mis copias con una contraseña?</string>
+    <string name="help_password_answer">Sí. Abre “%2$s” en %1$s y elige “%3$s”. A partir de entonces, las copias nuevas solo se abren con esa contraseña, en este dispositivo y en cualquier otro. Sin ella nadie puede abrirlas, así que anótala. Si la has olvidado, elige una nueva y crea enseguida otra copia. Tus datos en la app no se ven afectados.</string>
 </resources>

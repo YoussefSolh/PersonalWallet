@@ -32,7 +32,9 @@ the app behaves the way it does.
   backups to a file.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.
 - **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
-  A restore can be undone for 7 days. Google is involved only if you use Drive.
+  A restore can be undone for 7 days. Google is involved only if you use Drive. A password that
+  only you know can lock them; [docs/BACKUP_FORMAT.md](docs/BACKUP_FORMAT.md) says how, and how to
+  open them without the app.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
 - **Export** of transactions to CSV.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, and a button that deletes all your
