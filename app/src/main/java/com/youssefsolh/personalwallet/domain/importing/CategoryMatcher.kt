@@ -4,8 +4,16 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 
-/** Finds the category of this app that a category in a file is meant to be. */
-internal class CategoryMatcher(categories: List<Category>, builtInNames: Map<String, Set<String>>) {
+/**
+ * Finds the category of this app that a category in a file is meant to be. With [isExact] the file is
+ * from this app, so a category means just what it is called: "Rent" is one of the user's own and not
+ * the built-in "Rent/mortgage".
+ */
+internal class CategoryMatcher(
+    categories: List<Category>,
+    private val builtInNames: Map<String, Set<String>>,
+    private val isExact: Boolean = false
+) {
 
     /** What the user can choose from, by id. */
     val categories: Map<String, Category> =
@@ -18,7 +26,7 @@ internal class CategoryMatcher(categories: List<Category>, builtInNames: Map<Str
             (builtInNames[category.id].orEmpty() + category.name).forEach { putIfAbsent(category.type to it.foldName(), category) }
         }
         // After all real names, so that no other name can take the place of one
-        for (category in known) CategoryAliases.byId[category.id]?.forEach { putIfAbsent(category.type to it, category) }
+        if (!isExact) for (category in known) CategoryAliases.byId[category.id]?.forEach { putIfAbsent(category.type to it, category) }
     }
 
     /** The user's own categories come first: they may have one with the name of a built-in one. */
@@ -26,15 +34,22 @@ internal class CategoryMatcher(categories: List<Category>, builtInNames: Map<Str
         val name = category.name.foldName()
         val parent = category.parent?.foldName()
         own[type to name]?.let { sameName ->
-            fun parentNameOf(candidate: Category) = candidate.parentId?.let { categories[it] }?.name?.foldName()
-            val match = sameName.firstOrNull { parentNameOf(it) == parent } ?: sameName.firstOrNull { it.parentId == null }
+            val match = sameName.firstOrNull { isBelow(it, parent) } ?: sameName.firstOrNull { !isExact && it.parentId == null }
             if (match != null) return match
         }
+        // No built-in category is below another one
+        if (isExact) return if (parent == null) builtIn[type to name] else null
         if (saysNothing(category)) return null
         val known = builtIn[type to name] ?: return null
         // "Food > Eating": the same thing twice for this app, but not for whoever set it up
         val isSameAsParent = parent != null && builtIn[type to parent]?.id == known.id
         return known.takeUnless { isSameAsParent }
+    }
+
+    /** Whether the category is below the one called [parent], or below none when that is null. */
+    private fun isBelow(category: Category, parent: String?): Boolean {
+        val above = category.parentId?.let { categories[it] } ?: return parent == null
+        return parent != null && (builtInNames[above.id].orEmpty() + above.name).any { it.foldName() == parent }
     }
 
     /** Whether it only says that an entry fits nowhere else: "Food > Other". */

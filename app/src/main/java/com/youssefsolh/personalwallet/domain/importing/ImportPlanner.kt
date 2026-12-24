@@ -29,7 +29,8 @@ class ImportPlanner(
     zone: TimeZone = TimeZone.getDefault(),
     private val locale: Locale = Locale.getDefault()
 ) {
-    private val matcher = CategoryMatcher(surroundings.categories, builtInNames)
+    private val isOwnFile = reading.app == SourceApp.THIS_APP
+    private val matcher = CategoryMatcher(surroundings.categories, builtInNames, isExact = isOwnFile)
     private val known = KnownEntries(surroundings.saved, zone)
     private val today = localDay(now, zone)
     private val isFuture = BooleanArray(content.entries.size) { localDay(content.entries[it].time, zone) > today }
@@ -250,6 +251,7 @@ class ImportPlanner(
     private fun suggestCategory(use: CategoryUse): CategoryChoice = categorySuggestions.getOrPut(use) {
         val category = use.category ?: return@getOrPut CategoryChoice.Existing(if (use.isIncome) OTHER_INCOME else OTHER_EXPENSE)
         matcher.find(category, typeOf(use))?.let { return@getOrPut CategoryChoice.Existing(it.id) }
+        if (isOwnFile) return@getOrPut CategoryChoice.Create
         if (matcher.saysNothing(category)) {
             val parent = suggestCategory(CategoryUse(FileCategory(category.parent!!), use.isIncome))
             if (parent is CategoryChoice.Existing) return@getOrPut parent
