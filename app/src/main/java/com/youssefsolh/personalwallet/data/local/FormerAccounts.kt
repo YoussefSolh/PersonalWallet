@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import androidx.room.withTransaction
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -27,14 +27,14 @@ class FormerAccounts @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: DataStore<Preferences>,
     private val userData: UserDataRepository,
-    private val transactionRunner: TransactionRunner
+    private val database: WalletDatabase
 ) {
     /** Stores the owner under [ownerKey]. On a new installation that is the [installationId]. */
     suspend fun settle(ownerKey: Preferences.Key<String>, installationId: String) = withContext(Dispatchers.IO) {
         val session = settings.data.first()[SESSION_MODE]
         // The first versions stored no session. With an account in Google's file they were signed in
         val account = if (session == null || session == SESSION_GOOGLE) lastGoogleAccount() else null
-        val owner = transactionRunner.runInTransaction {
+        val owner = database.withTransaction {
             val owner = if (session == SESSION_GUEST) installationId else ownerInUse(account) ?: installationId
             // These lost their owner when owners were introduced, and no screen has shown them since
             userData.moveData(listOf(UserDataRepository.ORPHANED), owner)

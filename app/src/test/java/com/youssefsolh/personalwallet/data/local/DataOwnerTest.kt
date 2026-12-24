@@ -21,9 +21,12 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -53,7 +56,7 @@ class DataOwnerTest {
 
     /** The app as it is after it was started again. */
     private fun startApp() = DataOwner(
-        settings, folder.root, FormerAccounts(context, settings, userData, RoomTransactionRunner(database))
+        settings, folder.root, FormerAccounts(context, settings, userData, database)
     )
 
     @After
@@ -91,6 +94,26 @@ class DataOwnerTest {
         val app = startApp()
         val ids = (1..20).map { async(Dispatchers.Default) { app.id() } }.awaitAll()
         assertThat(ids.distinct()).hasSize(1)
+    }
+
+    @Test
+    fun `who needs the owner in a transaction does not wait for somebody who is looking for it`() = runBlocking {
+        val app = startApp()
+        val runner = RoomTransactionRunner(database, app)
+        val isRunning = CompletableDeferred<Unit>()
+        withTimeout(10_000) {
+            val inTransaction = async(Dispatchers.IO) {
+                runner.runInTransaction {
+                    isRunning.complete(Unit)
+                    // Time for the other one to begin
+                    delay(100)
+                    app.id()
+                }
+            }
+            isRunning.await()
+            val outside = async(Dispatchers.IO) { app.id() }
+            assertThat(outside.await()).isEqualTo(inTransaction.await())
+        }
     }
 
     @Test

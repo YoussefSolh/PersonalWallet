@@ -36,7 +36,15 @@ class StartPicturesTest : ScreenPictures() {
     }
 
     @Test
-    fun restoreConnected() = capture("restore_connected") {
+    fun restoreConnected() = capture("restore_connected") { RestoreConnected() }
+
+    @Test
+    fun restoreConnectedArabic() = captureArabic("restore_connected") { RestoreConnected() }
+
+    @Test
+    fun restoreConnectedLargeText() = captureLargeText("restore_connected") { RestoreConnected() }
+
+    @Composable
+    private fun RestoreConnected() =
         RestoreContent(state = SampleData.backup.copy(undoableRestore = null), actions = BackupActions(), onNavigateBack = {})
-    }
 }

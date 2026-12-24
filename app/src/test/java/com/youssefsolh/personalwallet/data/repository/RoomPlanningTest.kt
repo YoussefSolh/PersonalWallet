@@ -42,7 +42,7 @@ class RoomPlanningTest {
     ).allowMainThreadQueries().build()
 
     private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
-    private val runner = RoomTransactionRunner(database)
+    private val runner = RoomTransactionRunner(database, owner)
     private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
     private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)

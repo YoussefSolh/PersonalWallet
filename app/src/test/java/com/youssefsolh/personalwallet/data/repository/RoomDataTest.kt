@@ -57,7 +57,7 @@ class RoomDataTest {
     ).allowMainThreadQueries().build()
 
     private val owner: DataOwner = mockk()
-    private val runner = RoomTransactionRunner(database)
+    private val runner = RoomTransactionRunner(database, owner)
     private val times = object : BackupTimeStore {
         val restoredAt = MutableStateFlow<Long?>(null)
         override fun lastBackupTime(userId: String) = MutableStateFlow<Long?>(null)
