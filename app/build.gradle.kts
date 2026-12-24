@@ -127,10 +127,9 @@ android {
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
     }
     lint {
-        baseline = file("lint-baseline.xml")
         abortOnError = true
         checkReleaseBuilds = false
-        // Warnings that are not in the baseline also show in the build log
+        // Warnings show in the build log, too. lint.xml says which are meant that way, and why
         printTextReport = true
     }
     packaging {

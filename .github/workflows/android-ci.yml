@@ -55,9 +55,7 @@ jobs:
 
       - name: Lint
         if: ${{ !cancelled() }}
-        run: |
-          if [ ! -f app/lint-baseline.xml ]; then ./gradlew lintDebug || true; fi
-          ./gradlew lintDebug
+        run: ./gradlew lintDebug
 
       - name: Release build (minified)
         if: ${{ !cancelled() }}
@@ -74,18 +72,17 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew assembleDebugAndroidTest --stacktrace
 
-      - name: Check generated files are committed
+      - name: Check that the layout of the database is committed
         if: ${{ !cancelled() }}
         run: |
-          changed=$(git status --porcelain -- app/schemas app/lint-baseline.xml)
+          changed=$(git status --porcelain -- app/schemas)
           if [ -n "$changed" ]; then
-            echo "::error::Room schema or lint baseline changed but is not committed:"
+            echo "::error::The build has written a schema that is not committed:"
             echo "$changed"
-            echo "----- BEGIN GENERATED FILES (tar.gz, base64) -----"
-            git ls-files --others --modified --exclude-standard -- app/schemas app/lint-baseline.xml \
-              | tar czf - -T - | base64 -w 0
+            echo "----- BEGIN SCHEMAS (tar.gz, base64) -----"
+            git ls-files --others --modified --exclude-standard -- app/schemas | tar czf - -T - | base64 -w 0
             echo
-            echo "----- END GENERATED FILES -----"
+            echo "----- END SCHEMAS -----"
             exit 1
           fi
 
