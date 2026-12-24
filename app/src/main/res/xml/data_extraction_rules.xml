@@ -3,7 +3,7 @@
    Nothing of the app goes into Android's own backup or to a new phone.
    The database is encrypted with a key held in the Android Keystore, which never leaves
    the phone, so a copy could not be read. Settings alone are worse than nothing: they
-   would name a session, backup times and a Google account whose data is not there. The
+   would name an owner, backup times and a Google account whose data is not there. The
    app's own backup on Google Drive, or to a file, is what moves the data.
    android:allowBackup="false" already covers cloud backups; from Android 12 on, the
    transfer to a new phone needs to be told here.

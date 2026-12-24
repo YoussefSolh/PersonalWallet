@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Personal Wallet</string>
 
-    <!-- Google Sign-In: OAuth web client id from the Google Cloud project -->
-
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_reports">Reports</string>
@@ -30,7 +28,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_network">No internet connection. Check your connection and try again.</string>
-    <string name="error_drive_permission">Google Drive needs your permission. Allow access in Settings, Backup and restore, and try again.</string>
+    <string name="error_drive_permission">Google Drive needs your permission. Connect it, allow access, and try again.</string>
     <string name="error_drive">Google Drive didn\'t respond as expected. Try again in a moment.</string>
     <string name="error_wallet_not_found">This wallet no longer exists.</string>
     <string name="error_transaction_not_found">This transaction no longer exists.</string>
@@ -44,9 +42,6 @@
     <string name="error_currency_in_use">This currency is still used by a wallet, a budget or a debt, so it can\'t be deleted.</string>
     <string name="error_currency_not_deletable">This currency can\'t be deleted.</string>
     <string name="error_currency_no_rate">This currency has no exchange rate.</string>
-    <string name="error_not_signed_in">You\'re not signed in.</string>
-    <string name="error_google_account_required">Sign in with a Google account to use this.</string>
-    <string name="error_sign_in_incomplete">Google sign-in didn\'t finish. Please try again.</string>
     <string name="error_not_a_backup_file">This file isn\'t a Personal Wallet backup.</string>
     <string name="error_nothing_to_undo">The data from before the restore is no longer kept.</string>
     <string name="error_undo_not_possible">This can\'t be undone any more because the debt has changed.</string>
@@ -68,8 +63,6 @@
     <string name="lock_prompt_title">Unlock Personal Wallet</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Welcome, %1$s</string>
-    <string name="dashboard_guest_name">Guest</string>
     <string name="dashboard_total_balance">Total balance</string>
     <string name="dashboard_total_balance_in">In %1$s at current rates</string>
     <string name="dashboard_wallets">Wallets</string>
@@ -269,7 +262,6 @@
     <string name="error_source_required">Choose the wallet to transfer from.</string>
     <string name="transfer_failed">Couldn\'t make the transfer.</string>
 
-
     <!-- Reports -->
     <string name="reports_title">Reports</string>
     <string name="reports_period_week">Week</string>
@@ -315,7 +307,6 @@
     <string name="chart_axis_ten_thousands" translatable="false">%1$s万</string>
     <string name="chart_axis_hundred_millions" translatable="false">%1$s亿</string>
 
-
     <!-- Debts -->
     <string name="debts_title">Debts</string>
     <plurals name="debts_open_count">
@@ -335,45 +326,13 @@
     <string name="debts_empty_title">No open debts</string>
     <string name="debts_empty_message">Add money you lent or borrowed. A transfer you mark as a debt between your own wallets shows up here too.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">Keep track of your wallets, spending and debts.</string>
-    <string name="login_google">Sign in with Google</string>
-    <string name="login_guest">Continue as guest</string>
-    <string name="login_guest_hint">Your data always stays on this device. Signing in adds backups to your own Google Drive.</string>
-    <string name="login_signing_in">Signing in…</string>
-    <string name="login_looking_for_backups">Looking for backups…</string>
-    <string name="login_error_google">Couldn\'t sign in with Google. Try again, or continue as guest.</string>
-    <string name="login_error_not_configured">Google sign-in isn\'t set up for this version of the app. You can continue as guest.</string>
-    <string name="login_error_no_google">Google sign-in isn\'t available on this device. You can continue as guest.</string>
-    <string name="login_error_guest">Couldn\'t start as guest. Please try again.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">Move wallets to your account?</string>
-    <plurals name="move_data_message">
-        <item quantity="one">This device has %1$d wallet created without signing in. Move it, with its transactions and your own categories, to %2$s? If you keep it separate, it stays available in guest mode.</item>
-        <item quantity="other">This device has %1$d wallets created without signing in. Move them, with their transactions and your own categories, to %2$s? If you keep them separate, they stay available in guest mode.</item>
-    </plurals>
-    <string name="move_data_confirm">Move</string>
-    <string name="move_data_keep">Keep separate</string>
-    <string name="move_data_progress">Moving…</string>
-    <string name="move_data_failed">Couldn\'t move the wallets. Nothing was changed.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">Restoring backup</string>
     <string name="restore_progress">Restoring your data…</string>
     <string name="restore_done">Backup restored</string>
     <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
     <string name="restore_confirm">Restore</string>
     <string name="restore_confirm_title">Restore this backup?</string>
-    <string name="restore_confirm_message">Your wallets, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
-    <string name="restore_offer_title">Restore your backup?</string>
-    <string name="restore_offer_message">Your Google Drive has a backup from %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="one">Restoring it replaces the %1$d wallet you just moved to your account.</item>
-        <item quantity="other">Restoring it replaces the %1$d wallets you just moved to your account.</item>
-    </plurals>
-    <string name="restore_offer_decline">Not now</string>
-    <string name="restore_offer_keep">Keep current data</string>
+    <string name="restore_confirm_message">Your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
 
     <!-- Every language is listed by its own name, so that people find theirs whatever the app is set to -->
     <string name="language_en" translatable="false">English</string>
@@ -389,19 +348,12 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_section_account">Account</string>
     <string name="settings_section_money">Money</string>
     <string name="settings_budgets_hint">Set a monthly limit for a category</string>
     <string name="settings_recurring_hint">Rent, salary and other things that repeat</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_guest">Guest</string>
-    <string name="settings_google_account">Google account</string>
-    <string name="settings_guest_hint">Your data stays on this device and is not backed up.</string>
-    <string name="settings_sign_out">Sign out</string>
-    <string name="settings_sign_out_hint">Your data stays on this device.</string>
-    <string name="settings_sign_out_guest_hint">Leave guest mode. Your data stays on this device.</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_light">Light</string>
@@ -427,9 +379,6 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_hint">What the app does with your data</string>
     <string name="settings_version">Version %1$s (%2$d)</string>
-    <string name="sign_out_title">Sign out?</string>
-    <string name="sign_out_message">Your data stays on this device and comes back when you sign in again.</string>
-    <string name="sign_out_failed">Couldn\'t sign out. Please try again.</string>
 
     <!-- Backups on Google Drive -->
     <string name="backup_message">Backups are saved to a private app folder in your Google Drive. The newest %1$d from this device are kept.</string>
@@ -449,8 +398,6 @@
     <string name="backup_delete_failed">Couldn\'t delete the backup.</string>
 
     <string name="backup_drive_title">Google Drive</string>
-    <string name="backup_drive_guest">Sign in with Google to back up to your own Google Drive. As a guest you can save backups to a file.</string>
-    <string name="backup_permission_message">Google Drive needs your permission before backups can be made.</string>
     <string name="backup_permission_action">Allow access</string>
     <string name="backup_auto_title">Automatic backup</string>
     <string name="backup_auto_off">Off</string>
@@ -467,7 +414,7 @@
     <string name="backup_file_save_failed">Couldn\'t save the backup file.</string>
     <string name="backup_file_read_failed">Couldn\'t read this file.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
+    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
     <string name="restore_undo_title">Undo the last restore?</string>
     <string name="restore_undo_message">On %1$s a restore replaced the data on this device. The replaced data is kept for %2$d days.</string>
     <string name="restore_undo_action">Undo restore</string>
@@ -477,7 +424,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Delete all my data?</string>
-    <string name="delete_data_message">All your wallets, transactions, debts, budgets, recurring transactions and own categories on this device are deleted for good, and you are signed out.</string>
+    <string name="delete_data_message">Everything the app keeps on this device is deleted for good: your wallets, savings goals, transactions, debts, budgets, recurring transactions and own categories.</string>
     <string name="delete_data_drive">Also delete my Google Drive backups</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">Type %1$s to confirm</string>
@@ -684,9 +631,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
-    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name and email address, to tell accounts apart and to show who is signed in.</string>
+    <string name="privacy_device_text">Your wallets, savings goals, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. The app has no accounts and never asks for your name.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
-    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there. Google stores the backups with your account. The app does not encrypt them, so anyone who can use your Google account can read them.</string>
+    <string name="privacy_drive_text">Only if you connect Google Drive: backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. A backup holds everything you have entered. Google stores it with your account. The app does not encrypt it, so anyone who can use your Google account can read it. The app can\'t see your other files there. On this device it remembers the address of the connected account, but not your name or photo. If you disconnect, it forgets the address. The backups stay in your Google Drive, and so does the app\'s permission. You can take it back at myaccount.google.com/permissions; Google may then delete the backups.</string>
     <string name="privacy_files_title">Exports and backup files</string>
     <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. These files are not encrypted, so keep them somewhere safe.</string>
     <string name="privacy_rates_title">Exchange rates</string>
@@ -694,5 +641,5 @@
     <string name="privacy_nothing_title">Nothing else</string>
     <string name="privacy_nothing_text">There is no advertising, no tracking and no automatic crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything it keeps on this device. Google Drive backups and files you saved are not deleted.</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes everything the app has on this device. If you choose, it also deletes your backups in Google Drive and gives back the app\'s permission there. Uninstalling the app removes everything it keeps on this device. Google Drive backups and files you saved are not deleted.</string>
 </resources>

@@ -11,16 +11,14 @@ class AutoBackupRuleTest {
 
     private fun due(
         settings: AutoBackupSettings = daily,
-        google: Boolean = true,
         held: Boolean = false,
         wallets: Int = 1,
         last: Long? = null
-    ) = AutoBackupRule.isDue(settings, held, google, wallets, last, now)
+    ) = AutoBackupRule.isDue(settings, held, wallets, last, now)
 
     @Test
-    fun `it runs for a Google user with wallets`() {
+    fun `it runs when it is turned on`() {
         assertThat(due()).isTrue()
-        assertThat(due(google = false)).isFalse()
         assertThat(due(settings = AutoBackupSettings())).isFalse()
     }
 

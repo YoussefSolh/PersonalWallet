@@ -316,7 +316,7 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | The crash note holds the time, the versions of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
 | Crash notes are deleted after 30 days | Cleared each time the app starts, not only when somebody opens the note |
 | "Delete all my data" leaves nothing on the phone | `DeviceDataCleaner` also removes photos, crash notes, exports and data that could not be opened |
-| Google may delete the backups when its permission is taken back | The app does not promise that they stay after "Disconnect", until [the test](google-cloud.md) has shown it |
+| Google may delete the backups when its permission is taken back | The app keeps the permission after "Disconnect", says what may happen when it is taken back, and gives it back itself only after deleting the backups. [The list of tests](google-cloud.md) covers it |
 | The widget shows no amount while the app lock is on | `BalanceWidgetState.Locked` |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |
 | No advertising ID | No `com.google.android.gms.permission.AD_ID` in the finished manifest |

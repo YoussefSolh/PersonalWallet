@@ -28,7 +28,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="error_network">لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مرة أخرى.</string>
-    <string name="error_drive_permission">يحتاج Google Drive إلى إذنك. اسمح بالوصول من الإعدادات، ثم النسخ الاحتياطي والاستعادة، وحاول مرة أخرى.</string>
+    <string name="error_drive_permission">يحتاج Google Drive إلى إذنك. اربطه واسمح بالوصول، ثم حاول مرة أخرى.</string>
     <string name="error_drive">لم يستجب Google Drive كما هو متوقع. حاول مرة أخرى بعد قليل.</string>
     <string name="error_wallet_not_found">هذه المحفظة لم تعد موجودة.</string>
     <string name="error_transaction_not_found">هذه المعاملة لم تعد موجودة.</string>
@@ -42,9 +42,6 @@
     <string name="error_currency_in_use">ما زالت هذه العملة مستخدمة في محفظة أو ميزانية أو دين، لذلك لا يمكن حذفها.</string>
     <string name="error_currency_not_deletable">لا يمكن حذف هذه العملة.</string>
     <string name="error_currency_no_rate">لا يوجد سعر صرف لهذه العملة.</string>
-    <string name="error_not_signed_in">لم تسجّل الدخول.</string>
-    <string name="error_google_account_required">سجّل الدخول بحساب Google لاستخدام هذه الميزة.</string>
-    <string name="error_sign_in_incomplete">لم يكتمل تسجيل الدخول عبر Google. حاول مرة أخرى.</string>
     <string name="error_not_a_backup_file">هذا الملف ليس نسخة احتياطية من المحفظة الشخصية.</string>
     <string name="error_nothing_to_undo">لم تعد البيانات السابقة للاستعادة محفوظة.</string>
     <string name="error_undo_not_possible">لم يعد التراجع ممكنًا لأن الدين تغيّر.</string>
@@ -66,8 +63,6 @@
     <string name="lock_prompt_title">فتح قفل المحفظة الشخصية</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">مرحبًا، %1$s</string>
-    <string name="dashboard_guest_name">ضيف</string>
     <string name="dashboard_total_balance">إجمالي الرصيد</string>
     <string name="dashboard_total_balance_in">بعملة %1$s حسب الأسعار الحالية</string>
     <string name="dashboard_wallets">المحافظ</string>
@@ -340,69 +335,22 @@
     <string name="debts_empty_title">لا توجد ديون مفتوحة</string>
     <string name="debts_empty_message">أضف مالًا أقرضته أو اقترضته. ويظهر هنا أيضًا أي تحويل بين محافظك تسجّله كدين.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">تابع محافظك ومصاريفك وديونك.</string>
-    <string name="login_google">تسجيل الدخول عبر Google</string>
-    <string name="login_guest">المتابعة كضيف</string>
-    <string name="login_guest_hint">تبقى بياناتك دائمًا على هذا الجهاز. تسجيل الدخول يضيف نسخًا احتياطية إلى Google Drive الخاص بك.</string>
-    <string name="login_signing_in">جارٍ تسجيل الدخول…</string>
-    <string name="login_looking_for_backups">جارٍ البحث عن نسخ احتياطية…</string>
-    <string name="login_error_google">تعذّر تسجيل الدخول عبر Google. حاول مرة أخرى أو تابع كضيف.</string>
-    <string name="login_error_not_configured">تسجيل الدخول عبر Google غير معدّ في هذا الإصدار من التطبيق. يمكنك المتابعة كضيف.</string>
-    <string name="login_error_no_google">تسجيل الدخول عبر Google غير متاح على هذا الجهاز. يمكنك المتابعة كضيف.</string>
-    <string name="login_error_guest">تعذّر البدء كضيف. حاول مرة أخرى.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">نقل المحافظ إلى حسابك؟</string>
-    <plurals name="move_data_message">
-        <item quantity="zero">على هذا الجهاز %1$d محفظة أُنشئت دون تسجيل الدخول. هل تريد نقلها إلى %2$s؟</item>
-        <item quantity="one">على هذا الجهاز محفظة واحدة (%1$d) أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
-        <item quantity="two">على هذا الجهاز محفظتان (%1$d) أُنشئتا دون تسجيل الدخول. هل تريد نقلهما مع معاملاتهما وفئاتك الخاصة إلى %2$s؟ إذا أبقيتهما منفصلتين، فستظلان متاحتين في وضع الضيف.</item>
-        <item quantity="few">على هذا الجهاز %1$d محافظ أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
-        <item quantity="many">على هذا الجهاز %1$d محفظة أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
-        <item quantity="other">على هذا الجهاز %1$d محفظة أُنشئت دون تسجيل الدخول. هل تريد نقلها مع معاملاتها وفئاتك الخاصة إلى %2$s؟ إذا أبقيتها منفصلة، فستظل متاحة في وضع الضيف.</item>
-    </plurals>
-    <string name="move_data_confirm">نقل</string>
-    <string name="move_data_keep">إبقاؤها منفصلة</string>
-    <string name="move_data_progress">جارٍ النقل…</string>
-    <string name="move_data_failed">تعذّر نقل المحافظ. لم يتغيّر شيء.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">استعادة النسخة الاحتياطية</string>
     <string name="restore_progress">جارٍ استعادة بياناتك…</string>
     <string name="restore_done">استُعيدت النسخة الاحتياطية</string>
     <string name="restore_failed">تعذّرت استعادة النسخة الاحتياطية. لم تتغيّر بياناتك على هذا الجهاز.</string>
     <string name="restore_confirm">استعادة</string>
     <string name="restore_confirm_title">استعادة هذه النسخة الاحتياطية؟</string>
-    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
-    <string name="restore_offer_title">استعادة نسختك الاحتياطية؟</string>
-    <string name="restore_offer_message">توجد على Google Drive الخاص بك نسخة احتياطية بتاريخ %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="zero">ستحل محل %1$d محفظة نقلتها للتو إلى حسابك.</item>
-        <item quantity="one">ستحل محل المحفظة (%1$d) التي نقلتها للتو إلى حسابك.</item>
-        <item quantity="two">ستحل محل المحفظتين (%1$d) اللتين نقلتهما للتو إلى حسابك.</item>
-        <item quantity="few">ستحل محل %1$d محافظ نقلتها للتو إلى حسابك.</item>
-        <item quantity="many">ستحل محل %1$d محفظة نقلتها للتو إلى حسابك.</item>
-        <item quantity="other">ستحل محل %1$d محفظة نقلتها للتو إلى حسابك.</item>
-    </plurals>
-    <string name="restore_offer_decline">ليس الآن</string>
-    <string name="restore_offer_keep">إبقاء البيانات الحالية</string>
+    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_section_account">الحساب</string>
     <string name="settings_section_money">المال</string>
     <string name="settings_budgets_hint">حدّد سقفًا شهريًا لفئة</string>
     <string name="settings_recurring_hint">الإيجار والراتب وغيرهما مما يتكرر</string>
     <string name="settings_section_app">التطبيق</string>
     <string name="settings_section_data">البيانات</string>
     <string name="settings_section_about">حول التطبيق</string>
-    <string name="settings_guest">ضيف</string>
-    <string name="settings_google_account">حساب Google</string>
-    <string name="settings_guest_hint">تبقى بياناتك على هذا الجهاز ولا تُنسخ احتياطيًا.</string>
-    <string name="settings_sign_out">تسجيل الخروج</string>
-    <string name="settings_sign_out_hint">تبقى بياناتك على هذا الجهاز.</string>
-    <string name="settings_sign_out_guest_hint">الخروج من وضع الضيف. تبقى بياناتك على هذا الجهاز.</string>
     <string name="settings_language">اللغة</string>
     <string name="settings_theme">المظهر</string>
     <string name="theme_light">فاتح</string>
@@ -428,9 +376,6 @@
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_privacy_hint">ماذا يفعل التطبيق ببياناتك</string>
     <string name="settings_version">الإصدار %1$s (%2$d)</string>
-    <string name="sign_out_title">تسجيل الخروج؟</string>
-    <string name="sign_out_message">تبقى بياناتك على هذا الجهاز وتعود عند تسجيل الدخول من جديد.</string>
-    <string name="sign_out_failed">تعذّر تسجيل الخروج. حاول مرة أخرى.</string>
 
     <!-- Backups on Google Drive -->
     <string name="backup_message">تُحفظ النسخ الاحتياطية في مجلد خاص بالتطبيق على Google Drive الخاص بك. يُحتفظ بأحدث النسخ من هذا الجهاز، وعددها %1$d.</string>
@@ -450,8 +395,6 @@
     <string name="backup_delete_failed">تعذّر حذف النسخة الاحتياطية.</string>
 
     <string name="backup_drive_title">Google Drive</string>
-    <string name="backup_drive_guest">سجّل الدخول عبر Google للنسخ الاحتياطي إلى Google Drive الخاص بك. كضيف يمكنك حفظ النسخ الاحتياطية في ملف.</string>
-    <string name="backup_permission_message">يحتاج Google Drive إلى إذنك قبل إنشاء نسخ احتياطية.</string>
     <string name="backup_permission_action">السماح بالوصول</string>
     <string name="backup_auto_title">النسخ الاحتياطي التلقائي</string>
     <string name="backup_auto_off">متوقف</string>
@@ -468,7 +411,7 @@
     <string name="backup_file_save_failed">تعذّر حفظ ملف النسخة الاحتياطية.</string>
     <string name="backup_file_read_failed">تعذّرت قراءة هذا الملف.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
+    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
     <string name="restore_undo_title">التراجع عن آخر استعادة؟</string>
     <string name="restore_undo_message">في %1$s حلّت نسخة مستعادة محل البيانات على هذا الجهاز. يُحتفظ بالبيانات السابقة لمدة %2$d أيام.</string>
     <string name="restore_undo_action">التراجع عن الاستعادة</string>
@@ -478,7 +421,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">حذف كل بياناتي؟</string>
-    <string name="delete_data_message">ستُحذف نهائيًا كل محافظك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك الخاصة على هذا الجهاز، وسيُسجَّل خروجك.</string>
+    <string name="delete_data_message">سيُحذف نهائيًا كل ما يحتفظ به التطبيق على هذا الجهاز: محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك الخاصة.</string>
     <string name="delete_data_drive">حذف نسخي الاحتياطية على Google Drive أيضًا</string>
     <string name="delete_data_word">حذف</string>
     <string name="delete_data_type_word">اكتب «%1$s» للتأكيد</string>
@@ -686,9 +629,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">على جهازك</string>
-    <string name="privacy_device_text">تُحفظ محافظك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. إذا سجّلت الدخول عبر Google، يحتفظ التطبيق أيضًا بمعرّف حسابك واسمك وعنوان بريدك الإلكتروني، للتمييز بين الحسابات ولإظهار من سجّل الدخول.</string>
+    <string name="privacy_device_text">تُحفظ محافظك وأهداف ادخارك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. لا توجد حسابات في التطبيق، ولا يسألك أبدًا عن اسمك.</string>
     <string name="privacy_drive_title">النسخ الاحتياطية على Google Drive</string>
-    <string name="privacy_drive_text">تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. لا يرى التطبيق ملفاتك الأخرى هناك. تخزّن Google النسخ الاحتياطية ضمن حسابك، ولا يشفّرها التطبيق، لذلك كل من يستطيع استخدام حسابك على Google يمكنه قراءتها.</string>
+    <string name="privacy_drive_text">فقط إذا ربطت Google Drive: تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. تحتوي النسخة على كل ما أدخلته. تحفظها Google مع حسابك. ولا يشفّرها التطبيق، لذا يمكن لكل من يستطيع استخدام حسابك على Google قراءتها. لا يرى التطبيق ملفاتك الأخرى هناك. ويتذكر على هذا الجهاز عنوان الحساب المرتبط، لكن ليس اسمك ولا صورتك. إذا ألغيت الربط، ينسى العنوان. وتبقى النسخ على Google Drive الخاص بك، ويبقى إذن التطبيق أيضًا. يمكنك سحبه من myaccount.google.com/permissions، وعندها قد تحذف Google النسخ.</string>
     <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>
     <string name="privacy_files_text">لا يذهب ملف CSV أو ملف النسخة الاحتياطية إلا إلى حيث ترسله أو تحفظه. هذه الملفات غير مشفّرة، فاحفظها في مكان آمن.</string>
     <string name="privacy_rates_title">أسعار الصرف</string>
@@ -696,5 +639,5 @@
     <string name="privacy_nothing_title">لا شيء آخر</string>
     <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال تلقائية. لا تُباع بياناتك ولا تُشارَك.</string>
     <string name="privacy_delete_title">حذف بياناتك</string>
-    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل بياناتك من هذا الجهاز، ونسخك الاحتياطية على Google Drive إن اخترت ذلك. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive والملفات التي حفظتها فلا تُحذف.</string>
+    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. وإن اخترت ذلك، يحذف أيضًا نسخك الاحتياطية على Google Drive ويعيد إذن التطبيق. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive والملفات التي حفظتها فلا تُحذف.</string>
 </resources>

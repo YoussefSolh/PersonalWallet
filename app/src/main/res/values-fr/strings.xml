@@ -28,7 +28,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Un problème est survenu. Veuillez réessayer.</string>
     <string name="error_network">Pas de connexion Internet. Vérifiez votre connexion et réessayez.</string>
-    <string name="error_drive_permission">Google Drive a besoin de votre autorisation. Autorisez l\'accès dans Paramètres, Sauvegarde et restauration, puis réessayez.</string>
+    <string name="error_drive_permission">Google Drive a besoin de votre autorisation. Connectez-le, autorisez l\'accès, puis réessayez.</string>
     <string name="error_drive">Google Drive n\'a pas répondu comme prévu. Réessayez dans un instant.</string>
     <string name="error_wallet_not_found">Ce portefeuille n\'existe plus.</string>
     <string name="error_transaction_not_found">Cette transaction n\'existe plus.</string>
@@ -42,9 +42,6 @@
     <string name="error_currency_in_use">Cette devise est encore utilisée par un portefeuille, un budget ou une dette et ne peut pas être supprimée.</string>
     <string name="error_currency_not_deletable">Cette devise ne peut pas être supprimée.</string>
     <string name="error_currency_no_rate">Cette devise n\'a pas de taux de change.</string>
-    <string name="error_not_signed_in">Vous n\'êtes pas connecté.</string>
-    <string name="error_google_account_required">Connectez-vous avec un compte Google pour utiliser cette fonction.</string>
-    <string name="error_sign_in_incomplete">La connexion à Google n\'a pas abouti. Veuillez réessayer.</string>
     <string name="error_not_a_backup_file">Ce fichier n\'est pas une sauvegarde de Portefeuille personnel.</string>
     <string name="error_nothing_to_undo">Les données d\'avant la restauration ne sont plus conservées.</string>
     <string name="error_undo_not_possible">Cette action ne peut plus être annulée, car la dette a changé.</string>
@@ -66,8 +63,6 @@
     <string name="lock_prompt_title">Déverrouiller Portefeuille personnel</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Bienvenue, %1$s</string>
-    <string name="dashboard_guest_name">Invité</string>
     <string name="dashboard_total_balance">Solde total</string>
     <string name="dashboard_total_balance_in">En %1$s aux taux actuels</string>
     <string name="dashboard_wallets">Portefeuilles</string>
@@ -331,63 +326,22 @@
     <string name="debts_empty_title">Aucune dette en cours</string>
     <string name="debts_empty_message">Ajoutez l\'argent que vous avez prêté ou emprunté. Les transferts entre vos propres portefeuilles que vous marquez comme dettes apparaissent aussi ici.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">Suivez vos portefeuilles, vos dépenses et vos dettes.</string>
-    <string name="login_google">Se connecter avec Google</string>
-    <string name="login_guest">Continuer en tant qu\'invité</string>
-    <string name="login_guest_hint">Vos données restent toujours sur cet appareil. En vous connectant, vous pouvez aussi les sauvegarder sur votre propre Google Drive.</string>
-    <string name="login_signing_in">Connexion…</string>
-    <string name="login_looking_for_backups">Recherche de sauvegardes…</string>
-    <string name="login_error_google">Impossible de se connecter avec Google. Réessayez ou continuez en tant qu\'invité.</string>
-    <string name="login_error_not_configured">La connexion avec Google n\'est pas configurée pour cette version de l\'application. Vous pouvez continuer en tant qu\'invité.</string>
-    <string name="login_error_no_google">La connexion avec Google n\'est pas disponible sur cet appareil. Vous pouvez continuer en tant qu\'invité.</string>
-    <string name="login_error_guest">Impossible de démarrer en tant qu\'invité. Veuillez réessayer.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">Déplacer les portefeuilles vers votre compte ?</string>
-    <plurals name="move_data_message">
-        <item quantity="one">Cet appareil contient %1$d portefeuille créé sans connexion. Le déplacer vers %2$s, avec ses transactions et vos propres catégories ? Si vous le gardez séparé, il reste disponible en mode invité.</item>
-        <item quantity="many">Cet appareil contient %1$d portefeuilles créés sans connexion. Les déplacer vers %2$s, avec leurs transactions et vos propres catégories ? Si vous les gardez séparés, ils restent disponibles en mode invité.</item>
-        <item quantity="other">Cet appareil contient %1$d portefeuilles créés sans connexion. Les déplacer vers %2$s, avec leurs transactions et vos propres catégories ? Si vous les gardez séparés, ils restent disponibles en mode invité.</item>
-    </plurals>
-    <string name="move_data_confirm">Déplacer</string>
-    <string name="move_data_keep">Garder à part</string>
-    <string name="move_data_progress">Déplacement…</string>
-    <string name="move_data_failed">Impossible de déplacer les portefeuilles. Rien n\'a été modifié.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">Restauration de la sauvegarde</string>
     <string name="restore_progress">Restauration de vos données…</string>
     <string name="restore_done">Sauvegarde restaurée</string>
     <string name="restore_failed">Impossible de restaurer la sauvegarde. Vos données sur cet appareil n\'ont pas été modifiées.</string>
     <string name="restore_confirm">Restaurer</string>
     <string name="restore_confirm_title">Restaurer cette sauvegarde ?</string>
-    <string name="restore_confirm_message">Vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant %2$d jours.</string>
-    <string name="restore_offer_title">Restaurer votre sauvegarde ?</string>
-    <string name="restore_offer_message">Votre Google Drive contient une sauvegarde du %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="one">Sa restauration remplacera %1$d portefeuille que vous venez de déplacer vers votre compte.</item>
-        <item quantity="many">Sa restauration remplacera les %1$d portefeuilles que vous venez de déplacer vers votre compte.</item>
-        <item quantity="other">Sa restauration remplacera les %1$d portefeuilles que vous venez de déplacer vers votre compte.</item>
-    </plurals>
-    <string name="restore_offer_decline">Pas maintenant</string>
-    <string name="restore_offer_keep">Garder les données actuelles</string>
+    <string name="restore_confirm_message">Vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil seront remplacés par la sauvegarde du %1$s. Vous pouvez annuler cette action pendant %2$d jours.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
-    <string name="settings_section_account">Compte</string>
     <string name="settings_section_money">Argent</string>
     <string name="settings_budgets_hint">Fixez une limite mensuelle pour une catégorie</string>
     <string name="settings_recurring_hint">Loyer, salaire et autres opérations qui se répètent</string>
     <string name="settings_section_app">Application</string>
     <string name="settings_section_data">Données</string>
     <string name="settings_section_about">À propos</string>
-    <string name="settings_guest">Invité</string>
-    <string name="settings_google_account">Compte Google</string>
-    <string name="settings_guest_hint">Vos données restent sur cet appareil et ne sont pas sauvegardées.</string>
-    <string name="settings_sign_out">Se déconnecter</string>
-    <string name="settings_sign_out_hint">Vos données restent sur cet appareil.</string>
-    <string name="settings_sign_out_guest_hint">Quitter le mode invité. Vos données restent sur cet appareil.</string>
     <string name="settings_language">Langue</string>
     <string name="settings_theme">Thème</string>
     <string name="theme_light">Clair</string>
@@ -413,9 +367,6 @@
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_privacy_hint">Ce que l\'application fait de vos données</string>
     <string name="settings_version">Version %1$s (%2$d)</string>
-    <string name="sign_out_title">Se déconnecter ?</string>
-    <string name="sign_out_message">Vos données restent sur cet appareil et réapparaîtront quand vous vous reconnecterez.</string>
-    <string name="sign_out_failed">Impossible de se déconnecter. Veuillez réessayer.</string>
 
     <!-- Backups on Google Drive -->
     <string name="backup_message">Les sauvegardes sont enregistrées dans un dossier privé de l\'application sur votre Google Drive. Les %1$d plus récentes de cet appareil sont conservées.</string>
@@ -435,8 +386,6 @@
     <string name="backup_delete_failed">Impossible de supprimer la sauvegarde.</string>
 
     <string name="backup_drive_title">Google Drive</string>
-    <string name="backup_drive_guest">Connectez-vous avec Google pour sauvegarder sur votre propre Google Drive. En tant qu\'invité, vous pouvez enregistrer des sauvegardes dans un fichier.</string>
-    <string name="backup_permission_message">Google Drive a besoin de votre autorisation pour que des sauvegardes puissent être créées.</string>
     <string name="backup_permission_action">Autoriser l\'accès</string>
     <string name="backup_auto_title">Sauvegarde automatique</string>
     <string name="backup_auto_off">Désactivée</string>
@@ -453,7 +402,7 @@
     <string name="backup_file_save_failed">Impossible d\'enregistrer le fichier de sauvegarde.</string>
     <string name="backup_file_read_failed">Impossible de lire ce fichier.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
+    <string name="restore_file_confirm_message">Le fichier date du %1$s. Portefeuilles : %2$d. Transactions : %3$d. Il remplace vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories sur cet appareil. Vous pouvez annuler cette action pendant %4$d jours.</string>
     <string name="restore_undo_title">Rétablir les données d\'avant la dernière restauration ?</string>
     <string name="restore_undo_message">Le %1$s, une restauration a remplacé les données de cet appareil. Les données remplacées sont conservées pendant %2$d jours.</string>
     <string name="restore_undo_action">Rétablir les données</string>
@@ -463,7 +412,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Supprimer toutes mes données ?</string>
-    <string name="delete_data_message">Tous vos portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories personnelles sur cet appareil seront définitivement supprimés, et vous serez déconnecté.</string>
+    <string name="delete_data_message">Tout ce que l\'application conserve sur cet appareil sera définitivement supprimé : vos portefeuilles, objectifs d\'épargne, transactions, dettes, budgets, transactions récurrentes et catégories personnelles.</string>
     <string name="delete_data_drive">Supprimer aussi mes sauvegardes Google Drive</string>
     <string name="delete_data_word">SUPPRIMER</string>
     <string name="delete_data_type_word">Saisissez %1$s pour confirmer</string>
@@ -668,9 +617,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">Sur votre appareil</string>
-    <string name="privacy_device_text">Vos portefeuilles, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. Si vous vous connectez avec Google, l\'application conserve aussi l\'identifiant de votre compte, votre nom et votre adresse e-mail, pour distinguer les comptes et indiquer qui est connecté.</string>
+    <string name="privacy_device_text">Vos portefeuilles, objectifs d\'épargne, transactions, budgets, catégories et dettes, avec les noms que vous y indiquez, sont conservés sur cet appareil, dans une base de données chiffrée. Le widget de l\'écran d\'accueil affiche votre solde total, sauf si le verrouillage de l\'application est activé. L\'application n\'a pas de comptes et ne vous demande jamais votre nom.</string>
     <string name="privacy_drive_title">Sauvegardes Google Drive</string>
-    <string name="privacy_drive_text">Les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Google conserve les sauvegardes avec votre compte. L\'application ne les chiffre pas : toute personne qui peut utiliser votre compte Google peut les lire.</string>
+    <string name="privacy_drive_text">Uniquement si vous connectez Google Drive : les sauvegardes sont placées dans un dossier caché de l\'application sur votre propre Google Drive, quand vous en créez une ou si vous activez les sauvegardes automatiques. Une sauvegarde contient tout ce que vous avez saisi. Google la conserve avec votre compte. L\'application ne la chiffre pas : toute personne qui peut utiliser votre compte Google peut donc la lire. L\'application ne peut pas voir vos autres fichiers qui s\'y trouvent. Sur cet appareil, elle retient l\'adresse du compte connecté, mais ni votre nom ni votre photo. Si vous déconnectez Google Drive, elle oublie l\'adresse. Les sauvegardes restent sur votre Google Drive, et l\'autorisation de l\'application aussi. Vous pouvez la retirer sur myaccount.google.com/permissions ; Google pourrait alors supprimer les sauvegardes.</string>
     <string name="privacy_files_title">Exports et fichiers de sauvegarde</string>
     <string name="privacy_files_text">Un export CSV ou un fichier de sauvegarde ne va que là où vous l\'envoyez ou l\'enregistrez. Ces fichiers ne sont pas chiffrés : conservez-les en lieu sûr.</string>
     <string name="privacy_rates_title">Taux de change</string>
@@ -678,5 +627,5 @@
     <string name="privacy_nothing_title">Rien d\'autre</string>
     <string name="privacy_nothing_text">Il n\'y a ni publicité, ni suivi, ni rapports automatiques de plantage. Vos données ne sont ni vendues ni partagées.</string>
     <string name="privacy_delete_title">Suppression de vos données</string>
-    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime vos données de cet appareil et, si vous le choisissez, vos sauvegardes Google Drive. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes Google Drive et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
+    <string name="privacy_delete_text">« Supprimer toutes mes données » dans les Paramètres supprime tout ce que l\'application conserve sur cet appareil. Si vous le choisissez, cela supprime aussi vos sauvegardes Google Drive et rend l\'autorisation de l\'application. Désinstaller l\'application supprime tout ce qu\'elle conserve sur cet appareil. Les sauvegardes Google Drive et les fichiers que vous avez enregistrés ne sont pas supprimés.</string>
 </resources>

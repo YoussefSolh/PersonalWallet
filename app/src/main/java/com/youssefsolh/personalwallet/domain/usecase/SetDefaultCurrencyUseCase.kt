@@ -25,6 +25,8 @@ import javax.inject.Inject
  *
  * Nothing changes when one of the new rates would be too large or too small to store, which
  * takes a rate that was typed wrong.
+ *
+ * The first default currency of a new app comes from [SetUpUseCase] or from a restored backup.
  */
 class SetDefaultCurrencyUseCase @Inject constructor(
     private val currencyRepository: CurrencyRepository,

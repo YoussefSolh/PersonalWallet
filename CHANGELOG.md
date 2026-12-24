@@ -21,6 +21,9 @@ What each version means for the people who use the app. The form follows
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
+- A first screen that suggests the currency of your country. "Start" creates a first wallet, or
+  you restore a backup right there.
+- Google Drive is connected when you want backups there, and can be disconnected again.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
   as spent.
@@ -58,9 +61,15 @@ What each version means for the people who use the app. The form follows
 - Amounts line up under each other in Arabic, too.
 - A small widget writes a long amount in smaller digits, or ends it in "…". Its last digits used to
   be missing.
+- There is no signing in any more, and no guest mode. Your data belongs to your phone. If you used
+  a Google account, the app goes on with its data and its backups.
+- Data of another account that was used on the phone can be saved to a file or deleted.
+- After "Delete all my data" the app starts from the beginning. If the backups in Google Drive are
+  deleted too, Google gets its permission back.
 
 ### Fixed
 
+- Backups made with the first version of the app get their currencies and starting balances.
 - Settling a debt with a wallet that was deleted names the amount that really comes back.
 
 ## [0.1.2] - 2026-12-24

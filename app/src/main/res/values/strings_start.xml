@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">Keep track of your wallets, spending and debts, with all your data on this device.</string>
+    <string name="first_start_currency_label">Your currency</string>
+    <string name="first_start_begin">Start</string>
+    <string name="first_start_have_backup">I have a backup</string>
+    <string name="first_start_failed">Couldn\'t get the app ready. Please try again.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">Cash</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">Restore a backup</string>
+    <string name="restore_start_file_message">Open a backup that you saved to a file.</string>
+    <string name="restore_start_drive_message">Connect the Google account that has your backups. The app can see only its own hidden folder there.</string>
+    <string name="restore_start_drive_empty">There are no backups from this app in this Google Drive.</string>
+</resources>

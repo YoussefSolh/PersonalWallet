@@ -52,11 +52,12 @@ object BackupFormat {
      */
     fun decode(text: String): BackupData = try {
         requireShallow(text)
-        json.decodeFromString(Header.serializer(), text).version?.let { requireReadable(it.content) }
+        val version = json.decodeFromString(Header.serializer(), text).version?.content
+        if (version != null) requireReadable(version)
         // Straight into the records. A tree of the whole text in between would take several times its size in memory
         val backup = json.decodeFromString(BackupData.serializer(), text)
         backup.requireWithinLimits()
-        backup.withTextsCut()
+        backup.withTextsCut().let { if (version == null) it.copy(version = BackupData.FIRST_VERSION) else it }
     } catch (e: IllegalArgumentException) {
         throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a backup: ${e.javaClass.simpleName}")
     }

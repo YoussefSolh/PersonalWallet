@@ -138,8 +138,6 @@ android {
             // Licence files of libraries lie where nobody finds them. The app shows their texts
             // itself, see licenses.gradle.kts, which reads them before they are left out here
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            excludes += "META-INF/INDEX.LIST"
-            excludes += "META-INF/DEPENDENCIES"
         }
         jniLibs {
             // Keep native libraries uncompressed for better compatibility
@@ -211,13 +209,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
 
-    // Google Sign-In
+    // Google Drive: Play services give the permission, the requests are the app's own (DriveClient)
     implementation(libs.playservices.auth)
-
-    // Google Drive
-    implementation(libs.google.drive)
-    implementation(libs.google.api.client)
-    implementation(libs.google.api.client.android)
 
     // Security & Biometric
     implementation(libs.androidx.biometric)

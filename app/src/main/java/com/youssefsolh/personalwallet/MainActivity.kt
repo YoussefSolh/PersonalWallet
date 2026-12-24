@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
                                     recoveryNotice = DatabaseRecovery.pendingNotice(this@MainActivity)
                                 }
                                 appStateHolder.SaveableStateProvider("app") {
-                                    WalletApp(startSignedIn = state.signedIn, isFirstShow = startupViewModel::takeFirstShow)
+                                    WalletApp(needsSetUp = state.needsSetUp, isFirstShow = startupViewModel::takeFirstShow)
                                 }
                             }
                         }

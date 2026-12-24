@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.data.local.entity.PersonDebtEntity
+import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.testutil.FakeKeyVault
@@ -58,10 +59,19 @@ class DatabaseOpenerTest {
 
     private fun DatabaseOpener.sql() = database.openHelper.writableDatabase
 
-    private fun DatabaseOpener.addWallet(name: String) = database.addWallet(name)
+    private fun DatabaseOpener.addWallet(name: String, balance: String = "1") = database.addWallet(name, balance)
 
-    private fun WalletDatabase.addWallet(name: String) = runBlocking {
-        walletDao().insertWallet(WalletEntity(id = name, userId = USER, name = name, balance = "1"))
+    private fun WalletDatabase.addWallet(name: String, balance: String = "1") = runBlocking {
+        walletDao().insertWallet(WalletEntity(id = name, userId = USER, name = name, balance = balance))
+    }
+
+    private fun DatabaseOpener.addTransaction() = runBlocking {
+        database.transactionDao().insertTransaction(
+            TransactionEntity(
+                id = "tea", userId = USER, amount = "0", type = "EXPENSE", description = "", categoryId = "", fromWalletId = "First",
+                toWalletId = null
+            )
+        )
     }
 
     private fun DatabaseOpener.addDebt() = runBlocking {
@@ -407,8 +417,23 @@ class DatabaseOpenerTest {
     }
 
     @Test
-    fun `an app with a wallet or a debt stays as it is`() {
-        val additions = listOf<DatabaseOpener.() -> Unit>({ addWallet("New") }, { addDebt() })
+    fun `the empty wallet of a first start does not stand in the way`() {
+        useNewVersion()
+        val findKey = startEmptyWithout()
+        startApp().addWallet("First", balance = "0.00")
+        findKey()
+        assertThat(startApp().wallets()).containsExactly("Cash")
+        assertThat(DatabaseRecovery.pendingNotice(context)).isEqualTo(RecoveryNotice.BROUGHT_BACK)
+    }
+
+    @Test
+    fun `an app that something was entered into stays as it is`() {
+        val additions = listOf<DatabaseOpener.() -> Unit>(
+            { addWallet("New") },
+            { addDebt() },
+            { addWallet("First", balance = "0"); addWallet("Second", balance = "0") },
+            { addWallet("First", balance = "0"); addTransaction() }
+        )
         for (add in additions) {
             useNewVersion()
             val findKey = startEmptyWithout()

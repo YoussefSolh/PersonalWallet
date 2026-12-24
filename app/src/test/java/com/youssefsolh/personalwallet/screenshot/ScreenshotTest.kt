@@ -17,12 +17,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
-import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
@@ -38,8 +36,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtContent
@@ -55,7 +51,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WallpaperColorsRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
@@ -209,14 +204,6 @@ class ScreenshotTest {
     }
 
     @Test
-    fun login() = capture("login") {
-        LoginContent(
-            state = AuthUiState(error = UiText.Resource(R.string.error_network)),
-            actions = LoginActions()
-        )
-    }
-
-    @Test
     fun startupFailed() = capture("startup_failed") {
         StartupFailedContent(onRetry = {}, onStartEmpty = {})
     }
@@ -242,6 +229,13 @@ class ScreenshotTest {
         BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
     }
 
+    /** Google Drive was disconnected by an update, and another account left data on the phone. */
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun backupNotConnected() = capture("backup_not_connected") {
+        BackupContent(state = SampleData.backupNotConnectedAnyMore, actions = BackupActions(), onNavigateBack = {})
+    }
+
     @Test
     fun allTransactions() = capture("all_transactions") {
         AllTransactionsContent(
@@ -257,7 +251,7 @@ class ScreenshotTest {
 
     /** Tall enough to show every section. */
     @Test
-    @Config(qualifiers = "+h1300dp")
+    @Config(qualifiers = "+h1500dp")
     fun privacy() = capture("privacy") {
         PrivacyScreen(onNavigateBack = {})
     }

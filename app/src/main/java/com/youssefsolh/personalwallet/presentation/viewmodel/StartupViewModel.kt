@@ -4,16 +4,16 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
-import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.util.CsvExporter
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
+import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.isConnectionProblem
@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,8 +36,8 @@ import javax.inject.Inject
 sealed interface StartupState {
     data object Loading : StartupState
 
-    /** The database is open. [signedIn] decides whether the app starts on Home or on the sign-in screen. */
-    data class Ready(val signedIn: Boolean) : StartupState
+    /** The database is open. With [needsSetUp] it is empty and the app starts on its first screen, otherwise on Home. */
+    data class Ready(val needsSetUp: Boolean) : StartupState
 
     /**
      * The database could not be opened, and nothing was changed. The reason is logged; the screen shows a fixed
@@ -49,12 +48,13 @@ sealed interface StartupState {
 
 /**
  * Opens the encrypted database (key derivation and migrations) off the main thread
- * and restores the previous session before the first screen is shown.
+ * and finds out whose data is in it before the first screen is shown.
  */
 @HiltViewModel
 class StartupViewModel @Inject constructor(
     private val database: Lazy<WalletDatabase>,
-    private val authRepository: AuthRepository,
+    private val owner: DataOwner,
+    private val setUpUseCase: SetUpUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
     private val backupRepository: BackupRepository,
     private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
@@ -76,11 +76,9 @@ class StartupViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             state.first { it is StartupState.Ready }
-            combine(authRepository.getCurrentUser(), shown) { user, count -> user?.id to count }
-                .collectLatest { (userId, _) ->
-                    scheduleAutoBackup(userId)
-                    runChores(isSignedIn = userId != null)
-                }
+            resultOf { autoBackupScheduler.scheduleAll() }
+                .onFailure { Log.w(TAG, "Scheduling automatic backups failed", it) }
+            shown.collectLatest { runChores() }
         }
         open()
     }
@@ -100,8 +98,8 @@ class StartupViewModel @Inject constructor(
                     // Runs the migrations as well
                     database.get().openHelper.writableDatabase
                 }
-                val user = authRepository.restoreSession()
-                StartupState.Ready(signedIn = user != null)
+                owner.id()
+                StartupState.Ready(needsSetUp = setUpUseCase.isNeeded())
             } catch (e: Exception) {
                 Log.e(TAG, "Startup failed", e)
                 // The page that is shown now offers to send it
@@ -111,34 +109,20 @@ class StartupViewModel @Inject constructor(
         }
     }
 
-    private var backupScheduledFor: String? = null
-
-    /** Each account decides for itself about automatic backups, and nobody signed in means none. */
-    private suspend fun scheduleAutoBackup(userId: String?) {
-        if (userId != null && userId == backupScheduledFor) return
-        resultOf {
-            autoBackupScheduler.apply(userId?.let { userPreferences.autoBackup(it).first() } ?: AutoBackupSettings())
-            backupScheduledFor = userId
-        }.onFailure { Log.w(TAG, "Scheduling automatic backups failed", it) }
-    }
-
     /**
-     * Small chores each time the app comes to the front and right after signing in or out. For
-     * whoever is signed in: adding recurring transactions that are due and, if the user wants
-     * it, the daily rates. Always: clearing away data and files that are no longer needed,
-     * because their owner may never sign in here again. A failure is logged and tried again
-     * next time.
+     * Small chores each time the app comes to the front: adding recurring transactions that are
+     * due, clearing away data and files that are no longer needed, and, if the user wants it,
+     * the daily rates. A failure is logged and tried again next time.
      */
-    private suspend fun runChores(isSignedIn: Boolean) {
+    private suspend fun runChores() {
         val now = System.currentTimeMillis()
-        if (isSignedIn) addDueTransactions(now)
+        addDueTransactions(now)
 
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }
             .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
 
-        if (!isSignedIn) return
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }
             .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }

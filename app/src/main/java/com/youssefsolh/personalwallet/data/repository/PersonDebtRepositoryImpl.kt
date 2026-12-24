@@ -1,6 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -17,12 +17,12 @@ import javax.inject.Singleton
 @Singleton
 class PersonDebtRepositoryImpl @Inject constructor(
     private val dao: PersonDebtDao,
-    private val currentUserProvider: CurrentUserProvider,
+    private val owner: DataOwner,
     private val transactionRunner: TransactionRunner
 ) : PersonDebtRepository {
 
     override suspend fun getAll(): Flow<List<PersonDebtWithPayments>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return combine(dao.getDebts(userId), dao.getPayments(userId)) { debts, payments ->
             val byDebt = payments.map { it.toDomain() }.groupBy { it.debtId }
             debts.map { PersonDebtWithPayments(it.toDomain(), byDebt[it.id].orEmpty()) }
@@ -30,19 +30,19 @@ class PersonDebtRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getById(id: String): PersonDebtWithPayments? {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         val debt = dao.getDebt(id, userId) ?: return null
         return PersonDebtWithPayments(debt.toDomain(), dao.getPaymentsOf(id, userId).map { it.toDomain() })
     }
 
     override suspend fun insertDebt(debt: PersonDebt) =
-        dao.insertDebt(debt.toEntity(currentUserProvider.getCurrentUserId()))
+        dao.insertDebt(debt.toEntity(owner.id()))
 
     override suspend fun updateDebt(debt: PersonDebt) =
-        dao.updateDebt(debt.toEntity(currentUserProvider.getCurrentUserId()))
+        dao.updateDebt(debt.toEntity(owner.id()))
 
     override suspend fun deleteDebt(id: String) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         transactionRunner.runInTransaction {
             dao.deletePaymentsOf(id, userId)
             dao.deleteDebt(id, userId)
@@ -50,8 +50,8 @@ class PersonDebtRepositoryImpl @Inject constructor(
     }
 
     override suspend fun insertPayment(payment: DebtPayment) =
-        dao.insertPayment(payment.toEntity(currentUserProvider.getCurrentUserId()))
+        dao.insertPayment(payment.toEntity(owner.id()))
 
     override suspend fun deletePayment(id: String) =
-        dao.deletePayment(id, currentUserProvider.getCurrentUserId())
+        dao.deletePayment(id, owner.id())
 }

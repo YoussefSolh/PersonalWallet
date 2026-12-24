@@ -4,11 +4,11 @@ import android.app.ActivityManager
 import android.app.ActivityManager.RunningAppProcessInfo
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReminderTimes
@@ -22,7 +22,7 @@ import javax.inject.Inject
  * moment and more than once: what was done for a day is not done again.
  */
 class ReminderRuns @Inject constructor(
-    private val authRepository: AuthRepository,
+    private val setUp: SetUpUseCase,
     private val store: ReminderStore,
     private val recurringRepository: RecurringTransactionRepository,
     private val addDueTransactions: AddDueTransactionsUseCase,
@@ -39,7 +39,7 @@ class ReminderRuns @Inject constructor(
 
     /** Adds what is due, and mentions bills and debts. */
     suspend fun daily(now: Long) {
-        if (authRepository.restoreSession() == null) return
+        if (setUp.isNeeded()) return
         val settings = store.settings.first()
         val added = mutableListOf<Transaction>()
         val adding = addDueTransactions(now) { added += it }
@@ -65,14 +65,14 @@ class ReminderRuns @Inject constructor(
         val settings = store.settings.first()
         val today = LocalDays.number(now)
         if (!settings.evening || !ReminderTimes.isEveningNow(now, settings.eveningTime)) return
-        if (ReminderTimes.wasDoneOn(today, store.lastEvening()) || authRepository.restoreSession() == null) return
+        if (ReminderTimes.wasDoneOn(today, store.lastEvening()) || setUp.isNeeded()) return
         if (!isAppInFront() && !wasAnythingEntered(now).getOrThrow()) notifier.showEvening()
         store.setLastEvening(today)
     }
 
     /** Mentions a bill again that was put off, unless it has been answered since. */
     suspend fun later(ruleId: String, index: Int, now: Long) {
-        if (!store.settings.first().bills || authRepository.restoreSession() == null) return
+        if (!store.settings.first().bills || setUp.isNeeded()) return
         val rule = recurringRepository.getById(ruleId) ?: return
         if (rule.nextIndex != index || rule.isPaused || rule.hasEnded || !rule.asksFirst) return
         val daysLeft = LocalDays.number(rule.nextDate) - LocalDays.number(now)

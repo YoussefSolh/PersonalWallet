@@ -4,6 +4,6 @@
     <string name="startup_failed_keep_app">No desinstales la app. Eso eliminaría tus datos.</string>
     <string name="startup_start_empty">Empezar con la app vacía</string>
     <string name="startup_start_empty_title">¿Empezar con la app vacía?</string>
-    <string name="startup_start_empty_message">Empezarás sin billeteras. Tus datos no se eliminan, pero la app dejará de mostrarlos. Mientras la app esté vacía, intentará recuperarlos cada vez que se abra. Si tienes una copia de seguridad, puedes restaurarla en Ajustes.</string>
+    <string name="startup_start_empty_message">Empezarás sin billeteras. Tus datos no se eliminan, pero la app dejará de mostrarlos. Mientras la app esté vacía, intentará recuperarlos cada vez que se abra. Si tienes una copia de seguridad, puedes restaurarla en la siguiente pantalla.</string>
     <string name="recovery_brought_back">La app pudo volver a leer tus datos anteriores y los recuperó.</string>
 </resources>

@@ -5,7 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
@@ -42,9 +42,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
@@ -59,7 +57,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -82,20 +79,18 @@ class ImportRoomTest {
 
     private val database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), WalletDatabase::class.java)
         .allowMainThreadQueries().build()
-    private val session = MutableStateFlow<User?>(User(id = "alex", email = "", displayName = null))
-    private val auth: AuthRepository = mockk()
-    private val users = CurrentUserProvider(auth)
-    private val runner = RoomTransactionRunner(database, users)
+    private val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+    private val runner = RoomTransactionRunner(database, owner)
 
-    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), users)
-    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
-    private val categories = CategoryRepositoryImpl(database.categoryDao(), users)
+    private val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), owner)
+    private val categories = CategoryRepositoryImpl(database.categoryDao(), owner)
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
-    private val imports = ImportRepositoryImpl(database.importDao(), users)
+    private val imports = ImportRepositoryImpl(database.importDao(), owner)
 
     private val settingsScope = CoroutineScope(Dispatchers.IO + Job())
     private val store by lazy {
-        LastImportStoreImpl(PreferenceDataStoreFactory.create(scope = settingsScope) { folder.newFile("settings.preferences_pb").also { it.delete() } }, users)
+        LastImportStoreImpl(PreferenceDataStoreFactory.create(scope = settingsScope) { folder.newFile("settings.preferences_pb").also { it.delete() } }, owner)
     }
 
     private val surroundings = GetImportSurroundingsUseCase(wallets, categories, currencies, imports)
@@ -108,8 +103,6 @@ class ImportRoomTest {
 
     @Before
     fun setup() = runBlocking {
-        every { auth.getCurrentUser() } returns session
-        coEvery { auth.getDeviceGuestId() } returns "guest_1"
         currencies.insertCurrency(Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true))
         currencies.insertCurrency(Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.8")))
         (DefaultCategories.getDefaultCategories() + SystemCategories.all()).forEach { database.categoryDao().insertCategory(it.toEntity("default")) }
@@ -327,7 +320,7 @@ class ImportRoomTest {
         val bread = allTransactions().first { it.description == "Bread" }
         UpdateTransactionUseCase(transactions, balances, runner)(bread, bread.copy(amount = BigDecimal("12.00"))).getOrThrow()
         DeleteTransactionUseCase(transactions, balances, runner)(allTransactions().first { it.description == "Station" }).getOrThrow()
-        BudgetRepositoryImpl(database.budgetDao(), users, runner).setBudget(Budget("b", taxi.id, BigDecimal("50"), "USD"))
+        BudgetRepositoryImpl(database.budgetDao(), owner, runner).setBudget(Budget("b", taxi.id, BigDecimal("50"), "USD"))
 
         val found = undo.find()!!
         assertThat(found.import).isEqualTo(import)

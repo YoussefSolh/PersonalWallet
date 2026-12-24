@@ -126,6 +126,17 @@ class SavedEntryMessageTest {
     }
 
     @Test
+    fun `after all data was deleted there is nothing to undo any more`() {
+        showFrame()
+        save()
+        rule.onNodeWithText(message("Coffee")).assertIsDisplayed()
+        viewModel.forget()
+        rule.waitForIdle()
+        rule.onNodeWithText(message("Coffee")).assertDoesNotExist()
+        rule.onNodeWithText(context.getString(R.string.action_undo)).assertDoesNotExist()
+    }
+
+    @Test
     fun `without a description it names the category or the transfer, and a long one is cut`() {
         fun text(transaction: Transaction, to: Wallet? = null) = savedEntryText(transaction, category, cash, to).asString(context)
         assertThat(text(coffee.copy(description = ""))).isEqualTo(message("Snacks"))

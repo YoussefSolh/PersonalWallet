@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">تابع محافظك ومصاريفك وديونك، وتبقى كل بياناتك على هذا الجهاز.</string>
+    <string name="first_start_currency_label">عملتك</string>
+    <string name="first_start_begin">ابدأ</string>
+    <string name="first_start_have_backup">لديّ نسخة احتياطية</string>
+    <string name="first_start_failed">تعذّر تجهيز التطبيق. حاول مرة أخرى.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">نقد</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">استعادة نسخة احتياطية</string>
+    <string name="restore_start_file_message">افتح نسخة احتياطية سبق أن حفظتها في ملف.</string>
+    <string name="restore_start_drive_message">اربط حساب Google الذي توجد فيه نسخك الاحتياطية. لا يرى التطبيق هناك سوى مجلده المخفي.</string>
+    <string name="restore_start_drive_empty">لا توجد نسخ احتياطية من هذا التطبيق على Google Drive هذا.</string>
+</resources>

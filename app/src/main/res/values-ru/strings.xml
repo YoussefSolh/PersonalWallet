@@ -28,7 +28,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Что-то пошло не так. Попробуйте ещё раз.</string>
     <string name="error_network">Нет подключения к интернету. Проверьте подключение и попробуйте ещё раз.</string>
-    <string name="error_drive_permission">Google Диску нужно ваше разрешение. Разрешите доступ в разделе «Настройки» → «Резервные копии» и попробуйте ещё раз.</string>
+    <string name="error_drive_permission">Google Диску нужно ваше разрешение. Подключите его, разрешите доступ и попробуйте ещё раз.</string>
     <string name="error_drive">Google Диск ответил не так, как ожидалось. Попробуйте чуть позже.</string>
     <string name="error_wallet_not_found">Этого кошелька больше нет.</string>
     <string name="error_transaction_not_found">Этой операции больше нет.</string>
@@ -42,9 +42,6 @@
     <string name="error_currency_in_use">Эту валюту ещё использует кошелёк, бюджет или долг, поэтому её нельзя удалить.</string>
     <string name="error_currency_not_deletable">Эту валюту нельзя удалить.</string>
     <string name="error_currency_no_rate">У этой валюты нет курса.</string>
-    <string name="error_not_signed_in">Вы не вошли в аккаунт.</string>
-    <string name="error_google_account_required">Для этого войдите в аккаунт Google.</string>
-    <string name="error_sign_in_incomplete">Вход через Google не завершён. Попробуйте ещё раз.</string>
     <string name="error_not_a_backup_file">Этот файл не является резервной копией «Личного кошелька».</string>
     <string name="error_nothing_to_undo">Данные, которые были до восстановления, уже не хранятся.</string>
     <string name="error_undo_not_possible">Отменить уже нельзя: долг изменился.</string>
@@ -66,8 +63,6 @@
     <string name="lock_prompt_title">Разблокировать «Личный кошелёк»</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Здравствуйте, %1$s</string>
-    <string name="dashboard_guest_name">Гость</string>
     <string name="dashboard_total_balance">Общий баланс</string>
     <string name="dashboard_total_balance_in">В %1$s по текущим курсам</string>
     <string name="dashboard_wallets">Кошельки</string>
@@ -334,65 +329,22 @@
     <string name="debts_empty_title">Открытых долгов нет</string>
     <string name="debts_empty_message">Добавьте деньги, которые вы дали или взяли в долг. Здесь также видны переводы между вашими кошельками, отмеченные как долг.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">Следите за кошельками, расходами и долгами.</string>
-    <string name="login_google">Войти через Google</string>
-    <string name="login_guest">Продолжить как гость</string>
-    <string name="login_guest_hint">Ваши данные всегда хранятся на этом устройстве. После входа их можно копировать на ваш Google Диск.</string>
-    <string name="login_signing_in">Выполняется вход…</string>
-    <string name="login_looking_for_backups">Поиск резервных копий…</string>
-    <string name="login_error_google">Не удалось войти через Google. Попробуйте ещё раз или продолжите как гость.</string>
-    <string name="login_error_not_configured">В этой версии приложения вход через Google не настроен. Вы можете продолжить как гость.</string>
-    <string name="login_error_no_google">Вход через Google недоступен на этом устройстве. Вы можете продолжить как гость.</string>
-    <string name="login_error_guest">Не удалось начать в режиме гостя. Попробуйте ещё раз.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">Перенести кошельки в ваш аккаунт?</string>
-    <plurals name="move_data_message">
-        <item quantity="one">На этом устройстве %1$d кошелёк, созданный без входа. Перенести его вместе с операциями и вашими категориями в %2$s? Если оставить отдельно, он будет доступен в режиме гостя.</item>
-        <item quantity="few">На этом устройстве %1$d кошелька, созданных без входа. Перенести их вместе с операциями и вашими категориями в %2$s? Если оставить отдельно, они будут доступны в режиме гостя.</item>
-        <item quantity="many">На этом устройстве %1$d кошельков, созданных без входа. Перенести их вместе с операциями и вашими категориями в %2$s? Если оставить отдельно, они будут доступны в режиме гостя.</item>
-        <item quantity="other">На этом устройстве %1$d кошелька, созданных без входа. Перенести их вместе с операциями и вашими категориями в %2$s? Если оставить отдельно, они будут доступны в режиме гостя.</item>
-    </plurals>
-    <string name="move_data_confirm">Перенести</string>
-    <string name="move_data_keep">Оставить отдельно</string>
-    <string name="move_data_progress">Перенос…</string>
-    <string name="move_data_failed">Не удалось перенести кошельки. Ничего не изменилось.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">Восстановление копии</string>
     <string name="restore_progress">Восстановление данных…</string>
     <string name="restore_done">Копия восстановлена</string>
     <string name="restore_failed">Не удалось восстановить копию. Данные на этом устройстве не изменились.</string>
     <string name="restore_confirm">Восстановить</string>
     <string name="restore_confirm_title">Восстановить эту копию?</string>
-    <string name="restore_confirm_message">Кошельки, операции, долги, бюджеты, регулярные операции и категории на этом устройстве будут заменены копией от %1$s. Это можно отменить в течение %2$d дней.</string>
-    <string name="restore_offer_title">Восстановить вашу копию?</string>
-    <string name="restore_offer_message">На вашем Google Диске есть копия от %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="one">Она заменит %1$d кошелёк, который вы только что перенесли в аккаунт.</item>
-        <item quantity="few">Она заменит %1$d кошелька, которые вы только что перенесли в аккаунт.</item>
-        <item quantity="many">Она заменит %1$d кошельков, которые вы только что перенесли в аккаунт.</item>
-        <item quantity="other">Она заменит %1$d кошелька, которые вы только что перенесли в аккаунт.</item>
-    </plurals>
-    <string name="restore_offer_decline">Не сейчас</string>
-    <string name="restore_offer_keep">Оставить текущие данные</string>
+    <string name="restore_confirm_message">Кошельки, цели накоплений, операции, долги, бюджеты, регулярные операции и категории на этом устройстве будут заменены копией от %1$s. Это можно отменить в течение %2$d дней.</string>
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
-    <string name="settings_section_account">Аккаунт</string>
     <string name="settings_section_money">Деньги</string>
     <string name="settings_budgets_hint">Месячный лимит для категории</string>
     <string name="settings_recurring_hint">Аренда, зарплата и всё, что повторяется</string>
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_data">Данные</string>
     <string name="settings_section_about">О приложении</string>
-    <string name="settings_guest">Гость</string>
-    <string name="settings_google_account">Аккаунт Google</string>
-    <string name="settings_guest_hint">Данные хранятся на этом устройстве, резервных копий нет.</string>
-    <string name="settings_sign_out">Выйти</string>
-    <string name="settings_sign_out_hint">Данные останутся на этом устройстве.</string>
-    <string name="settings_sign_out_guest_hint">Выйти из режима гостя. Данные останутся на этом устройстве.</string>
     <string name="settings_language">Язык</string>
     <string name="settings_theme">Тема</string>
     <string name="theme_light">Светлая</string>
@@ -418,9 +370,6 @@
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_privacy_hint">Что приложение делает с вашими данными</string>
     <string name="settings_version">Версия %1$s (%2$d)</string>
-    <string name="sign_out_title">Выйти?</string>
-    <string name="sign_out_message">Данные останутся на этом устройстве и вернутся, когда вы снова войдёте.</string>
-    <string name="sign_out_failed">Не удалось выйти. Попробуйте ещё раз.</string>
 
     <!-- Backups on Google Drive -->
     <string name="backup_message">Копии сохраняются в закрытой папке приложения на вашем Google Диске. Сколько последних копий с этого устройства хранится: %1$d.</string>
@@ -440,8 +389,6 @@
     <string name="backup_delete_failed">Не удалось удалить копию.</string>
 
     <string name="backup_drive_title">Google Диск</string>
-    <string name="backup_drive_guest">Войдите через Google, чтобы сохранять копии на своём Google Диске. В режиме гостя копии можно сохранять в файл.</string>
-    <string name="backup_permission_message">Чтобы создавать копии, Google Диску нужно ваше разрешение.</string>
     <string name="backup_permission_action">Разрешить доступ</string>
     <string name="backup_auto_title">Автоматическое копирование</string>
     <string name="backup_auto_off">Выключено</string>
@@ -458,7 +405,7 @@
     <string name="backup_file_save_failed">Не удалось сохранить файл с копией.</string>
     <string name="backup_file_read_failed">Не удалось прочитать этот файл.</string>
     <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">Файл от %1$s. Кошельков: %2$d. Операций: %3$d. Он заменит кошельки, операции, долги, бюджеты, регулярные операции и категории на этом устройстве. Это можно отменить в течение %4$d дней.</string>
+    <string name="restore_file_confirm_message">Файл от %1$s. Кошельков: %2$d. Операций: %3$d. Он заменит кошельки, цели накоплений, операции, долги, бюджеты, регулярные операции и категории на этом устройстве. Это можно отменить в течение %4$d дней.</string>
     <string name="restore_undo_title">Вернуть данные, которые были до восстановления?</string>
     <string name="restore_undo_message">При восстановлении %1$s данные на этом устройстве были заменены. Сколько дней хранятся прежние данные: %2$d.</string>
     <string name="restore_undo_action">Вернуть прежние данные</string>
@@ -468,7 +415,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Удалить все мои данные?</string>
-    <string name="delete_data_message">Все кошельки, операции, долги, бюджеты, регулярные операции и ваши категории на этом устройстве будут удалены навсегда, и вы выйдете из аккаунта.</string>
+    <string name="delete_data_message">Всё, что приложение хранит на этом устройстве, будет удалено навсегда: кошельки, цели накоплений, операции, долги, бюджеты, регулярные операции и ваши категории.</string>
     <string name="delete_data_drive">Удалить и мои копии на Google Диске</string>
     <string name="delete_data_word">УДАЛИТЬ</string>
     <string name="delete_data_type_word">Введите %1$s для подтверждения</string>
@@ -674,9 +621,9 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">На вашем устройстве</string>
-    <string name="privacy_device_text">Кошельки, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. Если вы входите через Google, приложение хранит также идентификатор аккаунта, имя и адрес почты, чтобы различать аккаунты и показывать, кто вошёл.</string>
+    <string name="privacy_device_text">Кошельки, цели накоплений, операции, бюджеты, категории и долги вместе с именами, которые вы указали, хранятся на этом устройстве в зашифрованной базе данных. Виджет на главном экране показывает общий баланс, если блокировка приложения выключена. В приложении нет аккаунтов, и оно никогда не спрашивает ваше имя.</string>
     <string name="privacy_drive_title">Копии на Google Диске</string>
-    <string name="privacy_drive_text">Копии попадают в скрытую папку приложения на вашем Google Диске, когда вы создаёте их сами или включаете автоматическое копирование. Других ваших файлов приложение там не видит. Google хранит копии вместе с вашим аккаунтом. Приложение их не шифрует, поэтому прочитать их может любой, у кого есть доступ к вашему аккаунту Google.</string>
+    <string name="privacy_drive_text">Только если вы подключите Google Диск: копии попадают в скрытую папку приложения на вашем Google Диске, когда вы создаёте их сами или включаете автоматическое копирование. В копии есть всё, что вы ввели. Google хранит её в вашем аккаунте. Приложение её не шифрует, поэтому её может прочитать любой, кто может пользоваться вашим аккаунтом Google. Других ваших файлов приложение там не видит. На этом устройстве оно помнит адрес подключённого аккаунта, но не ваше имя и не фотографию. Если отключить Google Диск, оно забудет адрес. Копии останутся на вашем Google Диске, и разрешение приложения тоже. Его можно отозвать на странице myaccount.google.com/permissions; после этого Google может удалить копии.</string>
     <string name="privacy_files_title">Экспорт и файлы с копиями</string>
     <string name="privacy_files_text">CSV-файл или файл с копией попадает только туда, куда вы его отправите или сохраните. Эти файлы не зашифрованы, храните их в надёжном месте.</string>
     <string name="privacy_rates_title">Курсы валют</string>
@@ -684,5 +631,5 @@
     <string name="privacy_nothing_title">Больше ничего</string>
     <string name="privacy_nothing_text">Нет рекламы, слежки и автоматических отчётов о сбоях. Ваши данные не продаются и не передаются.</string>
     <string name="privacy_delete_title">Удаление данных</string>
-    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет данные с этого устройства и, по вашему выбору, копии на Google Диске. Удаление приложения стирает всё, что оно хранит на этом устройстве. Копии на Google Диске и сохранённые вами файлы не удаляются.</string>
+    <string name="privacy_delete_text">«Удалить все мои данные» в настройках удаляет всё, что приложение хранит на этом устройстве. По вашему выбору оно удалит и копии на Google Диске и вернёт своё разрешение. Удаление приложения стирает всё, что оно хранит на этом устройстве. Копии на Google Диске и сохранённые вами файлы не удаляются.</string>
 </resources>

@@ -21,7 +21,7 @@ interface BudgetDao {
     @Query("DELETE FROM budgets WHERE userId = :userId AND categoryId = :categoryId")
     suspend fun deleteBudgetsForCategory(userId: String, categoryId: String)
 
-    /** Before moving budgets: where both accounts have one for a category, the one moved to keeps its own. */
+    /** Before moving budgets: where both owners have one for a category, the one moved to keeps its own. */
     @Query("""
         DELETE FROM budgets WHERE userId IN (:fromUserIds)
         AND categoryId IN (SELECT categoryId FROM budgets WHERE userId = :toUserId)

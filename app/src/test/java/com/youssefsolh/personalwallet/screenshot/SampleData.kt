@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
 import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsRow
+import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
@@ -27,7 +28,6 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
@@ -77,12 +77,6 @@ object SampleData {
         lastRateUpdate = NOW - 60_000L
     )
 
-    val user = User(
-        id = "user-1",
-        email = "alex@example.com",
-        displayName = "Alex Morgan"
-    )
-
     val wallets = listOf(
         wallet("w1", "Everyday account", "2450.75"),
         wallet("w2", "Savings", "12800.00"),
@@ -94,7 +88,6 @@ object SampleData {
         wallets = wallets,
         totalBalance = TotalBalance(BigDecimal("16031.62")),
         isLoading = false,
-        currentUser = user,
         defaultCurrency = usd
     )
 
@@ -102,7 +95,6 @@ object SampleData {
         wallets = emptyList(),
         totalBalance = TotalBalance(BigDecimal.ZERO),
         isLoading = false,
-        currentUser = user.copy(displayName = null, isGuest = true),
         defaultCurrency = usd
     )
 
@@ -439,14 +431,19 @@ object SampleData {
     val settings = SettingsUiState(
         lastBackupTimestamp = NOW,
         defaultCurrency = "USD",
-        isGuest = false,
-        accountEmail = user.email,
         versionName = "1.0",
         versionCode = 1
     )
 
+    val backupNotConnected = BackupUiState()
+
+    val backupNotConnectedAnyMore = BackupUiState(
+        autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY, lastFailed = true),
+        otherAccounts = listOf(OtherAccount("someone-else", walletCount = 3, lastChange = NOW - 400 * DAY))
+    )
+
     val backup = BackupUiState(
-        isGuest = false,
+        driveAccount = "alex@example.com",
         lastBackup = NOW,
         undoableRestore = NOW - DAY,
         autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY),
