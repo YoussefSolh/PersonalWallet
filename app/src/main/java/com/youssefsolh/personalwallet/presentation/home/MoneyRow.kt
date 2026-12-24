@@ -66,8 +66,8 @@ fun MoneyRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
                 .clearAndSetSemantics { },
             verticalAlignment = if (isLarge) Alignment.Top else Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)

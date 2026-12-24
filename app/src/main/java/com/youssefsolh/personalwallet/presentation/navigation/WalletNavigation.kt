@@ -30,7 +30,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +60,7 @@ import com.youssefsolh.personalwallet.presentation.home.PlanningTab
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
+import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
@@ -236,7 +236,7 @@ fun WalletAppScaffold(
                             selected = tab == currentTab,
                             onClick = { onTabSelected(tab) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes)) }
+                            label = { FixedPlaceLabel(stringResource(tab.labelRes)) }
                         )
                     }
                 }
@@ -272,7 +272,7 @@ private fun TabRail(currentTab: TopLevelTab?, onTabSelected: (TopLevelTab) -> Un
                     selected = tab == currentTab,
                     onClick = { onTabSelected(tab) },
                     icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { Text(stringResource(tab.labelRes)) }
+                    label = { FixedPlaceLabel(stringResource(tab.labelRes)) }
                 )
             }
         }
