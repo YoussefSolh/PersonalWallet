@@ -57,6 +57,7 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 > Thank you very much for your help.
 >
 > Kind regards
+>
 > [your name]
 
 **Message B: do backups in the user's own Google Drive have to be declared?**
@@ -87,6 +88,7 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 > Thank you very much for your help.
 >
 > Kind regards
+>
 > [your name]
 
 ## 2. The developer account
@@ -280,6 +282,8 @@ For Spain, add `es-ES` once somebody from Spain has read the text.
 - [ ] The [automatic report](https://support.google.com/googleplay/android-developer/answer/9844487) shows no crash and
       nothing new under accessibility.
 - [ ] *App content > Needs attention* is empty. The table in section 4 still fits.
+- [ ] [*Managed publishing*](https://support.google.com/googleplay/android-developer/answer/9859751) is on. An approved version
+      then waits until you have time to watch it go out.
 - [ ] Release to 5, 20, 50 and 100 percent over a week. The very first release
       [cannot go out in steps](https://support.google.com/googleplay/android-developer/answer/6346149).
 
@@ -308,7 +312,7 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | Photos of receipts are encrypted on the phone | the files next to the database, not only the database |
 | Exports are not encrypted; backups only with a password | the texts on the screens say the same |
 | The crash note holds the version of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
-| The widget shows no amount while the app lock is on | |
+| The widget shows no amount while the app lock is on | `BalanceWidgetState.Locked` |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |
 | No advertising ID | No `com.google.android.gms.permission.AD_ID` in the finished manifest |
 | Data stays out of Android's own backup | `allowBackup="false"` and the rules for the transfer to a new phone |

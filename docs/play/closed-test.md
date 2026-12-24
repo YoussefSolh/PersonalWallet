@@ -67,6 +67,7 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
 > afterwards. You can use real or invented numbers. What you enter stays yours when the app comes out.
 >
 > Thank you very much
+>
 > [your name]
 
 ### العربية
@@ -99,6 +100,7 @@ Checked against Google's pages on 24 December 2026. In the texts below, replace 
 > خيالك. وما تسجّله يبقى لك عند صدور التطبيق.
 >
 > شكرًا جزيلًا لك
+>
 > [اسمك]
 
 </div>
