@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupLockControl
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.waitFor
+import com.youssefsolh.personalwallet.waitForKeyboard
 import com.youssefsolh.personalwallet.waitUntilGone
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -66,6 +67,11 @@ class BackupPasswordOnAndroidTest {
 
     private fun text(@StringRes id: Int) = hasText(rule.activity.getString(id))
     private fun waitFor(matcher: SemanticsMatcher) = rule.waitFor(matcher, TIMEOUT_MS)
+    private fun type(field: Int, text: String) {
+        fields[field].performTextInput(text)
+        waitForKeyboard(rule.activity)
+    }
+
     private fun tap(@StringRes id: Int) = rule.onNode(text(id) and hasClickAction()).performScrollTo().performClick()
 
     @Test
@@ -74,8 +80,8 @@ class BackupPasswordOnAndroidTest {
         rule.setContent { PersonalWalletTheme { BackupLockScreen(onNavigateBack = {}, viewModel = viewModel) } }
         waitFor(hasSetTextAction())
         assertThat(isSecure).isTrue()
-        fields[0].performTextInput(PASSWORD)
-        fields[1].performTextInput(PASSWORD)
+        type(field = 0, PASSWORD)
+        type(field = 1, PASSWORD)
         tap(R.string.backup_password_turn_on)
         // On a small screen this message covers a button for a moment
         waitFor(text(R.string.backup_password_turned_on))
@@ -83,7 +89,7 @@ class BackupPasswordOnAndroidTest {
         rule.onNode(text(R.string.backup_password_on_title)).assertExists()
         assertThat(isLocked).isTrue()
 
-        fields[0].performTextInput("another password")
+        type(field = 0, "another password")
         tap(R.string.backup_password_try_action)
         waitFor(text(R.string.backup_password_wrong))
         fields[0].performTextReplacement(PASSWORD)
@@ -117,7 +123,7 @@ class BackupPasswordOnAndroidTest {
         }
         waitFor(hasSetTextAction() and isFocused())
         assertThat(isSecure).isTrue()
-        fields[0].performTextInput(PASSWORD)
+        type(field = 0, PASSWORD)
         rule.onNode(text(R.string.backup_unlock_action) and hasClickAction()).performClick()
         rule.waitUntilGone(isDialog(), TIMEOUT_MS)
         assertThat(answers).containsExactly(PASSWORD to true)
