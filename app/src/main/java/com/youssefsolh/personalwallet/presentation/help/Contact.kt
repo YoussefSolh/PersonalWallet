@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
@@ -51,7 +52,7 @@ object Contact {
     fun mail(context: Context, address: String, message: Message): Boolean {
         val uri = "mailto:${Uri.encode(address, "@")}?subject=${Uri.encode(message.subject)}&body=${Uri.encode(message.text)}"
         return context.open(
-            Intent(Intent.ACTION_SENDTO, Uri.parse(uri))
+            Intent(Intent.ACTION_SENDTO, uri.toUri())
                 // Some mail apps read the address line, others these
                 .putExtra(Intent.EXTRA_SUBJECT, message.subject)
                 .putExtra(Intent.EXTRA_TEXT, message.text)
@@ -90,7 +91,7 @@ fun rememberPage(page: String): (() -> Unit)? {
 
 /** Shows a page of the internet, or does nothing on a phone without a browser. */
 fun Context.openPage(address: String) {
-    open(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+    open(Intent(Intent.ACTION_VIEW, address.toUri()))
 }
 
 private fun Context.open(intent: Intent): Boolean = try {
