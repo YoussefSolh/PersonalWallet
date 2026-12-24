@@ -121,6 +121,21 @@ class RecentlyDeletedUseCaseTest {
     }
 
     @Test
+    fun `a transfer comes back without its fee when the wallet that paid it is gone`() = runBlocking {
+        add(transfer("moved", "20.00", from = "bank", to = "cash"), fee = "1.50")
+        delete("moved")
+        DeleteWalletUseCase(room.wallets, room.transactions, room.runner)("bank").getOrThrow()
+        assertThat(page().entries.single().fee).isNull()
+        assertThat(page().lostIds).hasSize(1)
+
+        assertThat(putBack("moved")).isEqualTo(0)
+        // It would be spending in the reports, and in no wallet
+        assertThat(existing()).containsExactly("moved")
+        assertThat(page().lostIds).hasSize(1)
+        room.assertBalances("cash" to "120.00")
+    }
+
+    @Test
     fun `an amount does not come back in another currency`() = runBlocking {
         room.addWallet("trip", "0.00", currency = "EUR")
         room.addWallet("spare", "0.00")

@@ -88,17 +88,16 @@ class RecentlyDeletedUseCase @Inject constructor(
      */
     suspend fun putBack(ids: Set<String>): Result<Int> = resultOf {
         transactionRunner.runInTransaction {
-            val deleted = findDeleted()
             val wallets = walletRepository.getAllWallets().first()
-            val (possible, lost) = deleted.filter { it.id in ids }.partition { it.belongsInto(wallets) }
+            val (possible, lost) = findDeleted().partition { it.belongsInto(wallets) }
             // A debt before what settled it, and a transfer before its fee
-            val inOrder = possible.sortedBy { if (it.isDebt) 0 else if (it.isTransferFee) 2 else 1 }
-            lost.size + inOrder.count { !putBack(it, deleted) }
+            val inOrder = possible.filter { it.id in ids }.sortedBy { if (it.isDebt) 0 else if (it.isTransferFee) 2 else 1 }
+            lost.count { it.id in ids } + inOrder.count { !putBack(it, possible) }
         }
     }
 
-    /** Returns false if it has to stay. */
-    private suspend fun putBack(transaction: Transaction, deleted: List<Transaction>): Boolean {
+    /** Returns false if it has to stay. Its fee comes with it if it is among the [possible] ones. */
+    private suspend fun putBack(transaction: Transaction, possible: List<Transaction>): Boolean {
         val settledDebtId = transaction.relatedTransactionId.takeIf { transaction.categoryId == SystemCategories.SETTLEMENT }
         if (settledDebtId != null) {
             val debt = transactionRepository.getTransactionById(settledDebtId)
@@ -108,7 +107,7 @@ class RecentlyDeletedUseCase @Inject constructor(
             DeletedTransaction(
                 transaction = if (transaction.isTransferFee) asFee(transaction) else transaction,
                 reopenedDebtId = settledDebtId,
-                fee = deleted.firstOrNull { it.wentWith(transaction) }
+                fee = possible.firstOrNull { it.wentWith(transaction) }
             )
         ).getOrThrow()
         return true
