@@ -40,9 +40,12 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.di.DatabaseModule
 import com.youssefsolh.personalwallet.di.PreferencesModule
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
@@ -205,6 +208,16 @@ class MainActivityTest {
             app.dataStore.edit { it[lastImport] = "{}" }
         }
         start(launcherIcon)
+        deleteAllData()
+
+        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
+        tap(R.string.first_start_begin)
+        waitFor(firstWallet)
+    }
+
+    /** By way of the settings, until the first screen is there. */
+    private fun deleteAllData() {
         tap(R.string.nav_settings)
         waitFor(settings)
         rule.onNode(hasText(name(R.string.settings_delete_data)) and hasClickAction()).performScrollTo().performClick()
@@ -213,12 +226,53 @@ class MainActivityTest {
         waitFor(field)
         rule.onNode(field).performTextInput(word)
         tap(R.string.delete_data_confirm)
-
         waitFor(firstScreen)
-        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
-        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
-        tap(R.string.first_start_begin)
-        waitFor(firstWallet)
+    }
+
+    /** Each file that the app has on the phone, and whether this [word] is somewhere in it. */
+    private fun filesWith(word: String): Map<String, Boolean> = listOf(app.dataDir, app.getExternalFilesDir(null)!!)
+        .flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).path to it } }
+        .associate { (path, file) -> path to (word in String(file.readBytes(), Charsets.ISO_8859_1)) }
+
+    @Test
+    fun `after deleting all data nothing of it is left in any file`() {
+        val word = "Zanzibar"
+        val someTime = System.currentTimeMillis()
+        runBlocking {
+            for (owner in listOf("someone", "someone else")) {
+                database.walletDao().insertWallet(Wallet(id = "w $owner", name = word, balance = BigDecimal.TEN).toEntity(owner))
+                database.personDebtDao().insertDebt(PersonDebt("d $owner", word, DebtDirection.LENT, BigDecimal.ONE, "USD", date = 1).toEntity(owner))
+            }
+            database.attachmentDao().insert(PhotoStore(app).put(word.toByteArray(), recordId = "t").toEntity("someone"))
+            app.dataStore.edit { it[stringPreferencesKey("last_import_someone")] = word }
+        }
+        val databases = app.getDatabasePath("wallet_database").parentFile!!
+        val copies = listOf(
+            File(app.cacheDir, "exports/transactions.csv"),
+            File(databases, "wallet_database.unreadable-$someTime"),
+            File(databases, "wallet_database.unreadable-$someTime-journal"),
+            File(databases, "wallet_database.empty-$someTime"),
+            File(app.noBackupFilesDir, "database_key.unreadable-$someTime"),
+            File(app.noBackupFilesDir, "encrypted_db_prefs.unreadable-$someTime.xml"),
+            File(app.noBackupFilesDir, "crash/$someTime.txt"),
+            // A photo that belongs to a database that was set aside
+            File(app.noBackupFilesDir, "photos/${"a".repeat(32)}.photo")
+        )
+        for (file in copies) {
+            file.parentFile!!.mkdirs()
+            file.writeText(word)
+        }
+        start(launcherIcon)
+        waitFor(home)
+        // In all of them, and in the database itself. The photo of the record is encrypted
+        assertThat(filesWith(word).values.count { it }).isEqualTo(copies.size + 1)
+
+        deleteAllData()
+
+        val left = filesWith(word)
+        com.google.common.truth.Truth.assertWithMessage(left.keys.toString()).that(left.filterValues { it }.keys).isEmpty()
+        assertThat(left.keys.filterNot { it.startsWith("databases/wallet_database") }).isEqualTo(emptyList<String>())
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().values.map { it.toString() }).doesNotContain(word)
     }
 
     @Test
