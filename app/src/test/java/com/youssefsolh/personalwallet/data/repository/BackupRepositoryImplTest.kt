@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveFiles
 import com.youssefsolh.personalwallet.data.remote.drive.GoogleAuthorization
@@ -167,6 +168,7 @@ class BackupRepositoryImplTest {
         every { userPreferences.driveAccount } returns driveAccount
         coEvery { google.authorize(EMAIL) } returns GoogleAuthorization.Answer.Granted(TOKEN)
         every { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
+        coEvery { currencyDao.getCurrencyByCode(any()) } returns Currency("USD", "US Dollar", "$", isDefault = true).toEntity()
         every { budgetDao.getBudgets(any()) } returns flowOf(emptyList())
         every { recurringTransactionDao.getAll(any()) } returns flowOf(emptyList())
         every { personDebtDao.getDebts(any()) } returns flowOf(emptyList())

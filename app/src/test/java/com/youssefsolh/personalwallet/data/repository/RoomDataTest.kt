@@ -536,6 +536,27 @@ class RoomDataTest {
     }
 
     @Test
+    fun `a restore brings the rate of a currency that had none here`() = runBlocking {
+        currencies.insertCurrency(Currency("LBP", "Lebanese Pound", "LL", exchangeRateToDefault = BigDecimal.ZERO))
+        val copy = copyWith("Pounds").copy(
+            currencies = listOf(
+                Currency("EUR", "Euro", "€", isDefault = true),
+                Currency("USD", "US Dollar", "$", exchangeRateToDefault = BigDecimal("1.25")),
+                Currency("LBP", "Lebanese Pound", "L.L.", exchangeRateToDefault = BigDecimal("100000"), isManualRate = true)
+            )
+        )
+
+        backups.restoreBackup(copy).getOrThrow()
+
+        val pound = currencies.getCurrencyByCode("LBP")!!
+        assertThat(pound.exchangeRateToDefault).isEquivalentAccordingToCompareTo(BigDecimal("80000"))
+        assertThat(pound.isManualRate).isTrue()
+        assertThat(pound.symbol).isEqualTo("LL")
+        // The euro has a rate here, which stays
+        assertThat(currencies.getCurrencyByCode("EUR")!!.exchangeRateToDefault).isEqualTo(BigDecimal("0.9"))
+    }
+
+    @Test
     fun `into an app with other currencies it brings its own without a rate`() = runBlocking {
         runner.runInTransaction { userData.deleteEverything() }
         currencies.insertCurrency(Currency(code = "KWD", name = "Kuwaiti Dinar", symbol = "KD", isDefault = true, decimals = 3))

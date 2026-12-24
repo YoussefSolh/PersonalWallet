@@ -266,10 +266,10 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     /**
-     * Currencies are per device. A restore adds the ones this device lacks and never
-     * changes a local rate. Rates in the backup are relative to the backup's default
-     * currency, so they are re-based on this device's default through a currency that
-     * both have: the device's default if possible, any other if not.
+     * Currencies are per device. A restore adds the ones this device lacks, and a rate where it has
+     * none. It never changes a local rate. Rates in the backup are relative to the backup's default
+     * currency, so they are re-based on this device's default through a currency that both have:
+     * the device's default if possible, any other if not.
      */
     private suspend fun addMissingCurrencies(backup: BackupData) {
         val backupCurrencies = backup.currencies.ifEmpty { currenciesOfWallets(backup) }
@@ -285,7 +285,8 @@ class BackupRepositoryImpl @Inject constructor(
             }
 
         backupCurrencies.forEach { currency ->
-            if (currencyDao.getCurrencyByCode(currency.code) != null) return@forEach
+            val local = currencyDao.getCurrencyByCode(currency.code)?.toDomain()
+            if (local?.hasRate == true) return@forEach
             val rate = if (shared == null) {
                 // Counted from a currency this app has no rate for, so there is none for this one either
                 BigDecimal.ZERO
@@ -293,16 +294,15 @@ class BackupRepositoryImpl @Inject constructor(
                 val (localRate, backupRate) = shared
                 currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
             }
-            currencyDao.insertCurrency(
-                currency.copy(
-                    exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
-                    isDefault = false,
-                    isSystemCurrency = false,
-                    // Without a rate the next update from the internet may bring one
-                    isManualRate = currency.isManualRate && rate.signum() > 0,
-                    lastRateUpdate = null
-                ).toEntity()
-            )
+            val restored = (local ?: currency).copy(
+                exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
+                isDefault = false,
+                isSystemCurrency = false,
+                // Without a rate the next update from the internet may bring one
+                isManualRate = currency.isManualRate && rate.signum() > 0,
+                lastRateUpdate = null
+            ).toEntity()
+            if (local == null) currencyDao.insertCurrency(restored) else currencyDao.updateCurrency(restored)
         }
     }
 
