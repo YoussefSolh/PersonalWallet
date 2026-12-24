@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*walk*
+--tests
+*AppLanguageTest*
+--tests
+*ChartScaleTest*
+--tests
+*NamesInTextsTest*
+--tests
+*HelpTextsTest*
+--tests
+*ContactTest*
+--continue
