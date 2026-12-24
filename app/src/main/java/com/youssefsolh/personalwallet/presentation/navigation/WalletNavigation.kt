@@ -38,6 +38,8 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
+import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -261,9 +263,12 @@ private fun WalletNavHost(
                 onNavigateToReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
+                onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
                 onDataDeleted = navController::showFirstStart
             )
         }
+
+        importScreens(navController)
 
         composable<BackupRoute> { entry ->
             BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })

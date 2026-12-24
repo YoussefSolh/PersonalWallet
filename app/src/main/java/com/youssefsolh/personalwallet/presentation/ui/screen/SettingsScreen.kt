@@ -69,6 +69,7 @@ class SettingsActions(
     val onOpenRecurring: () -> Unit = {},
     val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
+    val onOpenImport: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
     val onThemeSelected: (ThemeMode) -> Unit = {},
     val onLanguageSelected: (AppLanguage?) -> Unit = {},
@@ -88,6 +89,7 @@ fun SettingsScreen(
     onNavigateToRecurring: () -> Unit,
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
+    onNavigateToImport: () -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onDataDeleted: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
@@ -122,6 +124,7 @@ fun SettingsScreen(
             onOpenRecurring = onNavigateToRecurring,
             onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
+            onOpenImport = onNavigateToImport,
             onOpenPrivacy = onNavigateToPrivacy,
             onThemeSelected = viewModel::setThemeMode,
             onLanguageSelected = { AppLanguage.choose(context, it) },
@@ -244,6 +247,11 @@ fun SettingsContent(
                     else -> stringResource(R.string.settings_backup_none)
                 },
                 onClick = actions.onOpenBackup
+            )
+            SettingsRow(
+                title = stringResource(R.string.settings_import),
+                subtitle = stringResource(R.string.settings_import_hint),
+                onClick = actions.onOpenImport
             )
             SettingsRow(
                 title = stringResource(R.string.settings_delete_data),

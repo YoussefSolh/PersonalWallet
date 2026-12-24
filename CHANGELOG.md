@@ -7,6 +7,8 @@ What each version means for the people who use the app. The form follows
 
 ### Added
 
+- Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
+  files of ten other apps, and shows everything before it is added. The last import can be undone.
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.

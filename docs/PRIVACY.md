@@ -19,8 +19,10 @@ explains what the app does with your data.
   for your name, your photo or anything else about you.
 - **App settings**: theme, language, app lock on or off, automatic backup choices, daily
   exchange rates on or off, when rates, backups and restores last happened, and a random id
-  for this installation. At the first start the app looks at the country of your SIM card, or
-  of your device's language, to suggest a currency. It does not keep it.
+  for this installation. After an import from a file: when it was, from which app, how many
+  transactions it had, and which wallets, categories and currencies came with it, so that you
+  can undo it. At the first start the app looks at the country of your SIM card, or of your
+  device's language, to suggest a currency. It does not keep it.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened.
@@ -53,6 +55,11 @@ explains what the app does with your data.
 
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.
+
+## Imports
+
+When you import transactions from a file, the app reads the file you choose, on your device. It
+keeps the transactions you add, but no copy of the file, and sends nothing of it anywhere.
 
 ## Exports and backup files
 

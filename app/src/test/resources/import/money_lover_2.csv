@@ -1,0 +1,9 @@
+﻿Id,Date,Category,Subcategory,Amount,Currency,Wallet,Note,With,Event,Exclude from report,Members
+1,12/09/2026,Shopping,Clothing,-240.00,SAR,City Bank,Rain jacket,,,,
+2,09/09/2026,Transfer,,-300.00,SAR,City Bank,Send to Pocket,,,✅,
+3,09/09/2026,Transfer,,300.00,SAR,Pocket,Received from City Bank,,,✅,
+4,01/09/2026,Transfer,,-15,SAR,City Bank,Send to Pocket,,,✅,
+5,02/09/2026,Transfer,,15,SAR,Pocket,Received from City Bank,,,✅,
+6,25/08/2026,Transfer,,50,SAR,Pocket,,,,✅,
+7,18/06/2026,Balance adjustment,,-40,SAR,Pocket,Adjust Balance,,,,
+8,15/06/2026,Salary,,5000,SAR,City Bank,June salary,,,,
