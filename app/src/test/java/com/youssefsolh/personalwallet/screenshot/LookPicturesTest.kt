@@ -41,8 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.splashscreen.R.drawable as SplashDrawables
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
@@ -74,6 +72,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.util.Locale
+import androidx.core.splashscreen.R.drawable as SplashDrawables
 
 /** The app's look as a whole: its parts next to each other, and what the system draws of it. */
 class LookPicturesTest : ScreenPictures() {
@@ -84,7 +83,7 @@ class LookPicturesTest : ScreenPictures() {
     @Test
     @Config(qualifiers = "+h420dp")
     fun mark() {
-        captureRoboImage(filePath = "$FOLDER/look_mark.png", roborazziOptions = EXACT) {
+        drawAtRest("$FOLDER/look_mark.png") {
             Column(
                 modifier = Modifier.fillMaxSize().background(Color(0xFFE3E5E9)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
@@ -122,7 +121,7 @@ class LookPicturesTest : ScreenPictures() {
     /** What Android draws before the app runs. Before Android 12 this very picture, from then on one like it. */
     @Test
     fun startScreen() {
-        captureRoboImage(filePath = "$FOLDER/look_start_screen.png", roborazziOptions = EXACT) {
+        drawAtRest("$FOLDER/look_start_screen.png") {
             AndroidView(
                 factory = { context ->
                     val themed = ContextThemeWrapper(context, R.style.Theme_PersonalWallet_Start)
@@ -157,7 +156,7 @@ class LookPicturesTest : ScreenPictures() {
     }
 
     private fun captureWidget(name: String) {
-        captureRoboImage(filePath = "$FOLDER/$name.png", roborazziOptions = EXACT) {
+        drawAtRest("$FOLDER/$name.png") {
             Column {
                 Wallpaper(Color(0xFFF4EFE6)) {
                     for (state in listOf(balance, longBalance, BalanceWidgetState.Locked)) {
@@ -184,7 +183,7 @@ class LookPicturesTest : ScreenPictures() {
     @Test
     @Config(qualifiers = "+h420dp")
     fun widgetWallpaperColors() {
-        captureRoboImage(filePath = "$FOLDER/widget_wallpaper.png", roborazziOptions = EXACT) {
+        drawAtRest("$FOLDER/widget_wallpaper.png") {
             Wallpaper(Color(0xFF7A8FA6)) {
                 Widget(balance, DpSize(230.dp, 72.dp)) { paint(fromWallpaper = true) }
                 Widget(BalanceWidgetState.Locked, DpSize(230.dp, 72.dp)) { paint(fromWallpaper = true) }
@@ -259,7 +258,7 @@ class LookPicturesTest : ScreenPictures() {
     @Test
     fun wallpaperColors() {
         for ((suffix, mode) in listOf("light" to ThemeMode.LIGHT, "dark" to ThemeMode.DARK)) {
-            captureRoboImage(filePath = "$FOLDER/look_wallpaper_$suffix.png", roborazziOptions = EXACT) {
+            drawAtRest("$FOLDER/look_wallpaper_$suffix.png") {
                 PersonalWalletTheme(themeMode = mode, dynamicColor = true) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Home() }
                 }

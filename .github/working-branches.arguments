@@ -1,0 +1,12 @@
+testDebugUnitTest
+--tests
+*LeftTourTest*
+--tests
+*EntryFormTest*
+--tests
+*LeavingFormsTest*
+--tests
+*FormPageTest*
+--tests
+*UnsavedChangesTest*
+--continue

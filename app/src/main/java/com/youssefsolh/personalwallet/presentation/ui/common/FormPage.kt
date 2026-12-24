@@ -77,13 +77,14 @@ fun FormPage(
         problems.onTryToSave()
         button.onClick()
     }
+    val leave = stayWhileSaving(button.isBusy, onNavigateBack)
     val hasForm = loadError == null && !isLoading && insteadOfForm == null
     val isLow = isWindowLow()
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = title, maxLines = if (isLow) 1 else 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onNavigateBack) },
+                navigationIcon = { BackButton(leave) },
                 actions = {
                     actions()
                     if (hasForm && isLow) {
