@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -59,6 +60,9 @@ class MainActivity : AppCompatActivity() {
     private val startupViewModel: StartupViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The app has no deep links, so every start is one from the launcher icon. Whatever else came
+        // with the request is dropped here, before the navigation or a view model can look at it
+        intent = Intent.makeMainActivity(componentName)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
