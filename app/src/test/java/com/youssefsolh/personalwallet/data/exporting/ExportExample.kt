@@ -43,6 +43,7 @@ import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import io.mockk.coEvery
@@ -176,7 +177,7 @@ class ExportExample(context: Application, private val time: FixedTime) {
         EditWalletUseCase(wallets, transactions, add, runner)("cash", "Cash", BigDecimal("12.34"), "USD").getOrThrow()
         EditWalletUseCase(wallets, transactions, add, runner)("osaka", "大阪 Trip", BigDecimal("50000"), "JPY").getOrThrow()
 
-        val people = PersonDebtUseCase(debts, transactions, wallets, add, delete, runner)
+        val people = PersonDebtUseCase(debts, transactions, wallets, add, delete, UndoDeleteTransactionUseCase(transactions, balances, runner), runner)
         people.add(
             PersonDebt("d1", "Sam", DebtDirection.LENT, BigDecimal("50"), "EUR", "Concert, \"front row\"", time.at("2026-02-01T20:00"), time.at("2027-02-01")),
             walletId = "bank"
