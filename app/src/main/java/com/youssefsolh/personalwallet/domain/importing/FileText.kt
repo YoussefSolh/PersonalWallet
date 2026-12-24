@@ -40,8 +40,14 @@ object FileText {
             bytes.startsWith(0xD0, 0xCF, 0x11, 0xE0) -> throw ImportException(ImportFailure.SPREADSHEET)
             bytes.startsWith(0x50, 0x4B, 0x03, 0x04) -> {
                 val names = String(bytes, 0, minOf(bytes.size, SAMPLE), Charsets.ISO_8859_1)
-                val isSpreadsheet = SPREADSHEET_NAMES.any { it in names }
-                throw ImportException(if (isSpreadsheet) ImportFailure.SPREADSHEET else ImportFailure.NOT_A_TABLE)
+                throw ImportException(
+                    when {
+                        SPREADSHEET_NAMES.any { it in names } -> ImportFailure.SPREADSHEET
+                        // One that holds photos as well
+                        "backup.json" in names -> ImportFailure.OWN_BACKUP
+                        else -> ImportFailure.NOT_A_TABLE
+                    }
+                )
             }
             bytes.startsWith(0x25, 0x50, 0x44, 0x46) -> throw ImportException(ImportFailure.PDF)
         }

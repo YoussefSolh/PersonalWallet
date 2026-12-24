@@ -55,6 +55,24 @@ fine, but it should be made on purpose.
 - **Exported tables** have English headers and ISO dates in every language, so that other
   programs can read them.
 
+## Imports
+
+- **Nothing is added before the user has seen it**: how many transactions, which wallets and
+  categories are new, and every balance afterwards. Then all of it is added, or nothing.
+- **A wallet the user has keeps its balance.** It is taken to be right, so the wallet must have
+  started with another one. The user can say that the transactions are missing in it. When the
+  file has the bank's balance and the transactions lead there, the app suggests that by itself.
+- **What the app seems to have already is left out**, and so is what is dated after today. A
+  switch adds it anyway.
+- **What the app can't be sure of, it asks**: which wallet a nameless file is about, whether
+  03/04 is in March or in April, whether 1,500 is a lot or a little.
+- **A category of another app becomes a built-in one only if it means the same thing.** A
+  narrower one, "Taxi" for example, stays a category of its own.
+- **Half a transfer changes the balance** and is neither income nor spending, when the other
+  half is not in the file.
+- **Undoing an import removes its transactions for good**, those the user has changed as well.
+  What came with them goes too, unless something else uses it by now.
+
 ## App
 
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,

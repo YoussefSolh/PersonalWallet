@@ -149,7 +149,7 @@ internal class WrittenDate(
 /** The time in "10:30", "2:30:15 PM" or "T10:30:00+01:00". */
 internal class TimeOfDay(val second: Int, val offset: Int?) {
     companion object {
-        private val CLOCK = Regex("(\\d{1,2})[:.h](\\d{2})(?:[:.](\\d{2})(?:[.,]\\d{1,9})?)?")
+        private val CLOCK = Regex("(\\d{1,2})[.:h](\\d{2})(?:[.:](\\d{2})(?:[.,]\\d{1,9})?)?")
         private val OFFSET = Regex("([+-])(\\d{1,2}):?(\\d{2})?$")
         private val AM = setOf("am", "a", "ص", "صباحا", "上午", "पूर्वाह्न", "পূর্বাহ্ন", "পূর্বাহ্ণ", "дп").map { it.fold() }.toSet()
         private val PM = setOf("pm", "p", "م", "مساء", "下午", "晚上", "अपराह्न", "অপরাহ্ন", "অপরাহ্ণ", "пп").map { it.fold() }.toSet()

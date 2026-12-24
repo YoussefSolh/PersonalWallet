@@ -149,20 +149,21 @@ internal fun EntryRow(entry: FileEntry, currencies: List<Currency>, modifier: Mo
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Text(
-            text = if (entry.kind == EntryKind.TRANSFER) {
-                listOfNotNull(formatMoney(entry.amount, unit), received).joinToString(" → ")
-            } else {
-                MoneyFormatter.formatSigned(entry.amount, unit, incoming = isIn)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = when {
-                entry.kind == EntryKind.TRANSFER -> MaterialTheme.moneyColors.transfer
-                isIn -> MaterialTheme.moneyColors.income
-                else -> MaterialTheme.moneyColors.expense
-            }
-        )
+        val color = when {
+            entry.kind == EntryKind.TRANSFER -> MaterialTheme.moneyColors.transfer
+            isIn -> MaterialTheme.moneyColors.income
+            else -> MaterialTheme.moneyColors.expense
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = if (entry.kind == EntryKind.TRANSFER) formatMoney(entry.amount, unit) else MoneyFormatter.formatSigned(entry.amount, unit, isIn),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = color
+            )
+            // What arrived in another currency
+            if (received != null) Text(text = received, style = MaterialTheme.typography.bodyMedium, color = color)
+        }
     }
 }
 

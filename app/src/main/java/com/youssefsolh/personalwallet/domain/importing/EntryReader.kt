@@ -244,9 +244,24 @@ class EntryReader(
         return if (amount.scale() in 0..places) amount else amount.setScale(amount.scale().coerceIn(0, places), RoundingMode.HALF_UP)
     }
 
-    /** In its own exports this app puts an apostrophe in front of text that a spreadsheet would calculate with. */
     private fun text(cells: List<String>, field: ImportField): String =
-        if (app == SourceApp.THIS_APP) cells[field].replace(FORMULA_GUARD, "$1") else cells[field]
+        if (app == SourceApp.THIS_APP) withoutGuards(cells[field]) else cells[field]
+
+    /**
+     * In its own exports this app puts an apostrophe in front of "=" and the like, where a
+     * spreadsheet would begin to calculate: at the start of a text and after what can end a cell.
+     */
+    private fun withoutGuards(text: String): String {
+        if ('\'' !in text) return text
+        return buildString(text.length) {
+            var isCellStart = true
+            text.forEachIndexed { index, char ->
+                val isGuard = isCellStart && char == '\'' && index + 1 < text.length && text[index + 1] in FORMULA_SIGNS
+                if (!isGuard) append(char)
+                isCellStart = isGuard || char in CELL_ENDS || (isCellStart && char.isWhitespace())
+            }
+        }
+    }
 
     private fun categoryOf(main: String, sub: String): FileCategory? = when {
         main.isEmpty() && sub.isEmpty() -> null
@@ -303,8 +318,10 @@ class EntryReader(
                 if (row.role == Role.TRANSFER) {
                     completeTransfer(row, other, cells)
                 } else {
-                    val levels = CATEGORY_WITH_SUB.matchEntire(other)
-                    row.category = if (levels == null) categoryOf(other, "") else categoryOf(levels.groupValues[1], levels.groupValues[2])
+                    // "Transport (Bus)"
+                    val sub = other.lastIndexOf(" (").takeIf { it > 0 && other.endsWith(")") }
+                    row.category =
+                        if (sub == null) categoryOf(other, "") else categoryOf(other.substring(0, sub), other.substring(sub + 2, other.length - 1))
                 }
             }
 
@@ -324,10 +341,9 @@ class EntryReader(
             }
 
             SourceApp.MY_EXPENSES -> {
-                val transfer = IN_BRACKETS.matchEntire(main)
-                if (transfer != null) {
+                if (main.startsWith("[") && main.endsWith("]")) {
                     row.role = Role.TRANSFER
-                    row.otherWallet = transfer.groupValues[1].name()
+                    row.otherWallet = main.removeSurrounding("[", "]").name()
                 } else if (" > " in main) {
                     row.category = categoryOf(main.substringBefore(" > "), main.substringAfter(" > "))
                 }
@@ -471,19 +487,33 @@ class EntryReader(
 
     private fun String.name(): String = oneLine().cutTo(Limits.NAME_LENGTH)
 
-    private fun String.oneLine(): String = if (any { it == '\n' || it == '\r' || it == '\t' }) replace(LINE_BREAKS, " ").trim() else this
+    /** Line breaks and tabs become a space, together with the spaces around them. */
+    private fun String.oneLine(): String {
+        if (none { it in BREAKS }) return this
+        val line = StringBuilder(length)
+        var start = 0
+        while (start < length) {
+            var end = start
+            while (end < length && this[end].isWhitespace()) end++
+            if ((start until end).any { this[it] in BREAKS }) line.append(' ') else line.append(this, start, end)
+            if (end < length) line.append(this[end])
+            start = end + 1
+        }
+        return line.toString().trim()
+    }
 
     private companion object {
         const val MAX_UNREADABLE = 200
         const val MAX_UNKNOWN_TYPES = 8
         const val MAX_ROW_TEXT = 160
 
-        val LINE_BREAKS = Regex("\\s*[\\n\\r\\t]+\\s*")
-        val FORMULA_GUARD = Regex("(^|[;|,\\t\\r\\n]\\s*)'(?=[=+\\-@\uFF1D\uFF0B\uFF0D\uFF20])")
+        // Plain loops look for these. A pattern can take very long on a text that was made for it
+        const val BREAKS = "\n\r\t"
+        const val CELL_ENDS = ";|,\t\r\n"
+        const val FORMULA_SIGNS = "=+-@\uFF1D\uFF0B\uFF0D\uFF20"
+
         val MONEFY_CATEGORY = Regex("(To|From|Initial balance) '(.*)'")
         val CASHEW_ARROW = Regex("^(.+) [→←] (.+)$", RegexOption.MULTILINE)
-        val CATEGORY_WITH_SUB = Regex("(.+) \\((.+)\\)")
-        val IN_BRACKETS = Regex("\\[(.+)]")
 
         /** Categories of this app that stand for a changed balance, by the names they are exported with. */
         val OWN_ADJUSTMENTS = SystemCategories.all().filter { it.type != TransactionType.TRANSFER }.map { it.name }.toSet()

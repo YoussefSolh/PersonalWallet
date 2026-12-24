@@ -71,6 +71,7 @@ class FileTextTest {
         val zip = bytes(0x50, 0x4B, 0x03, 0x04)
         assertThat(failure(zip + "....[Content_Types].xml....".toByteArray())).isEqualTo(ImportFailure.SPREADSHEET)
         assertThat(failure(zip + "mimetypeapplication/vnd.oasis.opendocument.spreadsheet".toByteArray())).isEqualTo(ImportFailure.SPREADSHEET)
+        assertThat(failure(zip + "....backup.json{....photos/1.jpg".toByteArray())).isEqualTo(ImportFailure.OWN_BACKUP)
         assertThat(failure(zip + "holiday.jpg".toByteArray())).isEqualTo(ImportFailure.NOT_A_TABLE)
         assertThat(failure(bytes(0xD0, 0xCF, 0x11, 0xE0) + ByteArray(100))).isEqualTo(ImportFailure.SPREADSHEET)
         assertThat(failure("%PDF-1.7 ...".toByteArray())).isEqualTo(ImportFailure.PDF)

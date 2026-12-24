@@ -188,16 +188,14 @@ internal object ColumnNames {
     private fun foldAll(vararg languages: String): List<String> =
         languages.flatMap { it.split(", ") }.map { it.fold() }.distinct()
 
-    /** The name without what is in brackets behind it, as in "Amount (EUR)". */
-    fun fold(name: String): String = name.replace(inBrackets, " ").fold().ifEmpty { name.fold() }
+    /** The name without what is in brackets behind it, as in "Amount (EUR)". Nothing is left of a long text, which is no name. */
+    fun fold(name: String): String = if (name.length > MAX_LENGTH) "" else name.replace(inBrackets, " ").fold().ifEmpty { name.fold() }
 
     /**
      * How well a column name fits a field: the lower the better, and null when it does not. The
      * very words come first, longer names that contain one of them after those.
      */
     fun rank(field: ImportField, name: String): Int? {
-        // A text, not a name
-        if (name.length > MAX_LENGTH) return null
         val folded = fold(name)
         if (folded.isEmpty()) return null
         // "Category 1" and "Category 2" are a category and the one below it

@@ -141,7 +141,8 @@ private fun SummaryCard(plan: ImportPlan, source: String) {
                 R.string.import_count_income to plan.incomeCount,
                 R.string.import_count_expenses to plan.expenseCount,
                 R.string.import_count_transfers to plan.transferCount,
-                R.string.import_count_balances to plan.balanceCount
+                R.string.import_count_balances to plan.balanceCount,
+                R.string.import_left_out to plan.leftOutCount
             ).filter { it.second > 0 }.forEach { (label, count) ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).semantics(mergeDescendants = true) {}) {
                     Text(stringResource(label), modifier = Modifier.weight(1f))
