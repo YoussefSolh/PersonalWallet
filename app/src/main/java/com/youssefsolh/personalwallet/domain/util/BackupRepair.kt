@@ -41,7 +41,11 @@ fun BackupData.withCurrencyDecimals(): BackupData {
 fun BackupData.withOpeningBalances(): BackupData {
     if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_OPENING_BALANCES) return this
     val changes = transactions.filterNot { it.isDeleted }.changesByWallet()
-    return copy(wallets = wallets.map { it.copy(openingBalance = it.balance - (changes[it.id] ?: BigDecimal.ZERO)) })
+    return copy(
+        wallets = wallets.map {
+            it.copy(openingBalance = (it.balance - (changes[it.id] ?: BigDecimal.ZERO)).requireStorable())
+        }
+    )
 }
 
 /**

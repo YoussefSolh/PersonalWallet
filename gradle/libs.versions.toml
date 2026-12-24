@@ -16,6 +16,8 @@ hiltNavigation = "1.4.0"
 lifecycle = "2.11.1"
 navigation = "2.10.2"
 room = "2.8.5"
+# Only reads the database key of earlier app versions, and this is the version that wrote it
+#noinspection GradleDependency
 security = "1.1.0-alpha06"
 sqlite = "2.7.1"
 work = "2.12.0"
@@ -111,8 +113,12 @@ mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
-# The Android system for the tests: 14 is the sdk in robolectric.properties, i7 belongs to Robolectric 4.18
-robolectric-android = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
+# The Android systems for these tests. 14 is the sdk in robolectric.properties; 17 is the newest one that
+# Robolectric 4.18 knows, with Java 21. When either changes, all these tests fail and name the file they miss
+#noinspection NewerVersionAvailable
+robolectric-android-tests = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
+#noinspection NewerVersionAvailable
+robolectric-android-resources = { group = "org.robolectric", name = "android-all-instrumented", version = "17-robolectric-16653203-i7" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 

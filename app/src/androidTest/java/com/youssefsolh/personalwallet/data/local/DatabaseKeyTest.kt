@@ -39,6 +39,8 @@ class DatabaseKeyTest {
     @After
     fun cleanUp() {
         opener?.database?.close()
+        // Android keeps preferences in memory, and would give them to the next test after their file is gone
+        context.deleteSharedPreferences(files.oldKeyName)
         folders().flatMap { it.listFiles().orEmpty().asList() }.filter { it.name.startsWith("key_test_") }.forEach { it.delete() }
         (keystore.aliases().toList() - aliasesBefore.toSet()).forEach(keystore::deleteEntry)
         // These two are shared with the app
