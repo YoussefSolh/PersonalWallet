@@ -38,7 +38,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
  * report that the user can send.
  */
 @Composable
-fun StartupFailedContent(onRetry: () -> Unit, onStartEmpty: () -> Unit, modifier: Modifier = Modifier) {
+fun StartupFailedContent(
+    onRetry: () -> Unit,
+    onStartEmpty: () -> Unit,
+    modifier: Modifier = Modifier,
+    waysToGetHelp: @Composable () -> Unit = { ReportAndContact() }
+) {
     var askStartEmpty by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -68,7 +73,7 @@ fun StartupFailedContent(onRetry: () -> Unit, onStartEmpty: () -> Unit, modifier
             textAlign = TextAlign.Center
         )
         Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
-        ReportAndContact()
+        waysToGetHelp()
         TextButton(onClick = { askStartEmpty = true }) { Text(stringResource(R.string.startup_start_empty)) }
     }
 
