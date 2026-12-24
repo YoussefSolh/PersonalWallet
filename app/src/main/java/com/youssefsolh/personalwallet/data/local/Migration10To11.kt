@@ -2,6 +2,8 @@ package com.youssefsolh.personalwallet.data.local
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import java.math.BigDecimal
 
@@ -40,6 +42,7 @@ internal object Migration10To11 : Migration(10, 11) {
         ).forEach(db::execSQL)
         setCurrencyDecimals(db)
         setOpeningBalances(db)
+        returnBuiltInCategories(db)
     }
 
     private fun setCurrencyDecimals(db: SupportSQLiteDatabase) {
@@ -48,6 +51,26 @@ internal object Migration10To11 : Migration(10, 11) {
         }
         codes.forEach { code ->
             db.execSQL("UPDATE currencies SET decimals = ? WHERE code = ?", arrayOf<Any>(CurrencyDecimals.of(code), code))
+        }
+    }
+
+    /**
+     * The built-in categories belong to nobody. Before there were releases, a restore gave them to
+     * whoever restored, and since then they go wherever the data of that owner goes: they are set
+     * aside with it by the next restore, and deleted with it.
+     */
+    private fun returnBuiltInCategories(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE categories SET userId = 'default' WHERE isDefault = 1")
+        val now = System.currentTimeMillis()
+        (DefaultCategories.getDefaultCategories() + SystemCategories.all()).forEach { category ->
+            db.execSQL(
+                """
+                INSERT OR IGNORE INTO categories
+                (id, userId, name, icon, color, type, isDefault, isCustom, createdAt, updatedAt, isDeleted)
+                VALUES (?, 'default', ?, ?, ?, ?, 1, 0, ?, ?, 0)
+                """,
+                arrayOf<Any>(category.id, category.name, category.icon, category.color, category.type.name, now, now)
+            )
         }
     }
 

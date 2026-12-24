@@ -1,0 +1,198 @@
+package com.youssefsolh.personalwallet.longuse
+
+import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import java.math.BigDecimal
+import java.math.BigInteger
+
+/**
+ * What is in the database at one moment, read past everything the app makes of it, and what follows
+ * from it, worked out in the simplest way there is. The app has to come to the same numbers.
+ */
+class Books private constructor(private val tables: Map<String, List<Row>>, private val owner: String) {
+
+    class Row(private val columns: Map<String, String?>) {
+        operator fun get(column: String): String? = columns.getValue(column)
+        fun text(column: String): String = checkNotNull(this[column]) { "$column is missing in $columns" }
+        fun number(column: String): BigDecimal = BigDecimal(text(column))
+        fun numberOrNull(column: String): BigDecimal? = this[column]?.let(::BigDecimal)
+        fun time(column: String): Long = text(column).toLong()
+        fun isSet(column: String): Boolean = text(column) == "1"
+
+        /** Two rows say the same when only the time of their last change differs, or the zeros at the end of a number. */
+        val meaning: String = columns.filterKeys { it !in CHANGED }.entries.joinToString { (column, value) ->
+            "$column=" + if (column in NUMBERS && value != null) BigDecimal(value).stripTrailingZeros().toPlainString() else value
+        }
+    }
+
+    fun all(table: String): List<Row> = tables.getValue(table)
+    fun mine(table: String): List<Row> = all(table).filter { it["userId"] == owner }
+
+    val wallets: List<Row> = mine("wallets").filterNot { it.isSet("isDeleted") }
+    val entries: List<Row> = mine("transactions").filterNot { it.isSet("isDeleted") }
+    /** The built-in ones belong to nobody. */
+    val categories: List<Row> = all("categories").filter { it["userId"] == owner || it["userId"] == "default" }
+    val coins: Map<String, Row> = all("currencies").associateBy { it.text("code") }
+    val default: Row? = coins.values.firstOrNull { it.isSet("is_default") }
+
+    fun wallet(id: String?): Row? = wallets.firstOrNull { it["id"] == id }
+    fun entry(id: String): Row = entries.first { it["id"] == id }
+    fun balance(walletId: String): BigDecimal = checkNotNull(wallet(walletId)) { "The wallet is gone" }.number("balance")
+
+    /** What an entry does to the wallet with this id. */
+    fun effect(entry: Row, walletId: String): BigDecimal {
+        val amount = entry.number("amount")
+        val leaves = if (entry["type"] != "INCOME" && entry["fromWalletId"] == walletId) amount else BigDecimal.ZERO
+        val arrives = if (entry["type"] != "EXPENSE" && entry["toWalletId"] == walletId) entry.numberOrNull("destination_amount") ?: amount else BigDecimal.ZERO
+        return arrives - leaves
+    }
+
+    /** The currency an entry is in: that of its wallet, or the one that was noted, once the wallet is gone. */
+    fun coinOf(entry: Row): String {
+        val walletId = if (entry["type"] == "INCOME") entry["toWalletId"] else entry["fromWalletId"]
+        return wallet(walletId)?.text("currency") ?: entry.text("original_currency")
+    }
+
+    /**
+     * What an amount in the currency [from] is in the currency [to]: calculated with whole numbers
+     * only, and half a unit counts as one. Null when nobody knows.
+     */
+    fun worth(amount: BigDecimal, from: String, to: String): BigDecimal? {
+        if (from == to) return amount
+        val fromRate = rate(from) ?: return null
+        val toRate = rate(to) ?: return null
+        val decimals = coins.getValue(to).text("decimals").toInt()
+        val (amountUnits, amountPlaces) = whole(amount)
+        val (fromUnits, fromPlaces) = whole(fromRate)
+        val (toUnits, toPlaces) = whole(toRate)
+        val counter = amountUnits.abs() * toUnits * BigInteger.TEN.pow(fromPlaces + decimals)
+        val divisor = fromUnits * BigInteger.TEN.pow(amountPlaces + toPlaces)
+        val (units, rest) = counter.divideAndRemainder(divisor)
+        val rounded = if (rest + rest >= divisor) units + BigInteger.ONE else units
+        return BigDecimal(if (amount.signum() < 0) rounded.negate() else rounded, decimals)
+    }
+
+    private fun rate(code: String): BigDecimal? {
+        val coin = coins[code] ?: return null
+        return if (coin.isSet("is_default")) BigDecimal.ONE else coin.number("exchange_rate_to_default").takeIf { it.signum() > 0 }
+    }
+
+    private fun whole(number: BigDecimal): Pair<BigInteger, Int> =
+        number.setScale(maxOf(number.scale(), 0)).let { it.unscaledValue() to it.scale() }
+
+    /** What was earned or spent, without what only changed a balance. */
+    fun reported(type: String, from: Long, to: Long): List<Row> = entries.filter {
+        it["type"] == type && it["categoryId"] !in NOT_REPORTED && it.time("timestamp") in from..to
+    }
+
+    /** What these entries add up to in the default currency, and the currencies that are missing in it. */
+    fun sum(entries: List<Row>): Pair<BigDecimal, Set<String>> {
+        val target = checkNotNull(default) { "There is no default currency" }.text("code")
+        val missing = sortedSetOf<String>()
+        val sum = entries.fold(BigDecimal.ZERO) { sum, entry ->
+            val coin = coinOf(entry)
+            sum + (worth(entry.number("amount"), coin, target) ?: BigDecimal.ZERO.also { missing += coin })
+        }
+        return sum to missing
+    }
+
+    /** A main category with everything below it. */
+    fun withSubcategories(id: String): Set<String> =
+        categories.filter { it["parentId"] == id }.map { it.text("id") }.toSet() + id
+
+    /** What can be seen somewhere. A deleted entry is only kept for a while, so that nothing else refers to what is gone. */
+    private fun visible(table: String): Set<String> =
+        all(table).filterNot { table == "transactions" && it.isSet("isDeleted") }.map { it.meaning }.toSet()
+
+    /** Fails and names the rows that differ, unless both books say the same. */
+    fun requireSame(other: Books, what: String, except: Set<String> = emptySet()) {
+        for (table in TABLES - except) {
+            val here = visible(table)
+            val there = other.visible(table)
+            if (here != there) {
+                throw AssertionError(
+                    "$what: $table differs.\n  was: ${(here - there).joinToString("\n       ")}\n  is:  ${(there - here).joinToString("\n       ")}"
+                )
+            }
+        }
+    }
+
+    /** Whatever else happened, this has to be true. */
+    fun requireSound() {
+        for (wallet in all("wallets")) {
+            val id = wallet.text("id")
+            val history = all("transactions").filter { !it.isSet("isDeleted") && it["userId"] == wallet["userId"] }
+            // A deleted wallet has lost its own entries, so nothing is left to compare it with
+            if (wallet.isSet("isDeleted")) continue
+            val sum = history.fold(wallet.number("openingBalance")) { sum, entry -> sum + effect(entry, id) }
+            assertWithMessage("Balance of ${wallet["name"]}, from its start and its entries").that(sum)
+                .isEquivalentAccordingToCompareTo(wallet.number("balance"))
+        }
+        requireNothingIsLost()
+    }
+
+    /** Every record belongs to somebody, and what it refers to is there. */
+    private fun requireNothingIsLost() {
+        for (table in TABLES - "currencies") {
+            for (row in all(table)) {
+                val owner = row.text("userId")
+                val isKnown = owner == this.owner || owner.startsWith("replaced_by_restore:${this.owner}") ||
+                    table == "categories" && owner == "default"
+                assertWithMessage("Whose is this in $table: ${row.meaning}").that(isKnown).isTrue()
+            }
+        }
+        assertWithMessage("Default currencies").that(coins.values.count { it.isSet("is_default") }).isEqualTo(1)
+        assertWithMessage("Rate of the default currency").that(default!!.number("exchange_rate_to_default")).isEquivalentAccordingToCompareTo(BigDecimal.ONE)
+
+        val categories = this.categories.associateBy { it["id"] }
+        for (wallet in wallets) requireThere(wallet, wallet["currency"] in coins, "its currency")
+        for (entry in entries) {
+            requireThere(entry, entry["categoryId"] in categories, "its category")
+            if (entry["type"] == "INCOME") requireThere(entry, wallet(entry["toWalletId"]) != null, "its wallet")
+            if (entry["type"] == "EXPENSE") requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
+            if (entry.isSet("debtSettled")) {
+                requireThere(entry, entries.any { it["id"] == entry["relatedTransactionId"] }, "what settled it")
+            }
+        }
+        for (category in categories.values) {
+            val parentId = category["parentId"] ?: continue
+            val parent = categories[parentId]
+            requireThere(category, parent != null && parent["type"] == category["type"] && parent["parentId"] == null, "its main category")
+        }
+        for (budget in mine("budgets")) {
+            requireThere(budget, budget["categoryId"] == "all_spending" || budget["categoryId"] in categories, "its category")
+            requireThere(budget, budget["currency"] in coins, "its currency")
+        }
+        for (rule in mine("recurring_transactions")) requireThere(rule, rule["categoryId"] in categories, "its category")
+
+        val debts = mine("person_debts").associateBy { it["id"] }
+        for (debt in debts.values) requireThere(debt, debt["currency"] in coins, "its currency")
+        for (payment in mine("debt_payments")) requireThere(payment, payment["debtId"] in debts, "its debt")
+        for ((id, debt) in debts) {
+            val paid = mine("debt_payments").filter { it["debtId"] == id }.fold(BigDecimal.ZERO) { sum, payment -> sum + payment.number("amount") }
+            assertWithMessage("Paid back more than there was: ${debt.meaning}").that(paid).isAtMost(debt.number("amount"))
+        }
+        val booked = (mine("person_debts") + mine("debt_payments")).mapNotNull { it["transactionId"] }.toSet()
+        for (entry in entries) if (entry["categoryId"] in DEBT_CATEGORIES) requireThere(entry, entry["id"] in booked, "its debt")
+    }
+
+    private fun requireThere(row: Row, isThere: Boolean, what: String) =
+        assertWithMessage("$what is missing for ${row.meaning}").that(isThere).isTrue()
+
+    companion object {
+        val TABLES = listOf(
+            "wallets", "transactions", "categories", "currencies", "budgets", "recurring_transactions", "person_debts", "debt_payments",
+            "attachments"
+        )
+        private val CHANGED = setOf("updatedAt", "updated_at")
+        private val NUMBERS = setOf(
+            "balance", "openingBalance", "goalAmount", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
+            "exchange_rate_to_default"
+        )
+        private val DEBT_CATEGORIES = setOf("debt_lent", "debt_borrowed", "debt_repaid_to_me", "debt_repaid_by_me")
+        val NOT_REPORTED = DEBT_CATEGORIES + setOf("adjustment_income", "adjustment_expense")
+
+        suspend fun of(app: AppWithoutScreens): Books =
+            Books(TABLES.associateWith { table -> app.rows("SELECT * FROM $table").map(::Row) }, app.owner.id())
+    }
+}
