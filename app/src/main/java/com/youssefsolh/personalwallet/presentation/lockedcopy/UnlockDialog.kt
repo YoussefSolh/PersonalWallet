@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -55,7 +54,7 @@ fun UnlockDialog(
     onAnswer: (password: CharArray, lockNew: Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val typed = remember { TextFieldState() }
+    val typed = rememberPassword("unlock")
     var isShown by remember { mutableStateOf(false) }
     var lockNew by remember { mutableStateOf(true) }
     // The error is about the last answer. It goes as soon as that is being changed
