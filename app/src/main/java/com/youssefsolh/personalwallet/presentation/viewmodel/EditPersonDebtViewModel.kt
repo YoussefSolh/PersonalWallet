@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -84,7 +85,7 @@ class EditPersonDebtViewModel @Inject constructor(
                         )
                     }
                 } else {
-                    val wallets = getAllWalletsUseCase().first()
+                    val wallets = getAllWalletsUseCase().first().everyday()
                     val currencies = currencyRepository.getAllCurrencies().first()
                     _uiState.update {
                         it.copy(

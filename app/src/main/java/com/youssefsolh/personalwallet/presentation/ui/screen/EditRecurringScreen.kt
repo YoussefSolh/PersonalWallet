@@ -183,7 +183,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                         }
                     ),
                     selected = state.wallet,
-                    wallets = state.wallets,
+                    wallets = state.walletChoices,
                     onSelected = actions.onWalletSelected,
                     modifier = Modifier.fillMaxWidth(),
                     error = state.walletError

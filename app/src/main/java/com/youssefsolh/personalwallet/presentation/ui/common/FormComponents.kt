@@ -52,6 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import java.math.BigDecimal
 
 /** The line under a field: the error when there is one, otherwise the hint. */
@@ -270,7 +271,10 @@ fun WalletDropdown(
             singleLine = true,
             label = { Text(label) },
             isError = error != null,
-            supportingText = supportingLine(error, selected?.let { stringResource(R.string.wallet_balance_value, formatMoney(it.balance, it.currencySymbol)) }),
+            supportingText = supportingLine(
+                error,
+                selected?.let { if (it.isGoal) walletLine(it) else stringResource(R.string.wallet_balance_value, walletLine(it)) }
+            ),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -292,7 +296,7 @@ fun WalletDropdown(
                         Column {
                             Text(wallet.name)
                             Text(
-                                text = formatMoney(wallet.balance, wallet.currencySymbol),
+                                text = walletLine(wallet),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -306,6 +310,13 @@ fun WalletDropdown(
             }
         }
     }
+}
+
+/** What is in a wallet, and for a savings goal that it is one. */
+@Composable
+private fun walletLine(wallet: Wallet): String {
+    val balance = formatMoney(wallet.balance, wallet.currencySymbol)
+    return if (wallet.isGoal) stringResource(R.string.goal_wallet_line, balance) else balance
 }
 
 /** A switch with a title and an explanation. The whole row is the control. */

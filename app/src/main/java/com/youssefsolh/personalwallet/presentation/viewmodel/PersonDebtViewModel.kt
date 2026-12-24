@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -77,7 +78,7 @@ class PersonDebtViewModel @Inject constructor(
                         )
                     }
                     // Payments are in the debt's currency, so only its wallets can take them
-                    row to wallets.filter { it.currency == item?.debt?.currency }
+                    row to wallets.everyday().filter { it.currency == item?.debt?.currency }
                 }.collect { (row, wallets) ->
                     _uiState.update {
                         it.copy(
