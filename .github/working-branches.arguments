@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*AmountFieldTest*
+--tests
+*FirstDayTest*
+--tests
+*FirstMonthTest*
+--continue
