@@ -93,7 +93,11 @@ class RestoreViewModel @Inject constructor(
         }
 
     init {
-        viewModelScope.launch { photoReturn.state.collect { state -> _uiState.update { it.copy(photosToCome = state.toCome) } } }
+        viewModelScope.launch {
+            photoReturn.state.collect { photos ->
+                _uiState.update { it.copy(photosToCome = photos.toCome, photosWaitForWifi = photos.isOnlyOverWifi) }
+            }
+        }
         viewModelScope.launch { backupFolder.chosen.first()?.let { openFolder(it.uri) } }
         viewModelScope.launch {
             driveConnection.address.collect { address ->
@@ -371,6 +375,7 @@ data class RestoreUiState(
     val finished: FinishedRestore? = null,
     /** How many photos are still on their way. */
     val photosToCome: Int = 0,
+    val photosWaitForWifi: Boolean = false,
     /** All is said and done, and the screen can close. */
     val isDone: Boolean = false,
     val message: UiText? = null

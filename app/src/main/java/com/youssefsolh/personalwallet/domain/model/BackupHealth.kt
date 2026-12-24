@@ -35,6 +35,9 @@ data class BackupHealth(
 )
 
 sealed interface BackupWarning {
+    /** The app's own data file is damaged. What is saved now may not have everything, and older backups are worth more. */
+    data object DamagedFile : BackupWarning
+
     /** There is no backup at all. */
     data object None : BackupWarning
 

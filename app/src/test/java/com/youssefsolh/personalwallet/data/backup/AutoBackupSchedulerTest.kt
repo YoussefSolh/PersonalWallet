@@ -9,7 +9,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
-import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -34,7 +34,7 @@ class AutoBackupSchedulerTest {
         override suspend fun settingsId() = "owner of $name"
         override fun network(settings: AutoBackupSettings) =
             if (settings.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED
-        override suspend fun save(backup: BackupData) = Result.success(Unit)
+        override suspend fun storage(): BackupStorage = throw UnsupportedOperationException()
     }
 
     private val drive = Target(DriveBackupTarget.NAME)
@@ -44,10 +44,11 @@ class AutoBackupSchedulerTest {
     private val workManager: WorkManager = mockk(relaxed = true)
     private val context: Context = mockk()
     private val preferences: UserPreferences = mockk()
-    private val scheduler = AutoBackupScheduler(context, setOf(drive, folder), preferences)
+    private val scheduler = AutoBackupScheduler(context, setOf(drive, folder), preferences).also { it.now = { NOW } }
 
     private val periodic = mutableMapOf<String, PeriodicWorkRequest>()
     private val once = mutableMapOf<String, OneTimeWorkRequest>()
+    private val policies = mutableMapOf<String, ExistingWorkPolicy>()
 
     @Before
     fun setup() {
@@ -57,7 +58,8 @@ class AutoBackupSchedulerTest {
             periodic[firstArg()] = thirdArg()
             mockk()
         }
-        every { workManager.enqueueUniqueWork(any(), ExistingWorkPolicy.REPLACE, any<OneTimeWorkRequest>()) } answers {
+        every { workManager.enqueueUniqueWork(any(), any(), any<OneTimeWorkRequest>()) } answers {
+            policies[firstArg()] = secondArg()
             once[firstArg()] = thirdArg()
             mockk()
         }
@@ -83,7 +85,8 @@ class AutoBackupSchedulerTest {
         val request = periodic.getValue("auto_backup")
         assertThat(periodic).hasSize(1)
         assertThat(request.workSpec.workerClassName).isEqualTo("com.youssefsolh.personalwallet.data.backup.AutoBackupWorker")
-        assertThat(request.workSpec.intervalDuration).isEqualTo(TimeUnit.DAYS.toMillis(7))
+        // Also for a weekly backup: when one does not work, the next day is another chance
+        assertThat(request.workSpec.intervalDuration).isEqualTo(TimeUnit.DAYS.toMillis(1))
         assertThat(request.workSpec.constraints.requiredNetworkType).isEqualTo(NetworkType.CONNECTED)
         assertThat(request.workSpec.input.getString(AutoBackupWorker.TARGET)).isEqualTo("auto_backup")
         verify { workManager.cancelUniqueWork("folder") }
@@ -100,12 +103,52 @@ class AutoBackupSchedulerTest {
     }
 
     @Test
+    fun `it is noted since when backups are made at this pace`() = runTest {
+        scheduler.change("folder") { it.copy(interval = AutoBackupInterval.DAILY) }
+        assertThat(settings.value.getValue("owner of folder").since).isEqualTo(NOW)
+
+        // Another setting is no new beginning, another interval is
+        scheduler.now = { NOW + 5 }
+        scheduler.change("folder") { it.copy(wifiOnly = false) }
+        assertThat(settings.value.getValue("owner of folder").since).isEqualTo(NOW)
+        scheduler.change("folder") { it.copy(interval = AutoBackupInterval.MONTHLY) }
+        assertThat(settings.value.getValue("owner of folder").since).isEqualTo(NOW + 5)
+    }
+
+    @Test
+    fun `a time that is missing or in the future is put right at the start of the app`() = runTest {
+        settings.value = mapOf(
+            // From a version that did not note it, and from a clock that was wrong
+            "owner of auto_backup" to AutoBackupSettings(AutoBackupInterval.WEEKLY),
+            "owner of folder" to AutoBackupSettings(AutoBackupInterval.DAILY, since = NOW + 1_000)
+        )
+        scheduler.scheduleAll()
+        assertThat(settings.value.values.map { it.since }).containsExactly(NOW, NOW)
+    }
+
+    @Test
+    fun `the photos of a backup by hand follow as soon as there is a network for them, one run after the other`() = runTest {
+        settings.value = mapOf("owner of auto_backup" to AutoBackupSettings(wifiOnly = true))
+        scheduler.copyPhotosSoon("auto_backup")
+
+        val (name, request) = once.entries.single()
+        assertThat(request.workSpec.input.getString(AutoBackupWorker.TARGET)).isEqualTo("auto_backup")
+        assertThat(request.workSpec.input.getBoolean(AutoBackupWorker.PHOTOS_ONLY, false)).isTrue()
+        assertThat(request.workSpec.constraints.requiredNetworkType).isEqualTo(NetworkType.UNMETERED)
+        assertThat(policies[name]).isEqualTo(ExistingWorkPolicy.APPEND_OR_REPLACE)
+    }
+
+    @Test
     fun `a backup that failed is made up for once it can work again`() = runTest {
-        settings.value = mapOf("owner of auto_backup" to AutoBackupSettings(AutoBackupInterval.DAILY, lastFailed = true))
+        settings.value = mapOf(
+            "owner of auto_backup" to AutoBackupSettings(AutoBackupInterval.DAILY, lastFailed = true, problem = DomainError.DRIVE_NOT_CONNECTED)
+        )
 
         scheduler.catchUp("auto_backup")
 
         assertThat(driveSettings.lastFailed).isFalse()
+        assertThat(driveSettings.problem).isNull()
+        assertThat(policies.values.single()).isEqualTo(ExistingWorkPolicy.REPLACE)
         assertThat(once.values.single().workSpec.input.getString(AutoBackupWorker.TARGET)).isEqualTo("auto_backup")
 
         // Nothing to make up for
@@ -121,5 +164,10 @@ class AutoBackupSchedulerTest {
         scheduler.cancelAll()
         verify { workManager.cancelUniqueWork("auto_backup") }
         verify { workManager.cancelUniqueWork("folder") }
+        verify { workManager.cancelUniqueWork("folder.photos") }
+    }
+
+    private companion object {
+        const val NOW = 1_798_101_015_000L
     }
 }

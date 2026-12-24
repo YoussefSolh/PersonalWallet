@@ -78,6 +78,16 @@ class BackupFilesWithPhotosTest {
     }
 
     @Test
+    fun `whoever opens a backup learns whether it can hold photos, from a file and from bytes`() = runBlocking {
+        val archive = save()
+        assertThat(filesOf(newPhone).open(file).getOrThrow()).isEqualTo(BackupFiles.Opened(backup, isArchive = true))
+        assertThat(filesOf(newPhone).open(archive).getOrThrow().isArchive).isTrue()
+        val alone = BackupFormat.encode(backup).toByteArray()
+        assertThat(filesOf(newPhone).open(alone).getOrThrow()).isEqualTo(BackupFiles.Opened(backup, isArchive = false))
+        assertThat(filesOf(newPhone).open("a film".toByteArray()).error()).isEqualTo(DomainError.NOT_A_BACKUP_FILE)
+    }
+
+    @Test
     fun `the photos are on the phone before the data is, and nothing clears them away in between`() {
         save()
         val result = restore { data ->
@@ -130,7 +140,7 @@ class BackupFilesWithPhotosTest {
         assertThat(restored).isNull()
     }
 
-    /** As the backups in Google Drive are: they name the photos, but don't have them. */
+    /** As the backups in a folder and in Google Drive are: they name the photos, which lie next to them. */
     @Test
     fun `without its photos the data is restored all the same`() {
         every { resolver.openInputStream(file) } answers { ByteArrayInputStream(BackupFormat.encode(backup).toByteArray()) }

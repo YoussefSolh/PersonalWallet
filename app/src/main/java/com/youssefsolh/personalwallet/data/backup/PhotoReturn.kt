@@ -33,9 +33,11 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -62,11 +64,21 @@ class PhotoReturn @Inject constructor(
         /** How many photos have not come back yet. */
         val toCome: Int = 0,
         /** Why they don't come right now, when the user can do something about it. */
-        val problem: DomainError? = null
+        val problem: DomainError? = null,
+        /** They are in Google Drive, and mobile data is not to be used for it. */
+        val isOnlyOverWifi: Boolean = false
     )
 
-    val state: Flow<State> = settings.data.map { stored ->
-        State(stored[TO_COME] ?: 0, DomainError.entries.firstOrNull { it.name == stored[PROBLEM] })
+    val state: Flow<State> = flow {
+        emitAll(
+            combine(settings.data, preferences.autoBackup(owner.id())) { stored, drive ->
+                State(
+                    toCome = stored[TO_COME] ?: 0,
+                    problem = DomainError.entries.firstOrNull { it.name == stored[PROBLEM] },
+                    isOnlyOverWifi = stored[SOURCE] == DRIVE && drive.wifiOnly
+                )
+            }
+        )
     }.distinctUntilChanged()
 
     private val turn = Mutex()
@@ -77,7 +89,7 @@ class PhotoReturn @Inject constructor(
         val count = missing().size
         if (count == 0 || settings.data.first()[SOURCE] != source) cancel()
         if (count == 0) return 0
-        if (storage is FolderStorage) folder.keepPermission(storage.uri)
+        if (storage is FolderStorage) folder.borrow(storage.uri)
         settings.edit {
             it[SOURCE] = source
             it[TO_COME] = count
@@ -108,10 +120,8 @@ class PhotoReturn @Inject constructor(
     }
 
     private suspend fun finish() {
-        val source = settings.data.first()[SOURCE] ?: return
         settings.edit { stored -> listOf(SOURCE, TO_COME, PROBLEM).forEach { stored.remove(it) } }
-        // It was only kept for this
-        if (source != DRIVE && folder.chosen.first()?.uri != Uri.parse(source)) folder.giveBackPermission(Uri.parse(source))
+        folder.giveBack()
     }
 
     private suspend fun missing(): List<Attachment> {

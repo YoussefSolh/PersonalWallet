@@ -63,18 +63,17 @@ class BackupFolder(
         val name = try {
             describe(uri)
         } catch (e: Exception) {
-            if (uri != before?.uri) giveBackPermission(uri)
+            giveBackPermission(uri)
             throw e
         }
+        // What the app remembers is about the backups in the folder before. They stay, but it does not see them any more
+        if (settings.data.first()[LAST_ADDRESS] != uri.toString()) records.forget(FolderStorage.RECORD_ID)
         settings.edit {
             it[ADDRESS] = uri.toString()
             it[NAME] = name
+            it[LAST_ADDRESS] = uri.toString()
         }
-        if (before != null && before.uri != uri) {
-            giveBackPermission(before.uri)
-            // The backups there stay as they are, but the app does not see them any more
-            records.forget(FolderStorage.RECORD_ID)
-        }
+        if (before != null) giveBackPermission(before.uri)
         return checkNotNull(chosen.first())
     }
 
@@ -95,15 +94,32 @@ class BackupFolder(
     }
 
     /** Without this, the permission would end when the app is closed. */
-    fun keepPermission(uri: Uri) = try {
+    private fun keepPermission(uri: Uri) = try {
         resolver.takePersistableUriPermission(uri, READ_AND_WRITE)
     } catch (e: SecurityException) {
         throw DomainException(DomainError.FOLDER_NOT_USABLE, "The folder can't be used for good", e)
     }
 
-    fun giveBackPermission(uri: Uri) {
+    /** Unless the folder at [uri] is still needed. */
+    private suspend fun giveBackPermission(uri: Uri) {
+        val stored = settings.data.first()
+        if (stored[ADDRESS] == uri.toString() || stored[BORROWED] == uri.toString()) return
         // It may be gone already
         runCatching { resolver.releasePersistableUriPermission(uri, READ_AND_WRITE) }
+    }
+
+    /** Keeps the permission for the folder at [uri] until [giveBack]: something is still to be brought from there. */
+    suspend fun borrow(uri: Uri) {
+        keepPermission(uri)
+        val before = settings.data.first()[BORROWED]
+        settings.edit { it[BORROWED] = uri.toString() }
+        if (before != null) giveBackPermission(Uri.parse(before))
+    }
+
+    suspend fun giveBack() {
+        val borrowed = settings.data.first()[BORROWED] ?: return
+        settings.edit { it.remove(BORROWED) }
+        giveBackPermission(Uri.parse(borrowed))
     }
 
     /** The chosen folder as a place for backups. */
@@ -122,6 +138,10 @@ class BackupFolder(
     private companion object {
         val ADDRESS = stringPreferencesKey("backup_folder")
         val NAME = stringPreferencesKey("backup_folder_name")
+
+        /** The one that the app has made its last backups in, also when it does not any more. */
+        val LAST_ADDRESS = stringPreferencesKey("backup_folder_last")
+        val BORROWED = stringPreferencesKey("backup_folder_borrowed")
         const val READ_AND_WRITE = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     }
 }

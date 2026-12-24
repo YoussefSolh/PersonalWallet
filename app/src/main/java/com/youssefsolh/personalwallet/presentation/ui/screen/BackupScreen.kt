@@ -253,7 +253,7 @@ private fun helpFor(warning: BackupWarning?, state: BackupUiState, actions: Back
                 HealthAction(uiText(R.string.backup_permission_action), actions.onConnectDrive)
             else -> toDrive
         }
-        BackupWarning.None, is BackupWarning.Old -> when {
+        BackupWarning.DamagedFile, BackupWarning.None, is BackupWarning.Old -> when {
             state.chosenFolder != null -> toFolder
             state.driveAccount != null -> toDrive
             // It needs no account, and from then on backups are made without a thought
@@ -304,9 +304,12 @@ private fun PhotoReturnCard(state: BackupUiState, onTryAgain: () -> Unit) {
     if (state.photoReturn.toCome == 0) return
     BackupCard(stringResource(R.string.photo_return_title)) {
         Text(stringResource(R.string.restore_photos_to_come, state.photoReturn.toCome))
-        state.photoReturn.problem?.let { problem ->
+        val problem = state.photoReturn.problem
+        if (problem != null) {
             InlineError(uiText(problem.messageRes()))
             OutlinedButton(onClick = onTryAgain) { Text(stringResource(R.string.action_retry)) }
+        } else if (state.photoReturn.isOnlyOverWifi) {
+            Hint(stringResource(R.string.photos_wait_for_wifi))
         }
     }
 }
@@ -401,7 +404,7 @@ private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boole
     IntervalChoice(state.drive.settings.interval, actions.onDriveIntervalSelected)
     // Photos are what makes it matter, also when backups are only made by hand
     if (state.drive.isAutomatic || state.hasPhotos) WifiOnly(state.drive.settings.wifiOnly, actions.onWifiOnlyChanged)
-    if (state.drive.times.photosToCome > 0 && state.drive.settings.wifiOnly) Hint(stringResource(R.string.backup_photos_wait_for_wifi))
+    if (state.drive.times.photosToCome > 0 && state.drive.settings.wifiOnly) Hint(stringResource(R.string.photos_wait_for_wifi))
     TextButton(onClick = { disconnecting = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.drive_disconnect))
     }

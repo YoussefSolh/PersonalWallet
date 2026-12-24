@@ -21,14 +21,16 @@ object BackupHealthRule {
 
     /**
      * [records] are those of all places. [restored] is the backup that the data was restored from, if it was, and
-     * [replacedAt] when it was replaced by that or by undoing it: what was saved before holds other data.
-     * [isChangedAfter] says whether anything was entered or changed after a moment.
+     * [replacedAt] when it was replaced by that or by undoing it: what was saved before holds other data. With
+     * [isFileDamaged] the app knows that it can't trust its own data file. [isChangedAfter] says whether anything was
+     * entered or changed after a moment.
      */
     suspend fun judge(
         records: List<BackupRecord>,
         now: Long,
         restored: BackupRecord? = null,
         replacedAt: Long? = null,
+        isFileDamaged: Boolean = false,
         isChangedAfter: suspend (Long) -> Boolean
     ): BackupHealth {
         // One from the future was made while the clock was wrong. Nobody knows how old it is, so it does not count
@@ -45,11 +47,12 @@ object BackupHealthRule {
             else -> newestOf(listOfNotNull(own, restored))
         }
         val isChanged = newest != null && !isOwnComplete && !isRestoredComplete
-        return BackupHealth(newest, isChanged, warning(records, newest?.madeAt, isChanged, replacedAt, now))
+        val warning = if (isFileDamaged) BackupWarning.DamagedFile else warningFrom(records, newest?.madeAt, isChanged, replacedAt, now)
+        return BackupHealth(newest, isChanged, warning)
     }
 
-    private fun warning(records: List<BackupRecord>, newest: Long?, isChanged: Boolean, replacedAt: Long?, now: Long): BackupWarning? {
-        // First, because it says what is wrong and not only that something is
+    private fun warningFrom(records: List<BackupRecord>, newest: Long?, isChanged: Boolean, replacedAt: Long?, now: Long): BackupWarning? {
+        // Before the others, because it says what is wrong and not only that something is
         records.mapNotNull { notWorking(it, replacedAt, now) }.minByOrNull { it.since }?.let { return it }
         return when {
             newest == null -> BackupWarning.None
@@ -66,9 +69,13 @@ object BackupHealthRule {
         return if (now - lastTime > PACES_MISSED * pace) BackupWarning.NotWorking(record.place, lastTime, record.problem) else null
     }
 
-    /** Whether Home should speak of it. [closedAt] is when the user last said "Not now". */
+    /**
+     * Whether Home should speak of it. [closedAt] is when the user last closed this very warning. After a week it comes
+     * back: the longer there is no backup, the more there is to lose.
+     */
     fun isWorthANotice(warning: BackupWarning, use: DataUse, closedAt: Long?, now: Long): Boolean {
-        if (use.isEmpty) return false
+        // Home has a notice of its own for a damaged file
+        if (use.isEmpty || warning == BackupWarning.DamagedFile) return false
         if (closedAt != null && closedAt <= now && now - closedAt < QUIET_DAYS * DAY_MILLIS) return false
         if (warning != BackupWarning.None) return true
         // Begun in the future: the clock was wrong then, and it may have been long ago

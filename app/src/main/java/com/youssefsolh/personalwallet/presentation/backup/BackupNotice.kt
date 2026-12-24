@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.BackupWatch
 import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
@@ -23,12 +24,13 @@ import dagger.multibindings.IntoSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
  * Tells on Home that the data is in danger: there is no backup, the newest is old, or the app can't make any by itself.
- * "Not now" keeps it quiet for a week.
+ * Closed, each of these stays away for a week. Another one is a new reason, and does not wait for that.
  */
 class BackupNotice @Inject constructor(
     private val watch: BackupWatch,
@@ -43,12 +45,23 @@ class BackupNotice @Inject constructor(
         watch.health(),
         watch.use(),
         folder.chosen,
-        settings.data.map { it[CLOSED_AT] }.distinctUntilChanged()
-    ) { health, use, folder, closedAt ->
-        health.warning?.takeIf { BackupHealthRule.isWorthANotice(it, use, closedAt, now()) }?.toNotice(folder?.name)
+        settings.data.map { it[CLOSED] to it[CLOSED_AT] }.distinctUntilChanged()
+    ) { health, use, folder, (closed, closedAt) ->
+        health.warning
+            ?.takeIf { warning -> BackupHealthRule.isWorthANotice(warning, use, closedAt?.takeIf { closed == warning.kind }, now()) }
+            ?.toNotice(folder?.name)
     }.distinctUntilChanged()
 
-    private fun BackupWarning.toNotice(folderName: String?): HomeNotice = when (this) {
+    /** Tells one reason from another. */
+    private val BackupWarning.kind: String get() = when (this) {
+        BackupWarning.DamagedFile -> "damaged"
+        BackupWarning.None -> "none"
+        is BackupWarning.Old -> "old"
+        is BackupWarning.NotWorking -> "not working: $place"
+    }
+
+    private fun BackupWarning.toNotice(folderName: String?): HomeNotice? = when (this) {
+        BackupWarning.DamagedFile -> null
         BackupWarning.None -> notice(
             title = uiText(R.string.notice_backup_none_title),
             text = uiText(R.string.backup_health_none_text),
@@ -70,10 +83,15 @@ class BackupNotice @Inject constructor(
         HomeNotice(HomeNotice.Importance.DATA_AT_RISK, title, text, action, destination = BackupRoute)
 
     override suspend fun onDismissed() {
-        settings.edit { it[CLOSED_AT] = now() }
+        val warning = watch.health().first().warning ?: return
+        settings.edit {
+            it[CLOSED] = warning.kind
+            it[CLOSED_AT] = now()
+        }
     }
 
     private companion object {
+        val CLOSED = stringPreferencesKey("backup_notice_closed")
         val CLOSED_AT = longPreferencesKey("backup_notice_closed_at")
     }
 }

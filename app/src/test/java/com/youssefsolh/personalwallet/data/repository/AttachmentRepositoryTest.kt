@@ -369,7 +369,8 @@ class AttachmentRepositoryTest {
         val cleaner = DeviceDataCleanerImpl(
             context, crashNotes = mockk(relaxed = true), userPreferences = mockk(relaxed = true), owner = mockk(relaxed = true),
             autoBackupScheduler = mockk(relaxed = true), csvExporter = mockk(relaxed = true), reminderNotifier = mockk(relaxed = true),
-            pictureInbox = inbox, attachmentRepository = photos, backupLock = backupLock
+            pictureInbox = inbox, attachmentRepository = photos, backupLock = backupLock, photoReturn = mockk(relaxed = true),
+            backupFolder = mockk(relaxed = true)
         )
 
         userData.deleteEverything()

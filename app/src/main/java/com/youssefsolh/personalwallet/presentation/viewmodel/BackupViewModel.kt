@@ -147,7 +147,9 @@ class BackupViewModel @Inject constructor(
             it.withInterval(if (it.interval == AutoBackupInterval.OFF) AutoBackupInterval.DAILY else it.interval)
         }
         // After data was lost a backup is only made when the user asks for one, or it could push out a good one
-        if (userPreferences.isAutoBackupHeld()) null else saveToFolder()
+        if (!userPreferences.isAutoBackupHeld()) return@run saveToFolder()
+        lookAtFolder()
+        null
     }
 
     fun backUpToFolder() = run(BackupJob.BACKING_UP, R.string.backup_failed) { saveToFolder() }
@@ -158,12 +160,15 @@ class BackupViewModel @Inject constructor(
         return result.getOrThrow()
     }
 
-    /** Makes a backup by hand. Its photos follow in the background, because they can take long. */
+    /**
+     * Makes a backup by hand. Its photos follow in the background, because they can take long. Those that no backup
+     * needs any more go with them.
+     */
     private suspend fun save(targetName: String, storage: BackupStorage): UiText {
         val saved = keeper.save(storage, backupRepository.createBackup().getOrThrow()).getOrThrow()
         val id = storage.recordId()
         userPreferences.setAutoBackupFailed(id, false)
-        if (records.times(id).first().photosToCome > 0) scheduler.copyPhotosSoon(targetName)
+        if (saved.isNew || records.times(id).first().photosToCome > 0) scheduler.copyPhotosSoon(targetName)
         return uiText(if (saved.isNew) R.string.backup_created else R.string.backup_nothing_new)
     }
 

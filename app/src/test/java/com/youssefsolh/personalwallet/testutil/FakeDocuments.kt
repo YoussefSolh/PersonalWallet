@@ -50,6 +50,9 @@ class FakeDocuments : DocumentsProvider() {
     /** Set for a cloud that is still loading: how many more times it answers with what it knows so far. */
     var loadingAnswers = 0
 
+    /** Set for a cloud that can't reach its server: what it tells its user next to what it remembers. */
+    var trouble: String? = null
+
     /** Takes the place of the way into a new file, for one that breaks on the way. */
     var outputFor: ((Entry) -> OutputStream)? = null
 
@@ -104,6 +107,7 @@ class FakeDocuments : DocumentsProvider() {
             } else {
                 childrenOf(folder.id).forEach { entry -> addRow(projection.map { entry.column(it) }) }
             }
+            trouble?.let { extras = Bundle().apply { putString(DocumentsContract.EXTRA_ERROR, it) } }
         }
     }
 

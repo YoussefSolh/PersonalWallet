@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.BackupHealth
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupRecord
 import com.youssefsolh.personalwallet.domain.model.DataUse
+import com.youssefsolh.personalwallet.domain.repository.CheckRecord
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.util.BackupHealthRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,7 +28,8 @@ class BackupWatch @Inject constructor(
     private val records: BackupRecords,
     private val preferences: UserPreferences,
     private val owner: DataOwner,
-    private val userData: UserDataRepository
+    private val userData: UserDataRepository,
+    private val checkRecord: CheckRecord
 ) {
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
@@ -63,14 +65,17 @@ class BackupWatch @Inject constructor(
 
     /** Follows the backups, and what is entered and changed. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun health(): Flow<BackupHealth> = combine(places(), records.replacement, use()) { places, replacement, _ -> places to replacement }
-        .mapLatest { (places, replacement) ->
+    fun health(): Flow<BackupHealth> = combine(places(), records.replacement, checkRecord.result, use()) { places, replacement, check, _ ->
+        Triple(places, replacement, check)
+    }
+        .mapLatest { (places, replacement, check) ->
             val ownerId = owner.id()
             BackupHealthRule.judge(
                 records = places,
                 now = now(),
                 restored = replacement?.from?.let { BackupRecord(it.place, madeAt = it.madeAt) },
                 replacedAt = replacement?.at,
+                isFileDamaged = check?.isFileDamaged == true,
                 // The names of files show the time without its part of a second
                 isChangedAfter = { userData.wasChangedAfter(ownerId, it + ONE_SECOND) }
             )

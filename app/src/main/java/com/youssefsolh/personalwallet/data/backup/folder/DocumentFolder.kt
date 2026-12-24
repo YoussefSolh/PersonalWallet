@@ -87,11 +87,13 @@ class DocumentFolder(
                     DocumentsContract.buildChildDocumentsUriUsingTree(uri, id),
                     Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_SIZE, Document.COLUMN_MIME_TYPE
                 ) { cursor ->
+                    // Then what it knows may not be all there is. It says why in words of its own, for its own users
+                    if (cursor.extras?.getString(DocumentsContract.EXTRA_ERROR) != null) throw IOException("The list is not complete")
                     // The app of a cloud service may answer with what it knows, and go on asking its server
                     if (cursor.extras?.getBoolean(DocumentsContract.EXTRA_LOADING) == true) null else cursor.toEntries()
                 }
-                moved()
-                if (entries != null) return entries
+                if (entries != null) return entries.also { moved() }
+                // Nothing has moved yet, so this does not go on for ever either
                 delay(LOADING_PAUSE_MILLIS)
             }
         }

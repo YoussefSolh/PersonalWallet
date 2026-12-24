@@ -297,6 +297,7 @@ private fun FinishedDialog(finished: FinishedRestore, state: RestoreUiState, act
     val goOnIn = finished.goOnIn
     val lines = listOfNotNull(
         state.photosToCome.takeIf { it > 0 }?.let { stringResource(R.string.restore_photos_to_come, it) },
+        if (state.photosToCome > 0 && state.photosWaitForWifi) stringResource(R.string.photos_wait_for_wifi) else null,
         finished.photosMissing.takeIf { it > 0 }?.let {
             stringResource(if (finished.isFileWithoutPhotos) R.string.restore_photos_not_in_file else R.string.restore_photos_missing, it)
         },

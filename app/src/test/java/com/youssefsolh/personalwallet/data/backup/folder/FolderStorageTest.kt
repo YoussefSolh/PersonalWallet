@@ -280,6 +280,21 @@ class FolderStorageTest {
         assertThat(wholeBackupsIn(documents)).hasSize(4)
     }
 
+    @Test(timeout = 20_000)
+    fun `one that goes on loading for ever is given up`() {
+        val documents = folder(FakeDocuments.CLOUD)
+        documents.loadingAnswers = Int.MAX_VALUE
+        assertThat(add(storage(documents, patienceMillis = 200)).error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
+    }
+
+    @Test
+    fun `a list that is not complete is not believed, or photos and backups would be missed that are there`() {
+        val documents = folder(FakeDocuments.CLOUD)
+        documents.trouble = "Sign in to see your files"
+        assertThat(add(storage(documents)).error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
+        assertThat(runBlocking { runCatching { storage(documents).photos() } }.error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
+    }
+
     @Test
     fun `the list has every backup, and says which are of this phone and which are only a part`() {
         val documents = folder()

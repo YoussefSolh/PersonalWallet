@@ -16,6 +16,8 @@
     <string name="backup_health_changed_automatic">What you have entered since then will be in the next one.</string>
     <string name="backup_health_none">There is no backup yet.</string>
     <string name="backup_health_none_text">Your data is only on this device. If it breaks or gets lost, everything is gone.</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">The file your data is kept in is damaged. A new backup may not have everything, so the older ones are kept as well.</string>
     <!-- Follows the sentence about the last backup. The reason comes after it -->
     <string name="backup_health_not_working_since">Since then the app couldn\'t make one by itself.</string>
     <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
@@ -40,7 +42,8 @@
     <string name="backup_nothing_new">Nothing has changed since the last backup</string>
     <!-- %1$d: number of photos -->
     <string name="backup_photos_to_come">Photos that still have to be copied: %1$d.</string>
-    <string name="backup_photos_wait_for_wifi">That happens as soon as there is Wi-Fi.</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">This goes on as soon as there is Wi-Fi.</string>
     <string name="backup_file_last">Last file: %1$s</string>
 
     <!-- Restoring -->

@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.repository.CheckRecord
 import com.youssefsolh.personalwallet.domain.repository.PhotoFile
 import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
 import com.youssefsolh.personalwallet.domain.util.BackupFingerprint
@@ -29,7 +30,7 @@ import javax.inject.Singleton
 
 /**
  * Keeps the backups in a [BackupStorage] as they should be, whatever place that is: the newest holds everything, there
- * are not more of this phone than [BackupRepository.KEEP_BACKUPS], and the photos of all of them are there once.
+ * are not more of this phone than [KeptBackups] says, and the photos of all of them are there once.
  *
  * The backup itself comes first and its photos after it, one by one. There can be hundreds of them and a slow
  * connection, and what was written down matters most. When it is interrupted, the next run goes on with those that are missing.
@@ -38,6 +39,7 @@ import javax.inject.Singleton
 class BackupKeeper @Inject constructor(
     private val records: BackupRecords,
     private val backupTimeStore: BackupTimeStore,
+    private val checkRecord: CheckRecord,
     private val lock: BackupLock,
     private val photoFiles: PhotoFiles
 ) {
@@ -63,7 +65,7 @@ class BackupKeeper @Inject constructor(
 
     private suspend fun save(storage: BackupStorage, id: String, backup: BackupData): Saved {
         val isLocked = lock.isOn.first()
-        val content = withContext(Dispatchers.Default) { BackupFingerprint.of(backup) } + if (isLocked) LOCKED else ""
+        val content = contentOf(backup, isLocked)
         val newest = records.newest(id)
         val last = newest?.let { look(storage).getOrThrow().find { backup -> backup.name == it.name } }
         if (last != null && last.isWhole && newest.content == content) {
@@ -78,13 +80,19 @@ class BackupKeeper @Inject constructor(
         val added = storage.add(bytes, backup.timestamp, isLocked)
         // The place has said before that it had the whole backup, and that was not so. What it says now has to be seen
         val isProven = last == null || last.isWhole
+        // Read from a damaged file, it may not have everything
+        if (checkRecord.result.first()?.isFileDamaged == true) records.setDoubtful(id, records.doubtful(id) + added.name)
         records.noteMade(id, BackupRecords.Newest(added.name, content), added.time, isProven)
         backupTimeStore.releaseAutoBackup()
         if (!isProven) throw DomainException(DomainError.BACKUP_NOT_KEPT, "The backup before did not arrive as a whole")
         // The new backup is safe by now, so a failure here is not one of the backup
-        resultOf { clearAway(storage, added) }.onFailure { Log.w(TAG, "Could not delete old backups", it) }
+        resultOf { clearAway(storage, id, added) }.onFailure { Log.w(TAG, "Could not delete old backups", it) }
         return Saved(added, isNew = true)
     }
+
+    /** Tells a backup from one with other content, and from one that is not locked in the same way. */
+    private suspend fun contentOf(backup: BackupData, isLocked: Boolean): String =
+        withContext(Dispatchers.Default) { BackupFingerprint.of(backup) } + if (isLocked) LOCKED else ""
 
     /** All backups in [storage], the newest first. */
     suspend fun list(storage: BackupStorage): Result<List<StoredBackup>> = resultOf { storage.backups().sortedByDescending { it.time } }
@@ -98,11 +106,20 @@ class BackupKeeper @Inject constructor(
     }
 
     /** Each phone clears away its own: one with little on it must not push out the other's. */
-    private suspend fun clearAway(storage: BackupStorage, justMade: StoredBackup) {
+    private suspend fun clearAway(storage: BackupStorage, id: String, justMade: StoredBackup) {
         val (whole, parts) = storage.backups().filter { it.isOwn }.partition { it.isWhole }
-        val old = KeptBackups.toClearAway(whole, BackupRepository.KEEP_BACKUPS, now(), { it.time }) { it.name == justMade.name }
+        val doubtful = records.doubtful(id)
+        val old = KeptBackups.toClearAway(
+            whole,
+            BackupRepository.KEEP_BACKUPS,
+            now(),
+            timeOf = { it.time },
+            isDoubtful = { it.name in doubtful },
+            isJustMade = { it.name == justMade.name }
+        )
         // What is only a part today may still be on its way
         (old + parts.filter { it.time < now() - DAY_MILLIS }).forEach { storage.delete(it) }
+        if (doubtful.isNotEmpty()) records.setDoubtful(id, doubtful intersect (whole - old.toSet()).mapTo(mutableSetOf()) { it.name })
     }
 
     /** The photos of [backup] that this phone has and [storage] does not. */
@@ -153,6 +170,8 @@ class BackupKeeper @Inject constructor(
         // The usual case, which needs no look at the backups
         if (left.isEmpty() && there.all { it.name in needed }) return
         val newest = records.newest(id) ?: return
+        // Something has changed since that was made, so it may need photos that the data does not need any more
+        if (newest.content != contentOf(backup, lock.isOn.first())) return
         val backups = storage.backups()
         val decision = UnneededPhotos.decide(
             there = there.mapTo(mutableSetOf()) { it.name },

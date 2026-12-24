@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.util.LeftPhotos
@@ -60,9 +61,9 @@ class BackupRecords @Inject constructor(private val settings: DataStore<Preferen
         }
     }
 
-    /** For a file that the user has saved, or one that the data on this phone comes from. Never makes a newer one forgotten. */
+    /** For a file that the user has just saved. If a later time is known, it is from a wrong clock. */
     suspend fun noteTime(id: String, time: Long) {
-        settings.edit { if ((it[UserPreferences.lastBackupTimeKey(id)] ?: Long.MIN_VALUE) < time) it.setTime(id, time) }
+        settings.edit { it.setTime(id, time) }
     }
 
     /** What is really there counts: [time] is that of the newest good backup, or null when there is none. */
@@ -74,6 +75,14 @@ class BackupRecords @Inject constructor(private val settings: DataStore<Preferen
         val key = UserPreferences.lastBackupTimeKey(id)
         if (time == null) remove(key) else this[key] = time
         remove(checkedKey(id))
+    }
+
+    /** The names of the backups that were made while the data file was known to be damaged, see KeptBackups. */
+    suspend fun doubtful(id: String): Set<String> = settings.data.first()[doubtfulKey(id)].orEmpty()
+
+    suspend fun setDoubtful(id: String, names: Set<String>) {
+        val key = doubtfulKey(id)
+        settings.edit { if (names.isEmpty()) it.remove(key) else it[key] = names }
     }
 
     suspend fun noteNothingToAdd(id: String, now: Long) {
@@ -95,7 +104,7 @@ class BackupRecords @Inject constructor(private val settings: DataStore<Preferen
     suspend fun forget(id: String) {
         settings.edit { stored ->
             stored.setTime(id, null)
-            listOf(nameKey(id), contentKey(id), photosKey(id), leftPhotosKey(id)).forEach { stored.remove(it) }
+            listOf(nameKey(id), contentKey(id), photosKey(id), leftPhotosKey(id), doubtfulKey(id)).forEach { stored.remove(it) }
         }
     }
 
@@ -156,6 +165,7 @@ class BackupRecords @Inject constructor(private val settings: DataStore<Preferen
 
         private fun nameKey(id: String) = stringPreferencesKey("backup_name_$id")
         private fun contentKey(id: String) = stringPreferencesKey(CONTENT + id)
+        private fun doubtfulKey(id: String) = stringSetPreferencesKey("backup_doubtful_$id")
         private fun checkedKey(id: String) = longPreferencesKey("backup_checked_$id")
         private fun photosKey(id: String) = intPreferencesKey("backup_photos_to_come_$id")
         private fun leftPhotosKey(id: String) = stringPreferencesKey("backup_photos_left_$id")

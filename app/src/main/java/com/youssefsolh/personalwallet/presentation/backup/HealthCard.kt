@@ -89,6 +89,7 @@ private fun details(health: BackupHealth, folderName: String?, isAutomatic: Bool
     val warning = health.warning
     val madeAt = health.newest?.madeAt
     val about = when {
+        warning == BackupWarning.DamagedFile -> listOf(uiText(R.string.backup_health_file_damaged))
         warning == BackupWarning.None -> listOf(uiText(R.string.backup_health_none_text))
         warning is BackupWarning.Old -> listOf(uiText(R.string.notice_backup_old_text))
         warning is BackupWarning.NotWorking -> {
