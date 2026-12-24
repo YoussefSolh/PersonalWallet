@@ -16,14 +16,15 @@ import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 /** The list of debts with people, one debt, and its form. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -124,7 +126,10 @@ class PersonDebtViewModelsTest {
         assertThat(viewModel.uiState.value.settled.map { it.person.name }).containsExactly("Samira")
     }
 
-    private fun payingViewModel() = PersonDebtViewModel(repository, currencyRepository, getWallets, useCase)
+    private val savedEntries = SavedEntries()
+    private fun payingViewModel() = PersonDebtViewModel(repository, currencyRepository, getWallets, useCase, savedEntries)
+
+    private val payment = DebtPayment(id = "new", debtId = "sam", amount = BigDecimal("60.00"), date = 3_000L)
 
     @Test
     fun `a payment starts out as everything that is left, into a wallet of the same currency`() = runTest(testDispatcher) {
@@ -142,7 +147,7 @@ class PersonDebtViewModelsTest {
 
     @Test
     fun `a second tap does not record a second payment`() = runTest(testDispatcher) {
-        coEvery { useCase.addPayment(any(), any(), any(), any()) } returns Result.success(Unit)
+        coEvery { useCase.addPayment(any(), any(), any(), any()) } returns Result.success(payment)
         val viewModel = payingViewModel()
         viewModel.start("sam")
         advanceUntilIdle()
@@ -153,7 +158,12 @@ class PersonDebtViewModelsTest {
 
         coVerify(exactly = 1) { useCase.addPayment("sam", match { it.toInt() == 60 }, any(), "cash") }
         assertThat(viewModel.uiState.value.payment).isNull()
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_saved))
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(UiText.Resource(R.string.debt_payment_saved))
+
+        coEvery { useCase.undoPayments(any()) } returns Result.success(Unit)
+        assertThat(notice.undo!!.act()).isTrue()
+        coVerify(exactly = 1) { useCase.undoPayments(listOf(payment)) }
     }
 
     @Test
@@ -185,6 +195,9 @@ class PersonDebtViewModelsTest {
 
         assertThat(viewModel.uiState.value.isDeleted).isTrue()
         assertThat(viewModel.uiState.value.loadError).isNull()
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(uiText(R.string.deleted_notice, "sam"))
+        assertThat(notice.undo).isNull()
     }
 
     private val addCurrency: AddCurrencyUseCase = mockk()
@@ -293,15 +306,10 @@ class PersonDebtViewModelsTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { useCase.deletePayment("sam", "p") }
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
-        assertThat(viewModel.uiState.value.undoable).isEqualTo(deleted)
-
-        viewModel.restorePayment(deleted)
-        viewModel.clearMessage()
-        advanceUntilIdle()
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+        assertThat(notice.undo!!.act()).isTrue()
         coVerify(exactly = 1) { useCase.restorePayment(deleted) }
-        assertThat(viewModel.uiState.value.message).isNull()
-        assertThat(viewModel.uiState.value.undoable).isNull()
     }
 
     @Test
@@ -312,8 +320,9 @@ class PersonDebtViewModelsTest {
         advanceUntilIdle()
         viewModel.deletePayment("p")
         advanceUntilIdle()
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
-        assertThat(viewModel.uiState.value.undoable).isNull()
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(UiText.Resource(R.string.debt_payment_deleted))
+        assertThat(notice.undo).isNull()
     }
 
     @Test
@@ -333,7 +342,7 @@ class PersonDebtViewModelsTest {
 
     @Test
     fun `everything that is left can be paid back, also when it has more decimals than can be typed`() = runTest(testDispatcher) {
-        coEvery { useCase.addPayment(any(), any(), any(), any()) } returns Result.success(Unit)
+        coEvery { useCase.addPayment(any(), any(), any(), any()) } returns Result.success(payment)
         debts.value = listOf(debt("sam", "10.005"))
         val viewModel = payingViewModel()
         viewModel.start("sam")

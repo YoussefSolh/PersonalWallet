@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material3.AlertDialog
@@ -143,7 +145,7 @@ fun DebtListContent(
                 icon = Icons.Default.Handshake,
                 title = stringResource(R.string.debts_empty_title),
                 message = stringResource(R.string.debts_empty_message),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
             )
 
             else -> Box(modifier = Modifier.padding(padding)) {

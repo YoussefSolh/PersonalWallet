@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
@@ -16,6 +17,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.navigation.TransactionsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.navigation.openTab
+import com.youssefsolh.personalwallet.presentation.planning.EditBudgetRoute
 import kotlinx.serialization.Serializable
 
 /** The transactions behind a number: those of a type, a category and a stretch of time, as far as they are given. */
@@ -30,7 +32,9 @@ data class TransactionListRoute(
     val start: Long? = null,
     val end: Long? = null,
     /** Without debts and corrections: a number comes from a report or a budget, and both count the same. */
-    val onlyInReports: Boolean = true
+    val onlyInReports: Boolean = true,
+    /** The budget these were spent from. The list is its page, with a way to its form. */
+    val budgetId: String? = null
 ) {
     internal fun toFilters() = ListFilters(
         type = type?.let { TransactionType.valueOf(it) },
@@ -41,6 +45,15 @@ data class TransactionListRoute(
         onlyInReports = onlyInReports
     )
 }
+
+/** What a budget has been spent on. That is where a tap on a budget leads, wherever it is shown. */
+fun transactionsOf(status: BudgetStatus) = TransactionListRoute(
+    type = TransactionType.EXPENSE.name,
+    categoryId = status.budget.categoryId.takeUnless { status.budget.isForAllSpending },
+    start = status.start,
+    end = status.end,
+    budgetId = status.budget.id
+)
 
 /** Wallets whose balance is not what their history adds up to. */
 @Serializable
@@ -70,9 +83,11 @@ fun NavGraphBuilder.homeScreens(navController: NavHostController) {
     }
 
     composable<TransactionListRoute> { entry ->
+        val route = entry.toRoute<TransactionListRoute>()
         TransactionsScreen(
-            initial = entry.toRoute<TransactionListRoute>().toFilters(),
+            initial = route.toFilters(),
             onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onEditBudget = route.budgetId?.let { id -> { navController.from(entry) { navigate(EditBudgetRoute(id)) } } },
             onEdit = navController.editor(entry),
             onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
             onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }

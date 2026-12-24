@@ -40,9 +40,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -308,3 +310,6 @@ private val Context.isReadOut: Boolean
 
 /** Ten times as long as for others, and a little more. */
 private const val READ_OUT_MILLIS = 120_000L
+
+/** For a card that opens something. Without it a screen reader only says that it can be tapped. */
+fun Modifier.asButton(): Modifier = semantics { role = Role.Button }

@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -133,7 +134,7 @@ class EditRecurringViewModel @Inject constructor(
         type = kept["type"]?.let { TransactionType.valueOf(it) } ?: type,
         amount = kept["amount"].orEmpty(),
         description = kept["description"].orEmpty(),
-        categoryId = kept["category"],
+        categoryId = kept["category"] ?: categoryId,
         walletId = kept["wallet"],
         destinationId = kept["destination"],
         frequency = kept["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
@@ -151,7 +152,7 @@ class EditRecurringViewModel @Inject constructor(
             type = rule.type,
             amount = MoneyFormatter.plain(rule.amount, wallets.find { it.id == rule.ownWalletId }.decimals),
             description = rule.description,
-            categoryId = if (isTransfer) null else rule.categoryId,
+            categoryId = if (isTransfer) categoryId else rule.categoryId,
             walletId = rule.ownWalletId,
             destinationId = if (isTransfer) rule.toWalletId else null,
             frequency = rule.frequency,
@@ -169,7 +170,7 @@ class EditRecurringViewModel @Inject constructor(
         if (_uiState.value.type == type) return
         selectedType.value = type
         _uiState.update {
-            val changed = it.copy(type = type, categoryId = null, categoryError = null, destinationError = null)
+            val changed = it.copy(type = type, categoryId = DefaultCategories.otherFor(type), destinationError = null)
             // Only a transfer can come out of a savings goal
             val hasToChange = type != TransactionType.TRANSFER && changed.wallet?.isGoal == true
             if (hasToChange) changed.copy(walletId = changed.walletChoices.firstOrNull()?.id) else changed
@@ -186,7 +187,7 @@ class EditRecurringViewModel @Inject constructor(
         )
     }
 
-    fun onCategorySelected(category: Category) = _uiState.update { it.copy(categoryId = category.id, categoryError = null) }
+    fun onCategorySelected(category: Category) = _uiState.update { it.copy(categoryId = category.id) }
 
     fun onWalletSelected(wallet: Wallet) = _uiState.update {
         it.copy(walletId = wallet.id, walletError = null, destinationId = it.destinationId.takeIf { id -> id != wallet.id })
@@ -254,7 +255,6 @@ class EditRecurringViewModel @Inject constructor(
         val checked = state.copy(
             amountError = (amount as? MoneyParser.Result.Error)?.toUiText(decimals),
             walletError = if (state.wallet == null) uiText(R.string.error_wallet_required) else null,
-            categoryError = if (!isTransfer && state.categoryId == null) uiText(R.string.error_category_required) else null,
             destinationError = if (isTransfer && state.destination == null) {
                 uiText(R.string.error_destination_required)
             } else {
@@ -291,7 +291,7 @@ class EditRecurringViewModel @Inject constructor(
             amount = amount.value,
             type = state.type,
             description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH),
-            categoryId = if (isTransfer) SystemCategories.TRANSFER else state.categoryId.orEmpty(),
+            categoryId = if (isTransfer) SystemCategories.TRANSFER else state.categoryId,
             fromWalletId = if (outOf) state.walletId else null,
             toWalletId = if (isTransfer) state.destinationId else if (outOf) null else state.walletId,
             frequency = state.frequency,
@@ -401,7 +401,8 @@ data class EditRecurringUiState(
     /** As plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val description: String = "",
-    val categoryId: String? = null,
+    /** Goes under "Other" until the user chooses one, like any transaction. */
+    val categoryId: String = DefaultCategories.otherFor(TransactionType.EXPENSE),
     /** The wallet the money comes out of, or goes into for income. */
     val walletId: String? = null,
     /** For a transfer, the wallet it goes to. */
@@ -422,7 +423,6 @@ data class EditRecurringUiState(
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
     val amountError: UiText? = null,
-    val categoryError: UiText? = null,
     val walletError: UiText? = null,
     val destinationError: UiText? = null,
     val descriptionError: UiText? = null,
@@ -483,6 +483,6 @@ data class EditRecurringUiState(
         }
 
     val hasErrors: Boolean
-        get() = amountError != null || categoryError != null || walletError != null ||
-            destinationError != null || dateError != null || endError != null || timesError != null
+        get() = amountError != null || walletError != null || destinationError != null ||
+            dateError != null || endError != null || timesError != null
 }

@@ -113,7 +113,7 @@ class WalletsAndGoalsTest {
         val form = EditPersonDebtViewModel(store.personDebtRepository, store.currencyRepository, getWallets, mockk(), data.addCurrency, mockk())
         form.start(null)
         store.personDebtRepository.insertDebt(PersonDebt("d", "Sam", DebtDirection.LENT, BigDecimal("5"), "USD", date = 1L))
-        val debt = PersonDebtViewModel(store.personDebtRepository, store.currencyRepository, getWallets, mockk())
+        val debt = PersonDebtViewModel(store.personDebtRepository, store.currencyRepository, getWallets, mockk(), SavedEntries())
         debt.start("d")
         advanceUntilIdle()
 

@@ -226,6 +226,7 @@ class EditBudgetViewModelTest {
         advanceUntilIdle()
         coVerify(exactly = 1) { repository.deleteBudget("b1") }
         assertThat(state.isDone).isTrue()
+        assertThat(state.isDeleted).isTrue()
         val notice = savedEntries.notice.value!!
         assertThat(notice.text).isEqualTo(uiText(R.string.deleted_notice, UiText.Plain("Food")))
 

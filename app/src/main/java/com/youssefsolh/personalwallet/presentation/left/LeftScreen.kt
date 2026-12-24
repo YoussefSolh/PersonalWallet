@@ -54,6 +54,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.presentation.home.MoneyList
 import com.youssefsolh.personalwallet.presentation.home.MoneyRow
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
+import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.CurrenciesRoute
 import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
@@ -61,7 +62,6 @@ import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRou
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
-import com.youssefsolh.personalwallet.presentation.planning.EditBudgetRoute
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
@@ -260,7 +260,7 @@ private fun LazyListScope.budgets(left: LeftUntilPayDay, onOpen: (route: Any) ->
             title = budgetName(status).asString(),
             notes = budgetNotes(reserve, left.unit),
             amount = lessMoney(reserve.amount, left),
-            onClick = { onOpen(EditBudgetRoute(status.budget.id)) },
+            onClick = { onOpen(transactionsOf(status)) },
             leading = { CategoryAvatar(icon = status.category?.icon ?: "💰", colorHex = status.category?.color, size = 36.dp) }
         )
     }

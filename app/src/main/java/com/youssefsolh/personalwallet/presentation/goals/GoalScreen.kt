@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -77,6 +78,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
@@ -334,6 +336,7 @@ private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalN
         Card(
             onClick = { navigation.onOpenRegularTransfer(transfer.rule.id) },
             modifier = Modifier
+                .asButton()
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
@@ -413,6 +416,7 @@ private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUi
     var isAsking by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { if (closing.hasChanges) isAsking = true else actions.onCancel() },
+        properties = DialogProperties(dismissOnClickOutside = !closing.hasChanges),
         title = { Text(stringResource(if (closing.isDeletion) R.string.goal_delete_title else R.string.goal_finish_title)) },
         text = {
             SpokenAmounts()

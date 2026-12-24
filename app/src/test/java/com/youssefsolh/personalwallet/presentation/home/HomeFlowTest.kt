@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -270,6 +271,32 @@ class HomeFlowTest {
         tap(button(R.string.discard_confirm))
         waitFor(home)
         waitFor(line("$74.50"))
+    }
+
+    @Test
+    fun `a budget leads to what was spent from it, from there to its form, and is gone after deleting`() {
+        val groceries = name(R.string.category_expense_groceries)
+        val budget = Budget(id = "b", categoryId = "expense_groceries", amount = BigDecimal("100"), currency = "USD")
+        runBlocking { database.budgetDao().insertBudget(budget.toEntity(OWNER)) }
+
+        tap(button(R.string.planning_title))
+        tap(hasContentDescription(app.getString(R.string.cd_planning_show_all, name(R.string.budgets_title))))
+        val card = hasText(groceries) and hasText("$25.50 of $100.00 spent") and hasClickAction()
+        val pencil = hasContentDescription(app.getString(R.string.cd_category_edit, groceries)) and hasClickAction()
+        val form = hasSetTextAction() and hasText("100.00", substring = true)
+        tap(pencil)
+        waitFor(form)
+        tap(button(R.string.action_back))
+
+        tap(card)
+        waitFor(line("Weekly shop"))
+        tap(button(R.string.budget_edit))
+        waitFor(form)
+        tap(button(R.string.action_delete))
+        // Not back to the page of a budget that is not there any more
+        waitFor(hasText(name(R.string.budgets_empty_title)))
+        tap(button(R.string.action_undo))
+        waitFor(card)
     }
 
     @Test

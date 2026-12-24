@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -36,7 +37,6 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
 import com.youssefsolh.personalwallet.presentation.goals.GoalViewModel
 import com.youssefsolh.personalwallet.presentation.people.PersonPaymentViewModel
 import com.youssefsolh.personalwallet.presentation.people.PersonViewModel
-import com.youssefsolh.personalwallet.presentation.people.RecordedPayments
 import com.youssefsolh.personalwallet.presentation.planning.BillViewModel
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -770,7 +770,7 @@ class UnsavedChangesTest {
                 currencyRepository = currencies,
                 getAllWalletsUseCase = getWallets,
                 personDebtUseCase = mockk { coEvery { addPayments(any(), any(), any()) } returns Result.success(emptyList()) },
-                recordedPayments = RecordedPayments(),
+                savedEntries = SavedEntries(),
                 savedState = handle
             ).apply { start("Sam", settlesUp = false) }
         },
@@ -794,7 +794,8 @@ class UnsavedChangesTest {
                 debtRepository = withLent(),
                 currencyRepository = currencies,
                 getAllWalletsUseCase = getWallets,
-                personDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(Unit) },
+                personDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(DebtPayment("p", "d", BigDecimal.TEN, date = 1)) },
+                savedEntries = SavedEntries(),
                 savedState = handle
             ).apply {
                 start("d")
@@ -823,7 +824,6 @@ class UnsavedChangesTest {
                 currencyRepository = currencies,
                 attachmentRepository = mockk { every { observeRecordsWithPhotos() } returns flowOf(emptySet()) },
                 personDebtUseCase = mockk { coEvery { rename(any(), any()) } returns Result.success(Unit) },
-                recordedPayments = RecordedPayments(),
                 savedState = handle
             ).apply {
                 start("Sam")
