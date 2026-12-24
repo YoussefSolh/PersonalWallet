@@ -24,11 +24,8 @@
     <string name="error_photo_damaged">这张照片已丢失或损坏，无法显示。</string>
     <string name="error_too_many_photos">这里无法再添加照片。</string>
     <string name="error_storage_full">可用空间不足。请腾出一些空间后重试。</string>
-    <string name="restore_file_photos">文件中的照片：%1$d。</string>
-    <string name="restore_done_photos_missing">备份已恢复。缺少的照片：%1$d。</string>
     <string name="backup_file_saved_photos_missing">备份文件已保存。未能包含的照片：%1$d。</string>
-    <string name="backup_drive_without_photos">这些备份不包含你的照片。如果也想保留照片，请将备份保存到文件。</string>
     <string name="backup_file_with_photos">文件中也包含你的照片，因此照片同样可能被看到。</string>
     <string name="privacy_photos_title">照片</string>
-    <string name="privacy_photos_text">你为交易和债务添加的照片，由你用手机的相机应用拍摄或自行选择。应用无法查看你的其他图片。每张照片都会被缩小，并去除拍摄地点等隐藏信息，然后加密保存在此设备上。只有当你分享照片或将备份保存到文件时，照片才会离开设备。Google 云端硬盘备份不包含照片。有些相机应用还会在相册中保留一份副本，只有你自己可以删除。</string>
+    <string name="privacy_photos_text">你为交易和债务添加的照片，由你用手机的相机应用拍摄或自行选择。应用无法查看你的其他图片。每张照片都会被缩小，并去除拍摄地点等隐藏信息，然后加密保存在此设备上。只有当你分享照片或进行备份时，照片才会离开设备。有些相机应用还会在相册中保留一份副本，只有你自己可以删除。</string>
 </resources>

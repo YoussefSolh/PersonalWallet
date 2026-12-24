@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import com.youssefsolh.personalwallet.data.backup.BackupRecords
 import com.youssefsolh.personalwallet.data.local.AndroidKeyVault
 import com.youssefsolh.personalwallet.data.local.KeyVault
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -51,8 +52,8 @@ class BackupLockImpl(
     private val onNewPassword: suspend () -> Unit = {}
 ) : BackupLock, BackupLockControl {
 
-    @Inject constructor(@ApplicationContext context: Context, settings: DataStore<Preferences>) :
-        this(context.noBackupFilesDir, AndroidKeyVault, settings)
+    @Inject constructor(@ApplicationContext context: Context, settings: DataStore<Preferences>, records: BackupRecords) :
+        this(context.noBackupFilesDir, AndroidKeyVault, settings, onNewPassword = records::forgetContents)
 
     private val file = BackupLockFile(File(folder, "backup_lock"), vault)
     private val mutex = Mutex()

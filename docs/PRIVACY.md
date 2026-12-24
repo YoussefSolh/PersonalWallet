@@ -4,7 +4,7 @@ _Draft for the owner to review before publishing. Last updated: 24 December 2026
 
 Personal Wallet is a personal finance app for Android. It keeps track of your wallets,
 transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
-your data stays on your device unless you make a backup or an export yourself. This policy
+your data stays on your device unless you make or turn on backups, or make an export. This policy
 explains what the app does with your data.
 
 ## What the app stores
@@ -25,7 +25,10 @@ explains what the app does with your data.
   for your name, your photo or anything else about you.
 - **App settings**: theme, language, app lock on or off, automatic backup choices, daily
   exchange rates on or off, when rates, backups and restores last happened, and a random id
-  for this installation. After an import from a file: when it was, from which app, how many
+  for this installation. If you choose a folder for backups: its address and its name. About the
+  backups in each place: the name of the newest and a checksum of what is in it, to notice when
+  something has changed, how many photos still have to be copied, and why the last one did not
+  work, if so. After an import from a file: when it was, from which app, how many
   transactions it had, and which wallets, categories and currencies came with it, so that you
   can undo it. At the first start, and when you choose a currency, the app looks at the country
   of your SIM card, or of your device's language, to suggest one. It does not keep it.
@@ -55,14 +58,21 @@ explains what the app does with your data.
 
 ## What leaves your device
 
+- **Backups in a folder.** Only if you choose a folder for them. The app then saves a copy of all your
+  financial records there, every day, week or month when something has changed, and your photos in a
+  folder of their own next to it. You choose the folder in Android's own picker, and the app can use
+  that one and no other. It looks at the names of the files in it to find its own. It opens, changes
+  and deletes nothing else. The newest five backups of each device are kept, and a photo as long as one
+  of them needs it. If the folder belongs to another app, such as that of a cloud service, or is copied
+  by one, the backups go where that app takes them, under its own privacy policy.
 - **Google Drive backups.** Only if you connect Google Drive. When you back up, or if you turn
-  on automatic backups, the app uploads a copy of all your financial records to a hidden folder
-  in **your own** Google Drive. It asks Google for permission for that folder and nothing else
+  on automatic backups, the app uploads a copy of all your financial records, and of your photos, to a
+  hidden folder in **your own** Google Drive. It asks Google for permission for that folder and nothing else
   (the `drive.appdata` scope), so it cannot see any other files in your Drive, and the developer
   cannot see your backups. Google stores them with your account. **Without a password of yours they
   are not encrypted**; the next section says what that means. The newest five backups of each device
-  are kept; their file names hold a short code made from the random id, which tells your devices
-  apart. Your photos are not part of these backups.
+  are kept, and a photo as long as one of them needs it. The file names of backups, there and in a
+  folder, hold a short code made from the random id, which tells your devices apart.
 - **Permission from Google.** Google Play services on your device ask you which account to use
   and whether the app may use its folder, under Google's own privacy policy. They give the app a
   key that is good for about an hour. The app does not store it.
@@ -80,7 +90,7 @@ SDKs and does not sell or share your data.
 
 ## Who can read your backups
 
-This is the same for a backup in Google Drive and for one that you save to a file.
+This is the same for a backup in a folder, for one in Google Drive and for one that you save to a file.
 
 - **Without a password, anyone who has a backup can read all of it.** A backup in Google Drive can
   be read by anyone who can use your Google account, for example by restoring it with this app.
@@ -88,6 +98,11 @@ This is the same for a backup in Google Drive and for one that you save to a fil
   anywhere: all records with their names and amounts, and the photos. Nobody can read it without the
   password, neither Google nor the developer. What can still be seen is that the file is a locked
   backup, what it is called, how large it is and when it was made.
+- **In a folder**, anyone who can open the folder has the backup, and so has every other app that you let
+  use it.
+- **The photos next to a backup**, in a folder and in Google Drive, are always encrypted, each with a key
+  of its own. The keys are in the backup, so whoever can read the backup can look at them too. Their
+  number and size can be seen in any case.
 - Backups from before you set the password stay readable. Delete them once there is a new one, also
   from the trash of a cloud service.
 - **Nobody can reset the password.** If you forget it, the backups that were made with it can't be
@@ -110,12 +125,17 @@ keeps the transactions you add, but no copy of the file, and sends nothing of it
 
 ## Exports and backup files
 
-When you export transactions to CSV, the file is created on your device and shared only
-with the app you choose in the share sheet. The copy inside the app is kept for a day. After
-that it is deleted the next time the app is opened. A backup file is written only to the place
-you choose, and holds your photos as well. An export is never encrypted, and a backup file only if
-you set a password for backups. So keep them somewhere safe: whoever has a backup file without a
-password can read your records and look at your photos.
+An export is a copy of your records as tables that every spreadsheet app can open. You make it
+yourself: of everything, of some wallets or some time, or of one wallet from its menu. The file is
+created on your device and goes only to the place or the app you choose. Photos are only in it if
+you turn that on, and then as normal pictures. The app deletes its own copy when you close the page
+on which you made it. A file that you sent to another app stays for a day, so that the other app can
+read it, and is deleted the next time this app is opened after that.
+
+A backup file is written only to the place you choose, and holds your photos as well. An export is
+never encrypted, and a backup file only if you set a password for backups. So keep them somewhere
+safe: whoever has such a file, and the password if there is one, can read your records and look at
+the photos in it.
 
 ## Sharing a photo
 
@@ -150,8 +170,8 @@ what time, and the day your month starts on are kept with the app's settings.
 ## Device backups
 
 The app takes no part in Android's own device backup or in the transfer to a new phone. The
-encrypted database could not be read there. Use the app's own backups instead, in Google Drive
-or in a file.
+encrypted database could not be read there. Use the app's own backups instead, in a folder, in
+Google Drive or in a file.
 
 ## Deleting your data
 
@@ -160,16 +180,20 @@ or in a file.
   categories, currencies, data replaced by a restore, data of other accounts, exported files and
   pictures of summaries, databases that could not be opened, the key for locked backups, and the
   settings except for theme, language and app lock.
-  If you tick the option, it first deletes your Google Drive backups, those of your other devices
-  included, and then gives the app's permission back to Google.
-- Individual backups can be deleted in **Settings > Backup and restore**.
+  If you tick the option, it first deletes your Google Drive backups and the photos there, those of
+  your other devices included, and then gives the app's permission back to Google.
+- **Backups in a folder stay**, because only you can tell what else needs them. The app forgets the
+  folder and gives its permission back. You can delete the backups with any app for files: their names
+  begin with `wallet-backup-`, and the photos are in the folder `wallet-backup-photos`.
+- Individual backups in Google Drive can be deleted in **Settings > Backup and restore > Choose a
+  backup**. The photos there are deleted with the last of them.
 - **Disconnecting Google Drive** there makes the app forget your address. The backups and the
   permission stay, because Google may delete the backups of an app that has no permission.
 - You can take the permission back yourself at <https://myaccount.google.com/permissions>, and
   delete the backups in the settings of Google Drive
   (Settings > Manage apps > Personal Wallet > Delete hidden app data).
-- Uninstalling the app removes everything the app keeps on the device. Google Drive backups
-  and files you saved elsewhere are not deleted.
+- Uninstalling the app removes everything the app keeps on the device. Backups in a folder or in
+  Google Drive and files you saved are not deleted.
 
 ## Children
 

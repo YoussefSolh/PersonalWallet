@@ -58,6 +58,17 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.AMOUNT_TOO_LARGE -> R.string.error_amount_too_large
     DomainError.RATES_OUT_OF_RANGE -> R.string.error_rates_out_of_range
     DomainError.BACKUP_TOO_LARGE -> R.string.error_backup_too_large
+    DomainError.BACKUP_DIFFERS -> R.string.error_backup_differs
+    DomainError.BACKUP_NOT_KEPT -> R.string.error_backup_not_kept
+    DomainError.BACKUPS_ON_HOLD -> R.string.backup_auto_held
+    DomainError.BACKUPS_FAILED -> R.string.backup_auto_failed
+    DomainError.BACKUPS_NOT_RUN -> R.string.error_backups_not_run
+    DomainError.BACKUPS_WITHOUT_WIFI -> R.string.error_backups_without_wifi
+    DomainError.FOLDER_GONE -> R.string.error_folder_gone
+    DomainError.FOLDER_NOT_ALLOWED -> R.string.error_folder_not_allowed
+    DomainError.FOLDER_FULL -> R.string.error_folder_full
+    DomainError.FOLDER_NO_ANSWER -> R.string.error_folder_no_answer
+    DomainError.FOLDER_NOT_USABLE -> R.string.error_folder_not_usable
     DomainError.GOAL_NOT_FOUND -> R.string.error_goal_not_found
     DomainError.GOAL_HOLDS_MONEY -> R.string.error_goal_holds_money
     DomainError.GOAL_TAKES_ONLY_TRANSFERS -> R.string.error_goal_only_transfers

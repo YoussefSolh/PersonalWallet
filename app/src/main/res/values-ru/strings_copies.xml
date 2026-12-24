@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">Последняя копия: %1$s, %2$s.</string>
+    <string name="backup_day_today">сегодня</string>
+    <string name="backup_day_yesterday">вчера</string>
+    <string name="backup_place_file">в файле</string>
+    <string name="backup_place_folder">в папке «%1$s»</string>
+    <string name="backup_place_some_folder">в папке</string>
+    <string name="backup_place_drive">на Google Диске</string>
+    <string name="backup_health_complete">В ней есть всё, что вы ввели.</string>
+    <string name="backup_health_changed">Того, что вы ввели после этого, в ней нет.</string>
+    <string name="backup_health_changed_automatic">То, что вы ввели после этого, войдёт в следующую копию.</string>
+    <string name="backup_health_none">Копий пока нет.</string>
+    <string name="backup_health_none_text">Ваши данные есть только на этом устройстве. Если оно сломается или потеряется, пропадёт всё.</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">Файл, в котором хранятся ваши данные, повреждён. В новой копии может быть не всё, поэтому прежние копии тоже сохраняются.</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">С тех пор приложению не удалось сделать копию самому.</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">С %2$s не было ни одной автоматической копии %1$s.</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">Папка</string>
+    <string name="backup_folder_message">Приложение может само сохранять копии в папку. Лучше всего подходит карта памяти или папка, которую копирует облачное приложение.</string>
+    <string name="backup_folder_not_encrypted">Копии там не зашифрованы: любой, кто откроет файлы, увидит ваши операции.</string>
+    <string name="backup_folder_choose">Выбрать папку</string>
+    <string name="backup_folder_choose_again">Выбрать папку заново</string>
+    <string name="backup_folder_change">Выбрать другую папку</string>
+    <string name="backup_folder_on_device">Эта папка находится на этом устройстве. Если устройство потеряется, пропадут и копии, если только другое приложение не копирует папку в другое место.</string>
+    <string name="backup_folder_choose_failed">Не удалось использовать эту папку.</string>
+    <string name="backup_folder_stop">Больше не использовать эту папку</string>
+    <string name="backup_folder_stop_title">Больше не использовать эту папку?</string>
+    <string name="backup_folder_stop_message">Приложение больше не будет сохранять копии в папку «%1$s». Те, что там есть, останутся.</string>
+    <string name="backup_folder_stopped">Копии больше не сохраняются в эту папку</string>
+    <string name="no_app_for_choosing">На этом устройстве нет приложения для выбора папки или файла.</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">Каждый месяц</string>
+    <string name="backup_nothing_new">С последней копии ничего не изменилось</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">Фото, которые ещё не скопированы: %1$d.</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">Это продолжится, как только появится Wi-Fi.</string>
+    <string name="backup_file_last">Последний файл: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">Копия возвращает всё, что в ней есть, на этом устройстве или на новом.</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">Сколько последних копий с этого устройства хранится в папке и на Google Диске: %1$d.</string>
+    <string name="restore_choose">Выбрать копию</string>
+    <string name="restore_folder_message">Выберите папку, в которой лежат ваши копии. Фото вернутся вместе с ними.</string>
+    <string name="restore_folder_choose">Выбрать папку</string>
+    <string name="restore_folder_empty">В папке «%1$s» нет копий этого приложения.</string>
+    <string name="restore_folder_incomplete">Одна из копий в этой папке неполная, поэтому здесь её нет. Возможно, облачное приложение ещё загружает её.</string>
+    <string name="restore_file_message">Откройте отдельный файл с копией. Если рядом с ним лежит папка с фото, лучше выберите папку выше, чтобы вернулись и фото.</string>
+    <string name="backup_from_this_device">С этого устройства</string>
+    <string name="backup_from_another_device">С другого устройства</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">Фото, которые вернутся вместе с ней: %1$d.</string>
+    <string name="restore_photos_not_in_file">Фото, которых нет в этом файле: %1$d. Чтобы вернуть и их, выберите папку, в которой лежит файл.</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">Ваши данные снова здесь</string>
+    <string name="restore_photos_to_come">Фото, которые ещё в пути: %1$d.</string>
+    <string name="restore_photos_missing">Фото, которых не хватает: %1$d.</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">Продолжать сохранять копии %1$s каждый день, когда что-то изменилось?</string>
+    <string name="restore_go_on_yes">Каждый день</string>
+    <string name="restore_go_on_no">Не сейчас</string>
+    <string name="photo_return_title">Ваши фото возвращаются</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">Копий пока нет</string>
+    <string name="notice_backup_none_action">Создать копию</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">Ваша последняя копия от %1$s</string>
+    <string name="notice_backup_old_text">То, что вы ввели после этого, есть только на этом устройстве.</string>
+    <string name="notice_backup_not_working_title">Автоматическое копирование не работает</string>
+    <string name="notice_backup_not_working_action">Что делать</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">Папка не найдена. Возможно, её удалили, переместили или переименовали, или карта памяти вынута.</string>
+    <string name="error_folder_not_allowed">Приложению больше не разрешено использовать эту папку. Выберите её заново, чтобы разрешить.</string>
+    <string name="error_folder_full">В папке недостаточно свободного места. Освободите там место или выберите другую папку.</string>
+    <string name="error_folder_no_answer">Папка не отвечает. Если она относится к облачному приложению, проверьте его и подключение к интернету.</string>
+    <string name="error_folder_not_usable">Приложение не может ничего сохранить в эту папку. Выберите другую.</string>
+    <string name="error_backup_differs">Копия дошла не такой, какой была отправлена, поэтому она не считается. Попробуйте ещё раз или выберите другое место.</string>
+    <string name="error_backup_not_kept">Предыдущая копия дошла не полностью. Проверьте приложение, к которому относится папка: выполнен ли в нём вход и есть ли свободное место?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Возможно, устройство не даёт приложению работать в фоне. Это можно разрешить в настройках устройства, в разделе приложений или батареи.</string>
+    <string name="error_backups_without_wifi">Возможно, не было Wi-Fi. Если он был, устройство, возможно, не даёт приложению работать в фоне.</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">Копии в папке «%1$s» останутся там. Вы можете удалить их сами.</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">Копии в папке</string>
+    <string name="privacy_folder_text">Только если вы выберете папку: приложение само сохраняет туда копии со всем, что вы ввели, и с вашими фото и удаляет свои старые копии. Другие файлы в папке оно не открывает и не меняет. Любой, кто может открыть папку, может прочитать копии, если вы не зададите для них пароль. Если другое приложение копирует папку в облако, там действуют правила этого приложения.</string>
+</resources>

@@ -164,11 +164,49 @@ fine, but it should be made on purpose.
 - **Disconnecting Google Drive leaves the permission**, because Google may delete the copies of an
   app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
 - **"Delete all my data"** keeps the theme, the language and the app lock, and ends on the first
-  screen, as if the app had just been installed.
-- **Automatic copies** are off until switched on, never run for an empty app, and wait after
-  data was lost, so that they can't push out the good copies. Each phone clears away only its own.
-- **Exported tables** have English headers and ISO dates in every language, so that other
-  programs can read them. For the same reason they are never locked.
+  screen, as if the app had just been installed. Backups in a folder stay, and the question before
+  it says so.
+
+## Backups
+
+- **The app says whether the data is safe**, before anything else on the backup screen. Home speaks of
+  it when there is no backup after ten entries or a week, when the newest is older than 30 days and
+  something has changed since, and when automatic ones have been missing for two of their periods. The
+  clock decides, and not whether something has failed: a phone that never lets the app work in the
+  background reports nothing. A notice that was closed comes back after a week, a different one at once.
+- **A backup on the phone itself is not called safe.** Such a folder is allowed, and the app says at the
+  top that the backups would be lost with the phone, unless another app copies them or there are others.
+- **A folder and Google Drive follow the same rules** (`BackupKeeper`), and both can be on. The newest
+  five of each phone stay, and each phone clears away only its own. Automatic backups never run for an
+  empty app, and wait after data was lost, so that they can't push out the good ones.
+- **A backup is only made when something has changed**, also by hand. Rates from the internet don't
+  count, or there would be a new one every day and five days of history.
+- **A folder needs no account and no permission for the storage.** The user picks it, and the app gets
+  that one and nothing else. Choosing it turns on a daily backup and makes the first one at once, so
+  that everybody sees that it works.
+- **A backup in a folder counts when it was read back.** On the phone and on a memory card it is written
+  under another name, and gets its own when it is known to be right. The app of a cloud service may send
+  a file on before that, so there it has its name from the beginning. The length is in the name: a file
+  that is shorter is no backup. If the last one has not arrived as a whole after half a day, the next one
+  doesn't count before it was seen there, and the user hears of it.
+- **The app deletes only what it has named itself** on this phone. The times in the names are UTC, so
+  that they stay in order on a journey.
+- **It looks every day whether a backup is due**, for weekly and monthly ones too. One that did not work,
+  because the memory card was out, is made up for on the next day, and one that the phone did not let run
+  when the app is opened. A month has 28 days here, so that the reminder after 30 days is never a false
+  alarm.
+- **Records come first, their photos after them**, one by one and in the background: there can be hundreds.
+  A photo goes when no backup needs it any more. While another phone has backups in the same place, all
+  photos stay, because only that phone knows what its backups need.
+- **When the data file is damaged, backups go on**, but they are kept besides the five good ones and never
+  push one out.
+- **"Delete all my data" waits for a backup that is on its way**, and none begins before it is done
+  (`BackupTraffic`). It doesn't break one off, because nobody can say whether a file still arrives that was
+  sent already. Backups in a folder stay, because only the user can see everything in it, and the app says
+  so before.
+- **A restore asks only where there is something to lose**, and after it has read the backup, so that it
+  can say what is in it. The data is back at once, and the photos follow. On a new phone the app asks
+  whether it should go on in the place that the backup came from.
 
 ## The password for backups
 
@@ -200,6 +238,35 @@ fine, but it should be made on purpose.
   [a script](../scripts/open_backup.py) opens them without the app. The app goes on reading every
   version there was. It uses Tink and what comes with Android, and no encryption of its own.
 
+## Exports
+
+- **Tables are for people and their spreadsheets**, backups are for the app. So tables have names
+  instead of ids, words in the user's language and no password. The app says so before it makes them.
+- **One row for each transaction**, also for a transfer, so that nothing is counted twice. It is seen
+  from the wallet the money left, and has the other wallet and what arrived there next to it.
+- **The tables add up.** What a wallet started with, plus its amounts in both columns, is its balance.
+  Corrected balances and money lent to people are kinds of their own, so that a sum over "Expense"
+  is the number the reports have.
+- **The signs in the file follow the region of the phone**: a comma between the columns and a point
+  before the decimals, or a semicolon and a comma. With the wrong ones a spreadsheet puts the whole
+  table into one column, or takes 1.50 for a date. Digits are Western and dates look like 2026-12-24
+  in every language.
+- **The import knows the names of the columns in all ten languages** and reads the transactions back
+  as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
+- **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
+  the history has them. The app forgets the name of a wallet one to two months after it was deleted.
+  Then "Deleted wallet" stands there.
+- **Two wallets with the same name** are told apart by their currency or a number, "Cash (EUR)".
+- **A choice of wallets makes a file about them and nothing else**: their transactions and recurring
+  entries, the debts whose money went through them, and the categories and currencies used there.
+  Budgets count for all wallets together and stay out.
+- **A choice of time is only about the transactions.** Everything else goes into the file as it is
+  now, and the wallets have their balance before and after that time.
+- **What an amount was worth in the default currency** is what was recorded on its day. Without a rate
+  on that day the cell is empty; today's rate would only pretend to know.
+- **The app keeps no copy.** The file waits in its private folder until the page is closed, or for a day
+  if it was sent to another app.
+
 ## Imports
 
 - **Nothing is added before the user has seen it**: how many transactions, which wallets and
@@ -227,8 +294,9 @@ fine, but it should be made on purpose.
   the files can be copied as they are, each one only once.
 - **Adding and deleting take effect at once**, not when the form is saved. Photos of an entry that
   is not saved are deleted with the form. If Android closed the app meanwhile, they wait a week.
-- **A backup file contains the photos**, the copies in Google Drive do not yet. A photo that is
-  missing after a restore keeps its place and is shown as missing.
+- **Photos are part of every backup**: inside a file that was saved by hand, next to the records in a
+  folder and in Google Drive. A photo that is missing after a restore keeps its place and is shown as
+  missing.
 - **Up to five** for each entry or debt, so that all of them fit next to each other.
 
 ## App

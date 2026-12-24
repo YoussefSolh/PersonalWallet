@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.backup.StoredPhoto
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
@@ -81,6 +82,43 @@ class DriveClientTest {
         assertThat(sent.body).isEqualTo(content)
         // The address is enough. The token need not go along
         assertThat(sent.header("Authorization")).isNull()
+    }
+
+    @Test
+    fun `photos have a folder of their own, which is made once`() = runBlocking {
+        server.answer(200, """{"files": []}""")
+        assertThat(client.photoFolders("token-1")).isEmpty()
+        server.answer(200, """{"id": "folder-1"}""")
+        assertThat(client.addPhotoFolder("token-1")).isEqualTo("folder-1")
+        server.answer(200, headers = mapOf("Location" to uploadAddress))
+        server.answer(200, """{"id": "photo-1"}""")
+        assertThat(client.upload("token-1", "a.photo", content, photoFolder = "folder-1")).isEqualTo("photo-1")
+
+        val (looked, made, announced) = server.requests
+        assertThat(looked.query["q"]).isEqualTo("mimeType = 'application/vnd.google-apps.folder' and name = 'photos'")
+        assertThat(looked.query["spaces"]).isEqualTo("appDataFolder")
+        assertThat("${made.method} ${made.path}").isEqualTo("POST /drive/v3/files")
+        val folder = Json.parseToJsonElement(made.body.decodeToString()).jsonObject
+        assertThat(folder.getValue("mimeType").jsonPrimitive.content).isEqualTo("application/vnd.google-apps.folder")
+        assertThat(folder.getValue("parents").jsonArray.map { it.jsonPrimitive.content }).containsExactly("appDataFolder")
+        val photo = Json.parseToJsonElement(announced.body.decodeToString()).jsonObject
+        assertThat(photo.getValue("parents").jsonArray.map { it.jsonPrimitive.content }).containsExactly("folder-1")
+        // Encrypted, so it is no picture to anybody
+        assertThat(announced.header("X-Upload-Content-Type")).isEqualTo("application/octet-stream")
+    }
+
+    @Test
+    fun `photos are listed from all their folders, page after page`() = runBlocking {
+        server.answer(200, """{"nextPageToken": "more", "files": [{"id": "1", "name": "a.photo", "size": "300"}]}""")
+        server.answer(200, """{"files": [{"id": "2", "name": "b.photo"}]}""")
+        assertThat(client.listPhotos("t", listOf("folder-1", "folder-2"))).containsExactly(
+            StoredPhoto("1", "a.photo", 300), StoredPhoto("2", "b.photo", null)
+        ).inOrder()
+        with(server.requests.first()) {
+            assertThat(query["q"]).isEqualTo("'folder-1' in parents or 'folder-2' in parents")
+            assertThat(query["pageSize"]).isEqualTo("1000")
+        }
+        assertThat(server.requests.last().query["pageToken"]).isEqualTo("more")
     }
 
     @Test

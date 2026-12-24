@@ -17,6 +17,6 @@ object BackupNames {
         MARKED.matchEntire(name)?.let { it.groupValues[1] == mark(deviceId) } ?: true
 
     /** Taken from the random id of this installation; it says nothing about the phone or the person. */
-    private fun mark(deviceId: String): String =
+    internal fun mark(deviceId: String): String =
         "%08x".format(deviceId.hashCode())
 }

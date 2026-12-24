@@ -20,7 +20,7 @@
     <string name="help_backup_question">Como mantenho meus dados seguros?</string>
     <string name="help_backup_answer">Seus dados estão só neste dispositivo, por isso faça backups. Em “%2$s”, em %1$s, você pode salvar um em uma pasta, em um arquivo ou no seu próprio Google Drive. O app também faz backups sozinho se você ativar isso ali. Um backup neste mesmo dispositivo não ajuda se ele for perdido, por isso guarde um em outro lugar também.</string>
     <string name="help_phone_question">Como mudo para um celular novo?</string>
-    <string name="help_phone_answer">O Android não leva os dados deste app, por isso use um backup. No celular antigo, abra “%2$s” em %1$s e salve um backup em um arquivo ou no seu Google Drive. Instale o app no celular novo e restaure o backup nele. Compare os saldos nos dois celulares antes de apagar qualquer coisa no antigo.</string>
+    <string name="help_phone_answer">O Android não leva os dados deste app, por isso use um backup. No celular antigo, abra “%2$s” em %1$s e salve um backup no seu Google Drive, ou em uma pasta ou um arquivo que você leve para o celular novo. Instale o app nele e restaure o backup. Compare os saldos nos dois celulares antes de apagar qualquer coisa no antigo.</string>
     <string name="help_lock_question">O que o bloqueio do app faz e o que ele não faz?</string>
     <string name="help_lock_answer">Com “%1$s” ativado, o app pede sua impressão digital, seu rosto ou o PIN do dispositivo ao ser aberto, e o widget da tela inicial não mostra nenhum valor. Isso ajuda quando outra pessoa está com o seu dispositivo desbloqueado. Não adianta contra quem sabe o seu PIN e não protege arquivos exportados nem backups. Os backups podem ter uma senha própria.</string>
     <string name="help_currency_question">Como adiciono ou mudo uma moeda, e de onde vêm as taxas?</string>
@@ -28,7 +28,7 @@
     <string name="help_transfer_question">Como funcionam as transferências e as dívidas?</string>
     <string name="help_transfer_answer">Uma transferência move dinheiro entre duas carteiras suas, por isso não conta nem como receita nem como despesa. Se as carteiras têm moedas diferentes, você pode digitar o valor que realmente chegou. Uma dívida é dinheiro que você emprestou a alguém ou pegou emprestado de alguém. Você registra cada pagamento, e o app mostra quanto ainda falta.</string>
     <string name="help_export_question">Como tiro todos os meus dados do app?</string>
-    <string name="help_export_answer">“%1$s”, no menu de uma carteira, cria um arquivo que você pode abrir em uma planilha. Um arquivo de backup contém tudo de uma vez, inclusive orçamentos, dívidas e categorias. Quem consegue abrir esses arquivos consegue lê-los, por isso guarde-os em um lugar seguro. Só os backups podem ser bloqueados com uma senha.</string>
+    <string name="help_export_answer">“%2$s”, em %1$s, cria um só arquivo com uma tabela para cada coisa: transações, carteiras, orçamentos, dívidas e mais. Qualquer programa de planilhas pode abri-las. “%3$s”, no menu de uma carteira, faz o mesmo para uma só carteira. Para mudar de celular, use um backup, pois só ele pode ser restaurado. Quem tiver estes arquivos pode lê-los, por isso guarde-os em um lugar seguro. Só os backups podem ser bloqueados com uma senha.</string>
     <string name="help_delete_question">Como apago tudo?</string>
     <string name="help_delete_answer">Escolha “%2$s” em %1$s e digite a palavra que o app pedir. Isso remove tudo deste dispositivo e, se você quiser, também seus backups do Google Drive. Desinstalar o app também remove tudo deste dispositivo, mas não os backups e arquivos que você salvou em outro lugar. Só um backup traz de volta os dados apagados.</string>
     <string name="help_where_question">Onde estão meus dados e quem pode vê-los?</string>
@@ -53,7 +53,9 @@
         <item>Fotos de recibos, até cinco por transação ou dívida. Elas ficam criptografadas no seu celular.</item>
         <item>Dívidas por pessoa: tudo em uma página, um pagamento para várias dívidas e um resumo para enviar.</item>
         <item>Traga seu histórico de outro app ou do seu banco. Você vê tudo antes de ser adicionado.</item>
+        <item>Exportar tudo: todos os seus dados em um arquivo, em tabelas que abrem em qualquer programa de planilhas.</item>
         <item>Não é mais preciso fazer cadastro. Seus dados pertencem ao seu celular, e o Google Drive serve só para backups, se você quiser.</item>
+        <item>O app pode salvar backups em uma pasta sozinho, com as fotos, e avisa quando não há nenhum.</item>
         <item>Os backups podem ser bloqueados com uma senha que só você conhece.</item>
         <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
         <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>

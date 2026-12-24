@@ -65,6 +65,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
@@ -78,6 +79,7 @@ class SettingsActions(
     val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
+    val onOpenExport: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
     /** To one of the screens behind About, by its route. */
     val onOpenAbout: (route: Any) -> Unit = {},
@@ -102,6 +104,7 @@ fun SettingsScreen(
     onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToImport: () -> Unit,
+    onNavigateToExport: () -> Unit,
     onNavigateToAbout: (route: Any) -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onDataDeleted: () -> Unit,
@@ -139,6 +142,7 @@ fun SettingsScreen(
             onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
             onOpenImport = onNavigateToImport,
+            onOpenExport = onNavigateToExport,
             onOpenPrivacy = onNavigateToPrivacy,
             onOpenAbout = onNavigateToAbout,
             onContact = rememberContact(),
@@ -270,6 +274,11 @@ fun SettingsContent(
                 title = stringResource(R.string.settings_import),
                 subtitle = stringResource(R.string.settings_import_hint),
                 onClick = actions.onOpenImport
+            )
+            SettingsRow(
+                title = stringResource(R.string.settings_export),
+                subtitle = stringResource(R.string.settings_export_hint),
+                onClick = actions.onOpenExport
             )
             SettingsRow(
                 title = stringResource(R.string.settings_delete_data),
@@ -494,6 +503,7 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.delete_data_message))
+                if (state.backupFolder != null) Text(stringResource(R.string.delete_data_folder, ownDirection(state.backupFolder)))
                 if (state.isDriveConnected) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

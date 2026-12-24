@@ -151,7 +151,8 @@ class HomePicturesTest : ScreenPictures() {
             searchActions = SearchActions(),
             transactionActions = TransactionActions(),
             onAdd = {},
-            onNavigateBack = null
+            onNavigateBack = null,
+            onExport = {}
         )
     }
 

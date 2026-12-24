@@ -95,8 +95,9 @@ hours, plus up to three working days if a person at Google has to look at step 9
           that is the place to look.
     - [ ] Close Google's question once, and once leave out the permission, if it has a box of its own. The app
           goes on working and says what is missing.
-    - [ ] Make a backup and restore it on a second phone, from its first screen ("I have a backup"). Do the
-          same with a file, also with one from the version you use today, which has the oldest format.
+    - [ ] Make a backup, with a photo on one of the entries, and restore it on a second phone, from its first
+          screen ("I have a backup"). The photo comes a little later than the rest. Do the same with a file,
+          also with one from the version you use today, which has the oldest format.
     - [ ] Undo the restore. Delete a backup.
     - [ ] Leave the phone alone for ten days. Automatic backups still work.
     - [ ] Disconnect in the app and connect again: the backups are still there. The app only forgets the

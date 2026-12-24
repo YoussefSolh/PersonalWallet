@@ -6,8 +6,6 @@
     <string name="drive_connecting">جارٍ الربط…</string>
     <string name="drive_connected">تم ربط Google Drive</string>
     <string name="drive_connect_failed">تعذّر ربط Google Drive.</string>
-    <!-- The address of the connected Google account -->
-    <string name="drive_account">الحساب المرتبط: %1$s</string>
     <string name="drive_permission_message">لم يعد لدى التطبيق إذن لاستخدام Google Drive الخاص بك. اسمح بالوصول من جديد للمتابعة.</string>
     <string name="drive_auto_stopped">توقف النسخ الاحتياطي التلقائي، لأن Google Drive لم يعد مرتبطًا. اربطه من جديد ليُستأنف.</string>
     <string name="drive_disconnect">إلغاء الربط</string>

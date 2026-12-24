@@ -8,7 +8,8 @@ import androidx.compose.ui.unit.sp
 
 /**
  * An amount in large type on one line. When it is too long for the line, or the user has set large
- * text, it gets smaller until it fits: a number that is cut or broken in two can be misread.
+ * text, it gets smaller until it fits: a number that is cut or broken in two can be misread. So can
+ * a title of one long word.
  */
 @Composable
 fun FittingText(text: String, style: TextStyle) = Text(

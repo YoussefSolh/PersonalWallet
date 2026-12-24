@@ -20,6 +20,10 @@ What each version means for the people who use the app. The form follows
 - About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
   files of ten other apps, and shows everything before it is added. The last import can be undone.
+- "Export everything" puts your data into one file, as tables that every spreadsheet app opens:
+  transactions, wallets, savings goals, budgets, recurring transactions, debts with their payments,
+  categories and currencies. You choose the time and the wallets, and whether photos come along. The
+  app can import the transactions from this file again.
 - An expense takes an amount, a tap on a category and Save. The form opens with today's date, the
   wallet you used last and the categories you use most.
 - What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
@@ -33,6 +37,13 @@ What each version means for the people who use the app. The form follows
   you restore a backup right there.
 - Home leads a new user on: to the first expense, to entering what is there already, or to importing
   from another app. A wallet that slips below zero because its balance was never entered says so.
+- Backups to a folder, every day, week or month when something has changed. It can be on a memory card,
+  or be one that a cloud app copies, and needs no account. The newest five stay there.
+- The backup screen says first whether your data is safe. Home tells you when there is no backup, when
+  the last one is old, and when automatic backups have stopped, with the reason.
+- A backup can be restored from a folder, also on a new phone. The app lists those it finds, and the
+  photos come along.
+- Photos are part of backups in Google Drive too. Each one is copied only once.
 - Google Drive is connected when you want backups there, and can be disconnected again.
 - Backups can be locked with a password that only you know. Then neither Google nor anyone who finds
   the file can read them. If you forget it, nobody can open them, so the app asks now and then whether
@@ -51,7 +62,7 @@ What each version means for the people who use the app. The form follows
 - Reminders of bills and debts, and a question in the evening if you want one. While app lock is
   on, they show no names and no amounts.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
-  a backup to a file contains them.
+  part of your backups.
 - Everybody you have debts with has a page: what is open all in all, the debts with their payments, and
   a new debt with one tap. The name can be corrected in all debts at once.
 - One payment can go to several debts. You see which ones it pays back before you save it, and you can
@@ -85,7 +96,12 @@ What each version means for the people who use the app. The form follows
 - Debts with people are kept apart from transfers between your own wallets, and the list has one line
   for each person.
 - Deleting the payment of a debt can be undone, so the app doesn't ask first any more.
+- The CSV file of a wallet has its column names in your language and fits the spreadsheets of your
+  region. Main category and subcategory have a column each, and the detailed file also names the
+  other wallet of a transfer. The app can import these files again, too.
 - Screens change faster.
+- Automatic backups to Google Drive are only made when something has changed, and can be monthly.
+- Before a restore the app shows when the backup was made and how much is in it.
 - A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.

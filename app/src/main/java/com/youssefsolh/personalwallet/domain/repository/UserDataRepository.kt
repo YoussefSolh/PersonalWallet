@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.domain.repository
 
+import com.youssefsolh.personalwallet.domain.model.DataUse
+import kotlinx.coroutines.flow.Flow
+
 /**
  * Operations on everything that belongs to one owner, across wallets, transactions, debts and the rest.
  *
@@ -15,6 +18,12 @@ interface UserDataRepository {
 
     /** Every owner in the database, with the time when something of theirs was changed last. */
     suspend fun lastChanges(): Map<String, Long>
+
+    /** How much [owner] has written down. Also emits when it changes in a way that does not show there. */
+    fun observeUse(owner: String): Flow<DataUse>
+
+    /** Whether [owner] has entered or changed anything after [time]. What was deleted for good is not noticed. */
+    suspend fun wasChangedAfter(owner: String, time: Long): Boolean
 
     /** Moves everything of [fromOwners] to [toOwner]. Call inside a transaction. */
     suspend fun moveData(fromOwners: List<String>, toOwner: String)

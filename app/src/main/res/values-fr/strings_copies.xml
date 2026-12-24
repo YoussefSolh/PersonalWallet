@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">Dernière sauvegarde : %1$s, %2$s.</string>
+    <string name="backup_day_today">aujourd\'hui</string>
+    <string name="backup_day_yesterday">hier</string>
+    <string name="backup_place_file">dans un fichier</string>
+    <string name="backup_place_folder">dans le dossier « %1$s »</string>
+    <string name="backup_place_some_folder">dans un dossier</string>
+    <string name="backup_place_drive">sur Google Drive</string>
+    <string name="backup_health_complete">Elle contient tout ce que vous avez saisi.</string>
+    <string name="backup_health_changed">Ce que vous avez saisi depuis n\'y est pas.</string>
+    <string name="backup_health_changed_automatic">Ce que vous avez saisi depuis sera dans la prochaine.</string>
+    <string name="backup_health_none">Il n\'y a pas encore de sauvegarde.</string>
+    <string name="backup_health_none_text">Vos données ne sont que sur cet appareil. S\'il tombe en panne ou se perd, tout est perdu.</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">Le fichier qui contient vos données est endommagé. Il peut manquer quelque chose dans une nouvelle sauvegarde, les anciennes sont donc conservées aussi.</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">Depuis, l\'application n\'a pas pu en faire toute seule.</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">Aucune sauvegarde automatique n\'a été faite %1$s depuis le %2$s.</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">Dossier</string>
+    <string name="backup_folder_message">L\'application peut enregistrer des sauvegardes toute seule dans un dossier. Le meilleur endroit est une carte mémoire, ou un dossier qu\'une application de stockage en ligne copie.</string>
+    <string name="backup_folder_not_encrypted">Les sauvegardes n\'y sont pas chiffrées : toute personne qui peut ouvrir les fichiers peut lire vos transactions.</string>
+    <string name="backup_folder_choose">Choisir un dossier</string>
+    <string name="backup_folder_choose_again">Choisir de nouveau le dossier</string>
+    <string name="backup_folder_change">Choisir un autre dossier</string>
+    <string name="backup_folder_on_device">Ce dossier est sur cet appareil. Si vous perdez l\'appareil, vous perdez aussi les sauvegardes, sauf si une autre application copie le dossier ailleurs.</string>
+    <string name="backup_folder_choose_failed">Impossible d\'utiliser ce dossier.</string>
+    <string name="backup_folder_stop">Ne plus utiliser ce dossier</string>
+    <string name="backup_folder_stop_title">Ne plus utiliser ce dossier ?</string>
+    <string name="backup_folder_stop_message">L\'application ne fera plus de sauvegardes dans « %1$s ». Celles qui s\'y trouvent y restent.</string>
+    <string name="backup_folder_stopped">Plus aucune sauvegarde ne va dans ce dossier</string>
+    <string name="no_app_for_choosing">Cet appareil n\'a pas d\'application pour choisir un dossier ou un fichier.</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">Tous les mois</string>
+    <string name="backup_nothing_new">Rien n\'a changé depuis la dernière sauvegarde</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">Photos qui restent à copier : %1$d.</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">Cela reprendra dès qu\'il y aura du Wi-Fi.</string>
+    <string name="backup_file_last">Dernier fichier : %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">Une sauvegarde rétablit tout ce qu\'elle contient, sur cet appareil ou sur un nouveau.</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">Dans un dossier et sur Google Drive, les %1$d plus récentes de cet appareil sont conservées.</string>
+    <string name="restore_choose">Choisir une sauvegarde</string>
+    <string name="restore_folder_message">Choisissez le dossier où se trouvent vos sauvegardes. Les photos viennent avec elles.</string>
+    <string name="restore_folder_choose">Choisir le dossier</string>
+    <string name="restore_folder_empty">« %1$s » ne contient aucune sauvegarde de cette application.</string>
+    <string name="restore_folder_incomplete">Une sauvegarde de ce dossier n\'est pas complète, elle n\'apparaît donc pas ici. Une application de stockage en ligne est peut-être encore en train de la charger.</string>
+    <string name="restore_file_message">Ouvrez un seul fichier de sauvegarde. S\'il y a un dossier de photos à côté, choisissez plutôt le dossier ci-dessus, pour que les photos viennent aussi.</string>
+    <string name="backup_from_this_device">De cet appareil</string>
+    <string name="backup_from_another_device">D\'un autre appareil</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">Photos qui viennent avec elle : %1$d.</string>
+    <string name="restore_photos_not_in_file">Photos absentes de ce fichier : %1$d. Pour les récupérer aussi, choisissez le dossier où se trouve le fichier.</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">Vos données sont de retour</string>
+    <string name="restore_photos_to_come">Photos encore en chemin : %1$d.</string>
+    <string name="restore_photos_missing">Photos manquantes : %1$d.</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">L\'application doit-elle continuer à faire des sauvegardes %1$s, tous les jours si quelque chose a changé ?</string>
+    <string name="restore_go_on_yes">Tous les jours</string>
+    <string name="restore_go_on_no">Pas maintenant</string>
+    <string name="photo_return_title">Vos photos reviennent</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">Il n\'y a pas encore de sauvegarde</string>
+    <string name="notice_backup_none_action">Faire une sauvegarde</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">Votre dernière sauvegarde date du %1$s</string>
+    <string name="notice_backup_old_text">Ce que vous avez saisi depuis n\'est que sur cet appareil.</string>
+    <string name="notice_backup_not_working_title">Les sauvegardes automatiques ne fonctionnent pas</string>
+    <string name="notice_backup_not_working_action">Voir que faire</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">Le dossier est introuvable. Il a peut-être été supprimé, déplacé ou renommé, ou la carte mémoire n\'est pas insérée.</string>
+    <string name="error_folder_not_allowed">L\'application n\'a plus l\'autorisation d\'utiliser le dossier. Choisissez-le de nouveau pour la lui donner.</string>
+    <string name="error_folder_full">Il n\'y a pas assez d\'espace libre dans le dossier. Libérez-y de l\'espace ou choisissez un autre dossier.</string>
+    <string name="error_folder_no_answer">Le dossier ne répond pas. S\'il appartient à une application de stockage en ligne, vérifiez cette application et votre connexion Internet.</string>
+    <string name="error_folder_not_usable">L\'application ne peut rien enregistrer dans ce dossier. Choisissez-en un autre.</string>
+    <string name="error_backup_differs">La sauvegarde n\'est pas arrivée telle qu\'elle a été envoyée, elle ne compte donc pas. Réessayez ou choisissez un autre endroit.</string>
+    <string name="error_backup_not_kept">La sauvegarde précédente n\'est pas arrivée en entier. Vérifiez l\'application à laquelle appartient le dossier : y êtes-vous connecté, et a-t-elle de l\'espace libre ?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">L\'appareil empêche peut-être l\'application de fonctionner en arrière-plan. Vous pouvez l\'autoriser dans les paramètres de l\'appareil, sous applications ou batterie.</string>
+    <string name="error_backups_without_wifi">Il n\'y avait peut-être pas de Wi-Fi. S\'il y en avait, l\'appareil empêche peut-être l\'application de fonctionner en arrière-plan.</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">Les sauvegardes du dossier « %1$s » y restent. Vous pouvez les supprimer vous-même.</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">Sauvegardes dans un dossier</string>
+    <string name="privacy_folder_text">Uniquement si vous choisissez un dossier : l\'application y enregistre toute seule des sauvegardes, avec tout ce que vous avez saisi et vos photos, et supprime ses propres sauvegardes plus anciennes. Elle n\'ouvre et ne modifie aucun autre fichier du dossier. Toute personne qui peut ouvrir le dossier peut lire les sauvegardes, sauf si vous définissez un mot de passe pour elles. Si une autre application copie le dossier en ligne, ce sont ses règles qui s\'y appliquent.</string>
+</resources>

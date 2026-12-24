@@ -56,32 +56,56 @@ class BackupFiles(
         }
     }
 
-    suspend fun read(uri: Uri): Result<BackupData> = withContext(Dispatchers.IO) {
-        resultWithinMemory {
-            open(uri).use {
-                if (BackupArchive.isArchive(it)) archive.readBackup(it, maxBytes) else BackupFormat.decodeFile(readText(it))
-            }
-        }
+    /** What is in a file. Only an archive ([isArchive]) can hold the photos that [backup] speaks of. */
+    data class Opened(val backup: BackupData, val isArchive: Boolean)
+
+    /** Fails with PASSWORD_NEEDED or WRONG_PASSWORD when the backup is locked and [password] does not open it. */
+    suspend fun open(uri: Uri, password: CharArray? = null): Result<Opened> = withContext(Dispatchers.IO) {
+        resultWithinMemory { stream(uri).use { open(it, password) } }
     }
 
+    /** The same for a backup that is in a folder or in Google Drive, from what is in its file. */
+    suspend fun open(content: ByteArray, password: CharArray? = null): Result<Opened> = withContext(Dispatchers.IO) {
+        resultWithinMemory { open(content.inputStream().buffered(), password) }
+    }
+
+    /** Like [open], for who only needs the data. */
+    suspend fun read(uri: Uri, password: CharArray? = null): Result<BackupData> = open(uri, password).map { it.backup }
+
+    private suspend fun open(file: BufferedInputStream, password: CharArray?): Opened {
+        val content = unlocked(file, password)
+        val isArchive = BackupArchive.isArchive(content)
+        return Opened(if (isArchive) archive.readBackup(content, maxBytes) else BackupFormat.decodeFile(readText(content)), isArchive)
+    }
+
+    private suspend fun unlocked(file: BufferedInputStream, password: CharArray?): BufferedInputStream =
+        if (lock.isLocked(file)) lock.open(file, password).buffered() else file
+
     /**
-     * Restores a [backup] that was [read] from this file, with its photos. [restore] puts the data in
+     * Restores a [backup] that was read from this file, with its photos. [restore] puts the data in
      * place. The photos come first, so if the phone is too full for them, nothing has been replaced yet.
      * One that is missing in the file or damaged does not stop the restore.
      */
-    suspend fun restore(uri: Uri, backup: BackupData, restore: suspend (BackupData) -> Result<Unit>): Result<Unit> {
+    suspend fun restore(
+        uri: Uri,
+        backup: BackupData,
+        password: CharArray? = null,
+        restore: suspend (BackupData) -> Result<Unit>
+    ): Result<Unit> {
         if (backup.attachments.isEmpty()) return restore(backup)
         return withContext(Dispatchers.IO) {
             resultWithinMemory {
                 photoFiles.takeIn(backup.attachments) { intake ->
-                    open(uri).use { if (BackupArchive.isArchive(it)) archive.readPhotos(it, intake) }
+                    stream(uri).use { file ->
+                        unlocked(file, password).let { if (BackupArchive.isArchive(it)) archive.readPhotos(it, intake) }
+                    }
                     restore(backup.copy(attachments = intake.photos)).getOrThrow()
                 }
             }
         }
     }
 
-    private fun open(uri: Uri): BufferedInputStream =
+    private fun stream(uri: Uri): BufferedInputStream =
         (context.contentResolver.openInputStream(uri.requirePicked()) ?: throw IOException("No input stream")).buffered()
 
     /** Any file can be picked, a film too. That is noticed at its beginning, not after reading all there is room for. */

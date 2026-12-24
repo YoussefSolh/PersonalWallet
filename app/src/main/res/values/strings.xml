@@ -208,7 +208,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">Export transactions</string>
-    <string name="export_message">Makes a table (a CSV file) of the transactions shown, which you can open in a spreadsheet app. The detailed version also has the time, the currency and a code for each transaction.</string>
+    <string name="export_message">Makes a table (a CSV file) of the transactions shown, which you can open in a spreadsheet app. The detailed version also has the time, the other wallet of a transfer, the amount in your default currency and a code for each transaction.</string>
     <string name="export_basic">Basic</string>
     <string name="export_detailed">Detailed</string>
     <string name="export_nothing">There are no transactions to export.</string>
@@ -320,11 +320,9 @@
 
     <!-- Restoring a backup -->
     <string name="restore_progress">Restoring your data…</string>
-    <string name="restore_done">Backup restored</string>
     <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
     <string name="restore_confirm">Restore</string>
     <string name="restore_confirm_title">Restore this backup?</string>
-    <string name="restore_confirm_message">Your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
 
     <!-- Every language is listed by its own name, so that people find theirs whatever the app is set to -->
     <string name="language_en" translatable="false">English</string>
@@ -371,14 +369,11 @@
     <string name="settings_version">Version %1$s (%2$d)</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Backups are saved to a private app folder in your Google Drive. The newest %1$d from this device are kept.</string>
     <string name="backup_now">Back up now</string>
     <string name="backup_progress">Creating backup…</string>
     <string name="backup_created">Backup created</string>
     <string name="backup_failed">Couldn\'t create the backup.</string>
-    <string name="backup_list_title">Your backups</string>
     <string name="cd_backup_restore">Restore backup from %1$s</string>
-    <string name="backup_list_empty">No backups yet.</string>
     <string name="backup_list_failed">Couldn\'t load your backups.</string>
     <string name="cd_backup_delete">Delete backup from %1$s</string>
     <string name="backup_delete_title">Delete this backup?</string>
@@ -403,8 +398,8 @@
     <string name="backup_file_saved">Backup file saved</string>
     <string name="backup_file_save_failed">Couldn\'t save the backup file.</string>
     <string name="backup_file_read_failed">Couldn\'t read this file.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">The backup is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
     <string name="restore_undo_title">Undo the last restore?</string>
     <string name="restore_undo_message">On %1$s a restore replaced the data on this device. The replaced data is kept for %2$d days.</string>
     <string name="restore_undo_action">Undo restore</string>
@@ -610,13 +605,13 @@
     <string name="privacy_device_title">On your device</string>
     <string name="privacy_device_text">Your wallets, savings goals, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. The app has no accounts and never asks for your name.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
-    <string name="privacy_drive_text">Only if you connect Google Drive: backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. A backup holds everything you have entered. Google stores it with your account. If you set a password for backups, the app encrypts it first, and nobody can read it without the password, not even Google. Otherwise anyone who can use your Google account can read it. The app can\'t see your other files there. On this device it remembers the address of the connected account, but not your name or photo. If you disconnect, it forgets the address. The backups stay in your Google Drive, and so does the app\'s permission. You can take it back at myaccount.google.com/permissions; Google may then delete the backups.</string>
+    <string name="privacy_drive_text">Only if you connect Google Drive: backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. A backup holds everything you have entered, photos included. Google stores it with your account. If you set a password for backups, the app encrypts it first, and nobody can read it without the password, not even Google. Otherwise anyone who can use your Google account can read it. The app can\'t see your other files there. On this device it remembers the address of the connected account, but not your name or photo. If you disconnect, it forgets the address. The backups stay in your Google Drive, and so does the app\'s permission. You can take it back at myaccount.google.com/permissions; Google may then delete the backups.</string>
     <string name="privacy_files_title">Exports and backup files</string>
-    <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. A CSV export is never encrypted, and a backup file only if you set a password for backups, which the app itself does not keep. Take good care of these files.</string>
+    <string name="privacy_files_text">An exported file or a backup file goes only where you send or save it. An exported file is never encrypted, and a backup file only if you set a password for backups, which the app itself does not keep. Take good care of these files.</string>
     <string name="privacy_rates_title">Exchange rates</string>
     <string name="privacy_rates_text">If you update exchange rates online, the app asks open.er-api.com, a service of exchangerate-api.com, for its public list of rates. The request is the same for everyone and holds nothing about you or your currencies. As with any website, the service can see your internet address.</string>
     <string name="privacy_nothing_title">Nothing else</string>
     <string name="privacy_nothing_text">There is no advertising, no tracking and no automatic crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_text">“Delete all my data” in Settings removes everything the app has on this device. Only your settings for theme, language and app lock stay. If you choose, it also deletes your backups in Google Drive and gives back the app\'s permission there. Uninstalling the app removes everything it keeps on this device. Google Drive backups and files you saved are not deleted.</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes everything the app has on this device. Only your settings for theme, language and app lock stay. If you choose, it also deletes your backups in Google Drive and gives back the app\'s permission there. Uninstalling the app removes everything it keeps on this device. Backups in Google Drive or in a folder and files you saved are not deleted.</string>
 </resources>

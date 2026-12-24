@@ -59,11 +59,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.entry.AppShortcutsEffect
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
 import com.youssefsolh.personalwallet.presentation.entry.entryScreens
 import com.youssefsolh.personalwallet.presentation.entry.openForm
+import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
+import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
@@ -86,7 +89,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
@@ -381,15 +383,15 @@ private fun WalletNavHost(
                 onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
+                onNavigateToExport = { navController.from(entry) { navigate(ExportRoute) } },
                 onDataDeleted = onDataDeleted
             )
         }
 
         importScreens(navController)
+        exportScreens(navController)
 
-        composable<BackupRoute> { entry ->
-            BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        backupScreens(navController)
 
         backupLockScreens(navController)
 
