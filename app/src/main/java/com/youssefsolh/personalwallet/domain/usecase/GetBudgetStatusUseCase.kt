@@ -2,30 +2,33 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
-import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
-import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
-import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.domain.util.BudgetCarryOver
+import com.youssefsolh.personalwallet.domain.util.CategoryTree
+import com.youssefsolh.personalwallet.domain.util.of
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import javax.inject.Inject
 
-/** Every budget with what was spent in its category in the calendar month around a moment. */
+/**
+ * Every budget with what was spent in the period that it is in at a moment. Each has a period of
+ * its own, see [com.youssefsolh.personalwallet.domain.util.Periods].
+ */
 class GetBudgetStatusUseCase @Inject constructor(
     private val budgetRepository: BudgetRepository,
     private val categoryRepository: CategoryRepository,
     private val currencyRepository: CurrencyRepository,
-    private val reportAmounts: ReportAmounts
+    private val reportAmounts: ReportAmounts,
+    private val getPeriods: GetPeriodsUseCase
 ) {
-    data class Month(
-        val start: Long,
-        val end: Long,
+    data class Budgets(
+        /** The default currency, which all amounts are in. */
         val currencyCode: String,
         /** How the amounts are written. */
         val unit: MoneyUnit,
@@ -35,29 +38,46 @@ class GetBudgetStatusUseCase @Inject constructor(
         val withoutRate: List<String> = emptyList()
     )
 
-    suspend operator fun invoke(now: Long): Result<Month> = resultOf {
-        val month = ReportBuckets.unitContaining(now, ReportGranularity.MONTH)
-        val period = reportAmounts.load(month.start, month.end)
-        val spentByCategory = period.rows
-            .filter { it.transaction.type == TransactionType.EXPENSE }
-            .groupBy { it.transaction.categoryId }
-            .mapValues { (_, rows) -> period.sum(rows) }
-        val categories: Map<String, Category> =
-            categoryRepository.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
+    suspend operator fun invoke(now: Long): Result<Budgets> = resultOf {
+        val budgets = budgetRepository.getBudgets().first()
+        val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
+        val categoriesById = categories.associateBy { it.id }
+        val tree = CategoryTree(categories)
         val currencies = currencyRepository.getAllCurrencies().first().associateBy { it.code }
+        val periods = getPeriods()
 
-        Month(
-            start = month.start,
-            end = month.end,
-            currencyCode = period.defaultCurrencyCode,
-            unit = period.unit,
-            withoutRate = period.withoutRate,
-            budgets = budgetRepository.getBudgets().first().map { budget ->
+        val current = budgets.map { periods.of(it, now) }
+        val past = budgets.map { BudgetCarryOver.past(it, periods, now) }
+        // One look at the transactions, for the current periods and for all that count for later ones
+        val amounts = reportAmounts.load(
+            startDate = (current.map { it.start } + past.mapNotNull { it?.start }).minOrNull() ?: now,
+            endDate = current.maxOfOrNull { it.end } ?: now
+        )
+        val expenses = amounts.rows.filter { it.transaction.type == TransactionType.EXPENSE }
+
+        Budgets(
+            currencyCode = amounts.defaultCurrencyCode,
+            unit = amounts.unit,
+            withoutRate = amounts.withoutRate,
+            budgets = budgets.mapIndexed { index, budget ->
+                val counted = if (budget.isForAllSpending) null else tree.withChildren(budget.categoryId)
+                fun spentBetween(start: Long, end: Long): BigDecimal = amounts.sum(
+                    expenses.filter {
+                        it.transaction.timestamp in start..end && (counted == null || it.transaction.categoryId in counted)
+                    }
+                )
+                val period = current[index]
+                val amount = limitInDefault(budget, currencies)
+                val carriedOver = past[index]?.let { BudgetCarryOver.amount(it, amount, spentBetween(it.start, it.end)) }
                 BudgetStatus(
                     budget = budget,
-                    category = categories[budget.categoryId],
-                    limit = limitInDefault(budget, currencies),
-                    spent = spentByCategory[budget.categoryId] ?: period.sum(emptyList())
+                    category = categoriesById[budget.categoryId],
+                    limit = amount + (carriedOver ?: BigDecimal.ZERO),
+                    spent = spentBetween(period.start, period.end),
+                    carriedOver = carriedOver ?: BigDecimal.ZERO,
+                    start = period.start,
+                    end = period.end,
+                    daysLeft = periods.daysLeft(period, now)
                 )
             }.sortedWith(compareByDescending<BudgetStatus> { it.fraction }.thenBy { it.budget.categoryId })
         )

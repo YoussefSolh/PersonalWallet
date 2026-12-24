@@ -22,6 +22,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import androidx.navigation.NavDeepLinkBuilder
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -276,16 +278,22 @@ class MainActivityTest {
 
     @Test
     fun `screenshots are blocked until the app lock is known to be off`() {
-        val isLockOn = CompletableDeferred<Boolean>()
+        // The settings are read on another thread, which can be done before onCreate is. Here they wait
+        val answer = CompletableDeferred<Boolean>()
+        val slowPreferences = spyk(preferences) { every { appLockEnabled } returns flow { emit(answer.await()) } }
         mockkObject(PreferencesModule)
-        every { PreferencesModule.provideUserPreferences(any(), any()) } returns spyk(preferences) {
-            every { appLockEnabled } returns flow { emit(isLockOn.await()) }
-        }
-        val activity = start(launcherIcon)
-        rule.waitForIdle()
-        assertThat(activity.blocksScreenshots()).isTrue()
+        every { PreferencesModule.provideUserPreferences(any(), any()) } returns slowPreferences
 
-        isLockOn.complete(false)
+        val activity = prepare(launcherIcon)
+        var blockedAtFirst = false
+        activity.get().lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_CREATE) {
+                blockedAtFirst = activity.blocksScreenshots()
+                answer.complete(false)
+            }
+        })
+        activity.setup()
+        assertThat(blockedAtFirst).isTrue()
         waitFor(home)
         assertThat(activity.blocksScreenshots()).isFalse()
     }

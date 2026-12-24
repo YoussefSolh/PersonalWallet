@@ -566,7 +566,6 @@
     <!-- Budgets -->
     <string name="budgets_title">预算</string>
     <string name="budgets_empty_title">还没有预算</string>
-    <string name="budgets_empty_message">为分类设置每月限额，随时了解还剩多少。</string>
     <string name="budgets_load_failed">无法加载你的预算。</string>
     <string name="budget_add">添加预算</string>
     <string name="budget_edit">编辑预算</string>
@@ -580,7 +579,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">定期交易</string>
     <string name="recurring_empty_title">还没有定期交易</string>
-    <string name="recurring_empty_message">房租、工资或订阅只需添加一次。每到应记日期，应用会在你下次打开时自动记录。</string>
     <string name="recurring_load_failed">无法加载你的定期交易。</string>
     <string name="recurring_add">添加定期交易</string>
     <string name="recurring_backlog_title">补记过去的交易？</string>
