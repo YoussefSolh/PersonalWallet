@@ -1,10 +1,12 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -16,6 +18,9 @@ import javax.inject.Inject
  *
  * Adding a transaction and counting it on its rule happen together or not at all, and the
  * rule is read again each time, so running this twice at once cannot add anything twice.
+ *
+ * A rule that has fallen too far behind (see [BacklogRule]) is paused and adds nothing. When
+ * the user lets it go on, the dates that have passed are left out.
  */
 class AddDueTransactionsUseCase @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
@@ -43,8 +48,8 @@ class AddDueTransactionsUseCase @Inject constructor(
         val rule = recurringRepository.getById(ruleId)
         if (rule == null || rule.isPaused || rule.nextDate > now) return@runInTransaction false
 
-        if (!walletsExist(rule)) {
-            // Nowhere to book it. The rule stays, so the user can give it another wallet
+        if (!walletsExist(rule) || BacklogRule.isTooLong(rule.startDate, rule.frequency, rule.nextIndex, now)) {
+            // Nowhere to book it, or a flood. The rule stays, so the user can put it right
             recurringRepository.update(rule.copy(isPaused = true, updatedAt = now))
             return@runInTransaction false
         }
@@ -70,7 +75,20 @@ class AddDueTransactionsUseCase @Inject constructor(
         listOfNotNull(rule.fromWalletId, rule.toWalletId).all { walletRepository.getWalletById(it) != null }
 
     private companion object {
-        /** A daily rule nobody opened the app for in years; the rest follows next time. */
+        /** For all rules together, so that a start stays quick. The rest follows next time. */
         const val MAX_PER_RUN = 1_000
     }
+}
+
+/**
+ * How many dates a rule may have to catch up on. A daily rule reaches the limit when the app
+ * has not been opened for almost three years. More than that is a slip in the calendar or
+ * comes from a backup somebody else has made, and would bury the history and the balance.
+ */
+object BacklogRule {
+    const val MAX_DATES = 1_000
+
+    /** Whether more than [MAX_DATES] dates have come due by [now], from number [nextIndex] on. */
+    fun isTooLong(startDate: Long, frequency: RecurrenceFrequency, nextIndex: Int, now: Long): Boolean =
+        Recurrence.date(startDate, frequency, nextIndex + MAX_DATES) <= now
 }

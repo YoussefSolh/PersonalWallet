@@ -214,6 +214,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     onValueChange = actions.onDescriptionChanged,
                     label = stringResource(R.string.transaction_description_optional_label),
                     placeholder = stringResource(R.string.recurring_description_hint),
+                    error = state.descriptionError,
                     imeAction = ImeAction.Done
                 )
                 FrequencyDropdown(selected = state.frequency, onSelected = actions.onFrequencySelected)
@@ -224,6 +225,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                     value = formatDate(state.nextDate),
                     placeholder = "",
                     onClick = { choosingDate = true },
+                    error = state.dateError,
                     trailingIcon = Icons.Default.CalendarToday
                 )
                 if (state.isEditMode) {
