@@ -131,7 +131,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   presentation/  Compose screens, view models, navigation, app lock
   di/            Hilt modules
 scripts/         checks that CI runs
-docs/            development plan, privacy policy, archived reports
+docs/            development plan, privacy policy
 ```
 
 ## License
