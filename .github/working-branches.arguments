@@ -1,0 +1,5 @@
+testDebugUnitTest
+lintDebug
+assembleRelease
+--continue
+--warning-mode=all
