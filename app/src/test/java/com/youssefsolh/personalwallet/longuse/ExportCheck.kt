@@ -52,6 +52,8 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
     private fun Cells.number(column: ExportColumn): BigDecimal = (getValue(column.name) as? ExportCell.Number)?.value ?: BigDecimal.ZERO
     private fun Collection<BigDecimal>.sum(): BigDecimal = fold(BigDecimal.ZERO, BigDecimal::add)
     private fun BigDecimal.plain(): String = stripTrailingZeros().toPlainString()
+    private fun Books.Row.arrived(): BigDecimal = numberOrNull("destination_amount") ?: number("amount")
+    private fun amountsOf(vararg amounts: BigDecimal): List<String> = amounts.map { it.plain() }.sorted()
 
     /** Everything, or one stretch of days with the balances before and after it. */
     suspend fun check(random: Random) {
@@ -65,11 +67,11 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         val expected = books.entries.filter { period == null || it.time("timestamp") in period.start..period.end }
         // A transfer is seen from either of its ends
         assertThat(history.map { row ->
-            row.getValue(ExportColumn.DATE.name) to listOf(ExportColumn.AMOUNT, ExportColumn.OTHER_AMOUNT).map { row.number(it).plain() }.sorted()
+            row.getValue(ExportColumn.DATE.name) to amountsOf(row.number(ExportColumn.AMOUNT), row.number(ExportColumn.OTHER_AMOUNT))
         }).containsExactlyElementsIn(expected.map { entry ->
             val left = if (entry["type"] == "INCOME") BigDecimal.ZERO else entry.number("amount").negate()
-            val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else entry.numberOrNull("destination_amount") ?: entry.number("amount")
-            ExportCell.Day(entry.time("timestamp")) to listOf(left, arrived).map { it.plain() }.sorted()
+            val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else entry.arrived()
+            ExportCell.Day(entry.time("timestamp")) to amountsOf(left, arrived)
         })
 
         val wallets = tables[ExportTable.WALLETS].map { it to it.text(ExportColumn.WALLET) } +
@@ -84,18 +86,21 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         }
         assertThat(shown).containsExactlyElementsIn(books.wallets.map { wallet ->
             val id = wallet.text("id")
-            fun balanceAt(isCounted: (Long) -> Boolean) =
-                wallet.number("openingBalance") + books.entries.filter { isCounted(it.time("timestamp")) }.map { books.effect(it, id) }.sum()
+            fun balanceAt(isCounted: (Long) -> Boolean) = wallet.number("openingBalance") +
+                books.entries.filter { isCounted(it.time("timestamp")) }.map { books.effect(it, id) }.sum()
             val before = balanceAt { period != null && it < period.start }
             val after = balanceAt { period == null || it <= period.end }
             listOf(wallet["currency"], before.plain(), after.plain(), wallet.number("balance").plain())
         })
 
-        for (type in listOf("INCOME", "EXPENSE")) for (coin in books.coins.keys) {
-            val rows = history.filter { it.text(ExportColumn.TYPE) == type && it.text(ExportColumn.CURRENCY) == coin }
-            val reported = books.reported(type, period?.start ?: Long.MIN_VALUE, period?.end ?: Long.MAX_VALUE).filter { books.coinOf(it) == coin }
-            assertWithMessage("$type in $coin").that(rows.map { it.number(ExportColumn.AMOUNT).abs() }.sum())
-                .isEquivalentAccordingToCompareTo(reported.map { it.number("amount") }.sum())
+        for (type in listOf("INCOME", "EXPENSE")) {
+            val rows = history.filter { it.text(ExportColumn.TYPE) == type }
+            val reported = books.reported(type, period?.start ?: Long.MIN_VALUE, period?.end ?: Long.MAX_VALUE)
+            for (coin in books.coins.keys) {
+                val sum = rows.filter { it.text(ExportColumn.CURRENCY) == coin }.map { it.number(ExportColumn.AMOUNT).abs() }.sum()
+                assertWithMessage("$type in $coin").that(sum)
+                    .isEquivalentAccordingToCompareTo(reported.filter { books.coinOf(it) == coin }.map { it.number("amount") }.sum())
+            }
         }
         assertThat(tables[ExportTable.BUDGETS]).hasSize(books.mine("budgets").size)
         assertThat(tables[ExportTable.RECURRING]).hasSize(books.mine("recurring_transactions").size)
@@ -107,8 +112,11 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
     /** [other] is empty. It reads the file as somebody would who picks it and changes nothing. */
     suspend fun importInto(other: AppWithoutScreens) {
         val books = Books.of(app)
-        // Less than a cent can arrive for nothing. The import has no use for a row without an amount
-        val expected = books.entries.filter { it.number("amount").signum() > 0 }
+        // The import has no use for a row without an amount: less than a cent can arrive for nothing, or as nothing from a deleted wallet
+        val expected = books.entries.filter { entry ->
+            val isSeenFromTheOther = books.wallet(entry["fromWalletId"]) == null && books.wallet(entry["toWalletId"]) != null
+            (if (isSeenFromTheOther) books.effect(entry, entry.text("toWalletId")) else entry.number("amount")).signum() > 0
+        }
         if (expected.isEmpty()) return
         for (currency in app.currencies.getAllCurrencies().first()) other.currencies.insertCurrency(currency)
         val file = OpenedFile.open(
@@ -127,8 +135,9 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         val arrived = Books.of(other)
         arrived.requireSound()
         assertThat(arrived.entries.map { arrived.describe(it) }).containsExactlyElementsIn(expected.map { books.describe(it) })
-        fun changes(books: Books, entries: List<Books.Row>) = books.wallets
-            .map { wallet -> wallet["currency"] to entries.map { books.effect(it, wallet.text("id")) }.sum().plain() }.filter { it.second != "0" }
+        fun changes(books: Books, entries: List<Books.Row>) = books.wallets.map { wallet ->
+            wallet["currency"] to entries.map { books.effect(it, wallet.text("id")) }.sum().plain()
+        }.filter { (_, change) -> change != "0" }
         assertThat(changes(arrived, arrived.entries)).containsAtLeastElementsIn(changes(books, expected))
     }
 
@@ -143,7 +152,7 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
     /** Without the wallets, which have other ids there. What only changed a balance comes back as a corrected balance. */
     private fun Books.describe(entry: Books.Row): String {
         val kind = if (entry["categoryId"] in Books.NOT_REPORTED) "balance" else entry.text("type")
-        val arrived = if (entry["type"] == "TRANSFER") (entry.numberOrNull("destination_amount") ?: entry.number("amount")).plain() else ""
+        val arrived = if (entry["type"] == "TRANSFER") entry.arrived().plain() else ""
         return listOf(entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived).joinToString(" ")
     }
 }
