@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
@@ -19,8 +20,10 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -32,6 +35,9 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import java.math.BigDecimal
+import java.net.UnknownHostException
 
 /** In real time, because the database is opened on a real background thread. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -118,7 +124,87 @@ class StartupViewModelTest {
         session.value = alex
         start()
         coVerify(timeout = WAIT) { preferences.setRatesTriedAt(any()) }
-        coVerify(exactly = 0) { preferences.setRatesUpdatedAt(any()) }
+        coVerify(exactly = 0) { preferences.setRatesUpdatedAt(any(), any()) }
+    }
+
+    /** Remembers the time of the last attempt, as the real settings do. */
+    private val ratesTriedAt = MutableStateFlow<Long?>(null)
+
+    private fun turnOnAutoRates() {
+        every { preferences.autoRates } returns flowOf(true)
+        every { preferences.ratesTriedAt } returns ratesTriedAt
+        coEvery { preferences.setRatesTriedAt(any()) } answers { ratesTriedAt.value = firstArg() }
+        coEvery { preferences.setRatesUpdatedAt(any(), any()) } answers { ratesTriedAt.value = firstArg() }
+        session.value = alex
+    }
+
+    @Test
+    fun `an attempt is noted before there is an answer, which may be the end of the app`() {
+        turnOnAutoRates()
+        val notedWhenAsking = CompletableDeferred<Long?>()
+        coEvery { updateRates(any()) } coAnswers {
+            notedWhenAsking.complete(ratesTriedAt.value)
+            awaitCancellation()
+        }
+        start()
+        val noted = runBlocking { withTimeout(WAIT) { notedWhenAsking.await() } }
+        assertThat(noted).isNotNull()
+
+        // The app starts again, and the day is not over
+        coVerify(exactly = 1) { updateRates(any()) }
+        start()
+        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        coVerify(exactly = 1) { updateRates(any()) }
+    }
+
+    @Test
+    fun `without a connection the attempt does not count`() {
+        turnOnAutoRates()
+        ratesTriedAt.value = 7L
+        coEvery { updateRates(any()) } returns Result.failure(IllegalStateException("wrapped", UnknownHostException("host")))
+        val viewModel = start()
+        coVerify(timeout = WAIT) { preferences.setRatesTriedAt(7L) }
+        assertThat(ratesTriedAt.value).isEqualTo(7L)
+
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { updateRates(any()) }
+    }
+
+    @Test
+    fun `leaving the app during the download does not use up the attempt`() {
+        turnOnAutoRates()
+        val asked = MutableStateFlow(0)
+        coEvery { updateRates(any()) } coAnswers {
+            asked.value++
+            awaitCancellation()
+        }
+        val viewModel = start()
+        runBlocking { withTimeout(WAIT) { asked.first { it == 1 } } }
+
+        viewModel.onAppShown()
+        runBlocking { withTimeout(WAIT) { asked.first { it == 2 } } }
+    }
+
+    @Test
+    fun `any other failure waits for the next day`() {
+        turnOnAutoRates()
+        coEvery { updateRates(any()) } returns Result.failure(IOException("The rates service answered 503"))
+        val viewModel = start()
+        runBlocking { withTimeout(WAIT) { ratesTriedAt.first { it != null } } }
+
+        viewModel.onAppShown()
+        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        coVerify(exactly = 1) { updateRates(any()) }
+    }
+
+    @Test
+    fun `rates that were skipped are kept for the screen with the currencies`() {
+        turnOnAutoRates()
+        val skipped = listOf(SkippedRate("LBP", "USD", BigDecimal("89500")))
+        coEvery { updateRates(any()) } returns
+            Result.success(UpdateExchangeRatesUseCase.Outcome(updated = 1, unknown = emptyList(), skipped = skipped))
+        start()
+        coVerify(timeout = WAIT, exactly = 1) { preferences.setRatesUpdatedAt(any(), skipped) }
     }
 
     private companion object {
