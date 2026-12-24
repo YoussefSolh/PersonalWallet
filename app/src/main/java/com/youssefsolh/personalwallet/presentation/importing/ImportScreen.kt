@@ -66,6 +66,7 @@ import com.youssefsolh.personalwallet.domain.importing.WalletPlan
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -236,7 +237,7 @@ private fun BottomButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier
-                .fillMaxWidth()
+                .inTheMiddle(FORM_WIDTH)
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .heightIn(min = 48.dp)

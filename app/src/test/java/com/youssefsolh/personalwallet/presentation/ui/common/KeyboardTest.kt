@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.app.Activity
+import android.os.Looper
+import android.view.InputEvent
 import android.view.KeyEvent
+import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -34,6 +37,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
 import java.math.BigDecimal
 
@@ -45,11 +49,19 @@ class KeyboardTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun pressEscape(dispatch: (KeyEvent) -> Boolean = rule.activity::dispatchKeyEvent) {
+    /**
+     * Presses Esc the way Android does it: for the [window] as a whole, which asks everybody in it. An
+     * activity or a dialog that is handed the key directly leaves out a part of that.
+     */
+    private fun pressEscape(window: Window = rule.activity.window) {
         rule.runOnUiThread {
-            dispatch(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE))
-            dispatch(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE))
+            val root = window.decorView.parent
+            val dispatch = root.javaClass.getMethod("dispatchInputEvent", InputEvent::class.java)
+            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                dispatch.invoke(root, KeyEvent(action, KeyEvent.KEYCODE_ESCAPE))
+            }
         }
+        shadowOf(Looper.getMainLooper()).idle()
         rule.waitForIdle()
     }
 
@@ -64,8 +76,13 @@ class KeyboardTest {
             }
             EscapeGoesBack()
         }
-        rule.runOnIdle { navigation.navigate(SettingsRoute) }
+        val back = rule.activity.onBackPressedDispatcher
+        rule.runOnIdle {
+            assertThat(back.hasEnabledCallbacks()).isFalse()
+            navigation.navigate(SettingsRoute)
+        }
         rule.onNodeWithText("Settings").assertIsDisplayed()
+        assertThat(back.hasEnabledCallbacks()).isTrue()
         pressEscape()
         rule.onNodeWithText("Home").assertIsDisplayed()
         rule.onNodeWithText("Settings").assertDoesNotExist()
@@ -80,7 +97,7 @@ class KeyboardTest {
         var isOpen by mutableStateOf(true)
         rule.setContent { if (isOpen) WholeBottomSheet(onDismiss = { isOpen = false }) { Text("Filters") } }
         rule.onNodeWithText("Filters").assertIsDisplayed()
-        pressEscape(ShadowDialog.getLatestDialog()::dispatchKeyEvent)
+        pressEscape(ShadowDialog.getLatestDialog().window!!)
         assertThat(isOpen).isFalse()
     }
 

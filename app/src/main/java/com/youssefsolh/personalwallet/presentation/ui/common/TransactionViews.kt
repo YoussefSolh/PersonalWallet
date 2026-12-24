@@ -100,6 +100,7 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
         initialDisplayMode = if (hasRoom) DisplayMode.Picker else DisplayMode.Input
     )
     DatePickerDialog(
+        modifier = Modifier.calendarFits(),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

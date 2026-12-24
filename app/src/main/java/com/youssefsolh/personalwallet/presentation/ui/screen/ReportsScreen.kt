@@ -96,12 +96,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.asWideAsTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatAxisDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
-import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsViewModel
@@ -207,7 +207,7 @@ private fun ReportPeriod.labelRes(): Int = when (this) {
 /** One row of choices and, under it, the dates they stand for. Everything below shows that period. */
 @Composable
 private fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPickRange: () -> Unit) {
-    Column(modifier = Modifier.inTheMiddle()) {
+    Column(modifier = Modifier.asWideAsTwoParts()) {
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
