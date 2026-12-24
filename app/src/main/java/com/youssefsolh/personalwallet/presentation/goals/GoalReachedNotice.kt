@@ -24,7 +24,7 @@ class GoalReachedNotice @Inject constructor(
     private val settings: DataStore<Preferences>
 ) : HomeNoticeSource {
 
-    override fun observe(): Flow<HomeNotice?> = combine(observeGoals(), settings.data) { overview, preferences ->
+    override fun observe(): Flow<HomeNotice?> = combine(observeGoals(withPlans = false), settings.data) { overview, preferences ->
         val told = preferences[TOLD].orEmpty()
         overview.open.firstOrNull { it.isReached && it.id !in told }?.let { goal ->
             HomeNotice(
@@ -39,7 +39,7 @@ class GoalReachedNotice @Inject constructor(
 
     /** Only what is reached now is kept, so a goal that needs money again can be told about again. */
     override suspend fun onDismissed() {
-        val reached = observeGoals().first().open.filter { it.isReached }.map { it.id }.toSet()
+        val reached = observeGoals(withPlans = false).first().open.filter { it.isReached }.map { it.id }.toSet()
         settings.edit { preferences ->
             val told = preferences[TOLD].orEmpty()
             // One notice at a time is shown, so one at a time is told

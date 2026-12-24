@@ -50,6 +50,22 @@ class DatabaseKeyFileTest {
     }
 
     @Test
+    fun `another secret takes the place of the first one, or nothing changes`() {
+        keyFile.write(secret)
+        val before = file.readBytes()
+        vault.error = ProviderException("Keystore operation failed")
+        problemOf { keyFile.replace("another".toByteArray()) }
+        vault.error = null
+        assertThat(file.readBytes()).isEqualTo(before)
+        assertThat(keyFile.read()).isEqualTo(secret)
+        assertThat(vault.keys).hasSize(1)
+
+        keyFile.replace("another".toByteArray())
+        assertThat(keyFile.read()).isEqualTo("another".toByteArray())
+        assertThat(folder.root.list()).asList().containsExactly("key")
+    }
+
+    @Test
     fun `when writing fails there is no file and no useless key`() {
         vault.error = ProviderException("Keystore operation failed")
         problemOf { keyFile.write(secret) }

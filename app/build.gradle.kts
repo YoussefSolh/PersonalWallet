@@ -134,6 +134,10 @@ android {
         compose = true
         buildConfig = true
     }
+    androidResources {
+        // The languages of the app, as in locales_config.xml. The libraries speak about eighty more, which nobody sees
+        localeFilters += listOf("en", "ar", "zh", "fr", "hi", "in", "bn", "pt", "ru", "es")
+    }
     bundle {
         // Play would leave out the languages the phone is not set to, and with them most of
         // the choices in Settings

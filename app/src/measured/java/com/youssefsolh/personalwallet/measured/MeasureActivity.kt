@@ -38,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import java.io.File
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -108,7 +109,8 @@ class MeasureActivity : AppCompatActivity() {
         private val places = Places(this@MeasureActivity, data)
 
         suspend fun all() {
-            measure("Opening the database, already open") { withContext(Dispatchers.IO) { database.get().openHelper.writableDatabase } }
+            openAnother("a key", "x'${"1".repeat(64)}'".toByteArray())
+            openAnother("a password, as in old versions of the app", ByteArray(32) { 1 })
             places.all.forEach { place -> measure(place.name) { places.visit(place) } }
             measure("Adding an entry and deleting it again") { addAndDelete() }
             measure("Widget") { widget.load() }
@@ -130,6 +132,18 @@ class MeasureActivity : AppCompatActivity() {
             measure("Restore: writing the data", times = 1) { backups.restoreBackup(backup).getOrThrow() }
             measure("Restore: undoing it", times = 1) { backups.undoRestore().getOrThrow() }
             importAndUndo()
+        }
+
+        private suspend fun openAnother(kind: String, secret: ByteArray) {
+            val name = "measured_${secret.size}"
+            measure("Opening a database with $kind") {
+                withContext(Dispatchers.IO) {
+                    val database = WalletDatabase.buildDatabase(this@MeasureActivity, SupportOpenHelperFactory(secret.copyOf()), name)
+                    database.openHelper.writableDatabase
+                    database.close()
+                }
+            }
+            deleteDatabase(name)
         }
 
         private suspend fun addAndDelete() {

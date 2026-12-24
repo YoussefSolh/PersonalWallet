@@ -1,0 +1,5 @@
+testDebugUnitTest
+:app:compileDebugAndroidTestKotlin
+:app:compileBenchmarkReleaseKotlin
+--continue
+-i

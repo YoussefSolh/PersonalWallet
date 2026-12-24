@@ -5,12 +5,18 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * All transactions belong to one owner, so an index that begins with the owner finds everything and not the few rows
+ * that are wanted. SQLite does not know that: left alone it takes this index wherever it can. Where there is a better
+ * one, the query says so. "+userId" can't be looked up in an index, and INDEXED BY names the one to use.
+ * QueryPlansTest watches over it.
+ */
 @Dao
 interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND isDeleted = 0 ORDER BY timestamp DESC")
     fun getAllTransactions(userId: String): Flow<List<TransactionEntity>>
 
-    @Query("SELECT * FROM transactions WHERE userId = :userId AND (fromWalletId = :walletId OR toWalletId = :walletId) AND isDeleted = 0 ORDER BY timestamp DESC")
+    @Query("SELECT * FROM transactions WHERE +userId = :userId AND (fromWalletId = :walletId OR toWalletId = :walletId) AND isDeleted = 0 ORDER BY timestamp DESC")
     fun getTransactionsByWallet(userId: String, walletId: String): Flow<List<TransactionEntity>>
 
     /** The transactions a [TransactionQuery] asks for. */
@@ -22,7 +28,7 @@ interface TransactionDao {
 
     @Query("""
         SELECT EXISTS(
-            SELECT 1 FROM transactions WHERE userId = :userId
+            SELECT 1 FROM transactions WHERE +userId = :userId
             AND (fromWalletId = :walletId OR toWalletId = :walletId) AND isDeleted = 0
         )
     """)
@@ -31,11 +37,18 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND id = :id AND isDeleted = 0")
     suspend fun getTransactionById(userId: String, id: String): TransactionEntity?
 
-    @Query("SELECT * FROM transactions WHERE userId = :userId AND isDebt = 1 AND debtSettled = 0 AND isDeleted = 0 ORDER BY timestamp DESC")
+    @Query("""
+        SELECT * FROM transactions INDEXED BY index_transactions_isDebt
+        WHERE userId = :userId AND isDebt = 1 AND debtSettled = 0 AND isDeleted = 0 ORDER BY timestamp DESC
+    """)
     fun getDebtTransactions(userId: String): Flow<List<TransactionEntity>>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTransaction(transaction: TransactionEntity)
+
+    /** Many at once are several times as quick as one after the other. */
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTransactions(transactions: List<TransactionEntity>)
 
     @Update
     suspend fun updateTransaction(transaction: TransactionEntity)
@@ -49,24 +62,31 @@ interface TransactionDao {
     @Query("UPDATE transactions SET debtSettled = 0, relatedTransactionId = NULL, updatedAt = :timestamp WHERE id = :debtId AND userId = :userId")
     suspend fun reopenDebt(debtId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("SELECT * FROM transactions WHERE userId = :userId AND relatedTransactionId = :settlementId AND isDebt = 1 AND isDeleted = 0 LIMIT 1")
+    @Query("""
+        SELECT * FROM transactions INDEXED BY index_transactions_relatedTransactionId
+        WHERE userId = :userId AND relatedTransactionId = :settlementId AND isDebt = 1 AND isDeleted = 0 LIMIT 1
+    """)
     suspend fun findDebtSettledBy(userId: String, settlementId: String): TransactionEntity?
 
     @Query("UPDATE transactions SET userId = :toUserId WHERE userId IN (:fromUserIds)")
     suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int
 
+    /** Only what a report needs: with all their columns, the transactions of some years take several times as long. */
     @Query("""
-        SELECT * FROM transactions
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
     """)
-    suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<TransactionEntity>
+    suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
+    /** By the date they have, or by when they were typed in. What was made on a day was also changed on it or later. */
     @Query("""
         SELECT * FROM transactions
-        WHERE userId = :userId AND isDeleted = 0
-        AND (timestamp BETWEEN :startDate AND :endDate OR createdAt BETWEEN :startDate AND :endDate)
+        WHERE userId = :userId AND isDeleted = 0 AND timestamp BETWEEN :startDate AND :endDate
+        UNION
+        SELECT * FROM transactions INDEXED BY index_transactions_updatedAt
+        WHERE userId = :userId AND isDeleted = 0 AND updatedAt >= :startDate AND createdAt BETWEEN :startDate AND :endDate
     """)
     suspend fun getEnteredBetween(userId: String, startDate: Long, endDate: Long): List<TransactionEntity>
 
@@ -79,9 +99,21 @@ interface TransactionDao {
 
     @Query("""
         UPDATE transactions SET isDeleted = 1, updatedAt = :timestamp
-        WHERE userId = :userId AND isDeleted = 0
+        WHERE +userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND (fromWalletId = :walletId OR toWalletId = :walletId)
     """)
     suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 }
+
+/** What is read of a transaction for a report. */
+data class ReportEntryRow(
+    val type: String,
+    val amount: String,
+    val categoryId: String,
+    val fromWalletId: String?,
+    val toWalletId: String?,
+    val timestamp: Long,
+    @ColumnInfo(name = "original_currency")
+    val originalCurrency: String
+)

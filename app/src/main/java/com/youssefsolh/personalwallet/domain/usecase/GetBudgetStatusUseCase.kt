@@ -8,11 +8,15 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.BudgetCarryOver
 import com.youssefsolh.personalwallet.domain.util.CategoryTree
 import com.youssefsolh.personalwallet.domain.util.of
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -25,7 +29,9 @@ class GetBudgetStatusUseCase @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val currencyRepository: CurrencyRepository,
     private val reportAmounts: ReportAmounts,
-    private val getPeriods: GetPeriodsUseCase
+    private val getPeriods: GetPeriodsUseCase,
+    // Tests can do without one, because they have no screen that would stand still
+    @Background private val background: CoroutineDispatcher = Dispatchers.Unconfined
 ) {
     data class Budgets(
         /** The default currency, which all amounts are in. */
@@ -38,7 +44,10 @@ class GetBudgetStatusUseCase @Inject constructor(
         val withoutRate: List<String> = emptyList()
     )
 
-    suspend operator fun invoke(now: Long): Result<Budgets> = resultOf {
+    /** Can be called from the main thread, although a budget that carries over looks at years of transactions. */
+    suspend operator fun invoke(now: Long): Result<Budgets> = withContext(background) { resultOf { status(now) } }
+
+    private suspend fun status(now: Long): Budgets {
         val budgets = budgetRepository.getBudgets().first()
         val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         val categoriesById = categories.associateBy { it.id }
@@ -55,7 +64,7 @@ class GetBudgetStatusUseCase @Inject constructor(
         )
         val expenses = amounts.rows.filter { it.transaction.type == TransactionType.EXPENSE }
 
-        Budgets(
+        return Budgets(
             currencyCode = amounts.defaultCurrencyCode,
             unit = amounts.unit,
             withoutRate = amounts.withoutRate,

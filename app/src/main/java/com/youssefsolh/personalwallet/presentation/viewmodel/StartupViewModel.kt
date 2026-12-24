@@ -3,28 +3,14 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.DatabaseOpener
-import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
-import com.youssefsolh.personalwallet.data.util.CsvExporter
-import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
-import com.youssefsolh.personalwallet.domain.repository.BackupRepository
-import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
-import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
-import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
-import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
-import com.youssefsolh.personalwallet.domain.util.resultOf
-import com.youssefsolh.personalwallet.presentation.ui.common.isConnectionProblem
-import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,18 +43,10 @@ class StartupViewModel @Inject constructor(
     private val database: Lazy<WalletDatabase>,
     private val owner: DataOwner,
     private val setUpUseCase: SetUpUseCase,
-    private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
-    private val backupRepository: BackupRepository,
-    private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
-    private val userPreferences: UserPreferences,
-    private val autoBackupScheduler: AutoBackupScheduler,
-    private val csvExporter: CsvExporter,
-    private val checkData: CheckDataUseCase,
-    private val choreSignal: ChoreSignal,
-    private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val databaseOpener: DatabaseOpener,
     private val crashNotes: CrashNotes,
-    private val attachmentRepository: AttachmentRepository
+    // Lazy, because it needs half of the app, and all that would be made before the first screen
+    private val chores: Lazy<StartupChores>
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -80,9 +58,8 @@ class StartupViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             state.first { it is StartupState.Ready }
-            resultOf { autoBackupScheduler.scheduleAll() }
-                .onFailure { Log.w(TAG, "Scheduling automatic backups failed", it) }
-            shown.collectLatest { runChores() }
+            val chores = withContext(Dispatchers.Default) { chores.get() }
+            shown.collectLatest { chores.run() }
         }
         open()
     }
@@ -111,62 +88,6 @@ class StartupViewModel @Inject constructor(
                 StartupState.Failed
             }
         }
-    }
-
-    /**
-     * Small chores each time the app comes to the front: adding recurring transactions that are
-     * due, clearing away data and files that are no longer needed, the monthly check of the data,
-     * and, if the user wants it, the daily rates. A failure is logged and tried again next time.
-     */
-    private suspend fun runChores() {
-        val now = System.currentTimeMillis()
-        addDueTransactions(now)
-
-        resultOf { backupRepository.deleteExpiredReplacedData(now) }
-            .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
-        resultOf { csvExporter.deleteOld() }
-            .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
-        // After the data that restores replaced, whose photos go with it
-        resultOf { attachmentRepository.clearAway(now) }
-            .onFailure { Log.w(TAG, "Clearing away photos failed", it) }
-
-        checkData(now)
-            .onFailure { Log.w(TAG, "Checking the data failed", it) }
-
-        // Last, because it can take as long as the network does
-        resultOf { updateRates(now) }
-            .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
-    }
-
-    private suspend fun addDueTransactions(now: Long) {
-        val added = addDueTransactionsUseCase(now)
-            .onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
-        // A failure may come after some were added
-        if (added.getOrDefault(1) > 0) announceChanges()
-    }
-
-    private suspend fun updateRates(now: Long) {
-        val lastTry = userPreferences.ratesTriedAt.first()
-        if (!RateUpdateRule.isDue(userPreferences.autoRates.first(), lastTry, now)) return
-        try {
-            // Noted before there is an answer. One that ends the app must not do so at every start of the day
-            userPreferences.setRatesTriedAt(now)
-            val outcome = updateExchangeRatesUseCase(now).getOrThrow()
-            userPreferences.setRatesUpdatedAt(now, outcome.skipped)
-            announceChanges()
-        } catch (e: Exception) {
-            // There was no connection, or the app was left before the answer came: ask again next time.
-            // After any other failure asking again today would change nothing
-            if (e is CancellationException || e.isConnectionProblem()) {
-                withContext(NonCancellable) { userPreferences.setRatesTriedAt(lastTry) }
-            }
-            throw e
-        }
-    }
-
-    private fun announceChanges() {
-        choreSignal.onFinished()
-        balanceWidgetUpdater.updateSoon()
     }
 
     private var isFirstShow = true
