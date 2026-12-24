@@ -17,6 +17,7 @@ import android.util.Log
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.EntryHistoryDao
 import com.youssefsolh.personalwallet.data.local.dao.ImportDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
@@ -57,6 +58,7 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun personDebtDao(): PersonDebtDao
     abstract fun attachmentDao(): AttachmentDao
     abstract fun importDao(): ImportDao
+    abstract fun entryHistoryDao(): EntryHistoryDao
     abstract fun ownerDao(): OwnerDao
 
     companion object {

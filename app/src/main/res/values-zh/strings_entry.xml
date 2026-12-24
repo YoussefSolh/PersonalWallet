@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_today">今天</string>
+    <string name="entry_yesterday">昨天</string>
+    <string name="entry_more_categories">更多</string>
+    <string name="entry_repeat">再记一笔</string>
+    <string name="entry_repeated">这是一份日期为今天的副本，原来的交易保持不变。</string>
+    <string name="entry_no_wallet_title">请先添加钱包</string>
+    <string name="entry_no_wallet_message">每笔交易都属于某个钱包，例如现金或银行账户。</string>
+    <string name="entry_suggestion_use">填写表单</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">已保存：%1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">无法撤销。这笔交易之后可能已有改动。</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">添加支出</string>
+    <string name="shortcut_add_income">添加收入</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">搜索分类</string>
+    <string name="category_search_nothing">没有此名称的分类。</string>
+    <string name="category_most_used">最常用</string>
+    <string name="category_others">其他</string>
+    <string name="category_all">全部分类</string>
+    <string name="cd_category_below">%1$s，属于%2$s</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">所属分类</string>
+    <string name="category_parent_none">无，这是主分类</string>
+    <string name="category_parent_locked_hint">此分类下已有子分类，因此不能再归入其他分类。</string>
+    <string name="error_category_parent">此分类不能归入你选择的分类。请选择其他分类。</string>
+    <plurals name="category_delete_children">
+        <item quantity="other">%1$d 个子分类将变为主分类。</item>
+    </plurals>
+</resources>

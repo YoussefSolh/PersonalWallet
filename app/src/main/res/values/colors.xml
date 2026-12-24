@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shown for a moment while the app starts, before the first screen is drawn.
-         Matches the background colour of the app's own theme. -->
-    <color name="window_background">#F6FBF3</color>
-    <!-- The home-screen widget, in the colours of the balance card on Home -->
-    <color name="widget_background">#C7F5D9</color>
-    <color name="widget_text">#002111</color>
-    <!-- The app's name and symbol in a notification -->
+    <!-- The app's one green, with what is drawn on it. The launcher icon, the start screen, the
+         balance card and the widget all use it, in light and in dark. ui/theme/Color.kt has the
+         same values for Compose; ThemeColorsTest compares them. -->
     <color name="brand">#0B5E45</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="on_brand_soft">#CFE8DB</color>
+    <color name="mint">#8CDCB9</color>
+    <color name="on_mint">#003827</color>
+    <color name="accent">#0B5E45</color>
+    <!-- Behind the app's own screens, in the background colour of its theme -->
+    <color name="window_background">#F2F6F3</color>
 </resources>

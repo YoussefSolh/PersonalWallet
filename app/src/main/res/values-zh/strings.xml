@@ -223,7 +223,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">添加交易</string>
     <string name="edit_transaction_title">编辑交易</string>
-    <string name="transaction_wallet">钱包：%1$s</string>
     <string name="transaction_type_label">类型</string>
     <string name="transaction_amount_label">金额</string>
     <string name="transaction_category_label">分类</string>
@@ -237,7 +236,6 @@
     <string name="transaction_description_optional_label">说明（可选）</string>
     <string name="transaction_description_hint">例如：超市买菜</string>
     <string name="transaction_date_label">日期</string>
-    <string name="add_transaction_submit">添加交易</string>
     <string name="error_category_required">请选择分类。</string>
     <string name="error_destination_required">请选择转入钱包。</string>
     <string name="error_destination_same">请选择其他钱包。</string>

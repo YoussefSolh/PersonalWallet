@@ -223,7 +223,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Tambah transaksi</string>
     <string name="edit_transaction_title">Edit transaksi</string>
-    <string name="transaction_wallet">Dompet: %1$s</string>
     <string name="transaction_type_label">Jenis</string>
     <string name="transaction_amount_label">Jumlah</string>
     <string name="transaction_category_label">Kategori</string>
@@ -237,7 +236,6 @@
     <string name="transaction_description_optional_label">Keterangan (opsional)</string>
     <string name="transaction_description_hint">Contoh: Belanja mingguan</string>
     <string name="transaction_date_label">Tanggal</string>
-    <string name="add_transaction_submit">Tambah transaksi</string>
     <string name="error_category_required">Pilih kategori.</string>
     <string name="error_destination_required">Pilih dompet tujuan transfer.</string>
     <string name="error_destination_same">Pilih dompet yang berbeda.</string>

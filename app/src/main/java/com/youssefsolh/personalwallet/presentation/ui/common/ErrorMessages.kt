@@ -20,6 +20,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.WALLET_NOT_FOUND -> R.string.error_wallet_not_found
     DomainError.TRANSACTION_NOT_FOUND -> R.string.error_transaction_not_found
     DomainError.CATEGORY_NOT_FOUND -> R.string.error_category_not_found
+    DomainError.CATEGORY_PARENT_NOT_POSSIBLE -> R.string.error_category_parent
     DomainError.CURRENCY_NOT_FOUND -> R.string.error_currency_not_found
     DomainError.CURRENCY_ALREADY_EXISTS -> R.string.error_currency_exists
     DomainError.WALLET_CURRENCY_LOCKED -> R.string.error_wallet_currency_locked

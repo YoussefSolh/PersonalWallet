@@ -19,6 +19,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND id = :id AND isDeleted = 0")
     suspend fun getCategoryById(userId: String, id: String): CategoryEntity?
 
+    @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND id = :id")
+    suspend fun getCategoryEvenIfDeleted(userId: String, id: String): CategoryEntity?
+
     @Query("SELECT * FROM categories WHERE (userId = :userId OR userId = 'default') AND isDefault = 1 AND isDeleted = 0")
     suspend fun getDefaultCategories(userId: String): List<CategoryEntity>
 
@@ -31,6 +34,9 @@ interface CategoryDao {
     // Only the user's own categories can be deleted, never the shared defaults
     @Query("UPDATE categories SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
     suspend fun deleteCategory(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
+
+    @Query("UPDATE categories SET parentId = NULL, updatedAt = :timestamp WHERE parentId = :parentId AND userId = :userId")
+    suspend fun makeSubcategoriesMain(parentId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
     @Query("UPDATE categories SET userId = :toUserId WHERE userId IN (:fromUserIds)")
     suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int

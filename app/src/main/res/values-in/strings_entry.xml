@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_today">Hari ini</string>
+    <string name="entry_yesterday">Kemarin</string>
+    <string name="entry_more_categories">Lainnya</string>
+    <string name="entry_repeat">Catat lagi</string>
+    <string name="entry_repeated">Ini salinan dengan tanggal hari ini. Transaksi aslinya tidak berubah.</string>
+    <string name="entry_no_wallet_title">Tambahkan dompet dulu</string>
+    <string name="entry_no_wallet_message">Setiap transaksi masuk ke sebuah dompet, misalnya uang tunai atau rekening bank Anda.</string>
+    <string name="entry_suggestion_use">mengisi formulir</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">Tersimpan: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">Tidak dapat mengurungkan. Transaksi mungkin sudah berubah sejak itu.</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">Tambah pengeluaran</string>
+    <string name="shortcut_add_income">Tambah pemasukan</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">Cari kategori</string>
+    <string name="category_search_nothing">Tidak ada kategori dengan nama ini.</string>
+    <string name="category_most_used">Paling sering dipakai</string>
+    <string name="category_others">Lainnya</string>
+    <string name="category_all">Semua kategori</string>
+    <string name="cd_category_below">%1$s, bagian dari %2$s</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">Bagian dari</string>
+    <string name="category_parent_none">Tidak ada, ini kategori utama</string>
+    <string name="category_parent_locked_hint">Kategori ini punya subkategori, jadi tidak bisa menjadi bagian dari kategori lain.</string>
+    <string name="error_category_parent">Kategori ini tidak bisa menjadi bagian dari kategori yang Anda pilih. Pilih yang lain.</string>
+    <plurals name="category_delete_children">
+        <item quantity="other">%1$d subkategori akan menjadi kategori utama.</item>
+    </plurals>
+</resources>
