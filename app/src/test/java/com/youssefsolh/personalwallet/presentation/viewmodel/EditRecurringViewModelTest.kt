@@ -338,6 +338,17 @@ class EditRecurringViewModelTest {
     }
 
     @Test
+    fun `a rule that has run very often can still run more often`() = runTest(testDispatcher) {
+        val daily = rent.copy(frequency = RecurrenceFrequency.DAILY, startDate = System.currentTimeMillis() - 1_500L * DAY, nextIndex = 1_501)
+        coEvery { repository.getById("r1") } returns daily
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.fewestTimes to state.mostTimes).isEqualTo(1_502 to 2_501)
+        viewModel.onFrequencySelected(RecurrenceFrequency.YEARLY)
+        assertThat(state.mostTimes).isEqualTo(1_601)
+    }
+
+    @Test
     fun `without a number it goes on for good`() = runTest(testDispatcher) {
         coEvery { repository.getById("r1") } returns rent.copy(endDate = rent.dateOf(11))
         viewModel.start("r1")

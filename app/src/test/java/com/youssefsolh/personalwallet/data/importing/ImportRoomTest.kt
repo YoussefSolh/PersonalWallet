@@ -340,6 +340,22 @@ class ImportRoomTest {
     }
 
     @Test
+    fun `undoing takes back the fee that an imported transfer got later`() = runBlocking {
+        val import = import(list)
+        val bank = allWallets().first { it.name == "Bank" }
+        val bread = allTransactions().first { it.description == "Bread" }
+        // It was taken to the bank, not spent
+        val asTransfer = bread.copy(type = TransactionType.TRANSFER, categoryId = SystemCategories.TRANSFER, toWalletId = bank.id)
+        UpdateTransactionUseCase(transactions, balances, runner)(bread, asTransfer, fee = BigDecimal("1.50")).getOrThrow()
+        assertThat(allTransactions()).hasSize(5)
+        assertBalancesAddUp()
+
+        assertThat(undo(import.id).getOrThrow().count).isEqualTo(5)
+        assertThat(allTransactions()).isEmpty()
+        assertBalancesAddUp()
+    }
+
+    @Test
     fun `an import of data that a backup has replaced can't be undone`() = runBlocking {
         val import = import(list)
         // What a restore does: the old wallets are set aside, and the same ones come back under new ids

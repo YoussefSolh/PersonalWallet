@@ -17,6 +17,9 @@ data class RuleSchedule(
     fun lastOf(times: Int): Long = Recurrence.date(start, frequency, times - doneBefore - 1)
 
     companion object {
+        /** More than anybody needs, and so few that a backup can hold the last date, see [requireWithinLimits]. */
+        fun mostTimes(frequency: RecurrenceFrequency): Int = if (frequency == RecurrenceFrequency.YEARLY) 100 else 1_000
+
         /**
          * Goes on with [next] as its next date, after [done] others. They are counted back from it, so
          * that it is still the fourth of twelve. That is not always possible: there is no day in February

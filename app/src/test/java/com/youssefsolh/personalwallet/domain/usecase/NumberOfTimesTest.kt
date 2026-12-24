@@ -8,6 +8,8 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.RuleSchedule
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.runBlocking
@@ -204,6 +206,15 @@ class NumberOfTimesTest {
         assertThat(stored.runsNumberOfTimes).isFalse()
         assertThat(LocalDays.number(stored.endDate!!)).isEqualTo(LocalDays.number(lastDay))
         assertThat(stored.times).isEqualTo(12)
+    }
+
+    @Test
+    fun `the last of as many as possible still fits into a backup`() = runBlocking {
+        for (frequency in RecurrenceFrequency.entries) {
+            // The last day that the calendar in the form offers
+            create(rule("2100-12-31T23:59", frequency), times = RuleSchedule.mostTimes(frequency), now = "2026-01-01")
+            BackupData(wallets = emptyList(), transactions = emptyList(), categories = emptyList(), recurring = listOf(stored)).requireWithinLimits()
+        }
     }
 
     @Test

@@ -211,7 +211,7 @@ class TransferFeeTest {
         settle(room.stored("moved")).getOrThrow()
         val settlement = all().single { it.id != "moved" }
         // As it was in earlier versions: the debt is gone, what settled it is still there
-        room.transactions.deleteTransaction("moved")
+        room.transactions.updateTransaction(room.stored("moved").copy(isDeleted = true))
 
         room.update(settlement, settlement.copy(type = TransactionType.EXPENSE, toWalletId = null, categoryId = "expense_rent")).getOrThrow()
 

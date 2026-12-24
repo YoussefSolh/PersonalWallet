@@ -126,12 +126,11 @@ class StartupViewModel @Inject constructor(
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }
             .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
-        // After the data that restores replaced, whose photos go with it
-        resultOf { attachmentRepository.clearAway(now) }
-            .onFailure { Log.w(TAG, "Clearing away photos failed", it) }
-
         checkData(now)
             .onFailure { Log.w(TAG, "Checking the data failed", it) }
+        // After the data that restores replaced and what the user deleted long ago, whose photos go with them
+        resultOf { attachmentRepository.clearAway(now) }
+            .onFailure { Log.w(TAG, "Clearing away photos failed", it) }
 
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }

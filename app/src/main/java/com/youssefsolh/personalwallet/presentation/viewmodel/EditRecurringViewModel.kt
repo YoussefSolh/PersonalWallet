@@ -263,7 +263,7 @@ class EditRecurringViewModel @Inject constructor(
             },
             endError = if (endsTooEarly(state)) uiText(R.string.error_recurring_end) else null,
             timesError = if (hasWrongTimes(state)) {
-                uiText(R.string.error_recurring_times, state.fewestTimes, BacklogRule.MAX_DATES)
+                uiText(R.string.error_recurring_times, state.fewestTimes, state.mostTimes)
             } else {
                 null
             }
@@ -440,9 +440,10 @@ data class EditRecurringUiState(
     /** How many dates are over already. */
     val done: Int get() = storedSchedule?.done ?: 0
     val fewestTimes: Int get() = done + 1
+    val mostTimes: Int get() = RuleSchedule.mostTimes(frequency).let { if (done < it) it else done + it }
 
     /** The number typed, when it is a valid one. */
-    val typedTimes: Int? get() = times.toIntOrNull()?.takeIf { it in fewestTimes..BacklogRule.MAX_DATES }
+    val typedTimes: Int? get() = times.toIntOrNull()?.takeIf { it in fewestTimes..mostTimes }
 
     /** The dates as they are with what is on the form. Null while nobody knows with which one it goes on after a pause. */
     private val schedule: RuleSchedule?
