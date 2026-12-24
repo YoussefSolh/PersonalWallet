@@ -1,7 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">Bloquear os backups com uma senha</string>
+    <string name="backup_lock_row_off">Desativado. Quem conseguir um backup pode lê-lo.</string>
+    <string name="backup_lock_row_on">Ativado. Os novos backups só podem ser lidos com a sua senha.</string>
+    <string name="backup_lock_row_needs_password">Nenhum novo backup está sendo feito. Digite sua senha de novo.</string>
+    <string name="backup_file_message_locked">Salve um backup onde quiser. Ele fica bloqueado com a sua senha.</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">Senha dos backups</string>
+    <string name="backup_password_intro">Um backup contém tudo o que você registrou. Com uma senha, nem o Google nem quem encontrar o arquivo consegue lê-lo.</string>
+    <string name="backup_password_warning">Se você esquecer a senha, ninguém poderá abrir estes backups, nem mesmo quem fez este app.</string>
+    <string name="backup_password_new">Senha</string>
+    <string name="backup_password_again">Senha de novo</string>
+    <string name="backup_password_hint">Pelo menos %1$d caracteres. Algumas palavras seguidas são fáceis de lembrar e difíceis de adivinhar.</string>
+    <string name="backup_password_hint_number">Só um número é logo descoberto por tentativas. Palavras são mais seguras.</string>
+    <string name="backup_password_keep">Anote-a e guarde-a em um lugar que não seja este dispositivo, ou salve-a no seu gerenciador de senhas.</string>
+    <string name="backup_password_turn_on">Bloquear novos backups</string>
+    <string name="backup_password_show">Mostrar senha</string>
+    <string name="backup_password_hide">Ocultar senha</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">Curta demais: um computador logo a descobriria por tentativas. Use pelo menos %1$d caracteres.</string>
+    <string name="backup_password_too_common">Esta é uma das primeiras senhas que qualquer pessoa tentaria. Escolha outra.</string>
+    <string name="backup_password_different">As duas senhas não são iguais.</string>
+    <string name="backup_password_save_failed">Não foi possível salvar a senha. Nada mudou.</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">Os novos backups ficam bloqueados</string>
+    <string name="backup_password_on_text">Eles só abrem com a sua senha, neste dispositivo e em qualquer outro. Os backups de antes continuam como estavam. Quando houver um novo, você pode apagá-los.</string>
+    <string name="backup_password_try_title">Você ainda se lembra dela?</string>
+    <string name="backup_password_try_text">Experimente a senha de vez em quando. Assim você percebe a tempo se a esqueceu.</string>
+    <string name="backup_password_try_action">Verificar senha</string>
+    <string name="backup_password_right">Esta é a senha certa.</string>
+    <string name="backup_password_wrong">Esta não é a senha. Confira as letras maiúsculas e o idioma do teclado. Se não se lembra mais, escolha uma nova, para que pelo menos os próximos backups possam ser abertos.</string>
+    <string name="backup_password_change">Escolher uma nova senha</string>
+    <string name="backup_password_change_text">Os novos backups vão abrir com a nova senha. Os que você já tem mantêm a antiga, por isso não a jogue fora.</string>
+    <string name="backup_password_change_action">Usar a nova senha</string>
+    <string name="backup_password_turn_off">Desativar o bloqueio</string>
+    <string name="backup_password_turn_off_title">Desativar o bloqueio dos backups?</string>
+    <string name="backup_password_turn_off_text">Quem conseguir um novo backup poderá lê-lo. Os bloqueados continuam precisando da senha.</string>
+    <string name="backup_password_turned_on">A partir de agora, os novos backups ficam bloqueados</string>
+    <string name="backup_password_changed">Os novos backups abrem com a nova senha</string>
+    <string name="backup_password_turned_off">Os novos backups não ficam mais bloqueados</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">Digite sua senha de novo</string>
+    <string name="backup_password_lost_text">Este dispositivo perdeu a chave que bloqueia seus backups. Isso pode acontecer depois de uma atualização do sistema ou de um conserto. Nenhum novo backup é feito até você digitar a senha.</string>
+    <string name="backup_password_lost_action">Continuar</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">Este backup está bloqueado</string>
+    <string name="backup_unlock_text">Digite a senha com que ele foi feito.</string>
+    <string name="backup_unlock_also_new">Bloquear também com esta senha os novos backups deste dispositivo</string>
+    <string name="backup_unlock_action">Abrir</string>
+    <string name="backup_unlock_checking">Verificando a senha…</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">Você ainda se lembra da senha dos backups?</string>
+    <string name="backup_password_notice_text">Sem ela, ninguém pode abrir seus backups. Experimente agora, enquanto ainda dá para escolher uma nova.</string>
+    <string name="backup_password_notice_action">Experimentar</string>
+    <string name="backup_password_lost_notice_title">Nenhum novo backup está sendo feito</string>
+    <string name="backup_password_lost_notice_text">Este dispositivo perdeu a chave que os bloqueia. Digite a senha dos backups de novo.</string>
+    <string name="backup_password_lost_notice_action">Digitar senha</string>
+
+    <!-- Errors -->
     <string name="error_backup_password_needed">Este backup está bloqueado. Ele abre com a senha dele.</string>
-    <string name="error_backup_wrong_password">Esta senha não abre o backup. Um backup mais antigo mantém a senha com que foi feito. Se você tem certeza de que ela está certa, o arquivo pode estar danificado.</string>
+    <string name="error_backup_wrong_password">Esta senha não abre o backup. Confira as letras maiúsculas e o idioma do teclado. Um backup mais antigo mantém a senha com que foi feito. Se você tem certeza de que ela está certa, o arquivo pode estar danificado.</string>
     <string name="error_backup_damaged">Este backup está danificado e não pode ser aberto. Tente outro.</string>
-    <string name="error_backup_lock_needs_password">Nenhum backup foi feito, porque este dispositivo perdeu a chave para bloqueá-lo. Digite primeiro a senha dos seus backups de novo.</string>
+    <string name="error_backup_lock_needs_password">Nenhum backup foi feito, porque este dispositivo perdeu a chave para bloqueá-lo. Digite primeiro a senha dos backups de novo.</string>
 </resources>

@@ -1,7 +1,7 @@
 package com.youssefsolh.personalwallet.data.backup.lock
 
+import com.youssefsolh.personalwallet.domain.util.PasswordRules
 import java.security.NoSuchAlgorithmException
-import java.text.Normalizer
 import javax.crypto.Mac
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -31,13 +31,7 @@ internal object PasswordKey {
         }
     }
 
-    /**
-     * What the user typed, as the bytes that count. The same letters can be composed differently, depending on the
-     * keyboard: é is one character or two. Unicode's form NFKC makes them equal, and wide or joined forms as well.
-     * Spaces at both ends are left out, because nobody sees them, on paper least of all.
-     */
-    fun bytesOf(password: CharArray): ByteArray =
-        Normalizer.normalize(String(password), Normalizer.Form.NFKC).trim(' ').toByteArray(Charsets.UTF_8)
+    fun bytesOf(password: CharArray): ByteArray = PasswordRules.normalized(password).toByteArray(Charsets.UTF_8)
 
     /** The same as the system does from Android 8 on. One block of SHA-512 is more than the key needs. */
     internal fun deriveStepByStep(password: ByteArray, salt: ByteArray, rounds: Int): ByteArray {

@@ -1,7 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">Bloquear las copias con una contraseña</string>
+    <string name="backup_lock_row_off">Desactivado. Quien consiga una copia de seguridad puede leerla.</string>
+    <string name="backup_lock_row_on">Activado. Las copias nuevas solo se pueden leer con tu contraseña.</string>
+    <string name="backup_lock_row_needs_password">No se crean copias nuevas. Escribe de nuevo tu contraseña.</string>
+    <string name="backup_file_message_locked">Guarda una copia de seguridad donde quieras. Está bloqueada con tu contraseña.</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">Contraseña de las copias</string>
+    <string name="backup_password_intro">Una copia de seguridad contiene todo lo que has introducido. Con una contraseña, ni Google ni quien encuentre el archivo pueden leerla.</string>
+    <string name="backup_password_warning">Si olvidas la contraseña, nadie podrá abrir estas copias, ni siquiera quien hizo esta app.</string>
+    <string name="backup_password_new">Contraseña</string>
+    <string name="backup_password_again">Contraseña otra vez</string>
+    <string name="backup_password_hint">Al menos %1$d caracteres. Unas cuantas palabras seguidas son fáciles de recordar y difíciles de adivinar.</string>
+    <string name="backup_password_hint_number">Un número solo se descubre pronto probando. Las palabras son más seguras.</string>
+    <string name="backup_password_keep">Anótala y guárdala en un lugar que no sea este dispositivo, o guárdala en tu administrador de contraseñas.</string>
+    <string name="backup_password_turn_on">Bloquear las copias nuevas</string>
+    <string name="backup_password_show">Mostrar contraseña</string>
+    <string name="backup_password_hide">Ocultar contraseña</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">Demasiado corta: una computadora la descubriría pronto probando. Usa al menos %1$d caracteres.</string>
+    <string name="backup_password_too_common">Es una de las primeras contraseñas que cualquiera probaría. Elige otra.</string>
+    <string name="backup_password_different">Las dos contraseñas no son iguales.</string>
+    <string name="backup_password_save_failed">No se pudo guardar la contraseña. No ha cambiado nada.</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">Las copias nuevas están bloqueadas</string>
+    <string name="backup_password_on_text">Solo se abren con tu contraseña, en este dispositivo y en cualquier otro. Las copias anteriores siguen como estaban. Cuando haya una nueva, puedes eliminarlas.</string>
+    <string name="backup_password_try_title">¿Todavía la recuerdas?</string>
+    <string name="backup_password_try_text">Prueba la contraseña de vez en cuando. Así notarás a tiempo si la has olvidado.</string>
+    <string name="backup_password_try_action">Comprobar contraseña</string>
+    <string name="backup_password_right">Es la contraseña correcta.</string>
+    <string name="backup_password_wrong">Esa no es la contraseña. Revisa las mayúsculas y el idioma del teclado. Si ya no la recuerdas, elige una nueva para que al menos tus próximas copias se puedan abrir.</string>
+    <string name="backup_password_change">Elegir una contraseña nueva</string>
+    <string name="backup_password_change_text">Las copias nuevas se abrirán con la contraseña nueva. Las que ya tienes conservan la antigua, así que no la tires.</string>
+    <string name="backup_password_change_action">Usar la contraseña nueva</string>
+    <string name="backup_password_turn_off">Desactivar el bloqueo</string>
+    <string name="backup_password_turn_off_title">¿Desactivar el bloqueo de las copias?</string>
+    <string name="backup_password_turn_off_text">Entonces, quien consiga una copia nueva podrá leerla. Las bloqueadas seguirán necesitando la contraseña.</string>
+    <string name="backup_password_turned_on">A partir de ahora, las copias nuevas se bloquean</string>
+    <string name="backup_password_changed">Las copias nuevas se abren con la contraseña nueva</string>
+    <string name="backup_password_turned_off">Las copias nuevas ya no se bloquean</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">Escribe de nuevo tu contraseña</string>
+    <string name="backup_password_lost_text">Este dispositivo perdió la clave que bloquea tus copias. Puede ocurrir tras una actualización del sistema o una reparación. No se crearán copias nuevas hasta que escribas la contraseña.</string>
+    <string name="backup_password_lost_action">Continuar</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">Esta copia de seguridad está bloqueada</string>
+    <string name="backup_unlock_text">Escribe la contraseña con la que se creó.</string>
+    <string name="backup_unlock_also_new">Bloquear también con esta contraseña las copias nuevas de este dispositivo</string>
+    <string name="backup_unlock_action">Abrir</string>
+    <string name="backup_unlock_checking">Comprobando la contraseña…</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">¿Todavía recuerdas la contraseña de tus copias?</string>
+    <string name="backup_password_notice_text">Sin ella, nadie puede abrir tus copias. Pruébala ahora, mientras aún puedes elegir una nueva.</string>
+    <string name="backup_password_notice_action">Probar</string>
+    <string name="backup_password_lost_notice_title">No se crean copias nuevas</string>
+    <string name="backup_password_lost_notice_text">Este dispositivo perdió la clave que las bloquea. Escribe de nuevo la contraseña de tus copias.</string>
+    <string name="backup_password_lost_notice_action">Escribir contraseña</string>
+
+    <!-- Errors -->
     <string name="error_backup_password_needed">Esta copia de seguridad está bloqueada. Se abre con su contraseña.</string>
-    <string name="error_backup_wrong_password">Esta contraseña no abre la copia de seguridad. Una copia más antigua conserva la contraseña con la que se creó. Si no tienes dudas de que es la correcta, puede que el archivo esté dañado.</string>
+    <string name="error_backup_wrong_password">Esta contraseña no abre la copia de seguridad. Revisa las mayúsculas y el idioma del teclado. Una copia más antigua conserva la contraseña con la que se creó. Si no tienes dudas de que es la correcta, puede que el archivo esté dañado.</string>
     <string name="error_backup_damaged">Esta copia de seguridad está dañada y no se puede abrir. Prueba con otra.</string>
     <string name="error_backup_lock_needs_password">No se creó ninguna copia de seguridad, porque este dispositivo perdió la clave para bloquearla. Primero escribe de nuevo la contraseña de tus copias.</string>
 </resources>

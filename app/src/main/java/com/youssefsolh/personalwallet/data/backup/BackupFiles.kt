@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.data.util.readTextUpTo
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
@@ -21,12 +22,18 @@ import javax.inject.Singleton
 
 /**
  * Writes backups to, and reads them from, files the user picks with the system's file picker. With
- * photos such a file is a [BackupArchive], without them it is just the JSON.
+ * photos such a file is a [BackupArchive], without them it is just the JSON. Either is locked when
+ * the user has set a password for backups.
  */
 @Singleton
-class BackupFiles(private val context: Context, private val photoFiles: PhotoFiles, private val maxBytes: Int) {
-
-    @Inject constructor(@ApplicationContext context: Context, photoFiles: PhotoFiles) : this(context, photoFiles, MAX_BYTES)
+class BackupFiles(
+    private val context: Context,
+    private val photoFiles: PhotoFiles,
+    private val lock: BackupLock,
+    private val maxBytes: Int
+) {
+    @Inject constructor(@ApplicationContext context: Context, photoFiles: PhotoFiles, lock: BackupLock) :
+        this(context, photoFiles, lock, MAX_BYTES)
 
     private val archive = BackupArchive(photoFiles)
 
@@ -34,10 +41,14 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
         resultWithinMemory {
             // Before the file is opened, which empties it: it may be an older backup that is being replaced
             if (sizeOf(backup) > maxBytes) throw tooLarge()
+            // Fails here already when the key of the lock is gone
+            lock.seal(ByteCounter()).close()
             try {
                 // "wt" empties a file that is being replaced; without it the old end would stay
                 val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No output stream")
-                stream.buffered().use { if (backup.attachments.isEmpty()) BackupFormat.write(backup, it) else archive.write(backup, it) }
+                stream.buffered().use { file ->
+                    lock.seal(file).use { if (backup.attachments.isEmpty()) BackupFormat.write(backup, it) else archive.write(backup, it) }
+                }
             } catch (e: IOException) {
                 throw e.orStorageFull()
             }
@@ -94,14 +105,13 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
         return text.isEmpty() || text.startsWith("{")
     }
 
-    private fun sizeOf(backup: BackupData): Long {
-        val counter = object : OutputStream() {
-            var bytes = 0L
-            override fun write(byte: Int) { bytes++ }
-            override fun write(piece: ByteArray, offset: Int, length: Int) { bytes += length }
-        }
-        BackupFormat.write(backup, counter)
-        return counter.bytes
+    private fun sizeOf(backup: BackupData): Long = ByteCounter().also { BackupFormat.write(backup, it) }.bytes
+
+    /** Keeps nothing of what is written. */
+    private class ByteCounter : OutputStream() {
+        var bytes = 0L
+        override fun write(byte: Int) { bytes++ }
+        override fun write(piece: ByteArray, offset: Int, length: Int) { bytes += length }
     }
 
     private fun tooLarge() = DomainException(DomainError.BACKUP_TOO_LARGE, "More than $maxBytes bytes")

@@ -24,6 +24,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.testutil.FakeBackupLockControl
 import com.youssefsolh.personalwallet.testutil.TestPictures
 import com.youssefsolh.personalwallet.testutil.photoStoreIn
 import io.mockk.coEvery
@@ -364,16 +365,18 @@ class AttachmentRepositoryTest {
         databaseSetAside.parentFile?.mkdirs()
         databaseSetAside.writeText("encrypted")
         inbox.prepareShot()
+        val backupLock = FakeBackupLockControl().apply { turnOn("a password".toCharArray()) }
         val cleaner = DeviceDataCleanerImpl(
             context, crashNotes = mockk(relaxed = true), userPreferences = mockk(relaxed = true), owner = mockk(relaxed = true),
             autoBackupScheduler = mockk(relaxed = true), csvExporter = mockk(relaxed = true), reminderNotifier = mockk(relaxed = true),
-            pictureInbox = inbox, attachmentRepository = photos
+            pictureInbox = inbox, attachmentRepository = photos, backupLock = backupLock
         )
 
         userData.deleteEverything()
         cleaner.forgetEverything()
 
         assertThat(files()).isEmpty()
+        assertThat(backupLock.password).isNull()
         assertThat(File(context.cacheDir, "camera").list().orEmpty().toList()).isEmpty()
     }
 

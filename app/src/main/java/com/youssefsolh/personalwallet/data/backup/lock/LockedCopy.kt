@@ -1,9 +1,9 @@
 package com.youssefsolh.personalwallet.data.backup.lock
 
 import com.google.crypto.tink.subtle.AesGcmHkdfStreaming
-import com.youssefsolh.personalwallet.data.backup.lock.LockedCopy.Header
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.util.LOCKED_BACKUP_MARK
 import java.io.BufferedInputStream
 import java.io.FilterInputStream
 import java.io.IOException
@@ -32,8 +32,7 @@ object LockedCopy {
     /** Unlike .json it promises no program that it could open the file. */
     const val EXTENSION = "backup"
 
-    /** What every locked backup begins with. No other backup does: they begin with a bracket or as a ZIP archive. */
-    private val MARK = "locked wallet backup".toByteArray(Charsets.US_ASCII)
+    private val MARK = LOCKED_BACKUP_MARK.toByteArray(Charsets.US_ASCII)
     private const val VERSION: Byte = 1
 
     /**

@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.testutil.backupLockIn
 import com.youssefsolh.personalwallet.testutil.photoStoreIn
 import com.youssefsolh.personalwallet.testutil.put
 import io.mockk.every
@@ -39,6 +40,7 @@ class BackupFilesWithPhotosTest {
     private val resolver: ContentResolver = mockk()
     private val context: Context = mockk { every { contentResolver } returns resolver }
     private val file: Uri = mockk()
+    private val lock by lazy { backupLockIn(File(temporary.root, "lock")) }
 
     private val oldPhone by lazy { photoStoreIn(File(temporary.root, "old phone")) }
     private val newFolder by lazy { File(temporary.root, "new phone") }
@@ -48,7 +50,7 @@ class BackupFilesWithPhotosTest {
         BackupData(emptyList(), emptyList(), emptyList(), attachments = pictures.map { oldPhone.put(it) }, timestamp = 1)
     }
 
-    private fun filesOf(phone: PhotoStore) = BackupFiles(context, PhotoFilesImpl(phone), maxBytes = 100_000)
+    private fun filesOf(phone: PhotoStore) = BackupFiles(context, PhotoFilesImpl(phone), lock, maxBytes = 100_000)
 
     private fun save(backup: BackupData = this.backup): ByteArray {
         val written = ByteArrayOutputStream()
