@@ -58,9 +58,8 @@ SDKs and does not sell or share your data.
 
 When you export transactions to CSV, the file is created on your device and shared only
 with the app you choose in the share sheet. The copy inside the app is kept for a day. After
-that it is deleted the next time the app is opened, whether or not anyone is signed in. A
-backup file is written only to the place you choose. Neither is encrypted, so keep them
-somewhere safe.
+that it is deleted the next time the app is opened. A backup file is written only to the place
+you choose. Neither is encrypted, so keep them somewhere safe.
 
 ## Home-screen widget
 
@@ -72,7 +71,8 @@ there anyone can see the balance without unlocking the tablet, unless app lock i
 ## Device backups
 
 The app takes no part in Android's own device backup or in the transfer to a new phone. The
-encrypted database could not be read there. Use the in-app Google Drive backup instead.
+encrypted database could not be read there. Use the app's own backups instead, in Google Drive
+or in a file.
 
 ## Deleting your data
 
