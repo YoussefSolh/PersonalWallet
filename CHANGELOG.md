@@ -10,7 +10,8 @@ What each version means for the people who use the app. The form follows
 - Home shows what you spent this month compared with the same days of last month, budgets that are
   nearly used up, what is due in the next seven days, and your latest transactions.
 - A tab for all transactions. Search and filters also find categories and wallets, and show what the
-  transactions found add up to.
+  transactions found add up to. You can search without accents ("cafe" finds "Café"), and spell
+  Arabic words either way.
 - A transaction can be repeated.
 - In reports a category opens up into its subcategories, and each number leads to its transactions.
 - A wallet can be left out of the total. Wallets without an exchange rate are named under it.
