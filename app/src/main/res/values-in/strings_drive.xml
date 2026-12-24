@@ -18,7 +18,7 @@
 
     <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
     <string name="error_drive_full">Google Drive Anda penuh. Kosongkan sebagian ruang di sana, lalu coba lagi.</string>
-    <string name="error_drive_not_connected">Hubungkan Google Drive terlebih dahulu.</string>
+    <string name="error_drive_not_connected">Hubungkan dulu Google Drive.</string>
     <string name="error_drive_not_set_up">Google Drive belum disiapkan untuk versi aplikasi ini. Sebagai gantinya, Anda dapat menyimpan cadangan ke file.</string>
     <string name="error_no_google_services">Google Drive tidak dapat digunakan di perangkat ini karena layanan Google Play tidak ada atau terlalu lama. Sebagai gantinya, Anda dapat menyimpan cadangan ke file.</string>
     <string name="error_backup_gone">Cadangan ini sudah tidak ada di Google Drive Anda.</string>

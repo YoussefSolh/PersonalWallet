@@ -9,10 +9,10 @@
     <string name="day_tomorrow">Amanhã</string>
 
     <!-- Home -->
-    <string name="home_put_aside">Disso, %1$s está guardado</string>
+    <string name="home_put_aside">Desse total, %1$s guardados</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">Não contam, como você escolheu: %1$s</string>
+    <string name="home_not_counted">Fora do total, como você escolheu: %1$s</string>
     <string name="home_set_rate">Definir taxa de câmbio</string>
     <string name="home_spent_this_month">Gasto neste mês</string>
 

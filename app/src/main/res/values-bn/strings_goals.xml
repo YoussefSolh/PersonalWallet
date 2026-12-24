@@ -56,10 +56,11 @@
     <string name="goal_money_failed">টাকা সরানো যায়নি।</string>
     <string name="goal_regular_title">নিয়মিত ট্রান্সফার</string>
     <string name="goal_regular_add">নিয়মিত ট্রান্সফার চালু করুন</string>
-    <string name="goal_regular_note">প্রতিটি নির্ধারিত তারিখের টাকা সরানো হবে, যখন আপনি এরপর অ্যাপ খুলবেন।</string>
+    <string name="goal_regular_note">নির্ধারিত প্রতিটি দিনে টাকা নিজে থেকেই সরানো হবে।</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">প্রতিবার %1$s করে জমালে %2$s-এর মধ্যে লক্ষ্য পূরণ হবে।</string>
+    <string name="goal_regular_no_rate">এই দুই মুদ্রার মধ্যে কোনো বিনিময় হার নেই। আগে সেটিংসে “মুদ্রা” থেকে একটি হার লিখুন।</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">লক্ষ্য শেষ করুন</string>
@@ -80,14 +81,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">লক্ষ্য যোগ করুন</string>
     <string name="goal_edit">লক্ষ্য এডিট করুন</string>
-    <string name="goal_submit">লক্ষ্য তৈরি করুন</string>
+    <string name="goal_submit">লক্ষ্য যোগ করুন</string>
     <string name="goal_name_label">নাম</string>
     <string name="goal_name_hint">যেমন: ছুটি</string>
-    <string name="goal_symbol_choose">একটি প্রতীক বেছে নিন</string>
+    <string name="goal_symbol_choose">একটি আইকন বেছে নিন</string>
     <string name="goal_symbol_own">অথবা একটি ইমোজি লিখুন</string>
     <string name="goal_target_label">কত টাকা জমাতে চান</string>
     <string name="goal_currency_locked">এই লক্ষ্যে ট্রান্সফার আছে, তাই বদলানো যাবে না।</string>
-    <string name="goal_currency_no_rate">এই মুদ্রার কোনো বিনিময় হার নেই, তাই লক্ষ্যটি মোট হিসাবে ধরা হবে না। সেটিংসে হার লিখতে পারেন।</string>
+    <string name="goal_currency_no_rate">এই মুদ্রার কোনো বিনিময় হার নেই, তাই লক্ষ্যটি মোট হিসাবে ধরা হবে না। সেটিংসে “মুদ্রা” থেকে হার লিখতে পারেন।</string>
     <string name="goal_date_label">কবের মধ্যে (ঐচ্ছিক)</string>
     <string name="goal_date_none">তারিখ নেই</string>
     <string name="goal_date_remove">তারিখ সরান</string>

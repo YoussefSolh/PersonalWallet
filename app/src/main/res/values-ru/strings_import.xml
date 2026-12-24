@@ -104,7 +104,7 @@
     <string name="import_wallet_which">Какой это кошелёк?</string>
     <string name="import_wallet_new">Новый кошелёк «%1$s»</string>
     <string name="import_wallet_existing">Ваш кошелёк «%1$s»</string>
-    <string name="import_wallet_create">Создать новый кошелёк</string>
+    <string name="import_wallet_create">Добавить новый кошелёк</string>
     <string name="import_left_out">Не добавляется</string>
     <string name="import_leave_out_transactions">Не добавлять эти операции</string>
     <string name="import_balance_today">Баланс сегодня</string>
@@ -121,7 +121,7 @@
     <string name="import_category_goes">Попадёт в «%1$s»</string>
     <string name="import_category_new">Новая категория</string>
     <string name="import_category_new_in">Новая, внутри «%1$s»</string>
-    <string name="import_category_create">Создать новую категорию</string>
+    <string name="import_category_create">Добавить новую категорию</string>
     <string name="import_currencies_title">Новые валюты</string>
     <string name="import_currencies_message">Приложение добавит %1$s без курса. Пока вы не зададите его в настройках, в разделе «Валюты», эти суммы не входят в итоги.</string>
     <plurals name="import_known_title">

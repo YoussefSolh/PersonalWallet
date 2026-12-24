@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_import">استيراد المعاملات</string>
-    <string name="settings_import_hint">من تطبيق آخر أو من مصرفك</string>
-    <string name="import_intro">انقل سجلّك من تطبيق آخر أو من مصرفك. سترى كل شيء قبل إضافته.</string>
+    <string name="settings_import_hint">من تطبيق آخر أو من البنك</string>
+    <string name="import_intro">انقل سجلّك من تطبيق آخر أو من البنك. سترى كل شيء قبل إضافته.</string>
     <string name="import_choose_file">اختر ملفًا</string>
     <string name="import_reading">جارٍ قراءة الملف</string>
     <string name="import_steps_title">كيف يتم ذلك</string>
-    <string name="import_step_export">ابحث في إعدادات التطبيق الآخر عن «تصدير» أو «Export». وفي موقع مصرفك ابحث عن «تنزيل» بجانب معاملاتك.</string>
+    <string name="import_step_export">ابحث في إعدادات التطبيق الآخر عن «تصدير» أو «Export». وفي موقع البنك ابحث عن «تنزيل» بجانب معاملاتك.</string>
     <string name="import_step_format">إذا أمكنك اختيار الصيغة فاختر «CSV». هذا جدول بسيط تستطيع معظم البرامج كتابته.</string>
     <string name="import_step_choose">احفظ الملف على هذا الهاتف، ثم اختره هنا.</string>
     <string name="import_apps_title">الملفات التي يعرفها التطبيق</string>
@@ -103,7 +103,7 @@
         <item quantity="other">%1$s معاملة</item>
     </plurals>
     <string name="import_count_income">الدخل</string>
-    <string name="import_count_expenses">المصروفات</string>
+    <string name="import_count_expenses">المصاريف</string>
     <string name="import_count_transfers">التحويلات</string>
     <string name="import_count_balances">تعديلات الرصيد</string>
     <string name="import_wallets_title">المحافظ</string>
@@ -112,7 +112,7 @@
     <string name="import_wallet_which">ما المحفظة المقصودة؟</string>
     <string name="import_wallet_new">محفظة جديدة «%1$s»</string>
     <string name="import_wallet_existing">محفظتك «%1$s»</string>
-    <string name="import_wallet_create">إنشاء محفظة جديدة</string>
+    <string name="import_wallet_create">إضافة محفظة جديدة</string>
     <string name="import_left_out">مستبعدة</string>
     <string name="import_leave_out_transactions">استبعاد هذه المعاملات</string>
     <string name="import_balance_today">الرصيد اليوم</string>
@@ -129,7 +129,7 @@
     <string name="import_category_goes">تذهب إلى «%1$s»</string>
     <string name="import_category_new">فئة جديدة</string>
     <string name="import_category_new_in">جديدة، ضمن «%1$s»</string>
-    <string name="import_category_create">إنشاء فئة جديدة</string>
+    <string name="import_category_create">إضافة فئة جديدة</string>
     <string name="import_currencies_title">عملات جديدة</string>
     <string name="import_currencies_message">يضيف التطبيق %1$s بلا سعر صرف. إلى أن تحدد سعرًا في الإعدادات ضمن «العملات»، لا تدخل هذه المبالغ في المجاميع.</string>
     <plurals name="import_known_title">
