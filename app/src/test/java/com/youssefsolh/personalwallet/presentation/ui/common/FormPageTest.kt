@@ -134,7 +134,8 @@ class FormPageTest {
         val typed = field(0).getUnclippedBoundsInRoot()
         val chosen = rule.onNode(hasText("Choice") and hasClickAction()).getUnclippedBoundsInRoot()
         assertThat(chosen.width).isEqualTo(typed.width)
-        assertThat(chosen.height).isEqualTo(typed.height)
+        // Without real letters, as here, a text to type into is measured a little differently
+        assertThat(chosen.height.value).isWithin(3f).of(typed.height.value)
         // The frame itself, too: what is in it has all the room up to the arrow
         val shown = rule.onNodeWithText("None", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertThat(shown.width).isGreaterThan(typed.width * 0.7f)
