@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import javax.inject.Inject
@@ -19,7 +20,8 @@ class SaveRecurringTransactionUseCase @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val transactionRunner: TransactionRunner
 ) {
-    suspend fun create(rule: RecurringTransaction): Result<Unit> = resultOf { recurringRepository.insert(rule) }
+    suspend fun create(rule: RecurringTransaction, now: Long = System.currentTimeMillis()): Result<Unit> =
+        resultOf { recurringRepository.insert(rule.copy(nextIndex = firstIndex(rule, now))) }
 
     /** With [keepSchedule] the rule goes on counting from its first date; without, it starts anew at its start date. */
     suspend fun update(rule: RecurringTransaction, keepSchedule: Boolean, now: Long): Result<Unit> = resultOf {
@@ -28,10 +30,11 @@ class SaveRecurringTransactionUseCase @Inject constructor(
                 ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND, "This rule no longer exists")
             recurringRepository.update(
                 when {
-                    !keepSchedule -> rule.copy(nextIndex = 0)
+                    !keepSchedule -> rule.copy(nextIndex = firstIndex(rule, now))
 
-                    // Dates that went by while the rule was paused are left out rather than caught up on
-                    stored.isPaused && !rule.isPaused -> rule.copy(
+                    // Dates that went by while the rule was paused, or after its end, are left out
+                    // rather than caught up on
+                    (stored.isPaused || stored.hasEnded) && !rule.isPaused -> rule.copy(
                         startDate = stored.startDate,
                         nextIndex = Recurrence.firstIndexAfter(now, stored.startDate, stored.frequency, stored.nextIndex)
                     )
@@ -41,4 +44,16 @@ class SaveRecurringTransactionUseCase @Inject constructor(
             )
         }
     }
+
+    /**
+     * An entry the app adds by itself starts with its first date, even one long ago. A bill has to be
+     * answered date by date, so it starts with the last one that has come.
+     */
+    private fun firstIndex(rule: RecurringTransaction, now: Long): Int =
+        if (rule.asksFirst) {
+            (Recurrence.firstIndexAfter(LocalDays.end(LocalDays.number(now)), rule.startDate, rule.frequency, from = 0) - 1)
+                .coerceAtLeast(0)
+        } else {
+            0
+        }
 }

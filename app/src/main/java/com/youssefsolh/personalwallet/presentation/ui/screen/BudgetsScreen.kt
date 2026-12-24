@@ -97,7 +97,7 @@ fun BudgetsScreen(onNavigateBack: () -> Unit, viewModel: BudgetsViewModel = hilt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBack: () -> Unit) {
-    val month = state.month
+    val overview = state.overview
     Scaffold(
         topBar = {
             TopAppBar(
@@ -106,7 +106,7 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
             )
         },
         floatingActionButton = {
-            if (month != null) AddButton(label = stringResource(R.string.budget_add), onClick = actions.onAdd)
+            if (overview != null) AddButton(label = stringResource(R.string.budget_add), onClick = actions.onAdd)
         }
     ) { padding ->
         when {
@@ -116,9 +116,9 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
                 onRetry = actions.onRetry
             )
 
-            month == null -> LoadingState(Modifier.padding(padding))
+            overview == null -> LoadingState(Modifier.padding(padding))
 
-            month.budgets.isEmpty() -> EmptyState(
+            overview.budgets.isEmpty() -> EmptyState(
                 icon = Icons.Default.Savings,
                 title = stringResource(R.string.budgets_empty_title),
                 message = stringResource(R.string.budgets_empty_message),
@@ -133,10 +133,11 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item(key = "month") {
-                    SectionHeading(formatPeriod(LocalContext.current, month.start, month.end))
+                    val first = overview.budgets.first()
+                    SectionHeading(formatPeriod(LocalContext.current, first.start, first.end))
                 }
-                items(month.budgets, key = { it.budget.id }) { status ->
-                    BudgetRow(status, month.currencySymbol, onClick = { actions.onEdit(status) })
+                items(overview.budgets, key = { it.budget.id }) { status ->
+                    BudgetRow(status, overview.currencySymbol, onClick = { actions.onEdit(status) })
                 }
             }
         }
@@ -146,7 +147,7 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
         BudgetFormDialog(
             form = form,
             categories = state.freeCategories,
-            currencySymbol = month?.currencySymbol.orEmpty(),
+            currencySymbol = overview?.currencySymbol.orEmpty(),
             actions = actions
         )
     }

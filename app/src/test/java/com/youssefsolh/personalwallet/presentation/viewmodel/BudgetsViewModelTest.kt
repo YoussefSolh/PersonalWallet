@@ -57,7 +57,7 @@ class BudgetsViewModelTest {
     fun setup() {
         coEvery { getCategories(TransactionType.EXPENSE) } returns flowOf(listOf(food, fuel))
         coEvery { getStatus(any()) } returns
-            Result.success(GetBudgetStatusUseCase.Month(0, 1, "USD", "$", listOf(status)))
+            Result.success(GetBudgetStatusUseCase.Budgets("USD", "$", listOf(status)))
     }
 
     @Test

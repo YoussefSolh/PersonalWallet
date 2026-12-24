@@ -452,19 +452,15 @@ object SampleData {
     )
 
     val budgets = BudgetsUiState(
-        month = ReportBuckets.unitContaining(NOW, ReportGranularity.MONTH, utc, Calendar.SUNDAY).let { month ->
-            GetBudgetStatusUseCase.Month(
-                start = month.start,
-                end = month.end,
-                currencyCode = "USD",
-                currencySymbol = "$",
-                budgets = listOf(
-                    budget(restaurants, limit = "150.00", spent = "182.40"),
-                    budget(groceries, limit = "400.00", spent = "312.75"),
-                    budget(categories.first(), limit = "80.00", spent = "0.00")
-                )
+        overview = GetBudgetStatusUseCase.Budgets(
+            currencyCode = "USD",
+            currencySymbol = "$",
+            budgets = listOf(
+                budget(restaurants, limit = "150.00", spent = "182.40"),
+                budget(groceries, limit = "400.00", spent = "312.75"),
+                budget(categories.first(), limit = "80.00", spent = "0.00")
             )
-        },
+        ),
         isLoading = false
     )
 
@@ -472,8 +468,13 @@ object SampleData {
         budget = Budget(id = "b-${category.id}", categoryId = category.id, amount = BigDecimal(limit), currency = "USD"),
         category = category,
         limit = BigDecimal(limit),
-        spent = BigDecimal(spent)
+        spent = BigDecimal(spent),
+        start = march.start,
+        end = march.end,
+        daysLeft = 17
     )
+
+    private val march get() = ReportBuckets.unitContaining(NOW, ReportGranularity.MONTH, utc, Calendar.SUNDAY)
 
     val recurring = RecurringListUiState(
         rows = listOf(

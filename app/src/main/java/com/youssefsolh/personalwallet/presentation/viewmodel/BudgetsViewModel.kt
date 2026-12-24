@@ -63,9 +63,9 @@ class BudgetsViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             val categories = resultOf { getCategories(TransactionType.EXPENSE).first() }.getOrDefault(emptyList())
             getBudgetStatus(System.currentTimeMillis()).fold(
-                onSuccess = { month ->
+                onSuccess = { overview ->
                     _uiState.update {
-                        it.copy(month = month, categories = categories, isLoading = false, loadError = null)
+                        it.copy(overview = overview, categories = categories, isLoading = false, loadError = null)
                     }
                     reopenForm()
                 },
@@ -81,7 +81,7 @@ class BudgetsViewModel @Inject constructor(
         val kept = keptForm ?: return
         keptForm = null
         val state = _uiState.value
-        val budgets = state.month?.budgets.orEmpty()
+        val budgets = state.overview?.budgets.orEmpty()
         val edited = kept["budget"]?.let { id -> budgets.find { it.budget.id == id } ?: return }
         _uiState.update {
             it.copy(
@@ -119,7 +119,7 @@ class BudgetsViewModel @Inject constructor(
     fun save() {
         val state = _uiState.value
         val form = state.form ?: return
-        val currency = state.month?.currencyCode ?: return
+        val currency = state.overview?.currencyCode ?: return
         if (form.isSaving) return
 
         val amount = MoneyParser.parse(form.amount)
@@ -186,7 +186,7 @@ data class BudgetForm(
 )
 
 data class BudgetsUiState(
-    val month: GetBudgetStatusUseCase.Month? = null,
+    val overview: GetBudgetStatusUseCase.Budgets? = null,
     val categories: List<Category> = emptyList(),
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
@@ -195,7 +195,7 @@ data class BudgetsUiState(
     /** The categories that have no budget yet. */
     val freeCategories: List<Category>
         get() {
-            val taken = month?.budgets.orEmpty().map { it.budget.categoryId }.toSet()
+            val taken = overview?.budgets.orEmpty().map { it.budget.categoryId }.toSet()
             return categories.filterNot { it.id in taken }
         }
 }

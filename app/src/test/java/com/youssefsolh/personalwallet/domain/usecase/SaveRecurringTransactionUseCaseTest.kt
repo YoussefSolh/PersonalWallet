@@ -67,6 +67,26 @@ class SaveRecurringTransactionUseCaseTest {
     }
 
     @Test
+    fun `dates after the end of a rule are not caught up on when it goes on`() = runTest {
+        store.recurring["r"] = rule.copy(nextIndex = 3, endDate = day(2))
+        save.update(rule.copy(endDate = day(30)), keepSchedule = true, now = day(10)).getOrThrow()
+        assertThat(store.recurring.getValue("r").nextDate).isEqualTo(day(11))
+    }
+
+    @Test
+    fun `a bill with a first date long ago starts with the last one that has come`() = runTest {
+        val bill = rule.copy(id = "bill", asksFirst = true)
+        save.create(bill, now = day(40)).getOrThrow()
+        assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(40))
+
+        save.update(bill.copy(startDate = day(3)), keepSchedule = false, now = day(20)).getOrThrow()
+        assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(20))
+        // One that is still to come is not touched
+        save.update(bill.copy(startDate = day(25)), keepSchedule = false, now = day(20)).getOrThrow()
+        assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(25))
+    }
+
+    @Test
     fun `a rule that is gone is not brought back`() = runTest {
         store.recurring.clear()
         assertThat(save.update(rule, keepSchedule = true, now = start).isFailure).isTrue()

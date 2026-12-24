@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -26,7 +27,9 @@ class BudgetAndComparisonUseCaseTest {
     private val amounts = ReportAmounts(store.transactionRepository, store.walletRepository, store.currencyRepository)
     private val budgetRepository: BudgetRepository = mockk()
     private val categoryRepository: CategoryRepository = mockk()
-    private val getStatus = GetBudgetStatusUseCase(budgetRepository, categoryRepository, store.currencyRepository, amounts)
+    private val getStatus = GetBudgetStatusUseCase(
+        budgetRepository, categoryRepository, store.currencyRepository, amounts, GetPeriodsUseCase(FakePeriodSettings())
+    )
     private val compare = GetReportComparisonUseCase(amounts)
 
     private val day = 24L * 60 * 60 * 1000
@@ -72,7 +75,7 @@ class BudgetAndComparisonUseCaseTest {
 
         val month = getStatus(march15).getOrThrow()
 
-        assertThat(month.start).isEqualTo(march1)
+        assertThat(month.budgets.map { it.start }.distinct()).containsExactly(march1)
         assertThat(month.budgets.map { it.budget.categoryId }).containsExactly("fuel", "food", "pets").inOrder()
         val (fuel, food, pets) = month.budgets
         assertThat(fuel.limit).isEqualTo(BigDecimal("100.00"))
