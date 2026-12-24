@@ -40,6 +40,9 @@ class DocumentFolder(
     val isOnThisPhone: Boolean
         get() = isOnDevice && PHONE_STORAGE.any { rootId.startsWith(it) } || uri.authority == ANDROID_DOWNLOADS
 
+    /** The id of the storage, when the folder is not one in it but all of it: that of the phone, a memory card or a USB stick. */
+    val volume: String? get() = rootId.takeIf { isOnDevice && it.endsWith(":") }?.removeSuffix(":")
+
     /** Whether the user still lets the app use it at any time. It ends when the user takes it back in Android's settings. */
     fun isAllowed(): Boolean =
         resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission && it.isWritePermission }
