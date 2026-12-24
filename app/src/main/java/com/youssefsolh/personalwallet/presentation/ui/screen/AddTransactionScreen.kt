@@ -160,7 +160,11 @@ fun AddTransactionScreen(
         onNavigateBack = onNavigateBack,
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
-        photos = { if (shown.recordId.isNotEmpty()) RecordPhotos(shown.recordId, Modifier.padding(horizontal = 16.dp)) }
+        photos = {
+            if (shown.recordId.isNotEmpty()) {
+                RecordPhotos(shown.recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
+            }
+        }
     )
 }
 

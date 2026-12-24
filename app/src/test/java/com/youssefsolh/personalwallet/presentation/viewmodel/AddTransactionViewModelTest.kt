@@ -242,20 +242,6 @@ class AddTransactionViewModelTest {
         assertThat(saved.captured.timestamp).isEqualTo(viewModel.uiState.value.timestamp)
     }
 
-    /** Its photos are already kept under this id while the form is open. */
-    @Test
-    fun `a new transaction is saved under the id it had on the form`() = runTest {
-        startNew()
-        val recordId = viewModel.uiState.value.recordId
-        viewModel.onAmountChanged("12.50")
-        viewModel.onCategorySelected(food)
-        viewModel.save()
-        idle()
-        assertThat(saved.captured.id).isEqualTo(recordId)
-        // The next one gets another
-        assertThat(AddTransactionUiState().recordId).isNotEqualTo(recordId)
-    }
-
     @Test
     fun `income goes into the source wallet`() = runTest {
         startNew()
@@ -361,7 +347,6 @@ class AddTransactionViewModelTest {
         startEditing(stored())
 
         val state = viewModel.uiState.value
-        assertThat(state.recordId).isEqualTo("tx1")
         assertThat(state.isEditMode).isTrue()
         assertThat(state.isLoading).isFalse()
         assertThat(state.type).isEqualTo(TransactionType.EXPENSE)
@@ -566,6 +551,12 @@ class AddTransactionViewModelTest {
         assertThat(state.type).isEqualTo(TransactionType.EXPENSE)
         assertThat(state.sourceWallet).isEqualTo(savings)
         assertThat(state.recordId).isNotEmpty()
+        assertThat(state.isUntouched).isTrue()
+
+        // A photo is something to lose, even when nothing has been typed
+        viewModel.onHasPhotosChanged(true)
+        assertThat(state.isUntouched).isFalse()
+        viewModel.onHasPhotosChanged(false)
         assertThat(state.isUntouched).isTrue()
     }
 

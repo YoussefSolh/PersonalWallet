@@ -54,10 +54,10 @@ class MainActivity : AppCompatActivity() {
     lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
 
     @Inject
-    lateinit var reminderPlanner: ReminderPlanner
+    lateinit var pictureInbox: PictureInbox
 
     @Inject
-    lateinit var pictureInbox: PictureInbox
+    lateinit var reminderPlanner: ReminderPlanner
 
     private val startupViewModel: StartupViewModel by viewModels()
 

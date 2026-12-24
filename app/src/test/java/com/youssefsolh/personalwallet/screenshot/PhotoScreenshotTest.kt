@@ -33,8 +33,8 @@ class PhotoScreenshotTest : ScreenPictures() {
     }
 
     @Composable
-    private fun Previews(state: RecordPhotosUiState) =
-        RecordPhotosContent(state = state, actions = RecordPhotosActions(), onOpen = {}, picture = { PhotoSamples.picture(it) })
+    private fun Previews(state: RecordPhotosUiState, modifier: Modifier = Modifier) =
+        RecordPhotosContent(state, RecordPhotosActions(), onOpen = {}, picture = { PhotoSamples.picture(it) }, modifier = modifier)
 
     @Composable
     private fun EveryState() = Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -76,11 +76,11 @@ class PhotoScreenshotTest : ScreenPictures() {
     @Config(qualifiers = "+h900dp")
     fun formOfAnEntry() = capture("add_transaction_photos") {
         AddTransactionContent(
-            state = SampleData.addTransaction,
+            state = EntrySampleData.editing,
             actions = AddTransactionActions(),
             onNavigateBack = {},
             onNavigateToAddCategory = {},
-            photos = { Previews(PhotoSamples.adding) }
+            photos = { Previews(PhotoSamples.adding, Modifier.padding(horizontal = 16.dp)) }
         )
     }
 
