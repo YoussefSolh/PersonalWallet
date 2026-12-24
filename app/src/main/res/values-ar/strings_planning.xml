@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">يبدأ شهري في</string>
+    <string name="month_start_day">اليوم %1$d من الشهر</string>
+    <string name="month_start_message">اختر يوم قبض راتبك مثلًا. تُحسب الميزانيات والتقارير والشاشة الرئيسية ابتداءً من هذا اليوم. وتبقى معاملاتك كما هي.</string>
+    <string name="month_start_short_months">في الشهر الأقصر يكون آخر يوم فيه.</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">هذا الشهر: %1$s</string>
+    <string name="month_start_failed">تعذّر حفظ اليوم.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">حدّد سقفًا لفئة أو لكل مصاريفك لترى كم تبقّى منه.</string>
+    <string name="budget_all_spending">كل المصاريف</string>
+    <string name="budget_one_category">فئة واحدة</string>
+    <string name="budget_limit_week">السقف الأسبوعي</string>
+    <string name="budget_limit_two_weeks">السقف لأسبوعين</string>
+    <string name="budget_period_title">الفترة</string>
+    <string name="budget_period_month">شهر</string>
+    <string name="budget_period_week">أسبوع</string>
+    <string name="budget_period_two_weeks">أسبوعان</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">الآن: %1$s</string>
+    <string name="budget_period_month_hint">تجد يوم بداية شهرك في الإعدادات.</string>
+    <string name="budget_start_label">يبدأ الأسبوعان في</string>
+    <string name="budget_carry_title">ترحيل المتبقي</string>
+    <string name="budget_carry_message">ينتقل ما تبقّى، أو ما زاد إنفاقه، إلى الفترة التالية، ويبدأ الحساب من جديد بعد كل تعديل على الميزانية.</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="zero">لم يتبقَّ أي يوم، %2$s في اليوم</item>
+        <item quantity="one">المتبقي يوم واحد، %2$s في اليوم</item>
+        <item quantity="two">المتبقي يومان، %2$s في اليوم</item>
+        <item quantity="few">المتبقي %1$d أيام، %2$s في اليوم</item>
+        <item quantity="many">المتبقي %1$d يومًا، %2$s في اليوم</item>
+        <item quantity="other">المتبقي %1$d يوم، %2$s في اليوم</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="zero">لم يتبقَّ أي يوم</item>
+        <item quantity="one">المتبقي يوم واحد</item>
+        <item quantity="two">المتبقي يومان</item>
+        <item quantity="few">المتبقي %1$d أيام</item>
+        <item quantity="many">المتبقي %1$d يومًا</item>
+        <item quantity="other">المتبقي %1$d يوم</item>
+    </plurals>
+    <string name="budget_carried_more">منها %1$s متبقية من قبل</string>
+    <string name="budget_carried_less">أقل بمقدار %1$s بسبب إنفاق زائد من قبل</string>
+    <string name="budget_load_failed">تعذّر تحميل هذه الميزانية.</string>
+    <string name="budget_not_found">هذه الميزانية لم تعد موجودة.</string>
+    <string name="budget_delete_title">حذف هذه الميزانية؟</string>
+    <string name="budget_delete_message">تبقى معاملاتك كما هي.</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">الفواتير والمتكررة</string>
+    <string name="bills_none_message">أضف الإيجار أو الراتب أو اشتراكًا مرة واحدة. يضيفه التطبيق في كل موعد، أو يسألك أولًا.</string>
+    <string name="bills_due">مستحقة</string>
+    <string name="bills_next">القادمة</string>
+    <string name="bills_paused">متوقفة أو منتهية</string>
+    <string name="bill_due_today">الاستحقاق: اليوم</string>
+    <string name="bill_due_tomorrow">الاستحقاق: غدًا</string>
+    <string name="bill_due_on">الاستحقاق: %1$s</string>
+    <string name="bill_due_since">مستحق منذ %1$s</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="zero">لا مواعيد أخرى في الانتظار</item>
+        <item quantity="one">موعد آخر في الانتظار</item>
+        <item quantity="two">موعدان آخران في الانتظار</item>
+        <item quantity="few">%1$d مواعيد أخرى في الانتظار</item>
+        <item quantity="many">%1$d موعدًا آخر في الانتظار</item>
+        <item quantity="other">%1$d موعد آخر في الانتظار</item>
+    </plurals>
+    <string name="bill_asks_first">يسأل أولًا</string>
+    <string name="bill_ended">انتهت في %1$s</string>
+    <string name="bill_until">حتى %1$s</string>
+    <string name="bill_add">إضافة</string>
+    <string name="bill_skip">تخطٍّ</string>
+    <string name="bill_skip_once">تخطي هذه المرة</string>
+    <string name="cd_bill_add">إضافة: %1$s</string>
+    <string name="cd_bill_skip">تخطي: %1$s</string>
+    <string name="bill_skipped">تم التخطي: %1$s</string>
+    <string name="bills_later">سيصلك تذكير آخر لاحقًا</string>
+    <string name="bill_answered_title">لا شيء مطلوب هنا</string>
+    <string name="bill_answered_already">تم التعامل مع هذا من قبل.</string>
+    <string name="bill_add_failed">تعذّرت الإضافة. لم يتغير شيء.</string>
+    <string name="bill_skip_failed">تعذّر التخطي. لم يتغير شيء.</string>
+    <string name="recurring_asks_title">اسألني أولًا</string>
+    <string name="recurring_asks_message">يسألك التطبيق في الموعد بدل أن يضيفها بنفسه. مناسب للفواتير التي يتغير مبلغها كل مرة.</string>
+    <string name="recurring_asks_refused">بدون الإشعارات سترى الموعد في الشاشة الرئيسية.</string>
+    <string name="recurring_end_label">آخر يوم (اختياري)</string>
+    <string name="recurring_end_none">بلا نهاية</string>
+    <string name="recurring_end_remove">إزالة آخر يوم</string>
+    <string name="error_recurring_end">لا يمكن أن يكون آخر يوم قبل التاريخ التالي.</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">التخطيط</string>
+    <string name="planning_show_all">عرض الكل</string>
+    <string name="cd_planning_show_all">عرض الكل: %1$s</string>
+    <string name="planning_start_budget">حدّد سقفًا لمصاريفك</string>
+    <string name="planning_start_bill">أضف فاتورة أو إيجارك أو راتبك</string>
+    <string name="planning_start_debt">سجّل مالًا أقرضته أو اقترضته</string>
+    <string name="planning_load_failed">تعذّر تحميل هذا الجزء.</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">التذكيرات</string>
+    <string name="reminders_hint">الفواتير والديون وسؤال في المساء</string>
+    <string name="reminders_bills">الفواتير</string>
+    <string name="reminders_bills_message">في يوم استحقاق الفاتورة</string>
+    <string name="reminders_debts">الديون</string>
+    <string name="reminders_debts_message">في تاريخ الاستحقاق، ومرة أخرى بعد مروره</string>
+    <string name="reminders_before">قبل الموعد أيضًا</string>
+    <string name="reminders_before_none">لا</string>
+    <plurals name="reminders_before_days">
+        <item quantity="zero">في اليوم نفسه</item>
+        <item quantity="one">قبل يوم واحد</item>
+        <item quantity="two">قبل يومين</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يومًا</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
+    <string name="reminders_time">الوقت</string>
+    <string name="reminders_added">ما أضافه التطبيق</string>
+    <string name="reminders_added_message">يخبرك بهدوء عند إضافة معاملة متكررة</string>
+    <string name="reminders_evening">في المساء</string>
+    <string name="reminders_evening_message">يسألك إن كان لديك ما تسجّله، في الأيام التي بلا معاملات</string>
+    <string name="reminders_lock_note">ما دام قفل التطبيق مشغّلًا، لا تُظهر الإشعارات أسماء ولا مبالغ.</string>
+    <string name="reminders_inexact_note">قد يتأخر التذكير قليلًا لأن هاتفك يوفّر البطارية.</string>
+    <string name="reminders_blocked_title">هاتفك لا يسمح للتطبيق بإرسال إشعارات</string>
+    <string name="reminders_blocked_message">لن تصلك التذكيرات إلا بعد السماح بالإشعارات.</string>
+    <string name="reminders_refused_message">من دون إذنك لن يصلك أي تذكير. يمكنك دائمًا رؤية كل ما هو مستحق في الرئيسية وفي التخطيط. لتغيير ذلك، اسمح بالإشعارات في إعدادات هاتفك.</string>
+    <string name="reminders_allow">السماح بالإشعارات</string>
+    <string name="reminders_open_settings">فتح إعدادات الهاتف</string>
+    <string name="reminders_kind_blocked">متوقف في إعدادات هاتفك. اضغط لتغيير ذلك.</string>
+    <string name="reminders_save_failed">تعذّر حفظ هذا الإعداد.</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">فواتير مستحقة</string>
+    <string name="notify_group_debts">ديون مستحقة</string>
+    <string name="notify_group_added">ما أضافه التطبيق</string>
+    <string name="notify_group_evening">سؤال في المساء</string>
+    <string name="notify_later">لاحقًا</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s مدين لك بمبلغ %2$s</string>
+    <string name="notify_debt_borrowed">عليك %2$s لـ %1$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">أُضيفت: %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="zero">لم تُضف أي معاملة متكررة</item>
+        <item quantity="one">أُضيفت معاملة متكررة واحدة</item>
+        <item quantity="two">أُضيفت معاملتان متكررتان</item>
+        <item quantity="few">أُضيفت %1$d معاملات متكررة</item>
+        <item quantity="many">أُضيفت %1$d معاملة متكررة</item>
+        <item quantity="other">أُضيفت %1$d معاملة متكررة</item>
+    </plurals>
+    <string name="notify_evening">هل لديك ما تسجّله لهذا اليوم؟</string>
+    <string name="notify_evening_text">اضغط لإضافة معاملة.</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">فاتورة مستحقة</string>
+    <string name="notify_locked_debt">دين مستحق</string>
+    <string name="notify_locked_added">أُضيفت معاملات متكررة</string>
+    <string name="notify_locked_text">افتح التطبيق للاطلاع.</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">تعذّرت إضافة: %1$s</string>
+    <string name="notify_add_failed_text">افتح التطبيق لمعرفة السبب.</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">مستحق: %1$s</string>
+    <string name="notice_bills_title">فواتير مستحقة: %1$d</string>
+    <string name="notice_bills_text">أقدمها منذ %1$s</string>
+    <string name="notice_bill_action">إضافة أو تخطٍّ</string>
+    <string name="notice_bills_action">عرض</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">الإشعارات</string>
+    <string name="privacy_reminders_text">تُظهر التذكيرات في الإشعارات أسماء الفواتير والديون ومبالغها، إذا سمح هاتفك بذلك. وما دام قفل التطبيق مشغّلًا فهي تقول فقط إن هناك شيئًا مستحقًا. تُنشأ على هذا الجهاز، ولا يُرسل أي شيء.</string>
+</resources>

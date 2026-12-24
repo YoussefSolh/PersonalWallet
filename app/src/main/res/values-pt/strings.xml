@@ -368,8 +368,6 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_section_account">Conta</string>
     <string name="settings_section_money">Dinheiro</string>
-    <string name="settings_budgets_hint">Defina um limite mensal para uma categoria</string>
-    <string name="settings_recurring_hint">Aluguel, salário e outras coisas que se repetem</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Dados</string>
     <string name="settings_section_about">Sobre</string>
@@ -614,7 +612,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Orçamentos</string>
     <string name="budgets_empty_title">Nenhum orçamento ainda</string>
-    <string name="budgets_empty_message">Defina um limite mensal para uma categoria e veja quanto ainda resta.</string>
     <string name="budgets_load_failed">Não foi possível carregar seus orçamentos.</string>
     <string name="budget_add">Adicionar orçamento</string>
     <string name="budget_edit">Editar orçamento</string>
@@ -626,9 +623,7 @@
     <string name="budget_delete_failed">Não foi possível apagar o orçamento.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Transações recorrentes</string>
     <string name="recurring_empty_title">Nada se repete ainda</string>
-    <string name="recurring_empty_message">Adicione o aluguel, um salário ou uma assinatura uma única vez. O app registra a transação em cada data prevista, na próxima vez que você o abrir.</string>
     <string name="recurring_load_failed">Não foi possível carregar suas transações recorrentes.</string>
     <string name="recurring_add">Adicionar recorrente</string>
     <string name="recurring_backlog_title">Adicionar transações passadas?</string>

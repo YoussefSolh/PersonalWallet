@@ -18,9 +18,9 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.CurrenciesRoute
-import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.screenshot.HomeSamples
 import org.junit.After
 import org.junit.Before
@@ -101,7 +101,7 @@ class HomeContentTest {
                 start = HomeSamples.homeFull.budgets[1].start,
                 end = HomeSamples.homeFull.budgets[1].end
             ),
-            RecurringRoute,
+            BillRoute("u1"),
             TopLevelTab.TRANSACTIONS,
             WalletDetailRoute("w3"),
             AddWalletRoute,

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +28,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -68,10 +66,12 @@ import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRout
 import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.CurrenciesRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
-import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.SettingsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
+import com.youssefsolh.personalwallet.presentation.planning.budgetName
+import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -80,9 +80,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
-import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
+import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 /** What Home can ask for. */
@@ -186,7 +187,7 @@ private fun LazyListScope.overview(state: HomeUiState, actions: HomeActions, ope
             UpcomingRow(
                 entry = entry,
                 today = state.today,
-                onOpen = { actions.onOpen(if (entry.isWaiting) RecurringRoute else EditRecurringRoute(entry.rule.id)) }
+                onOpen = { actions.onOpen(if (entry.isWaiting) BillRoute(entry.rule.id) else EditRecurringRoute(entry.rule.id)) }
             )
         }
     }
@@ -377,19 +378,10 @@ private fun SpendingCard(spending: MonthSpending, onOpen: () -> Unit) {
 /** A budget that is nearly used up or overspent. Opens what it was spent on. */
 @Composable
 private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit) {
-    val name = if (status.budget.isForAllSpending) {
-        stringResource(R.string.filter_all_categories)
-    } else {
-        categoryDisplayName(status.budget.categoryId, status.category?.name)
-    }
+    val name = budgetName(status).asString()
     val spent = stringResource(R.string.budget_spent_of, formatMoney(status.spent, unit), formatMoney(status.limit, unit))
-    val left = if (status.isOver) {
-        stringResource(R.string.budget_over, formatMoney(status.remaining.abs(), unit))
-    } else {
-        stringResource(R.string.budget_left, formatMoney(status.remaining, unit))
-    }
+    val left = budgetRemainder(status, unit)
     val description = listOf(name, left, spent).joinToString(stringResource(R.string.list_separator))
-    val color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -406,14 +398,7 @@ private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit)
             CategoryAvatar(icon = status.category?.icon ?: "💰", colorHex = status.category?.color, size = 36.dp)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(text = name, style = MaterialTheme.typography.bodyLarge)
-                LinearProgressIndicator(
-                    progress = { status.fraction.coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = color,
-                    drawStopIndicator = {}
-                )
+                BudgetBar(status)
                 Text(
                     text = left,
                     style = MaterialTheme.typography.bodyMedium,
@@ -428,12 +413,7 @@ private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit)
 @Composable
 private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
     val rule = entry.rule
-    val title = when {
-        rule.description.isNotEmpty() -> rule.description
-        rule.type == TransactionType.TRANSFER ->
-            stringResource(R.string.transaction_transfer_to, entry.toWallet?.name ?: stringResource(R.string.wallet_deleted_name))
-        else -> categoryDisplayName(rule.categoryId, entry.category?.name)
-    }
+    val title = ruleName(rule, entry.category, entry.toWallet).asString()
     val day = dayLabel(entry.date, today)
     val unit = (if (rule.type == TransactionType.INCOME) entry.toWallet else entry.fromWallet)?.unit ?: MoneyUnit(symbol = "")
     val amount = if (rule.type == TransactionType.TRANSFER) {

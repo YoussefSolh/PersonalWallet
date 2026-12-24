@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The tabs -->
-    <string name="nav_planning">التخطيط</string>
-    <string name="planning_debts_hint">أموال أقرضتها أو اقترضتها</string>
-
     <!-- Used on several screens. The quotes keep the space after the comma. -->
     <string name="list_separator">"، "</string>
     <string name="action_add">إضافة</string>

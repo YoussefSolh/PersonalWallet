@@ -1,0 +1,72 @@
+package com.youssefsolh.personalwallet.data.reminders
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import com.youssefsolh.personalwallet.domain.model.ReminderSettings
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class ReminderSettingsStore @Inject constructor(private val store: DataStore<Preferences>) : ReminderStore {
+
+    override val settings: Flow<ReminderSettings> = store.data.map(::read).distinctUntilChanged()
+
+    override suspend fun update(change: (ReminderSettings) -> ReminderSettings) {
+        store.edit { stored ->
+            val changed = change(read(stored))
+            stored[BILLS] = changed.bills
+            stored[DEBTS] = changed.debts
+            stored[DAYS_BEFORE] = changed.daysBefore
+            stored[ADDED] = changed.added
+            stored[EVENING] = changed.evening
+            stored[MORNING_TIME] = changed.morningTime
+            stored[EVENING_TIME] = changed.eveningTime
+        }
+    }
+
+    private fun read(stored: Preferences): ReminderSettings {
+        val default = ReminderSettings()
+        return ReminderSettings(
+            bills = stored[BILLS] ?: default.bills,
+            debts = stored[DEBTS] ?: default.debts,
+            daysBefore = stored[DAYS_BEFORE]?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: default.daysBefore,
+            added = stored[ADDED] ?: default.added,
+            evening = stored[EVENING] ?: default.evening,
+            morningTime = stored[MORNING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.morningTime,
+            eveningTime = stored[EVENING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.eveningTime
+        )
+    }
+
+    override suspend fun lastDailyRun(): Long? = store.data.first()[LAST_DAILY_RUN]
+
+    override suspend fun setLastDailyRun(day: Long) {
+        store.edit { it[LAST_DAILY_RUN] = day }
+    }
+
+    override suspend fun lastEvening(): Long? = store.data.first()[LAST_EVENING]
+
+    override suspend fun setLastEvening(day: Long) {
+        store.edit { it[LAST_EVENING] = day }
+    }
+
+    private companion object {
+        val BILLS = booleanPreferencesKey("reminders_bills")
+        val DEBTS = booleanPreferencesKey("reminders_debts")
+        val DAYS_BEFORE = intPreferencesKey("reminders_days_before")
+        val ADDED = booleanPreferencesKey("reminders_added")
+        val EVENING = booleanPreferencesKey("reminders_evening")
+        val MORNING_TIME = intPreferencesKey("reminders_morning_time")
+        val EVENING_TIME = intPreferencesKey("reminders_evening_time")
+        val LAST_DAILY_RUN = longPreferencesKey("reminders_last_daily_run")
+        val LAST_EVENING = longPreferencesKey("reminders_last_evening")
+    }
+}

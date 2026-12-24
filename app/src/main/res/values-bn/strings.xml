@@ -364,8 +364,6 @@
     <string name="settings_title">সেটিংস</string>
     <string name="settings_section_account">অ্যাকাউন্ট</string>
     <string name="settings_section_money">টাকাপয়সা</string>
-    <string name="settings_budgets_hint">ক্যাটাগরির জন্য মাসিক সীমা ঠিক করুন</string>
-    <string name="settings_recurring_hint">ভাড়া, বেতন ও নিয়মিত হওয়া অন্যান্য লেনদেন</string>
     <string name="settings_section_app">অ্যাপ</string>
     <string name="settings_section_data">ডেটা</string>
     <string name="settings_section_about">অ্যাপ সম্পর্কে</string>
@@ -609,7 +607,6 @@
     <!-- Budgets -->
     <string name="budgets_title">বাজেট</string>
     <string name="budgets_empty_title">এখনও কোনো বাজেট নেই</string>
-    <string name="budgets_empty_message">কোনো ক্যাটাগরির মাসিক সীমা ঠিক করুন, তাহলে কতটা বাকি আছে দেখতে পাবেন।</string>
     <string name="budgets_load_failed">আপনার বাজেটগুলো লোড করা যায়নি।</string>
     <string name="budget_add">বাজেট যোগ করুন</string>
     <string name="budget_edit">বাজেট এডিট করুন</string>
@@ -621,9 +618,7 @@
     <string name="budget_delete_failed">বাজেটটি মোছা যায়নি।</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">নিয়মিত লেনদেন</string>
     <string name="recurring_empty_title">এখনও কোনো নিয়মিত লেনদেন নেই</string>
-    <string name="recurring_empty_message">ভাড়া, বেতন বা সাবস্ক্রিপশন একবার যোগ করুন। প্রতিটি নির্ধারিত তারিখের লেনদেন অ্যাপটি রেকর্ড করবে, যখন আপনি এরপর অ্যাপ খুলবেন।</string>
     <string name="recurring_load_failed">আপনার নিয়মিত লেনদেনগুলো লোড করা যায়নি।</string>
     <string name="recurring_add">নিয়মিত লেনদেন যোগ করুন</string>
     <string name="recurring_backlog_title">আগের লেনদেন যোগ করবেন?</string>

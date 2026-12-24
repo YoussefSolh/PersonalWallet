@@ -372,8 +372,6 @@
     <string name="settings_title">Настройки</string>
     <string name="settings_section_account">Аккаунт</string>
     <string name="settings_section_money">Деньги</string>
-    <string name="settings_budgets_hint">Месячный лимит для категории</string>
-    <string name="settings_recurring_hint">Аренда, зарплата и всё, что повторяется</string>
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_data">Данные</string>
     <string name="settings_section_about">О приложении</string>
@@ -619,7 +617,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Бюджеты</string>
     <string name="budgets_empty_title">Бюджетов пока нет</string>
-    <string name="budgets_empty_message">Задайте месячный лимит для категории, чтобы видеть, сколько осталось.</string>
     <string name="budgets_load_failed">Не удалось загрузить бюджеты.</string>
     <string name="budget_add">Добавить бюджет</string>
     <string name="budget_edit">Изменить бюджет</string>
@@ -631,9 +628,7 @@
     <string name="budget_delete_failed">Не удалось удалить бюджет.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Регулярные операции</string>
     <string name="recurring_empty_title">Пока ничего не повторяется</string>
-    <string name="recurring_empty_message">Добавьте аренду, зарплату или подписку один раз. Приложение запишет их за каждую дату, когда вы его откроете.</string>
     <string name="recurring_load_failed">Не удалось загрузить регулярные операции.</string>
     <string name="recurring_add">Добавить регулярную</string>
     <string name="recurring_backlog_title">Добавить прошлые операции?</string>

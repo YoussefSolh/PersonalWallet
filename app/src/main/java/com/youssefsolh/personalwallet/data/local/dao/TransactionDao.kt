@@ -63,6 +63,13 @@ interface TransactionDao {
     """)
     suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<TransactionEntity>
 
+    @Query("""
+        SELECT * FROM transactions
+        WHERE userId = :userId AND isDeleted = 0
+        AND (timestamp BETWEEN :startDate AND :endDate OR createdAt BETWEEN :startDate AND :endDate)
+    """)
+    suspend fun getEnteredBetween(userId: String, startDate: Long, endDate: Long): List<TransactionEntity>
+
     /** Of every owner: rows that were marked as deleted before [deletedBefore]. */
     @Query("DELETE FROM transactions WHERE isDeleted = 1 AND updatedAt < :deletedBefore")
     suspend fun deleteForGood(deletedBefore: Long): Int

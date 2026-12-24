@@ -8,7 +8,6 @@ import com.youssefsolh.personalwallet.presentation.home.FilterSheetContent
 import com.youssefsolh.personalwallet.presentation.home.HomeActions
 import com.youssefsolh.personalwallet.presentation.home.HomeContent
 import com.youssefsolh.personalwallet.presentation.home.HomeUiState
-import com.youssefsolh.personalwallet.presentation.home.PlanningPlaceholder
 import com.youssefsolh.personalwallet.presentation.home.SearchActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsContent
@@ -138,11 +137,6 @@ class HomePicturesTest : ScreenPictures() {
     @Test
     fun balanceCheckInLargeText() = captureLargeText("balance_check") {
         BalanceCheckContent(state = HomeSamples.balanceCheck, actions = BalanceCheckActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun planning() = capture("planning_placeholder") {
-        TabScreen(TopLevelTab.PLANNING) { PlanningPlaceholder(onOpen = {}) }
     }
 
     @Composable

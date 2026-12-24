@@ -3,7 +3,7 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
-import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.toTransaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -53,21 +53,6 @@ class SaveRecurringTransactionUseCase @Inject constructor(
         }
     }
 
-    /** Works out what would arrive today, which fails without a rate. */
-    private suspend fun requireRate(rule: RecurringTransaction) {
-        balanceUpdater.withDestinationAmount(
-            Transaction(
-                id = rule.id,
-                amount = rule.amount,
-                type = rule.type,
-                description = rule.description,
-                categoryId = rule.categoryId,
-                fromWalletId = rule.fromWalletId,
-                toWalletId = rule.toWalletId
-            )
-        )
-    }
-
     /**
      * An entry the app adds by itself starts with its first date, even one long ago. A bill has to be
      * answered date by date, so it starts with the last one that has come.
@@ -79,4 +64,9 @@ class SaveRecurringTransactionUseCase @Inject constructor(
         } else {
             0
         }
+
+    /** Works out what would arrive today, which fails without a rate. */
+    private suspend fun requireRate(rule: RecurringTransaction) {
+        balanceUpdater.withDestinationAmount(rule.toTransaction(now = rule.updatedAt))
+    }
 }

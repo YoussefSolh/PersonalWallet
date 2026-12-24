@@ -39,7 +39,7 @@ import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.di.DatabaseModule
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
-import com.youssefsolh.personalwallet.presentation.navigation.DashboardRoute
+import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
@@ -104,8 +104,8 @@ class MainActivityTest {
     /** A request for the backup screen as the navigation library writes them for apps with deep links. */
     private fun deepLink(): Intent {
         val controller = NavController(app).apply { navigatorProvider.addNavigator(ComposeNavigator()) }
-        controller.graph = controller.createGraph(startDestination = DashboardRoute) {
-            composable<DashboardRoute> { }
+        controller.graph = controller.createGraph(startDestination = HomeRoute) {
+            composable<HomeRoute> { }
             composable<BackupRoute> { }
         }
         val request = NavDeepLinkBuilder(app)
@@ -123,7 +123,8 @@ class MainActivityTest {
     private fun name(@StringRes id: Int): String = app.getString(id)
     private fun tab(@StringRes id: Int): SemanticsMatcher = hasText(name(id)) and isSelected()
     private val home get() = tab(R.string.nav_home)
-    private val settings get() = tab(R.string.nav_settings)
+    /** The title of the screen. The gear that leads to it has a description, but no text. */
+    private val settings get() = hasText(name(R.string.settings_title))
     private val lockScreen get() = hasText(name(R.string.lock_title))
     private val walletName get() = hasText(name(R.string.wallet_name_label)) and hasSetTextAction()
 
@@ -285,14 +286,14 @@ class MainActivityTest {
     fun `a tap that went through another app's window does not count`() {
         val activity = start(launcherIcon)
         waitFor(home)
-        val settingsTab = rule.onNode(hasText(name(R.string.nav_settings)) and hasClickAction())
+        val gear = rule.onNode(hasContentDescription(name(R.string.nav_settings)) and hasClickAction())
             .fetchSemanticsNode().boundsInWindow.center
 
-        repeat(2) { activity.get().touch(settingsTab, MotionEvent.FLAG_WINDOW_IS_OBSCURED) }
+        repeat(2) { activity.get().touch(gear, MotionEvent.FLAG_WINDOW_IS_OBSCURED) }
         rule.waitForIdle()
         waitFor(home)
         assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(name(R.string.screen_covered))
-        activity.get().touch(settingsTab, flags = 0)
+        activity.get().touch(gear, flags = 0)
         waitFor(settings)
         assertThat(ShadowToast.shownToastCount()).isEqualTo(1)
     }

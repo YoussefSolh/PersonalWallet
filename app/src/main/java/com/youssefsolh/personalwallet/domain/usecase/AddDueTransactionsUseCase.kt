@@ -60,7 +60,7 @@ class AddDueTransactionsUseCase @Inject constructor(
         val rule = recurringRepository.getById(ruleId)
         if (rule == null || rule.asksFirst || !rule.isDue(now)) return@runInTransaction null
 
-        if (!walletsExist(rule) || BacklogRule.isTooLong(rule.startDate, rule.frequency, rule.nextIndex, now)) {
+        if (!walletsExist(rule) || BacklogRule.isTooLong(rule.startDate, rule.frequency, rule.nextIndex, now, rule.endDate)) {
             // Nowhere to book it, or a flood. The rule stays, so the user can put it right
             pause(rule.id, now)
             return@runInTransaction null
@@ -92,7 +92,10 @@ class AddDueTransactionsUseCase @Inject constructor(
 object BacklogRule {
     const val MAX_DATES = 1_000
 
-    /** Whether more than [MAX_DATES] dates have come due by [now], from number [nextIndex] on. */
-    fun isTooLong(startDate: Long, frequency: RecurrenceFrequency, nextIndex: Int, now: Long): Boolean =
-        Recurrence.date(startDate, frequency, nextIndex + MAX_DATES) <= now
+    /**
+     * Whether more than [MAX_DATES] dates have come due by [now], from number [nextIndex] on. A rule
+     * that ends has no more after its [endDate].
+     */
+    fun isTooLong(startDate: Long, frequency: RecurrenceFrequency, nextIndex: Int, now: Long, endDate: Long? = null): Boolean =
+        Recurrence.date(startDate, frequency, nextIndex + MAX_DATES) <= minOf(now, endDate ?: now)
 }
