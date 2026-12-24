@@ -5,7 +5,7 @@ The same tests as "gradlew connectedDebugAndroidTest", which is the easier way o
 machine. CI uses this because it can recover when the connection to an old emulator freezes
 (see install in emulator.py). The tests run once: a failing test is a failure.
 
-Usage: python3 scripts/instrumented_tests.py   (after assembleDebug assembleDebugAndroidTest)
+Usage: python3 scripts/instrumented_tests.py [-e class NAME]   (after assembleDebug assembleDebugAndroidTest)
 """
 import os
 import re
@@ -20,12 +20,27 @@ APKS = (
 )
 RUNNER = f"{PACKAGE}.test/{PACKAGE}.HiltTestRunner"
 REPORTS = "app/build/reports/androidTests"
+# In seconds. The slowest emulator needs about a quarter of it
+LIMIT = 600
 
 
 def passed(output):
     """The runner always exits with 0; only its last lines tell how it went."""
     summary = re.search(r"^OK \((\d+) tests?\)", output, re.MULTILINE)
     return summary is not None and int(summary[1]) > 0
+
+
+def what_hangs(output):
+    """Which test was running, and what each thread that has to do with the app was waiting for."""
+    # What there is after a timeout is not decoded yet, whatever was asked for
+    print(output.decode(errors="replace") if isinstance(output, bytes) else output)
+    # Emulators allow it, phones don't. It is needed for looking into another process
+    adb("root", check=False)
+    adb("wait-for-device", check=False)
+    pid = adb("shell", "pidof", PACKAGE, check=False).strip()
+    threads = adb("shell", "debuggerd", "-j", pid, check=False) if pid else "The app is not running any more."
+    ours = [thread for thread in threads.split("\n\n") if PACKAGE in thread or thread.startswith('"main"')]
+    print("\n\n".join(ours) or threads[:4000])
 
 
 def main():
@@ -35,8 +50,12 @@ def main():
         for apk in APKS:
             install(apk)
         adb("logcat", "-c")
-        output = adb("shell", "am", "instrument", "-w", RUNNER, check=False, timeout=900)
-    except (RuntimeError, subprocess.TimeoutExpired) as error:
+        output = adb("shell", "am", "instrument", "-w", *sys.argv[1:], RUNNER, check=False, timeout=LIMIT)
+    except subprocess.TimeoutExpired as error:
+        what_hangs(error.output)
+        print(f"::error::A test hangs, or the emulator does: nothing was heard of it for {error.timeout} seconds")
+        return 1
+    except RuntimeError as error:
         print(f"::error::Instrumented tests did not run: {error}")
         return 1
     finally:

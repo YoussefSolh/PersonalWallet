@@ -38,7 +38,7 @@
     <!-- One goal -->
     <string name="goal_put_aside">Guardar dinheiro</string>
     <string name="goal_take_out">Retirar dinheiro</string>
-    <string name="goal_reached_title">Você juntou tudo</string>
+    <string name="goal_reached_title">Todo o dinheiro está aí</string>
     <string name="goal_reached_message">Deixe o dinheiro aqui pelo tempo que quiser. Quando precisar dele, conclua a meta e passe o dinheiro para uma carteira.</string>
     <string name="goal_regular_goes_on">A transferência recorrente continua até você pausá-la.</string>
     <string name="goal_finished_message">Esta meta foi concluída. Você ainda pode ver o histórico aqui.</string>
@@ -57,10 +57,11 @@
     <string name="goal_money_failed">Não foi possível mover o dinheiro.</string>
     <string name="goal_regular_title">Transferência recorrente</string>
     <string name="goal_regular_add">Configurar uma transferência recorrente</string>
-    <string name="goal_regular_note">O dinheiro é movido em cada data, na próxima vez que você abrir o app.</string>
+    <string name="goal_regular_note">O dinheiro é movido sozinho em cada uma dessas datas.</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">Com %1$s por vez, você chega lá até %2$s.</string>
+    <string name="goal_regular_no_rate">Não há taxa de câmbio entre estas moedas. Primeiro defina uma em Ajustes, em “Moedas”.</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">Concluir meta</string>
@@ -81,14 +82,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">Adicionar meta</string>
     <string name="goal_edit">Editar meta</string>
-    <string name="goal_submit">Criar meta</string>
+    <string name="goal_submit">Adicionar meta</string>
     <string name="goal_name_label">Nome</string>
     <string name="goal_name_hint">Por exemplo: Viagem</string>
-    <string name="goal_symbol_choose">Escolha um símbolo</string>
+    <string name="goal_symbol_choose">Escolha um ícone</string>
     <string name="goal_symbol_own">Ou digite um emoji</string>
     <string name="goal_target_label">Valor a alcançar</string>
     <string name="goal_currency_locked">Não pode ser mudada porque esta meta tem transferências.</string>
-    <string name="goal_currency_no_rate">Esta moeda não tem taxa de câmbio, por isso a meta não entra no total. Você pode definir uma em Ajustes.</string>
+    <string name="goal_currency_no_rate">Esta moeda não tem taxa de câmbio, por isso a meta não entra no total. Você pode definir uma em Ajustes, em “Moedas”.</string>
     <string name="goal_date_label">Até quando (opcional)</string>
     <string name="goal_date_none">Sem data</string>
     <string name="goal_date_remove">Remover data</string>

@@ -12,7 +12,7 @@
     <string name="home_put_aside">其中已存 %1$s</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">按你的选择未计入：%1$s</string>
+    <string name="home_not_counted">按你的选择未计入总额：%1$s</string>
     <string name="home_set_rate">设置汇率</string>
     <string name="home_spent_this_month">本月支出</string>
 
@@ -20,7 +20,7 @@
     <string name="home_spent_more">比上月同期多 %1$s</string>
     <string name="home_spent_less">比上月同期少 %1$s</string>
     <string name="home_spent_same">与上月同期持平</string>
-    <string name="home_upcoming">未来 7 天到期</string>
+    <string name="home_upcoming">未来 7 天</string>
 
     <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
     <string name="home_upcoming_waiting">%1$s，尚未添加</string>

@@ -22,10 +22,10 @@
     <string name="budget_period_two_weeks">Two weeks</string>
     <!-- The period that is going on. %1$s is a stretch of days -->
     <string name="budget_period_now">Now: %1$s</string>
-    <string name="budget_period_month_hint">The day your month starts on is in Settings.</string>
+    <string name="budget_period_month_hint">You can change the day your month starts on in Settings.</string>
     <string name="budget_start_label">The two weeks start on</string>
     <string name="budget_carry_title">Carry over what is left</string>
-    <string name="budget_carry_message">What is left over, or was spent too much, moves on to the next period; a change of the budget starts this anew.</string>
+    <string name="budget_carry_message">What is left at the end is added to the next period, and what you overspend is taken off it. This starts over when you change the budget.</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="one">%1$d day left, %2$s a day</item>
@@ -113,7 +113,7 @@
     <string name="reminders_refused_message">Without your permission no reminder can reach you. You can still see everything that is due on Home and in Planning. To change this, allow notifications in your phone\'s settings.</string>
     <string name="reminders_allow">Allow notifications</string>
     <string name="reminders_open_settings">Open phone settings</string>
-    <string name="reminders_kind_blocked">Switched off in your phone\'s settings. Tap to change that.</string>
+    <string name="reminders_kind_blocked">Turned off in your phone\'s settings. Tap to change that.</string>
     <string name="reminders_save_failed">Couldn\'t save this setting.</string>
 
     <!-- Notifications. The names of the groups are shown in the phone's settings. -->
