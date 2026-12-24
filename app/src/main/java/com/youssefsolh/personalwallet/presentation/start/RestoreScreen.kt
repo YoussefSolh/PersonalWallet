@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +54,15 @@ fun RestoreScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnRestored by rememberUpdatedState(onRestored)
     LaunchedEffect(state.isRestored) {
-        if (state.isRestored) currentOnRestored()
+        if (state.isRestored && state.missingPhotos == 0) currentOnRestored()
+    }
+    // This screen goes away afterwards, so it can't be told later
+    if (state.isRestored && state.missingPhotos > 0) {
+        AlertDialog(
+            onDismissRequest = onRestored,
+            text = { Text(stringResource(R.string.restore_done_photos_missing, state.missingPhotos)) },
+            confirmButton = { TextButton(onClick = onRestored) { Text(stringResource(R.string.action_ok)) } }
+        )
     }
 
     // Any type: some file apps do not know .json files and would grey them out

@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.usecase.BackupDataUseCase
@@ -51,14 +52,15 @@ class BackupViewModel @Inject constructor(
     private val drive: DriveConnection,
     private val autoBackupScheduler: AutoBackupScheduler,
     private val owner: DataOwner,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val attachmentRepository: AttachmentRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
 
-    /** What the picked file holds, kept until the user has said yes or no. */
-    private var pickedBackup: BackupData? = null
+    /** The picked file and what it holds, kept until the user has said yes or no. */
+    private var pickedBackup: Pair<Uri, BackupData>? = null
 
     init {
         viewModelScope.launch {
@@ -66,6 +68,11 @@ class BackupViewModel @Inject constructor(
         }
         viewModelScope.launch {
             backupRepository.observeUndoableRestore().collect { time -> _uiState.update { it.copy(undoableRestore = time) } }
+        }
+        viewModelScope.launch {
+            attachmentRepository.observeRecordsWithPhotos().collect { records ->
+                _uiState.update { it.copy(hasPhotos = records.isNotEmpty()) }
+            }
         }
         viewModelScope.launch {
             userPreferences.autoBackup(owner.id()).collect { settings -> _uiState.update { it.copy(autoBackup = settings) } }
@@ -160,9 +167,11 @@ class BackupViewModel @Inject constructor(
         restoreDataUseCase(fileId).map { onRestored() }
     }
 
-    private fun onRestored(): UiText {
-        _uiState.update { it.copy(isRestored = true) }
-        return uiText(R.string.restore_done)
+    /** Photos can be missing or damaged without keeping the rest from being restored. */
+    private suspend fun onRestored(): UiText {
+        val missing = attachmentRepository.countMissing()
+        _uiState.update { it.copy(isRestored = true, missingPhotos = missing) }
+        return if (missing == 0) uiText(R.string.restore_done) else uiText(R.string.restore_done_photos_missing, missing)
     }
 
     fun deleteDriveBackup(fileId: String) = run(BackupJob.DELETING, R.string.backup_delete_failed) {
@@ -177,15 +186,19 @@ class BackupViewModel @Inject constructor(
     }
 
     /** [uri] is the new file the user named in the system's file picker. */
-    fun saveToFile(uri: Uri) = saveToFile(uri) { backupRepository.createBackup() }
+    fun saveToFile(uri: Uri) = saveToFile(uri, { backupRepository.createBackup() }) {
+        val missing = attachmentRepository.countMissing()
+        if (missing == 0) uiText(R.string.backup_file_saved) else uiText(R.string.backup_file_saved_photos_missing, missing)
+    }
 
-    /** The same for the data that an earlier version left of another account. */
-    fun saveOtherToFile(uri: Uri, otherOwner: String) = saveToFile(uri) { backupRepository.createBackupOf(otherOwner) }
+    /** The same for the data that an earlier version left of another account. That one had no photos. */
+    fun saveOtherToFile(uri: Uri, otherOwner: String) =
+        saveToFile(uri, { backupRepository.createBackupOf(otherOwner) }) { uiText(R.string.backup_file_saved) }
 
-    private fun saveToFile(uri: Uri, create: suspend () -> Result<BackupData>) =
+    private fun saveToFile(uri: Uri, create: suspend () -> Result<BackupData>, message: suspend () -> UiText) =
         run(BackupJob.SAVING_FILE, R.string.backup_file_save_failed) {
             create().fold(
-                onSuccess = { backup -> backupFiles.write(uri, backup).map { uiText(R.string.backup_file_saved) } },
+                onSuccess = { backup -> backupFiles.write(uri, backup).map { message() } },
                 onFailure = { Result.failure(it) }
             )
         }
@@ -200,10 +213,12 @@ class BackupViewModel @Inject constructor(
     /** Reads the picked file and asks before anything is replaced. */
     fun openFile(uri: Uri) = run(BackupJob.READING_FILE, R.string.backup_file_read_failed) {
         backupFiles.read(uri).map { backup ->
-            pickedBackup = backup
+            pickedBackup = uri to backup
             _uiState.update {
                 it.copy(
-                    pickedFile = PickedBackup(backup.timestamp, backup.wallets.everyday().size, backup.transactions.size)
+                    pickedFile = PickedBackup(
+                        backup.timestamp, backup.wallets.everyday().size, backup.transactions.size, backup.attachments.size
+                    )
                 )
             }
             null
@@ -211,22 +226,25 @@ class BackupViewModel @Inject constructor(
     }
 
     fun onPickedFileAnswered(restore: Boolean) {
-        val backup = pickedBackup
+        val picked = pickedBackup
         pickedBackup = null
         _uiState.update { it.copy(pickedFile = null) }
-        if (!restore || backup == null) return
-        run(BackupJob.RESTORING, R.string.restore_failed) {
-            backupRepository.restoreBackup(backup).map { onRestored() }
-        }
+        if (!restore || picked == null) return
+        val (uri, backup) = picked
+        run(BackupJob.RESTORING, R.string.restore_failed) { restore(uri, backup) }
     }
 
     /** Restores the picked file at once, where there is nothing yet that it could replace. */
     fun restoreFromFile(uri: Uri) = run(BackupJob.RESTORING, R.string.backup_file_read_failed) {
         backupFiles.read(uri).fold(
-            onSuccess = { backup -> backupRepository.restoreBackup(backup).map { onRestored() } },
+            onSuccess = { backup -> restore(uri, backup) },
             onFailure = { Result.failure(it) }
         )
     }
+
+    /** With the photos, which are still in the file at [uri]. */
+    private suspend fun restore(uri: Uri, backup: BackupData): Result<UiText> =
+        backupFiles.restore(uri, backup, backupRepository::restoreBackup).map { onRestored() }
 
     fun setAutoBackupInterval(interval: AutoBackupInterval) = changeAutoBackup { it.copy(interval = interval, lastFailed = false) }
 
@@ -279,7 +297,7 @@ enum class BackupJob {
 }
 
 /** What is in a backup file the user picked. Savings goals are not counted as wallets. */
-data class PickedBackup(val timestamp: Long, val walletCount: Int, val transactionCount: Int)
+data class PickedBackup(val timestamp: Long, val walletCount: Int, val transactionCount: Int, val photoCount: Int = 0)
 
 data class BackupUiState(
     /** The address of the connected Google account, or null while no Google Drive is connected. */
@@ -300,11 +318,15 @@ data class BackupUiState(
     val backupsError: UiText? = null,
     /** Accounts an earlier version of the app left data of on this phone. */
     val otherAccounts: List<OtherAccount> = emptyList(),
+    /** Then a backup file is a ZIP archive, and the user is told that Google Drive does not get the photos. */
+    val hasPhotos: Boolean = false,
     /** What is going on right now; everything else waits. */
     val job: BackupJob? = null,
     /** A backup file that was read and waits for a yes or no. */
     val pickedFile: PickedBackup? = null,
     /** A backup has been restored since the screen was opened. */
     val isRestored: Boolean = false,
+    /** How many photos it knows of that are not on this phone. */
+    val missingPhotos: Int = 0,
     val message: UiText? = null
 )

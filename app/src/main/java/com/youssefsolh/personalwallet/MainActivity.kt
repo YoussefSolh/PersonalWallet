@@ -28,6 +28,7 @@ import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
 import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.presentation.help.CrashReportActivity
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
@@ -59,6 +60,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
 
     @Inject
+    lateinit var pictureInbox: PictureInbox
+
+    @Inject
     lateinit var reminderPlanner: ReminderPlanner
 
     private val startupViewModel: StartupViewModel by viewModels()
@@ -76,6 +80,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // When the app crashed right after the last two starts, its report comes before everything else
         if (CrashReportActivity.comesFirst(this)) return
+        // Started afresh, so nothing is awaited from the camera any more. What it left is not encrypted
+        if (savedInstanceState == null) pictureInbox.clear()
         startScreen.setKeepOnScreenCondition(StartScreenCondition())
         blockScreenshots(true)
         lifecycleScope.launch {

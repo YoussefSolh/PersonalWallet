@@ -113,7 +113,9 @@ class EntryFormTest {
                     transactionId = transactionId,
                     newCategoryId = newCategory,
                     onNewCategoryUsed = { newCategory = null },
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    // They have tests of their own, and need Hilt here
+                    photos = {}
                 )
             }
         }

@@ -98,6 +98,13 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Gives a photo that the user shares to the app they chose, and to nobody else -->
+        <provider
+            android:name=".data.photos.SharedPhotoProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 
 </manifest>

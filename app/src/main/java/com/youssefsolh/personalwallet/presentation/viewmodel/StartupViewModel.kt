@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.util.CsvExporter
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateUpdateRule
@@ -64,7 +65,8 @@ class StartupViewModel @Inject constructor(
     private val choreSignal: ChoreSignal,
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val databaseOpener: DatabaseOpener,
-    private val crashNotes: CrashNotes
+    private val crashNotes: CrashNotes,
+    private val attachmentRepository: AttachmentRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -122,6 +124,9 @@ class StartupViewModel @Inject constructor(
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }
             .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
+        // After the data that restores replaced, whose photos go with it
+        resultOf { attachmentRepository.clearAway(now) }
+            .onFailure { Log.w(TAG, "Clearing away photos failed", it) }
 
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }

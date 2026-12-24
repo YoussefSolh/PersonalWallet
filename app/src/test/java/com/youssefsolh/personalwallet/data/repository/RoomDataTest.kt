@@ -290,7 +290,7 @@ class RoomDataTest {
         transactions.insertTransaction(expense("new", "x", 1L).copy(isDeleted = true, updatedAt = now - 29 * day))
         transactions.insertTransaction(expense("kept", "x", 1L).copy(updatedAt = now - 99 * day))
         listOf("old", "new", "kept").forEach {
-            database.attachmentDao().insert(Attachment("photo of $it", it, it, "key", "sum", 1L).toEntity("alex"))
+            database.attachmentDao().insert(Attachment("photo of $it", it, it, "key", "sum", 1L, createdAt = now - 31 * day).toEntity("alex"))
         }
 
         assertThat(RoomDataMaintenance(database).tidyUp(now)).isTrue()
