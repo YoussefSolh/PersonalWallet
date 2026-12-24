@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import android.os.SystemClock
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,10 @@ import kotlinx.coroutines.flow.getAndUpdate
  * stands in its intent. Nothing else can be asked for from outside the app's own screens.
  */
 enum class OutsideScreen(val route: (id: String?) -> Any?) {
+    /** The form for a new transaction, empty. */
+    ADD_EXPENSE({ AddTransactionRoute() }),
+    ADD_INCOME({ AddTransactionRoute(type = TransactionType.INCOME.name) }),
+
     /** One bill that is due, to add or to skip it. */
     BILL({ id -> id?.let { BillRoute(it) } }),
 
@@ -21,9 +26,6 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
 
     /** The same list, after "Later" was tapped while app lock is on. */
     BILLS_LATER({ BillsLaterRoute }),
-
-    /** To write something down. Without a screen of its own the app opens as it was left. */
-    ADD_EXPENSE({ null }),
     TRANSACTIONS({ TransactionsRoute }),
 
     /** One debt with a person. */

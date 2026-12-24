@@ -17,6 +17,15 @@ What each version means for the people who use the app. The form follows
 - About once a month the app checks the balances and its data file, and says so if something is wrong.
 - Transactions can be imported from a CSV file of another app or of a bank. The app recognises the
   files of ten other apps, and shows everything before it is added. The last import can be undone.
+- An expense takes an amount, a tap on a category and Done. The form opens with today's date, the
+  wallet you used last and the categories you use most.
+- What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
+  Your phone works this out by itself.
+- After saving, the app says what was saved and offers to undo it.
+- Subcategories, also below the categories that come with the app. When you delete a category, its
+  subcategories become main ones.
+- Categories can be searched, and stand in the order of your language with the most used ones first.
+- "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
   as spent.
@@ -42,6 +51,7 @@ What each version means for the people who use the app. The form follows
   Planning tab. When the phone is turned, the tabs are at the side.
 - Debts with people are kept apart from transfers between your own wallets.
 - Screens change faster.
+- A transaction without a category goes under "Other". It used to be refused.
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
 - Thousands are separated while you type an amount, and "1,500" is understood.

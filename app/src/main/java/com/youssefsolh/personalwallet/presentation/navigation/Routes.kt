@@ -60,7 +60,9 @@ data object CategoriesRoute
 @Serializable
 data class AddCategoryRoute(
     /** Name of the type to start with, when the category is for a transaction. */
-    val type: String? = null
+    val type: String? = null,
+    /** The name to start with: what was searched for and not found. */
+    val name: String? = null
 )
 
 @Serializable

@@ -119,6 +119,28 @@ class HomeFlowTest {
     }
 
     @Test
+    fun `what is entered from Home is there at once, undone or repeated with a tap`() {
+        tap(button(R.string.action_add))
+        // The form has found the wallet by itself
+        val amount = hasSetTextAction() and hasText(name(R.string.transaction_amount_label))
+        waitFor(amount)
+        rule.onNode(amount).performTextInput("4.5")
+        tap(button(R.string.action_save))
+        waitFor(line("$4.50"))
+        waitFor(line("$70.00"))
+
+        tap(button(R.string.action_undo))
+        waitFor(line("$74.50"))
+
+        tap(line("Weekly shop"))
+        tap(button(R.string.action_repeat))
+        waitFor(hasSetTextAction() and hasText("25.5", substring = true))
+        tap(button(R.string.action_save))
+        waitFor(line("$49.00"))
+        rule.waitUntilNodeCount(line("Weekly shop"), 2, TIMEOUT_MS)
+    }
+
+    @Test
     fun `the search and the list behind a number in the report find it, too`() {
         tap(button(R.string.wallet_transactions))
         waitFor(line("Weekly shop"))

@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,11 +40,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
@@ -213,9 +214,9 @@ fun CategoryAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp
 ) {
-    // Sized in dp so a large font setting does not push the emoji out of its box. The height of the
-    // line goes with it, or the emoji would sink to the bottom
-    val emojiSize = with(LocalDensity.current) { (size * 0.5f).toSp() }
+    // Sized in dp, and with a style of its own because the height of a line grows with the font
+    // setting too: either would push the emoji out of its box
+    val style = TextStyle(fontSize = with(LocalDensity.current) { (size * 0.5f).toSp() })
     Surface(
         modifier = modifier.size(size),
         shape = MaterialTheme.shapes.medium,
@@ -224,8 +225,7 @@ fun CategoryAvatar(
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = icon,
-                fontSize = emojiSize,
-                lineHeight = 1.2.em,
+                style = style,
                 modifier = Modifier.clearAndSetSemantics { }
             )
         }
@@ -238,6 +238,12 @@ fun parseColorOrNull(hex: String?): Color? = try {
 } catch (e: IllegalArgumentException) {
     null
 }
+
+/**
+ * Where the frame around all screens shows its messages, such as the one about an entry that was
+ * saved from a form that is no longer there. Null where there is no frame, as in a picture test.
+ */
+val LocalFrameMessages = staticCompositionLocalOf<SnackbarHostState?> { null }
 
 /**
  * Shows [message] in a snackbar. It counts as shown, and [onConsumed] is called, only once
@@ -257,8 +263,11 @@ fun SnackbarMessageEffect(
     onAction: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val frame = LocalFrameMessages.current
     LaunchedEffect(message, actionKey) {
         if (message == null) return@LaunchedEffect
+        // Both are in the same place, and what the screen has to say is newer
+        if (snackbarHostState !== frame) frame?.currentSnackbarData?.dismiss()
         val result = snackbarHostState.showSnackbar(
             message = message.asString(context),
             actionLabel = actionLabel,

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_more_categories">Plus</string>
+    <string name="entry_repeated">Voici une copie à la date d\'aujourd\'hui. L\'original reste tel quel.</string>
+    <string name="entry_no_wallet_title">Ajoutez d\'abord un portefeuille</string>
+    <string name="entry_no_wallet_message">Chaque transaction appartient à un portefeuille, comme vos espèces ou un compte bancaire.</string>
+    <string name="entry_suggestion_use">remplir le formulaire</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">Enregistré : %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">Impossible d\'annuler. La transaction a peut-être été modifiée entre-temps.</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">Ajouter une dépense</string>
+    <string name="shortcut_add_income">Ajouter un revenu</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">Rechercher des catégories</string>
+    <string name="category_search_nothing">Aucune catégorie ne porte ce nom.</string>
+    <string name="category_most_used">Les plus utilisées</string>
+    <string name="category_others">Autres</string>
+    <string name="category_all">Toutes les catégories</string>
+    <string name="cd_category_below">%1$s, appartient à %2$s</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">Appartient à</string>
+    <string name="category_parent_none">Aucune, c\'est une catégorie principale</string>
+    <string name="category_parent_locked_hint">Cette catégorie a des sous-catégories, elle ne peut donc pas appartenir à une autre.</string>
+    <string name="error_category_parent">Cette catégorie ne peut pas appartenir à celle que vous avez choisie. Choisissez-en une autre.</string>
+    <plurals name="category_delete_children">
+        <item quantity="one">%1$d sous-catégorie deviendra une catégorie principale.</item>
+        <item quantity="many">%1$d sous-catégories deviendront des catégories principales.</item>
+        <item quantity="other">%1$d sous-catégories deviendront des catégories principales.</item>
+    </plurals>
+</resources>

@@ -206,7 +206,6 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">تحويل إلى %1$s</string>
-    <string name="transaction_transfer_from">تحويل من %1$s</string>
     <string name="transaction_settlement_of">تسوية: %1$s</string>
     <string name="transaction_debt_open">دين</string>
     <string name="transaction_debt_settled">دين تمت تسويته</string>
@@ -227,7 +226,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">إضافة معاملة</string>
     <string name="edit_transaction_title">تعديل المعاملة</string>
-    <string name="transaction_wallet">المحفظة: %1$s</string>
     <string name="transaction_type_label">النوع</string>
     <string name="transaction_amount_label">المبلغ</string>
     <string name="transaction_category_label">الفئة</string>
@@ -241,7 +239,6 @@
     <string name="transaction_description_optional_label">الوصف (اختياري)</string>
     <string name="transaction_description_hint">مثال: مشتريات البقالة</string>
     <string name="transaction_date_label">التاريخ</string>
-    <string name="add_transaction_submit">إضافة المعاملة</string>
     <string name="error_category_required">اختر فئة.</string>
     <string name="error_destination_required">اختر المحفظة التي تريد التحويل إليها.</string>
     <string name="error_destination_same">اختر محفظة أخرى.</string>

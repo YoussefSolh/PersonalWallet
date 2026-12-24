@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_more_categories">المزيد</string>
+    <string name="entry_repeated">هذه نسخة بتاريخ اليوم. تبقى المعاملة الأصلية كما هي.</string>
+    <string name="entry_no_wallet_title">أضف محفظة أولًا</string>
+    <string name="entry_no_wallet_message">كل معاملة تنتمي إلى محفظة، مثل النقود التي معك أو حساب بنكي.</string>
+    <string name="entry_suggestion_use">ملء النموذج</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">تم الحفظ: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">تعذّر التراجع. ربما تغيّرت المعاملة منذ ذلك الحين.</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">إضافة مصروف</string>
+    <string name="shortcut_add_income">إضافة دخل</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">البحث في الفئات</string>
+    <string name="category_search_nothing">لا توجد فئة بهذا الاسم.</string>
+    <string name="category_most_used">الأكثر استخدامًا</string>
+    <string name="category_others">فئات أخرى</string>
+    <string name="category_all">كل الفئات</string>
+    <string name="cd_category_below">%1$s، تنتمي إلى %2$s</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">تنتمي إلى</string>
+    <string name="category_parent_none">لا شيء، فهي فئة رئيسية</string>
+    <string name="category_parent_locked_hint">لهذه الفئة فئات فرعية، لذا لا يمكن أن تنتمي إلى فئة أخرى.</string>
+    <string name="error_category_parent">لا يمكن أن تنتمي هذه الفئة إلى الفئة التي اخترتها. اختر فئة أخرى.</string>
+    <plurals name="category_delete_children">
+        <item quantity="zero">لن تتغيّر أي فئة فرعية (%1$d).</item>
+        <item quantity="one">ستصبح فئة فرعية واحدة (%1$d) فئة رئيسية.</item>
+        <item quantity="two">ستصبح فئتان فرعيتان (%1$d) فئتين رئيسيتين.</item>
+        <item quantity="few">ستصبح %1$d فئات فرعية فئات رئيسية.</item>
+        <item quantity="many">ستصبح %1$d فئة فرعية فئات رئيسية.</item>
+        <item quantity="other">ستصبح %1$d فئة فرعية فئات رئيسية.</item>
+    </plurals>
+</resources>

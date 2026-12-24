@@ -204,7 +204,6 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transfer to %1$s</string>
-    <string name="transaction_transfer_from">Transfer from %1$s</string>
     <string name="transaction_settlement_of">Settlement: %1$s</string>
     <string name="transaction_debt_open">Debt</string>
     <string name="transaction_debt_settled">Debt, settled</string>
@@ -225,7 +224,6 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Add transaction</string>
     <string name="edit_transaction_title">Edit transaction</string>
-    <string name="transaction_wallet">Wallet: %1$s</string>
     <string name="transaction_type_label">Type</string>
     <string name="transaction_amount_label">Amount</string>
     <string name="transaction_category_label">Category</string>
@@ -239,7 +237,6 @@
     <string name="transaction_description_optional_label">Description (optional)</string>
     <string name="transaction_description_hint">For example: Grocery shopping</string>
     <string name="transaction_date_label">Date</string>
-    <string name="add_transaction_submit">Add transaction</string>
     <string name="error_category_required">Choose a category.</string>
     <string name="error_destination_required">Choose the wallet to transfer to.</string>
     <string name="error_destination_same">Choose a different wallet.</string>

@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,7 +47,9 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -59,7 +62,10 @@ internal fun supportingLine(error: UiText?, hint: String?): (@Composable () -> U
     return { Text(text) }
 }
 
-/** A one-line text field with an error or hint underneath. */
+/**
+ * A one-line text field with an error or hint underneath. When [value] is changed from outside,
+ * by a suggestion for example, the cursor goes to its end.
+ */
 @Composable
 fun FormTextField(
     value: String,
@@ -74,9 +80,13 @@ fun FormTextField(
     /** With it the keyboard's action key is Done, and calls this. */
     onDone: (() -> Unit)? = null
 ) {
+    var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length)),
+        onValueChange = {
+            typed = it
+            if (it.text != value) onValueChange(it.text)
+        },
         label = { Text(label) },
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,

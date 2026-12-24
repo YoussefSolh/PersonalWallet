@@ -20,11 +20,11 @@ object SystemCategories {
     /** Used by older builds for transfers; kept so existing rows resolve. */
     const val LEGACY_DEFAULT = "default"
 
-    /** Money moved between two wallets, and nothing more. */
-    val plainTransferIds = setOf(TRANSFER, LEGACY_DEFAULT)
-
     /** Transactions that belong to a debt with a person, and change only together with it. */
     val personDebtIds = setOf(DEBT_LENT, DEBT_BORROWED, DEBT_REPAID_TO_ME, DEBT_REPAID_BY_ME)
+
+    /** Money moved between two wallets, and nothing more. */
+    val plainTransferIds = setOf(TRANSFER, LEGACY_DEFAULT)
 
     /** Recorded as income or expense because a balance changed, though nothing was earned or spent. */
     val notInReports = personDebtIds + ADJUSTMENT_INCOME + ADJUSTMENT_EXPENSE

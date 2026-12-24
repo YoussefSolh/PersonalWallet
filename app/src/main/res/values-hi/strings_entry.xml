@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_more_categories">और</string>
+    <string name="entry_repeated">यह आज की तारीख वाली कॉपी है। मूल लेन-देन वैसा ही रहेगा।</string>
+    <string name="entry_no_wallet_title">पहले एक वॉलेट जोड़ें</string>
+    <string name="entry_no_wallet_message">हर लेन-देन किसी वॉलेट का होता है, जैसे आपका नकद या बैंक खाता।</string>
+    <string name="entry_suggestion_use">फ़ॉर्म भरने</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">सेव हो गया: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">इसे वापस नहीं लिया जा सका। हो सकता है कि इस बीच लेन-देन बदल गया हो।</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">खर्च जोड़ें</string>
+    <string name="shortcut_add_income">आय जोड़ें</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">कैटेगरी खोजें</string>
+    <string name="category_search_nothing">इस नाम की कोई कैटेगरी नहीं है।</string>
+    <string name="category_most_used">सबसे ज़्यादा इस्तेमाल</string>
+    <string name="category_others">अन्य</string>
+    <string name="category_all">सभी कैटेगरी</string>
+    <string name="cd_category_below">%1$s, %2$s के अंतर्गत</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">इस कैटेगरी के अंतर्गत</string>
+    <string name="category_parent_none">किसी में नहीं, यह मुख्य कैटेगरी है</string>
+    <string name="category_parent_locked_hint">इस कैटेगरी की अपनी उप-कैटेगरी हैं, इसलिए यह किसी दूसरी में नहीं जा सकती।</string>
+    <string name="error_category_parent">यह कैटेगरी आपकी चुनी हुई कैटेगरी में नहीं जा सकती। कोई दूसरी चुनें।</string>
+    <plurals name="category_delete_children">
+        <item quantity="one">%1$d उप-कैटेगरी मुख्य कैटेगरी बन जाएगी।</item>
+        <item quantity="other">%1$d उप-कैटेगरी मुख्य कैटेगरी बन जाएँगी।</item>
+    </plurals>
+</resources>
