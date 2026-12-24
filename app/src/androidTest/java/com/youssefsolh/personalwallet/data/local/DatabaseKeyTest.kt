@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.local
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import android.util.Base64
+import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import androidx.test.core.app.ApplicationProvider
@@ -20,6 +21,9 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.util.Collections
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 /**
  * Opening the database with the phone's own Keystore, the real SQLCipher and the real library for the old key file.
@@ -168,6 +172,151 @@ class DatabaseKeyTest {
         opener!!.database.close()
         assertThat(files.key.delete()).isTrue()
         assertThat(startApp().wallets()).containsExactly("Cash", "Bank")
+    }
+
+    /** After the first start of this version, and what it leaves for later. Returns the password. */
+    private fun useOldVersionAndReplaceItsPassword(): ByteArray {
+        useOldVersion()
+        assertThat(startApp().wallets()).containsExactly("Cash")
+        opener!!.replacePassword()
+        assertThat(String(DatabaseKeyFile(files.key, AndroidKeyVault).read())).matches("x'[0-9a-f]{64}'")
+        return OldDatabaseKey(context, AndroidKeyVault, files.oldKeyName).read(files.oldKey)
+    }
+
+    /** SQLCipher keeps 16 random bytes at the beginning of the file, which are part of every key it makes of a password. */
+    private fun salt() = files.database.readBytes().copyOf(16).asList()
+
+    @Test
+    fun thePasswordGoesOnOpeningWhatIsWrittenWithTheKey() {
+        useOldVersionAndReplaceItsPassword()
+        val salt = salt()
+        val database = startApp()
+        database.addWallet("Bank")
+        // Writes every page of the file anew, and then checks all of them
+        runBlocking {
+            RoomDataMaintenance(database).forgetSizes()
+            assertThat(RoomDataMaintenance(database).tidyUp(System.currentTimeMillis())).isTrue()
+        }
+        database.close()
+        assertThat(salt()).isEqualTo(salt)
+
+        assertThat(files.key.delete()).isTrue()
+        assertThat(startApp().wallets()).containsExactly("Cash", "Bank")
+    }
+
+    @Test
+    fun whenTheKeystoreLosesItsNewestKeyThePasswordIsStillThere() {
+        useOldVersion()
+        assertThat(startApp().wallets()).containsExactly("Cash")
+        val aliases = keystore.aliases().toList()
+        opener!!.replacePassword()
+        val newest = keystore.aliases().toList() - aliases.toSet()
+        assertThat(newest).hasSize(1)
+        keystore.deleteEntry(newest.single())
+
+        assertThat(startApp().wallets()).containsExactly("Cash")
+        // And once more from the beginning
+        opener!!.replacePassword()
+        assertThat(String(DatabaseKeyFile(files.key, AndroidKeyVault).read())).matches("x'[0-9a-f]{64}'")
+        assertThat(startApp().wallets()).containsExactly("Cash")
+    }
+
+    /** Another file that was made with the same password has other random bytes, and so another key. */
+    @Test
+    fun anotherFileWithTheSamePasswordOpensToo() {
+        val password = useOldVersionAndReplaceItsPassword()
+        opener!!.database.close()
+        val salt = salt()
+        assertThat(files.database.delete()).isTrue()
+        WalletDatabase.buildDatabase(context, SupportOpenHelperFactory(password), files.database.name).run {
+            addWallet("Copy")
+            close()
+        }
+        assertThat(salt()).isNotEqualTo(salt)
+
+        assertThat(startApp().wallets()).containsExactly("Copy")
+        // The key of the first file stays where it is
+        val keyFile = files.key.readBytes()
+        opener!!.replacePassword()
+        assertThat(files.key.readBytes()).isEqualTo(keyFile)
+        assertThat(startApp().wallets()).containsExactly("Copy")
+    }
+
+    @Test
+    fun thePasswordCanBeReplacedWhileTheDatabaseIsWritten() {
+        useOldVersion()
+        val database = startApp()
+        val names = Collections.synchronizedList(mutableListOf("Cash"))
+        val isDone = AtomicBoolean()
+        val writer = thread {
+            while (!isDone.get()) {
+                val name = "Wallet ${names.size}"
+                database.addWallet(name)
+                names += name
+            }
+        }
+        try {
+            assertThat(database.wallets()).contains("Cash")
+            // When it meets a page that is only half written, it leaves everything as it is
+            runCatching { opener!!.replacePassword() }
+        } finally {
+            isDone.set(true)
+            writer.join()
+        }
+        assertThat(names.size).isGreaterThan(1)
+
+        assertThat(startApp().wallets()).containsExactlyElementsIn(names)
+        opener!!.database.close()
+        assertThat(files.key.delete()).isTrue()
+        assertThat(startApp().wallets()).containsExactlyElementsIn(names)
+    }
+
+    /** Copies the files in the middle of a transaction, as they are when the app or the phone goes off just then. */
+    @Test
+    fun aTransactionThatWasCutOffIsUndoneAndBothKeysGoOnOpening() {
+        useOldVersionAndReplaceItsPassword()
+        val salt = salt()
+        val journal = File("${files.database.path}-journal")
+        val sql = startApp().openHelper.writableDatabase
+        // So little is kept in memory that the changes are in the file before they are complete
+        sql.execSQL("PRAGMA cache_size = 5")
+        val columns = "userId, name, balance, currency, createdAt, updatedAt, isDeleted, openingBalance, kind, isInTotal"
+        sql.beginTransaction()
+        repeat(3_000) { sql.execSQL("INSERT INTO wallets (id, $columns) SELECT 'cut $it', $columns FROM wallets WHERE id = 'Cash'") }
+        val cutOff = listOf(files.database, journal).associateWith { it.readBytes() }
+        sql.endTransaction()
+        opener!!.database.close()
+        assertThat(cutOff.getValue(journal).size).isGreaterThan(4096)
+
+        for (isKeyFileThere in listOf(true, false)) {
+            opener!!.database.close()
+            cutOff.forEach { (file, content) -> file.writeBytes(content) }
+            if (!isKeyFileThere) assertThat(files.key.delete()).isTrue()
+            assertThat(startApp().wallets()).containsExactly("Cash")
+            assertThat(salt()).isEqualTo(salt)
+            runBlocking { assertThat(RoomDataMaintenance(opener!!.database).tidyUp(System.currentTimeMillis())).isTrue() }
+        }
+    }
+
+    @Test
+    fun theLogHoldsNoKey() {
+        val start = "This test begins at ${System.nanoTime()}"
+        Log.i("DatabaseKeyTest", start)
+        val password = useOldVersionAndReplaceItsPassword()
+        val key = String(DatabaseKeyFile(files.key, AndroidKeyVault).read()).drop(2).dropLast(1)
+        startApp().addWallet("Bank")
+        opener!!.database.close()
+        // SQLCipher and the app write down what fails
+        assertThat(opensWith("x'${"0".repeat(64)}'".toByteArray())).isFalse()
+        files.key.writeBytes(ByteArray(10))
+        assertThat(startApp().wallets()).containsExactly("Cash", "Bank")
+        runCatching { DatabaseKeyFile(files.key, AndroidKeyVault).write(password) }.onFailure { Log.w("DatabaseKeyTest", it) }
+
+        val log = ProcessBuilder("logcat", "-d").redirectErrorStream(true).start().inputStream.bufferedReader().use { it.readText() }
+        assertThat(log).contains(start)
+        for (secret in listOf(key, password.toHex(), Base64.encodeToString(password, Base64.NO_WRAP))) {
+            assertThat(log.contains(secret, ignoreCase = true)).isFalse()
+        }
     }
 
     @Test
