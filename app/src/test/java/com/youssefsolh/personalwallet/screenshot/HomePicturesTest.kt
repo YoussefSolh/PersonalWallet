@@ -88,6 +88,19 @@ class HomePicturesTest : ScreenPictures() {
         )
     }
 
+    /** The page of a budget: what was spent from it, and the way to its form. */
+    @Test
+    fun transactionsOfABudget() = capture("transactions_budget") {
+        TransactionsContent(
+            state = HomeSamples.found,
+            searchActions = SearchActions(),
+            transactionActions = TransactionActions(),
+            onAdd = null,
+            onNavigateBack = {},
+            onEditBudget = {}
+        )
+    }
+
     @Test
     fun nothingFound() = capture("transactions_nothing_found") { Transactions(HomeSamples.nothingFound) }
 

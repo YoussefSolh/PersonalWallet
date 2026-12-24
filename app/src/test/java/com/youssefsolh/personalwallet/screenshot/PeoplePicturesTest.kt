@@ -227,6 +227,17 @@ class PeoplePicturesTest : ScreenPictures() {
         onChooseCurrency = {}
     )
 
+    /** One that is there already: what the form can't change, and how to correct that. */
+    @Test
+    fun correctingADebt() = capture("edit_person_debt_existing") {
+        EditPersonDebtContent(
+            state = SampleData.editPersonDebt.copy(isEditMode = true),
+            actions = EditPersonDebtActions(),
+            onNavigateBack = {},
+            onChooseCurrency = {}
+        )
+    }
+
     @Test
     fun namesToChoose() = capture("edit_person_debt_names") { NewDebt() }
 
