@@ -7,11 +7,11 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.atRecordedRate
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.isStorable
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /**
@@ -65,29 +65,15 @@ class WalletBalanceUpdater @Inject constructor(
         amountInDefaultCurrency = atRecordedRate(transaction.amount, stored, stored.amountInDefaultCurrency, stored.defaultCurrency)
     )
 
-    /**
-     * What [amount] is in the currency [code], when the amount of [stored] was [converted] in it.
-     *
-     * An amount that was rounded only tells roughly at which rate. A small one tells next to
-     * nothing: 1,000 Lebanese pounds are 0.01 dollars, but 1,000,000 are not 10.00. So when the
-     * app's own rate, that of the day or today's, leads to [converted], then it is the one, with
-     * all its digits. Otherwise somebody has typed what arrived. [code] is null when the wallet it
-     * arrived in was deleted since.
-     */
-    private suspend fun atRecordedRate(amount: BigDecimal, stored: Transaction, converted: BigDecimal, code: String?): BigDecimal {
-        if (amount.compareTo(stored.amount) == 0) return converted
-        val from = currencyRepository.getCurrencyByCode(stored.originalCurrency)
-        val to = code?.let { currencyRepository.getCurrencyByCode(it) }
-        if (from != null && to != null) {
-            val ofItsDay = from.copy(exchangeRateToDefault = stored.exchangeRate, isDefault = false) to to.copy(isDefault = true)
-            listOfNotNull(ofItsDay.takeIf { code == stored.defaultCurrency }, from to to)
-                .firstOrNull { (one, other) -> one.convert(stored.amount, other)?.compareTo(converted) == 0 }
-                ?.let { (one, other) -> one.convert(amount, other) }
-                ?.let { return it }
-        }
-        val decimals = code?.let { decimalsOf(it) } ?: converted.scale().coerceAtLeast(0)
-        return converted.multiply(amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
-    }
+    /** [code] is the currency of [converted], null when the wallet it arrived in was deleted since. */
+    private suspend fun atRecordedRate(amount: BigDecimal, stored: Transaction, converted: BigDecimal, code: String?): BigDecimal =
+        stored.atRecordedRate(
+            amount = amount,
+            converted = converted,
+            from = currencyRepository.getCurrencyByCode(stored.originalCurrency),
+            to = code?.let { currencyRepository.getCurrencyByCode(it) },
+            decimals = code?.let { decimalsOf(it) } ?: converted.scale().coerceAtLeast(0)
+        )
 
     private suspend fun decimalsOf(code: String): Int =
         currencyRepository.getCurrencyByCode(code)?.decimals ?: CurrencyDecimals.of(code)
