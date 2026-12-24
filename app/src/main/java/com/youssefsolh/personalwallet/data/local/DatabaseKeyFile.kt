@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.system.Os
 import android.system.OsConstants
+import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -72,7 +73,7 @@ class DatabaseKeyFile(private val file: File, private val vault: KeyVault) {
             }
         } catch (e: Exception) {
             // Made a moment ago for this file, and there is no such file now
-            runCatching { vault.delete(alias(id)) }
+            runCatching { vault.delete(alias(id)) }.onFailure { Log.w("DatabaseKeyFile", "A useless key stays", it) }
             throw DatabaseKeyException("Could not write ${file.name}", e)
         }
     }
@@ -149,5 +150,5 @@ internal fun File.syncNames() {
         } finally {
             Os.close(folder)
         }
-    }
+    }.onFailure { Log.w("DatabaseKeyFile", "Fixing the names of the files failed", it) }
 }

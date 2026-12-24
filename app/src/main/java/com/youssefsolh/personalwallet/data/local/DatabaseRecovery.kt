@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import net.zetetic.database.sqlcipher.SQLiteNotADatabaseException
 import java.io.IOException
 
@@ -90,7 +91,7 @@ class DatabaseRecovery(private val context: Context, private val files: Database
         }
 
         fun acknowledgeNotice(context: Context) {
-            preferences(context).edit().remove(KEY_QUARANTINED_FILE).remove(KEY_BROUGHT_BACK).apply()
+            preferences(context).edit { remove(KEY_QUARANTINED_FILE).remove(KEY_BROUGHT_BACK) }
         }
 
         /**
@@ -101,7 +102,7 @@ class DatabaseRecovery(private val context: Context, private val files: Database
         fun isAutoBackupHeld(context: Context): Boolean = preferences(context).getBoolean(KEY_AUTO_BACKUP_HELD, false)
 
         fun releaseAutoBackup(context: Context) {
-            preferences(context).edit().remove(KEY_AUTO_BACKUP_HELD).apply()
+            preferences(context).edit { remove(KEY_AUTO_BACKUP_HELD) }
         }
 
         /** Deletes the databases that were set aside, when the user wants all data gone. */

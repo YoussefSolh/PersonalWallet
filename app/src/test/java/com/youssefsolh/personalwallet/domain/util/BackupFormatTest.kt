@@ -22,6 +22,11 @@ import java.math.BigDecimal
 
 class BackupFormatTest {
 
+    private val indenting = Json {
+        prettyPrint = true
+        encodeDefaults = true
+    }
+
     private fun transfer(id: String, amount: String, from: String, to: String) = Transaction(
         id = id, amount = BigDecimal(amount), type = TransactionType.TRANSFER, description = "",
         categoryId = "system_transfer", fromWalletId = from, toWalletId = to
@@ -65,10 +70,7 @@ class BackupFormatTest {
     fun `the file takes up no more room than it needs, and older files with indents are still read`() {
         assertThat(BackupFormat.encode(backup)).doesNotContain("\n")
 
-        val indented = Json {
-            prettyPrint = true
-            encodeDefaults = true
-        }.encodeToString(BackupData.serializer(), backup)
+        val indented = indenting.encodeToString(BackupData.serializer(), backup)
         assertThat(indented).contains("\n        ")
         assertThat(BackupFormat.decode(indented)).isEqualTo(backup)
     }

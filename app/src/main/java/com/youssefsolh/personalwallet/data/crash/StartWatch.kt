@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.crash
 
 import android.content.Context
+import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 
@@ -21,7 +22,7 @@ class StartWatch(private val file: File) {
         runCatching {
             file.parentFile?.mkdirs()
             FileOutputStream(file, true).use { it.write(1) }
-        }
+        }.onFailure { Log.w("StartWatch", "Marking the start failed", it) }
     }
 
     fun onSettled() {

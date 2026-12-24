@@ -129,11 +129,12 @@ class ObserveGoalsUseCaseTest {
 
         val after = overview(System.currentTimeMillis()).find(id)!!
         assertThat(after.saved.compareTo(part)).isEqualTo(0)
-        assertThat(after.plan!!.isOnTrack).isTrue()
+        val plan = after.plan!!
+        assertThat(plan.isOnTrack).isTrue()
         // Unless the month is nearly over, this month's part is done now and the next one is the same
-        if (before.plan!!.leftNow != null) {
-            assertThat(after.plan!!.isDoneForNow).isTrue()
-            assertThat(after.plan!!.part).isEqualTo(part)
+        if (before.plan.leftNow != null) {
+            assertThat(plan.isDoneForNow).isTrue()
+            assertThat(plan.part).isEqualTo(part)
         }
     }
 

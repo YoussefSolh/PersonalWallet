@@ -24,6 +24,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -101,6 +102,7 @@ class RecordPhotosViewModel @AssistedInject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_WATCHING_MILLIS), RecordPhotosUiState())
 
     private val work = SupervisorJob(afterClosing.scope.coroutineContext[Job])
+    private val workScope = CoroutineScope(afterClosing.scope.coroutineContext + work)
     private val deleting = Mutex()
     private var isClosed = false
 
@@ -159,7 +161,7 @@ class RecordPhotosViewModel @AssistedInject constructor(
 
     private fun add(picture: PictureSource) {
         known.update { it.copy(adding = it.adding + 1, message = null) }
-        afterClosing.scope.launch(work) {
+        workScope.launch {
             attachments.add(recordId, picture).fold(
                 onSuccess = { photo ->
                     known.update { it.copy(adding = it.adding - 1, added = if (photo in it.stored.orEmpty()) it.added else it.added + photo) }
@@ -189,7 +191,7 @@ class RecordPhotosViewModel @AssistedInject constructor(
 
     /** One after the other, so that a deletion is through before it is undone. [takeBack] is for when it fails. */
     private fun change(@StringRes failure: Int, work: suspend () -> Result<Unit>, takeBack: (Known) -> Known) {
-        afterClosing.scope.launch(this.work) {
+        workScope.launch {
             deleting.withLock { work() }.onFailure { e ->
                 Log.w(TAG, "Deleting a photo or undoing it failed", e)
                 known.update { takeBack(it).copy(message = e.toUiText(failure)) }
