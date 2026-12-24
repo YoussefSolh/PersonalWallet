@@ -38,7 +38,7 @@ class BaselineProfileGenerator {
     private fun MacrobenchmarkScope.addAnExpense() {
         tap("Add")
         type("4.50")
-        tap("Groceries")
+        tapFirstChoice()
         tap("Save")
         waitFor("Total balance")
     }
@@ -56,7 +56,7 @@ class BaselineProfileGenerator {
     private fun MacrobenchmarkScope.readReports() {
         tap("Reports")
         tap("Year")
-        waitFor("Groceries")
+        waitFor("Rent")
         scrollDown(2)
     }
 

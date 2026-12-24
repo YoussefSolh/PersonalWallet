@@ -14,7 +14,7 @@ import java.util.regex.Pattern
  */
 
 const val APP = "com.youssefsolh.personalwallet"
-private const val TIMEOUT_MS = 30_000L
+private const val TIMEOUT_MS = 10_000L
 
 /** The first time it takes a while: the app gets the data of ten years, and keeps it from then on. */
 fun fillTheApp() {
@@ -44,21 +44,29 @@ fun MacrobenchmarkScope.openTransactions() {
 
 /** Until something on the screen has [words] in its text, or in what a screen reader says for it. */
 fun MacrobenchmarkScope.waitFor(words: String) {
-    find(Pattern.compile(".*${Pattern.quote(words)}.*", Pattern.DOTALL))
+    find(words) { it.named(Pattern.compile(".*${Pattern.quote(words)}.*", Pattern.DOTALL)) }
 }
 
 /** By its whole name: its text, or what a screen reader says for it. */
-fun MacrobenchmarkScope.tap(name: String) = find(Pattern.compile(Pattern.quote(name))).click()
+fun MacrobenchmarkScope.tap(name: String) = find(name) { it.named(Pattern.compile(Pattern.quote(name))) }.click()
+
+/** The first one of a kind, a category for example, whose name depends on what was used most. */
+fun MacrobenchmarkScope.tapFirstChoice() = find("a choice") { it.findObject(By.clazz("android.widget.RadioButton")) }.click()
 
 /** The only field for text on the screen, or the first one. */
 fun MacrobenchmarkScope.type(text: String) {
-    val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT_MS)
-    checkNotNull(field) { "There is no field for $text" }.text = text
+    find("a field for $text") { it.findObject(By.clazz("android.widget.EditText")) }.text = text
 }
 
-private fun MacrobenchmarkScope.find(pattern: Pattern): UiObject2 {
-    val found = device.wait({ it.findObject(By.text(pattern)) ?: it.findObject(By.desc(pattern)) }, TIMEOUT_MS)
-    return checkNotNull(found) { "$pattern did not appear" }
+private fun UiDevice.named(pattern: Pattern): UiObject2? = findObject(By.text(pattern)) ?: findObject(By.desc(pattern))
+
+/** What is further down is only there after scrolling. */
+private fun MacrobenchmarkScope.find(name: String, search: (UiDevice) -> UiObject2?): UiObject2 {
+    repeat(3) {
+        device.wait(search, TIMEOUT_MS)?.let { return it }
+        scrollDown()
+    }
+    error("Could not find $name")
 }
 
 /** Pushes the list up by most of the screen, as with a thumb in a hurry. */
