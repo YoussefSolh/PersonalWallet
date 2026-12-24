@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -58,7 +59,7 @@ class TransactionSearchTest {
     private var now = at(Calendar.MARCH, 15)
 
     private fun search() = TransactionSearch(
-        ListTransactionsUseCase(transactions, categories, store.walletRepository, store.currencyRepository),
+        ListTransactionsUseCase(transactions, categories, store.walletRepository, store.currencyRepository, photosOf()),
         SumTransactionsUseCase(transactions, store.walletRepository, store.currencyRepository),
         categories, store.walletRepository, periods, names, dispatcher
     ).apply { now = { this@TransactionSearchTest.now } }

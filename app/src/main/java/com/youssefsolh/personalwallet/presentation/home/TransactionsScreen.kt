@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -86,7 +87,8 @@ fun transactionActions(
         onOpenDebts = onOpenDebts,
         onDelete = viewModel::delete,
         onUndo = viewModel::undo,
-        onMessageShown = viewModel::onMessageShown
+        onMessageShown = viewModel::onMessageShown,
+        photos = { transactionId -> RecordPhotos(transactionId) }
     )
 }
 

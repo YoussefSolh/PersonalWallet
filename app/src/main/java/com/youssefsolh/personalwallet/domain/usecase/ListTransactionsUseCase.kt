@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionList
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
@@ -30,7 +31,8 @@ class ListTransactionsUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val walletRepository: WalletRepository,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val attachmentRepository: AttachmentRepository
 ) {
     /**
      * At most [limit] of them, the newest ones, or all.
@@ -46,9 +48,10 @@ class ListTransactionsUseCase @Inject constructor(
         transactionRepository.search(filter, limit),
         categoryRepository.getAllCategoriesIncludingDeleted(),
         walletRepository.getAllWallets(),
-        currencyRepository.getAllCurrencies()
-    ) { transactions, categories, wallets, currencies ->
-        ListBuilder(filter.walletId, categories, wallets, currencies)
+        currencyRepository.getAllCurrencies(),
+        attachmentRepository.observeRecordsWithPhotos()
+    ) { transactions, categories, wallets, currencies, withPhotos ->
+        ListBuilder(filter.walletId, categories, wallets, currencies, withPhotos)
             .build(transactions, zone, hasMore = limit != null && transactions.size >= limit)
     }
 }
@@ -57,7 +60,8 @@ private class ListBuilder(
     private val ownWalletId: String?,
     categories: List<Category>,
     wallets: List<Wallet>,
-    currencies: List<Currency>
+    currencies: List<Currency>,
+    private val idsWithPhotos: Set<String>
 ) {
     private val categories = categories.associateBy { it.id }
     private val wallets = wallets.associateBy { it.id }
@@ -101,7 +105,8 @@ private class ListBuilder(
             arrivedUnit = to?.unit.takeIf {
                 isTransfer && seenFrom == transaction.fromWalletId && to?.currency != currencyOf(from, transaction)
             },
-            isInOrOut = !isTransfer || ownWalletId != null
+            isInOrOut = !isTransfer || ownWalletId != null,
+            hasPhoto = transaction.id in idsWithPhotos
         )
     }
 

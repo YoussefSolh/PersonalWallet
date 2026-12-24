@@ -36,6 +36,7 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
@@ -106,13 +107,13 @@ object HomeSamples {
 
     private fun list(filter: TransactionFilter = TransactionFilter(), limit: Int? = null): TransactionList = runBlocking {
         val listTransactions = ListTransactionsUseCase(
-            store.transactionRepository, categoryRepository, store.walletRepository, store.currencyRepository
+            store.transactionRepository, categoryRepository, store.walletRepository, store.currencyRepository, photosOf("shop")
         )
         listTransactions(filter, limit, utc).first()
     }
 
-    /** One of the transactions as it is in a list, with a photo of the receipt. */
-    fun listed(id: String): ListedTransaction = list().rows.first { it.id == id }.copy(hasPhoto = id == "shop")
+    /** One of the transactions as it is in a list. */
+    fun listed(id: String): ListedTransaction = list().rows.first { it.id == id }
 
     // Home
 

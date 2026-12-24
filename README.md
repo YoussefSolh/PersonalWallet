@@ -29,6 +29,8 @@ the app behaves the way it does.
 - **Reports** for a week, a month, a year or any dates, compared with the period before. A category
   opens up into its subcategories, and each number leads to its transactions.
 - **Debts** with other people, with part payments and due dates.
+- **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
+  backups to a file.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.
 - **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
   A restore can be undone for 7 days. Google is involved only if you use Drive.

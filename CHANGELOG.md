@@ -28,6 +28,8 @@ What each version means for the people who use the app. The form follows
   amount if need be, or skip it. It can also have a last day.
 - Reminders of bills and debts, and a question in the evening if you want one. While app lock is
   on, they show no names and no amounts.
+- Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
+  a backup to a file contains them.
 
 ### Changed
 

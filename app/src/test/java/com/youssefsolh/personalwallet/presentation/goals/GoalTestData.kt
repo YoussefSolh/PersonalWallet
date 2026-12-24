@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUse
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
@@ -42,7 +43,9 @@ class GoalTestData {
     private val categories: CategoryRepository = mockk {
         coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(SystemCategories.all())
     }
-    val list = ListTransactionsUseCase(store.transactionRepository, categories, store.walletRepository, store.currencyRepository)
+    val list = ListTransactionsUseCase(
+        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf()
+    )
     val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
     val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
     val addCurrency = AddCurrencyUseCase(store.currencyRepository, store.runner)

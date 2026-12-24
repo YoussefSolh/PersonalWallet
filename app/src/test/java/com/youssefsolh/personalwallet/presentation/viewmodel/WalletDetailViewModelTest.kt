@@ -26,6 +26,7 @@ import com.youssefsolh.personalwallet.presentation.home.ListFilters
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearch
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -98,7 +99,7 @@ class WalletDetailViewModelTest {
         val names: CategoryNames = mockk { every { inUse() } returns { it.name } }
         viewModel = WalletDetailViewModel(
             search = TransactionSearch(
-                ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository),
+                ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf()),
                 SumTransactionsUseCase(transactionRepository, walletRepository, currencyRepository),
                 categoryRepository, walletRepository, GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
             ),

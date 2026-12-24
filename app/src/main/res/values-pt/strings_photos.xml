@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">Fotos</string>
+    <string name="photos_add">Adicionar foto</string>
+    <string name="photos_take">Tirar uma foto</string>
+    <string name="photos_choose">Escolher uma foto</string>
+    <string name="photos_adding">Adicionando foto</string>
+    <string name="photos_full">Você pode adicionar até %1$d fotos.</string>
+    <string name="photos_deleted">Foto apagada</string>
+    <string name="photos_position">Foto %1$d de %2$d</string>
+    <string name="photos_position_damaged">Foto %1$d de %2$d, ausente ou danificada</string>
+    <string name="photos_viewer_title">%1$d de %2$d</string>
+    <string name="photos_open">Abrir</string>
+    <string name="photos_share">Compartilhar foto</string>
+    <string name="photos_delete">Apagar foto</string>
+    <string name="photos_zoom_in">Ampliar</string>
+    <string name="photos_zoom_out">Reduzir</string>
+    <string name="photos_no_camera">Não há nenhum app de câmera neste dispositivo.</string>
+    <string name="photos_add_failed">Não foi possível adicionar a foto.</string>
+    <string name="photos_add_failed_closed">Não foi possível adicionar a última foto. Adicione-a de novo.</string>
+    <string name="photos_delete_failed">Não foi possível apagar a foto.</string>
+    <string name="photos_undo_failed">Não foi possível recuperar a foto.</string>
+    <string name="error_photo_unreadable">Não é possível abrir esta imagem. Tente outra.</string>
+    <string name="error_photo_damaged">Esta foto está ausente ou danificada e não pode ser mostrada.</string>
+    <string name="error_too_many_photos">Não há lugar para outra foto aqui.</string>
+    <string name="error_storage_full">Não há espaço livre suficiente. Libere espaço e tente de novo.</string>
+    <string name="restore_file_photos">Fotos no arquivo: %1$d.</string>
+    <string name="restore_done_photos_missing">Backup restaurado. Fotos que faltam: %1$d.</string>
+    <string name="backup_file_saved_photos_missing">Arquivo de backup salvo. Fotos que não puderam ser incluídas: %1$d.</string>
+    <string name="backup_drive_without_photos">Estes backups não incluem suas fotos. Para guardá-las também, salve um backup em um arquivo.</string>
+    <string name="backup_file_with_photos">O arquivo também contém suas fotos, então o mesmo vale para elas.</string>
+    <string name="privacy_photos_title">Fotos</string>
+    <string name="privacy_photos_text">As fotos que você adiciona a transações e dívidas são tiradas com o app de câmera do seu celular ou escolhidas por você. O app não consegue ver suas outras imagens. Ele reduz cada foto, remove detalhes ocultos, como o local, e a guarda criptografada neste dispositivo. Uma foto só sai do dispositivo quando você a compartilha ou salva um backup em um arquivo. Os backups do Google Drive não incluem fotos. Alguns apps de câmera também guardam uma cópia na sua galeria, que só você pode apagar.</string>
+</resources>

@@ -12,7 +12,7 @@ interface PersonDebtRepository {
     suspend fun insertDebt(debt: PersonDebt)
     suspend fun updateDebt(debt: PersonDebt)
 
-    /** Deletes the debt and its payments. */
+    /** Deletes the debt with its payments and photos. */
     suspend fun deleteDebt(id: String)
     suspend fun insertPayment(payment: DebtPayment)
     suspend fun deletePayment(id: String)

@@ -23,6 +23,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.finish
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -92,7 +93,7 @@ class HomeViewModelTest {
     ) = HomeViewModel(
         GetAllWalletsUseCase(wallets),
         store.currencyRepository,
-        ListTransactionsUseCase(store.transactionRepository, categories, wallets, store.currencyRepository),
+        ListTransactionsUseCase(store.transactionRepository, categories, wallets, store.currencyRepository, photosOf()),
         GetMonthSpendingUseCase(getPeriods, amounts, GetReportComparisonUseCase(amounts, getPeriods)),
         getTightBudgets,
         getUpcoming,

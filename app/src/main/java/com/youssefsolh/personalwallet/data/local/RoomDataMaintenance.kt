@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.local
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.util.Log
 import androidx.room.withTransaction
+import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,7 +21,7 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
         }
         database.withTransaction {
             database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
-            database.attachmentDao().deleteWithoutRecord()
+            database.attachmentDao().deleteWithoutRecord(addedBefore = now - AttachmentRepository.KEEP_UNSAVED_DAYS * DAY_MILLIS)
         }
         // A query only runs when its first row is asked for, also when it has none
         withContext(Dispatchers.IO) { database.openHelper.writableDatabase.query("PRAGMA optimize").use { it.moveToFirst() } }

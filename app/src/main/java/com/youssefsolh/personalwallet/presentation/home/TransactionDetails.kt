@@ -64,7 +64,9 @@ class TransactionActions(
     val onOpenDebts: () -> Unit = {},
     val onDelete: (Transaction) -> Unit = {},
     val onUndo: (DeletedTransaction) -> Unit = {},
-    val onMessageShown: () -> Unit = {}
+    val onMessageShown: () -> Unit = {},
+    /** Shows the photos that belong to the transaction, with the ways to add and delete one. */
+    val photos: @Composable (transactionId: String) -> Unit = {}
 )
 
 /** Which transaction of a list is open. Kept by its id, so that it survives the screen being rebuilt. */
@@ -127,7 +129,8 @@ fun TransactionDetailsHost(
             onOpenDebts = {
                 open.close()
                 actions.onOpenDebts()
-            }
+            },
+            photos = actions.photos
         )
     }
 }
@@ -143,7 +146,6 @@ fun TransactionDetailsContent(
     onRepeat: () -> Unit,
     onDelete: () -> Unit,
     onOpenDebts: () -> Unit,
-    /** The place for pictures that belong to the transaction. */
     photos: @Composable (transactionId: String) -> Unit = {}
 ) {
     val transaction = row.item.transaction

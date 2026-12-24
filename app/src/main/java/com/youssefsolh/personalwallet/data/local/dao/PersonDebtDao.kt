@@ -48,6 +48,9 @@ interface PersonDebtDao {
     @Query("DELETE FROM debt_payments WHERE debtId = :debtId AND userId = :userId")
     suspend fun deletePaymentsOf(debtId: String, userId: String)
 
+    @Query("DELETE FROM attachments WHERE recordId = :debtId AND userId = :userId")
+    suspend fun deletePhotosOf(debtId: String, userId: String)
+
     @Query("DELETE FROM debt_payments WHERE id = :id AND userId = :userId")
     suspend fun deletePayment(id: String, userId: String)
 

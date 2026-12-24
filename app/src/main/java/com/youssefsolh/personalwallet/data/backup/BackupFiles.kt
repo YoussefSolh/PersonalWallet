@@ -2,10 +2,12 @@ package com.youssefsolh.personalwallet.data.backup
 
 import android.content.Context
 import android.net.Uri
+import com.youssefsolh.personalwallet.data.photos.orStorageFull
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -17,28 +19,58 @@ import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Writes backups to, and reads them from, files the user picks with the system's file picker. */
+/**
+ * Writes backups to, and reads them from, files the user picks with the system's file picker. With
+ * photos such a file is a [BackupArchive], without them it is just the JSON.
+ */
 @Singleton
-class BackupFiles(private val context: Context, private val maxBytes: Int) {
+class BackupFiles(private val context: Context, private val photoFiles: PhotoFiles, private val maxBytes: Int) {
 
-    @Inject constructor(@ApplicationContext context: Context) : this(context, MAX_BYTES)
+    @Inject constructor(@ApplicationContext context: Context, photoFiles: PhotoFiles) : this(context, photoFiles, MAX_BYTES)
+
+    private val archive = BackupArchive(photoFiles)
 
     suspend fun write(uri: Uri, backup: BackupData): Result<Unit> = withContext(Dispatchers.IO) {
         resultWithinMemory {
             // Before the file is opened, which empties it: it may be an older backup that is being replaced
             if (sizeOf(backup) > maxBytes) throw tooLarge()
-            // "wt" empties a file that is being replaced; without it the old end would stay
-            val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No output stream")
-            stream.buffered().use { BackupFormat.write(backup, it) }
+            try {
+                // "wt" empties a file that is being replaced; without it the old end would stay
+                val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No output stream")
+                stream.buffered().use { if (backup.attachments.isEmpty()) BackupFormat.write(backup, it) else archive.write(backup, it) }
+            } catch (e: IOException) {
+                throw e.orStorageFull()
+            }
         }
     }
 
     suspend fun read(uri: Uri): Result<BackupData> = withContext(Dispatchers.IO) {
         resultWithinMemory {
-            val stream = context.contentResolver.openInputStream(uri) ?: throw IOException("No input stream")
-            BackupFormat.decodeFile(stream.buffered().use { readText(it) })
+            open(uri).use {
+                if (BackupArchive.isArchive(it)) archive.readBackup(it, maxBytes) else BackupFormat.decodeFile(readText(it))
+            }
         }
     }
+
+    /**
+     * Restores a [backup] that was [read] from this file, with its photos. [restore] puts the data in
+     * place. The photos come first, so if the phone is too full for them, nothing has been replaced yet.
+     * One that is missing in the file or damaged does not stop the restore.
+     */
+    suspend fun restore(uri: Uri, backup: BackupData, restore: suspend (BackupData) -> Result<Unit>): Result<Unit> {
+        if (backup.attachments.isEmpty()) return restore(backup)
+        return withContext(Dispatchers.IO) {
+            resultWithinMemory {
+                photoFiles.takeIn(backup.attachments) { intake ->
+                    open(uri).use { if (BackupArchive.isArchive(it)) archive.readPhotos(it, intake) }
+                    restore(backup.copy(attachments = intake.photos)).getOrThrow()
+                }
+            }
+        }
+    }
+
+    private fun open(uri: Uri): BufferedInputStream =
+        (context.contentResolver.openInputStream(uri) ?: throw IOException("No input stream")).buffered()
 
     /** Any file can be picked, a film too. That is noticed at its beginning, not after reading all there is room for. */
     private fun readText(stream: BufferedInputStream): String {

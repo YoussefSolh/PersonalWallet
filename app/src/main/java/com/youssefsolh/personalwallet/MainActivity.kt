@@ -27,6 +27,7 @@ import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
@@ -55,6 +56,9 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var reminderPlanner: ReminderPlanner
 
+    @Inject
+    lateinit var pictureInbox: PictureInbox
+
     private val startupViewModel: StartupViewModel by viewModels()
 
     /** Null until the settings have been read. */
@@ -67,6 +71,8 @@ class MainActivity : AppCompatActivity() {
         // with the request is dropped here, before the navigation or a view model can look at it
         intent = Intent.makeMainActivity(componentName)
         super.onCreate(savedInstanceState)
+        // Started afresh, so nothing is awaited from the camera any more. What it left is not encrypted
+        if (savedInstanceState == null) pictureInbox.clear()
         blockScreenshots(true)
         lifecycleScope.launch {
             userPreferences.appLockEnabled.collect { isOn ->

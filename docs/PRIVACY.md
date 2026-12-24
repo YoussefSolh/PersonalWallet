@@ -11,6 +11,12 @@ transactions, transfers and debts. This policy explains what the app does with y
   recurring transactions, currencies and exchange rates you enter. A debt holds the name you
   type for the other person; the app does not read your contacts. They are stored on your
   device, in an encrypted database. Its key is protected by the Android Keystore.
+- **Photos** you add to transactions and debts. You take them with your phone's own camera app
+  or choose them in Android's photo picker, so the app needs no permission and cannot see your
+  other pictures. The app makes each photo smaller, removes everything a camera hides in the
+  file, such as the place, and stores it on your device, encrypted with a key of its own. The
+  unencrypted picture from the camera app is deleted as soon as the app has it. Some camera apps
+  also keep a copy in your gallery; only you can delete that one.
 - **Your Google account details** (only if you sign in with Google): your account id, email
   address and name. The app uses them to keep your records separate from other accounts on
   the same device and to show who is signed in. Google's sign-in component inside the app
@@ -35,7 +41,8 @@ transactions, transfers and debts. This policy explains what the app does with y
   readable files that Google stores with your account, so anyone who can use your Google
   account can read them, for example by restoring them with this app. The newest five backups
   of each device are kept; their file names hold a short code made from the random id, which
-  tells your devices apart. Automatic backups are off until you turn them on.
+  tells your devices apart. Automatic backups are off until you turn them on. Your photos are
+  not part of these backups.
 - **Google Sign-In.** Signing in goes through Google Play services under Google's own
   privacy policy.
 - **Exchange rates.** If you turn on daily updates or tap "Update now", the app downloads a
@@ -51,8 +58,14 @@ SDKs and does not sell or share your data.
 When you export transactions to CSV, the file is created on your device and shared only
 with the app you choose in the share sheet. The copy inside the app is kept for a day. After
 that it is deleted the next time the app is opened, whether or not anyone is signed in. A
-backup file is written only to the place you choose. Neither is encrypted, so keep them
-somewhere safe.
+backup file is written only to the place you choose, and holds your photos as well. Neither is
+encrypted, so keep them somewhere safe: whoever has a backup file can read your records and
+look at your photos.
+
+## Sharing a photo
+
+When you share a photo, it goes to the app you choose in the share sheet, and to nobody else.
+The app does not store a readable copy of it for that.
 
 ## Home-screen widget
 
@@ -78,7 +91,7 @@ encrypted database could not be read there. Use the in-app Google Drive backup i
 ## Deleting your data
 
 - **Settings > Delete all my data** permanently removes your wallets, transactions, debts,
-  budgets, recurring transactions and custom categories from the device, with data replaced by
+  photos, budgets, recurring transactions and custom categories from the device, with data replaced by
   a restore, exported files, databases that could not be opened and the settings kept for your
   account, and, if you tick the option, your Google Drive backups.
 - Individual backups can be deleted in **Settings > Backup and restore**.

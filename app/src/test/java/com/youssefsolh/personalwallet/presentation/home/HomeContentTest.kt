@@ -72,7 +72,7 @@ class HomeContentTest {
     fun `each line is one sentence and leads somewhere`() {
         show(HomeSamples.homeFull)
 
-        tap(hasContentDescription("Weekly shop, Expense $84.30, Groceries, Everyday account, Today"))
+        tap(hasContentDescription("Weekly shop, Expense $84.30, Groceries, Everyday account, Today, with a photo"))
         rule.onNodeWithText("Edit").assertHasClickAction()
         assertThat(opened).isEmpty()
     }

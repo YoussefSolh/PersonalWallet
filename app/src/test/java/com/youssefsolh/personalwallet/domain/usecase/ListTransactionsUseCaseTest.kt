@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionList
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
@@ -26,7 +27,7 @@ class ListTransactionsUseCaseTest {
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
     private val list = ListTransactionsUseCase(
-        store.transactionRepository, categories, store.walletRepository, store.currencyRepository
+        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf("receipt")
     )
 
     private val utc = TimeZone.getTimeZone("UTC")
@@ -190,6 +191,14 @@ class ListTransactionsUseCaseTest {
         assertThat(rows.getValue("plain").arrivedUnit).isNull()
         // Seen from where it arrived, that amount is the one that is shown anyway
         assertThat(read(TransactionFilter(walletId = "trip")).rows.single().arrivedUnit).isNull()
+    }
+
+    @Test
+    fun `what has a photo says so`() = runTest {
+        spend("receipt", "10", at(15, 12))
+        spend("lunch", "3", at(15, 11))
+
+        assertThat(read().rows.filter { it.hasPhoto }.map { it.id }).containsExactly("receipt")
     }
 
     @Test
