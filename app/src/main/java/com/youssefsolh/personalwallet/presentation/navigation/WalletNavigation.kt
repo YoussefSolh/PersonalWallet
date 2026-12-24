@@ -121,6 +121,9 @@ private fun NavHostController.showSignIn() {
     clearBackStack<SettingsRoute>()
 }
 
+/** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
+private fun NavHostController.openRequested(route: Any) = navigate(route) { launchSingleTop = true }
+
 /** The signed-in app: the navigation graph inside [WalletAppScaffold]. */
 @Composable
 fun WalletApp(
@@ -152,6 +155,16 @@ fun WalletApp(
         val onSignIn = navController.currentDestination?.hasRoute<LoginRoute>() ?: return@LaunchedEffect
         if (startSignedIn && onSignIn) navController.showHome()
         if (!startSignedIn && !onSignIn) navController.showSignIn()
+    }
+    // This runs only while the app is unlocked. The first screen is not there right away
+    val request by OpenRequests.pending.collectAsState()
+    val hasScreen = currentDestination != null
+    LaunchedEffect(request, hasScreen) {
+        if (request == null || !hasScreen) return@LaunchedEffect
+        val route = OpenRequests.take() ?: return@LaunchedEffect
+        // While the app is being set up there is nothing to open yet
+        val isSetUp = navController.currentDestination?.hasRoute<LoginRoute>() == false
+        if (isSetUp) navController.openRequested(route)
     }
     // The app leaves the screen while it is locked and gets a new controller afterwards. The
     // old one would go on listening to the activity
