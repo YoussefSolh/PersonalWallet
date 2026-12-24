@@ -50,6 +50,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.testutil.ShownAmounts
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
@@ -85,7 +86,10 @@ import java.math.BigDecimal
 @Config(application = WalletApplication::class, qualifiers = "h1200dp")
 class MainActivityTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val shownAmounts = ShownAmounts()
+
+    @get:Rule(order = 1)
     val rule = createEmptyComposeRule()
 
     private val app: WalletApplication = ApplicationProvider.getApplicationContext()
@@ -113,7 +117,6 @@ class MainActivityTest {
     @After
     fun tearDown() {
         started.forEach { it.close() }
-        areAmountsHidden = false
         unmockkObject(DatabaseModule, WorkManager.Companion, PreferencesModule)
     }
 

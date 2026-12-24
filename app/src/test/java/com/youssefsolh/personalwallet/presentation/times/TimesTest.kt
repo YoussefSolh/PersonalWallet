@@ -25,14 +25,14 @@ import java.util.Locale
 @RunWith(RobolectricTestRunner::class)
 class TimesTest {
 
-    @get:Rule
-    val rule = createComposeRule()
-
-    @get:Rule
+    @get:Rule(order = 0)
     val time = FixedTime(locale = Locale.US)
 
-    @get:Rule
+    @get:Rule(order = 1)
     val shownAmounts = ShownAmounts()
+
+    @get:Rule(order = 2)
+    val rule = createComposeRule()
 
     private fun showList() = rule.setContent {
         RecurringListContent(state = TimesSamples.list, actions = RecurringListActions(), onNavigateBack = {})

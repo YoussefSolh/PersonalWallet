@@ -32,14 +32,14 @@ import java.util.Locale
 @Config(qualifiers = "w360dp-h1000dp-xhdpi")
 class CompareContentTest {
 
-    @get:Rule
-    val rule = createComposeRule()
-
-    @get:Rule
+    @get:Rule(order = 0)
     val time = FixedTime(locale = Locale.US)
 
-    @get:Rule
+    @get:Rule(order = 1)
     val shownAmounts = ShownAmounts()
+
+    @get:Rule(order = 2)
+    val rule = createComposeRule()
 
     private val done = mutableListOf<Any>()
 
