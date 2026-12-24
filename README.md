@@ -38,10 +38,12 @@ the app behaves the way it does.
 - **Debts** with other people, with part payments and due dates. Each person has a page. One payment
   can go to several debts, and a summary can be sent to them as text or as a picture.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
-  backups to a file.
+  the backups.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.
-- **Backups** to the app's own folder in your Google Drive, by hand or automatically, or to a file.
-  A restore can be undone for 7 days. Google is involved only if you use Drive.
+- **Backups** to a folder of your choice or to your Google Drive, automatically or by hand, or to a
+  file. The app says when your data isn't safe, and why. A restore can be undone for 7 days. Google is
+  involved only if you use Drive. A password that only you know can lock them;
+  [docs/BACKUP_FORMAT.md](docs/BACKUP_FORMAT.md) says how, and how to open them without the app.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
 - **Export** of everything into one file, as tables for a spreadsheet, or of the transactions of one
   wallet.
@@ -93,7 +95,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   widget/        the home-screen widget
   di/            Hilt modules
 app/schemas/     the layout of each database version
-scripts/         checks that CI runs
+scripts/         checks that CI runs, and a tool that opens locked backups
 docs/            roadmap, decisions, privacy policy, how to release
 ```
 

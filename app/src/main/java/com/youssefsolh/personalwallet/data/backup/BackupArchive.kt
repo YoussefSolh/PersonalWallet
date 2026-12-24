@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.backup
 
 import android.util.Log
+import com.youssefsolh.personalwallet.data.backup.lock.DamagedCopyException
 import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -116,7 +117,8 @@ class BackupArchive(private val photoFiles: PhotoFiles) {
         private inline fun noting(read: () -> Int): Int = try {
             read()
         } catch (e: IOException) {
-            failure = e
+            // A locked backup with a damaged end still gives back what is in front of it
+            if (e !is DamagedCopyException) failure = e
             throw e
         }
 

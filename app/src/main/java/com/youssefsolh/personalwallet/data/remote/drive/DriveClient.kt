@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
+import com.youssefsolh.personalwallet.data.backup.StoredPhoto
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
 import com.youssefsolh.personalwallet.data.util.readUpTo
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -49,26 +50,48 @@ class DriveClient(
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun list(token: String): List<DriveBackupInfo> = request {
-        val backups = mutableListOf<DriveBackupInfo>()
+        find(
+            token,
+            "name contains '${BackupNames.PREFIX}'",
+            "orderBy" to "createdTime desc",
+            "fields" to "nextPageToken,files(id,name,createdTime,size)"
+        ).map { file ->
+            DriveBackupInfo(file.id, file.name, timestamp = millis(file.createdTime), size = file.size?.toLongOrNull() ?: 0L)
+        }
+    }
+
+    override suspend fun photoFolders(token: String): List<String> = request {
+        find(token, "mimeType = '$FOLDER_TYPE' and name = '$PHOTO_FOLDER'", "fields" to "nextPageToken,files(id)").map { it.id }
+    }
+
+    override suspend fun addPhotoFolder(token: String): String = request {
+        val folder = json.encodeToString(NewFile(PHOTO_FOLDER, parents = listOf(APP_FOLDER), mimeType = FOLDER_TYPE)).toByteArray()
+        val connection = open("POST", "$server$FILES?fields=id", token)
+        connection.setRequestProperty("Content-Type", JSON_TYPE)
+        connection.answer(body = folder) { json.decodeFromString<DriveFile>(text()).id }
+    }
+
+    override suspend fun listPhotos(token: String, folders: List<String>): List<StoredPhoto> = request {
+        find(
+            token,
+            folders.joinToString(" or ") { "'$it' in parents" },
+            "pageSize" to PHOTOS_PER_PAGE.toString(),
+            "fields" to "nextPageToken,files(id,name,size)"
+        ).map { StoredPhoto(it.id, it.name, it.size?.toLongOrNull()) }
+    }
+
+    /** All files in the app's folder that [query] describes, page after page. */
+    private fun find(token: String, query: String, vararg parameters: Pair<String, String>): List<DriveFile> {
+        val files = mutableListOf<DriveFile>()
         var nextPage: String? = null
         repeat(MAX_PAGES) {
             val page = json.decodeFromString<FileList>(
-                get(
-                    token,
-                    FILES,
-                    "spaces" to APP_FOLDER,
-                    "q" to "name contains '${BackupNames.PREFIX}'",
-                    "orderBy" to "createdTime desc",
-                    "fields" to "nextPageToken,files(id,name,createdTime,size)",
-                    "pageToken" to nextPage
-                )
+                get(token, FILES, "spaces" to APP_FOLDER, "q" to query, *parameters, "pageToken" to nextPage)
             )
-            page.files.mapTo(backups) { file ->
-                DriveBackupInfo(file.id, file.name, timestamp = millis(file.createdTime), size = file.size?.toLongOrNull() ?: 0L)
-            }
-            nextPage = page.nextPageToken ?: return@request backups
+            files += page.files
+            nextPage = page.nextPageToken ?: return files
         }
-        backups
+        return files
     }
 
     override suspend fun download(token: String, fileId: String): ByteArray = request {
@@ -98,9 +121,9 @@ class DriveClient(
      * for the content. When the connection breaks off on the way, as it does on phones, that
      * address tells how much has arrived and takes the rest.
      */
-    override suspend fun upload(token: String, name: String, content: ByteArray): String = request {
+    override suspend fun upload(token: String, name: String, content: ByteArray, photoFolder: String?): String = request {
         if (content.size > maxBytes) throw tooLarge()
-        val address = announce(token, name, content.size)
+        val address = announce(token, name, content.size, photoFolder)
         var problem: IOException? = null
         repeat(UPLOAD_ATTEMPTS) { attempt ->
             try {
@@ -118,11 +141,11 @@ class DriveClient(
         throw problem ?: IOException("The content did not arrive")
     }
 
-    private fun announce(token: String, name: String, size: Int): String {
-        val description = json.encodeToString(NewFile(name, parents = listOf(APP_FOLDER))).toByteArray()
+    private fun announce(token: String, name: String, size: Int, photoFolder: String?): String {
+        val description = json.encodeToString(NewFile(name, parents = listOf(photoFolder ?: APP_FOLDER))).toByteArray()
         val connection = open("POST", "$server/upload$FILES?uploadType=resumable&fields=id", token)
-        connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-        connection.setRequestProperty("X-Upload-Content-Type", "application/json")
+        connection.setRequestProperty("Content-Type", JSON_TYPE)
+        connection.setRequestProperty("X-Upload-Content-Type", if (photoFolder == null) "application/json" else "application/octet-stream")
         connection.setRequestProperty("X-Upload-Content-Length", size.toString())
         return connection.answer(body = description) {
             getHeaderField("Location") ?: throw noAnswer("Google gave no address for the content")
@@ -243,7 +266,7 @@ class DriveClient(
     private class DriveFile(val id: String, val name: String = "", val createdTime: String? = null, val size: String? = null)
 
     @Serializable
-    private class NewFile(val name: String, val parents: List<String>)
+    private class NewFile(val name: String, val parents: List<String>, val mimeType: String? = null)
 
     @Serializable
     private class About(val user: Person? = null) {
@@ -265,14 +288,20 @@ class DriveClient(
         const val FILES = "/drive/v3/files"
         const val ABOUT = "/drive/v3/about"
         const val APP_FOLDER = "appDataFolder"
+        const val PHOTO_FOLDER = "photos"
+        const val FOLDER_TYPE = "application/vnd.google-apps.folder"
+        const val JSON_TYPE = "application/json; charset=UTF-8"
 
         const val TIMEOUT_MILLIS = 20_000
         const val PAUSE_MILLIS = 1_000L
 
         const val MAX_ANSWER_BYTES = 1024 * 1024
 
-        /** Far more than there can be: each phone keeps five. */
-        const val MAX_PAGES = 10
+        /** Far more than there can be: each phone keeps five backups, and photos come in large pages. */
+        const val MAX_PAGES = 50
+
+        /** The most that Google gives at once. */
+        const val PHOTOS_PER_PAGE = 1000
         const val UPLOAD_ATTEMPTS = 3
 
         val SUCCESS = 200..299

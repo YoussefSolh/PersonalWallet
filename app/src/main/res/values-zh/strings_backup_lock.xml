@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">用密码锁定备份</string>
+    <string name="backup_lock_row_off">已关闭。任何拿到备份的人都能读取其中内容。</string>
+    <string name="backup_lock_row_on">已开启。新备份只有用你的密码才能读取。</string>
+    <string name="backup_lock_row_needs_password">现在不会创建新备份。请重新输入密码。</string>
+    <string name="backup_file_message_locked">可将备份保存到任意位置。备份已用你的密码锁定。</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">备份密码</string>
+    <string name="backup_password_intro">备份包含你输入的所有内容。设置密码后，无论是 Google 还是捡到文件的人，都无法读取。</string>
+    <string name="backup_password_warning">如果忘记密码，任何人都无法打开这些备份，连本应用的开发者也不行。</string>
+    <string name="backup_password_new">密码</string>
+    <string name="backup_password_again">再次输入密码</string>
+    <string name="backup_password_hint">至少 %1$d 个字符。连续的几个词容易记住，也很难猜中。</string>
+    <string name="backup_password_hint_number">只用数字很快就会被试出来。用词语更安全。</string>
+    <string name="backup_password_keep">请把它写下来，放在此设备以外的地方，或保存到你的密码管理器中。但如果用的是 Google 的密码管理工具，Google 就能打开你在 Google 云端硬盘中的备份。</string>
+    <string name="backup_password_turn_on">开启锁定</string>
+    <string name="backup_password_show">显示密码</string>
+    <string name="backup_password_hide">隐藏密码</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">太短了：计算机很快就能试出来。请至少使用 %1$d 个字符。</string>
+    <string name="backup_password_too_common">这是别人最先会尝试的密码之一。请换一个。</string>
+    <string name="backup_password_different">两次输入的密码不一致。</string>
+    <string name="backup_password_save_failed">无法保存密码。没有任何更改。</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">新备份已锁定</string>
+    <string name="backup_password_on_text">无论在此设备还是其他设备上，都只有用你的密码才能打开。之前的备份保持原样，有了新备份后可以将其删除。</string>
+    <string name="backup_password_try_title">你还记得密码吗？</string>
+    <string name="backup_password_try_text">不时试一试密码，这样如果忘了，也能及时发现。</string>
+    <string name="backup_password_try_action">检查密码</string>
+    <string name="backup_password_right">密码正确。</string>
+    <string name="backup_password_wrong">密码不对。请检查大小写和键盘语言。如果已经不记得，请设置新密码，这样至少以后的备份还能打开。</string>
+    <string name="backup_password_change">设置新密码</string>
+    <string name="backup_password_change_text">新备份将用新密码打开。已有的备份仍使用旧密码，所以请不要丢掉旧密码。</string>
+    <string name="backup_password_change_action">使用新密码</string>
+    <string name="backup_password_turn_off">关闭锁定</string>
+    <string name="backup_password_turn_off_title">关闭备份锁定？</string>
+    <string name="backup_password_turn_off_text">关闭后，任何拿到新备份的人都能读取。已锁定的备份仍需要密码。</string>
+    <string name="backup_password_turned_on">从现在起，新备份会被锁定</string>
+    <string name="backup_password_changed">新备份将用新密码打开</string>
+    <string name="backup_password_turned_off">新备份不再锁定</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">请重新输入密码</string>
+    <string name="backup_password_lost_text">此设备丢失了用来锁定备份的密钥。系统更新或维修后可能会出现这种情况。在你输入密码之前，不会创建新备份。</string>
+    <string name="backup_password_lost_action">继续</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">此备份已锁定</string>
+    <string name="backup_unlock_text">请输入创建此备份时使用的密码。</string>
+    <string name="backup_unlock_also_new">此设备上的新备份也用这个密码锁定</string>
+    <string name="backup_unlock_action">打开</string>
+    <string name="backup_unlock_checking">正在检查密码…</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">你还记得备份密码吗？</string>
+    <string name="backup_password_notice_text">没有密码，谁也打不开你的备份。趁现在还能设置新密码，试一试吧。</string>
+    <string name="backup_password_notice_action">试一试</string>
+    <string name="backup_password_lost_notice_title">现在不会创建新备份</string>
+    <string name="backup_password_lost_notice_text">此设备丢失了用来锁定备份的密钥。请重新输入备份密码。</string>
+    <string name="backup_password_lost_notice_action">输入密码</string>
+
+    <!-- Errors -->
+    <string name="error_backup_password_needed">此备份已锁定，需要用它的密码打开。</string>
+    <string name="error_backup_wrong_password">此密码无法打开该备份。请检查大小写和键盘语言。较早的备份仍使用创建时的密码。如果你确定密码正确，文件可能已损坏。</string>
+    <string name="error_backup_damaged">此备份已损坏，无法打开。请尝试另一个备份。</string>
+    <string name="error_backup_lock_needs_password">未创建备份，因为此设备丢失了用来锁定备份的密钥。请先重新输入备份密码。</string>
+
+    <!-- Help -->
+    <string name="help_password_question">可以用密码保护备份吗？</string>
+    <string name="help_password_answer">可以。打开“%1$s”中的“%2$s”，选择“%3$s”。之后，新备份无论在此设备还是其他设备上，都只有用这个密码才能打开。没有密码，谁也打不开，所以请把它写下来。如果忘记了，请设置新密码并立即创建新备份。应用中的数据不受影响。</string>
+</resources>

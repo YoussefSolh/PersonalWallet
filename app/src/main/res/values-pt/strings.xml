@@ -312,11 +312,9 @@
 
     <!-- Restoring a backup -->
     <string name="restore_progress">Restaurando seus dados…</string>
-    <string name="restore_done">Backup restaurado</string>
     <string name="restore_failed">Não foi possível restaurar o backup. Seus dados neste dispositivo não foram alterados.</string>
     <string name="restore_confirm">Restaurar</string>
     <string name="restore_confirm_title">Restaurar este backup?</string>
-    <string name="restore_confirm_message">Suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo serão substituídas pelo backup de %1$s. Você pode desfazer isso por %2$d dias.</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
@@ -351,14 +349,11 @@
     <string name="settings_version">Versão %1$s (%2$d)</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Os backups são salvos em uma pasta privada do app no seu Google Drive. Os %1$d mais recentes deste dispositivo são mantidos.</string>
     <string name="backup_now">Fazer backup agora</string>
     <string name="backup_progress">Criando backup…</string>
     <string name="backup_created">Backup criado</string>
     <string name="backup_failed">Não foi possível criar o backup.</string>
-    <string name="backup_list_title">Seus backups</string>
     <string name="cd_backup_restore">Restaurar o backup de %1$s</string>
-    <string name="backup_list_empty">Nenhum backup ainda.</string>
     <string name="backup_list_failed">Não foi possível carregar seus backups.</string>
     <string name="cd_backup_delete">Apagar backup de %1$s</string>
     <string name="backup_delete_title">Apagar este backup?</string>
@@ -383,8 +378,8 @@
     <string name="backup_file_saved">Arquivo de backup salvo</string>
     <string name="backup_file_save_failed">Não foi possível salvar o arquivo de backup.</string>
     <string name="backup_file_read_failed">Não foi possível ler este arquivo.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">O arquivo é de %1$s. Carteiras: %2$d. Transações: %3$d. Ele substitui suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo. Você pode desfazer isso por %4$d dias.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">O backup é de %1$s. Carteiras: %2$d. Transações: %3$d. Ele substitui suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo. Você pode desfazer isso por %4$d dias.</string>
     <string name="restore_undo_title">Desfazer a última restauração?</string>
     <string name="restore_undo_message">Em %1$s, uma restauração substituiu os dados deste dispositivo. Os dados substituídos são guardados por %2$d dias.</string>
     <string name="restore_undo_action">Desfazer restauração</string>
@@ -588,13 +583,13 @@
     <string name="privacy_device_title">No seu dispositivo</string>
     <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app funciona sem cadastro e nunca pede seu nome.</string>
     <string name="privacy_drive_title">Backups no Google Drive</string>
-    <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou. O Google o guarda na sua conta. O app não o criptografa; por isso, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
+    <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou, inclusive as fotos. O Google o guarda na sua conta. Se você criar uma senha para os backups, o app o criptografa antes, e sem a senha ninguém consegue lê-lo, nem o Google. Caso contrário, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
     <string name="privacy_files_title">Exportações e arquivos de backup</string>
-    <string name="privacy_files_text">Um arquivo exportado ou um arquivo de backup só vai para onde você enviar ou salvar. Estes arquivos não são criptografados, por isso guarde-os em um lugar seguro.</string>
+    <string name="privacy_files_text">Um arquivo exportado ou um arquivo de backup só vai para onde você enviar ou salvar. Um arquivo exportado nunca é criptografado, e um arquivo de backup só se você criar uma senha para os backups, que o próprio app não guarda. Cuide bem desses arquivos.</string>
     <string name="privacy_rates_title">Taxas de câmbio</string>
     <string name="privacy_rates_text">Se você atualizar as taxas de câmbio online, o app pede a open.er-api.com, um serviço de exchangerate-api.com, a lista pública de taxas. O pedido é igual para todos e não contém nada sobre você ou suas moedas. Como em qualquer site, o serviço pode ver seu endereço IP.</string>
     <string name="privacy_nothing_title">Nada mais</string>
     <string name="privacy_nothing_text">Não há publicidade, rastreamento nem relatórios automáticos de falhas. Seus dados não são vendidos nem compartilhados.</string>
     <string name="privacy_delete_title">Como apagar seus dados</string>
-    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Só ficam os ajustes de tema, idioma e bloqueio do app. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups do Google Drive e os arquivos que você salvou não são apagados.</string>
+    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Só ficam os ajustes de tema, idioma e bloqueio do app. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups no Google Drive ou em uma pasta e os arquivos que você salvou não são apagados.</string>
 </resources>

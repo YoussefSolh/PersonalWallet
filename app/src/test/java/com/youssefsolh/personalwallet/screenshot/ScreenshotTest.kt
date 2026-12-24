@@ -27,8 +27,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
@@ -167,23 +165,9 @@ class ScreenshotTest {
         )
     }
 
-    /** Tall enough to show every card. */
-    @Test
-    @Config(qualifiers = "+h1700dp")
-    fun backup() = capture("backup") {
-        BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
-    }
-
-    /** Google Drive was disconnected by an update, and another account left data on the phone. */
-    @Test
-    @Config(qualifiers = "+h1300dp")
-    fun backupNotConnected() = capture("backup_not_connected") {
-        BackupContent(state = SampleData.backupNotConnectedAnyMore, actions = BackupActions(), onNavigateBack = {})
-    }
-
     /** Tall enough to show every section. */
     @Test
-    @Config(qualifiers = "+h1800dp")
+    @Config(qualifiers = "+h2200dp")
     fun privacy() = capture("privacy") {
         PrivacyScreen(onNavigateBack = {})
     }

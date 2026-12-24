@@ -6,8 +6,6 @@
     <string name="drive_connecting">正在连接…</string>
     <string name="drive_connected">已连接 Google 云端硬盘</string>
     <string name="drive_connect_failed">无法连接 Google 云端硬盘。</string>
-    <!-- The address of the connected Google account -->
-    <string name="drive_account">已连接的账号：%1$s</string>
     <string name="drive_permission_message">应用不再拥有使用你的 Google 云端硬盘的权限。请重新允许访问以继续。</string>
     <string name="drive_auto_stopped">由于不再连接 Google 云端硬盘，自动备份已停止。重新连接后会继续。</string>
     <string name="drive_disconnect">断开连接</string>

@@ -78,7 +78,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
-import com.youssefsolh.personalwallet.presentation.ui.screen.leaving
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** What the export screen can ask for. */
 class ExportActions(

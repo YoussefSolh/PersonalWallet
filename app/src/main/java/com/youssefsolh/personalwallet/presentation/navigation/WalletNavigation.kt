@@ -60,6 +60,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
 import com.youssefsolh.personalwallet.presentation.compare.compareScreens
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
@@ -80,6 +81,7 @@ import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.left.leftScreens
+import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
 import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
@@ -92,7 +94,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
@@ -395,9 +396,9 @@ private fun WalletNavHost(
         importScreens(navController)
         exportScreens(navController)
 
-        composable<BackupRoute> { entry ->
-            BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        backupScreens(navController)
+
+        backupLockScreens(navController)
 
         planningScreens(navController)
 

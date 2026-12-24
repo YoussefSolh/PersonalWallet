@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">पिछला बैकअप: %1$s, %2$s।</string>
+    <string name="backup_day_today">आज</string>
+    <string name="backup_day_yesterday">बीता कल</string>
+    <string name="backup_place_file">फ़ाइल में</string>
+    <string name="backup_place_folder">“%1$s” फ़ोल्डर में</string>
+    <string name="backup_place_some_folder">एक फ़ोल्डर में</string>
+    <string name="backup_place_drive">Google Drive में</string>
+    <string name="backup_health_complete">आपने जो कुछ दर्ज किया है, वह सब इसमें है।</string>
+    <string name="backup_health_changed">उसके बाद आपने जो दर्ज किया, वह इसमें नहीं है।</string>
+    <string name="backup_health_changed_automatic">उसके बाद आपने जो दर्ज किया, वह अगले बैकअप में होगा।</string>
+    <string name="backup_health_none">अभी कोई बैकअप नहीं है।</string>
+    <string name="backup_health_none_text">आपका डेटा सिर्फ़ इस डिवाइस पर है। डिवाइस खराब हुआ या खो गया, तो सब कुछ चला जाएगा।</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">जिस फ़ाइल में आपका डेटा है, वह खराब हो गई है। हो सकता है कि नए बैकअप में सब कुछ न हो, इसलिए पुराने बैकअप भी रखे जाते हैं।</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">उसके बाद ऐप अपने-आप कोई बैकअप नहीं ले सका।</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">%2$s के बाद से %1$s कोई ऑटोमैटिक बैकअप नहीं हुआ है।</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">फ़ोल्डर</string>
+    <string name="backup_folder_message">ऐप अपने-आप किसी फ़ोल्डर में बैकअप सेव कर सकता है। सबसे अच्छी जगह मेमोरी कार्ड है, या ऐसा फ़ोल्डर जिसे कोई क्लाउड ऐप कॉपी करता हो।</string>
+    <string name="backup_folder_not_encrypted">वहाँ के बैकअप एन्क्रिप्ट नहीं होते: जो भी फ़ाइलें खोल सकता है, वह आपके लेन-देन पढ़ सकता है।</string>
+    <string name="backup_folder_choose">कोई फ़ोल्डर चुनें</string>
+    <string name="backup_folder_choose_again">फ़ोल्डर फिर से चुनें</string>
+    <string name="backup_folder_change">दूसरा फ़ोल्डर चुनें</string>
+    <string name="backup_folder_on_device">यह फ़ोल्डर इसी डिवाइस पर है। डिवाइस खो गया, तो बैकअप भी खो जाएँगे, जब तक कोई दूसरा ऐप फ़ोल्डर को कहीं और कॉपी न करता हो।</string>
+    <string name="backup_folder_choose_failed">इस फ़ोल्डर का इस्तेमाल नहीं हो सका।</string>
+    <string name="backup_folder_stop">इस फ़ोल्डर का इस्तेमाल बंद करें</string>
+    <string name="backup_folder_stop_title">इस फ़ोल्डर का इस्तेमाल बंद करें?</string>
+    <string name="backup_folder_stop_message">ऐप “%1$s” में और बैकअप नहीं लेगा। वहाँ मौजूद बैकअप बने रहेंगे।</string>
+    <string name="backup_folder_stopped">अब इस फ़ोल्डर में बैकअप नहीं लिए जाएँगे</string>
+    <string name="no_app_for_choosing">इस डिवाइस पर फ़ोल्डर या फ़ाइल चुनने के लिए कोई ऐप नहीं है।</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">हर महीने</string>
+    <string name="backup_nothing_new">पिछले बैकअप के बाद कुछ नहीं बदला है</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">जो फ़ोटो अभी कॉपी होनी बाकी हैं: %1$d।</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">Wi-Fi मिलते ही यह जारी रहेगा।</string>
+    <string name="backup_file_last">पिछली फ़ाइल: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">बैकअप में जो कुछ है, वह सब वापस आ जाता है, इस डिवाइस पर या नए डिवाइस पर।</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">फ़ोल्डर में और Google Drive में इस डिवाइस के सबसे नए %1$d बैकअप रखे जाते हैं।</string>
+    <string name="restore_choose">बैकअप चुनें</string>
+    <string name="restore_folder_message">वह फ़ोल्डर चुनें जिसमें आपके बैकअप हैं। फ़ोटो भी साथ आती हैं।</string>
+    <string name="restore_folder_choose">वह फ़ोल्डर चुनें</string>
+    <string name="restore_folder_empty">“%1$s” में इस ऐप का कोई बैकअप नहीं है।</string>
+    <string name="restore_folder_incomplete">इस फ़ोल्डर का एक बैकअप पूरा नहीं है, इसलिए वह यहाँ नहीं दिखता। हो सकता है कि कोई क्लाउड ऐप उसे अभी लोड कर रहा हो।</string>
+    <string name="restore_file_message">एक अकेली बैकअप फ़ाइल खोलें। अगर उसके पास फ़ोटो वाला फ़ोल्डर है, तो इसके बजाय ऊपर फ़ोल्डर चुनें, ताकि फ़ोटो भी साथ आएँ।</string>
+    <string name="backup_from_this_device">इस डिवाइस से</string>
+    <string name="backup_from_another_device">दूसरे डिवाइस से</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">जो फ़ोटो साथ आएँगी: %1$d।</string>
+    <string name="restore_photos_not_in_file">जो फ़ोटो इस फ़ाइल में नहीं हैं: %1$d। उन्हें भी लाने के लिए वह फ़ोल्डर चुनें जिसमें यह फ़ाइल है।</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">आपका डेटा वापस आ गया है</string>
+    <string name="restore_photos_to_come">जो फ़ोटो अभी आ रही हैं: %1$d।</string>
+    <string name="restore_photos_missing">जो फ़ोटो नहीं मिलीं: %1$d।</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">क्या ऐप आगे भी %1$s बैकअप लेता रहे, कुछ बदलने पर हर दिन?</string>
+    <string name="restore_go_on_yes">हर दिन</string>
+    <string name="restore_go_on_no">अभी नहीं</string>
+    <string name="photo_return_title">आपकी फ़ोटो वापस आ रही हैं</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">अभी कोई बैकअप नहीं है</string>
+    <string name="notice_backup_none_action">बैकअप लें</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">आपका पिछला बैकअप %1$s का है</string>
+    <string name="notice_backup_old_text">उसके बाद आपने जो दर्ज किया, वह सिर्फ़ इस डिवाइस पर है।</string>
+    <string name="notice_backup_not_working_title">ऑटोमैटिक बैकअप काम नहीं कर रहे हैं</string>
+    <string name="notice_backup_not_working_action">देखें कि क्या करना है</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">फ़ोल्डर नहीं मिला। हो सकता है कि उसे डिलीट किया गया हो, कहीं और ले जाया गया हो या उसका नाम बदला गया हो, या मेमोरी कार्ड निकला हुआ हो।</string>
+    <string name="error_folder_not_allowed">ऐप को अब इस फ़ोल्डर के इस्तेमाल की अनुमति नहीं है। अनुमति देने के लिए इसे फिर से चुनें।</string>
+    <string name="error_folder_full">फ़ोल्डर में खाली जगह काफ़ी नहीं है। वहाँ कुछ जगह खाली करें या दूसरा फ़ोल्डर चुनें।</string>
+    <string name="error_folder_no_answer">फ़ोल्डर जवाब नहीं दे रहा है। अगर यह किसी क्लाउड ऐप का है, तो वह ऐप और अपना इंटरनेट कनेक्शन जाँचें।</string>
+    <string name="error_folder_not_usable">ऐप इस फ़ोल्डर में कुछ सेव नहीं कर सकता। कोई दूसरा चुनें।</string>
+    <string name="error_backup_differs">बैकअप वैसा नहीं पहुँचा जैसा भेजा गया था, इसलिए वह नहीं गिना जाता। फिर से कोशिश करें या कोई दूसरी जगह चुनें।</string>
+    <string name="error_backup_not_kept">इससे पहले वाला बैकअप पूरा नहीं पहुँचा। वह ऐप जाँचें जिसका यह फ़ोल्डर है: क्या उसमें साइन इन है और खाली जगह है?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">हो सकता है कि डिवाइस ऐप को बैकग्राउंड में काम न करने दे रहा हो। आप डिवाइस की सेटिंग में, ऐप या बैटरी के नीचे, इसकी अनुमति दे सकते हैं।</string>
+    <string name="error_backups_without_wifi">हो सकता है कि Wi-Fi न रहा हो। अगर था, तो हो सकता है कि डिवाइस ऐप को बैकग्राउंड में काम न करने दे रहा हो।</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">“%1$s” फ़ोल्डर के बैकअप वहीं रहेंगे। आप उन्हें खुद डिलीट कर सकते हैं।</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">फ़ोल्डर में बैकअप</string>
+    <string name="privacy_folder_text">सिर्फ़ तभी, जब आप कोई फ़ोल्डर चुनें: ऐप अपने-आप वहाँ बैकअप सेव करता है, जिनमें आपका दर्ज किया हुआ सब कुछ और आपकी फ़ोटो होती हैं, और अपने पुराने बैकअप डिलीट करता है। ऐप फ़ोल्डर की किसी और फ़ाइल को न खोलता है और न बदलता है। जो भी फ़ोल्डर खोल सकता है, वह बैकअप पढ़ सकता है, जब तक आप बैकअप के लिए पासवर्ड न लगाएँ। अगर कोई दूसरा ऐप फ़ोल्डर को क्लाउड में कॉपी करता है, तो वहाँ उसी ऐप के नियम लागू होते हैं।</string>
+</resources>

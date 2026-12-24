@@ -318,11 +318,9 @@
 
     <!-- Restoring a backup -->
     <string name="restore_progress">جارٍ استعادة بياناتك…</string>
-    <string name="restore_done">استُعيدت النسخة الاحتياطية</string>
     <string name="restore_failed">تعذّرت استعادة النسخة الاحتياطية. لم تتغيّر بياناتك على هذا الجهاز.</string>
     <string name="restore_confirm">استعادة</string>
     <string name="restore_confirm_title">استعادة هذه النسخة الاحتياطية؟</string>
-    <string name="restore_confirm_message">ستحل النسخة الاحتياطية بتاريخ %1$s محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %2$d أيام.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
@@ -357,14 +355,11 @@
     <string name="settings_version">الإصدار %1$s (%2$d)</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">تُحفظ النسخ الاحتياطية في مجلد خاص بالتطبيق على Google Drive الخاص بك. يُحتفظ بأحدث النسخ من هذا الجهاز، وعددها %1$d.</string>
     <string name="backup_now">نسخ احتياطي الآن</string>
     <string name="backup_progress">جارٍ إنشاء النسخة الاحتياطية…</string>
     <string name="backup_created">أُنشئت النسخة الاحتياطية</string>
     <string name="backup_failed">تعذّر إنشاء النسخة الاحتياطية.</string>
-    <string name="backup_list_title">نسخك الاحتياطية</string>
     <string name="cd_backup_restore">استعادة النسخة الاحتياطية بتاريخ %1$s</string>
-    <string name="backup_list_empty">لا توجد نسخ احتياطية بعد.</string>
     <string name="backup_list_failed">تعذّر تحميل نسخك الاحتياطية.</string>
     <string name="cd_backup_delete">حذف النسخة الاحتياطية بتاريخ %1$s</string>
     <string name="backup_delete_title">حذف هذه النسخة الاحتياطية؟</string>
@@ -389,8 +384,8 @@
     <string name="backup_file_saved">حُفظ ملف النسخة الاحتياطية</string>
     <string name="backup_file_save_failed">تعذّر حفظ ملف النسخة الاحتياطية.</string>
     <string name="backup_file_read_failed">تعذّرت قراءة هذا الملف.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">تاريخ الملف: %1$s. المحافظ: %2$d. المعاملات: %3$d. سيحل محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">تاريخ النسخة الاحتياطية: %1$s. المحافظ: %2$d. المعاملات: %3$d. ستحل محل محافظك وأهداف ادخارك ومعاملاتك وديونك وميزانياتك ومعاملاتك المتكررة وفئاتك على هذا الجهاز. يمكنك التراجع عن ذلك خلال %4$d أيام.</string>
     <string name="restore_undo_title">التراجع عن آخر استعادة؟</string>
     <string name="restore_undo_message">في %1$s حلّت نسخة مستعادة محل البيانات على هذا الجهاز. يُحتفظ بالبيانات السابقة لمدة %2$d أيام.</string>
     <string name="restore_undo_action">التراجع عن الاستعادة</string>
@@ -597,13 +592,13 @@
     <string name="privacy_device_title">على جهازك</string>
     <string name="privacy_device_text">تُحفظ محافظك وأهداف ادخارك ومعاملاتك وميزانياتك وفئاتك وديونك، مع الأسماء التي تكتبها لها، على هذا الجهاز في قاعدة بيانات مشفّرة. وتعرض أداة الشاشة الرئيسية إجمالي رصيدك ما لم يكن قفل التطبيق مفعّلًا. لا توجد حسابات في التطبيق، ولا يسألك أبدًا عن اسمك.</string>
     <string name="privacy_drive_title">النسخ الاحتياطية على Google Drive</string>
-    <string name="privacy_drive_text">فقط إذا ربطت Google Drive: تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. تحتوي النسخة على كل ما أدخلته. تحفظها Google مع حسابك. ولا يشفّرها التطبيق، لذا يمكن لكل من يستطيع استخدام حسابك على Google قراءتها. لا يرى التطبيق ملفاتك الأخرى هناك. ويتذكر على هذا الجهاز عنوان الحساب المرتبط، لكن ليس اسمك ولا صورتك. إذا ألغيت الربط، ينسى العنوان. وتبقى النسخ على Google Drive الخاص بك، ويبقى إذن التطبيق أيضًا. يمكنك سحبه من myaccount.google.com/permissions، وعندها قد تحذف Google النسخ.</string>
+    <string name="privacy_drive_text">فقط إذا ربطت Google Drive: تُحفظ النسخ الاحتياطية في مجلد مخفي خاص بالتطبيق على Google Drive الخاص بك، عندما تنشئ نسخة أو إذا شغّلت النسخ التلقائي. تحتوي النسخة على كل ما أدخلته، بما في ذلك الصور. تحفظها Google مع حسابك. إذا وضعت كلمة مرور للنسخ الاحتياطية، يشفّرها التطبيق أولًا ولا يستطيع أحد قراءتها من دونها، ولا حتى Google. وإلا فيمكن لكل من يستطيع استخدام حسابك على Google قراءتها. لا يرى التطبيق ملفاتك الأخرى هناك. ويتذكر على هذا الجهاز عنوان الحساب المرتبط، لكن ليس اسمك ولا صورتك. إذا ألغيت الربط، ينسى العنوان. وتبقى النسخ على Google Drive الخاص بك، ويبقى إذن التطبيق أيضًا. يمكنك سحبه من myaccount.google.com/permissions، وعندها قد تحذف Google النسخ.</string>
     <string name="privacy_files_title">ملفات التصدير والنسخ الاحتياطي</string>
-    <string name="privacy_files_text">لا يذهب الملف الذي تصدّره أو ملف النسخة الاحتياطية إلا إلى حيث ترسله أو تحفظه. هذه الملفات غير مشفّرة، فاحفظها في مكان آمن.</string>
+    <string name="privacy_files_text">لا يذهب الملف الذي تصدّره أو ملف النسخة الاحتياطية إلا إلى حيث ترسله أو تحفظه. الملف الذي تصدّره لا يُشفّر أبدًا، أما ملف النسخة الاحتياطية فيُشفّر فقط إذا وضعت كلمة مرور للنسخ، والتطبيق نفسه لا يحتفظ بها. حافظ على هذه الملفات جيدًا.</string>
     <string name="privacy_rates_title">أسعار الصرف</string>
     <string name="privacy_rates_text">إذا حدّثت أسعار الصرف من الإنترنت، يطلب التطبيق من open.er-api.com، وهي خدمة من exchangerate-api.com، قائمتها العامة للأسعار. الطلب نفسه للجميع ولا يحتوي على أي شيء عنك أو عن عملاتك. وكأي موقع، تستطيع الخدمة رؤية عنوانك على الإنترنت.</string>
     <string name="privacy_nothing_title">لا شيء آخر</string>
     <string name="privacy_nothing_text">لا إعلانات ولا تتبّع ولا تقارير أعطال تلقائية. لا تُباع بياناتك ولا تُشارَك.</string>
     <string name="privacy_delete_title">حذف بياناتك</string>
-    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. ولا تبقى إلا إعدادات المظهر واللغة وقفل التطبيق. وإن اخترت ذلك، يحذف أيضًا نسخك الاحتياطية على Google Drive ويعيد إذن التطبيق. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive والملفات التي حفظتها فلا تُحذف.</string>
+    <string name="privacy_delete_text">«حذف كل بياناتي» في الإعدادات يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. ولا تبقى إلا إعدادات المظهر واللغة وقفل التطبيق. وإن اخترت ذلك، يحذف أيضًا نسخك الاحتياطية على Google Drive ويعيد إذن التطبيق. إلغاء تثبيت التطبيق يزيل كل ما يحتفظ به التطبيق على هذا الجهاز. أما النسخ الاحتياطية على Google Drive أو في مجلد والملفات التي حفظتها فلا تُحذف.</string>
 </resources>

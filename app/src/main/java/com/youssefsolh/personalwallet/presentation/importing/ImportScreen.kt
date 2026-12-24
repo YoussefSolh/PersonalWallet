@@ -78,7 +78,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** What the import screens can ask for. */
 class ImportActions(
@@ -125,10 +125,7 @@ fun ImportScreen(onNavigateBack: () -> Unit, viewModel: ImportViewModel = hiltVi
     ImportContent(
         state = state,
         actions = ImportActions(
-            onChooseFile = {
-                AppLock.expectReturn()
-                pickFile.launch(arrayOf("*/*"))
-            },
+            onChooseFile = { if (!leaving { pickFile.launch(arrayOf("*/*")) }) viewModel.onNoPicker() },
             onUndoImport = viewModel::undoLastImport,
             onStop = viewModel::stop,
             onChooseColumn = viewModel::chooseColumn,

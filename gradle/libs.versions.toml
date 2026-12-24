@@ -30,6 +30,9 @@ serialization = "1.13.0"
 # Others
 hilt = "2.61"
 sqlcipher = "4.22.0"
+# The one that "security" brings along and that wrote the database key of earlier app versions
+#noinspection GradleDependency
+tink = "1.8.0"
 
 # Permission for the app's folder in Google Drive
 playServicesAuth = "22.0.0"
@@ -89,6 +92,7 @@ androidx-work-runtime = { group = "androidx.work", name = "work-runtime", versio
 # Security
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 androidx-security = { group = "androidx.security", name = "security-crypto", version.ref = "security" }
+tink-android = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink" }
 
 # Coroutines and serialization
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

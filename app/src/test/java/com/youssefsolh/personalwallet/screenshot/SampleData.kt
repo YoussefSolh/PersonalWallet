@@ -1,14 +1,11 @@
 package com.youssefsolh.personalwallet.screenshot
 
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
-import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
-import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -20,12 +17,10 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
@@ -344,24 +339,6 @@ object SampleData {
         defaultCurrency = "USD",
         versionName = "1.0",
         versionCode = 1
-    )
-
-    val backupNotConnected = BackupUiState()
-
-    val backupNotConnectedAnyMore = BackupUiState(
-        autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY, lastFailed = true),
-        otherAccounts = listOf(OtherAccount("someone-else", walletCount = 3, lastChange = NOW - 400 * DAY))
-    )
-
-    val backup = BackupUiState(
-        driveAccount = "alex@example.com",
-        lastBackup = NOW,
-        undoableRestore = NOW - DAY,
-        autoBackup = AutoBackupSettings(AutoBackupInterval.WEEKLY),
-        backups = listOf(
-            DriveBackupInfo(id = "b2", name = "b2.json", timestamp = NOW, size = 48_000),
-            DriveBackupInfo(id = "b1", name = "b1.json", timestamp = NOW - 7 * DAY, size = 45_000)
-        )
     )
 
     private fun personDebt(

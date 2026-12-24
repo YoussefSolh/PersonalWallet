@@ -6,8 +6,6 @@
     <string name="drive_connecting">Подключение…</string>
     <string name="drive_connected">Google Диск подключён</string>
     <string name="drive_connect_failed">Не удалось подключить Google Диск.</string>
-    <!-- The address of the connected Google account -->
-    <string name="drive_account">Подключённый аккаунт: %1$s</string>
     <string name="drive_permission_message">У приложения больше нет доступа к вашему Google Диску. Разрешите доступ снова, чтобы продолжить.</string>
     <string name="drive_auto_stopped">Автоматическое копирование остановилось, потому что Google Диск больше не подключён. Подключите его снова, и оно продолжится.</string>
     <string name="drive_disconnect">Отключить</string>
