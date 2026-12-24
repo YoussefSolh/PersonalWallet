@@ -164,6 +164,7 @@ val prepareRobolectric = tasks.register<Copy>("prepareRobolectric") {
 
 tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectric)
+    jvmArgs("-Duser.timezone=Pacific/Kiritimati", "-Duser.language=ar", "-Duser.country=EG")
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
     // Says in the log why a test has failed, for when the report can't be opened
