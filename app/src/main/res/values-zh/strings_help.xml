@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">帮助</string>
+    <string name="help_hint">常见问题解答</string>
+    <string name="whats_new_title">新功能</string>
+    <string name="whats_new_hint">每个版本的变化</string>
+    <string name="contact_title">联系我们</string>
+    <string name="contact_hint">通过电子邮件提问或反馈问题</string>
+    <string name="open_source_title">开源许可</string>
+    <string name="open_source_hint">此应用包含的软件</string>
+
+    <string name="help_backup_question">怎样确保数据安全？</string>
+    <string name="help_backup_answer">你的数据只保存在此设备上，所以请创建备份。在“%1$s”的“%2$s”中，可以把备份保存到文件夹、文件或你自己的 Google 云端硬盘。在那里开启后，应用也会自动备份。如果设备丢失，只存放在此设备上的备份就没有用了，所以请在别处也保存一份。</string>
+    <string name="help_phone_question">怎样换到新手机？</string>
+    <string name="help_phone_answer">Android 不会把此应用的数据转移到新手机，所以请使用备份。在旧手机上打开“%1$s”中的“%2$s”，把备份保存到文件或你的 Google 云端硬盘。在新手机上安装应用，然后恢复该备份。删除旧手机上的任何内容之前，请先核对两部手机上的余额。</string>
+    <string name="help_lock_question">应用锁能做什么，不能做什么？</string>
+    <string name="help_lock_answer">开启“%1$s”后，打开应用时需要验证指纹、面孔或设备 PIN 码，主屏幕小部件也不显示金额。当别人拿着你已解锁的设备时，它能起到保护作用。它防不住知道你 PIN 码的人，也不保护备份和导出的文件。</string>
+    <string name="help_currency_question">怎样添加或更换货币，汇率从哪里来？</string>
+    <string name="help_currency_answer">打开“%1$s”中的“%2$s”，可以添加货币，或选择用来显示总额的货币。汇率由你自己填写；开启后，应用也可以每天从 exchangerate-api.com 获取。你自己填写的汇率不会被更改。已有交易的钱包会保留原来的货币。</string>
+    <string name="help_transfer_question">转账和债务是怎么回事？</string>
+    <string name="help_transfer_answer">转账是在你自己的两个钱包之间移动资金，所以既不算收入，也不算支出。如果两个钱包的货币不同，可以填写实际到账的金额。债务是你借给别人或向别人借的钱。你记录每一笔还款，应用会显示还剩多少。</string>
+    <string name="help_export_question">怎样把所有数据从应用中导出？</string>
+    <string name="help_export_answer">钱包菜单中的“%1$s”会生成一个可以用电子表格软件打开的文件。备份文件则一次包含所有内容，包括预算、债务和分类。能打开这些文件的人就能看到内容，所以请妥善保管。</string>
+    <string name="help_delete_question">怎样删除所有内容？</string>
+    <string name="help_delete_answer">在“%1$s”中选择“%2$s”，然后输入应用要求的文字。这会删除此设备上的所有内容；如果你愿意，也会删除你的 Google 云端硬盘备份。卸载应用同样会删除此设备上的所有内容，但不会删除你保存在别处的备份和文件。已删除的数据只能通过备份找回。</string>
+    <string name="help_where_question">我的数据在哪里，谁能看到？</string>
+    <string name="help_where_answer">你的数据保存在此设备上的加密数据库中，其他应用无法打开。没有账号，也没有服务器，应用的制作者看不到你的数据。只有你设置的备份，以及你自己发送的文件和报告，才会离开此设备。</string>
+    <string name="help_more_title">没有找到你的问题？</string>
+    <string name="help_website">在网站上查看更多帮助</string>
+
+    <string name="contact_subject">关于%1$s的问题</string>
+    <string name="contact_versions">应用版本：%1$s\nAndroid 版本：%2$s</string>
+    <string name="contact_no_mail_title">未找到电子邮件应用</string>
+    <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
+
+    <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>帮助：在“设置”中查看常见问题解答。</item>
+        <item>如果应用意外关闭，你可以发送报告。发送前你会先看到全部内容，应用不会自动发送任何信息。</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>支持任意货币的钱包，并用你的货币显示总额。</item>
+        <item>收入、支出和转账，支持分类、搜索和筛选。</item>
+        <item>预算、定期交易和报表。</item>
+        <item>与他人的债务，可以分次还款。</item>
+        <item>备份到文件或你自己的 Google 云端硬盘。</item>
+        <item>应用锁、主屏幕小部件和十种语言。</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">应用已更新</string>
+    <string name="whats_new_notice_text">看看此版本有哪些新内容。</string>
+    <string name="whats_new_notice_action">查看</string>
+
+    <string name="open_source_app_text">此应用是自由软件。你可以根据 GNU 通用公共许可证（GNU General Public License）第 3 版使用、研究、分享和修改它。不提供任何担保。</string>
+    <string name="open_source_read_license">阅读许可证</string>
+    <string name="open_source_code">源代码</string>
+    <string name="open_source_others">其他作者的软件</string>
+    <string name="open_source_others_text">此应用包含以下软件。点按任意一项可阅读其许可证。</string>
+    <string name="open_source_inside">%1$s 的一部分</string>
+
+    <string name="privacy_full_policy">阅读完整的隐私政策</string>
+</resources>

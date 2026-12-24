@@ -28,6 +28,9 @@ androidComponents {
     }
 }
 
+// Where users reach the maker of the app. Empty in gradle.properties until it is known
+fun contactValue(name: String): String = "\"" + providers.gradleProperty("app.$name").getOrElse("").trim() + "\""
+
 android {
     namespace = "com.youssefsolh.personalwallet"
     compileSdk = 36
@@ -43,6 +46,10 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        buildConfigField("String", "SUPPORT_EMAIL", contactValue("supportEmail"))
+        buildConfigField("String", "WEBSITE", contactValue("website"))
+        buildConfigField("String", "SOURCE_URL", contactValue("sourceUrl"))
 
         ndk {
             // Support 16KB page sizes for Android 15+

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">সহায়তা</string>
+    <string name="help_hint">সাধারণ প্রশ্নের উত্তর</string>
+    <string name="whats_new_title">নতুন কী আছে</string>
+    <string name="whats_new_hint">প্রতিটি ভার্সনে কী বদলেছে</string>
+    <string name="contact_title">যোগাযোগ</string>
+    <string name="contact_hint">ইমেলে প্রশ্ন করুন বা সমস্যা জানান</string>
+    <string name="open_source_title">ওপেন সোর্স লাইসেন্স</string>
+    <string name="open_source_hint">এই অ্যাপে থাকা সফটওয়্যার</string>
+
+    <string name="help_backup_question">আমার ডেটা কীভাবে নিরাপদ রাখব?</string>
+    <string name="help_backup_answer">আপনার ডেটা শুধু এই ডিভাইসে আছে, তাই ব্যাকআপ নিন। %1$s-এর “%2$s” থেকে কোনো ফোল্ডারে, ফাইলে বা আপনার নিজের Google Drive-এ ব্যাকআপ রাখতে পারেন। সেখানে চালু করে দিলে অ্যাপটি নিজে থেকেও ব্যাকআপ নেয়। ডিভাইস হারিয়ে গেলে এই ডিভাইসেই রাখা ব্যাকআপ কাজে আসে না, তাই অন্য কোথাও একটি রাখুন।</string>
+    <string name="help_phone_question">নতুন ফোনে কীভাবে যাব?</string>
+    <string name="help_phone_answer">Android এই অ্যাপের ডেটা নতুন ফোনে নিয়ে যায় না, তাই ব্যাকআপ ব্যবহার করুন। পুরোনো ফোনে %1$s-এর “%2$s” খুলে একটি ফাইলে বা আপনার Google Drive-এ ব্যাকআপ রাখুন। নতুন ফোনে অ্যাপটি ইনস্টল করে সেখানে ব্যাকআপটি পুনরুদ্ধার করুন। পুরোনো ফোনে কিছু মোছার আগে দুই ফোনের ব্যালেন্স মিলিয়ে দেখুন।</string>
+    <string name="help_lock_question">অ্যাপ লক কী করে, আর কী করে না?</string>
+    <string name="help_lock_answer">“%1$s” চালু থাকলে অ্যাপ খোলার সময় আপনার ফিঙ্গারপ্রিন্ট, মুখ বা ডিভাইসের PIN চাওয়া হয়, আর হোম স্ক্রিনের উইজেটে কোনো পরিমাণ দেখা যায় না। আপনার আনলক করা ডিভাইস অন্য কারও হাতে থাকলে এটি কাজে লাগে। যিনি আপনার PIN জানেন তাঁকে এটি আটকায় না, আর ব্যাকআপ বা এক্সপোর্ট করা ফাইলও সুরক্ষিত রাখে না।</string>
+    <string name="help_currency_question">কীভাবে মুদ্রা যোগ বা বদল করব, আর বিনিময় হার কোথা থেকে আসে?</string>
+    <string name="help_currency_answer">মুদ্রা যোগ করতে বা মোট হিসাবের মুদ্রা বেছে নিতে %1$s-এর “%2$s” খুলুন। বিনিময় হার আপনি নিজে লিখতে পারেন, অথবা চালু করে দিলে অ্যাপটি প্রতিদিন exchangerate-api.com থেকে তা নিয়ে আসে। আপনার নিজের দেওয়া হার কখনও বদলানো হয় না। যে ওয়ালেটে লেনদেন আছে তার মুদ্রা একই থাকে।</string>
+    <string name="help_transfer_question">ট্রান্সফার ও ধার কীভাবে কাজ করে?</string>
+    <string name="help_transfer_answer">ট্রান্সফার আপনার নিজের দুটি ওয়ালেটের মধ্যে টাকা সরায়, তাই এটি আয় বা খরচ হিসেবে ধরা হয় না। ওয়ালেট দুটির মুদ্রা আলাদা হলে আসলে যে পরিমাণ জমা হয়েছে তা লিখতে পারেন। ধার হলো সেই টাকা, যা আপনি কাউকে দিয়েছেন বা কারও কাছ থেকে নিয়েছেন। প্রতিটি পরিশোধ রেকর্ড করলে অ্যাপটি দেখায় আর কত বাকি আছে।</string>
+    <string name="help_export_question">অ্যাপ থেকে সবকিছু কীভাবে বের করে নেব?</string>
+    <string name="help_export_answer">ওয়ালেটের মেনুর “%1$s” এমন একটি ফাইল তৈরি করে, যা স্প্রেডশিটে খোলা যায়। ব্যাকআপ ফাইলে একসঙ্গে সবকিছু থাকে, বাজেট, ধার-দেনা ও ক্যাটাগরিসহ। যিনি এসব ফাইল খুলতে পারেন তিনি তা পড়তেও পারেন, তাই নিরাপদ জায়গায় রাখুন।</string>
+    <string name="help_delete_question">সবকিছু কীভাবে মুছব?</string>
+    <string name="help_delete_answer">%1$s-এ “%2$s” বেছে নিন এবং অ্যাপ যে শব্দটি চায় তা লিখুন। এতে এই ডিভাইস থেকে সবকিছু মুছে যায়, আর আপনি চাইলে Google Drive থেকে আপনার ব্যাকআপও। অ্যাপ আনইনস্টল করলেও এই ডিভাইস থেকে সবকিছু মুছে যায়, তবে অন্য কোথাও সেভ করা ব্যাকআপ ও ফাইল থেকে যায়। মুছে ফেলা ডেটা শুধু ব্যাকআপ থেকেই ফিরে পাওয়া যায়।</string>
+    <string name="help_where_question">আমার ডেটা কোথায় আছে, আর কে তা দেখতে পারেন?</string>
+    <string name="help_where_answer">আপনার ডেটা এই ডিভাইসে একটি এনক্রিপ্ট করা ডেটাবেসে আছে, যা অন্য অ্যাপ খুলতে পারে না। কোনো অ্যাকাউন্ট বা সার্ভার নেই, আর অ্যাপটির নির্মাতা আপনার ডেটা দেখতে পারেন না। শুধু আপনার সেট করা ব্যাকআপ এবং আপনার নিজের পাঠানো ফাইল ও রিপোর্টের সঙ্গেই ডেটা এই ডিভাইসের বাইরে যায়।</string>
+    <string name="help_more_title">আপনার প্রশ্ন এখানে নেই?</string>
+    <string name="help_website">ওয়েবসাইটে আরও সহায়তা</string>
+
+    <string name="contact_subject">%1$s সম্পর্কে প্রশ্ন</string>
+    <string name="contact_versions">অ্যাপের ভার্সন: %1$s\nAndroid-এর ভার্সন: %2$s</string>
+    <string name="contact_no_mail_title">কোনো ইমেল অ্যাপ পাওয়া যায়নি</string>
+    <string name="contact_no_mail_message">অন্য কোনো ডিভাইস থেকে এই ঠিকানায় লিখতে পারেন:</string>
+
+    <string name="about_version">ভার্সন %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>সহায়তা: সেটিংসে সাধারণ প্রশ্নের উত্তর।</item>
+        <item>অ্যাপটি হঠাৎ বন্ধ হয়ে গেলে আপনি রিপোর্ট পাঠাতে পারেন। আগে আপনি তা পড়ে নেন, নিজে থেকে কিছুই পাঠানো হয় না।</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>যেকোনো মুদ্রার ওয়ালেট, আর আপনার মুদ্রায় একটি মোট হিসাব।</item>
+        <item>ক্যাটাগরি, খোঁজা ও ফিল্টারসহ আয়, খরচ ও ট্রান্সফার।</item>
+        <item>বাজেট, নিয়মিত লেনদেন ও রিপোর্ট।</item>
+        <item>অন্যদের সঙ্গে ধার-দেনা, কিস্তিতে পরিশোধসহ।</item>
+        <item>ফাইলে বা আপনার নিজের Google Drive-এ ব্যাকআপ।</item>
+        <item>অ্যাপ লক, হোম স্ক্রিনের উইজেট ও দশটি ভাষা।</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">অ্যাপটি আপডেট হয়েছে</string>
+    <string name="whats_new_notice_text">এই ভার্সনে নতুন কী আছে দেখে নিন।</string>
+    <string name="whats_new_notice_action">দেখুন</string>
+
+    <string name="open_source_app_text">এই অ্যাপটি মুক্ত সফটওয়্যার। GNU General Public License, ভার্সন 3-এর শর্তে আপনি এটি ব্যবহার করতে, খতিয়ে দেখতে, শেয়ার করতে ও বদলাতে পারেন। কোনো ওয়ারেন্টি নেই।</string>
+    <string name="open_source_read_license">লাইসেন্স পড়ুন</string>
+    <string name="open_source_code">সোর্স কোড</string>
+    <string name="open_source_others">অন্যদের তৈরি সফটওয়্যার</string>
+    <string name="open_source_others_text">অ্যাপটিতে নিচের সফটওয়্যারগুলো আছে। লাইসেন্স পড়তে যেকোনোটিতে ট্যাপ করুন।</string>
+    <string name="open_source_inside">%1$s-এর অংশ</string>
+
+    <string name="privacy_full_policy">সম্পূর্ণ গোপনীয়তা নীতি পড়ুন</string>
+</resources>

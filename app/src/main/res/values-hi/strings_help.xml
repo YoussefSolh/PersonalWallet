@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">सहायता</string>
+    <string name="help_hint">आम सवालों के जवाब</string>
+    <string name="whats_new_title">नया क्या है</string>
+    <string name="whats_new_hint">हर वर्शन में क्या बदला</string>
+    <string name="contact_title">संपर्क करें</string>
+    <string name="contact_hint">ईमेल से सवाल पूछें या समस्या बताएँ</string>
+    <string name="open_source_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="open_source_hint">इस ऐप में शामिल सॉफ़्टवेयर</string>
+
+    <string name="help_backup_question">मैं अपना डेटा सुरक्षित कैसे रखूँ?</string>
+    <string name="help_backup_answer">आपका डेटा सिर्फ़ इसी डिवाइस पर है, इसलिए बैकअप लें। %1$s में “%2$s” से आप बैकअप को किसी फ़ोल्डर में, फ़ाइल में या अपने Google Drive में सेव कर सकते हैं। वहाँ चालू करने पर ऐप अपने-आप भी बैकअप लेता है। डिवाइस खो जाने पर उसी पर रखा बैकअप काम नहीं आता, इसलिए एक बैकअप कहीं और भी रखें।</string>
+    <string name="help_phone_question">मैं नए फ़ोन पर कैसे जाऊँ?</string>
+    <string name="help_phone_answer">Android इस ऐप का डेटा नए फ़ोन पर नहीं ले जाता, इसलिए बैकअप का इस्तेमाल करें। पुराने फ़ोन पर %1$s में “%2$s” खोलें और बैकअप को किसी फ़ाइल में या अपने Google Drive में सेव करें। नए फ़ोन पर ऐप इंस्टॉल करें और वहाँ वह बैकअप रीस्टोर करें। पुराने फ़ोन से कुछ भी डिलीट करने से पहले दोनों फ़ोन पर बैलेंस मिला लें।</string>
+    <string name="help_lock_question">ऐप लॉक क्या करता है और क्या नहीं?</string>
+    <string name="help_lock_answer">“%1$s” चालू होने पर ऐप खोलते समय आपका फ़िंगरप्रिंट, चेहरा या डिवाइस का PIN माँगता है, और होम स्क्रीन का विजेट कोई रकम नहीं दिखाता। यह तब काम आता है, जब आपका अनलॉक किया हुआ डिवाइस किसी और के हाथ में हो। जो आपका PIN जानता है, उससे यह नहीं बचाता, और यह बैकअप या एक्सपोर्ट की गई फ़ाइलों की सुरक्षा भी नहीं करता।</string>
+    <string name="help_currency_question">करेंसी कैसे जोड़ूँ या बदलूँ, और रेट कहाँ से आते हैं?</string>
+    <string name="help_currency_answer">करेंसी जोड़ने या कुल रकम की करेंसी चुनने के लिए %1$s में “%2$s” खोलें। एक्सचेंज रेट आप खुद लिखते हैं, या चालू करने पर ऐप उन्हें हर दिन exchangerate-api.com से लेता है। आपके खुद लिखे गए रेट कभी नहीं बदले जाते। जिस वॉलेट में पहले से लेन-देन हैं, उसकी करेंसी वही रहती है।</string>
+    <string name="help_transfer_question">ट्रांसफ़र और उधार कैसे काम करते हैं?</string>
+    <string name="help_transfer_answer">ट्रांसफ़र में पैसे आपके अपने दो वॉलेट के बीच जाते हैं, इसलिए वह न आय में गिना जाता है, न खर्च में। अगर दोनों वॉलेट की करेंसी अलग है, तो आप वह रकम लिख सकते हैं जो सच में पहुँची। उधार वह पैसा है जो आपने किसी को दिया या किसी से लिया। आप हर भुगतान दर्ज करते हैं और ऐप दिखाता है कि कितना बाकी है।</string>
+    <string name="help_export_question">मैं ऐप से अपना सारा डेटा कैसे निकालूँ?</string>
+    <string name="help_export_answer">वॉलेट के मेन्यू में “%1$s” से ऐसी फ़ाइल बनती है, जिसे स्प्रेडशीट में खोला जा सकता है। बैकअप फ़ाइल में सब कुछ एक साथ होता है, बजट, उधार और कैटेगरी भी। जो इन फ़ाइलों को खोल सकता है, वह इन्हें पढ़ भी सकता है, इसलिए इन्हें सुरक्षित जगह पर रखें।</string>
+    <string name="help_delete_question">मैं सब कुछ कैसे डिलीट करूँ?</string>
+    <string name="help_delete_answer">%1$s में “%2$s” चुनें और ऐप जो शब्द माँगे, उसे लिखें। इससे इस डिवाइस से सब कुछ हट जाता है और आप चाहें तो Google Drive से आपके बैकअप भी। ऐप अनइंस्टॉल करने से भी इस डिवाइस से सब कुछ हट जाता है, लेकिन कहीं और सेव किए गए बैकअप और फ़ाइलें नहीं हटतीं। डिलीट किया गया डेटा सिर्फ़ बैकअप से वापस आ सकता है।</string>
+    <string name="help_where_question">मेरा डेटा कहाँ है और उसे कौन देख सकता है?</string>
+    <string name="help_where_answer">आपका डेटा इसी डिवाइस पर एक एन्क्रिप्ट किए गए डेटाबेस में है, जिसे दूसरे ऐप नहीं खोल सकते। न कोई खाता है, न कोई सर्वर, और ऐप बनाने वाला आपका डेटा नहीं देख सकता। डेटा इस डिवाइस से बाहर सिर्फ़ उन बैकअप के साथ जाता है जो आप सेट करते हैं, और उन फ़ाइलों और रिपोर्ट के साथ जो आप खुद भेजते हैं।</string>
+    <string name="help_more_title">आपका सवाल यहाँ नहीं है?</string>
+    <string name="help_website">वेबसाइट पर और सहायता</string>
+
+    <string name="contact_subject">%1$s के बारे में सवाल</string>
+    <string name="contact_versions">ऐप का वर्शन: %1$s\nAndroid का वर्शन: %2$s</string>
+    <string name="contact_no_mail_title">कोई ईमेल ऐप नहीं मिला</string>
+    <string name="contact_no_mail_message">आप किसी दूसरे डिवाइस से इस पते पर लिख सकते हैं:</string>
+
+    <string name="about_version">वर्शन %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>सहायता: सेटिंग में आम सवालों के जवाब।</item>
+        <item>अगर ऐप अचानक बंद हो जाए, तो आप रिपोर्ट भेज सकते हैं। पहले आप उसे पढ़ते हैं, और कुछ भी अपने-आप नहीं भेजा जाता।</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>किसी भी करेंसी के वॉलेट, और आपकी करेंसी में एक कुल रकम।</item>
+        <item>कैटेगरी, खोज और फ़िल्टर के साथ आय, खर्च और ट्रांसफ़र।</item>
+        <item>बजट, नियमित लेन-देन और रिपोर्ट।</item>
+        <item>दूसरे लोगों के साथ उधार, किस्तों में भुगतान के साथ।</item>
+        <item>फ़ाइल में या आपके अपने Google Drive में बैकअप।</item>
+        <item>ऐप लॉक, होम स्क्रीन का विजेट और दस भाषाएँ।</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">ऐप अपडेट हो गया है</string>
+    <string name="whats_new_notice_text">देखें कि इस वर्शन में नया क्या है।</string>
+    <string name="whats_new_notice_action">देखें</string>
+
+    <string name="open_source_app_text">यह ऐप मुक्त सॉफ़्टवेयर है। आप इसे GNU General Public License, वर्शन 3 के तहत इस्तेमाल कर सकते हैं, समझ सकते हैं, शेयर कर सकते हैं और बदल सकते हैं। इसकी कोई वारंटी नहीं है।</string>
+    <string name="open_source_read_license">लाइसेंस पढ़ें</string>
+    <string name="open_source_code">सोर्स कोड</string>
+    <string name="open_source_others">दूसरों के सॉफ़्टवेयर</string>
+    <string name="open_source_others_text">ऐप में नीचे दिए गए सॉफ़्टवेयर शामिल हैं। लाइसेंस पढ़ने के लिए किसी पर टैप करें।</string>
+    <string name="open_source_inside">%1$s का हिस्सा</string>
+
+    <string name="privacy_full_policy">पूरी प्राइवेसी पॉलिसी पढ़ें</string>
+</resources>

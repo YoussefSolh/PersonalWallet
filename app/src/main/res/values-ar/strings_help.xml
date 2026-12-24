@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">المساعدة</string>
+    <string name="help_hint">إجابات عن الأسئلة الشائعة</string>
+    <string name="whats_new_title">ما الجديد</string>
+    <string name="whats_new_hint">ما الذي تغيّر في كل إصدار</string>
+    <string name="contact_title">تواصل معنا</string>
+    <string name="contact_hint">اطرح سؤالًا أو أبلغ عن مشكلة بالبريد الإلكتروني</string>
+    <string name="open_source_title">تراخيص البرامج مفتوحة المصدر</string>
+    <string name="open_source_hint">البرامج التي يتضمّنها هذا التطبيق</string>
+
+    <string name="help_backup_question">كيف أحافظ على بياناتي؟</string>
+    <string name="help_backup_answer">بياناتك موجودة على هذا الجهاز فقط، لذلك أنشئ نسخًا احتياطية. من «%2$s» في %1$s يمكنك حفظ نسخة في مجلد أو في ملف أو على Google Drive الخاص بك. وينشئ التطبيق النسخ بنفسه أيضًا بعد أن تشغّل ذلك هناك. النسخة الموجودة على هذا الجهاز نفسه لا تفيد إذا فُقد الجهاز، فاحتفظ بواحدة في مكان آخر أيضًا.</string>
+    <string name="help_phone_question">كيف أنتقل إلى هاتف جديد؟</string>
+    <string name="help_phone_answer">لا ينقل Android بيانات هذا التطبيق معه، لذلك استخدم نسخة احتياطية. على الهاتف القديم افتح «%2$s» في %1$s واحفظ نسخة في ملف أو على Google Drive الخاص بك. ثبّت التطبيق على الهاتف الجديد واستعد النسخة هناك. قارن الأرصدة على الهاتفين قبل أن تحذف أي شيء من الهاتف القديم.</string>
+    <string name="help_lock_question">ماذا يفعل قفل التطبيق، وماذا لا يفعل؟</string>
+    <string name="help_lock_answer">عندما يكون «%1$s» مفعّلًا، يطلب التطبيق بصمتك أو وجهك أو رمز PIN للجهاز عند فتحه، ولا تعرض أداة الشاشة الرئيسية أي مبلغ. يفيد ذلك عندما يمسك شخص آخر جهازك وهو مفتوح. لكنه لا يفيد مع من يعرف رمز PIN الخاص بك، ولا يحمي النسخ الاحتياطية ولا الملفات المصدّرة.</string>
+    <string name="help_currency_question">كيف أضيف عملة أو أغيّرها، ومن أين تأتي أسعار الصرف؟</string>
+    <string name="help_currency_answer">افتح «%2$s» في %1$s لتضيف عملة أو تختار العملة التي تُعرض بها الإجماليات. تُدخل أسعار الصرف بنفسك، أو يجلبها التطبيق كل يوم من exchangerate-api.com بعد أن تشغّل ذلك. الأسعار التي أدخلتها بنفسك لا تتغيّر أبدًا. والمحفظة التي تحتوي على معاملات تحتفظ بعملتها.</string>
+    <string name="help_transfer_question">كيف تعمل التحويلات والديون؟</string>
+    <string name="help_transfer_answer">ينقل التحويل المال بين محفظتين من محافظك، فلا يُحسب دخلًا ولا مصروفًا. إذا اختلفت عملتا المحفظتين، يمكنك إدخال المبلغ الذي وصل فعلًا. أما الدين فهو مال أقرضته لشخص أو اقترضته منه. تسجّل كل دفعة، ويعرض التطبيق كم بقي من الدين.</string>
+    <string name="help_export_question">كيف أُخرج كل بياناتي من التطبيق؟</string>
+    <string name="help_export_answer">ينشئ «%1$s» في قائمة المحفظة ملفًا يمكنك فتحه في برنامج جداول. أما ملف النسخة الاحتياطية فيضم كل شيء دفعة واحدة، بما في ذلك الميزانيات والديون والفئات. كل من يستطيع فتح هذه الملفات يمكنه قراءتها، فاحفظها في مكان آمن.</string>
+    <string name="help_delete_question">كيف أحذف كل شيء؟</string>
+    <string name="help_delete_answer">اختر «%2$s» في %1$s واكتب الكلمة التي يطلبها التطبيق. يزيل ذلك كل شيء من هذا الجهاز، ونسخك الاحتياطية من Google Drive إن أردت. إلغاء تثبيت التطبيق يزيل أيضًا كل شيء من هذا الجهاز، لكنه لا يحذف النسخ والملفات التي حفظتها في مكان آخر. لا يمكن استرجاع البيانات المحذوفة إلا من نسخة احتياطية.</string>
+    <string name="help_where_question">أين بياناتي، ومن يستطيع رؤيتها؟</string>
+    <string name="help_where_answer">بياناتك على هذا الجهاز، في قاعدة بيانات مشفّرة لا تستطيع التطبيقات الأخرى فتحها. لا يوجد حساب ولا خادم، ولا يستطيع صانع التطبيق رؤية بياناتك. لا تغادر بياناتك هذا الجهاز إلا مع النسخ الاحتياطية التي تُعدّها ومع الملفات والتقارير التي ترسلها بنفسك.</string>
+    <string name="help_more_title">لم تجد سؤالك هنا؟</string>
+    <string name="help_website">مزيد من المساعدة على الموقع</string>
+
+    <string name="contact_subject">سؤال حول %1$s</string>
+    <string name="contact_versions">إصدار التطبيق: %1$s\nإصدار Android: %2$s</string>
+    <string name="contact_no_mail_title">لم يُعثر على تطبيق بريد إلكتروني</string>
+    <string name="contact_no_mail_message">يمكنك الكتابة إلى هذا العنوان من جهاز آخر:</string>
+
+    <string name="about_version">الإصدار %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>المساعدة: إجابات عن الأسئلة الشائعة، في الإعدادات.</item>
+        <item>إذا أُغلق التطبيق بشكل غير متوقع، يمكنك إرسال تقرير. تقرؤه أولًا، ولا يُرسل شيء من تلقاء نفسه.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>محافظ بأي عملة، مع إجمالي واحد بعملتك.</item>
+        <item>الدخل والمصروفات والتحويلات، مع الفئات والبحث والتصفية.</item>
+        <item>الميزانيات والمعاملات المتكررة والتقارير.</item>
+        <item>الديون مع أشخاص آخرين، مع السداد على دفعات.</item>
+        <item>نسخ احتياطية في ملف أو على Google Drive الخاص بك.</item>
+        <item>قفل التطبيق وأداة للشاشة الرئيسية وعشر لغات.</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">تم تحديث التطبيق</string>
+    <string name="whats_new_notice_text">اطّلع على الجديد في هذا الإصدار.</string>
+    <string name="whats_new_notice_action">عرض</string>
+
+    <string name="open_source_app_text">هذا التطبيق برنامج حر. يمكنك استخدامه ودراسته ومشاركته وتعديله بموجب رخصة جنو العمومية العامة (GNU General Public License)، الإصدار 3. ولا يوجد أي ضمان.</string>
+    <string name="open_source_read_license">قراءة الترخيص</string>
+    <string name="open_source_code">الكود المصدري</string>
+    <string name="open_source_others">برامج من آخرين</string>
+    <string name="open_source_others_text">يتضمّن التطبيق البرامج التالية. اضغط على أي منها لقراءة ترخيصه.</string>
+    <string name="open_source_inside">جزء من %1$s</string>
+
+    <string name="privacy_full_policy">قراءة سياسة الخصوصية الكاملة</string>
+</resources>
