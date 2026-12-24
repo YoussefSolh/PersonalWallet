@@ -48,7 +48,7 @@ data class Finances(
  * - What the budgets still have for these days, see [BudgetReserves].
  * - Not what should come in: that counts once it is there.
  *
- * Amounts in other currencies are converted at the rates of today.
+ * Amounts in other currencies are converted at the saved exchange rates.
  */
 class LeftCalculator(private val finances: Finances) {
 
