@@ -89,8 +89,8 @@ What the code relies on:
   `language_xx` and a line in `res/xml/locales_config.xml`.
 
 Every pull request is checked by [Android CI](.github/workflows/android-ci.yml): the commands above,
-the images, the schemas, and the shrunk release version in use on emulators with Android 7 and a
-newer version. [docs/RELEASING.md](docs/RELEASING.md) describes how a release is made.
+the images, the schemas, and the shrunk release version in use on emulators with Android 7, 14, 16
+and 17. [docs/RELEASING.md](docs/RELEASING.md) describes how a release is made.
 
 Found a security problem? Please report it privately: [SECURITY.md](SECURITY.md).
 
