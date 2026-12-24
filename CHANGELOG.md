@@ -5,6 +5,11 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
+  a backup to a file contains them.
+
 ### Changed
 
 - New versions are under the GNU General Public License, version 3, instead of the MIT license.
