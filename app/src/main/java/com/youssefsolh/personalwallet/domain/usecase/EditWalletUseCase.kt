@@ -47,6 +47,8 @@ class EditWalletUseCase @Inject constructor(
                 )
             }
 
+            if (stored.currency != currency) transactionRepository.partDeletedFrom(walletId)
+
             val start = balance?.takeIf { isUnused }
             walletRepository.updateWallet(
                 stored.copy(

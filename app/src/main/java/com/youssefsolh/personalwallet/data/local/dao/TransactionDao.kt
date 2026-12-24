@@ -81,6 +81,15 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE isDeleted = 1 AND updatedAt < :deletedBefore")
     suspend fun deleteForGood(deletedBefore: Long): Int
 
+    /** Only what is marked as deleted. */
+    @Query("""
+        UPDATE transactions SET
+            fromWalletId = CASE WHEN fromWalletId = :walletId THEN :newWalletId ELSE fromWalletId END,
+            toWalletId = CASE WHEN toWalletId = :walletId THEN :newWalletId ELSE toWalletId END
+        WHERE userId = :userId AND isDeleted = 1 AND (fromWalletId = :walletId OR toWalletId = :walletId)
+    """)
+    suspend fun moveDeleted(walletId: String, newWalletId: String, userId: String)
+
     @Query("DELETE FROM transactions WHERE userId = :userId AND isDeleted = 1 AND id IN (:ids)")
     suspend fun removeDeleted(ids: List<String>, userId: String)
 

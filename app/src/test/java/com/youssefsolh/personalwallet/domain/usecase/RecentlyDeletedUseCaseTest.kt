@@ -119,6 +119,28 @@ class RecentlyDeletedUseCaseTest {
     }
 
     @Test
+    fun `an amount does not come back in another currency`() = runBlocking {
+        room.addWallet("trip", "0.00", currency = "EUR")
+        room.addWallet("spare", "0.00")
+        add(expense("museum", "12.00", from = "trip"))
+        add(transfer("changed", "100.00", from = "bank", to = "trip"))
+        add(transfer("moved", "10.00", from = "bank", to = "spare"))
+        delete("museum", "changed", "moved")
+        assertThat(page().ids()).containsExactly("museum", "changed", "moved")
+
+        // Without a single transaction the wallet can get another currency
+        val edit = EditWalletUseCase(room.wallets, room.transactions, room.add, room.runner)
+        edit("trip", name = "Trip", balance = null, currency = "USD").getOrThrow()
+
+        assertThat(page().ids()).containsExactly("changed", "moved")
+        assertThat(page().lostIds).containsExactly("museum")
+        assertThat(putBack("museum", "changed", "moved")).isEqualTo(1)
+        // The transfer did leave the bank. Where it went is another wallet now
+        room.assertBalances("trip" to "0.00", "bank" to "890.00", "spare" to "10.00")
+        assertThat(room.stored("changed").toWalletId).isNotEqualTo("trip")
+    }
+
+    @Test
     fun `what belongs to a debt with a person is not put back by itself`() = runBlocking {
         add(expense("lent", "10.00").copy(categoryId = SystemCategories.DEBT_LENT))
         room.delete(room.stored("lent"), fromDebt = true).getOrThrow()
