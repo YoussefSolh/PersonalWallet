@@ -259,19 +259,17 @@ For Spain, add `es-ES` once somebody from Spain has read the text.
 
 ## 6. Check list for every later version
 
+[RELEASING.md](../RELEASING.md) has the steps of a release. This is what the forms add to them.
+
 **Before the upload**
 
 - [ ] What is new for the user's data? A new permission, a new library, a new address on the internet, a new kind of data,
       something new in the crash note? If yes: data safety, privacy policy with a new date, the privacy screen in the app.
 - [ ] Compare the permissions with the last version: `apkanalyzer manifest permissions app-release.apk`. Explain every new line.
 - [ ] Go through section 7.
-- [ ] Install the last public version, enter something, install the new one over it. The balances are the same.
-- [ ] A change of the database and a large new function never go out together. An older version cannot open a newer
-      database, so "going back" means publishing a repaired version with a higher number.
 - [ ] "What's new" in every language, at most
       [500 characters](https://support.google.com/googleplay/android-developer/answer/9859348), no advertising and no requests
       to the reader. New pictures if the screens changed. Then `python3 website/build.py --release`.
-- [ ] The version code is higher than before.
 - [ ] No [deadline](https://support.google.com/googleplay/android-developer/table/12921780) of Google's passes before the
       next version. Known today: 27 January 2027 contacts and foreground services, 1 February 2027
       [16 KB pages](https://developer.android.com/guide/practices/page-sizes) and trader status, 15 February 2027
@@ -280,26 +278,18 @@ For Spain, add `es-ES` once somebody from Spain has read the text.
 
 **In the Play Console**
 
-- [ ] First into the internal test, on your own phone.
 - [ ] The [automatic report](https://support.google.com/googleplay/android-developer/answer/9844487) shows no crash and
       nothing new under accessibility.
 - [ ] *App content > Needs attention* is empty. The table in section 4 still fits.
 - [ ] [*Managed publishing*](https://support.google.com/googleplay/android-developer/answer/9859751) is on. An approved version
       then waits until you have time to watch it go out.
-- [ ] Release to 5, 20, 50 and 100 percent over a week. The very first release
-      [cannot go out in steps](https://support.google.com/googleplay/android-developer/answer/6346149).
 
 **Afterwards**
 
 - [ ] Once a week: Android vitals, reviews, mailbox. Google's limits are
       [1.09% crashes and 0.47% freezes](https://developer.android.com/google/play/vitals).
-- [ ] More countries only after two quiet weeks, and a language only after
+- [ ] A language is only offered after
       [a native speaker has read it](closed-test.md#6-for-native-readers).
-- [ ] If data gets lost or amounts are wrong: [stop the version](https://support.google.com/googleplay/android-developer/answer/16285429), publish a repaired one,
-      [ask people to update](https://support.google.com/googleplay/android-developer/answer/13812041) from the Play Console, then answer them. The very first version
-      cannot be stopped.
-- [ ] Mark the version in Git and in the change log. Leave the installable file (APK) out of the public GitHub release: it is
-      signed with another key, so Google Play could not update it, and changing over would delete the user's data.
 
 ## 7. What the privacy policy promises
 

@@ -84,7 +84,10 @@ app/src/main/java/com/youssefsolh/personalwallet/
   di/            Hilt modules
 app/schemas/     the layout of each database version
 scripts/         checks that CI runs
-docs/            roadmap, decisions, privacy policy, how to release
+docs/            roadmap, decisions, privacy policy, how to release, what Google asks for
+design/          the icon, and the script that draws it
+store/           texts and pictures for the store
+website/         the pages for the people who use the app, and the script that builds them
 ```
 
 What the code relies on:
