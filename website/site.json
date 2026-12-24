@@ -1,0 +1,9 @@
+{
+  "name": "[App name]",
+  "developer": "[Developer name]",
+  "domain": "[domain].example",
+  "mail": "help@[domain].example",
+  "repository": "https://github.com/[owner]/[repository]",
+  "date": "[YYYY-MM-DD]",
+  "play": ""
+}

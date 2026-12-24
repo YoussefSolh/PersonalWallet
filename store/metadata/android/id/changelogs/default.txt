@@ -1,0 +1,1 @@
+Ini versi pertama. Isinya: dompet dalam semua mata uang, pencatatan pengeluaran yang cepat, anggaran, tagihan dengan pengingat, utang, target tabungan, laporan, foto struk, dan cadangan di tempat yang Anda pilih.
