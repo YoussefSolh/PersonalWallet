@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">应用无法在此文件夹中保存内容。请选择其他文件夹。</string>
     <string name="error_backup_differs">备份到达后与发送时不一致，因此不算数。请重试，或选择其他位置。</string>
     <string name="error_backup_not_kept">上一个备份未完整送达。请检查该文件夹所属的应用：是否已登录，是否有可用空间？</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">设备可能不允许应用在后台运行。你可以在设备设置的“应用”或“电池”中允许。</string>
+    <string name="error_backups_without_wifi">可能没有可用的 Wi-Fi。如果有，则设备可能不允许应用在后台运行。</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">文件夹“%1$s”中的备份会保留在那里。你可以自行删除。</string>

@@ -94,8 +94,20 @@ class BackupKeeper @Inject constructor(
     private suspend fun contentOf(backup: BackupData, isLocked: Boolean): String =
         withContext(Dispatchers.Default) { BackupFingerprint.of(backup) } + if (isLocked) LOCKED else ""
 
-    /** All backups in [storage], the newest first. */
-    suspend fun list(storage: BackupStorage): Result<List<StoredBackup>> = resultOf { storage.backups().sortedByDescending { it.time } }
+    /**
+     * All backups in [storage], the newest first. The app of a cloud service may go on calling a new file empty until it
+     * has sent it. For half a day the newest is taken for what it was when it was read back.
+     */
+    suspend fun list(storage: BackupStorage): Result<List<StoredBackup>> = resultOf {
+        val id = storage.recordId()
+        val newest = records.newest(id)?.name
+        val madeAt = records.times(id).first().madeAt
+        storage.backups()
+            .map { if (it.name == newest && it.time == madeAt && isRecent(it.time)) it.copy(isWhole = true) else it }
+            .sortedByDescending { it.time }
+    }
+
+    private fun isRecent(time: Long) = now() - time in 0 until SENT_WITHIN_MILLIS
 
     /**
      * The same, for a place that this phone makes backups in. What is really there counts, so this also puts right what
@@ -124,9 +136,16 @@ class BackupKeeper @Inject constructor(
 
     /** The photos of [backup] that this phone has and [storage] does not. */
     private suspend fun photosToCopy(storage: BackupStorage, backup: BackupData, there: List<StoredPhoto>): List<PhotoFile> {
+        val id = storage.recordId()
         val sizes = there.associate { it.name to it.size }
-        return photoFiles.list(backup.attachments).filter { photo -> photo.name !in sizes || sizes[photo.name]?.let { it != photo.size } == true }
+        return photoFiles.list(backup.attachments).filter { photo ->
+            val size = sizes[photo.name]
+            photo.name !in sizes || size != null && size != photo.size && !isRecent(copiedPhotos["$id ${photo.name}"] ?: 0L)
+        }
     }
+
+    /** When this process has copied a photo, by its place and name. They may look empty for a while as well, see [list]. */
+    private val copiedPhotos = ConcurrentHashMap<String, Long>()
 
     private suspend fun countPhotosToCome(storage: BackupStorage, id: String, backup: BackupData) {
         // Not worth a failure: the photos are looked at again when they are copied
@@ -156,6 +175,7 @@ class BackupKeeper @Inject constructor(
                 if (content != null) {
                     there.filter { it.name == photo.name }.forEach { storage.deletePhoto(it) }
                     storage.addPhoto(photo.name, content)
+                    copiedPhotos["$id ${photo.name}"] = now()
                 }
                 records.notePhotosToCome(id, --toCome)
             }
@@ -188,6 +208,7 @@ class BackupKeeper @Inject constructor(
     private companion object {
         const val TAG = "BackupKeeper"
         const val LOCKED = " locked"
+        const val SENT_WITHIN_MILLIS = DAY_MILLIS / 2
 
         /** For what is sent and what is read, so that nothing is saved that could not be read again. */
         const val MAX_BYTES = BackupFiles.MAX_BYTES

@@ -24,6 +24,8 @@ import androidx.compose.ui.test.performScrollTo
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.presentation.start.RestoreActions
 import com.youssefsolh.personalwallet.presentation.start.RestoreContent
@@ -116,7 +118,9 @@ class BackupScreensTest {
 
         // Trying again is all there is to do
         backup = BackupSampleData.allWell.copy(
-            health = BackupSampleData.folderGone.health?.copy(warning = warningWithoutReason())
+            health = BackupSampleData.folderGone.health?.copy(
+                warning = BackupWarning.NotWorking(BackupPlace.FOLDER, SampleData.NOW, DomainError.BACKUPS_NOT_RUN)
+            )
         )
         tapFirst("Back up now")
 
@@ -130,8 +134,6 @@ class BackupScreensTest {
             "choose folder", "choose folder", "choose folder", "to folder", "connect Drive", "connect Drive"
         ).inOrder()
     }
-
-    private fun warningWithoutReason() = (BackupSampleData.folderGone.health?.warning as BackupWarning.NotWorking).copy(problem = null)
 
     @Test
     fun `the sentence about the last backup is a heading, and is read out again when it changes`() {
@@ -233,7 +235,7 @@ class BackupScreensTest {
         restore = BackupSampleData.restored
         hasData = false
         showRestore()
-        rule.onNodeWithText("Should the app go on making backups in the folder “Backups”, every day when something has changed?").assertIsDisplayed()
+        rule.onNodeWithText("Should the app keep making backups in the folder “Backups”, every day when something has changed?").assertIsDisplayed()
         inDialog("Not now").performClick()
         inDialog("Every day").performClick()
         assertThat(done).containsExactly("go on false", "go on true").inOrder()

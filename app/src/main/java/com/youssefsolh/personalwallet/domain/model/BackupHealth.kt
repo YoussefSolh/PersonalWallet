@@ -16,6 +16,8 @@ data class BackupRecord(
     val everyDays: Int? = null,
     /** Since when it does so at this pace. */
     val automaticSince: Long? = null,
+    /** It only does so on Wi-Fi. */
+    val needsWifi: Boolean = false,
     /** Whether the last one failed that the app made by itself. */
     val hasFailed: Boolean = false,
     /** Why there are none at the moment. Null also when nobody knows. */
@@ -45,7 +47,7 @@ sealed interface BackupWarning {
     data class Old(val madeAt: Long) : BackupWarning
 
     /** The app should make backups there by itself, but none has worked for too long. */
-    data class NotWorking(val place: BackupPlace, val since: Long, val problem: DomainError?) : BackupWarning
+    data class NotWorking(val place: BackupPlace, val since: Long, val problem: DomainError) : BackupWarning
 }
 
 /** How much somebody has written down, to judge whether a missing backup is worth a word. */

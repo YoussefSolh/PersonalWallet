@@ -79,6 +79,10 @@ class DocumentFolder(
                 if (!cursor.moveToFirst()) null else Description(cursor.getString(0).orEmpty(), cursor.getInt(1) and Document.FLAG_DIR_SUPPORTS_CREATE != 0)
             }
 
+        /** What the folder calls a file that was just created. */
+        fun nameOf(file: Uri): String? =
+            query(file, Document.COLUMN_DISPLAY_NAME) { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
         /** What is in the folder, or in the one in it that is called [inside]. */
         suspend fun entries(inside: FolderEntry? = null): List<FolderEntry> {
             val id = inside?.let { DocumentsContract.getDocumentId(it.uri) } ?: rootId

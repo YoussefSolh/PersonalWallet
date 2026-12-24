@@ -265,6 +265,24 @@ class BackupKeeperTest {
     }
 
     @Test
+    fun `a cloud that is still sending the newest backup is given half a day before it is mistrusted`() {
+        saveNext()
+        storage.losesNewBackups = true
+        assertThat(saveNext().getOrThrow().isNew).isTrue()
+
+        // Right afterwards, by hand or by itself: the app of the cloud calls the file empty
+        assertThat(save().getOrThrow().isNew).isFalse()
+        now += day / 4
+        assertThat(save().getOrThrow().isNew).isFalse()
+        assertThat(runBlocking { keeper.look(storage) }.getOrThrow().first().isWhole).isTrue()
+        assertThat(known.madeAt).isEqualTo(now - day / 4)
+        assertThat(storage.names).hasSize(2)
+
+        now += day / 2
+        assertThat(save().error()).isEqualTo(DomainError.BACKUP_NOT_KEPT)
+    }
+
+    @Test
     fun `a look puts right what is remembered`() = runBlocking {
         saveNext()
         saveNext()
@@ -314,6 +332,20 @@ class BackupKeeperTest {
         copyPhotos().getOrThrow()
         assertThat(storage.calls.filter { it.startsWith("add photo") }).containsExactly("add photo p3", "add photo p4").inOrder()
         assertThat(known.photosToCome).isEqualTo(0)
+    }
+
+    @Test
+    fun `photos that a cloud is still sending are not copied twice`() {
+        takePhoto("lunch")
+        save()
+        copyPhotos()
+        storage.photos["lunch"] = ByteArray(0)
+        copyPhotos()
+        assertThat(storage.calls.filter { it.startsWith("add photo") }).hasSize(1)
+        // The next day it should have arrived
+        now += day
+        copyPhotos()
+        assertThat(storage.calls.filter { it.startsWith("add photo") }).hasSize(2)
     }
 
     @Test

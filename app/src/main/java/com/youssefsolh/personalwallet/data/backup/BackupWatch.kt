@@ -54,6 +54,7 @@ class BackupWatch @Inject constructor(
                 checkedAt = times.checkedAt,
                 everyDays = settings.interval.days.takeIf { isAutomatic },
                 automaticSince = settings.since,
+                needsWifi = place == BackupPlace.DRIVE && settings.wifiOnly,
                 hasFailed = settings.lastFailed,
                 problem = if (isAutomatic && preferences.isAutoBackupHeld()) DomainError.BACKUPS_ON_HOLD else settings.problem,
                 photosToCome = times.photosToCome

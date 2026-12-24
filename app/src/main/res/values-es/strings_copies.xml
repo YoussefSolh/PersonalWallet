@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">La app no puede guardar nada en esta carpeta. Elige otra.</string>
     <string name="error_backup_differs">La copia no llegó tal como se envió, así que no cuenta. Inténtalo de nuevo o elige otro lugar.</string>
     <string name="error_backup_not_kept">La copia anterior no llegó completa. Revisa la app a la que pertenece la carpeta: ¿has iniciado sesión en ella y tiene espacio libre?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Puede que el dispositivo no deje que la app funcione en segundo plano. Puedes permitirlo en los ajustes del dispositivo, en aplicaciones o batería.</string>
+    <string name="error_backups_without_wifi">Puede que no hubiera Wi-Fi. Si lo había, puede que el dispositivo no deje que la app funcione en segundo plano.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Las copias de seguridad de la carpeta “%1$s” se quedan allí. Puedes eliminarlas por tu cuenta.</string>

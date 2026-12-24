@@ -104,19 +104,27 @@ class FolderBackupTarget @Inject constructor(private val folder: BackupFolder) :
 class AutoBackupScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val targets: Set<@JvmSuppressWildcards AutoBackupTarget>,
-    private val preferences: UserPreferences
+    private val preferences: UserPreferences,
+    private val records: BackupRecords
 ) {
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
 
-    /** For all targets, with the settings they have. */
+    /**
+     * For all targets, with the settings they have, when the app is opened. Some phones hardly ever let an app work
+     * while nobody looks at it. What was missed for that reason is made up for now.
+     */
     suspend fun scheduleAll() = targets.forEach { target ->
-        val settings = preferences.autoBackup(target.settingsId()).first()
+        val id = target.settingsId()
+        val stored = preferences.autoBackup(id).first()
         // From here on it is counted how long there has been no backup. A time in the future is from a wrong clock
-        if (settings.interval != AutoBackupInterval.OFF && (settings.since == null || settings.since > now())) {
-            preferences.setAutoBackup(target.settingsId(), settings.copy(since = now()))
-        }
+        val isUncounted = stored.interval != AutoBackupInterval.OFF && (stored.since == null || stored.since > now())
+        val settings = if (isUncounted) stored.copy(since = now()).also { preferences.setAutoBackup(id, it) } else stored
         schedule(target, settings)
+        if (AutoBackupRule.isMissed(settings, records.lastTime(id), now())) {
+            // Not in the first seconds, when the app has enough to do
+            runSoon(catchUpWork(target), target, settings, ExistingWorkPolicy.KEEP, delayMinutes = 1)
+        }
     }
 
     /** Changes the settings of the target called [name] and its schedule with them. */
@@ -135,7 +143,7 @@ class AutoBackupScheduler @Inject constructor(
         val settings = preferences.autoBackup(target.settingsId()).first()
         if (!settings.lastFailed || settings.interval == AutoBackupInterval.OFF) return
         change(name) { it.copy(lastFailed = false, problem = null) }
-        runSoon("$name.catch_up", target, settings, ExistingWorkPolicy.REPLACE)
+        runSoon(catchUpWork(target), target, settings, ExistingWorkPolicy.REPLACE)
     }
 
     /** After a backup by hand: copies its photos, as soon as there is a network that may be used for it. */
@@ -150,21 +158,24 @@ class AutoBackupScheduler @Inject constructor(
         target: AutoBackupTarget,
         settings: AutoBackupSettings,
         policy: ExistingWorkPolicy,
-        photosOnly: Boolean = false
+        photosOnly: Boolean = false,
+        delayMinutes: Long = 0
     ) {
         val request = OneTimeWorkRequestBuilder<AutoBackupWorker>()
             .setInputData(workDataOf(AutoBackupWorker.TARGET to target.name, AutoBackupWorker.PHOTOS_ONLY to photosOnly))
+            .setInitialDelay(delayMinutes, TimeUnit.MINUTES)
             .setConstraints(constraints(target, settings))
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(work, policy, request)
     }
 
     private fun photosWork(target: AutoBackupTarget) = "${target.name}.photos"
+    private fun catchUpWork(target: AutoBackupTarget) = "${target.name}.catch_up"
 
     /** No more automatic backups anywhere. */
     fun cancelAll() = targets.forEach {
         schedule(it, AutoBackupSettings())
-        WorkManager.getInstance(context).cancelUniqueWork(photosWork(it))
+        listOf(photosWork(it), catchUpWork(it)).forEach { work -> WorkManager.getInstance(context).cancelUniqueWork(work) }
     }
 
     private fun schedule(target: AutoBackupTarget, settings: AutoBackupSettings) {
@@ -193,13 +204,22 @@ class AutoBackupScheduler @Inject constructor(
 object AutoBackupRule {
     /** The system wakes the app once a day, but not always at the same time. */
     private val EARLY = TimeUnit.HOURS.toMillis(6)
+    private val LATE = TimeUnit.HOURS.toMillis(12)
 
     /** [lastTime] is when the last backup was made, also one by hand, or when there was nothing to add to it. */
     fun isDue(settings: AutoBackupSettings, isHeld: Boolean, lastTime: Long?, now: Long): Boolean {
         if (settings.interval == AutoBackupInterval.OFF || isHeld) return false
-        val interval = TimeUnit.DAYS.toMillis(settings.interval.days.toLong())
-        return lastTime == null || now - lastTime >= interval - EARLY || lastTime > now
+        return lastTime == null || now - lastTime >= settings.interval.millis - EARLY || lastTime > now
     }
+
+    /** Whether the system has had its chance and has not let one run, or it did not work. */
+    fun isMissed(settings: AutoBackupSettings, lastTime: Long?, now: Long): Boolean {
+        if (settings.interval == AutoBackupInterval.OFF) return false
+        val last = listOfNotNull(lastTime, settings.since).filter { it <= now }.maxOrNull() ?: return false
+        return now - last > settings.interval.millis + LATE
+    }
+
+    private val AutoBackupInterval.millis: Long get() = TimeUnit.DAYS.toMillis(days.toLong())
 }
 
 /** Makes one automatic backup. Apart from the worker, which only runs on a phone. */

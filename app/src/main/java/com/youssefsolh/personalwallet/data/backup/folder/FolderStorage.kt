@@ -77,8 +77,10 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
         try {
             write(file, content)
             compare(file, content)
-            return find(name)?.also { isAdded = true }
-                ?: throw DomainException(DomainError.FOLDER_NOT_USABLE, "The folder gives files other names")
+            if (nameOf(file) != name.toString()) throw DomainException(DomainError.FOLDER_NOT_USABLE, "The folder gives files other names")
+            isAdded = true
+            // Not asked for the length: an app that is still sending the file may call it empty
+            return FolderEntry(file, name.toString(), name.length, isFolder = false)
         } finally {
             if (!isAdded) tryToDelete(file)
         }

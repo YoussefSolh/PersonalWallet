@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.testutil.MemorySettings
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import io.mockk.coEvery
 import io.mockk.every
@@ -44,7 +45,8 @@ class AutoBackupSchedulerTest {
     private val workManager: WorkManager = mockk(relaxed = true)
     private val context: Context = mockk()
     private val preferences: UserPreferences = mockk()
-    private val scheduler = AutoBackupScheduler(context, setOf(drive, folder), preferences).also { it.now = { NOW } }
+    private val records = BackupRecords(MemorySettings())
+    private val scheduler = AutoBackupScheduler(context, setOf(drive, folder), preferences, records).also { it.now = { NOW } }
 
     private val periodic = mutableMapOf<String, PeriodicWorkRequest>()
     private val once = mutableMapOf<String, OneTimeWorkRequest>()
@@ -127,6 +129,25 @@ class AutoBackupSchedulerTest {
     }
 
     @Test
+    fun `what the phone has not let the app do is made up for when it is opened`() = runTest {
+        val hour = TimeUnit.HOURS.toMillis(1)
+        settings.value = mapOf("owner of folder" to AutoBackupSettings(AutoBackupInterval.DAILY, since = 1))
+        records.noteTime("owner of folder", NOW - 35 * hour)
+        scheduler.scheduleAll()
+        assertThat(once).isEmpty()
+
+        records.noteTime("owner of folder", NOW - 37 * hour)
+        scheduler.scheduleAll()
+        val (name, request) = once.entries.single()
+        assertThat(request.workSpec.input.getString(AutoBackupWorker.TARGET)).isEqualTo("folder")
+        assertThat(request.workSpec.input.getBoolean(AutoBackupWorker.PHOTOS_ONLY, false)).isFalse()
+        // The app has enough to do in its first seconds
+        assertThat(request.workSpec.initialDelay).isEqualTo(TimeUnit.MINUTES.toMillis(1))
+        // One that waits already, for Wi-Fi perhaps, goes on waiting
+        assertThat(policies[name]).isEqualTo(ExistingWorkPolicy.KEEP)
+    }
+
+    @Test
     fun `the photos of a backup by hand follow as soon as there is a network for them, one run after the other`() = runTest {
         settings.value = mapOf("owner of auto_backup" to AutoBackupSettings(wifiOnly = true))
         scheduler.copyPhotosSoon("auto_backup")
@@ -165,6 +186,7 @@ class AutoBackupSchedulerTest {
         verify { workManager.cancelUniqueWork("auto_backup") }
         verify { workManager.cancelUniqueWork("folder") }
         verify { workManager.cancelUniqueWork("folder.photos") }
+        verify { workManager.cancelUniqueWork("folder.catch_up") }
     }
 
     private companion object {

@@ -78,9 +78,10 @@ class BackupNoticeTest {
         assertThat(notice()?.text)
             .isEqualTo(UiText.Resource(R.string.two_sentences, listOf(sentence, UiText.Resource(R.string.error_folder_gone))))
 
-        // Nobody knows why, for example because the phone never let the app work
-        health.value = BackupHealth(warning = BackupWarning.NotWorking(BackupPlace.FOLDER, since, problem = null))
-        assertThat(notice()?.text).isEqualTo(sentence)
+        // Also when nothing has failed, because the phone never let the app work
+        health.value = BackupHealth(warning = BackupWarning.NotWorking(BackupPlace.FOLDER, since, DomainError.BACKUPS_NOT_RUN))
+        assertThat(notice()?.text)
+            .isEqualTo(UiText.Resource(R.string.two_sentences, listOf(sentence, UiText.Resource(R.string.error_backups_not_run))))
     }
 
     @Test

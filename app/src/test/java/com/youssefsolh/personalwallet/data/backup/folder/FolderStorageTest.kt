@@ -267,9 +267,21 @@ class FolderStorageTest {
             if (hanging == Step.DELETE) documents.add(nameOf(TIME - DAY).unfinished, "a part")
 
             val result = add(storage(documents, patienceMillis = 200))
-            if (hanging != Step.DESCRIBE) assertWithMessage("$hanging").that(result.error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
+            assertWithMessage("$hanging").that(result.error()).isEqualTo(DomainError.FOLDER_NO_ANSWER)
             end.countDown()
         }
+    }
+
+    @Test
+    fun `a cloud that calls a new file empty while it sends it has taken the backup`() {
+        val documents = folder(FakeDocuments.CLOUD).apply { lengthOf = { 0L } }
+        val added = add(storage(documents)).getOrThrow()
+        assertThat(added.isWhole).isTrue()
+        assertThat(added.size).isEqualTo(content.size)
+        // Later the length counts
+        assertThat(wholeBackupsIn(documents)).isEmpty()
+        documents.lengthOf = { it.content?.length() }
+        assertThat(wholeBackupsIn(documents)).containsExactly(added.name)
     }
 
     @Test

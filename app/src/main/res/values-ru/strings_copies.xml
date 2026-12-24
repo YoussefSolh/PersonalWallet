@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">Приложение не может ничего сохранить в эту папку. Выберите другую.</string>
     <string name="error_backup_differs">Копия дошла не такой, какой была отправлена, поэтому она не считается. Попробуйте ещё раз или выберите другое место.</string>
     <string name="error_backup_not_kept">Предыдущая копия дошла не полностью. Проверьте приложение, к которому относится папка: выполнен ли в нём вход и есть ли свободное место?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Возможно, устройство не даёт приложению работать в фоне. Это можно разрешить в настройках устройства, в разделе приложений или батареи.</string>
+    <string name="error_backups_without_wifi">Возможно, не было Wi-Fi. Если он был, устройство, возможно, не даёт приложению работать в фоне.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Копии в папке «%1$s» останутся там. Вы можете удалить их сами.</string>

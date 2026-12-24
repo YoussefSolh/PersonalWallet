@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">L\'application ne peut rien enregistrer dans ce dossier. Choisissez-en un autre.</string>
     <string name="error_backup_differs">La sauvegarde n\'est pas arrivée telle qu\'elle a été envoyée, elle ne compte donc pas. Réessayez ou choisissez un autre endroit.</string>
     <string name="error_backup_not_kept">La sauvegarde précédente n\'est pas arrivée en entier. Vérifiez l\'application à laquelle appartient le dossier : y êtes-vous connecté, et a-t-elle de l\'espace libre ?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">L\'appareil empêche peut-être l\'application de fonctionner en arrière-plan. Vous pouvez l\'autoriser dans les paramètres de l\'appareil, sous applications ou batterie.</string>
+    <string name="error_backups_without_wifi">Il n\'y avait peut-être pas de Wi-Fi. S\'il y en avait, l\'appareil empêche peut-être l\'application de fonctionner en arrière-plan.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Les sauvegardes du dossier « %1$s » y restent. Vous pouvez les supprimer vous-même.</string>

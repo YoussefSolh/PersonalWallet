@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
 import com.youssefsolh.personalwallet.domain.model.BackupRecord
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
@@ -53,7 +54,7 @@ object BackupHealthRule {
 
     private fun warningFrom(records: List<BackupRecord>, newest: Long?, isChanged: Boolean, replacedAt: Long?, now: Long): BackupWarning? {
         // Before the others, because it says what is wrong and not only that something is
-        records.mapNotNull { notWorking(it, replacedAt, now) }.minByOrNull { it.since }?.let { return it }
+        records.mapNotNull { notWorking(it, isChanged, replacedAt, now) }.minByOrNull { it.since }?.let { return it }
         return when {
             newest == null -> BackupWarning.None
             // One that still has everything is as good as new
@@ -62,11 +63,16 @@ object BackupHealthRule {
         }
     }
 
-    private fun notWorking(record: BackupRecord, replacedAt: Long?, now: Long): BackupWarning.NotWorking? {
+    private fun notWorking(record: BackupRecord, isChanged: Boolean, replacedAt: Long?, now: Long): BackupWarning.NotWorking? {
         val pace = (record.everyDays ?: return null) * DAY_MILLIS
         val lastTime = listOfNotNull(record.madeAt, record.checkedAt, record.automaticSince, replacedAt).filter { it <= now }.maxOrNull()
             ?: return null
-        return if (now - lastTime > PACES_MISSED * pace) BackupWarning.NotWorking(record.place, lastTime, record.problem) else null
+        val problem = record.problem ?: if (record.hasFailed) DomainError.BACKUPS_FAILED else null
+        // The phone was off for a while, for example, and there is nothing to save anyway
+        if (now - lastTime <= PACES_MISSED * pace || problem == null && !isChanged) return null
+        // When nothing has failed, the phone has not even let the app begin
+        val guess = if (record.needsWifi) DomainError.BACKUPS_WITHOUT_WIFI else DomainError.BACKUPS_NOT_RUN
+        return BackupWarning.NotWorking(record.place, lastTime, problem ?: guess)
     }
 
     /**

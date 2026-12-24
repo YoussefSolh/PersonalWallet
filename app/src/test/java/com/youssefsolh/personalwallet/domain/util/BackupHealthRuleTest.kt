@@ -74,14 +74,26 @@ class BackupHealthRuleTest {
 
     @Test
     fun `it is noticed too when nothing has failed, because the phone never let the app work`() {
-        assertThat(judge(folder(daysAgo(5))).warning).isEqualTo(BackupWarning.NotWorking(BackupPlace.FOLDER, daysAgo(5), problem = null))
+        fun reason(record: BackupRecord) = (judge(record).warning as BackupWarning.NotWorking).problem
+        assertThat(reason(folder(daysAgo(5)))).isEqualTo(DomainError.BACKUPS_NOT_RUN)
+        assertThat(reason(folder(daysAgo(5)).copy(place = BackupPlace.DRIVE, needsWifi = true))).isEqualTo(DomainError.BACKUPS_WITHOUT_WIFI)
+        // One that failed without a reason that has a name
+        assertThat(reason(folder(daysAgo(5)).copy(hasFailed = true))).isEqualTo(DomainError.BACKUPS_FAILED)
+    }
+
+    @Test
+    fun `after a phone was off for a while there is only trouble when something is not saved`() {
+        lastChange = daysAgo(6)
+        assertThat(judge(folder(daysAgo(5))).warning).isNull()
+        // But a folder that is gone took the backups with it
+        assertThat(judge(folder(daysAgo(5), problem = DomainError.FOLDER_GONE)).warning).isNotNull()
     }
 
     @Test
     fun `counting begins when they are switched on, or set to another pace`() {
         assertThat(judge(folder(madeAt = null, since = daysAgo(1.5)), file(1)).warning).isNull()
         assertThat(judge(folder(madeAt = null, since = daysAgo(2.5)), file(1)).warning)
-            .isEqualTo(BackupWarning.NotWorking(BackupPlace.FOLDER, daysAgo(2.5), problem = null))
+            .isEqualTo(BackupWarning.NotWorking(BackupPlace.FOLDER, daysAgo(2.5), DomainError.BACKUPS_NOT_RUN))
         // Weekly until this morning
         assertThat(judge(folder(daysAgo(6), everyDays = 1, since = daysAgo(0.1))).warning).isNull()
     }
@@ -89,8 +101,10 @@ class BackupHealthRuleTest {
     @Test
     fun `a run that finds nothing to add is as good as a new backup`() {
         lastChange = daysAgo(50)
-        assertThat(judge(folder(daysAgo(40), checkedAt = daysAgo(1))).warning).isNull()
-        assertThat(judge(folder(daysAgo(40), checkedAt = daysAgo(3))).warning).isInstanceOf(BackupWarning.NotWorking::class.java)
+        val problem = DomainError.FOLDER_GONE
+        assertThat(judge(folder(daysAgo(40), checkedAt = daysAgo(1), problem = problem)).warning).isNull()
+        assertThat(judge(folder(daysAgo(40), checkedAt = daysAgo(3), problem = problem)).warning)
+            .isEqualTo(BackupWarning.NotWorking(BackupPlace.FOLDER, daysAgo(3), problem))
     }
 
     @Test
@@ -169,7 +183,7 @@ class BackupHealthRuleTest {
     @Test
     fun `old backups and those that have stopped are always worth a word, and a damaged file has its own notice`() {
         assertThat(isNotice(entries = 1, days = 40, warning = BackupWarning.Old(1))).isTrue()
-        assertThat(isNotice(entries = 1, days = 3, warning = BackupWarning.NotWorking(BackupPlace.DRIVE, 1, null))).isTrue()
+        assertThat(isNotice(entries = 1, days = 3, warning = BackupWarning.NotWorking(BackupPlace.DRIVE, 1, DomainError.DRIVE_FULL))).isTrue()
         assertThat(isNotice(entries = 50, days = 40, warning = BackupWarning.DamagedFile)).isFalse()
     }
 }

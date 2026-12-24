@@ -94,7 +94,7 @@ private fun details(health: BackupHealth, folderName: String?, isAutomatic: Bool
         warning is BackupWarning.Old -> listOf(uiText(R.string.notice_backup_old_text))
         warning is BackupWarning.NotWorking -> {
             val isAboutTheLast = health.newest?.place == warning.place
-            listOfNotNull(if (isAboutTheLast) uiText(R.string.backup_health_not_working_since) else warning.sentence(folderName), warning.reason())
+            listOf(if (isAboutTheLast) uiText(R.string.backup_health_not_working_since) else warning.sentence(folderName), warning.reason())
         }
         madeAt == null -> emptyList()
         health.isChangedSince -> listOf(uiText(if (isAutomatic) R.string.backup_health_changed_automatic else R.string.backup_health_changed))

@@ -28,5 +28,5 @@ fun dayName(moment: Long, now: Long): UiText = when (LocalDays.number(now) - Loc
 fun BackupWarning.NotWorking.sentence(folderName: String?): UiText =
     uiText(R.string.backup_health_not_working, placeName(place, folderName), formatDate(since))
 
-/** Why it has not. Nothing when nobody knows. */
-fun BackupWarning.NotWorking.reason(): UiText? = problem?.let { uiText(it.messageRes()) }
+/** Why it has not, and what can be done about it. */
+fun BackupWarning.NotWorking.reason(): UiText = uiText(problem.messageRes())

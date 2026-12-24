@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">Aplikasi tidak dapat menyimpan apa pun di folder ini. Pilih folder lain.</string>
     <string name="error_backup_differs">Cadangan tidak sampai seperti saat dikirim, jadi tidak dihitung. Coba lagi, atau pilih tempat lain.</string>
     <string name="error_backup_not_kept">Cadangan sebelumnya tidak sampai secara utuh. Periksa aplikasi pemilik folder itu: apakah Anda sudah login di sana, dan apakah ada ruang kosong?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Mungkin perangkat tidak mengizinkan aplikasi bekerja di latar belakang. Anda dapat mengizinkannya di setelan perangkat, di bagian aplikasi atau baterai.</string>
+    <string name="error_backups_without_wifi">Mungkin tidak ada Wi-Fi. Jika ada, mungkin perangkat tidak mengizinkan aplikasi bekerja di latar belakang.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Cadangan di folder “%1$s” tetap ada di sana. Anda dapat menghapusnya sendiri.</string>

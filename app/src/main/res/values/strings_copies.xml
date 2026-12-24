@@ -44,7 +44,7 @@
     <!-- %1$d: number of photos -->
     <string name="backup_photos_to_come">Photos that still have to be copied: %1$d.</string>
     <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
-    <string name="photos_wait_for_wifi">This goes on as soon as there is Wi-Fi.</string>
+    <string name="photos_wait_for_wifi">This continues as soon as there is Wi-Fi.</string>
     <string name="backup_file_last">Last file: %1$s</string>
 
     <!-- Restoring -->
@@ -67,7 +67,7 @@
     <string name="restore_photos_to_come">Photos that are still on their way: %1$d.</string>
     <string name="restore_photos_missing">Photos that are missing: %1$d.</string>
     <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
-    <string name="restore_go_on">Should the app go on making backups %1$s, every day when something has changed?</string>
+    <string name="restore_go_on">Should the app keep making backups %1$s, every day when something has changed?</string>
     <string name="restore_go_on_yes">Every day</string>
     <string name="restore_go_on_no">Not now</string>
     <string name="photo_return_title">Your photos are coming back</string>
@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">The app can\'t save anything in this folder. Choose another one.</string>
     <string name="error_backup_differs">The backup didn\'t arrive the way it was sent, so it doesn\'t count. Try again, or choose another place.</string>
     <string name="error_backup_not_kept">The backup before this one didn\'t arrive completely. Check the app that the folder belongs to: is it signed in, and does it have free space?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">The device may not let the app work in the background. You can allow it in the device\'s settings, under apps or battery.</string>
+    <string name="error_backups_without_wifi">There may have been no Wi-Fi. If there was, the device may not let the app work in the background.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Backups in the folder “%1$s” stay there. You can delete them yourself.</string>

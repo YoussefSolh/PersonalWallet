@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">O app não consegue salvar nada nesta pasta. Escolha outra.</string>
     <string name="error_backup_differs">O backup não chegou como foi enviado, por isso não conta. Tente de novo ou escolha outro lugar.</string>
     <string name="error_backup_not_kept">O backup anterior não chegou inteiro. Verifique o app a que a pasta pertence: você está conectado à sua conta nele, e há espaço livre?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">Talvez o dispositivo não deixe o app funcionar em segundo plano. Você pode permitir isso nas configurações do dispositivo, em apps ou bateria.</string>
+    <string name="error_backups_without_wifi">Talvez não houvesse Wi-Fi. Se havia, talvez o dispositivo não deixe o app funcionar em segundo plano.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Os backups na pasta “%1$s” continuam lá. Você pode apagá-los por conta própria.</string>

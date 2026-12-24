@@ -37,6 +37,19 @@ class AutoBackupRuleTest {
     }
 
     @Test
+    fun `a backup is missed when the phone has had half a day more than it takes`() {
+        fun isMissed(hoursAgo: Int?, settings: AutoBackupSettings = daily.copy(since = 1)) =
+            AutoBackupRule.isMissed(settings, hoursAgo?.let { now - it * hour }, now)
+        assertThat(isMissed(36)).isFalse()
+        assertThat(isMissed(37)).isTrue()
+        assertThat(isMissed(37, daily.copy(interval = AutoBackupInterval.WEEKLY))).isFalse()
+        assertThat(isMissed(500, daily.copy(interval = AutoBackupInterval.OFF))).isFalse()
+        // Never made: counted from when they were switched on
+        assertThat(isMissed(null, daily.copy(since = now - 10 * hour))).isFalse()
+        assertThat(isMissed(null, daily.copy(since = now - 40 * hour))).isTrue()
+    }
+
+    @Test
     fun `a clock that was set back does not stop backups`() {
         assertThat(due(last = now + 1000 * hour)).isTrue()
     }

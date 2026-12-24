@@ -74,7 +74,7 @@ class BackupNotice @Inject constructor(
         )
         is BackupWarning.NotWorking -> notice(
             title = uiText(R.string.notice_backup_not_working_title),
-            text = reason()?.let { uiText(R.string.two_sentences, sentence(folderName), it) } ?: sentence(folderName),
+            text = uiText(R.string.two_sentences, sentence(folderName), reason()),
             action = uiText(R.string.notice_backup_not_working_action)
         )
     }

@@ -60,6 +60,9 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.BACKUP_DIFFERS -> R.string.error_backup_differs
     DomainError.BACKUP_NOT_KEPT -> R.string.error_backup_not_kept
     DomainError.BACKUPS_ON_HOLD -> R.string.backup_auto_held
+    DomainError.BACKUPS_FAILED -> R.string.backup_auto_failed
+    DomainError.BACKUPS_NOT_RUN -> R.string.error_backups_not_run
+    DomainError.BACKUPS_WITHOUT_WIFI -> R.string.error_backups_without_wifi
     DomainError.FOLDER_GONE -> R.string.error_folder_gone
     DomainError.FOLDER_NOT_ALLOWED -> R.string.error_folder_not_allowed
     DomainError.FOLDER_FULL -> R.string.error_folder_full

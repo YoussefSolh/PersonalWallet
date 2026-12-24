@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">لا يمكن للتطبيق حفظ أي شيء في هذا المجلد. اختر مجلدًا آخر.</string>
     <string name="error_backup_differs">لم تصل النسخة الاحتياطية كما أُرسلت، لذلك لا تُحتسب. حاول مرة أخرى أو اختر مكانًا آخر.</string>
     <string name="error_backup_not_kept">لم تصل النسخة الاحتياطية السابقة كاملة. تحقق من التطبيق الذي يتبع له المجلد: هل سُجّل الدخول فيه، وهل فيه مساحة خالية؟</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">ربما لا يسمح الجهاز للتطبيق بالعمل في الخلفية. يمكنك السماح بذلك في إعدادات الجهاز، ضمن التطبيقات أو البطارية.</string>
+    <string name="error_backups_without_wifi">ربما لم يتوفر Wi-Fi. وإن كان متوفرًا، فربما لا يسمح الجهاز للتطبيق بالعمل في الخلفية.</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">تبقى النسخ الاحتياطية في المجلد «%1$s» هناك. يمكنك حذفها بنفسك.</string>

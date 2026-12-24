@@ -91,6 +91,9 @@
     <string name="error_folder_not_usable">অ্যাপটি এই ফোল্ডারে কিছু সেভ করতে পারে না। অন্য একটি বেছে নিন।</string>
     <string name="error_backup_differs">ব্যাকআপটি যেভাবে পাঠানো হয়েছিল সেভাবে পৌঁছায়নি, তাই এটি ধরা হচ্ছে না। আবার চেষ্টা করুন বা অন্য জায়গা বেছে নিন।</string>
     <string name="error_backup_not_kept">এর আগের ব্যাকআপটি পুরোপুরি পৌঁছায়নি। ফোল্ডারটি যে অ্যাপের, সেটি দেখুন: সেখানে কি সাইন ইন করা আছে, আর খালি জায়গা আছে?</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">ডিভাইসটি হয়তো অ্যাপটিকে ব্যাকগ্রাউন্ডে কাজ করতে দিচ্ছে না। ডিভাইসের সেটিংসে অ্যাপ বা ব্যাটারি অংশে আপনি এর অনুমতি দিতে পারেন।</string>
+    <string name="error_backups_without_wifi">হয়তো Wi-Fi ছিল না। থাকলেও ডিভাইসটি হয়তো অ্যাপটিকে ব্যাকগ্রাউন্ডে কাজ করতে দিচ্ছে না।</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">“%1$s” ফোল্ডারের ব্যাকআপগুলো সেখানেই থাকবে। আপনি নিজে সেগুলো মুছতে পারেন।</string>
