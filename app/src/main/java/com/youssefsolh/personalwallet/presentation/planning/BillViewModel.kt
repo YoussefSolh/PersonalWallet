@@ -64,20 +64,18 @@ class BillViewModel @Inject constructor(
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
 
-    private var shownRule: String? = null
+    private var started = false
 
-    /** Shows the bill. Another one can take its place, when a second notification is tapped. */
+    /** Shows the bill. Safe to call again. */
     fun start(ruleId: String) {
-        if (shownRule == ruleId) return
-        val isFirst = shownRule == null
-        shownRule = ruleId
-        if (!isFirst) _uiState.value = BillUiState()
+        if (started) return
+        started = true
         viewModelScope.launch {
             resultOf { load(ruleId) }.fold(
                 onSuccess = { state ->
                     form.filledIn { _uiState.value = state }
                     // What was typed before Android closed the app, unless the bill has been answered since
-                    val kept = form.kept()?.takeIf { isFirst && form.last?.get("index") == state.index.toString() }
+                    val kept = form.kept()?.takeIf { form.last?.get("index") == state.index.toString() }
                     if (kept != null) {
                         _uiState.update { it.copy(amount = kept["amount"].orEmpty(), date = kept["date"]?.toLongOrNull() ?: it.date) }
                     }

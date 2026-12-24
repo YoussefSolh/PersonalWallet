@@ -194,7 +194,10 @@ class BillViewModelTest {
         advanceUntilIdle()
         assertThat(state.isAnswered).isTrue()
         assertThat(state.row).isNull()
+    }
 
+    @Test
+    fun `the same is said of a bill that was deleted`() = runTest(testDispatcher) {
         viewModel.start("deleted")
         advanceUntilIdle()
         assertThat(state.isAnswered).isTrue()
@@ -211,18 +214,6 @@ class BillViewModelTest {
         advanceUntilIdle()
         assertThat(store.transactions.values.single().timestamp).isEqualTo(now)
         assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(1)
-    }
-
-    @Test
-    fun `a second notification shows its own bill`() = runTest(testDispatcher) {
-        store.recurring["water"] = store.recurring.getValue("power").copy(id = "water", description = "Water", amount = BigDecimal("30"))
-        viewModel.start("power")
-        advanceUntilIdle()
-        viewModel.onAmountChanged("99")
-        viewModel.start("water")
-        advanceUntilIdle()
-        assertThat(state.row?.rule?.id).isEqualTo("water")
-        assertThat(state.amount).isEqualTo("30.00")
     }
 
     @Test

@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.home.transactionActions
 import com.youssefsolh.personalwallet.presentation.home.transactionDays
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.DiscardDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -407,8 +409,9 @@ private fun LazyListScope.history(goal: SavingsGoal, state: GoalUiState, onOpen:
 @Composable
 private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUiState, actions: GoalActions) {
     val transfer = closing.transfer
+    var isAsking by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
-        onDismissRequest = actions.onCancel,
+        onDismissRequest = { if (closing.hasChanges) isAsking = true else actions.onCancel() },
         title = { Text(stringResource(if (closing.isDeletion) R.string.goal_delete_title else R.string.goal_finish_title)) },
         text = {
             Column(
@@ -452,4 +455,5 @@ private fun ClosingDialog(goal: SavingsGoal, closing: GoalClosing, state: GoalUi
             TextButton(onClick = actions.onCancel, enabled = !state.isBusy) { Text(stringResource(R.string.action_cancel)) }
         }
     )
+    if (isAsking) DiscardDialog(onDiscard = actions.onCancel, onKeep = { isAsking = false })
 }

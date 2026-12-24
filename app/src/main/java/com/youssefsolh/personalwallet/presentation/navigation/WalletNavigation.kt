@@ -67,9 +67,11 @@ import com.youssefsolh.personalwallet.presentation.entry.openForm
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
+import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -150,12 +152,36 @@ private fun NavHostController.showFirstStart() {
     clearBackStack<PlanningRoute>()
 }
 
-/** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
-private fun NavHostController.openRequested(route: Any) = when (route) {
-    TransactionsRoute -> openTab(TopLevelTab.TRANSACTIONS)
-    is AddTransactionRoute -> openForm(route)
-    else -> navigate(route) { launchSingleTop = true }
+/**
+ * Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests].
+ * What is open stays below it, because it may be a form with something in it.
+ */
+internal fun NavHostController.openRequested(route: Any) {
+    val top = currentBackStackEntry
+    when {
+        route is AddTransactionRoute -> openForm(route)
+
+        route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
+            openTab(TopLevelTab.TRANSACTIONS)
+
+        else -> {
+            // Going to the tab would close what is open, so there the list comes as a page of its own
+            val page = if (route == TransactionsRoute) TransactionListRoute(onlyInReports = false) else route
+            if (top?.shows(page) != true) navigate(page)
+        }
+    }
 }
+
+/** Whether this is that very page, and not only one of its kind: another bill gets a page of its own. */
+private fun NavBackStackEntry.shows(page: Any): Boolean = when (page) {
+    is BillRoute -> isAt(page)
+    is PersonDebtRoute -> isAt(page)
+    is TransactionListRoute -> isAt(page)
+    else -> destination.hasRoute(page::class)
+}
+
+private inline fun <reified T : Any> NavBackStackEntry.isAt(page: T): Boolean =
+    destination.hasRoute<T>() && toRoute<T>() == page
 
 /** The app: the navigation graph inside [WalletAppScaffold]. With [needsSetUp] it begins on the first screen. */
 @Composable

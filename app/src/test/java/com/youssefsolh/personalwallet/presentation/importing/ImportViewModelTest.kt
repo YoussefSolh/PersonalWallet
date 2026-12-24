@@ -166,6 +166,41 @@ class ImportViewModelTest {
     }
 
     @Test
+    fun `going back asks only when something that was said about the file would be lost`() {
+        give(unknown)
+        val viewModel = viewModel()
+        viewModel.openFile(uri)
+        assertThat(viewModel.awaitStep(ImportStep.COLUMNS).losesAnswers).isFalse()
+        viewModel.choosePlainIsExpense(true)
+        assertThat(viewModel.await { it.columns?.reading?.plainIsExpense == true }.losesAnswers).isTrue()
+        viewModel.choosePlainIsExpense(false)
+        assertThat(viewModel.await { it.columns?.reading?.plainIsExpense == false }.losesAnswers).isFalse()
+        viewModel.choosePlainIsExpense(true)
+        viewModel.await { it.columns?.reading?.plainIsExpense == true }
+
+        // From the preview it is only one step back to the columns, and the answers are still there
+        viewModel.finishColumns()
+        assertThat(viewModel.awaitStep(ImportStep.PREVIEW).losesAnswers).isFalse()
+        viewModel.goBack()
+        assertThat(viewModel.awaitStep(ImportStep.COLUMNS).losesAnswers).isTrue()
+
+        // The next file has nothing to do with it
+        viewModel.startOver()
+        assertThat(viewModel.uiState.value.losesAnswers).isFalse()
+    }
+
+    @Test
+    fun `the file of a known app has no step before the preview, so its choices would be lost there`() {
+        give(known)
+        val viewModel = viewModel()
+        viewModel.openFile(uri)
+        val plan = viewModel.awaitStep(ImportStep.PREVIEW).preview!!.plan
+        assertThat(viewModel.uiState.value.losesAnswers).isFalse()
+        viewModel.chooseWallet(plan.wallets.first().file, WalletChoice.LeaveOut)
+        assertThat(viewModel.await { it.preview?.plan?.wallets?.first()?.choice == WalletChoice.LeaveOut }.losesAnswers).isTrue()
+    }
+
+    @Test
     fun `two columns for the amounts, and words that have to be explained`() {
         give("Day,What,Sum,Other,Way\n13/01/2026,Tea,5,,S\n14/01/2026,Pay,,100,H\n15/01/2026,Milk,4,,S\n")
         val viewModel = viewModel()
