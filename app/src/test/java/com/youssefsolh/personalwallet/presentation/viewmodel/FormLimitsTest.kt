@@ -30,7 +30,9 @@ import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -124,11 +126,21 @@ class FormLimitsTest {
         coVerify(exactly = 1) { edit("cash", "Pocket", null, "USD") }
     }
 
+    private fun transactionForm(): AddTransactionViewModel {
+        val viewModel = AddTransactionViewModel(
+            addTransaction, getCategories, getWallets, mockk(), mockk(), mockk(),
+            mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
+            mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+            SavedEntries()
+        )
+        viewModel.start("cash")
+        idle()
+        return viewModel
+    }
+
     @Test
     fun `a transaction`() {
-        val viewModel = AddTransactionViewModel(addTransaction, getCategories, getWallets, mockk(), mockk())
-        viewModel.start("cash", null)
-        idle()
+        val viewModel = transactionForm()
         viewModel.onCategorySelected(food)
         viewModel.onDescriptionChanged("d".repeat(6_000))
         assertThat(viewModel.uiState.value.descriptionError).isEqualTo(tooLong(5_000))
@@ -185,7 +197,7 @@ class FormLimitsTest {
     @Test
     fun `a category`() {
         val create: CreateCategoryUseCase = mockk(relaxed = true)
-        val viewModel = AddCategoryViewModel(create, mockk(), mockk())
+        val viewModel = AddCategoryViewModel(create, mockk(), mockk(), getCategories)
         viewModel.start(null)
         viewModel.onNameChanged("n".repeat(300))
         assertThat(viewModel.uiState.value.nameError).isEqualTo(tooLong(200))
@@ -344,9 +356,7 @@ class FormLimitsTest {
     @Test
     fun `a huge text that was pasted by mistake is not kept in full, and is refused`() {
         val pasted = "1".repeat(1_000_000)
-        val viewModel = AddTransactionViewModel(addTransaction, getCategories, getWallets, mockk(), mockk())
-        viewModel.start("cash", null)
-        idle()
+        val viewModel = transactionForm()
         viewModel.onAmountChanged(pasted)
         viewModel.onDescriptionChanged(pasted)
 

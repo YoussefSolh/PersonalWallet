@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.widget
 
 import android.content.Context
-import android.view.View
 import android.view.View.MeasureSpec
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -32,8 +31,8 @@ import kotlin.math.roundToInt
 @Config(qualifiers = "xhdpi")
 class WidgetLayoutTest(private val language: AppLanguage) {
 
-    /** In dp. The smallest ones are what xml/balance_widget.xml allows, without and with the button. */
-    private class Size(val width: Int, val height: Int, val withButton: Boolean)
+    /** In dp. */
+    private class Size(val width: Int, val height: Int)
 
     private class Drawn(val name: String, val title: TextView, val text: TextView)
 
@@ -56,8 +55,7 @@ class WidgetLayoutTest(private val language: AppLanguage) {
     private fun draw(state: BalanceWidgetState): List<Drawn> = listOf(1f, 2f).flatMap { fontScale ->
         RuntimeEnvironment.setFontScale(fontScale)
         SIZES.map { size ->
-            val views = BalanceWidgetViews.build(context, state)
-            if (size.withButton) views.setViewVisibility(R.id.widget_add, View.VISIBLE)
+            val views = BalanceWidgetViews.build(context, state, size.width >= BalanceWidgetViews.WIDTH_WITH_BUTTON)
             val view = views.apply(context, FrameLayout(context))
             fun pixels(dp: Int) = (dp * context.resources.displayMetrics.density).roundToInt()
             view.measure(
@@ -98,12 +96,8 @@ class WidgetLayoutTest(private val language: AppLanguage) {
     }
 
     companion object {
-        private val SIZES = listOf(
-            Size(110, 48, withButton = false),
-            Size(140, 48, withButton = true),
-            Size(230, 72, withButton = true),
-            Size(328, 200, withButton = true)
-        )
+        /** The first is what xml/balance_widget.xml allows, the second the narrowest one with the button. */
+        private val SIZES = listOf(Size(110, 48), Size(BalanceWidgetViews.WIDTH_WITH_BUTTON, 48), Size(230, 72), Size(328, 200))
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

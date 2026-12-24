@@ -157,23 +157,21 @@ class LookPicturesTest : ScreenPictures() {
         captureRoboImage(filePath = "$FOLDER/$name.png", roborazziOptions = EXACT) {
             Column {
                 Wallpaper(Color(0xFFF4EFE6)) {
-                    for (state in listOf(balance, BalanceWidgetState.Locked)) {
+                    for (state in listOf(balance, longBalance, BalanceWidgetState.Locked)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Widget(state, DpSize(110.dp, 48.dp))
-                            Widget(state, DpSize(140.dp, 48.dp), withAdd = true)
+                            Widget(state, DpSize(BalanceWidgetViews.WIDTH_WITH_BUTTON.dp, 48.dp))
                         }
                     }
-                    Widget(longBalance, DpSize(110.dp, 48.dp))
-                    Widget(balance, DpSize(200.dp, 48.dp), withAdd = true)
                 }
                 Wallpaper(Color(0xFF14161B)) {
-                    Widget(balance, DpSize(230.dp, 72.dp), withAdd = true)
-                    Widget(longBalance, DpSize(230.dp, 72.dp), withAdd = true)
-                    Widget(BalanceWidgetState.Locked, DpSize(230.dp, 72.dp), withAdd = true)
+                    Widget(balance, DpSize(230.dp, 72.dp))
+                    Widget(longBalance, DpSize(230.dp, 72.dp))
+                    Widget(BalanceWidgetState.Locked, DpSize(230.dp, 72.dp))
                     Widget(BalanceWidgetState.OpenApp, DpSize(230.dp, 72.dp))
                 }
                 Wallpaper(Color(0xFF1E7F5C)) {
-                    Widget(balance, DpSize(328.dp, 200.dp), withAdd = true)
+                    Widget(balance, DpSize(328.dp, 200.dp))
                 }
             }
         }
@@ -185,9 +183,9 @@ class LookPicturesTest : ScreenPictures() {
     fun widgetWallpaperColors() {
         captureRoboImage(filePath = "$FOLDER/widget_wallpaper.png", roborazziOptions = EXACT) {
             Wallpaper(Color(0xFF7A8FA6)) {
-                Widget(balance, DpSize(230.dp, 72.dp), withAdd = true) { paint(fromWallpaper = true) }
-                Widget(BalanceWidgetState.Locked, DpSize(230.dp, 72.dp), withAdd = true) { paint(fromWallpaper = true) }
-                Widget(balance, DpSize(230.dp, 72.dp), withAdd = true) { paint(fromWallpaper = true).paint(fromWallpaper = false) }
+                Widget(balance, DpSize(230.dp, 72.dp)) { paint(fromWallpaper = true) }
+                Widget(BalanceWidgetState.Locked, DpSize(230.dp, 72.dp)) { paint(fromWallpaper = true) }
+                Widget(balance, DpSize(230.dp, 72.dp)) { paint(fromWallpaper = true).paint(fromWallpaper = false) }
             }
         }
     }
@@ -201,16 +199,11 @@ class LookPicturesTest : ScreenPictures() {
     }
 
     @Composable
-    private fun Widget(
-        state: BalanceWidgetState,
-        size: DpSize,
-        withAdd: Boolean = false,
-        change: RemoteViews.() -> Unit = {}
-    ) {
+    private fun Widget(state: BalanceWidgetState, size: DpSize, change: RemoteViews.() -> Unit = {}) {
         AndroidView(
             factory = { context ->
-                val views = BalanceWidgetViews.build(context, state).apply(change)
-                if (withAdd) views.setViewVisibility(R.id.widget_add, View.VISIBLE)
+                val hasRoomForButton = size.width.value >= BalanceWidgetViews.WIDTH_WITH_BUTTON
+                val views = BalanceWidgetViews.build(context, state, hasRoomForButton).apply(change)
                 FrameLayout(context).apply { addView(views.apply(context, this)) }
             },
             modifier = Modifier.size(size)

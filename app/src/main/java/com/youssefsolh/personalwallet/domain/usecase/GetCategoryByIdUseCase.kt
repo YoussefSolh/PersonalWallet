@@ -13,4 +13,7 @@ class GetCategoryByIdUseCase @Inject constructor(
     suspend operator fun invoke(id: String): Category? {
         return categoryRepository.getCategoryById(id)
     }
+
+    /** For showing the category of a past transaction. */
+    suspend fun evenIfDeleted(id: String): Category? = categoryRepository.getCategoryEvenIfDeleted(id)
 }

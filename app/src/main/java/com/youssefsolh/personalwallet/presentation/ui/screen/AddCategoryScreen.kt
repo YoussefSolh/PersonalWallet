@@ -55,10 +55,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.EmojiIconLibrary
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
@@ -67,6 +69,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.common.parseColorOrNull
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
@@ -78,15 +81,17 @@ class AddCategoryActions(
     val onTypeChanged: (TransactionType) -> Unit = {},
     val onIconChanged: (String) -> Unit = {},
     val onColorChanged: (String) -> Unit = {},
+    val onParentChanged: (Category?) -> Unit = {},
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
-/** Creates a category, or edits [categoryId] when one is given. */
+/** Creates a category, which can have a type and a name to start with, or edits [categoryId] when one is given. */
 @Composable
 fun AddCategoryScreen(
     categoryId: String? = null,
     initialType: TransactionType? = null,
+    initialName: String = "",
     onCreated: (categoryId: String, type: TransactionType) -> Unit = { _, _ -> },
     onNavigateBack: () -> Unit,
     viewModel: AddCategoryViewModel = hiltViewModel()
@@ -94,7 +99,7 @@ fun AddCategoryScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
-    LaunchedEffect(categoryId) { viewModel.start(categoryId, initialType) }
+    LaunchedEffect(categoryId) { viewModel.start(categoryId, initialType, initialName) }
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
             state.createdId?.let { onCreated(it, state.type) }
@@ -108,6 +113,7 @@ fun AddCategoryScreen(
             onTypeChanged = viewModel::onTypeChanged,
             onIconChanged = viewModel::onIconChanged,
             onColorChanged = viewModel::onColorChanged,
+            onParentChanged = viewModel::onParentChanged,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
@@ -125,6 +131,7 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var choosingIcon by rememberSaveable { mutableStateOf(false) }
     var choosingColor by rememberSaveable { mutableStateOf(false) }
+    var choosingParent by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -192,6 +199,25 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
                         )
                     }
                 }
+                Column {
+                    val parent = state.parent
+                    PickerField(
+                        label = stringResource(R.string.category_parent_label),
+                        value = parent?.displayName() ?: stringResource(R.string.category_parent_none),
+                        placeholder = "",
+                        onClick = { choosingParent = true },
+                        enabled = !state.hasSubcategories,
+                        leading = parent?.let { { CategoryAvatar(icon = it.icon, colorHex = it.color, size = 32.dp) } }
+                    )
+                    if (state.hasSubcategories) {
+                        Text(
+                            text = stringResource(R.string.category_parent_locked_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+                    }
+                }
                 PickerField(
                     label = stringResource(R.string.category_icon_label),
                     value = state.icon,
@@ -219,6 +245,24 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
                 )
             }
         }
+    }
+
+    if (choosingParent) {
+        CategoryDialog(
+            title = stringResource(R.string.category_parent_label),
+            categories = state.possibleParents.orEmpty(),
+            selectedId = state.parent?.id,
+            onSelected = { parent ->
+                choosingParent = false
+                actions.onParentChanged(parent)
+            },
+            onDismiss = { choosingParent = false },
+            noneLabel = stringResource(R.string.category_parent_none),
+            onNoneSelected = {
+                choosingParent = false
+                actions.onParentChanged(null)
+            }
+        )
     }
 
     if (choosingIcon) {
