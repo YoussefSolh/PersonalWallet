@@ -145,6 +145,23 @@ class RecurringListViewModelTest {
     }
 
     @Test
+    fun `it says so when skipping can not be taken back any more`() = runTest(testDispatcher) {
+        rules.all.value = listOf(rule("rent", "2026-03-15T18:00"))
+        viewModel.refresh()
+        advanceUntilIdle()
+        viewModel.skip(state.due.single())
+        advanceUntilIdle()
+        // Answered in advance in the meantime
+        rules.update(rules.all.value.single().copy(nextIndex = 2))
+
+        viewModel.undoSkip()
+        advanceUntilIdle()
+        assertThat(rules.all.value.single().nextIndex).isEqualTo(2)
+        assertThat(state.message).isEqualTo(uiText(R.string.undo_failed))
+        assertThat(state.skipped).isNull()
+    }
+
+    @Test
     fun `a bill that was answered in its notification meanwhile is not skipped too`() = runTest(testDispatcher) {
         rules.all.value = listOf(rule("rent", "2026-03-15T18:00"))
         viewModel.refresh()

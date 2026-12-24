@@ -43,8 +43,6 @@
     <string name="budget_carried_less">Меньше на %1$s из-за прошлого перерасхода</string>
     <string name="budget_load_failed">Не удалось загрузить этот бюджет.</string>
     <string name="budget_not_found">Этого бюджета больше нет.</string>
-    <string name="budget_delete_title">Удалить этот бюджет?</string>
-    <string name="budget_delete_message">Ваши операции останутся.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
     <string name="bills_title">Счета и регулярные операции</string>

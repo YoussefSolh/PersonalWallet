@@ -41,8 +41,6 @@
     <string name="budget_carried_less">%1$s a menos, porque antes foi gasto demais</string>
     <string name="budget_load_failed">Não foi possível carregar este orçamento.</string>
     <string name="budget_not_found">Este orçamento não existe mais.</string>
-    <string name="budget_delete_title">Apagar este orçamento?</string>
-    <string name="budget_delete_message">Suas transações continuam.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
     <string name="bills_title">Contas e transações recorrentes</string>

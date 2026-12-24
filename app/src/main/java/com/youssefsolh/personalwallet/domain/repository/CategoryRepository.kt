@@ -17,6 +17,9 @@ interface CategoryRepository {
     suspend fun updateCategory(category: Category)
     suspend fun deleteCategory(id: String)
 
+    /** Takes back [deleteCategory]. */
+    suspend fun restoreCategory(id: String)
+
     /** The categories that belong to [parentId] stand on their own from now on. */
     suspend fun makeSubcategoriesMain(parentId: String)
 }

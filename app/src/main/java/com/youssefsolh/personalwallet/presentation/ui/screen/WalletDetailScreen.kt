@@ -35,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +69,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -100,13 +100,10 @@ fun WalletDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
     LaunchedEffect(walletId) { viewModel.loadWallet(walletId) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
-    LaunchedEffect(state.walletDeleted) {
-        if (state.walletDeleted) currentOnNavigateBack()
-    }
+    GoOnWhenSaved(state.walletDeleted, onNavigateBack)
 
     // A finished export is handed to the system's share sheet once
     val shareTitle = stringResource(R.string.export_share_title)

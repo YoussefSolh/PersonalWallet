@@ -97,7 +97,7 @@ class SettingsViewModelTest {
         for (change in listOf({ viewModel.setThemeMode(ThemeMode.LIGHT) }, { viewModel.setAppLockEnabled(true) })) {
             change()
             advanceUntilIdle()
-            assertThat(state.message).isEqualTo(UiText.Resource(R.string.reminders_save_failed))
+            assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_storage_full))
             viewModel.clearMessage()
         }
     }

@@ -8,10 +8,13 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeleteCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateJumpRule
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -31,7 +34,9 @@ class CurrencyViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase,
     private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
-    private val userPreferences: UserPreferences
+    private val deleteCurrency: DeleteCurrencyUseCase,
+    private val userPreferences: UserPreferences,
+    private val savedEntries: SavedEntries
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CurrencyUiState())
@@ -130,11 +135,15 @@ class CurrencyViewModel @Inject constructor(
 
     fun delete(code: String) {
         viewModelScope.launch {
-            val message = currencyRepository.deleteCurrency(code).fold(
-                onSuccess = { uiText(R.string.currency_deleted, code) },
-                onFailure = { e -> e.toUiText(R.string.currency_delete_failed) }
+            deleteCurrency(code).fold(
+                onSuccess = { deleted ->
+                    savedEntries.announce(
+                        uiText(R.string.deleted_notice, code),
+                        Undo { deleteCurrency.undo(deleted).getOrDefault(false) }
+                    )
+                },
+                onFailure = { e -> _uiState.update { it.copy(message = e.toUiText(R.string.currency_delete_failed)) } }
             )
-            _uiState.update { it.copy(message = message) }
         }
     }
 

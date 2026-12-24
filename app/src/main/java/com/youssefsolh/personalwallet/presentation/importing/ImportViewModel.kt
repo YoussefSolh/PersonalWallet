@@ -73,15 +73,20 @@ class ImportViewModel @Inject constructor(
     private data class Task(
         val uri: String,
         val alphabet: Alphabet? = null,
+        /** How the app reads the file by itself, and what the user has made of that. */
+        val found: FileReading? = null,
         val reading: FileReading? = null,
         val choices: ImportChoices = ImportChoices(),
         val isPastColumns: Boolean = false
-    )
+    ) {
+        val hasAnswers: Boolean get() = alphabet != null || reading != found || choices != ImportChoices()
+    }
 
     private var task: Task? = null
         set(value) {
             field = value
             savedState[TASK] = value?.let { json.encodeToString(Task.serializer(), it) }
+            _uiState.update { it.copy(hasAnswers = value?.hasAnswers == true) }
         }
     private var file: OpenedFile? = null
     private var planner: ImportPlanner? = null
@@ -120,7 +125,7 @@ class ImportViewModel @Inject constructor(
             val opened = calculate { onStep -> OpenedFile.open(picked.bytes, new.alphabet, currencies, System.currentTimeMillis(), onStep = onStep) }
             val reading = new.reading ?: calculate { opened.findReading() }
             file = opened
-            task = new.copy(reading = reading)
+            task = new.copy(found = new.found ?: reading, reading = reading)
             _uiState.update { it.copy(fileName = picked.name, currencies = currencies) }
             // A file of a known app needs no questions, unless something in it can mean two things
             if (new.isPastColumns || (new.reading == null && reading.app != null && reading.isSure)) showPreview() else showColumns()

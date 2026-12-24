@@ -116,10 +116,35 @@ fine, but it should be made on purpose.
   could be wrong: when some of the day is not loaded yet, or an amount has no exchange rate.
 - **The list behind a number** in a report or a budget shows just what the number counts, without
   balance adjustments and debts. It is a screen of its own, so Back leads to the number.
-- **Deleting a transaction** does not ask first, because it can be undone.
 - **The balance check** runs about once a month. It never changes a balance: the user says which of
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.
+
+## Forms and deleting
+
+- **A form asks before it is closed** only when something the user has entered would be lost. What
+  the app has filled in is no change, and neither is something that is as it was again. A dialog
+  with something typed in it asks the same after Back and after a tap beside it; its button
+  "Cancel" is an answer already.
+- **After a break** in which Android closed the app, a form puts back only what the user had
+  changed. For everything else it shows what holds now.
+- **What a notification opens** comes on top of an open form, which is there again after Back.
+- **Where deleting can be undone, nobody is asked first**: transactions, photos, categories,
+  currencies, budgets and recurring transactions. The message with "Undo" stays for ten seconds, on
+  whatever screen the user goes to, and for two minutes while a screen reader is on. There is a
+  question before anything that can't be brought back or that takes other things along: wallets,
+  savings goals, debts, backups and all data.
+- **Undo gives way** to what was done since: a budget does not come back when its category has got
+  another one, nor a currency when there is another default currency, because its rate would be wrong.
+- **The button that saves** stands below the last field. Where less than 480 dp of height are there,
+  it is in the top bar, because the keyboard leaves room for one field.
+- **Wide windows**: fields are at most 560 dp wide, lists, cards and texts 640 dp, in the middle.
+  Reports and Planning have two columns from 840 dp on. There is no list with its details beside it:
+  the details of a transaction are a sheet that covers little of a wide window anyway.
+- **Saving and deleting can be felt**, through Android's own feedback, so whoever has switched that
+  off feels nothing.
+- **With a keyboard** Enter goes to the next field and saves in the last one, and Esc goes back. On
+  Home it does nothing: no key press closes the app.
 
 ## Data and copies
 

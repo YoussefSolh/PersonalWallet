@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.help.Website
 import com.youssefsolh.personalwallet.presentation.help.rememberPage
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /** What the app does with the user's data, in short. The full policy is docs/PRIVACY.md; keep the two in step. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,6 +40,7 @@ fun PrivacyScreen(onNavigateBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .inTheMiddle()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

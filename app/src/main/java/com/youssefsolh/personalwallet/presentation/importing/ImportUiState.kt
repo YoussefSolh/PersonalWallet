@@ -43,6 +43,8 @@ data class ImportUiState(
     val currencies: List<Currency> = emptyList(),
     val columns: ColumnsUiState? = null,
     val preview: PreviewUiState? = null,
+    /** The user has said something about the file: what is in a column, or which wallet it means. */
+    val hasAnswers: Boolean = false,
     /** How many transactions were added. */
     val addedCount: Int = 0
 ) {
@@ -50,6 +52,12 @@ data class ImportUiState(
     val isUnderway: Boolean
         get() = work == ImportWork.SAVING || work == ImportWork.UNDOING ||
             step == ImportStep.COLUMNS || step == ImportStep.PREVIEW || step == ImportStep.CATEGORIES
+
+    /** Whether going back would close the file and forget what the user has said about it. */
+    val losesAnswers: Boolean
+        get() = hasAnswers && work == null &&
+            // The file of an app that is known has no step before the preview
+            (step == ImportStep.COLUMNS || step == ImportStep.PREVIEW && preview?.app != null)
 }
 
 data class ColumnsUiState(

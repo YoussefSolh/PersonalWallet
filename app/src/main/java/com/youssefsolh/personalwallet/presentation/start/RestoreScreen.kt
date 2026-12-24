@@ -34,6 +34,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupCard
@@ -107,6 +108,7 @@ fun RestoreContent(state: BackupUiState, actions: BackupActions, onNavigateBack:
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .inTheMiddle()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

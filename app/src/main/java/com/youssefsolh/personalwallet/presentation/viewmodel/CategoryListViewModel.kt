@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -24,7 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CategoryListViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase,
-    private val deleteCategoryUseCase: DeleteCategoryUseCase
+    private val deleteCategoryUseCase: DeleteCategoryUseCase,
+    private val savedEntries: SavedEntries
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CategoryListUiState())
@@ -65,11 +68,15 @@ class CategoryListViewModel @Inject constructor(
 
     fun delete(categoryId: String) {
         viewModelScope.launch {
-            val message = deleteCategoryUseCase(categoryId).fold(
-                onSuccess = { uiText(R.string.category_deleted) },
-                onFailure = { e -> e.toUiText(R.string.category_delete_failed) }
+            deleteCategoryUseCase(categoryId).fold(
+                onSuccess = { deleted ->
+                    savedEntries.announce(
+                        uiText(R.string.deleted_notice, deleted.category.name),
+                        Undo { deleteCategoryUseCase.undo(deleted).isSuccess }
+                    )
+                },
+                onFailure = { e -> _uiState.update { it.copy(message = e.toUiText(R.string.category_delete_failed)) } }
             )
-            _uiState.update { it.copy(message = message) }
         }
     }
 

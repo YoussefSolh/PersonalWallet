@@ -36,6 +36,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /**
  * The report about a crash, as it would be sent, and what to do with it.
@@ -120,6 +121,7 @@ fun CrashReportContent(
             Column(
                 modifier = content
                     .verticalScroll(rememberScrollState())
+                    .inTheMiddle()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

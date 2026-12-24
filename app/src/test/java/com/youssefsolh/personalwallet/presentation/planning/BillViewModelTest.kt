@@ -10,9 +10,15 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoSavedEntryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryNotice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -44,17 +50,24 @@ class BillViewModelTest {
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
     private val notifier: ReminderNotifier = mockk(relaxed = true)
-    private val addTransaction = AddTransactionUseCase(
-        store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
-    )
+    private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+    private val addTransaction = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
     private var now = time.at("2026-03-15T10:00")
+    private val answerBill = AnswerBillUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner)
+    private val undoSavedEntry = UndoSavedEntryUseCase(
+        store.transactionRepository, DeleteTransactionUseCase(store.transactionRepository, updater, store.runner), updater, store.runner
+    )
+    private val savedEntries = SavedEntries()
+    private val notice get() = savedEntries.notice.value!!
     private val viewModel by lazy {
         BillViewModel(
             store.recurringRepository,
             categories,
             store.walletRepository,
-            AnswerBillUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner),
-            notifier
+            answerBill,
+            UndoAddedBillUseCase(answerBill, undoSavedEntry, store.runner),
+            notifier,
+            savedEntries
         ).apply { now = { this@BillViewModelTest.now } }
     }
     private val state get() = viewModel.uiState.value
@@ -102,7 +115,39 @@ class BillViewModelTest {
     }
 
     @Test
-    fun `skipping adds nothing and goes on to the next date`() = runTest(testDispatcher) {
+    fun `what was added is named, and taking it back asks about the bill again`() = runTest(testDispatcher) {
+        viewModel.start("power")
+        advanceUntilIdle()
+        viewModel.onAmountChanged("91.05")
+        viewModel.add()
+        advanceUntilIdle()
+        val bank = store.wallets.getValue("bank")
+        assertThat(notice.text).isEqualTo(
+            uiText(R.string.entry_saved, UiText.Plain("Electricity"), formatMoney(BigDecimal("91.05"), bank.unit), UiText.Plain(bank.name))
+        )
+
+        assertThat(notice.undo!!.act()).isTrue()
+        assertThat(store.balanceOf("bank").compareTo(BigDecimal("1000"))).isEqualTo(0)
+        assertThat(store.transactions.values.filterNot { it.isDeleted }).isEmpty()
+        assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(0)
+    }
+
+    @Test
+    fun `once the next date is answered too, what was added can not be taken back any more`() = runTest(testDispatcher) {
+        viewModel.start("power")
+        advanceUntilIdle()
+        viewModel.add()
+        advanceUntilIdle()
+        store.recurring["power"] = store.recurring.getValue("power").copy(nextIndex = 2)
+
+        assertThat(notice.undo!!.act()).isFalse()
+        assertThat(store.transactions.values.filterNot { it.isDeleted }).hasSize(1)
+        assertThat(store.balanceOf("bank").compareTo(BigDecimal("915.80"))).isEqualTo(0)
+        assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(2)
+    }
+
+    @Test
+    fun `skipping adds nothing and goes on to the next date, and can be taken back`() = runTest(testDispatcher) {
         viewModel.start("power")
         advanceUntilIdle()
         viewModel.skip()
@@ -111,6 +156,10 @@ class BillViewModelTest {
         assertThat(store.transactions).isEmpty()
         assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(1)
         assertThat(state.isDone).isTrue()
+        assertThat(notice.text).isEqualTo(uiText(R.string.bill_skipped, UiText.Plain("Electricity")))
+
+        assertThat(notice.undo!!.act()).isTrue()
+        assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(0)
     }
 
     @Test
@@ -134,6 +183,7 @@ class BillViewModelTest {
         advanceUntilIdle()
         assertThat(store.transactions).isEmpty()
         assertThat(state.isDone).isTrue()
+        assertThat(notice).isEqualTo(SavedEntryNotice(uiText(R.string.bill_answered_already)))
     }
 
     @Test
@@ -147,7 +197,7 @@ class BillViewModelTest {
     }
 
     @Test
-    fun `nor is there after the bill was deleted`() = runTest(testDispatcher) {
+    fun `the same is said of a bill that was deleted`() = runTest(testDispatcher) {
         viewModel.start("deleted")
         advanceUntilIdle()
         assertThat(state.isAnswered).isTrue()

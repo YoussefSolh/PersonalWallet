@@ -22,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -29,13 +30,15 @@ import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.FormMemory
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
-import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,11 +72,25 @@ class GoalMoneyViewModel @Inject constructor(
     private val goalUseCase: SavingsGoalUseCase,
     private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedEntries: SavedEntries,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GoalMoneyUiState())
     val uiState: StateFlow<GoalMoneyUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.transfer.isLoading || it.isSaved }?.let {
+            mapOf(
+                "wallet" to it.wallet?.id,
+                "amount" to it.transfer.amount.takeUnless { _ -> it.isSuggested },
+                "received" to it.transfer.receivedInput,
+                "frequency" to it.frequency.name,
+                "date" to it.firstDate.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private var started = false
 
@@ -81,18 +98,8 @@ class GoalMoneyViewModel @Inject constructor(
     fun start(goalId: String, mode: GoalMoneyMode) {
         if (started) return
         started = true
-        _uiState.update { it.copy(mode = mode, firstDate = System.currentTimeMillis()).restored() }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.transfer.isLoading || it.isSaved }?.let {
-                mapOf(
-                    "wallet" to it.wallet?.id,
-                    "amount" to it.transfer.amount.takeUnless { _ -> it.isSuggested },
-                    "received" to it.transfer.receivedInput,
-                    "frequency" to it.frequency.name,
-                    "date" to it.firstDate.toString()
-                )
-            }
-        }
+        _uiState.update { it.copy(mode = mode, firstDate = System.currentTimeMillis()) }
+        var isPutBack = false
         viewModelScope.launch {
             flow {
                 val last = lastTransfer(goalId)
@@ -110,19 +117,20 @@ class GoalMoneyViewModel @Inject constructor(
                     Log.w(TAG, "Loading a savings goal failed", e)
                     updateTransfer { it.copy(isLoading = false, loadError = e.toUiText(R.string.goal_load_failed)) }
                 }
-                .collect { loaded -> _uiState.update { it.filledFrom(loaded).withSuggestion() } }
+                .collect { loaded ->
+                    form.filledIn { _uiState.update { it.filledFrom(loaded).withSuggestion() } }
+                    if (!isPutBack) form.kept()?.let { kept -> _uiState.update { it.restored(kept).withSuggestion() } }
+                    isPutBack = true
+                }
         }
     }
 
-    private fun GoalMoneyUiState.restored(): GoalMoneyUiState {
-        val form = savedState.keptForm() ?: return this
-        return copy(
-            transfer = transfer.with(form["wallet"], mode).copy(amount = form["amount"].orEmpty(), receivedInput = form["received"]),
-            isSuggested = form["amount"] == null,
-            frequency = form["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
-            firstDate = form["date"]?.toLongOrNull() ?: firstDate
-        )
-    }
+    private fun GoalMoneyUiState.restored(kept: Map<String, String?>) = copy(
+        transfer = transfer.with(kept["wallet"], mode).copy(amount = kept["amount"].orEmpty(), receivedInput = kept["received"]),
+        isSuggested = kept["amount"] == null,
+        frequency = kept["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
+        firstDate = kept["date"]?.toLongOrNull() ?: firstDate
+    )
 
     /** The last transfer with this goal, or with any other one while this one is new. */
     private suspend fun lastTransfer(goalId: String): Transaction? {
@@ -179,9 +187,10 @@ class GoalMoneyViewModel @Inject constructor(
         it.copy(isSuggested = false, transfer = it.transfer.copy(amount = MoneyParser.shorten(amount), amountError = null))
     }
 
-    /** What actually arrived, when it differs from the saved rate. */
-    fun onReceivedChanged(text: String) =
-        updateTransfer { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
+    /** What actually arrived, when it differs from the saved rate. It belongs to the amount, which stays as it is from now on. */
+    fun onReceivedChanged(text: String) = _uiState.update {
+        it.copy(isSuggested = false, transfer = it.transfer.copy(receivedInput = MoneyParser.shorten(text), receivedError = null))
+    }
 
     fun onFrequencySelected(frequency: RecurrenceFrequency) =
         _uiState.update { it.copy(frequency = frequency).withSuggestion() }
@@ -243,7 +252,9 @@ class GoalMoneyViewModel @Inject constructor(
             val arrived = (received as? MoneyParser.Result.Ok)?.value
             val result = when (state.mode) {
                 GoalMoneyMode.PUT_ASIDE -> goalUseCase.putAside(goal.id, wallet.id, amount.value, arrived)
+                    .onSuccess { savedEntries.announce(savedEntryText(it, category = null, wallet, goal.wallet), SavedEntry(it)) }
                 GoalMoneyMode.TAKE_OUT -> goalUseCase.takeOut(goal.id, wallet.id, amount.value, arrived)
+                    .onSuccess { savedEntries.announce(savedEntryText(it, category = null, goal.wallet, wallet), SavedEntry(it)) }
                 GoalMoneyMode.REGULARLY -> repeat(goal, wallet, amount.value, state, now)
             }
             result.fold(
