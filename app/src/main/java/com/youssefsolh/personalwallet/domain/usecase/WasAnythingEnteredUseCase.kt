@@ -19,7 +19,7 @@ class WasAnythingEnteredUseCase @Inject constructor(
         val today = LocalDays.number(now)
         val entries = transactionRepository.getEnteredBetween(LocalDays.start(today), LocalDays.end(today))
         // An entry from a rule has the date of the rule to the millisecond
-        val dates = recurringRepository.getAll().first().filterNot { it.asksFirst }.flatMap { rule ->
+        val dates = recurringRepository.getAll().first().flatMap { rule ->
             (maxOf(0, rule.nextIndex - MAX_DATES) until rule.nextIndex).map(rule::dateOf)
         }.toSet()
         entries.any { it.timestamp !in dates }

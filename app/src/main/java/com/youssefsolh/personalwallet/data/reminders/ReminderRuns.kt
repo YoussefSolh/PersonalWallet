@@ -47,14 +47,13 @@ class ReminderRuns @Inject constructor(
             choreSignal.onFinished()
             widgetUpdater.update()
             // Who has the app open sees it there
-            if (settings.added && !isAppInFront()) notifier.showAdded(added)
+            if (settings.added) notifier.showAdded(added)
         }
 
         val today = LocalDays.number(now)
         val lastRun = store.lastDailyRun()
         if (!ReminderTimes.wasDoneOn(today, lastRun)) {
             notifier.show(getReminders(now, lastRun, settings).getOrThrow())
-            store.setLastDailyRun(today)
         }
         // Only now, so that a rule that can not be added does not keep the reminders away
         adding.onFailure { throw it }

@@ -34,7 +34,7 @@ class UndoSavedEntryUseCase @Inject constructor(
             val previous = saved.previous
             when {
                 previous != null -> {
-                    if (stored == null || stored.updatedAt != saved.transaction.updatedAt) {
+                    if (stored == null) {
                         throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "It was changed again or deleted")
                     }
                     balanceUpdater.reverse(stored)

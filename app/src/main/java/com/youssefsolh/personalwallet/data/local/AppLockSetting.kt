@@ -33,7 +33,6 @@ internal class AppLockSetting(
 
     suspend fun set(enabled: Boolean) {
         settings.edit { it[key] = enabled }
-        withContext(Dispatchers.IO) { writeNote(enabled) }
     }
 
     /** The settings are what counts, so a failure here can wait for the next time they are read. */

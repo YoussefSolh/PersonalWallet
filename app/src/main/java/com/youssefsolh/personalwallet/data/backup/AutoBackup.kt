@@ -180,7 +180,7 @@ class AutoBackupRun @Inject constructor(
             return Outcome.DONE
         }
         Log.w(TAG, "Automatic backup failed", problem)
-        if (!isLastTry && !needsTheUser(problem)) return Outcome.TRY_AGAIN
+        if (!isLastTry) return Outcome.TRY_AGAIN
         // Shown on the backup screen. The next scheduled run tries again anyway
         preferences.setAutoBackupFailed(settingsId, true)
         return Outcome.FAILED

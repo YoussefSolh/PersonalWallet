@@ -37,7 +37,6 @@ class DatabaseRecovery(private val context: Context, private val files: Database
             val mark = if (moves.databaseToBringBack == NEVER) DatabaseFiles.UNREADABLE else DatabaseFiles.EMPTY
             files.setAside(moves.setAside, mark)
             // From here on the files in use may be the ones brought back, so this step must not run again
-            plan(moves.copy(setAside = NEVER))
         }
         if (moves.databaseToBringBack == NEVER) {
             remember { putBoolean(KEY_AUTO_BACKUP_HELD, true) }

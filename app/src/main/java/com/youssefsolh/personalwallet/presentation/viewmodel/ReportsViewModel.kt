@@ -104,7 +104,7 @@ class ReportsViewModel @Inject constructor(
     }
 
     private fun canGoForward(period: ReportPeriod, endDate: Long): Boolean =
-        period.unit != null && endDate < now()
+        period.unit != null && endDate <= now() + 86_400_000
 
     /** Goes to the range that [to] says, or nowhere when that is null. */
     private fun step(period: ReportPeriod? = null, to: (ReportsUiState, Periods) -> ReportBuckets.Range?) {

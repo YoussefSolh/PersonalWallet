@@ -17,7 +17,7 @@ class GetEntryHabitsUseCase @Inject constructor(
     suspend operator fun invoke(now: Long): EntryHabits {
         val latest = history.latest(LATEST)
         val rules = recurringRepository.getAll().first()
-        return withContext(Dispatchers.Default) { EntryHabits(latest.withoutBookedBy(rules), now) }
+        return withContext(Dispatchers.Default) { EntryHabits(latest, now) }
     }
 
     private companion object {

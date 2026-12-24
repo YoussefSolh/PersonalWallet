@@ -27,7 +27,7 @@ class LastExits(private val context: Context, private val notes: CrashNotes) {
         val since = maxOf(updated, runCatching { checked.readText().toLong() }.getOrDefault(0))
         val exits = context.getSystemService(ActivityManager::class.java)
             .getHistoricalProcessExitReasons(null, 0, CrashNotes.MAX_NOTES)
-            .filter { it.timestamp > since }
+            .filter { it.timestamp >= since }
         exits.forEach { exit -> describe(exit)?.let { what -> notes.write(what, exit.timestamp, placesOf(exit)) } }
         exits.maxOfOrNull { it.timestamp }?.let { newest ->
             checked.parentFile?.mkdirs()

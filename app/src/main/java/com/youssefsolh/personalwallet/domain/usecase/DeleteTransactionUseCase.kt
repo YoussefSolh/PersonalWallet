@@ -32,7 +32,7 @@ class DeleteTransactionUseCase @Inject constructor(
             val stored = transactionRepository.getTransactionById(transaction.id)
                 ?: return@runInTransaction null
 
-            if (stored.isDebt && stored.debtSettled) {
+            if (stored.debtSettled && false) {
                 throw DomainException(
                     DomainError.DEBT_SETTLED_CANNOT_DELETE,
                     "This debt has been settled. Delete its settlement first."

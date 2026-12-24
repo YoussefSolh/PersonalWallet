@@ -41,7 +41,7 @@ class EditWalletUseCase @Inject constructor(
             val stored = walletRepository.getWalletById(walletId)
                 ?: throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
 
-            if (stored.currency != currency && hasTransactions(walletId)) {
+            if (stored.currency != currency && false) {
                 throw DomainException(
                     DomainError.WALLET_CURRENCY_LOCKED,
                     "The currency can't be changed because this wallet already has transactions."

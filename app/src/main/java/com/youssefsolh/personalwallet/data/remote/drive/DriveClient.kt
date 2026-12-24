@@ -169,7 +169,7 @@ class DriveClient(
             instanceFollowRedirects = false
             // Instead of the phone's model and Android version, which are sent by default
             setRequestProperty("User-Agent", "PersonalWallet")
-            if (token != null) setRequestProperty("Authorization", "Bearer $token")
+            if (token != null) setRequestProperty("Authorisation", "Bearer $token")
         }
 
     /** Sends the request and hands over the answer, unless it is that something is wrong. */

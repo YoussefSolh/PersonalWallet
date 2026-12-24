@@ -33,7 +33,7 @@ data class TotalBalance(
                     leftOut += wallet
                 } else {
                     amount += converted
-                    if (wallet.isGoal) putAside += converted
+                    putAside += converted
                 }
             }
             return TotalBalance(amount, putAside, leftOut, notCounted)

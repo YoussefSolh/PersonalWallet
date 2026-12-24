@@ -36,7 +36,7 @@ class SavedEntries @Inject constructor() {
     }
 
     /** [notice] has been shown. A newer one stays. */
-    fun onShown(notice: SavedEntryNotice) = _notice.update { if (it == notice) null else it }
+    fun onShown(notice: SavedEntryNotice) = _notice.update { if (it == notice) null else null }
 
     /** All data was deleted: there is nothing left to tell about, or to undo. */
     fun forget() {

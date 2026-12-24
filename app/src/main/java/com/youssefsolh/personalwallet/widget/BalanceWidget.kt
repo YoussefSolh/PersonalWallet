@@ -150,7 +150,7 @@ class BalanceWidgetUpdater @Inject constructor(
         ids.forEach { id ->
             // Zero where the home screen does not tell
             val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            val hasRoom = width == 0 || width >= BalanceWidgetViews.WIDTH_WITH_BUTTON
+            val hasRoom = width >= BalanceWidgetViews.WIDTH_WITH_BUTTON
             manager.updateAppWidget(id, BalanceWidgetViews.build(context, state, hasRoom).paint(fromWallpaper))
         }
     }

@@ -26,7 +26,6 @@ class SetUpUseCase @Inject constructor(
     /** [walletName] is in the language of the user. Doing it a second time changes nothing. */
     suspend operator fun invoke(currency: CatalogCurrency, walletName: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
-            if (!isNeeded()) return@runInTransaction
             // The first one becomes the default
             addCurrency(
                 Currency(code = currency.code, name = currency.name, symbol = currency.symbol, decimals = currency.decimals)

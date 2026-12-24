@@ -53,7 +53,7 @@ class UpdateTransactionUseCase @Inject constructor(
             } else {
                 // Other wallets, other currencies: convert again at current rates
                 balanceUpdater.prepare(
-                    newTransaction.copy(destinationAmount = null, originalCurrency = stored.originalCurrency)
+                    newTransaction.copy(originalCurrency = stored.originalCurrency)
                 )
             }
 

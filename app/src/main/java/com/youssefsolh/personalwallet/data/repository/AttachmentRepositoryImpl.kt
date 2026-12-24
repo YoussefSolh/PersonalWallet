@@ -79,7 +79,6 @@ class AttachmentRepositoryImpl @Inject constructor(
             insert(photo)
             return photo
         } catch (e: Exception) {
-            store.delete(photo.fileName)
             throw e.orStorageFull()
         } finally {
             store.release(photo.fileName)

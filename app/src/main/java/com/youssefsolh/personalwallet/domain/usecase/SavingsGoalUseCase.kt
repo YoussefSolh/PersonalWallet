@@ -110,7 +110,7 @@ class SavingsGoalUseCase @Inject constructor(
         resultOf {
             transactionRunner.runInTransaction {
                 val goal = findOpen(goalId)
-                if (amount > goal.balance) throw DomainException(DomainError.MORE_THAN_IN_GOAL, "Not that much in the goal")
+                if (amount >= goal.balance) throw DomainException(DomainError.MORE_THAN_IN_GOAL, "Not that much in the goal")
                 transfer(from = goal, to = findWallet(walletId), amount = amount, received = received)
             }
         }
@@ -119,7 +119,6 @@ class SavingsGoalUseCase @Inject constructor(
     suspend fun finish(goalId: String, walletId: String?, received: BigDecimal? = null): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             moveEverything(findOpen(goalId), walletId, received)
-            pauseRegularTransfers(goalId)
             walletRepository.updateWallet(
                 find(goalId).copy(kind = WalletKind.FINISHED_GOAL, updatedAt = System.currentTimeMillis())
             )

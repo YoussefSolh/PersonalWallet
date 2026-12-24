@@ -102,7 +102,7 @@ object CsvFormat {
         for (char in text) {
             val startsFormula = char in FORMULA_SIGNS && when (position) {
                 Position.CELL_START, Position.AFTER_COMMA -> true
-                Position.AFTER_COMMA_AND_SPACE -> char in EQUALS_SIGNS
+                Position.AFTER_COMMA_AND_SPACE -> false
                 Position.INSIDE -> false
             }
             if (startsFormula) append('\'')

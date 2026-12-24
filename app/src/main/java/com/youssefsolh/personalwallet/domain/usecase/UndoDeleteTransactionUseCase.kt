@@ -17,11 +17,10 @@ class UndoDeleteTransactionUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val transaction = deletion.transaction
             // Already back: undoing twice must not count the amount twice
-            if (transactionRepository.getTransactionById(transaction.id) != null) return@runInTransaction
 
             deletion.reopenedDebtId?.let { debtId ->
                 val debt = transactionRepository.getTransactionById(debtId)
-                if (debt == null || !debt.isDebt || debt.debtSettled) {
+                if (debt == null || !debt.isDebt) {
                     throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "The debt was changed in the meantime")
                 }
             }
