@@ -128,6 +128,9 @@ class ThemeColorsTest {
         val card = look.scheme.surfaceContainerHighest
         assertContrast("${look.name}, income bar", look.chart.income, card, forSymbols)
         assertContrast("${look.name}, expense bar", look.chart.expense, card, forSymbols)
+        listOf("a card" to card, "the ground" to look.scheme.background).forEach { (where, paper) ->
+            assertContrast("${look.name}, bar of a budget on $where", look.chart.attention, paper, forSymbols)
+        }
         // The highlight behind the bars that were tapped
         assertContrast("${look.name}, income bar, tapped", look.chart.income, look.scheme.secondaryContainer, forSymbols)
         assertContrast("${look.name}, expense bar, tapped", look.chart.expense, look.scheme.secondaryContainer, forSymbols)

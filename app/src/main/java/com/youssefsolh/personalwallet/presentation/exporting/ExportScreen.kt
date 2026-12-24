@@ -30,7 +30,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -55,7 +54,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.importing.BottomButton
 import com.youssefsolh.personalwallet.presentation.importing.ImportCard
 import com.youssefsolh.personalwallet.presentation.importing.RadioRow
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
@@ -340,7 +340,7 @@ private fun WritingStep(progress: Float, onStop: () -> Unit, modifier: Modifier)
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        OutlinedButton(onClick = onStop) { Text(stringResource(R.string.action_cancel)) }
+        QuietButton(onClick = onStop) { Text(stringResource(R.string.action_cancel)) }
     }
 }
 
@@ -369,7 +369,7 @@ private fun ReadyStep(file: ReadyFile, isSaving: Boolean, actions: ExportActions
         }
         Text(stringResource(R.string.export_ready_message), textAlign = TextAlign.Center)
         SubmitButton(text = stringResource(R.string.action_save), onClick = actions.onSave, busy = isSaving)
-        OutlinedButton(onClick = actions.onShare, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        QuietButton(onClick = actions.onShare, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.export_share))
         }
         TextButton(onClick = actions.onClose) { Text(stringResource(R.string.action_done)) }

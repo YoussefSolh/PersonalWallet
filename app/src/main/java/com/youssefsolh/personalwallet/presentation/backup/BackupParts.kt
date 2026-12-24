@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.StoredBackup
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
@@ -109,7 +109,7 @@ internal fun ButtonLabel(@StringRes text: Int) = Text(stringResource(text), text
 @Composable
 internal fun DrivePermission(enabled: Boolean, onAllow: () -> Unit) {
     Text(stringResource(R.string.drive_permission_message), color = MaterialTheme.colorScheme.error)
-    OutlinedButton(onClick = onAllow, enabled = enabled) { Text(stringResource(R.string.backup_permission_action)) }
+    QuietButton(onClick = onAllow, enabled = enabled) { Text(stringResource(R.string.backup_permission_action)) }
 }
 
 /** One backup to restore, and to delete if there is an [onDelete]. */

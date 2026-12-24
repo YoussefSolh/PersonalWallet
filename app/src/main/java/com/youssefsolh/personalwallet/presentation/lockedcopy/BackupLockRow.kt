@@ -19,10 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 
 /** The one place on the backup screen that is about the password. [onOpen] opens [BackupLockRoute]. */
 @Composable
@@ -36,7 +37,7 @@ fun BackupLockRow(onOpen: () -> Unit, viewModel: BackupLockViewModel = hiltViewM
 fun BackupLockRow(lock: BackupLockState?, onOpen: () -> Unit) {
     val needsPassword = lock == BackupLockState.NEEDS_PASSWORD
     val colors = MaterialTheme.colorScheme
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().asButton()) {
         Row(
             modifier = Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),

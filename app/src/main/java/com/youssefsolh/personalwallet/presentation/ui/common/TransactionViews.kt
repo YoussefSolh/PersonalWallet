@@ -10,11 +10,14 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -28,6 +31,16 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.CategoryChooser
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
+import com.youssefsolh.personalwallet.ui.theme.moneyColors
+
+/** The colour of an amount with a sign, the same wherever it is shown. */
+@Composable
+@ReadOnlyComposable
+fun amountColor(type: TransactionType): Color = when (type) {
+    TransactionType.INCOME -> MaterialTheme.moneyColors.income
+    TransactionType.EXPENSE -> MaterialTheme.moneyColors.expense
+    TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer
+}
 
 /** Expense, income or transfer. The choices go on in a second line when they do not fit into one. */
 @OptIn(ExperimentalLayoutApi::class)

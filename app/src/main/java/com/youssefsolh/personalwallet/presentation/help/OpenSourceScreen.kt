@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -27,15 +26,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
+import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 
 @Composable
@@ -69,7 +69,7 @@ fun OpenSourceContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.open_source_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { PageTitle(stringResource(R.string.open_source_title)) },
                 navigationIcon = { BackButton(onNavigateBack) }
             )
         }
@@ -87,9 +87,9 @@ fun OpenSourceContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(onClick = onOpenAppLicense) { Text(stringResource(R.string.open_source_read_license)) }
+                        QuietButton(onClick = onOpenAppLicense) { Text(stringResource(R.string.open_source_read_license)) }
                         if (onOpenSourceCode != null) {
-                            OutlinedButton(onClick = onOpenSourceCode) { Text(stringResource(R.string.open_source_code)) }
+                            QuietButton(onClick = onOpenSourceCode) { Text(stringResource(R.string.open_source_code)) }
                         }
                     }
                 }
@@ -151,7 +151,7 @@ fun LicenseContent(openSource: OpenSource?, softwareId: String?, onNavigateBack:
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { PageTitle(title) },
                 navigationIcon = { BackButton(onNavigateBack) }
             )
         }

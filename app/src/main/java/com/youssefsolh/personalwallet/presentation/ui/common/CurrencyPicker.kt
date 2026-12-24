@@ -27,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -243,7 +242,7 @@ fun CurrencyList(
                             title = stringResource(R.string.currency_list_empty_title),
                             message = stringResource(R.string.currency_list_empty_message),
                             action = onAddOwn?.let {
-                                { OutlinedButton(onClick = it) { Text(stringResource(R.string.currency_list_add_own)) } }
+                                { QuietButton(onClick = it) { Text(stringResource(R.string.currency_list_add_own)) } }
                             }
                         )
                     }

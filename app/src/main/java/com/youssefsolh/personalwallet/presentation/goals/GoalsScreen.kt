@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.goals
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,16 +116,19 @@ fun GoalsContent(
                 }
                 if (overview.finished.isNotEmpty()) {
                     item(key = "finished") {
-                        TextButton(onClick = { showFinished = !showFinished }, modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                if (showFinished) {
-                                    stringResource(R.string.goals_hide_finished)
-                                } else {
-                                    pluralStringResource(
-                                        R.plurals.goals_show_finished, overview.finished.size, overview.finished.size
-                                    )
-                                }
-                            )
+                        // At the start, because the floating button is at the end
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            TextButton(onClick = { showFinished = !showFinished }) {
+                                Text(
+                                    if (showFinished) {
+                                        stringResource(R.string.goals_hide_finished)
+                                    } else {
+                                        pluralStringResource(
+                                            R.plurals.goals_show_finished, overview.finished.size, overview.finished.size
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
                     if (showFinished) {

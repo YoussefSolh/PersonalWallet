@@ -30,8 +30,8 @@ private val OnAmber = Color(0xFF3A2600)
  *   Card() takes) is the lightest thing on it: white in the light theme. The bars at the edges and
  *   menus (surfaceContainer) are in between. Dialogs and sheets (surfaceContainerHigh and Low) are a
  *   ground of their own, on which a card, or the dial of a clock, still stands out.
- * - What belongs to the user is on a Card(): wallets, transactions, reports. An OutlinedCard(), which
- *   is only a frame on the ground, groups settings and explanations.
+ * - What belongs to the user is on a Card(): wallets, transactions, reports, and the steps of an
+ *   import or export. An OutlinedCard(), which is only a frame on the ground, groups settings.
  * - primaryContainer is the brand's green in both, with white on it: the balance card and the main
  *   button look like the icon and the widget.
  * - tertiary is amber, for what wants attention but is not a mistake. error is for real problems.
@@ -200,15 +200,19 @@ val DarkMoneyColors = MoneyColors(
 @Immutable
 data class ChartColors(
     val income: Color,
-    val expense: Color
+    val expense: Color,
+    /** The bar of a budget that is nearly used up. As dark as its text has to be, amber would be brown. */
+    val attention: Color
 )
 
 val LightChartColors = ChartColors(
     income = Brand,
-    expense = Color(0xFFCB5A08)
+    expense = Color(0xFFCB5A08),
+    attention = Color(0xFFB87400)
 )
 
 val DarkChartColors = ChartColors(
     income = Color(0xFF87D6B3),
-    expense = Color(0xFFE0783A)
+    expense = Color(0xFFE0783A),
+    attention = Color(0xFFF2BF6B)
 )

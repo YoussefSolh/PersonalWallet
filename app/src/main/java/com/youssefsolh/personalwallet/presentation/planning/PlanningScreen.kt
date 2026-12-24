@@ -30,10 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +53,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
+import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
@@ -127,7 +130,7 @@ fun PlanningContent(
                     title = R.string.debts_title,
                     part = state.debts,
                     start = R.string.planning_start_debt,
-                onStart = { onOpen(AddPersonDebtRoute()) },
+                    onStart = { onOpen(AddPersonDebtRoute()) },
                     onShowAll = { onOpen(DebtsRoute) }
                 ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
 
@@ -152,12 +155,14 @@ private fun <T> Part(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PartHeading(stringResource(title), onShowAll)
+        val loading = stringResource(R.string.state_loading)
         Card(modifier = Modifier.fillMaxWidth()) {
             when {
                 part.isLoading -> CircularProgressIndicator(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(16.dp)
+                        .semantics { contentDescription = loading }
                 )
 
                 part.hasFailed -> Text(
@@ -226,7 +231,8 @@ private fun BillLine(row: RecurringRow, onClick: () -> Unit) = Line(onClick) {
             row.daysLeft < 0 -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.tertiary
         },
-        amount = ruleAmount(row)
+        amount = ruleAmount(row),
+        amountColor = amountColor(row.rule.type)
     )
 }
 
@@ -249,8 +255,16 @@ private fun DebtLine(debt: PlanningDebt, onClick: () -> Unit) = Line(onClick) {
 }
 
 @Composable
-private fun RowScope.TitleAndAmount(title: String, date: String, color: Color, amount: String) = LabelsAndAmount(
-    amount = { Text(text = amount, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+private fun RowScope.TitleAndAmount(
+    title: String,
+    date: String,
+    color: Color,
+    amount: String,
+    amountColor: Color = MaterialTheme.colorScheme.onSurface
+) = LabelsAndAmount(
+    amount = {
+        Text(text = amount, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = amountColor)
+    }
 ) {
     Text(text = title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Text(text = date, style = MaterialTheme.typography.bodyMedium, color = color)

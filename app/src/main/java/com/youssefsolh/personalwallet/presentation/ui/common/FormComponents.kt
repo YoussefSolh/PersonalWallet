@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
@@ -224,23 +225,31 @@ fun SubmitButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
+            .saysThatItSaves(busy)
     ) { TextOrSpinner(text, busy) }
 }
 
 /** Saves the form from the top bar, where the keyboard never covers it. */
 @Composable
 fun SaveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier, text: String = stringResource(R.string.action_save)) {
-    Button(onClick = onClick, enabled = !busy, modifier = modifier) { TextOrSpinner(text, busy) }
+    Button(onClick = onClick, enabled = !busy, modifier = modifier.saysThatItSaves(busy)) { TextOrSpinner(text, busy) }
+}
+
+/** A spinner is no name for a button. */
+@Composable
+private fun Modifier.saysThatItSaves(busy: Boolean): Modifier {
+    if (!busy) return this
+    val saving = stringResource(R.string.state_saving)
+    return semantics { contentDescription = saving }
 }
 
 @Composable
 private fun TextOrSpinner(text: String, busy: Boolean) {
-    val saving = stringResource(R.string.state_saving)
     if (busy) {
         CircularProgressIndicator(
             modifier = Modifier
                 .size(20.dp)
-                .semantics { contentDescription = saving },
+                .clearAndSetSemantics { },
             strokeWidth = 2.dp,
             color = LocalContentColor.current
         )

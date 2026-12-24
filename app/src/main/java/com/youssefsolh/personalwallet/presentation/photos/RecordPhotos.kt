@@ -32,7 +32,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,7 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
@@ -67,6 +66,7 @@ import com.youssefsolh.personalwallet.data.photos.SharedPhotoProvider
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
@@ -297,7 +297,7 @@ internal fun UndoRow(onUndo: () -> Unit, modifier: Modifier = Modifier) {
 private fun AddPhotoButton(actions: RecordPhotosActions, hasCamera: Boolean) {
     var choosing by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { if (hasCamera) choosing = true else actions.onChoosePhoto() }) {
+        QuietButton(onClick = { if (hasCamera) choosing = true else actions.onChoosePhoto() }) {
             Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Text(text = stringResource(R.string.photos_add), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
         }

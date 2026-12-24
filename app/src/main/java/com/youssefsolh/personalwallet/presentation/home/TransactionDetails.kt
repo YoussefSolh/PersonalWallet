@@ -20,7 +20,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
@@ -191,11 +191,11 @@ fun TransactionDetailsContent(
                     ButtonContent(Icons.Default.Edit, stringResource(if (transaction.isTransferFee) R.string.fee_edit else R.string.action_edit))
                 }
                 if (transaction.canBeRepeated) {
-                    OutlinedButton(onClick = onRepeat) { ButtonContent(Icons.Default.Repeat, stringResource(R.string.action_repeat)) }
+                    QuietButton(onClick = onRepeat) { ButtonContent(Icons.Default.Repeat, stringResource(R.string.action_repeat)) }
                 }
-                OutlinedButton(
+                QuietButton(
                     onClick = onDelete,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    isDestructive = true
                 ) { ButtonContent(Icons.Default.Delete, stringResource(R.string.action_delete)) }
             }
         }

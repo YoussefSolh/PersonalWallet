@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -53,7 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
@@ -315,7 +315,7 @@ private fun MoneyButtons(goal: SavingsGoal, enabled: Boolean, navigation: GoalNa
         .heightIn(min = 48.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (goal.isReached) {
-            OutlinedButton(onClick = navigation.onPutAside, enabled = enabled, modifier = size) {
+            QuietButton(onClick = navigation.onPutAside, enabled = enabled, modifier = size) {
                 Text(stringResource(R.string.goal_put_aside))
             }
         } else {
@@ -324,7 +324,7 @@ private fun MoneyButtons(goal: SavingsGoal, enabled: Boolean, navigation: GoalNa
             }
         }
         if (goal.saved.signum() > 0) {
-            OutlinedButton(onClick = navigation.onTakeOut, enabled = enabled, modifier = size) {
+            QuietButton(onClick = navigation.onTakeOut, enabled = enabled, modifier = size) {
                 Text(stringResource(R.string.goal_take_out))
             }
         }

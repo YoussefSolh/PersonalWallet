@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,12 +28,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
@@ -82,7 +82,7 @@ fun CrashReportContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.crash_report_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { PageTitle(stringResource(R.string.crash_report_title)) },
                 navigationIcon = { if (!comesFirst) BackButton(onClose) }
             )
         },
@@ -103,7 +103,7 @@ fun CrashReportContent(
                         Text(stringResource(if (hasAddress) R.string.crash_send_mail else R.string.crash_share))
                     }
                     if (comesFirst) {
-                        OutlinedButton(onClick = onClose, modifier = button) { Text(stringResource(R.string.crash_open_app)) }
+                        QuietButton(onClick = onClose, modifier = button) { Text(stringResource(R.string.crash_open_app)) }
                     }
                     TextButton(onClick = onDelete, modifier = button) { Text(stringResource(R.string.action_delete)) }
                 } else if (comesFirst && !state.isLoading) {
