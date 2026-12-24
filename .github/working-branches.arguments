@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*xport*
+--tests
+*importing*
+--tests
+*Csv*
+--tests
+*TransactionTableTest
+--tests
+*WalletDetailViewModelTest
+--tests
+*HomePicturesTest
+--tests
+*.ScreenshotTest
+--continue

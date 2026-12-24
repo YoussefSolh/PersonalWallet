@@ -131,7 +131,7 @@ class WalletDetailViewModel @Inject constructor(
     }
 
     private suspend fun export(rows: List<TransactionWithCategory>, wallet: Wallet, detailed: Boolean): Uri =
-        csvExporter.export(rows, wallet.name, wallet.currency, detailed).getOrThrow()
+        csvExporter.export(rows, wallet.name, detailed).getOrThrow()
 
     fun onExportShared() = _uiState.update { it.copy(exportedFile = null) }
 

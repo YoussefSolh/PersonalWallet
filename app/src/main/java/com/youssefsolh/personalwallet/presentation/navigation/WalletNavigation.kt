@@ -63,6 +63,8 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
 import com.youssefsolh.personalwallet.presentation.entry.entryScreens
 import com.youssefsolh.personalwallet.presentation.entry.openForm
+import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
+import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
@@ -350,11 +352,13 @@ private fun WalletNavHost(
                 onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
+                onNavigateToExport = { navController.from(entry) { navigate(ExportRoute) } },
                 onDataDeleted = onDataDeleted
             )
         }
 
         importScreens(navController)
+        exportScreens(navController)
 
         composable<BackupRoute> { entry ->
             BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })

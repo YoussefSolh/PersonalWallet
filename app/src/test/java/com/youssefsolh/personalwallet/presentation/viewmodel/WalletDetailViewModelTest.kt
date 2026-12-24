@@ -293,20 +293,20 @@ class WalletDetailViewModelTest {
 
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.export_nothing))
         assertThat(state.exportedFile).isNull()
-        coVerify(exactly = 0) { csvExporter.export(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { csvExporter.export(any(), any(), any()) }
     }
 
     @Test
     fun `exporting hands the shown rows to the exporter and offers the file once`() = runTest {
         val file = mockk<Uri>()
-        coEvery { csvExporter.export(any(), any(), any(), any()) } returns Result.success(file)
+        coEvery { csvExporter.export(any(), any(), any()) } returns Result.success(file)
         load()
         val shown = rows
 
         viewModel.exportCsv(detailed = true)
         idle()
 
-        coVerify(exactly = 1) { csvExporter.export(shown, "Everyday", "USD", true) }
+        coVerify(exactly = 1) { csvExporter.export(shown, "Everyday", true) }
         assertThat(state.exportedFile).isEqualTo(file)
         assertThat(state.isExporting).isFalse()
 
@@ -316,7 +316,7 @@ class WalletDetailViewModelTest {
 
     @Test
     fun `a failed export shows a message`() = runTest {
-        coEvery { csvExporter.export(any(), any(), any(), any()) } returns
+        coEvery { csvExporter.export(any(), any(), any()) } returns
             Result.failure(java.io.IOException("No space left on device"))
         load()
 
@@ -332,7 +332,7 @@ class WalletDetailViewModelTest {
     fun `a long history is read in steps, and exported whole`() = runTest {
         transactions.value = (1..450).map { lunch.copy(id = "t$it") }
         val exported = slot<List<TransactionWithCategory>>()
-        coEvery { csvExporter.export(capture(exported), any(), any(), any()) } returns Result.failure(IllegalStateException())
+        coEvery { csvExporter.export(capture(exported), any(), any()) } returns Result.failure(IllegalStateException())
         load()
         assertThat(rows).hasSize(200)
         assertThat(state.list.hasMore).isTrue()
@@ -362,6 +362,6 @@ class WalletDetailViewModelTest {
         idle()
 
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.export_failed))
-        coVerify(exactly = 0) { csvExporter.export(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { csvExporter.export(any(), any(), any()) }
     }
 }

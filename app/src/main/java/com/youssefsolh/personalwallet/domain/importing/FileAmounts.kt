@@ -134,8 +134,9 @@ class AmountReader(private val decimalSign: Char) {
          * Which sign the decimals follow, from all [texts] together: "12.5" and "1.234,50" leave no
          * doubt, "1,500" alone does. Then it is taken for thousands, unless [threeDecimals], as
          * dinars have them, or other numbers of the file show that it does not separate thousands.
+         * When it is certain that the file does not, [hasThousands] is false, and there is no doubt.
          */
-        fun findDecimalSign(texts: Sequence<String>, threeDecimals: Boolean): DecimalSignGuess {
+        fun findDecimalSign(texts: Sequence<String>, threeDecimals: Boolean, hasThousands: Boolean = true): DecimalSignGuess {
             var points = 0
             var commas = 0
             var doubtfulPoints = 0
@@ -168,6 +169,7 @@ class AmountReader(private val decimalSign: Char) {
             }
             if (example == null) return DecimalSignGuess('.', isSure = true)
             val seen = if (doubtfulPoints >= doubtfulCommas) '.' else ','
+            if (!hasThousands) return DecimalSignGuess(seen, isSure = true)
             return DecimalSignGuess(if (threeDecimals || hasPlainThousands) seen else other(seen), isSure = false, example)
         }
     }
