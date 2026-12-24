@@ -207,7 +207,10 @@ class RestoreViewModel @Inject constructor(
     /** Reads the backup. How it goes on depends on whether it opens, and on whether there is something it would replace. */
     private fun open() = run(RestoreJob.READING, R.string.backup_file_read_failed) {
         val restored = pending ?: return@run
-        val opened = restorer.open(restored.source, restored.password).getOrElse { e ->
+        val result = restorer.open(restored.source, restored.password)
+        // Trying a password takes a while, and the user may have given up meanwhile
+        if (pending !== restored) return@run
+        val opened = result.getOrElse { e ->
             val question = questionAfter(e) ?: throw e
             _uiState.update { it.copy(question = question) }
             return@run
@@ -265,19 +268,19 @@ class RestoreViewModel @Inject constructor(
         _uiState.update { it.copy(job = RestoreJob.RESTORING) }
         val photosToCome = restorer.restore(restored.source, opened.backup, restored.password).getOrThrow()
         val password = restored.password
-        if (restored.locksNew && password != null) {
-            // The data is back in any case. Whether new backups are locked is on the backup screen
-            resultOf { lockControl.turnOn(password) }.onFailure { Log.w(TAG, "New backups could not be locked", it) }
-        }
+        // The data is back in any case. But whoever wanted a lock has to know that there is none
+        val isNotLocked = restored.locksNew && password != null &&
+            resultOf { lockControl.turnOn(password) }.onFailure { Log.w(TAG, "New backups could not be locked", it) }.isFailure
         val finished = FinishedRestore(
             // Photos can be missing or damaged without keeping the rest from being restored
             photosMissing = if (photosToCome > 0) 0 else attachmentRepository.countMissing(),
             isFileWithoutPhotos = restored.source is BackupSource.File && !opened.isArchive,
+            isNotLocked = isNotLocked,
             goOnIn = if (replacesData) null else placeToGoOn(restored.source)
         )
         pending = null
         // On a new phone the data itself says that it is back. Only what is worth a word comes before it
-        val isWorthAWord = replacesData || photosToCome > 0 || finished.photosMissing > 0 || finished.goOnIn != null
+        val isWorthAWord = replacesData || photosToCome > 0 || finished.photosMissing > 0 || isNotLocked || finished.goOnIn != null
         _uiState.update { it.copy(question = null, finished = finished, isDone = !isWorthAWord) }
     }
 
@@ -352,6 +355,8 @@ data class FinishedRestore(
     val photosMissing: Int = 0,
     /** It was a single file that holds no photos. They may lie next to it. */
     val isFileWithoutPhotos: Boolean = false,
+    /** New backups were to be locked with the same password, and that did not work. */
+    val isNotLocked: Boolean = false,
     /** Where the app could go on making backups: the place that the data has come from. */
     val goOnIn: BackupPlace? = null
 )

@@ -37,6 +37,7 @@ import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -410,6 +411,41 @@ class RestoreViewModelTest {
         advanceUntilIdle()
         assertThat(state.question).isNull()
         coVerify(exactly = 0) { restorer.restore(any(), any(), any()) }
+    }
+
+    @Test
+    fun `whoever gives up while the password is tried has changed nothing either`() = runTest(testDispatcher) {
+        for (password in listOf("right", "wrong")) {
+            locked()
+            viewModel.restoreFile(file)
+            advanceUntilIdle()
+            val tried = CompletableDeferred<Unit>()
+            coEvery { restorer.open(any(), any()) } coAnswers {
+                tried.await()
+                if (password == "right") Result.success(opened) else failure(DomainError.WRONG_PASSWORD)
+            }
+            viewModel.onPassword(password.toCharArray(), lockNew = true)
+            advanceUntilIdle()
+            viewModel.onPasswordDismissed()
+            tried.complete(Unit)
+            advanceUntilIdle()
+            coVerify(exactly = 0) { restorer.restore(any(), any(), any()) }
+            assertThat(state.message).isNull()
+            assertThat(state.isDone).isFalse()
+            assertThat(state.job).isNull()
+        }
+    }
+
+    @Test
+    fun `whoever wanted new backups locked hears when that did not work`() = runTest(testDispatcher) {
+        locked()
+        lockControl.problem = IllegalStateException("The Keystore does not answer")
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        viewModel.onPassword("right".toCharArray(), lockNew = true)
+        advanceUntilIdle()
+        assertThat(state.finished).isEqualTo(FinishedRestore(isFileWithoutPhotos = true, isNotLocked = true))
+        assertThat(state.isDone).isFalse()
     }
 
     @Test

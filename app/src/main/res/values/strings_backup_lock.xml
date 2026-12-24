@@ -56,6 +56,8 @@
     <string name="backup_unlock_also_new">Also lock new backups on this device with this password</string>
     <string name="backup_unlock_action">Open</string>
     <string name="backup_unlock_checking">Checking the password…</string>
+    <!-- After the data is back. %1$s: the name of the screen about backups -->
+    <string name="restore_not_locked">The password couldn\'t be saved, so new backups are not locked. You can set it under “%1$s”.</string>
 
     <!-- On Home. After some time, and when the phone has lost the key -->
     <string name="backup_password_notice_title">Do you still know your backup password?</string>

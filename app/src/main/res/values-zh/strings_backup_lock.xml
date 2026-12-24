@@ -55,6 +55,7 @@
     <string name="backup_unlock_also_new">此设备上的新备份也用这个密码锁定</string>
     <string name="backup_unlock_action">打开</string>
     <string name="backup_unlock_checking">正在检查密码…</string>
+    <string name="restore_not_locked">无法保存密码，因此新备份不会锁定。你可以在“%1$s”中设置密码。</string>
 
     <!-- On Home -->
     <string name="backup_password_notice_title">你还记得备份密码吗？</string>
