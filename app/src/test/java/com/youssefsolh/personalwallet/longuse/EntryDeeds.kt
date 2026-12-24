@@ -47,7 +47,7 @@ private suspend fun Person.requireRecordOf(entryId: String, before: Books, coin:
     assertWithMessage("Rate of its day").that(stored.number("exchange_rate")).isEquivalentAccordingToCompareTo(rate)
 }
 
-private suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?) {
+suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?) {
     val saved = SavedEntry(app.transactions.getTransactionById(entryId)!!, previous)
     fun refusal(books: Books): DomainError? {
         val row = books.entries.firstOrNull { it["id"] == entryId }
@@ -315,11 +315,7 @@ suspend fun Person.deletePayment() {
     val deleted = expect(changes = books.withoutEntry(listOf(payment["transactionId"]))) {
         app.personDebts.deletePayment(payment.text("debtId"), payment.text("id"))
     }
-    if (oneIn(2)) {
-        note(", and undo it")
-        app.personDebts.restorePayment(deleted!!).getOrThrow()
-        books.requireSame(books(), "Undoing the deletion of a payment")
-    }
+    mayTakeBack(books) { app.personDebts.restorePayment(deleted!!) }
 }
 
 /** One payment for all that is open with somebody in one currency, or a part of it. What both owe each other can be set off. */
@@ -354,11 +350,7 @@ suspend fun Person.paySeveral() {
     val stillOpen = open.fold(BigDecimal.ZERO) { sum, it -> sum + it.number("amount") - after.paid(it) }
     assertWithMessage("What is still open").that(stillOpen)
         .isEquivalentAccordingToCompareTo(if (isSettlement) BigDecimal.ZERO else lent + borrowed - plan.amount)
-    if (oneIn(2)) {
-        note(", and undo it")
-        app.personDebts.undoPayments(payments).getOrThrow()
-        books.requireSame(books(), "Undoing a payment for several debts")
-    }
+    mayTakeBack(books) { app.personDebts.undoPayments(payments) }
 }
 
 private fun Books.paid(debt: Books.Row): BigDecimal =

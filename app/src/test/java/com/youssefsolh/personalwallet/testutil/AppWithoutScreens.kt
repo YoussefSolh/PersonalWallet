@@ -37,7 +37,9 @@ import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
@@ -53,6 +55,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoSavedEntryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateCategoryUseCase
@@ -138,16 +141,19 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val createCategory = CreateCategoryUseCase(categories, runner)
     val updateCategory = UpdateCategoryUseCase(categories, runner)
     val deleteCategory = DeleteCategoryUseCase(categories, runner)
+    val deleteCurrency = DeleteCurrencyUseCase(currencies, runner)
 
     val saveRule = SaveRecurringTransactionUseCase(recurring, runner, balances)
     val addDue = AddDueTransactionsUseCase(recurring, wallets, addTransaction, runner)
     val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner)
+    val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner)
 
     val periodSettings = FakePeriodSettings()
     val periods = GetPeriodsUseCase(periodSettings)
     val reportAmounts = ReportAmounts(transactions, wallets, currencies)
     val report = GetReportUseCase(reportAmounts, categories)
     val saveBudget = SaveBudgetUseCase(budgets)
+    val deleteBudget = DeleteBudgetUseCase(budgets, runner)
     val budgetStatus = GetBudgetStatusUseCase(budgets, categories, currencies, reportAmounts, periods)
     val listTransactions = ListTransactionsUseCase(transactions, categories, wallets, currencies, photos)
     val sumTransactions = SumTransactionsUseCase(transactions, wallets, currencies)

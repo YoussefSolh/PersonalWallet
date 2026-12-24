@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
 import java.math.MathContext
@@ -66,6 +67,7 @@ suspend fun Person.changeRule() {
         0 -> {
             note("delete")
             app.recurring.delete(stored.id)
+            mayTakeBack(books) { runCatching { app.recurring.insert(stored) } }
         }
         2 -> {
             if (listOfNotNull(stored.fromWalletId, stored.toWalletId).any { books.wallet(it) == null }) return
@@ -141,12 +143,7 @@ suspend fun Person.answerBill() {
     if (oneIn(3)) {
         note("skip")
         assertThat(expect { app.answerBill.skip(id, index, clock.now) }).isTrue()
-        if (oneIn(2)) {
-            note(", and undo it")
-            assertThat(expect { app.answerBill.undoSkip(id, index, clock.now) }).isTrue()
-            books.requireSame(books(), "Undoing a skipped bill")
-            return
-        }
+        if (mayTakeBack(books) { app.answerBill.undoSkip(id, index, clock.now) }) return
     } else {
         val amount = if (oneIn(3)) bill.number("amount") + BigDecimal.TEN else null
         note("add ${amount ?: "it"}")
@@ -156,7 +153,9 @@ suspend fun Person.answerBill() {
             listOfNotNull(bill["fromWalletId"], bill["toWalletId"]).any { books.wallet(it) == null } -> DomainError.WALLET_NOT_FOUND
             else -> DomainError.NO_RATE_FOR_TRANSFER
         }
-        assertThat(expect(refusal, changes.orEmpty()) { app.answerBill.add(id, index, clock.now, amount) } ?: return).isTrue()
+        var added: Transaction? = null
+        assertThat(expect(refusal, changes.orEmpty()) { app.answerBill.add(id, index, clock.now, amount) { added = it } } ?: return).isTrue()
+        if (mayTakeBack(books) { app.undoAddedBill(id, index, added!!, clock.now) }) return
     }
     // The notification may be answered as well. That must not count twice
     assertThat(expect { app.answerBill.add(id, index, clock.now) }).isFalse()
@@ -213,8 +212,12 @@ suspend fun Person.setBudget() {
 }
 
 suspend fun Person.deleteBudget() {
-    val budget = pickOrMake({ books().mine("budgets") }) { setBudget() } ?: return
-    app.budgets.deleteBudget(budget.text("id"))
+    val row = pickOrMake({ books().mine("budgets") }) { setBudget() } ?: return
+    val books = books()
+    val budget = app.budgets.getBudgets().first().single { it.id == row["id"] }
+    note("${budget.categoryId}")
+    expect { app.deleteBudget(budget) }
+    mayTakeBack(books) { app.deleteBudget.undo(budget) }
 }
 
 suspend fun Person.newCategory() {
@@ -248,8 +251,10 @@ suspend fun Person.changeCategory() {
 
 suspend fun Person.deleteCategory() {
     val row = anyOwnCategory() ?: return
+    val books = books()
     note("${row["name"]}")
-    expect { app.deleteCategory(row.text("id")) }
+    val deleted = expect { app.deleteCategory(row.text("id")) }!!
+    mayTakeBack(books) { app.deleteCategory.undo(deleted) }
 }
 
 private fun Person.anyRate(): BigDecimal = BigDecimal(
@@ -289,7 +294,8 @@ suspend fun Person.deleteCurrency() {
         (books.all("budgets") + books.all("person_debts")).any { it["currency"] == code }
     note(code)
     val refusal = if (isUsed) DomainError.CURRENCY_IN_USE else DomainError.CURRENCY_CANNOT_BE_DELETED.takeIf { coin.isSet("is_default") }
-    expect(refusal) { app.currencies.deleteCurrency(code) }
+    val deleted = expect(refusal) { app.deleteCurrency(code) } ?: return
+    mayTakeBack(books) { app.deleteCurrency.undo(deleted) }
 }
 
 /** All rates are counted from another currency. Between any two of them they stay what they were. */

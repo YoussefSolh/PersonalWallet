@@ -195,6 +195,16 @@ class Person(val app: AppWithoutScreens, val clock: PhoneClock) {
         list().pick()
     }
 
+    /** Half of the time something is taken back at once, and then all is as it was [before]. Returns whether it was. */
+    suspend fun mayTakeBack(before: Books, undo: suspend () -> Result<Any>): Boolean {
+        if (oneIn(2)) return false
+        note(", and undo it")
+        val result = endingHalfWay(books(), undo) ?: undo()
+        assertWithMessage("Undone").that(result.getOrThrow()).isNotEqualTo(false)
+        before.requireSame(books(), "Undoing it")
+        return true
+    }
+
     // Choosing at random
 
     fun oneIn(times: Int): Boolean = random.nextInt(times) == 0

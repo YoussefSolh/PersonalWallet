@@ -88,7 +88,8 @@ suspend fun Person.putAside() = betweenGoalAndWallet { books, goal, wallet ->
     note("$amount $coin from ${wallet["name"]} for ${goal["name"]}")
     val changes = mapOf(wallet.text("id") to amount.negate(), goal.text("id") to (arrives ?: BigDecimal.ZERO))
     val refusal = if (arrives == null) DomainError.NO_RATE_FOR_TRANSFER else books.refusesAmount(amount, coin, changes)
-    expect(refusal, changes) { app.goals.putAside(goal.text("id"), wallet.text("id"), amount) }
+    val transfer = expect(refusal, changes) { app.goals.putAside(goal.text("id"), wallet.text("id"), amount) }
+    transfer?.let { offerUndo(it.id, books, previous = null) }
 }
 
 suspend fun Person.takeOut() = betweenGoalAndWallet { books, goal, wallet ->
@@ -103,7 +104,8 @@ suspend fun Person.takeOut() = betweenGoalAndWallet { books, goal, wallet ->
         arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
         else -> books.refusesAmount(amount, coin, changes)
     }
-    expect(refusal, changes) { app.goals.takeOut(goal.text("id"), wallet.text("id"), amount) }
+    val transfer = expect(refusal, changes) { app.goals.takeOut(goal.text("id"), wallet.text("id"), amount) }
+    transfer?.let { offerUndo(it.id, books, previous = null) }
 }
 
 private suspend fun Person.betweenGoalAndWallet(move: suspend (Books, goal: Books.Row, wallet: Books.Row) -> Unit) {
