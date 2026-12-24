@@ -16,7 +16,10 @@ import com.youssefsolh.personalwallet.presentation.lockedcopy.PasswordQuestion
 import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
 import org.junit.Test
 
-/** The password for backups: setting, trying and changing it, and opening a backup with it. */
+/**
+ * The password for backups: setting, trying and changing it, and opening a backup with it. The pictures with something
+ * turning in them are taken in LockedCopyScreensTest, which can stop the clock.
+ */
 class LockedCopyPicturesTest : ScreenPictures() {
 
     private val off = BackupLockUiState(lock = BackupLockState.OFF)
@@ -40,9 +43,6 @@ class LockedCopyPicturesTest : ScreenPictures() {
 
     @Test
     fun different() = capture("backup_password_different") { Page(off.copy(problem = PasswordProblem.NOT_THE_SAME)) }
-
-    @Test
-    fun saving() = capture("backup_password_saving") { Page(off.copy(isBusy = true)) }
 
     @Test
     fun isOn() = capture("backup_password_on") { Page(on) }
@@ -91,9 +91,6 @@ class LockedCopyPicturesTest : ScreenPictures() {
 
     @Test
     fun unlockWrongLargeText() = captureLargeText("backup_unlock_wrong") { Unlock(PasswordQuestion(wasWrong = true, canLockNew = true)) }
-
-    @Test
-    fun unlockChecking() = capture("backup_unlock_checking") { Unlock(PasswordQuestion(isChecking = true, canLockNew = true)) }
 
     /** The row on the backup screen in its three forms. */
     @Composable

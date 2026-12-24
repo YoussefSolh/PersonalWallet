@@ -90,6 +90,17 @@ class BackupLockOnAndroidTest {
         assertThat(read(seal("records"), password)).isEqualTo("records")
     }
 
+    /** The same files that the unit tests and scripts/open_backup.py open. */
+    @Test
+    fun filesOfVersion1OpenOnThisAndroid() = runBlocking<Unit> {
+        assertThat(read(fixedFile("version-1.backup"), "correct horse battery staple".toCharArray()))
+            .isEqualTo(String(fixedFile("backup.json")))
+        assertThat(read(fixedFile("version-1-long.backup"), "Ünï côdé – كلمة سر 🐢".toCharArray())).isEqualTo("0123456789".repeat(7_000))
+    }
+
+    private fun fixedFile(name: String): ByteArray =
+        InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { it.readBytes() }
+
     /** The keys come from Python's hashlib and unicodedata. The app and every tool have to arrive at the same ones. */
     @Test
     fun passwordsMakeTheSameKeysAsOnEveryOtherSystem() {

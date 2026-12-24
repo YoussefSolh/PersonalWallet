@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.repository.BackupLockState
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,7 +108,8 @@ class BackupLockImpl(
         return LockedCopy.open(stream, header, key)
     }
 
-    override suspend fun turnOn(password: CharArray) {
+    /** Goes on when the user leaves the screen: whoever has set a password relies on it. */
+    override suspend fun turnOn(password: CharArray) = withContext(NonCancellable) {
         // A key of its own for every password: who knows an old one can't open what came after it
         val key = ByteArray(PasswordKey.KEY_BYTES).also { SecureRandom().nextBytes(it) }
         val header = withContext(Dispatchers.Default) { LockedCopy.Header.create(password, key, rounds) }

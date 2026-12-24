@@ -66,9 +66,10 @@ written, and version 1 never changes: files that the tests have kept since the f
 ### Why it is like this
 
 - **PBKDF2 and not Argon2 or scrypt**, which are harder on those who guess with graphics cards: it is the only one
-  of them that comes with Android. 500,000 rounds with SHA-512 are more than twice what
-  [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) asks for, and the number
-  can grow without a new version.
+  of them that comes with Android. The app uses 250,000 rounds with SHA-512, a little more than
+  [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) asks for. That takes
+  about one and a half seconds on the emulators of the tests, with Android 7 as with Android 16, and several times
+  as long on a slow phone. The number can grow without a new version.
 - **Two keys**, one from the password and one for the content. So the app can lock a backup every night without
   asking for the password, and without keeping it. The content key is random and lives as long as the password: with a
   new password there is a new one, and the old password opens nothing that came after it.

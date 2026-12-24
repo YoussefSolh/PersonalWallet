@@ -125,6 +125,8 @@ android {
     sourceSets {
         // Room schema JSON files, used by MigrationTestHelper
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
+        // Locked backups that have to open on every version of Android
+        getByName("androidTest").assets.directories.add("$projectDir/src/test/resources/locked")
     }
     lint {
         baseline = file("lint-baseline.xml")
