@@ -34,7 +34,7 @@ class StoredAmountsTest {
     private val editWallet = EditWalletUseCase(store.walletRepository, store.transactionRepository, add, store.runner)
     private val setDefault = SetDefaultCurrencyUseCase(store.currencyRepository, store.runner)
     private val debts = PersonDebtUseCase(
-        store.personDebtRepository, store.transactionRepository, store.walletRepository, add, delete, store.runner
+        store.personDebtRepository, store.transactionRepository, store.walletRepository, add, delete, undoDelete, store.runner
     )
 
     /** The largest amount and the lowest and highest rate that can be typed in. */

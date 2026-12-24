@@ -234,7 +234,7 @@ class PersonDebtViewModelsTest {
 
     @Test
     fun `a payment can be deleted`() = runTest(testDispatcher) {
-        coEvery { useCase.deletePayment("sam", "p") } returns Result.success(Unit)
+        coEvery { useCase.deletePayment("sam", "p") } returns Result.success(null)
         debts.value = listOf(debt("sam", paid = "10.00"))
         val viewModel = payingViewModel()
         viewModel.start("sam")
