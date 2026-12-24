@@ -85,6 +85,7 @@ class AddTransactionViewModelTest {
         coEvery { getCategoriesUseCase(TransactionType.INCOME) } returns flowOf(listOf(salary))
         coEvery { addTransactionUseCase(capture(saved)) } returns Result.success(Unit)
         coEvery { getTransactionByIdUseCase(any()) } returns null
+        coEvery { getTransactionByIdUseCase.feeOf(any()) } returns null
         coEvery { getCategoryByIdUseCase.evenIfDeleted(any()) } answers {
             (listOf(food, leisure, salary) + SystemCategories.all()).find { it.id == firstArg<String>() }
         }

@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.canBeRepeated
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
@@ -37,6 +38,7 @@ import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
+import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -98,6 +100,9 @@ class AddTransactionViewModel @Inject constructor(
 
     /** The row being edited, exactly as it was loaded. */
     private var stored: Transaction? = null
+
+    /** What it cost, if it is a transfer. */
+    private var storedFee: Transaction? = null
 
     /**
      * Starts the form: empty, as a copy of [repeatId], or with [transactionId] to edit it. An
@@ -200,21 +205,26 @@ class AddTransactionViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val wallets = getAllWalletsUseCase().first()
-                val transaction = getTransactionByIdUseCase(transactionId)
+                val transaction = getTransactionByIdUseCase(transactionId)?.orItsTransfer()
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 if (transaction.categoryId in SystemCategories.personDebtIds) {
                     throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT)
                 }
                 val category = getCategoryByIdUseCase.evenIfDeleted(transaction.categoryId)
-                if (!asCopy) stored = transaction
+                val fee = findFeeOf(transaction)
+                if (!asCopy) {
+                    stored = transaction
+                    storedFee = fee
+                }
                 selectedType.value = transaction.type
                 _uiState.update {
-                    val shown = it.copy(allWallets = wallets).showing(transaction)
+                    val shown = it.copy(allWallets = wallets).showing(transaction, fee)
                     if (asCopy) {
                         // Filed anew, so under a category that can still be chosen
                         shown.copy(categoryId = shown.categoryId.takeIf { category?.canBeChosen == true })
                     } else {
                         shown.copy(
+                            recordId = transaction.id,
                             timestamp = transaction.timestamp,
                             isDebt = transaction.isDebt,
                             canBeRepeated = transaction.canBeRepeated,
@@ -231,15 +241,24 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
+    /** The fee of a transfer is changed where it was entered, in the form of the transfer. */
+    private suspend fun Transaction.orItsTransfer(): Transaction =
+        relatedTransactionId?.takeIf { isTransferFee }?.let { getTransactionByIdUseCase(it) } ?: this
+
+    private suspend fun findFeeOf(transaction: Transaction): Transaction? =
+        if (transaction.type == TransactionType.TRANSFER) getTransactionByIdUseCase.feeOf(transaction.id) else null
+
     private val Category.canBeChosen: Boolean get() = !isDeleted && id !in SystemCategories.ids
 
     /** The form with the contents of [transaction]. All of it counts as set by hand: a suggestion must not change it. */
-    private fun AddTransactionUiState.showing(transaction: Transaction): AddTransactionUiState {
+    private fun AddTransactionUiState.showing(transaction: Transaction, fee: Transaction?): AddTransactionUiState {
         val isTransfer = transaction.type == TransactionType.TRANSFER
+        val source = allWallets.find { it.id == transaction.sourceId }
         return copy(
             isLoading = false,
             type = transaction.type,
-            amount = amountText(transaction.amount, allWallets.find { it.id == transaction.sourceId }),
+            amount = amountText(transaction.amount, source),
+            fee = fee?.let { amountText(it.amount, source) }.orEmpty(),
             description = transaction.userDescription,
             categoryId = transaction.categoryId.takeUnless { isTransfer },
             sourceWalletId = transaction.sourceId,
@@ -274,6 +293,7 @@ class AddTransactionViewModel @Inject constructor(
         "category" to state.categoryId,
         "wallet" to state.sourceWalletId,
         "destination" to state.destinationWalletId,
+        "fee" to state.fee,
         "timestamp" to state.timestamp.toString(),
         "found_in" to state.foundInWalletId,
         "by_hand" to state.byHand.toText()
@@ -290,6 +310,7 @@ class AddTransactionViewModel @Inject constructor(
             categoryId = form["category"],
             sourceWalletId = form["wallet"],
             destinationWalletId = form["destination"],
+            fee = form["fee"].orEmpty(),
             timestamp = form["timestamp"]?.toLongOrNull() ?: timestamp,
             foundInWalletId = form["found_in"],
             byHand = ByHand.fromText(form["by_hand"].orEmpty())
@@ -307,7 +328,8 @@ class AddTransactionViewModel @Inject constructor(
                 byHand = it.byHand.copy(category = false),
                 chosenSuggestion = null,
                 descriptionError = null,
-                destinationError = null
+                destinationError = null,
+                feeError = null
             )
             // Nor does a savings wallet, which only a transfer can take from
             if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
@@ -321,6 +343,9 @@ class AddTransactionViewModel @Inject constructor(
             amountError = null
         )
     }
+
+    /** What a transfer cost. */
+    fun onFeeChanged(text: String) = _uiState.update { it.copy(fee = MoneyParser.shorten(text), feeError = null) }
 
     fun onDescriptionChanged(description: String) {
         val kept = description.cutTo(Limits.DESCRIPTION_LENGTH)
@@ -401,6 +426,7 @@ class AddTransactionViewModel @Inject constructor(
         // A new transaction is filed under a category that can still be chosen
         val lostCategoryId = _uiState.value.storedCategory?.takeUnless { it.canBeChosen }?.id
         stored = null
+        storedFee = null
         _uiState.update {
             it.copy(
                 recordId = newId(),
@@ -426,6 +452,7 @@ class AddTransactionViewModel @Inject constructor(
         val isTransfer = state.type == TransactionType.TRANSFER
         val decimals = decimalsOf(state.sourceWallet)
         val amount = readAmount(state.amount, decimals, existing?.amountIn(state.sourceWallet, state.allWallets))
+        val fee = if (isTransfer) readFee(state) else MoneyParser.Result.Ok(BigDecimal.ZERO)
         val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
         val destinationId = state.destinationWalletId ?: state.destinationWallet?.id
         val checked = state.copy(
@@ -437,9 +464,10 @@ class AddTransactionViewModel @Inject constructor(
                 destinationId == null -> uiText(R.string.error_destination_required)
                 destinationId == state.sourceWalletId -> uiText(R.string.error_destination_same)
                 else -> null
-            }
+            },
+            feeError = (fee as? MoneyParser.Result.Error)?.toUiText(decimals)
         )
-        if (checked.hasErrors || amount !is MoneyParser.Result.Ok || state.sourceWalletId == null) {
+        if (checked.hasErrors || amount !is MoneyParser.Result.Ok || fee !is MoneyParser.Result.Ok || state.sourceWalletId == null) {
             _uiState.value = checked
             return
         }
@@ -474,12 +502,15 @@ class AddTransactionViewModel @Inject constructor(
         viewModelScope.launch {
             // For undoing it: what is stored now, not what was there when the form was opened
             val previous = existing?.let { storedNow(it) }
-            val result = if (existing == null) addTransactionUseCase(entered) else updateTransactionUseCase(existing, entered)
+            val previousFee = previous?.let { resultOf { findFeeOf(it) }.getOrNull() }
+            // Zero takes one away, and is only said about a transfer that has one
+            val cost = fee.value.takeIf { it.signum() > 0 || previousFee != null }
+            val result = if (existing == null) addTransactionUseCase(entered, cost) else updateTransactionUseCase(existing, entered, cost)
             result.fold(
                 onSuccess = {
                     savedEntries.announce(
                         text = savedEntryText(entered, state.selectedCategory, state.sourceWallet, state.allWallets.find { it.id == destinationId }),
-                        entry = SavedEntry(storedNow(entered), previous)
+                        entry = SavedEntry(storedNow(entered), previous, previousFee)
                     )
                     _uiState.update { it.copy(isSaving = false, isSaved = true) }
                 },
@@ -489,6 +520,9 @@ class AddTransactionViewModel @Inject constructor(
             )
         }
     }
+
+    private fun readFee(state: AddTransactionUiState): MoneyParser.Result =
+        readFee(state.fee, state.sourceWallet, storedFee?.amountIn(state.sourceWallet, state.allWallets))
 
     /** The wallet whose currency the amount is in. */
     private val Transaction.sourceId: String? get() = if (type == TransactionType.INCOME) toWalletId else fromWalletId
@@ -568,6 +602,8 @@ data class AddTransactionUiState(
     val categoryId: String? = null,
     /** Where a transfer goes. */
     val destinationWalletId: String? = null,
+    /** What it cost, as plain text. Mostly empty. */
+    val fee: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),
@@ -594,6 +630,7 @@ data class AddTransactionUiState(
     val amountError: UiText? = null,
     val descriptionError: UiText? = null,
     val destinationError: UiText? = null,
+    val feeError: UiText? = null,
     /** Loading the transaction to edit or to repeat. */
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
@@ -665,9 +702,10 @@ data class AddTransactionUiState(
     /** A debt needs a description; anything else can do without. */
     val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER
 
-    val hasErrors: Boolean get() = amountError != null || descriptionError != null || destinationError != null
+    val hasErrors: Boolean get() = amountError != null || descriptionError != null || destinationError != null || feeError != null
 
     /** A new form that nobody has touched yet, so nothing is lost when it goes away. */
     val isUntouched: Boolean
-        get() = !isEditMode && amount.isEmpty() && description.isEmpty() && categoryId == null && !hasPhotos && !isSaving
+        get() = !isEditMode && amount.isEmpty() && fee.isEmpty() && description.isEmpty() && categoryId == null && !hasPhotos &&
+            !isSaving
 }

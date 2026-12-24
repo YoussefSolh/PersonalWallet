@@ -165,6 +165,22 @@ class EntryFormTest {
     }
 
     @Test
+    fun `only a transfer has a place for a fee, and it is saved with it`() {
+        coEvery { add(any(), any()) } returns Result.success(Unit)
+        open()
+        amount.performTextInput("80")
+        button(R.string.fee_add).assertDoesNotExist()
+
+        viewModel.onTypeSelected(TransactionType.TRANSFER)
+        button(R.string.fee_add).performScrollTo().performClick()
+        field(R.string.fee_label).assertIsFocused().performTextInput("1.50")
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+        coVerify(exactly = 1) { add(match { it.type == TransactionType.TRANSFER }, BigDecimal("1.50")) }
+        assertThat(closed).isEqualTo(1)
+    }
+
+    @Test
     fun `the page with all categories leads back to the form with the chosen one`() {
         val screen = StateRestorationTester(rule)
         open(restoration = screen)
