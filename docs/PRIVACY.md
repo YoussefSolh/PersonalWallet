@@ -24,7 +24,9 @@ transactions, transfers and debts. This policy explains what the app does with y
   address and does not load the photo.
 - **App settings**: theme, language, app lock on or off, automatic backup choices, daily
   exchange rates on or off, when rates, backups and restores last happened, and a random id
-  for this installation, under which guest data is kept.
+  for this installation, under which guest data is kept. After an import from a file: when it
+  was, from which app, how many transactions it had, and which wallets, categories and
+  currencies came with it, so that you can undo it.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened, whether or not anyone is signed in.
@@ -52,6 +54,11 @@ transactions, transfers and debts. This policy explains what the app does with y
 
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.
+
+## Imports
+
+When you import transactions from a file, the app reads the file you choose, on your device. It
+keeps the transactions you add, but no copy of the file, and sends nothing of it anywhere.
 
 ## Exports and backup files
 

@@ -68,6 +68,24 @@ fine, but it should be made on purpose.
 - **Exported tables** have English headers and ISO dates in every language, so that other
   programs can read them.
 
+## Imports
+
+- **Nothing is added before the user has seen it**: how many transactions, which wallets and
+  categories are new, and every balance afterwards. Then all of it is added, or nothing.
+- **A wallet the user has keeps its balance.** It is taken to be right, so the wallet must have
+  started with another one. The user can say that the transactions are missing in it. When the
+  file has the bank's balance and the transactions lead there, the app suggests that by itself.
+- **What the app seems to have already is left out**, and so is what is dated after today. A
+  switch adds it anyway.
+- **What the app can't be sure of, it asks**: which wallet a nameless file is about, whether
+  03/04 is in March or in April, whether 1,500 is a lot or a little.
+- **A category of another app becomes a built-in one only if it means the same thing.** A
+  narrower one, "Taxi" for example, stays a category of its own.
+- **Half a transfer changes the balance** and is neither income nor spending, when the other
+  half is not in the file.
+- **Undoing an import removes its transactions for good**, those the user has changed as well.
+  What came with them goes too, unless something else uses it by now.
+
 ## Photos
 
 - **A photo is made for reading a receipt**: 3000 by 2250 pixels at JPEG quality 70, about half a
@@ -86,9 +104,17 @@ fine, but it should be made on purpose.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
-- **The widget** shows no amount while app lock is on.
+- **The widget** shows no amount while app lock is on. Its "+" opens the form for an expense, after
+  unlocking. A very narrow widget has no "+".
 - **No crash-reporting, analytics or advertising library.**
 - **A deleted category** keeps its name in the history. A category's type is fixed.
+- **Subcategories** go one level deep. A category that has some can't belong to another one.
+  Deleting a main category makes its subcategories main ones.
+- **Without a category** a transaction goes under "Other". Writing it down matters more.
+- **Suggestions** come from what was written down before, and are worked out on the phone. What a
+  recurring transaction books is left out. It is told by its type, category and description,
+  because it is not marked.
+- **Undo** after saving puts back exactly what was stored before, rather than changing it again.
 - **Charts** use ranked bars and not a pie: thirty categories can't be told apart by colour.
 - **Reports** compare a period that is still running with the same part of the one before.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered

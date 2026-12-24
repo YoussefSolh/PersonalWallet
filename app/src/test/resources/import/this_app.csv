@@ -1,0 +1,6 @@
+﻿Date,Type,Amount,Category,Description,Wallet
+2026-03-15 10:30:05,EXPENSE,-50.00,"Food & Dining",'=1+1 for lunch,Everyday
+2026-03-14 09:00:00,INCOME,1200.50,Salary,,Everyday
+2026-03-13 09:00:00,TRANSFER,-100.00,Transfer,To the piggy bank,Everyday
+2026-03-12 09:00:00,EXPENSE,-20.00,Uncategorized,,Everyday
+2026-03-11 09:00:00,EXPENSE,-60.00,Money lent,Sam,Everyday

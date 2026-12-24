@@ -1,20 +1,31 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,8 +40,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,27 +53,29 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.entry.CategoryButtons
+import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
+import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
+import com.youssefsolh.personalwallet.presentation.entry.SaveButton
+import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
+import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
+import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
+import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
-import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
-import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
-import com.youssefsolh.personalwallet.presentation.ui.common.displayName
-import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
+import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
 
 /** What the transaction form can ask for, beyond going to another screen. */
 class AddTransactionActions(
@@ -66,33 +83,46 @@ class AddTransactionActions(
     val onAmountChanged: (String) -> Unit = {},
     val onDescriptionChanged: (String) -> Unit = {},
     val onCategorySelected: (Category) -> Unit = {},
+    val onWalletSelected: (Wallet) -> Unit = {},
     val onDestinationSelected: (Wallet) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
+    val onSuggestionChosen: (EntrySuggestion) -> Unit = {},
+    val onMatchChosen: (EntrySuggestion) -> Unit = {},
+    val onRepeat: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
-/** Adds a transaction to [walletId], or edits [transactionId] when one is given. */
+/**
+ * Adds a transaction: an empty one, for [type] and the wallet it was opened from, or a copy of
+ * [repeatId]. With a [transactionId] it edits that one.
+ */
 @Composable
 fun AddTransactionScreen(
-    walletId: String,
-    transactionId: String? = null,
     onNavigateBack: () -> Unit,
-    onNavigateToAddCategory: (TransactionType) -> Unit,
+    onNavigateToAddCategory: (type: TransactionType, name: String) -> Unit,
+    onNavigateToAddWallet: () -> Unit,
+    walletId: String? = null,
+    type: TransactionType? = null,
+    repeatId: String? = null,
+    transactionId: String? = null,
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
+    onUntouchedChanged: (Boolean) -> Unit = {},
     viewModel: AddTransactionViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val currentOnUntouchedChanged by rememberUpdatedState(onUntouchedChanged)
 
-    LaunchedEffect(walletId, transactionId) { viewModel.start(walletId, transactionId) }
+    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId) }
     LaunchedEffect(newCategoryId) {
         if (newCategoryId != null) {
             viewModel.onCategoryCreated(newCategoryId)
             onNewCategoryUsed()
         }
     }
+    LaunchedEffect(state.isUntouched) { currentOnUntouchedChanged(state.isUntouched) }
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) currentOnNavigateBack()
     }
@@ -103,53 +133,136 @@ fun AddTransactionScreen(
             onAmountChanged = viewModel::onAmountChanged,
             onDescriptionChanged = viewModel::onDescriptionChanged,
             onCategorySelected = viewModel::onCategorySelected,
+            onWalletSelected = viewModel::onWalletSelected,
             onDestinationSelected = viewModel::onDestinationSelected,
             onDatePicked = viewModel::onDatePicked,
+            onSuggestionChosen = viewModel::onSuggestionChosen,
+            onMatchChosen = viewModel::onMatchChosen,
+            onRepeat = viewModel::repeat,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
     }
 
-    // Until start() has run the state does not know it is an edit; show the right title from the first frame
-    val shown = if (transactionId != null && !state.isEditMode) state.copy(isEditMode = true, isLoading = true) else state
+    // Until start() has run the state does not know what it is for; show the right form from the first frame
+    val shown = if (state.recordId.isEmpty()) {
+        state.copy(
+            type = type ?: state.type,
+            isEditMode = transactionId != null,
+            isLoading = transactionId != null || repeatId != null
+        )
+    } else {
+        state
+    }
     AddTransactionContent(
         state = shown,
         actions = actions,
         onNavigateBack = onNavigateBack,
-        onNavigateToAddCategory = { onNavigateToAddCategory(shown.type) },
-        photos = { RecordPhotos(shown.recordId) }
+        onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
+        onNavigateToAddWallet = onNavigateToAddWallet,
+        photos = {
+            if (shown.recordId.isNotEmpty()) {
+                RecordPhotos(shown.recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
+            }
+        }
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The form, drawn from state alone. [photos] is the place for the pictures that belong to the transaction. */
 @Composable
 fun AddTransactionContent(
     state: AddTransactionUiState,
     actions: AddTransactionActions,
     onNavigateBack: () -> Unit,
-    onNavigateToAddCategory: () -> Unit,
+    onNavigateToAddCategory: (name: String) -> Unit,
+    onNavigateToAddWallet: () -> Unit = {},
     photos: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+    var choosingCategory by rememberSaveable { mutableStateOf(false) }
+    // Both are kept here, so that the form is as it was after the page with the categories
+    val scroll = rememberScrollState()
+    val keyboard = rememberEntryKeyboard(opens = !state.isEditMode)
 
-    var showCategoryDialog by rememberSaveable { mutableStateOf(false) }
-    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    if (choosingCategory) {
+        CategoryPage(
+            categories = state.categories,
+            selectedId = state.categoryId,
+            use = state.habits?.categoryUse.orEmpty(),
+            onSelected = { category ->
+                choosingCategory = false
+                actions.onCategorySelected(category)
+            },
+            onAddCategory = { name ->
+                choosingCategory = false
+                onNavigateToAddCategory(name)
+            },
+            onClose = { choosingCategory = false }
+        )
+    } else {
+        EntryForm(
+            state = state,
+            actions = actions,
+            scroll = scroll,
+            keyboard = keyboard,
+            snackbarHostState = snackbarHostState,
+            onNavigateBack = onNavigateBack,
+            onMoreCategories = { choosingCategory = true },
+            onAddWallet = onNavigateToAddWallet,
+            photos = photos
+        )
+    }
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EntryForm(
+    state: AddTransactionUiState,
+    actions: AddTransactionActions,
+    scroll: ScrollState,
+    keyboard: EntryKeyboard,
+    snackbarHostState: SnackbarHostState,
+    onNavigateBack: () -> Unit,
+    onMoreCategories: () -> Unit,
+    onAddWallet: () -> Unit,
+    photos: @Composable () -> Unit
+) {
+    val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
+    val name = stringResource(if (state.isEditMode) R.string.edit_transaction_title else R.string.add_transaction_title)
     Scaffold(
+        modifier = Modifier.semantics { paneTitle = name },
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        stringResource(
-                            if (state.isEditMode) R.string.edit_transaction_title else R.string.add_transaction_title
+                    if (state.isEditMode) {
+                        Text(
+                            text = name,
+                            // Next to the button there is little room: a longer title gets two smaller lines
+                            style = if (name.length > LONG_TITLE) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-                    )
+                    } else {
+                        TypeTitle(selected = state.type, onSelected = actions.onTypeSelected, onOpen = keyboard::stepAside)
+                    }
                 },
-                navigationIcon = { BackButton(onNavigateBack) }
+                navigationIcon = { BackButton(onNavigateBack) },
+                actions = {
+                    if (showsForm) {
+                        SaveButton(
+                            onClick = actions.onSave,
+                            busy = state.isSaving || state.isSaved,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                    }
+                }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        // Above the keyboard, which is usually up. The scaffold has made room for the navigation bar already
+        snackbarHost = {
+            SnackbarHost(snackbarHostState, Modifier.consumeWindowInsets(WindowInsets.navigationBars).imePadding())
+        }
     ) { padding ->
         when {
             state.loadError != null -> ErrorState(
@@ -159,127 +272,177 @@ fun AddTransactionContent(
 
             state.isLoading -> LoadingState(Modifier.padding(padding))
 
+            state.needsWallet -> EmptyState(
+                icon = Icons.Default.AccountBalanceWallet,
+                title = stringResource(R.string.entry_no_wallet_title),
+                message = stringResource(R.string.entry_no_wallet_message),
+                modifier = Modifier.padding(padding),
+                action = { Button(onClick = onAddWallet) { Text(stringResource(R.string.add_wallet_title)) } }
+            )
+
             else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
                     .consumeWindowInsets(padding)
                     .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .onFocusChanged { keyboard.isInField = it.hasFocus }
+                    .verticalScroll(scroll)
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                state.sourceWallet?.let { wallet ->
-                    Text(
-                        text = stringResource(R.string.transaction_wallet, wallet.name),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                SectionHeading(stringResource(R.string.transaction_type_label))
-                TypeSelector(selected = state.type, onSelected = actions.onTypeSelected)
-                Spacer(Modifier.height(4.dp))
-
-                AmountField(
-                    value = state.amount,
-                    onValueChange = actions.onAmountChanged,
-                    label = stringResource(R.string.transaction_amount_label),
-                    unit = state.sourceWallet?.unit,
-                    error = state.amountError
-                )
-
-                if (state.type == TransactionType.TRANSFER) {
-                    WalletDropdown(
-                        label = stringResource(R.string.transaction_destination_label),
-                        selected = state.destinationWallet,
-                        wallets = state.otherWallets,
-                        onSelected = actions.onDestinationSelected,
-                        modifier = Modifier.fillMaxWidth(),
-                        error = state.destinationError,
-                        enabled = state.otherWallets.isNotEmpty()
-                    )
-                    if (state.otherWallets.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.transaction_no_other_wallets),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                } else {
-                    val category = state.selectedCategory
-                    PickerField(
-                        label = stringResource(R.string.transaction_category_label),
-                        // A stored category that can't be picked (a built-in or deleted one) is still shown
-                        value = category?.displayName()
-                            ?: state.categoryId?.let { categoryDisplayName(it, null) },
-                        placeholder = stringResource(R.string.transaction_category_select),
-                        onClick = { showCategoryDialog = true },
-                        error = state.categoryError,
-                        leading = category?.let { chosen ->
-                            { CategoryAvatar(icon = chosen.icon, colorHex = chosen.color, size = 36.dp) }
-                        }
-                    )
-                }
-
-                FormTextField(
-                    value = state.description,
-                    onValueChange = actions.onDescriptionChanged,
-                    label = stringResource(
-                        if (state.descriptionRequired) {
-                            R.string.transaction_description_label
-                        } else {
-                            R.string.transaction_description_optional_label
-                        }
-                    ),
-                    placeholder = stringResource(R.string.transaction_description_hint),
-                    error = state.descriptionError,
-                    imeAction = ImeAction.Done
-                )
-
-                PickerField(
-                    label = stringResource(R.string.transaction_date_label),
-                    value = formatDate(state.timestamp),
-                    placeholder = "",
-                    onClick = { showDatePicker = true },
-                    trailingIcon = Icons.Default.CalendarToday
-                )
-
+                EntryFields(state, actions, keyboard, onMoreCategories)
                 photos()
-
-                Spacer(Modifier.height(8.dp))
-                SubmitButton(
-                    text = stringResource(
-                        if (state.isEditMode) R.string.action_save_changes else R.string.add_transaction_submit
-                    ),
-                    onClick = actions.onSave,
-                    busy = state.isSaving || state.isSaved
-                )
+                if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
+                keyboard.Effect()
             }
         }
     }
+}
 
-    if (showCategoryDialog) {
-        CategoryDialog(
-            categories = state.categories,
-            selectedId = state.categoryId,
-            onSelected = { category ->
-                showCategoryDialog = false
-                actions.onCategorySelected(category)
-            },
-            onAddCategory = {
-                showCategoryDialog = false
-                onNavigateToAddCategory()
-            },
-            onDismiss = { showCategoryDialog = false }
+private const val LONG_TITLE = 16
+
+/**
+ * The fields in the order in which they matter. With the keyboard up a small phone has room for
+ * the first few: how much, from where, and on what.
+ */
+@Composable
+private fun ColumnScope.EntryFields(
+    state: AddTransactionUiState,
+    actions: AddTransactionActions,
+    keyboard: EntryKeyboard,
+    onMoreCategories: () -> Unit
+) {
+    val isTransfer = state.type == TransactionType.TRANSFER
+    val sides = Modifier.padding(horizontal = 16.dp)
+    var choosingDay by rememberSaveable { mutableStateOf(false) }
+
+    if (state.isEditMode) {
+        Column(sides) { TypeSelector(selected = state.type, onSelected = actions.onTypeSelected) }
+    }
+    AmountField(
+        value = state.amount,
+        onValueChange = actions.onAmountChanged,
+        label = stringResource(R.string.transaction_amount_label),
+        modifier = sides.focusRequester(keyboard.amountField),
+        unit = state.sourceWallet?.unit,
+        error = state.amountError,
+        onDone = actions.onSave
+    )
+
+    val suggestions = remember(state) { state.suggestions }
+    AnimatedVisibility(visible = suggestions.isNotEmpty()) {
+        SuggestionChips(
+            suggestions = suggestions,
+            showsAmount = state::takesAmountOf,
+            onChosen = actions.onSuggestionChosen,
+            chosen = state.chosenSuggestion
         )
     }
 
-    if (showDatePicker) {
+    WalletAndDay(
+        wallet = state.sourceWallet,
+        wallets = state.sourceWallets.takeUnless { isTransfer },
+        timestamp = state.timestamp,
+        onWalletSelected = actions.onWalletSelected,
+        onChooseDay = {
+            keyboard.stepAside()
+            choosingDay = true
+        },
+        modifier = sides,
+        onOpen = keyboard::stepAside
+    )
+
+    if (isTransfer) {
+        TransferWallets(state, actions, sides)
+    } else if (state.categories.isNotEmpty() && state.habits != null) {
+        CategoryButtons(
+            categories = remember(state.categories, state.habits, state.categoryId, state.storedCategory) { state.quickCategories },
+            selectedId = state.categoryId,
+            onSelected = actions.onCategorySelected,
+            onMore = onMoreCategories,
+            modifier = sides
+        )
+    }
+
+    DescriptionField(state, actions)
+
+    if (choosingDay) {
         DayPickerDialog(
             initial = state.timestamp,
             onPicked = actions.onDatePicked,
-            onDismiss = { showDatePicker = false }
+            onDismiss = { choosingDay = false }
         )
+    }
+}
+
+@Composable
+private fun TransferWallets(state: AddTransactionUiState, actions: AddTransactionActions, modifier: Modifier) {
+    WalletDropdown(
+        label = stringResource(R.string.transfer_from_label),
+        selected = state.sourceWallet,
+        wallets = state.sourceWallets,
+        onSelected = actions.onWalletSelected,
+        modifier = modifier.fillMaxWidth()
+    )
+    WalletDropdown(
+        label = stringResource(R.string.transaction_destination_label),
+        selected = state.destinationWallet,
+        wallets = state.otherWallets,
+        onSelected = actions.onDestinationSelected,
+        modifier = modifier.fillMaxWidth(),
+        error = state.destinationError,
+        enabled = state.otherWallets.isNotEmpty()
+    )
+    if (state.otherWallets.isEmpty()) {
+        Text(
+            text = stringResource(R.string.transaction_no_other_wallets),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier
+        )
+    }
+}
+
+/** The description, and below it earlier ones that go with what is being typed. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DescriptionField(state: AddTransactionUiState, actions: AddTransactionActions) {
+    val inView = remember { BringIntoViewRequester() }
+    // The field alone stays above the keyboard by itself; what appears below it does not
+    LaunchedEffect(state.matches) { if (state.matches.isNotEmpty()) inView.bringIntoView() }
+    Column(modifier = Modifier.bringIntoViewRequester(inView)) {
+        FormTextField(
+            value = state.description,
+            onValueChange = actions.onDescriptionChanged,
+            label = stringResource(
+                if (state.descriptionRequired) {
+                    R.string.transaction_description_label
+                } else {
+                    R.string.transaction_description_optional_label
+                }
+            ),
+            placeholder = stringResource(R.string.transaction_description_hint),
+            modifier = Modifier.padding(horizontal = 16.dp),
+            error = state.descriptionError,
+            onDone = actions.onSave
+        )
+        if (state.matches.isNotEmpty()) {
+            SuggestionChips(suggestions = state.matches, showsAmount = state::takesAmountOf, onChosen = actions.onMatchChosen)
+        }
+    }
+}
+
+@Composable
+private fun RepeatButton(onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 48.dp)
+    ) {
+        Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+        Text(stringResource(R.string.entry_repeat))
     }
 }

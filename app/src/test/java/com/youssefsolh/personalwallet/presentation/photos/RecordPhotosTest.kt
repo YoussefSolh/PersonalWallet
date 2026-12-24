@@ -101,13 +101,16 @@ class RecordPhotosTest {
     /** As in MainActivity: while the app is locked, nothing of it is on the screen. */
     private var isLocked by mutableStateOf(false)
 
+    /** What the form was told last. */
+    private var hasPhotos: Boolean? = null
+
     private fun show(hasCamera: Boolean) {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, hasCamera)
         val afterClosing = AfterClosing(CoroutineScope(Dispatchers.Main.immediate)) {}
         val viewModel = RecordPhotosViewModel("t", attachments, inbox, afterClosing, SavedStateHandle())
         rule.setContent {
             val app = rememberSaveableStateHolder()
-            if (!isLocked) app.SaveableStateProvider("app") { RecordPhotos(viewModel, Modifier) }
+            if (!isLocked) app.SaveableStateProvider("app") { RecordPhotos(viewModel, Modifier, onHasPhotosChanged = { hasPhotos = it }) }
         }
         waitFor(button(R.string.photos_add))
     }
@@ -158,6 +161,7 @@ class RecordPhotosTest {
         tap(button(R.string.photos_take))
         request().answer(Activity.RESULT_CANCELED)
         assertThat(cameraFolder.list()).isEmpty()
+        assertThat(hasPhotos).isFalse()
 
         tap(button(R.string.photos_add))
         tap(button(R.string.photos_take))
@@ -171,6 +175,7 @@ class RecordPhotosTest {
         request.photograph()
 
         waitFor(photo(1, 1))
+        assertThat(hasPhotos).isTrue()
         assertThat(cameraFolder.list()).isEmpty()
         val file = File(photoFolder, stored().single().fileName)
         assertThat(photoFolder.listFiles()).asList().containsExactly(file)
@@ -192,6 +197,7 @@ class RecordPhotosTest {
         waitFor(hasText(context.getString(R.string.photos_deleted)))
         assertThat(rule.onAllNodes(isDialog()).fetchSemanticsNodes()).isEmpty()
         rule.waitUntil(WAIT_MILLIS) { stored().isEmpty() }
+        assertThat(hasPhotos).isFalse()
         assertThat(file.exists()).isTrue()
         tap(button(R.string.action_undo))
         waitFor(photo(1, 1))

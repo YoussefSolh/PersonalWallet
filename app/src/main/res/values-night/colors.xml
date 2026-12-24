@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#101510</color>
-    <!-- The home-screen widget, in the colours of the balance card on Home -->
-    <color name="widget_background">#005233</color>
-    <color name="widget_text">#9EF5C3</color>
+    <color name="accent">#8CDCB9</color>
+    <color name="window_background">#0F1512</color>
 </resources>

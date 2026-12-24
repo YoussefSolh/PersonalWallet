@@ -45,6 +45,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -93,19 +94,23 @@ class RecordPhotosActions(
  * that opens from a preview. Adding and deleting take effect at once.
  *
  * [recordId] can be the id of a record that is not saved yet. Its photos are kept until it is saved
- * under that id, and thrown away when the screen is closed without saving.
+ * under that id, and thrown away when the screen is closed without saving. [onHasPhotosChanged] is
+ * for a screen that wants to know whether there is something to lose, also while one is being added.
  */
 @Composable
-fun RecordPhotos(recordId: String, modifier: Modifier = Modifier) {
+fun RecordPhotos(recordId: String, modifier: Modifier = Modifier, onHasPhotosChanged: (Boolean) -> Unit = {}) {
     key(recordId) {
         val viewModel = hiltViewModel<RecordPhotosViewModel, RecordPhotosViewModel.Factory>(key = recordId) { it.create(recordId) }
-        RecordPhotos(viewModel, modifier)
+        RecordPhotos(viewModel, modifier, onHasPhotosChanged)
     }
 }
 
 @Composable
-internal fun RecordPhotos(viewModel: RecordPhotosViewModel, modifier: Modifier) {
+internal fun RecordPhotos(viewModel: RecordPhotosViewModel, modifier: Modifier, onHasPhotosChanged: (Boolean) -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val hasPhotos = state.photos.isNotEmpty() || state.adding > 0
+    val currentOnHasPhotosChanged by rememberUpdatedState(onHasPhotosChanged)
+    LaunchedEffect(hasPhotos) { currentOnHasPhotosChanged(hasPhotos) }
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.photos_share)
     LifecycleStartEffect(viewModel) {

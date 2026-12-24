@@ -1,0 +1,7 @@
+﻿date,account,category,amount,currency,converted amount,currency,description
+01/09/2026,Card,Initial balance 'Card',1 000.00,RUB,1 000.00,RUB,
+02/09/2026,Cash,To 'Card',-5 000.00,RUB,-5 000.00,RUB,
+02/09/2026,Card,From 'Cash',5 000.00,RUB,5 000.00,RUB,
+14/09/2026,Card,Food,-350.50,RUB,-350.50,RUB,Bakery
+15/09/2026,Travel,Taxi,-12,EUR,-1080,RUB,"To the airport, early "
+16/09/2026,Card,Salary,80 000.00,RUB,80 000.00,RUB,
