@@ -19,5 +19,4 @@ interface CategoryRepository {
 
     /** The categories that belong to [parentId] stand on their own from now on. */
     suspend fun makeSubcategoriesMain(parentId: String)
-    suspend fun getDefaultCategories(): List<Category>
 }

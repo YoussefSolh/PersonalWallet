@@ -195,7 +195,9 @@ class TransactionBalanceUseCasesTest {
     fun `changing transfer destination moves credit to the new wallet`() = runTest {
         val transfer = tx("t", TransactionType.TRANSFER, "40", from = "usd", to = "usd2")
         add(transfer).getOrThrow()
-        update(transfer, transfer.copy(toWalletId = "eur")).getOrThrow()
+        // As the form does it: with what arrived in the wallet it went to before
+        val stored = store.transactions.getValue("t")
+        update(stored, stored.copy(toWalletId = "eur")).getOrThrow()
         assertBalance("60", "usd")
         assertBalance("0", "usd2")
         assertBalance("36.80", "eur")

@@ -40,9 +40,6 @@ interface TransactionDao {
     @Update
     suspend fun updateTransaction(transaction: TransactionEntity)
 
-    @Query("UPDATE transactions SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
-    suspend fun deleteTransaction(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
-
     @Query("UPDATE transactions SET debtSettled = 1, relatedTransactionId = :settlementId, updatedAt = :timestamp WHERE id = :debtId AND userId = :userId")
     suspend fun settleDebt(debtId: String, settlementId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
