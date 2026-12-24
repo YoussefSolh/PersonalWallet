@@ -102,4 +102,8 @@
         <item quantity="one">%1$d earlier debt, settled</item>
         <item quantity="other">%1$d earlier debts, settled</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Summaries of debts</string>
+    <string name="privacy_statement_text">A summary that you send to someone goes only to the app you choose. If it is a picture, the app keeps a copy for a day, where other apps can\'t reach it. The names are the ones you typed: the app does not read your contacts.</string>
 </resources>

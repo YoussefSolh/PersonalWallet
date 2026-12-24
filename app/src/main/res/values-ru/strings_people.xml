@@ -112,4 +112,8 @@
         <item quantity="many">%1$d более ранних долгов, погашены</item>
         <item quantity="other">%1$d более раннего долга, погашены</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Сводки по долгам</string>
+    <string name="privacy_statement_text">Сводка, которую вы кому-то отправляете, попадает только в выбранное вами приложение. Если это картинка, её копия хранится один день там, куда у других приложений нет доступа. Имена — те, что ввели вы сами: приложение не читает ваши контакты.</string>
 </resources>

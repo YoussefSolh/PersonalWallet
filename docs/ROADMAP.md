@@ -32,8 +32,7 @@ keeps all data.
 ## After 1.0
 
 A second exchange rate for countries that have two, splitting an entry, what is left until
-pay day, a page per person for debts, credit cards with instalments, PDF reports, layouts for
-tablets.
+pay day, credit cards with instalments, PDF reports, layouts for tablets.
 
 ## Not planned
 

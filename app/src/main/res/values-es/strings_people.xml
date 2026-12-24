@@ -107,4 +107,8 @@
         <item quantity="many">%1$d deudas anteriores, liquidadas</item>
         <item quantity="other">%1$d deudas anteriores, liquidadas</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Resúmenes de deudas</string>
+    <string name="privacy_statement_text">El resumen que envías a alguien va solo a la aplicación que elijas. Si es una imagen, la app guarda una copia durante un día, fuera del alcance de otras aplicaciones. Los nombres son los que escribiste tú: la app no lee tus contactos.</string>
 </resources>

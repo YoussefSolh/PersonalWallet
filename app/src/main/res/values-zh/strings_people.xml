@@ -97,4 +97,8 @@
     <plurals name="statement_earlier_settled">
         <item quantity="other">更早的 %1$d 笔债务，已结清</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">债务明细</string>
+    <string name="privacy_statement_text">你发给别人的明细只会交给你选择的应用。如果是图片，本应用会将副本保留一天，其他应用无法访问。其中的姓名是你自己输入的：应用不会读取你的通讯录。</string>
 </resources>

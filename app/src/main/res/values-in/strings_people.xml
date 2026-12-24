@@ -97,4 +97,8 @@
     <plurals name="statement_earlier_settled">
         <item quantity="other">%1$d utang sebelumnya, lunas</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Ringkasan utang</string>
+    <string name="privacy_statement_text">Ringkasan yang Anda kirim hanya masuk ke aplikasi yang Anda pilih. Jika berupa gambar, aplikasi ini menyimpan salinannya selama satu hari di tempat yang tidak dapat dijangkau aplikasi lain. Nama di dalamnya adalah yang Anda tulis sendiri: aplikasi ini tidak membaca kontak Anda.</string>
 </resources>

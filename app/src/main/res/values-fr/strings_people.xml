@@ -107,4 +107,8 @@
         <item quantity="many">%1$d dettes antérieures, réglées</item>
         <item quantity="other">%1$d dettes antérieures, réglées</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Récapitulatifs de dettes</string>
+    <string name="privacy_statement_text">Le récapitulatif que vous envoyez à quelqu\'un ne va qu\'à l\'application que vous choisissez. Si c\'est une image, cette application en garde une copie pendant un jour, hors de portée des autres applications. Les noms sont ceux que vous avez saisis : l\'application ne lit pas vos contacts.</string>
 </resources>

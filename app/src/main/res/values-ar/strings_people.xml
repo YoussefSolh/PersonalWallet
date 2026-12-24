@@ -122,4 +122,8 @@
         <item quantity="many">%1$d دينًا سابقًا، تمت التسوية</item>
         <item quantity="other">%1$d دين سابق، تمت التسوية</item>
     </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">ملخصات الديون</string>
+    <string name="privacy_statement_text">الملخص الذي ترسله إلى شخص لا يذهب إلا إلى التطبيق الذي تختاره. وإذا كان صورة، يحتفظ هذا التطبيق بنسخة منها ليوم واحد حيث لا تصل إليها التطبيقات الأخرى. الأسماء هي التي كتبتها أنت، فالتطبيق لا يقرأ جهات اتصالك.</string>
 </resources>
