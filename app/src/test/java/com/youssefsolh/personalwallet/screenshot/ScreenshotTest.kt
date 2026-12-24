@@ -204,7 +204,12 @@ class ScreenshotTest {
 
     @Test
     fun editPersonDebt() = capture("edit_person_debt") {
-        EditPersonDebtContent(state = SampleData.editPersonDebt, actions = EditPersonDebtActions(), onNavigateBack = {})
+        EditPersonDebtContent(
+            state = SampleData.editPersonDebt,
+            actions = EditPersonDebtActions(),
+            onNavigateBack = {},
+            onChooseCurrency = {}
+        )
     }
 
     @Test

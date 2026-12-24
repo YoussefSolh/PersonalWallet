@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextRange
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +47,7 @@ class AmountFieldTest {
     private var value by mutableStateOf("")
     private var unit by mutableStateOf(MoneyUnit("$"))
     private var done = 0
-    private lateinit var clipboard: ClipboardManager
+    private lateinit var clipboard: Clipboard
 
     @After
     fun restoreLocale() = Locale.setDefault(previousLocale)
@@ -57,7 +58,7 @@ class AmountFieldTest {
         value = initial
         this.unit = unit
         rule.setContent {
-            clipboard = LocalClipboardManager.current
+            clipboard = LocalClipboard.current
             Column {
                 AmountField(
                     value = value,
@@ -215,9 +216,10 @@ class AmountFieldTest {
         input.performTextInputSelection(TextRange(0, 6))
         input.performSemanticsAction(SemanticsActions.CopyText)
         rule.waitForIdle()
-        assertThat(clipboard.getText()?.text).isEqualTo("1.234,5")
+        val copied = runBlocking { clipboard.getClipEntry() }?.clipData?.getItemAt(0)?.text.toString()
+        assertThat(copied).isEqualTo("1.234,5")
 
-        input.performTextReplacement(clipboard.getText()!!.text)
+        input.performTextReplacement(copied)
         assertThat(value).isEqualTo("1234.5")
     }
 }

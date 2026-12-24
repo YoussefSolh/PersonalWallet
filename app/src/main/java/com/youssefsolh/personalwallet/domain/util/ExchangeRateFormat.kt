@@ -1,9 +1,25 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.Currency
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
+
+/** More digits than the service gives would only be noise from the division. */
+private val ONLINE_RATE_DIGITS = MathContext(10, RoundingMode.HALF_UP)
+
+/**
+ * What one unit of the currency [base] is in the currency [code]. The service counts all its
+ * rates from one currency, which can be a third. Null when it does not know both.
+ */
+fun Map<String, BigDecimal>.rateBetween(base: String, code: String): BigDecimal? {
+    val baseRate = this[base] ?: return null
+    return this[code]?.divide(baseRate, Currency.RATE_PRECISION)?.round(ONLINE_RATE_DIGITS)?.stripTrailingZeros()
+        ?.takeIf { it.isStorable() }
+}
 
 /** Reads the answer of ExchangeRate-API's open access endpoint. */
 object ExchangeRateFormat {

@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
@@ -81,7 +82,8 @@ object SampleData {
         exchangeRateToDefault = BigDecimal("0.92"),
         isSystemCurrency = true,
         createdAt = NOW,
-        updatedAt = NOW
+        updatedAt = NOW,
+        lastRateUpdate = NOW - 60_000L
     )
 
     val user = User(
@@ -433,10 +435,12 @@ object SampleData {
     )
 
     val addCurrency = AddCurrencyUiState(
-        defaultCode = "USD",
-        code = "GBP",
-        name = "British Pound",
-        rate = "0.79",
+        inApp = listOf(usd, eur),
+        isOwn = true,
+        code = "PTS",
+        name = "Bonus points",
+        decimals = 0,
+        rate = RateInput("250"),
         symbolError = UiText.Resource(R.string.error_currency_symbol_required),
         isLoading = false
     )
