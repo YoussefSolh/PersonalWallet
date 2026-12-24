@@ -165,7 +165,9 @@ fun PickerField(
                 contentDescription = "$label, $shown"
                 if (errorText != null) error(errorText)
             }
-            .padding(top = LABEL_ON_FRAME)
+            .padding(top = LABEL_ON_FRAME),
+        // The frame is as wide as the form, not only as what is in it
+        propagateMinConstraints = true
     ) {
         OutlinedTextFieldDefaults.DecorationBox(
             value = shown,
