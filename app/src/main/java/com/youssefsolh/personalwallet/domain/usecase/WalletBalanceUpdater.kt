@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.isGoal
+import com.youssefsolh.personalwallet.domain.util.isStorable
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -151,11 +152,9 @@ class WalletBalanceUpdater @Inject constructor(
 
     private suspend fun addToBalance(walletId: String, delta: BigDecimal) {
         val wallet = walletRepository.getWalletById(walletId) ?: return
-        walletRepository.updateWallet(
-            wallet.copy(
-                balance = (wallet.balance + delta).requireStorable(),
-                updatedAt = System.currentTimeMillis()
-            )
-        )
+        val balance = wallet.balance + delta
+        // One that is too large already is from before there was a limit, and has to be able to get smaller
+        if (wallet.balance.isStorable()) balance.requireStorable()
+        walletRepository.updateWallet(wallet.copy(balance = balance, updatedAt = System.currentTimeMillis()))
     }
 }

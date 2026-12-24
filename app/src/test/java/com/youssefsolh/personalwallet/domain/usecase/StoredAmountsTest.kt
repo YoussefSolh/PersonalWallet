@@ -108,6 +108,21 @@ class StoredAmountsTest {
     }
 
     @Test
+    fun `amounts from before there was a limit can still be deleted and put right`() = runTest {
+        val huge = BigDecimal("1.0E+20")
+        store.wallets["usd"] = store.wallets.getValue("usd").copy(balance = huge * BigDecimal(3))
+        listOf("a", "b", "c").forEach { store.transactions[it] = tx(it, TransactionType.INCOME, huge, to = "usd") }
+
+        delete(store.transactions.getValue("a")).getOrThrow()
+        assertBalance("usd", huge * BigDecimal(2))
+        update(store.transactions.getValue("b"), store.transactions.getValue("b").copy(amount = BigDecimal("7.00"))).getOrThrow()
+        delete(store.transactions.getValue("c")).getOrThrow()
+
+        assertBalance("usd", BigDecimal("7"))
+        store.transactions.keys.removeAll(setOf("a", "c"))
+    }
+
+    @Test
     fun `a converted amount that gets too large is not saved`() = runTest {
         // Sent from a currency with a tiny rate: worth 10^55 dollars
         assertTooLarge(add(tx("a", TransactionType.TRANSFER, most, from = "low", to = "usd")))
