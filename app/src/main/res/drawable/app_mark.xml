@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of the app for its first screen: the wallet of the launcher icon on a tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="92"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#1976D2"
+        android:pathData="M20,8 L72,8 C83,8 92,17 92,28 L92,80 C92,91 83,100 72,100 L20,100 C9,100 0,91 0,80 L0,28 C0,17 9,8 20,8 Z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68,33 L24,33 C20,33 17,36 17,40 L17,69 C17,73 20,76 24,76 L68,76 C72,76 75,73 75,69 L75,40 C75,36 72,33 68,33 Z M68,69 L24,69 L24,46 L68,46 L68,69 Z M24,40 L68,40 L68,42 L24,42 L24,40 Z"/>
+</vector>

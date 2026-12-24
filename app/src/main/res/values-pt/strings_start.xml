@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">Acompanhe suas carteiras, despesas e dívidas, com todos os seus dados neste dispositivo.</string>
+    <string name="first_start_currency_label">Sua moeda</string>
+    <string name="first_start_begin">Começar</string>
+    <string name="first_start_have_backup">Tenho um backup</string>
+    <string name="first_start_failed">Não foi possível preparar o app. Tente de novo.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">Dinheiro</string>
+
+    <!-- The list of all currencies -->
+    <string name="currency_picker_title">Escolha uma moeda</string>
+    <string name="currency_picker_search">Buscar moedas</string>
+    <string name="currency_picker_empty">Nenhuma moeda corresponde à sua busca.</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">Restaurar um backup</string>
+    <string name="restore_start_file_message">Abra um backup que você salvou em um arquivo.</string>
+    <string name="restore_start_drive_message">Conecte a conta do Google em que estão seus backups. O app só consegue ver a própria pasta oculta lá.</string>
+    <string name="restore_start_drive_empty">Este Google Drive não tem backups deste app.</string>
+</resources>

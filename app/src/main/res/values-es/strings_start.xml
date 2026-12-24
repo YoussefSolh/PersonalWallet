@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">Lleva el control de tus billeteras, gastos y deudas, con todos tus datos en este dispositivo.</string>
+    <string name="first_start_currency_label">Tu moneda</string>
+    <string name="first_start_begin">Empezar</string>
+    <string name="first_start_have_backup">Tengo una copia de seguridad</string>
+    <string name="first_start_failed">No se pudo preparar la app. Inténtalo de nuevo.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">Efectivo</string>
+
+    <!-- The list of all currencies -->
+    <string name="currency_picker_title">Elige una moneda</string>
+    <string name="currency_picker_search">Buscar monedas</string>
+    <string name="currency_picker_empty">Ninguna moneda coincide con tu búsqueda.</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">Restaurar una copia de seguridad</string>
+    <string name="restore_start_file_message">Abre una copia de seguridad que hayas guardado en un archivo.</string>
+    <string name="restore_start_drive_message">Conecta la cuenta de Google en la que están tus copias de seguridad. La app solo puede ver allí su propia carpeta oculta.</string>
+    <string name="restore_start_drive_empty">En este Google Drive no hay copias de seguridad de esta app.</string>
+</resources>

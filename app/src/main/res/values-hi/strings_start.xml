@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">अपने वॉलेट, खर्च और उधार का हिसाब रखें, और सारा डेटा इसी डिवाइस पर रहे।</string>
+    <string name="first_start_currency_label">आपकी करेंसी</string>
+    <string name="first_start_begin">शुरू करें</string>
+    <string name="first_start_have_backup">मेरे पास बैकअप है</string>
+    <string name="first_start_failed">ऐप तैयार नहीं हो सका। कृपया फिर से कोशिश करें।</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">नकद</string>
+
+    <!-- The list of all currencies -->
+    <string name="currency_picker_title">करेंसी चुनें</string>
+    <string name="currency_picker_search">करेंसी खोजें</string>
+    <string name="currency_picker_empty">आपकी खोज से मिलती कोई करेंसी नहीं है।</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">बैकअप रीस्टोर करें</string>
+    <string name="restore_start_file_message">वह बैकअप खोलें, जिसे आपने फ़ाइल में सेव किया था।</string>
+    <string name="restore_start_drive_message">वह Google खाता कनेक्ट करें, जिसमें आपके बैकअप हैं। ऐप वहाँ सिर्फ़ अपना छिपा हुआ फ़ोल्डर देख सकता है।</string>
+    <string name="restore_start_drive_empty">इस Google Drive में इस ऐप का कोई बैकअप नहीं है।</string>
+</resources>
