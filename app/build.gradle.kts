@@ -167,7 +167,16 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
     // Several at a time, each in a process of its own: one after the other they take a quarter of an hour
-    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    maxParallelForks = 3
+    forkEvery = 1
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) = Unit
+        override fun beforeTest(testDescriptor: TestDescriptor) = Unit
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) = Unit
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+            if (suite.className == null) println("ORDER ${suite.name}: ${result.testCount} tests, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped")
+        }
+    })
     // Says in the log why a test has failed, for when the report can't be opened
     testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
