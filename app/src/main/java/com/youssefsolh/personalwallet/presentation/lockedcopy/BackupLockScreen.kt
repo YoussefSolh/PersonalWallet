@@ -4,10 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
@@ -209,7 +211,8 @@ private fun PasswordThereIs(
                 navigationIcon = { BackButton(onNavigateBack) }
             )
         },
-        snackbarHost = { SnackbarHost(messages) }
+        // Above the keyboard. The scaffold has made room for the navigation bar already
+        snackbarHost = { SnackbarHost(messages, Modifier.consumeWindowInsets(WindowInsets.navigationBars).imePadding()) }
     ) { padding ->
         if (state.lock == null) {
             LoadingState(Modifier.padding(padding))
