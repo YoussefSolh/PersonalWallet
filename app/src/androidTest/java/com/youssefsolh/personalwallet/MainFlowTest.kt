@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -85,6 +86,8 @@ class MainFlowTest {
 
         tap(button(R.string.wallet_add_transaction))
         type(field(R.string.transaction_amount_label), "25.5")
+        // The field is there before the wallet has been read, so its currency comes later
+        rule.onNode(hasText("$"), useUnmergedTree = true).assertIsDisplayed()
 
         // What was typed has to survive the activity being rebuilt, as on a rotation
         rule.activityRule.scenario.recreate()
