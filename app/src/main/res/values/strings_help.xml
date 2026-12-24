@@ -59,13 +59,9 @@
         <item>One tap on the eye on Home hides all amounts.</item>
         <item>Compare a wallet with your bank, add a fee to a transfer, and put back what you deleted in the last 30 days.</item>
         <item>Debts by person: everything on one page, one payment for several debts, and a summary to send.</item>
-        <item>Bring your history along from another app or from your bank. You see everything before it is added.</item>
-        <item>Export everything: all your data in one file, as tables that every spreadsheet app opens.</item>
+        <item>Bring your history along from another app or from your bank. Export everything: all your data in one file, as tables that every spreadsheet app opens.</item>
         <item>No account any more. Your data belongs to your phone, and Google Drive is only for backups, if you want it.</item>
-        <item>The app can save backups to a folder by itself, photos included, and tells you when there is none.</item>
-        <item>Backups can be locked with a password that only you know.</item>
-        <item>Help: answers to common questions, in Settings.</item>
-        <item>If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by itself.</item>
+        <item>The app can save backups to a folder by itself, photos included, and tells you when there is none. Backups can be locked with a password that only you know.</item>
     </string-array>
     <string-array name="whats_new_0_1_0">
         <item>Wallets in any currency, with one total in yours.</item>

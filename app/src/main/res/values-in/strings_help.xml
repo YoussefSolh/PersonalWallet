@@ -54,13 +54,9 @@
         <item>Satu ketukan pada ikon mata di Beranda menyembunyikan semua jumlah.</item>
         <item>Cocokkan dompet dengan bank, tambahkan biaya pada transfer, dan kembalikan yang Anda hapus dalam 30 hari terakhir.</item>
         <item>Utang per orang: semuanya di satu halaman, satu pembayaran untuk beberapa utang, dan ringkasan untuk dikirim.</item>
-        <item>Bawa riwayat Anda dari aplikasi lain atau dari bank. Anda melihat semuanya sebelum ditambahkan.</item>
-        <item>Ekspor semuanya: semua data Anda dalam satu file, berupa tabel yang bisa dibuka di semua aplikasi spreadsheet.</item>
+        <item>Bawa riwayat Anda dari aplikasi lain atau dari bank. Ekspor semuanya: semua data Anda dalam satu file, berupa tabel yang bisa dibuka di semua aplikasi spreadsheet.</item>
         <item>Tidak perlu akun lagi. Data Anda ada di ponsel Anda, dan Google Drive hanya untuk cadangan, jika Anda mau.</item>
-        <item>Aplikasi dapat menyimpan cadangan sendiri ke sebuah folder, termasuk foto, dan memberi tahu Anda jika belum ada cadangan.</item>
-        <item>Cadangan bisa dikunci dengan sandi yang hanya Anda ketahui.</item>
-        <item>Bantuan: jawaban atas pertanyaan umum, di Pengaturan.</item>
-        <item>Jika aplikasi tertutup secara tak terduga, Anda dapat mengirim laporan. Anda membacanya dulu, dan tidak ada yang dikirim secara otomatis.</item>
+        <item>Aplikasi dapat menyimpan cadangan sendiri ke sebuah folder, termasuk foto, dan memberi tahu Anda jika belum ada cadangan. Cadangan bisa dikunci dengan sandi yang hanya Anda ketahui.</item>
     </string-array>
     <string-array name="whats_new_0_1_0">
         <item>Dompet dalam mata uang apa pun, dengan satu total dalam mata uang Anda.</item>

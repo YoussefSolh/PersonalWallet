@@ -55,6 +55,7 @@
     <string name="backup_unlock_also_new">قفل النسخ الجديدة على هذا الجهاز بهذه الكلمة أيضًا</string>
     <string name="backup_unlock_action">فتح</string>
     <string name="backup_unlock_checking">جارٍ التحقق من كلمة المرور…</string>
+    <string name="restore_not_locked">تعذّر حفظ كلمة المرور، لذلك لن تُقفل النسخ الجديدة. يمكنك تعيينها ضمن «%1$s».</string>
 
     <!-- On Home -->
     <string name="backup_password_notice_title">هل ما زلت تتذكر كلمة مرور نسخك الاحتياطية؟</string>

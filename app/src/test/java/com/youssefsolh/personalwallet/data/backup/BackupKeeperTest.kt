@@ -46,8 +46,9 @@ class BackupKeeperTest {
 
     /** Turns every bit around while it is on. */
     private val isLocked = MutableStateFlow(false)
+    private var password = "first"
     private val lock: BackupLock = mockk {
-        every { isOn } returns isLocked
+        coEvery { mark() } answers { password.takeIf { isLocked.value } }
         coEvery { seal(any()) } answers { if (isLocked.value) Upside(firstArg()) else firstArg() }
     }
 
@@ -148,10 +149,26 @@ class BackupKeeperTest {
         now += day
         assertThat(save().getOrThrow().isNew).isFalse()
 
-        runBlocking { records.forgetContents() }
+        password = "second"
         assertThat(save().getOrThrow().isNew).isTrue()
         isLocked.value = false
         assertThat(save().getOrThrow().isNew).isTrue()
+    }
+
+    @Test
+    fun `it is known whether the newest opens like those to come`() = runBlocking {
+        suspend fun isUpToDate() = keeper.opensLikeNewOnes("somewhere")
+        assertThat(isUpToDate()).isTrue()
+        save()
+        assertThat(isUpToDate()).isTrue()
+        isLocked.value = true
+        assertThat(isUpToDate()).isFalse()
+        save()
+        assertThat(isUpToDate()).isTrue()
+        password = "second"
+        assertThat(isUpToDate()).isFalse()
+        isLocked.value = false
+        assertThat(isUpToDate()).isFalse()
     }
 
     @Test
@@ -219,6 +236,17 @@ class BackupKeeperTest {
         assertThat(storage.names).doesNotContain(fromTheFuture.first())
         repeat(4) { saveNext() }
         assertThat(storage.names intersect fromTheFuture.toSet()).isEmpty()
+    }
+
+    @Test
+    fun `one from the future is neither good enough nor taken for the newest`() {
+        now += 400 * day
+        saveNext()
+        now -= 400 * day
+        assertThat(save().getOrThrow().isNew).isTrue()
+        assertThat(known.madeAt).isEqualTo(now)
+        runBlocking { keeper.look(storage) }
+        assertThat(known.madeAt).isEqualTo(now)
     }
 
     @Test

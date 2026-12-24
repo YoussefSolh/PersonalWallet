@@ -171,7 +171,7 @@ class UnsavedChangesTest {
             getAllWalletsUseCase = getWallets,
             saveRecurringTransactionUseCase = mockk {
                 coEvery { create(any(), any(), any()) } returns Result.success(Unit)
-                coEvery { update(any(), any(), any(), any()) } returns Result.success(Unit)
+                coEvery { update(any(), any(), any(), any(), any()) } returns Result.success(Unit)
             },
             addDueTransactionsUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(0) },
             reminderStore = FakeReminderStore(),

@@ -55,6 +55,7 @@
     <string name="backup_unlock_also_new">Bloquear também com esta senha os novos backups deste dispositivo</string>
     <string name="backup_unlock_action">Abrir</string>
     <string name="backup_unlock_checking">Verificando a senha…</string>
+    <string name="restore_not_locked">Não foi possível salvar a senha, por isso os novos backups não ficam bloqueados. Você pode defini-la em “%1$s”.</string>
 
     <!-- On Home -->
     <string name="backup_password_notice_title">Você ainda se lembra da senha dos backups?</string>

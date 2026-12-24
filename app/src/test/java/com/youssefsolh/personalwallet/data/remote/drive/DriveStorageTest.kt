@@ -47,7 +47,7 @@ class DriveStorageTest {
     private val records = BackupRecords(MemorySettings())
     private val times: BackupTimeStore = mockk(relaxUnitFun = true)
     private val lock: BackupLock = mockk {
-        every { isOn } returns flowOf(false)
+        coEvery { mark() } returns null
         coEvery { seal(any()) } answers { firstArg() }
     }
     private val check: CheckRecord = mockk { every { result } returns flowOf(null) }
@@ -92,6 +92,16 @@ class DriveStorageTest {
         assertThat(BackupFormat.decode(content.captured.toString(Charsets.UTF_8))).isEqualTo(backup)
         assertThat(madeAt()).isEqualTo(backup.timestamp)
         coVerify { times.releaseAutoBackup() }
+    }
+
+    @Test
+    fun `the time of a backup is when its data was read, and not when it arrived`() = runTest {
+        val slow = DriveBackupInfo("b", BackupNames.create(backup.timestamp, DEVICE), timestamp = backup.timestamp + 90_000, size = 1)
+        val unknown = DriveBackupInfo("c", "wallet_backup.json", timestamp = 7, size = 1)
+        coEvery { files.list(TOKEN) } returns listOf(slow, unknown)
+        keeper.look(storage).getOrThrow()
+        assertThat(madeAt()).isEqualTo(backup.timestamp)
+        assertThat(storage.backups().map { it.time }).containsExactly(backup.timestamp, 7L).inOrder()
     }
 
     @Test

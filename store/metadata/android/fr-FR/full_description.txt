@@ -7,16 +7,16 @@ Voir le mois
 Les rapports comparent revenus et dépenses par semaine, par mois ou par année et montrent à quelles catégories l'argent est allé. La recherche retrouve n'importe quelle transaction.
 
 Prévoir
-Un budget peut commencer le jour de votre paie, ou durer une ou deux semaines. Loyer, salaire et abonnements se répètent tout seuls, et un rappel arrive avant l'échéance d'une facture. Les objectifs d'épargne montrent ce qu'il manque encore.
+Un budget peut commencer le jour de votre paie, ou durer une ou deux semaines. Loyer, salaire et abonnements se répètent tout seuls, et un rappel arrive avant l'échéance d'une facture. Les objectifs d'épargne montrent ce qu'il manque encore. L'application montre aussi ce qu'il vous reste jusqu'à la paie, une fois déduits les factures et les budgets.
 
 Qui doit à qui
-Notez l'argent que vous avez donné à quelqu'un ou emprunté, avec les remboursements partiels et une date d'échéance.
+Notez l'argent que vous avez donné à quelqu'un ou emprunté, avec les remboursements partiels et une date d'échéance. Chaque personne a sa propre page, et vous pouvez lui envoyer un récapitulatif.
 
 Toutes les devises
 Toutes les devises du monde sont là, chacune avec le bon nombre de décimales. Pour les transferts entre devises, vous saisissez le taux vous-même, ou l'application le récupère une fois par jour.
 
 Vos données vous appartiennent
-L'application enregistre des sauvegardes dans un dossier de votre choix, dans un fichier ou dans un dossier caché de votre propre Google Drive™, avec un mot de passe si vous le souhaitez. Vous pouvez reprendre vos transactions d'une autre application dans un fichier CSV et tout exporter à tout moment. L'application peut être verrouillée avec votre empreinte, votre visage ou le code PIN du téléphone.
+L'application enregistre des sauvegardes dans un dossier de votre choix, dans un fichier ou dans un dossier caché de votre propre Google Drive™, avec un mot de passe si vous le souhaitez. Vous pouvez reprendre vos transactions d'une autre application dans un fichier CSV et tout exporter à tout moment. L'application peut être verrouillée avec votre empreinte, votre visage ou le code PIN du téléphone. Un geste suffit pour masquer tous les montants.
 
 Bon à savoir
 L'application ne se connecte pas à votre banque, ne déplace pas d'argent et ne donne pas de conseils financiers. Noter, voir, protéger et exporter vos données est gratuit et le restera. Le code source est public, sous licence GPL-3.0.

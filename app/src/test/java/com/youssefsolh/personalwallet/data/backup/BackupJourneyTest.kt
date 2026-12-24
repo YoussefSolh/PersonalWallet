@@ -139,6 +139,42 @@ class BackupJourneyTest {
         Unit
     }
 
+    private suspend fun TestPhone.monthly() =
+        preferences.setAutoBackup(FolderStorage.RECORD_ID, AutoBackupSettings(AutoBackupInterval.MONTHLY, since = now))
+
+    @Test
+    fun `after a change of the password the next night brings a backup that opens with it, however rarely they are made`() = runBlocking {
+        val old = oldPhone().apply { monthly() }
+        old.backUp()
+        old.now += DAY
+        assertThat(old.backUp()).isEqualTo(Outcome.NOT_DUE)
+
+        for ((count, password) in listOf("my dog eats blue socks", "my cat eats red socks").withIndex()) {
+            old.lock.turnOn(password.toCharArray())
+            assertThat(old.backUp()).isEqualTo(Outcome.DONE)
+            assertThat(backups).hasSize(count + 2)
+            assertThat(phone("new $count").restoreNewest(password.toCharArray()).isSuccess).isTrue()
+            old.now += DAY
+            assertThat(old.backUp()).isEqualTo(Outcome.NOT_DUE)
+        }
+        old.lock.turnOff()
+        assertThat(old.backUp()).isEqualTo(Outcome.DONE)
+        assertThat(phone("newest").restoreNewest().isSuccess).isTrue()
+    }
+
+    @Test
+    fun `a password that is changed while a backup is on its way locks the next one`() = runBlocking {
+        val old = oldPhone()
+        old.lock.turnOn("my dog eats blue socks".toCharArray())
+        card.before = { if (it == Step.RENAME) runBlocking { old.lock.turnOn("my cat eats red socks".toCharArray()) } }
+        assertThat(old.backUp()).isEqualTo(Outcome.DONE)
+        card.before = {}
+
+        old.now += DAY
+        assertThat(old.backUp()).isEqualTo(Outcome.DONE)
+        assertThat(phone("new").restoreNewest("my cat eats red socks".toCharArray()).isSuccess).isTrue()
+    }
+
     @Test
     fun `nothing new, nothing copied`() = runBlocking {
         val old = oldPhone()

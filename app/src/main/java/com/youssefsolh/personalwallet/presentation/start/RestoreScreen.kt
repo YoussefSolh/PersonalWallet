@@ -307,6 +307,7 @@ private fun FinishedDialog(finished: FinishedRestore, state: RestoreUiState, act
         finished.photosMissing.takeIf { it > 0 }?.let {
             stringResource(if (finished.isFileWithoutPhotos) R.string.restore_photos_not_in_file else R.string.restore_photos_missing, it)
         },
+        if (finished.isNotLocked) stringResource(R.string.restore_not_locked, stringResource(R.string.settings_backup)) else null,
         goOnIn?.let { stringResource(R.string.restore_go_on, placeName(it, state.folder?.name).asString()) }
     )
     AlertDialog(

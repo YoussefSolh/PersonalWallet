@@ -4,7 +4,7 @@
 <div class="card">
 <h2>In short</h2>
 <ul>
-<li>Your entries stay on your phone. There is no server behind the app. Its maker gets only what you send by email.</li>
+<li>Your transactions stay on your phone. There is no server behind the app. Its maker gets only what you send by email.</li>
 <li>No account, no advertising, no tracking.</li>
 <li>Backups go only where you send them. Without a password, anyone who gets hold of a backup can read it.</li>
 </ul>
@@ -16,9 +16,10 @@
 <h2>What the app keeps on your phone</h2>
 <ul>
 <li><strong>What you enter:</strong> wallets, income, expenses, transfers, categories, budgets, bills, savings goals, currencies and exchange rates, and debts with the names you type. The app does not read your contacts.</li>
-<li><strong>Photos of receipts</strong> that you add to an entry. They are encrypted as well. The app does not look at your other photos.</li>
+<li><strong>Photos of receipts</strong> that you add to a transaction. They are encrypted as well. The app does not look at your other photos.</li>
 <li><strong>Your settings,</strong> for example the language, the app lock and the folder for backups, and a random code that tells the backups of two phones apart. It says nothing about you.</li>
 <li><strong>The address of a Google account,</strong> only if you connect Google Drive, so that you can see which account is connected. The app asks Google for nothing else about you.</li>
+<li><strong>A note about your last import,</strong> so that you can undo it: when it was, how many transactions it added and which wallets and categories came with it. It is encrypted. The app keeps no copy of the file you imported.</li>
 <li><strong>Notes about crashes,</strong> if the app had to close unexpectedly. They are deleted after 30 days, or earlier if you delete them.</li>
 </ul>
 <p>All of this is used only to run the app for you. To suggest a currency, the app looks at the country of your SIM card or of your phone’s language. It does not keep it.</p>
@@ -29,11 +30,13 @@
 <p>If you connect Google Drive, the app puts backups of your data into a hidden folder of your own Google Drive. It can open only this folder and none of your other files. Google keeps the backups with your account, under <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. The maker of the app has no access to them.</p>
 <p>If you set a password, the backups are encrypted with it, and nobody can read them without it. If you do not, Google and everyone who can use your Google account could read them.</p>
 <h3>Backups, exports and photos that you share</h3>
-<p>They go to the folder, the file or the app that you choose. A folder may belong to a cloud service. Then that service keeps the file under its own rules. Exports and shared photos are not encrypted, and backups only if you set a password.</p>
+<p>They go to the folder, the file or the app that you choose. A folder may belong to a cloud service. Then that service keeps the file under its own rules. Exports and shared photos are not encrypted, and backups only if you set a password. In a folder and in Google Drive, the photos next to a backup are always encrypted. Their keys are in the backup, so whoever can read it can look at them too.</p>
+<h3>A summary of debts</h3>
+<p>When you send somebody a summary of the debts between you, it goes to the app you choose. You see all of it before. It holds nothing about your wallets or your debts with other people.</p>
 <h3>Exchange rates</h3>
-<p>If you turn on daily rates, the app asks open.er-api.com, a service of <a href="https://www.exchangerate-api.com">ExchangeRate-API</a>, for its public list at most once a day, and when you ask for it. The request is the same for everyone. It says nothing about you, your currencies or your entries. As with any website, the service sees the internet address you are using.</p>
+<p>If you turn on daily rates, the app asks open.er-api.com, a service of <a href="https://www.exchangerate-api.com">ExchangeRate-API</a>, for its public list at most once a day, and when you ask for it. The request is the same for everyone. It says nothing about you, your currencies or your transactions. As with any website, the service sees the internet address you are using.</p>
 <h3>Notes about crashes</h3>
-<p>If the app had to close unexpectedly, it asks whether you want to send a short note, and shows you the whole text. Nothing is sent by itself. If you agree, your own mail app opens with the note. It says when the app stopped and where in the program, which version of the app and of Android you have, and which phone it is. It holds no entries, names or amounts.</p>
+<p>If the app had to close unexpectedly, it asks whether you want to send a short note, and shows you the whole text. Nothing is sent by itself. If you agree, your own mail app opens with the note. It says when the app stopped and where in the program, which version of the app and of Android you have, and which phone it is. It holds no transactions, names or amounts.</p>
 <h3>Messages to the maker</h3>
 <p>If you write an email, your address and your message are used to answer you and for nothing else. They are deleted one year after the last message at the latest, or earlier if you ask. An email that you start in the app already names the version of the app and of Android. You can remove that.</p>
 
@@ -48,22 +51,23 @@
 
 <h2>How your data is protected</h2>
 <p>The database is encrypted. Its key is made on your phone, protected by Android’s key store and never leaves the phone. Every connection to the internet is encrypted. The app keeps its data out of Android’s own backup and out of the transfer to a new phone. You can lock the app with your fingerprint, your face or the PIN of the phone. The phone checks them. The app never sees your fingerprint or your face, it only learns whether they were right.</p>
-<p>The home-screen widget shows your total balance to anyone who can see your home screen. Some tablets with an Android version before 16 also allow widgets on the lock screen. The widget shows no amount while the app lock is on.</p>
+<p>The home-screen widget shows your total balance to anyone who can see your home screen. Some tablets with an Android version before 16 also allow widgets on the lock screen. The widget shows no amount while the app lock is on or while you hide the amounts.</p>
+<p>Reminders name bills and debts with their amounts. On the lock screen they follow the settings of your phone. While the app lock is on, they hold no name and no amount. They are made on your phone, without a server.</p>
 
 <h2>How long data is kept, and how to delete it</h2>
-<p>Your entries stay on the phone until you delete them. A few things stay a little longer, so that a mistake can be put right:</p>
+<p>Your transactions stay on the phone until you delete them. A few things stay a little longer, so that a mistake can be put right:</p>
 <ul>
-<li>You can put back an entry you deleted for 30 days. After that it is gone from the phone for good.</li>
+<li>You can put back a transaction you deleted for 30 days. After that it is gone from the phone for good.</li>
 <li>If you restore a backup, the data it replaces is kept for 7 days.</li>
 <li>When you export a file, the app keeps its own copy of it for one day.</li>
 <li>If the app could not open its data and you started afresh, the old data stays on the phone, still encrypted, until you delete all data or remove the app.</li>
 </ul>
-<p>The app clears away what is due the next time you open it. In your Google Drive it keeps the newest five backups of each phone and deletes older ones.</p>
-<p>With {{app:settings_delete_data}} in {{app:nav_settings}} you delete everything on the phone at once and, if you wish, the backups in Google Drive too. Removing the app deletes everything it keeps on the phone, but no backups elsewhere.</p>
+<p>The app clears away what is due the next time you open it. In your Google Drive and in the folder you chose it keeps the newest five backups of each phone and deletes older ones.</p>
+<p>With {{app:settings_delete_data}} in {{app:nav_settings}} you delete everything on the phone at once and, if you wish, the backups in Google Drive too. Removing the app deletes everything it keeps on the phone, but no backups elsewhere. Backups in a folder always stay, because only you can tell what else needs them.</p>
 <p>The page <a href="support.html#delete">How to delete your data</a> explains each step, also for backups in Google Drive when you no longer have the app. You can take back the app’s access to Google Drive at any time in <a href="https://myaccount.google.com/connections">your Google account</a>. Google may then delete the hidden folder with the backups in it. If you still need one, save your data to a file first.</p>
 
 <h2>Your rights</h2>
-<p>You can see, change, export and delete your entries in the app without asking anyone. For messages you sent, you can ask what is kept, and have it corrected or deleted. If you think your data is not handled properly, you can also complain to the data protection authority of your country.</p>
+<p>You can see, change, export and delete your transactions in the app without asking anyone. For messages you sent, you can ask what is kept, and have it corrected or deleted. If you think your data is not handled properly, you can also complain to the data protection authority of your country.</p>
 
 <h2>Children</h2>
 <p>The app is made for adults who look after their own money. It is not directed at children under 13, and its maker does not knowingly receive data from them.</p>

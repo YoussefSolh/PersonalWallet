@@ -54,13 +54,9 @@
         <item>Um toque no olho do Início esconde todos os valores.</item>
         <item>Compare uma carteira com o banco, adicione uma tarifa a uma transferência e recupere o que você apagou nos últimos 30 dias.</item>
         <item>Dívidas por pessoa: tudo em uma página, um pagamento para várias dívidas e um resumo para enviar.</item>
-        <item>Traga seu histórico de outro app ou do seu banco. Você vê tudo antes de ser adicionado.</item>
-        <item>Exportar tudo: todos os seus dados em um arquivo, em tabelas que abrem em qualquer programa de planilhas.</item>
+        <item>Traga seu histórico de outro app ou do seu banco. Exportar tudo: todos os seus dados em um arquivo, em tabelas que abrem em qualquer programa de planilhas.</item>
         <item>Não é mais preciso fazer cadastro. Seus dados pertencem ao seu celular, e o Google Drive serve só para backups, se você quiser.</item>
-        <item>O app pode salvar backups em uma pasta sozinho, com as fotos, e avisa quando não há nenhum.</item>
-        <item>Os backups podem ser bloqueados com uma senha que só você conhece.</item>
-        <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
-        <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>
+        <item>O app pode salvar backups em uma pasta sozinho, com as fotos, e avisa quando não há nenhum. Os backups podem ser bloqueados com uma senha que só você conhece.</item>
     </string-array>
     <string-array name="whats_new_0_1_0">
         <item>Carteiras em qualquer moeda, com um total único na sua.</item>

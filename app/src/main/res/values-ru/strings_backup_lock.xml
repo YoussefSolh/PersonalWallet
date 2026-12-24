@@ -55,6 +55,7 @@
     <string name="backup_unlock_also_new">Защищать этим паролем и новые копии на этом устройстве</string>
     <string name="backup_unlock_action">Открыть</string>
     <string name="backup_unlock_checking">Проверка пароля…</string>
+    <string name="restore_not_locked">Пароль не удалось сохранить, поэтому новые копии не защищены. Его можно задать в разделе «%1$s».</string>
 
     <!-- On Home -->
     <string name="backup_password_notice_title">Вы ещё помните пароль для копий?</string>

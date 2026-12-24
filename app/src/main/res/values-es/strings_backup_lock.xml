@@ -55,6 +55,7 @@
     <string name="backup_unlock_also_new">Bloquear también con esta contraseña las copias nuevas de este dispositivo</string>
     <string name="backup_unlock_action">Abrir</string>
     <string name="backup_unlock_checking">Comprobando la contraseña…</string>
+    <string name="restore_not_locked">No se pudo guardar la contraseña, así que las copias nuevas no se bloquean. Puedes ponerla en «%1$s».</string>
 
     <!-- On Home -->
     <string name="backup_password_notice_title">¿Todavía recuerdas la contraseña de tus copias?</string>
