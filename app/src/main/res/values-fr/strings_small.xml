@@ -50,7 +50,7 @@
         <item quantity="many">Encore %1$d de jours</item>
         <item quantity="other">Encore %1$d jours</item>
     </plurals>
-    <string name="deleted_with_fee">avec %1$s de frais</string>
+    <string name="deleted_with_fee">Avec %1$s de frais</string>
     <string name="deleted_choose_all">Tout sélectionner</string>
     <string name="deleted_choose_none">Tout désélectionner</string>
     <plurals name="deleted_chosen">
@@ -94,7 +94,7 @@
         <item quantity="other">Cela fait %1$d fois.</item>
     </plurals>
     <string name="times_progress">%1$d sur %2$d effectuées</string>
-    <string name="times_to_pay">reste %1$s à payer</string>
-    <string name="times_to_come">encore %1$s à venir</string>
+    <string name="times_to_pay">Reste %1$s à payer</string>
+    <string name="times_to_come">Encore %1$s à venir</string>
     <string name="error_recurring_times">Saisissez un nombre entier de %1$d à %2$d.</string>
 </resources>

@@ -46,7 +46,7 @@
     <plurals name="deleted_days_left">
         <item quantity="other">Disimpan %1$d hari lagi</item>
     </plurals>
-    <string name="deleted_with_fee">dengan biaya %1$s</string>
+    <string name="deleted_with_fee">Dengan biaya %1$s</string>
     <string name="deleted_choose_all">Pilih semua</string>
     <string name="deleted_choose_none">Batalkan pilihan</string>
     <plurals name="deleted_chosen">
@@ -78,7 +78,7 @@
         <item quantity="other">Itu berarti %1$d kali.</item>
     </plurals>
     <string name="times_progress">%1$d dari %2$d selesai</string>
-    <string name="times_to_pay">sisa %1$s belum dibayar</string>
-    <string name="times_to_come">sisa %1$s</string>
+    <string name="times_to_pay">Sisa %1$s belum dibayar</string>
+    <string name="times_to_come">Sisa %1$s</string>
     <string name="error_recurring_times">Masukkan bilangan bulat dari %1$d sampai %2$d.</string>
 </resources>

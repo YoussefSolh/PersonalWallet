@@ -95,7 +95,7 @@ fun TransactionRow(
     showWallet: Boolean = true,
     /** Its date, where it is not below the heading of a day. */
     date: String? = null,
-    /** Something else about it, behind where it belongs. */
+    /** Something else about it, below where it belongs. */
     more: String? = null,
     /** False where a check box stands in front of the line: then that says whether it is ticked. */
     showPicture: Boolean = true,
@@ -106,7 +106,7 @@ fun TransactionRow(
     // A tick is about the wallet the user has compared with the bank
     val showTick = item.transaction.isChecked && !showWallet && showPicture
     val title = transactionTitle(item)
-    val where = whereItBelongs(row, showWallet) + listOfNotNull(more)
+    val where = whereItBelongs(row, showWallet)
     val separator = stringResource(R.string.list_separator)
     MoneyRow(
         title = title,
@@ -115,6 +115,7 @@ fun TransactionRow(
             title,
             stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), unsignedAmountText(row)),
             where.takeIf { it.isNotEmpty() }?.joinToString(separator),
+            more,
             date,
             stringResource(R.string.cd_transaction_with_photo).takeIf { row.hasPhoto },
             stringResource(R.string.cd_compare_found).takeIf { showTick }
@@ -122,6 +123,7 @@ fun TransactionRow(
         onClick = onClick,
         modifier = modifier,
         subtitle = where.joinToString(" · "),
+        more = more,
         amountColor = amountColor(row),
         note = date ?: arrivedText(row),
         marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),

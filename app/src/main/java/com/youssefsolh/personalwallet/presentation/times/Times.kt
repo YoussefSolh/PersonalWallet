@@ -39,13 +39,13 @@ private fun timesHint(state: EditRecurringUiState): String? {
     return if (state.done == 0) stringResource(R.string.times_sum, sum) else stringResource(R.string.times_done_and_to_come, state.done, sum)
 }
 
-/** Such as "3 of 12 done · $900.00 left to pay". Null for a rule without an end, or one that has ended. */
+/** Such as "3 of 12 done" and "$900.00 left to pay". Nothing for a rule without an end, or one that has ended. */
 @Composable
-fun timesText(rule: RecurringTransaction, unit: MoneyUnit?): String? {
-    val times = rule.times?.takeIf { !rule.hasEnded } ?: return null
-    val toCome = formatMoney(rule.amountToCome ?: return null, unit ?: MoneyUnit(symbol = ""))
+fun timesLines(rule: RecurringTransaction, unit: MoneyUnit?): List<String> {
+    val times = rule.times?.takeIf { !rule.hasEnded } ?: return emptyList()
+    val toCome = formatMoney(rule.amountToCome ?: return emptyList(), unit ?: MoneyUnit(symbol = ""))
     return listOf(
         stringResource(R.string.times_progress, rule.nextIndex, times),
         stringResource(if (rule.type == TransactionType.EXPENSE) R.string.times_to_pay else R.string.times_to_come, toCome)
-    ).joinToString(" · ")
+    )
 }

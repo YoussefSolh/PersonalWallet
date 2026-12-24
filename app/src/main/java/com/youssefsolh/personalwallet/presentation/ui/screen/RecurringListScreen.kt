@@ -48,7 +48,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.planning.LabelsAndAmount
 import com.youssefsolh.personalwallet.presentation.planning.dueText
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
-import com.youssefsolh.personalwallet.presentation.times.timesText
+import com.youssefsolh.personalwallet.presentation.times.timesLines
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -262,7 +262,7 @@ private fun RowContent(row: RecurringRow, name: String, details: @Composable () 
         ) {
             Text(text = name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             details()
-            timesText(row.rule, row.ownWallet?.unit)?.let { QuietText(it) }
+            timesLines(row.rule, row.ownWallet?.unit).forEach { QuietText(it) }
         }
     }
 }

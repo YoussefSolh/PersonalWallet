@@ -164,9 +164,6 @@ class HiddenAmountsTest {
                 transactionActions = TransactionActions(), onNavigateBack = {}, onAddTransaction = {}, onTransfer = {}, onEditWallet = {}
             )
         },
-        "A comparison with the bank" to {
-            CompareContent(CompareSamples.difference, CompareActions(), TransactionActions(), onNavigateBack = {})
-        },
         "What was deleted" to { DeletedContent(DeletedSamples.chosen, DeletedActions(), onNavigateBack = {}) },
         "The balance check" to { BalanceCheckContent(HomeSamples.balanceCheck, BalanceCheckActions(), onNavigateBack = {}) },
         "Reports" to { Reports(HomeSamples.reports) },
@@ -283,6 +280,16 @@ class HiddenAmountsTest {
         // But not what is in the wallets
         assertThat(texts()).contains("Balance: •••")
         assertThat(texts().filter { "2,450" in it }).isEmpty()
+    }
+
+    @Test
+    fun `on the page for a comparison only the balance that was typed is left`() {
+        setHidden(true)
+        show("A comparison with the bank") {
+            CompareContent(CompareSamples.difference, CompareActions(), TransactionActions(), onNavigateBack = {})
+        }
+        assertThat(texts().withDigits()).containsExactly("2,388.00")
+        assertThat(texts()).contains("••• less than what you marked")
     }
 
     // For screen readers

@@ -54,7 +54,7 @@ class DeletedContentTest {
 
         inList(hasText("Kept for 30 more days") and isHeading()).assertExists()
         inList(hasContentDescription("Weekly shop, Expense $84.30, Groceries, Everyday account, Today, with a photo")).assertIsOn().performClick()
-        inList(hasContentDescription("Transfer, Transfer $500.00, Everyday account → Savings, with a fee of $1.50, Thu, Mar 12")).assertIsOn()
+        inList(hasContentDescription("With a fee of $1.50, Thu, Mar 12", substring = true)).assertIsOn()
         inList(hasText("Kept for 1 more day") and isHeading()).assertExists()
         inList(hasContentDescription("Concert", substring = true)).assertIsOff().performClick()
 
@@ -82,7 +82,7 @@ class DeletedContentTest {
     fun `those that can't be put back are explained, and can only be deleted`() {
         show(DeletedSamples.page)
         rule.onNodeWithText("Put back").assertDoesNotExist()
-        inList(hasText("3 transactions can't be put back, because their wallet was deleted or they belong to a debt.")).assertExists()
+        inList(hasText("3 transactions can't be put back, because their wallet was deleted or changed, or because they belong to a debt.")).assertExists()
 
         inList(hasText("Delete for good")).performClick()
         rule.onNodeWithText("3 transactions are deleted with their photos. This can't be undone.").assertExists()

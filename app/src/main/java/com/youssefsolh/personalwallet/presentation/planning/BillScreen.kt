@@ -44,7 +44,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.presentation.times.timesText
+import com.youssefsolh.personalwallet.presentation.times.timesLines
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
@@ -212,7 +212,7 @@ private fun BillHeader(row: RecurringRow) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = quiet
             )
-            timesText(row.rule, row.ownWallet?.unit)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium, color = quiet) }
+            timesLines(row.rule, row.ownWallet?.unit).forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium, color = quiet) }
         }
     }
 }

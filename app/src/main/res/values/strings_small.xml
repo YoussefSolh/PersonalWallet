@@ -70,8 +70,8 @@
         <item quantity="one">Kept for %1$d more day</item>
         <item quantity="other">Kept for %1$d more days</item>
     </plurals>
-    <!-- Behind the wallets of a transfer. %1$s is an amount of money -->
-    <string name="deleted_with_fee">with a fee of %1$s</string>
+    <!-- Below the wallets of a transfer. %1$s is an amount of money -->
+    <string name="deleted_with_fee">With a fee of %1$s</string>
     <string name="deleted_choose_all">Choose all</string>
     <string name="deleted_choose_none">Choose none</string>
     <plurals name="deleted_chosen">
@@ -118,7 +118,7 @@
     </plurals>
     <!-- In the list: how many of all the transactions there have been, such as 3 of 12 -->
     <string name="times_progress">%1$d of %2$d done</string>
-    <!-- Behind times_progress, for an expense. %1$s is an amount of money -->
+    <!-- Below times_progress, for an expense. %1$s is an amount of money -->
     <string name="times_to_pay">%1$s left to pay</string>
     <!-- The same for income and for a transfer -->
     <string name="times_to_come">%1$s still to come</string>
