@@ -12,14 +12,17 @@ import com.youssefsolh.personalwallet.presentation.home.ListFilters
 import com.youssefsolh.personalwallet.presentation.home.TransactionPeriod
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
 import com.youssefsolh.personalwallet.presentation.home.TransactionsViewModel
+import com.youssefsolh.personalwallet.presentation.left.LeftViewModel
 import com.youssefsolh.personalwallet.presentation.planning.PlanningViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtsViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailViewModel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * The places of the app that read much, for counting what they ask the database for and for timing them. Each is
@@ -36,10 +39,14 @@ class Places(private val activity: ComponentActivity, private val data: TenYears
     private val everydayAccount = data.wallets.first()
     private val travelCash = data.wallets.first { it.currency == "JPY" }
 
+    /** Its parts load at the same time, and it shows when all are there. */
     val home = Place("Home") {
-        model<HomeViewModel>().run {
-            refresh()
-            uiState.reaches { !it.isLoading }.also { check(it.error == null && it.latest.isNotEmpty()) }
+        coroutineScope {
+            launch { model<LeftViewModel>().uiState.reaches { !it.isLoading }.also { check(it.loadError == null) } }
+            model<HomeViewModel>().run {
+                refresh()
+                uiState.reaches { !it.isLoading }.also { check(it.error == null && it.latest.isNotEmpty()) }
+            }
         }
     }
 
