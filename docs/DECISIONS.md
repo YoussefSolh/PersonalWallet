@@ -32,7 +32,7 @@ fine, but it should be made on purpose.
 - **The fee of a transfer** is an expense of its own in the wallet that pays, under "Other expense".
   It goes where its transfer goes: it is changed in the form of the transfer, and is deleted and put
   back with it. Deleted by itself it leaves the transfer, which is complete without a fee. A savings
-  goal pays none, because nothing is spent from it.
+  goal pays none, because nothing is spent from it. A search for "fee" finds all of them.
 - **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
   and the other wallets keep their balances.
 - **Budgets** keep the currency they were set in.

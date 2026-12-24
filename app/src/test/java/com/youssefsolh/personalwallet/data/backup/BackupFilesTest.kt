@@ -26,7 +26,7 @@ class BackupFilesTest {
 
     private val resolver: ContentResolver = mockk()
     private val context: Context = mockk { every { contentResolver } returns resolver }
-    private val file: Uri = mockk()
+    private val file: Uri = mockk { every { scheme } returns "content" }
     private val photoFiles: PhotoFiles = mockk()
 
     /** A limit small enough to reach without filling the memory of the test. */

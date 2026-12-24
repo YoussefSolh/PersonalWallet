@@ -29,7 +29,24 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
     }
 
     override suspend fun clearDeleted(now: Long) {
-        database.transactionDao().deleteForGood(deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS)
+        val deletedBefore = now - DataMaintenance.KEEP_DELETED_DAYS * DAY_MILLIS
+        database.withTransaction {
+            database.transactionDao().deleteForGood(deletedBefore)
+            database.walletDao().emptyDeleted(deletedBefore)
+            // After the transactions, which may have been the last ones to need a category
+            database.categoryDao().deleteForGood(deletedBefore)
+        }
+    }
+
+    /**
+     * When all data is deleted, the records are gone, but the file is as large as before, and the statistics
+     * that [tidyUp] has SQLite make still hold how many there were, with samples of their ids and dates.
+     */
+    suspend fun forgetSizes() = withContext(Dispatchers.IO) {
+        with(database.openHelper.writableDatabase) {
+            execSQL("ANALYZE")
+            execSQL("VACUUM")
+        }
     }
 
     private suspend fun isSound(): Boolean = withContext(Dispatchers.IO) {

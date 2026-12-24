@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="privacy_kept_title">Cuánto tiempo se conservan los datos</string>
-    <string name="privacy_kept_text">Los datos que reemplaza una restauración se conservan durante una semana, para que puedas deshacerla, y una copia de cada exportación CSV durante un día. Después se eliminan la próxima vez que abras la app. Si la app no puede abrir su base de datos, el archivo cifrado permanece en este dispositivo hasta que elimines todos tus datos o desinstales la app. Si la app se cierra de forma inesperada, guarda durante 30 días una nota breve sobre ello, sin nada sobre ti ni sobre tus datos.</string>
+    <string name="privacy_kept_text">Lo que eliminas se borra definitivamente de este dispositivo después de 30 días. Los datos que reemplaza una restauración se conservan durante una semana, para que puedas deshacerla, y una copia de cada exportación CSV durante un día. Después se eliminan la próxima vez que abras la app. Si la app no puede abrir su base de datos, el archivo cifrado permanece en este dispositivo hasta que elimines todos tus datos o desinstales la app. Si la app se cierra de forma inesperada, guarda durante 30 días una nota breve sobre ello, sin nada sobre ti ni sobre tus datos.</string>
 </resources>
