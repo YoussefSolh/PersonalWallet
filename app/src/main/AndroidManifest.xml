@@ -35,6 +35,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Opens the app at the screen that a notification, a shortcut or the widget leads to -->
+        <activity
+            android:name=".presentation.navigation.OpenScreenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Lets AppCompat remember the chosen language before Android 13, which has its own setting -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
