@@ -6,38 +6,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,17 +48,16 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.EmojiIconLibrary
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.common.parseColorOrNull
@@ -97,14 +86,12 @@ fun AddCategoryScreen(
     viewModel: AddCategoryViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
 
     LaunchedEffect(categoryId) { viewModel.start(categoryId, initialType, initialName) }
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) {
-            state.createdId?.let { onCreated(it, state.type) }
-            currentOnNavigateBack()
-        }
+    GoOnWhenSaved(state.isSaved) {
+        state.createdId?.let { onCreated(it, state.type) }
+        onNavigateBack()
     }
 
     val actions = remember(viewModel) {
@@ -120,11 +107,10 @@ fun AddCategoryScreen(
     }
     // Until start() has run the state does not know it is an edit; show the right title from the first frame
     val shown = if (categoryId != null && !state.isEditMode) state.copy(isEditMode = true, isLoading = true) else state
-    AddCategoryContent(state = shown, actions = actions, onNavigateBack = onNavigateBack)
+    AddCategoryContent(state = shown, actions = actions, onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack))
 }
 
 /** The category form, drawn from state alone so it can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -133,118 +119,95 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
     var choosingColor by rememberSaveable { mutableStateOf(false) }
     var choosingParent by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(if (state.isEditMode) R.string.category_edit_title else R.string.category_add_title))
-                },
-                navigationIcon = { BackButton(onNavigateBack) }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        when {
-            state.loadError != null -> ErrorState(
-                message = state.loadError.asString(),
-                modifier = Modifier.padding(padding)
-            )
-
-            state.isLoading -> LoadingState(Modifier.padding(padding))
-
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+    FormPage(
+        title = stringResource(if (state.isEditMode) R.string.category_edit_title else R.string.category_add_title),
+        onNavigateBack = onNavigateBack,
+        button = FormButton(
+            text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.category_submit),
+            onClick = actions.onSave,
+            isBusy = state.isSaving || state.isSaved
+        ),
+        messages = snackbarHostState,
+        isLoading = state.isLoading,
+        loadError = state.loadError,
+        spacing = 16.dp
+    ) {
+        // What the category will look like in lists
+        CategoryAvatar(
+            icon = state.icon,
+            colorHex = state.color,
+            size = 72.dp,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        FormTextField(
+            value = state.name,
+            onValueChange = actions.onNameChanged,
+            label = stringResource(R.string.category_name_label),
+            placeholder = stringResource(R.string.category_name_hint),
+            error = state.nameError,
+            imeAction = ImeAction.Done
+        )
+        Column {
+            Row(
+                modifier = Modifier.selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // What the category will look like in lists
-                CategoryAvatar(
-                    icon = state.icon,
-                    colorHex = state.color,
-                    size = 72.dp,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
-                FormTextField(
-                    value = state.name,
-                    onValueChange = actions.onNameChanged,
-                    label = stringResource(R.string.category_name_label),
-                    placeholder = stringResource(R.string.category_name_hint),
-                    error = state.nameError,
-                    imeAction = ImeAction.Done
-                )
-                Column {
-                    Row(
-                        modifier = Modifier.selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(TransactionType.EXPENSE, TransactionType.INCOME).forEach { type ->
-                            ChoiceChip(
-                                selected = state.type == type,
-                                onClick = { actions.onTypeChanged(type) },
-                                enabled = !state.isEditMode || state.type == type,
-                                label = stringResource(type.labelRes())
-                            )
-                        }
-                    }
-                    if (state.isEditMode) {
-                        Text(
-                            text = stringResource(R.string.category_type_locked_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Column {
-                    val parent = state.parent
-                    PickerField(
-                        label = stringResource(R.string.category_parent_label),
-                        value = parent?.displayName() ?: stringResource(R.string.category_parent_none),
-                        placeholder = "",
-                        onClick = { choosingParent = true },
-                        enabled = !state.hasSubcategories,
-                        leading = parent?.let { { CategoryAvatar(icon = it.icon, colorHex = it.color, size = 32.dp) } }
+                listOf(TransactionType.EXPENSE, TransactionType.INCOME).forEach { type ->
+                    ChoiceChip(
+                        selected = state.type == type,
+                        onClick = { actions.onTypeChanged(type) },
+                        enabled = !state.isEditMode || state.type == type,
+                        label = stringResource(type.labelRes())
                     )
-                    if (state.hasSubcategories) {
-                        Text(
-                            text = stringResource(R.string.category_parent_locked_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-                        )
-                    }
                 }
-                PickerField(
-                    label = stringResource(R.string.category_icon_label),
-                    value = state.icon,
-                    placeholder = "",
-                    onClick = { choosingIcon = true }
-                )
-                PickerField(
-                    label = stringResource(R.string.category_color_label),
-                    value = stringResource(colorName(state.color)),
-                    placeholder = "",
-                    onClick = { choosingColor = true },
-                    leading = {
-                        Box(
-                            Modifier
-                                .size(24.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(parseColorOrNull(state.color) ?: MaterialTheme.colorScheme.primaryContainer)
-                        )
-                    }
-                )
-                SubmitButton(
-                    text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.category_submit),
-                    onClick = actions.onSave,
-                    busy = state.isSaving || state.isSaved
+            }
+            if (state.isEditMode) {
+                Text(
+                    text = stringResource(R.string.category_type_locked_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
+        Column {
+            val parent = state.parent
+            PickerField(
+                label = stringResource(R.string.category_parent_label),
+                value = parent?.displayName() ?: stringResource(R.string.category_parent_none),
+                placeholder = "",
+                onClick = { choosingParent = true },
+                enabled = !state.hasSubcategories,
+                leading = parent?.let { { CategoryAvatar(icon = it.icon, colorHex = it.color, size = 32.dp) } }
+            )
+            if (state.hasSubcategories) {
+                Text(
+                    text = stringResource(R.string.category_parent_locked_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                )
+            }
+        }
+        PickerField(
+            label = stringResource(R.string.category_icon_label),
+            value = state.icon,
+            placeholder = "",
+            onClick = { choosingIcon = true }
+        )
+        PickerField(
+            label = stringResource(R.string.category_color_label),
+            value = stringResource(colorName(state.color)),
+            placeholder = "",
+            onClick = { choosingColor = true },
+            leading = {
+                Box(
+                    Modifier
+                        .size(24.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(parseColorOrNull(state.color) ?: MaterialTheme.colorScheme.primaryContainer)
+                )
+            }
+        )
     }
 
     if (choosingParent) {
