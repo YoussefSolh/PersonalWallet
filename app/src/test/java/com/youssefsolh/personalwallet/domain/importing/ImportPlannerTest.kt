@@ -151,12 +151,18 @@ class ImportPlannerTest {
         assertThat(plan("100.00").balance?.toPlainString()).isEqualTo("195.00")
         assertThat(plan("195.00").keepsBalance).isTrue()
         assertThat(plan("195.00").balance?.toPlainString()).isEqualTo("195.00")
-        // The dialog for choosing a wallet knows it as well
-        val wallet = plan("100.00")
-        assertThat(wallet.statedBalance?.toPlainString()).isEqualTo("195.00")
-        assertThat(wallet.canKeepBalance(wallet("x", "Other", "100.00"))).isFalse()
-        assertThat(wallet.canKeepBalance(wallet("x", "Other", "50.00"))).isTrue()
-        assertThat(wallet.asNew).isEqualTo(WalletChoice.Create("statement", BigDecimal("195.00")))
+        // Both answers have an amount to show, whichever is suggested
+        for (balance in listOf("100.00", "195.00")) {
+            val wallet = plan(balance)
+            assertThat(wallet.statedBalance?.toPlainString()).isEqualTo("195.00")
+            assertThat(wallet.balanceIf(keeps = true)).isEqualTo(BigDecimal(balance))
+            assertThat(wallet.balanceIf(keeps = false)).isEqualTo(BigDecimal(balance) + BigDecimal("95.00"))
+        }
+        // The first of the two is in the app already, and in its balance
+        val later = planner(text, surroundings(wallet("w", "Cash", "95.00"), saved = listOf(saved("1", "15/01/2026", "5.00", "Tea"))))
+            .plan(ImportChoices(wallets = mapOf(FileWallet("", "USD") to WalletChoice.Existing("w")))).wallets.single()
+        assertThat(later.keepsBalance).isFalse()
+        assertThat(later.balance?.toPlainString()).isEqualTo("195.00")
         // A new wallet starts so that it ends with what the bank says
         assertThat(planner(text).plan(ImportChoices()).wallets.single().choice).isEqualTo(WalletChoice.Create("statement", BigDecimal("195.00")))
     }

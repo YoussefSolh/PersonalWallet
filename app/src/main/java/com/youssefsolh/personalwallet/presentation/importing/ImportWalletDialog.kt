@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -40,9 +41,18 @@ import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 private const val NEW = "new"
 private const val LEAVE_OUT = "leave_out"
 
-/** Which wallet a wallet of the file is, and what happens to the balance. */
+/**
+ * Which wallet a wallet of the file is, and what happens to the balance. [onTry] tells what choosing
+ * a wallet would mean.
+ */
 @Composable
-internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen: (WalletChoice) -> Unit, onDismiss: () -> Unit) {
+internal fun WalletDialog(
+    plan: WalletPlan,
+    currencies: List<Currency>,
+    onTry: suspend (Wallet) -> WalletPlan?,
+    onChosen: (WalletChoice) -> Unit,
+    onDismiss: () -> Unit
+) {
     val unit = currencies.unitOf(plan.file.currency)
     val before = plan.choice
     var answer by rememberSaveable {
@@ -58,9 +68,11 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
     val new = before as? WalletChoice.Create ?: plan.asNew
     var name by rememberSaveable { mutableStateOf(new.name) }
     var balance by rememberSaveable { mutableStateOf(new.balanceToday?.let { MoneyFormatter.plain(it, unit.decimals) }.orEmpty()) }
-    // Null as long as the user has not said it about the wallet they chose
-    var keepsBalance by rememberSaveable { mutableStateOf(if (before is WalletChoice.Existing) plan.keepsBalance else null) }
-    fun keeps(wallet: Wallet) = keepsBalance ?: plan.canKeepBalance(wallet)
+    // Null as long as the user has not said it about the wallet they chose, so that the app suggests it
+    var keepsBalance by rememberSaveable { mutableStateOf((before as? WalletChoice.Existing)?.keepsBalance) }
+    val tried by produceState(if (before is WalletChoice.Existing) plan else null, answer) {
+        value = plan.candidates.firstOrNull { it.id == answer }?.let { if (it.id == plan.wallet?.id) plan else onTry(it) }
+    }
     var nameError by remember { mutableStateOf<UiText?>(null) }
     var balanceError by remember { mutableStateOf<UiText?>(null) }
 
@@ -76,7 +88,7 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
                     onChosen(WalletChoice.Create(name.trim(), (typed as? MoneyParser.Result.Ok)?.value))
                 }
             }
-            else -> plan.candidates.firstOrNull { it.id == chosen }?.let { onChosen(WalletChoice.Existing(it.id, keeps(it))) }
+            else -> onChosen(WalletChoice.Existing(chosen, keepsBalance))
         }
     }
 
@@ -123,7 +135,11 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
                             answer = wallet.id
                         }
                     )
-                    if (answer == wallet.id) BalanceQuestion(wallet, plan, keeps(wallet), onAnswered = { keepsBalance = it })
+                    if (answer == wallet.id) {
+                        tried?.takeIf { it.wallet?.id == wallet.id }?.let { meaning ->
+                            BalanceQuestion(wallet, meaning, keepsBalance ?: meaning.keepsBalance, onAnswered = { keepsBalance = it })
+                        }
+                    }
                 }
                 RadioRow(
                     label = stringResource(R.string.import_leave_out_transactions),
@@ -144,19 +160,21 @@ private fun readBalance(text: String, decimals: Int): MoneyParser.Result? =
 /** Whether the balance of the wallet is right already, or the transactions are missing in it. */
 @Composable
 private fun BalanceQuestion(wallet: Wallet, plan: WalletPlan, keepsBalance: Boolean, onAnswered: (Boolean) -> Unit) {
+    // Nothing to ask when both come to the same, for example because the wallet has all of the transactions
+    if (plan.changeUntilToday.signum() == 0) return
     Column(modifier = Modifier.padding(start = 32.dp, bottom = 8.dp).selectableGroup()) {
         Text(stringResource(R.string.import_balance_title), style = MaterialTheme.typography.titleSmall)
         plan.statedBalance?.let {
             Text(stringResource(R.string.import_balance_in_file, formatMoney(it, wallet.unit)), style = MaterialTheme.typography.bodyMedium)
         }
         RadioRow(
-            label = stringResource(R.string.import_balance_stays, formatMoney(wallet.balance, wallet.unit)),
+            label = stringResource(R.string.import_balance_stays, formatMoney(plan.balanceIf(keeps = true) ?: wallet.balance, wallet.unit)),
             detail = stringResource(R.string.import_balance_stays_hint),
             selected = keepsBalance,
             onClick = { onAnswered(true) }
         )
         RadioRow(
-            label = stringResource(R.string.import_balance_becomes, formatMoney(wallet.balance + plan.change, wallet.unit)),
+            label = stringResource(R.string.import_balance_becomes, formatMoney(plan.balanceIf(keeps = false) ?: wallet.balance, wallet.unit)),
             detail = stringResource(R.string.import_balance_becomes_hint),
             selected = !keepsBalance,
             onClick = { onAnswered(false) }

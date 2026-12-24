@@ -152,12 +152,12 @@ class ImportPicturesTest : ScreenPictures() {
 
     @Test
     fun `choosing one of the wallets`() = capture("import_wallet_existing") {
-        WalletDialog(nameless(WalletChoice.Existing("bank")), currencies, onChosen = {}, onDismiss = {})
+        WalletDialog(nameless(WalletChoice.Existing("bank")), currencies, onTry = { null }, onChosen = {}, onDismiss = {})
     }
 
     @Test
     fun `a new wallet`() = capture("import_wallet_new") {
-        WalletDialog(nameless(WalletChoice.Create("Statement", BigDecimal("1250.00"))), currencies, onChosen = {}, onDismiss = {})
+        WalletDialog(nameless(WalletChoice.Create("Statement", BigDecimal("1250.00"))), currencies, onTry = { null }, onChosen = {}, onDismiss = {})
     }
 
     @Test
@@ -178,7 +178,7 @@ class ImportPicturesTest : ScreenPictures() {
     }
 
     @Test
-    fun `limits are written with the digits of the language`() = showArabic(
-        "import_too_large", ImportUiState(failure = ImportFailure.TOO_MANY_ROWS.message())
-    )
+    fun `limits are written with the digits of the language`() = captureArabic("import_too_large") {
+        ImportContent(ImportUiState(failure = ImportFailure.TOO_MANY_ROWS.message()), ImportActions())
+    }
 }

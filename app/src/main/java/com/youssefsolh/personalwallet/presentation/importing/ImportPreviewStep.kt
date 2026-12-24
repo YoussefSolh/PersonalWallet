@@ -112,6 +112,7 @@ internal fun PreviewStep(
             WalletDialog(
                 plan = wallet,
                 currencies = currencies,
+                onTry = { actions.onTryWallet(wallet.file, it) },
                 onChosen = { choice ->
                     openWallet = null
                     actions.onChooseWallet(wallet.file, choice)

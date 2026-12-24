@@ -25,6 +25,8 @@ import com.youssefsolh.personalwallet.domain.importing.RowKind
 import com.youssefsolh.personalwallet.domain.importing.SaveImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.UndoImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.WalletChoice
+import com.youssefsolh.personalwallet.domain.importing.WalletPlan
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -256,6 +258,14 @@ class ImportViewModel @Inject constructor(
     }
 
     fun chooseWallet(wallet: FileWallet, choice: WalletChoice) = choose { it.copy(wallets = it.wallets + (wallet to choice)) }
+
+    /** What it would mean if a wallet of the file was this one, for the user who is still thinking about it. */
+    suspend fun tryWallet(file: FileWallet, wallet: Wallet): WalletPlan? {
+        val choices = task?.choices ?: return null
+        val prepared = planner ?: return null
+        return calculate { prepared.plan(choices.copy(wallets = choices.wallets + (file to WalletChoice.Existing(wallet.id)))) }
+            .wallets.first { it.file == file }
+    }
 
     fun chooseCategory(category: CategoryUse, choice: CategoryChoice) = choose { it.copy(categories = it.categories + (category to choice)) }
 

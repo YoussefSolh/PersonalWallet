@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportSurroundings
 import com.youssefsolh.personalwallet.domain.importing.LastImport
 import com.youssefsolh.personalwallet.domain.importing.RowKind
 import com.youssefsolh.personalwallet.domain.importing.SaveImportUseCase
+import com.youssefsolh.personalwallet.domain.importing.SavedEntry
 import com.youssefsolh.personalwallet.domain.importing.SourceApp
 import com.youssefsolh.personalwallet.domain.importing.UndoImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.UndoableImport
@@ -28,6 +29,7 @@ import com.youssefsolh.personalwallet.domain.importing.UndoneImport
 import com.youssefsolh.personalwallet.domain.importing.WalletChoice
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
@@ -229,6 +231,29 @@ class ImportViewModelTest {
         assertThat(viewModel.await { it.lastImport != null }.lastImport?.import).isEqualTo(import)
         // Nothing of the file is kept
         assertThat(savedState.get<String>("import")).isNull()
+    }
+
+    @Test
+    fun `thinking about a wallet tells what it would mean and chooses nothing`() {
+        give("Day,What,Sum,Balance\n13/01/2026,Tea,-5.00,95.00\n14/01/2026,Pay,100.00,195.00\n")
+        val other = cash.copy(id = "o", name = "Other", balance = BigDecimal("95.00"))
+        val tea = SavedEntry("1", 1_768_300_000_000L, TransactionType.EXPENSE, BigDecimal("5.00"), null, "o", null, "Tea")
+        coEvery { getSurroundings(any()) } returns
+            ImportSurroundings(listOf(cash, other), DefaultCategories.getDefaultCategories(), app.currencies.values.toList(), listOf(tea))
+        val viewModel = viewModel()
+        viewModel.openFile(uri)
+        viewModel.awaitStep(ImportStep.COLUMNS)
+        viewModel.finishColumns()
+        val file = viewModel.awaitStep(ImportStep.PREVIEW).preview!!.plan.wallets.single().file
+        fun tried(wallet: Wallet) = runBlocking { viewModel.tryWallet(file, wallet) }!!.let { listOf(it.wallet, it.keepsBalance, it.balance?.toPlainString()) }
+
+        // It has the tea already, and with the pay it comes to what the bank says
+        assertThat(tried(other)).containsExactly(other, false, "195.00").inOrder()
+        assertThat(tried(cash)).containsExactly(cash, false, "195.00").inOrder()
+        viewModel.chooseWallet(file, WalletChoice.LeaveOut)
+        viewModel.await { it.preview?.plan?.entries?.isEmpty() == true }
+        assertThat(tried(other)).containsExactly(other, false, "195.00").inOrder()
+        assertThat(viewModel.uiState.value.preview!!.plan.wallets.single().choice).isEqualTo(WalletChoice.LeaveOut)
     }
 
     @Test

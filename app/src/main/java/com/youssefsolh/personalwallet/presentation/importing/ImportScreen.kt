@@ -62,6 +62,8 @@ import com.youssefsolh.personalwallet.domain.importing.RowKind
 import com.youssefsolh.personalwallet.domain.importing.SourceApp
 import com.youssefsolh.personalwallet.domain.importing.UndoableImport
 import com.youssefsolh.personalwallet.domain.importing.WalletChoice
+import com.youssefsolh.personalwallet.domain.importing.WalletPlan
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
@@ -90,6 +92,8 @@ class ImportActions(
     val onChooseAlphabet: (Alphabet) -> Unit = {},
     val onFinishColumns: () -> Unit = {},
     val onChangeColumns: () -> Unit = {},
+    /** Tells what choosing a wallet would mean, without choosing it. */
+    val onTryWallet: suspend (FileWallet, Wallet) -> WalletPlan? = { _, _ -> null },
     val onChooseWallet: (FileWallet, WalletChoice) -> Unit = { _, _ -> },
     val onChooseCategory: (CategoryUse, CategoryChoice) -> Unit = { _, _ -> },
     val onChooseDuplicates: (Boolean) -> Unit = {},
@@ -133,6 +137,7 @@ fun ImportScreen(onNavigateBack: () -> Unit, viewModel: ImportViewModel = hiltVi
             onChooseAlphabet = viewModel::chooseAlphabet,
             onFinishColumns = viewModel::finishColumns,
             onChangeColumns = viewModel::changeColumns,
+            onTryWallet = viewModel::tryWallet,
             onChooseWallet = viewModel::chooseWallet,
             onChooseCategory = viewModel::chooseCategory,
             onChooseDuplicates = viewModel::chooseDuplicates,

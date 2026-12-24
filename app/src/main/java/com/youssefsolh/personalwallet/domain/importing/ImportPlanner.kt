@@ -192,22 +192,12 @@ class ImportPlanner(
     ): List<WalletPlan> {
         fun changeOf(file: FileWallet) = total[file] ?: BigDecimal.ZERO
         fun changeUntilTodayOf(file: FileWallet) = past[file] ?: BigDecimal.ZERO
-        fun plan(file: FileWallet, choice: WalletChoice?, wallet: Wallet?, balance: BigDecimal?) = WalletPlan(
-            file = file,
-            choice = choice,
-            count = fileWallets.getValue(file),
-            wallet = wallet,
-            candidates = candidates.getValue(file),
-            change = changeOf(file),
-            changeUntilToday = changeUntilTodayOf(file),
-            balance = balance,
-            statedBalance = content.balances[file],
-            asNew = newWallet(file)
-        )
         val settled = choices.mapValues { (file, choice) ->
-            if (choice !is WalletChoice.Existing || choice.keepsBalance != null) return@mapValues choice
-            val wallet = walletsById.getValue(choice.walletId)
-            choice.copy(keepsBalance = plan(file, choice, wallet, null).canKeepBalance(wallet))
+            if (choice is WalletChoice.Existing && choice.keepsBalance == null) {
+                choice.copy(keepsBalance = keepsBalance(file, choice, changeOf(file)))
+            } else {
+                choice
+            }
         }
         // Several wallets of the file may go into one
         val changes = HashMap<String, BigDecimal>()
@@ -216,18 +206,32 @@ class ImportPlanner(
             val change = if (choice.keepsBalance == true) changeOf(file) - changeUntilTodayOf(file) else changeOf(file)
             changes[choice.walletId] = (changes[choice.walletId] ?: BigDecimal.ZERO) + change
         }
-        return fileWallets.keys.map { file ->
+        return fileWallets.map { (file, count) ->
             val choice = settled[file]
             val wallet = (choice as? WalletChoice.Existing)?.let { walletsById[it.walletId] }
-            plan(
-                file, choice, wallet,
+            WalletPlan(
+                file = file,
+                choice = choice,
+                count = count,
+                wallet = wallet,
+                candidates = candidates.getValue(file),
+                change = changeOf(file),
+                changeUntilToday = changeUntilTodayOf(file),
                 balance = when {
                     wallet != null -> wallet.balance + changes.getValue(wallet.id)
                     choice is WalletChoice.Create -> openingOf(choice, changeUntilTodayOf(file)) + changeOf(file)
                     else -> null
-                }
+                },
+                statedBalance = content.balances[file],
+                asNew = newWallet(file)
             )
         }
+    }
+
+    /** The balance stays as it is, unless the file says that the entries lead on from there. */
+    private fun keepsBalance(file: FileWallet, choice: WalletChoice.Existing, change: BigDecimal): Boolean {
+        val stated = content.balances[file] ?: return true
+        return change.signum() == 0 || (walletsById.getValue(choice.walletId).balance + change).compareTo(stated) != 0
     }
 
     // Categories
