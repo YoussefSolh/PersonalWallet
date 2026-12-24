@@ -15,17 +15,14 @@ import java.io.File
  * Whether the app lock is on.
  *
  * A damaged settings file is replaced by an empty one, and nobody may get past the lock that way.
- * So there is also a note: a file of its own that exists as long as the lock is on. It counts
+ * So there is also a [note]: a file of its own that exists as long as the lock is on. It counts
  * when the settings have no answer.
  */
 internal class AppLockSetting(
     private val settings: DataStore<Preferences>,
     private val key: Preferences.Key<Boolean>,
-    findNote: () -> File
+    private val note: File
 ) {
-    /** Android looks for the folder on the disk when it is asked for it, so not on the thread that makes this object. */
-    private val note by lazy(findNote)
-
     val enabled: Flow<Boolean> = settings.data
         .map { it[key] }
         .distinctUntilChanged()

@@ -31,6 +31,8 @@ class MainThreadWatch : ExternalResource() {
     )
 
     private fun note(stack: Array<StackTraceElement>) {
+        // Whoever asks for the app's own folder makes Android look whether it is there. That takes no time
+        if (stack.any { it.className == "android.app.ContextImpl" && it.methodName.startsWith("ensurePrivate") }) return
         // Android and the libraries do it as well, where the app has no say
         val own = stack.filter { it.className.startsWith(APP) }
         if (own.isNotEmpty() && own.none { it.className in ON_PURPOSE }) waits += own.take(3).joinToString(" < ")
