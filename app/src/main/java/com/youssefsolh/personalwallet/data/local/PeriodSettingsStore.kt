@@ -28,6 +28,8 @@ class PeriodSettingsStore @Inject constructor(
     override val monthStartDay: Flow<Int> =
         settings.data.map { (it[MONTH_START_DAY] ?: 1).coerceIn(Periods.MONTH_START_DAYS) }.distinctUntilChanged()
 
+    override val isMonthStartDayChosen: Flow<Boolean> = settings.data.map { it[MONTH_START_DAY] != null }.distinctUntilChanged()
+
     override suspend fun setMonthStartDay(day: Int) {
         settings.edit { it[MONTH_START_DAY] = day.coerceIn(Periods.MONTH_START_DAYS) }
     }

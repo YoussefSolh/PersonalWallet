@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,11 +61,30 @@ class EditRecurringViewModel @Inject constructor(
     private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
     private val reminderStore: ReminderStore,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditRecurringUiState())
     val uiState: StateFlow<EditRecurringUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isDone }?.let {
+            mapOf(
+                "type" to it.type.name,
+                "amount" to it.amount,
+                "description" to it.description,
+                "category" to it.categoryId,
+                "wallet" to it.walletId,
+                "destination" to it.destinationId,
+                "frequency" to it.frequency.name,
+                "date" to it.nextDate.toString(),
+                "paused" to it.isPaused.toString(),
+                "asks" to it.asksFirst.toString(),
+                "end" to it.endDate?.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
     private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
     private var started = false
@@ -76,23 +96,6 @@ class EditRecurringViewModel @Inject constructor(
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = ruleId != null) }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isDone }?.let {
-                mapOf(
-                    "type" to it.type.name,
-                    "amount" to it.amount,
-                    "description" to it.description,
-                    "category" to it.categoryId,
-                    "wallet" to it.walletId,
-                    "destination" to it.destinationId,
-                    "frequency" to it.frequency.name,
-                    "date" to it.nextDate.toString(),
-                    "paused" to it.isPaused.toString(),
-                    "asks" to it.asksFirst.toString(),
-                    "end" to it.endDate?.toString()
-                )
-            }
-        }
 
         viewModelScope.launch {
             resultOf {
@@ -101,7 +104,8 @@ class EditRecurringViewModel @Inject constructor(
                     recurringRepository.getById(it) ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 }
                 stored = rule
-                _uiState.update { it.copy(wallets = wallets, isLoading = false).filledFrom(rule, wallets).restored() }
+                form.filledIn { _uiState.update { it.copy(wallets = wallets, isLoading = false).filledFrom(rule, wallets) } }
+                form.kept()?.let { kept -> _uiState.update { it.restored(kept) } }
                 selectedType.value = _uiState.value.type
             }.onFailure { e ->
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.transaction_load_failed)) }
@@ -118,22 +122,19 @@ class EditRecurringViewModel @Inject constructor(
         }
     }
 
-    private fun EditRecurringUiState.restored(): EditRecurringUiState {
-        val form = savedState.keptForm() ?: return this
-        return copy(
-            type = form["type"]?.let { TransactionType.valueOf(it) } ?: type,
-            amount = form["amount"].orEmpty(),
-            description = form["description"].orEmpty(),
-            categoryId = form["category"],
-            walletId = form["wallet"],
-            destinationId = form["destination"],
-            frequency = form["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
-            nextDate = form["date"]?.toLongOrNull() ?: nextDate,
-            isPaused = form["paused"].toBoolean(),
-            asksFirst = form["asks"].toBoolean(),
-            endDate = form["end"]?.toLongOrNull()
-        )
-    }
+    private fun EditRecurringUiState.restored(kept: Map<String, String?>) = copy(
+        type = kept["type"]?.let { TransactionType.valueOf(it) } ?: type,
+        amount = kept["amount"].orEmpty(),
+        description = kept["description"].orEmpty(),
+        categoryId = kept["category"],
+        walletId = kept["wallet"],
+        destinationId = kept["destination"],
+        frequency = kept["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
+        nextDate = kept["date"]?.toLongOrNull() ?: nextDate,
+        isPaused = kept["paused"].toBoolean(),
+        asksFirst = kept["asks"].toBoolean(),
+        endDate = kept["end"]?.toLongOrNull()
+    )
 
     private fun EditRecurringUiState.filledFrom(rule: RecurringTransaction?, wallets: List<Wallet>): EditRecurringUiState {
         if (rule == null) return copy(walletId = wallets.everyday().firstOrNull()?.id, nextDate = System.currentTimeMillis())

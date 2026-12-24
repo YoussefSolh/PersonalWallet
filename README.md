@@ -17,11 +17,12 @@ the app behaves the way it does.
 
 ## What it does
 
-- **Home** answers what you open the app for: how much there is, what you spent this month compared
-  with the last one, which budgets are nearly used up, what is due, and what you entered last.
+- **Home** answers what you open the app for: how much there is, how much of it is left until pay day,
+  what you spent this month compared with the last one, which budgets are nearly used up, what is due,
+  and what you entered last.
 - **Wallets** in any currency, and their total in the currency you choose.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
-  expense takes an amount, a tap on a category and Done, and what you enter often is suggested.
+  expense takes an amount, a tap on a category and Save, and what you enter often is suggested.
   Saving and deleting can be undone.
 - **Recurring transactions**, such as rent or a salary, are added by themselves when they are due. A
   bill can ask first, and reminders come if you want them.

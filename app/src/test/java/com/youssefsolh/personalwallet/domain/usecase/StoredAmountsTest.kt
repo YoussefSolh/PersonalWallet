@@ -199,6 +199,9 @@ class StoredAmountsTest {
 
     @Test
     fun `from the lowest to the highest balance and back`() = runTest {
+        // Only in a wallet with a history is a new balance a difference
+        add(tx("in", TransactionType.INCOME, BigDecimal.ONE, to = "usd")).getOrThrow()
+        add(tx("out", TransactionType.EXPENSE, BigDecimal.ONE, from = "usd")).getOrThrow()
         editWallet("usd", "Bank", most, "USD").getOrThrow()
         editWallet("usd", "Bank", most.negate(), "USD").getOrThrow()
         editWallet("usd", "Bank", most, "USD").getOrThrow()

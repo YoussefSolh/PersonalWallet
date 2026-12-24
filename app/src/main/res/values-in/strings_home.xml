@@ -12,7 +12,7 @@
     <string name="home_put_aside">Termasuk %1$s yang disisihkan</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">Tidak dihitung, sesuai pilihan Anda: %1$s</string>
+    <string name="home_not_counted">Tidak masuk total, sesuai pilihan Anda: %1$s</string>
     <string name="home_set_rate">Atur kurs</string>
     <string name="home_spent_this_month">Pengeluaran bulan ini</string>
 
@@ -20,19 +20,23 @@
     <string name="home_spent_more">%1$s lebih banyak daripada tanggal yang sama bulan lalu</string>
     <string name="home_spent_less">%1$s lebih sedikit daripada tanggal yang sama bulan lalu</string>
     <string name="home_spent_same">Sama dengan tanggal yang sama bulan lalu</string>
-    <string name="home_upcoming">Jatuh tempo dalam 7 hari</string>
+    <string name="home_upcoming">Dalam 7 hari ke depan</string>
 
     <!-- A bill that the user confirms before it is added, with its day: Yesterday, not added yet -->
     <string name="home_upcoming_waiting">%1$s, belum ditambahkan</string>
     <string name="home_latest">Transaksi terbaru</string>
     <string name="home_first_title">Catat pengeluaran pertama Anda</string>
     <string name="home_first_message">Cukup tulis jumlahnya dan untuk apa. Setelah beberapa hari, di sini Anda bisa melihat ke mana uang Anda pergi.</string>
+    <string name="home_first_balance">Masukkan uang yang Anda punya sekarang</string>
+    <string name="notice_below_zero_title">Saldo “%1$s” di bawah nol</string>
+    <string name="notice_below_zero_text">Jika sudah ada uang di dalamnya sebelum transaksi pertama Anda, masukkan berapa isinya sekarang.</string>
+    <string name="notice_below_zero_action">Masukkan saldo</string>
     <string name="cd_notice_close">Tutup pemberitahuan ini</string>
 
     <!-- Whether a wallet counts in the total balance -->
     <string name="wallet_not_in_total">Tidak masuk total</string>
     <string name="wallet_in_total_title">Hitung dalam total</string>
-    <string name="wallet_in_total_message">Matikan untuk uang yang tidak ingin Anda hitung dalam total saldo, misalnya rekening usaha.</string>
+    <string name="wallet_in_total_message">Nonaktifkan untuk uang yang tidak ingin Anda hitung dalam total saldo, misalnya rekening usaha.</string>
 
     <!-- Transactions in lists -->
     <!-- A transfer: the wallet the money left, and the one it went to -->

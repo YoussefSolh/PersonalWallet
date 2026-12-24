@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The question before something that was entered and not saved is thrown away, and its two answers -->
+    <string name="discard_title">Discard your changes?</string>
+    <string name="discard_message">What you have entered here is not saved yet.</string>
+    <string name="discard_confirm">Discard</string>
+    <string name="discard_keep">Keep editing</string>
+</resources>
