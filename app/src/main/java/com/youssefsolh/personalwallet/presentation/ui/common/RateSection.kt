@@ -10,7 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.presentation.help.openPage
+import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
 import java.math.BigDecimal
 
@@ -86,8 +86,14 @@ private fun bothDirections(rate: BigDecimal, code: String, defaultCode: String):
 /** The credit that the rates service asks for wherever its rates are used. */
 @Composable
 fun RatesCredit(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    TextButton(onClick = { context.openPage(OpenExchangeRateSource.WEBSITE) }, modifier = modifier) {
+    val uriHandler = LocalUriHandler.current
+    TextButton(
+        onClick = {
+            AppLock.expectReturn()
+            uriHandler.openUri(OpenExchangeRateSource.WEBSITE)
+        },
+        modifier = modifier
+    ) {
         Text(stringResource(R.string.rates_credit))
     }
 }
