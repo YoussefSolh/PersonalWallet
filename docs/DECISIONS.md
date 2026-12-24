@@ -131,10 +131,10 @@ fine, but it should be made on purpose.
   changed. For everything else it shows what holds now.
 - **What a notification opens** comes on top of an open form, which is there again after Back.
 - **Where deleting can be undone, nobody is asked first**: transactions, photos, categories,
-  currencies, budgets and recurring transactions. The message with "Undo" stays for ten seconds, on
-  whatever screen the user goes to, and for two minutes while a screen reader is on. There is a
-  question before anything that can't be brought back or that takes other things along: wallets,
-  savings goals, debts, backups and all data.
+  currencies, budgets, recurring transactions and the payments of a debt. The message with "Undo"
+  stays for ten seconds, on whatever screen the user goes to, and for two minutes while a screen
+  reader is on. There is a question before anything that can't be brought back or that takes other
+  things along: wallets, savings goals, debts, backups and all data.
 - **Undo gives way** to what was done since: a budget does not come back when its category has got
   another one, nor a currency when there is another default currency, because its rate would be wrong.
 - **The button that saves** stands below the last field. Where less than 480 dp of height are there,

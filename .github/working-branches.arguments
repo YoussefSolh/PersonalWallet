@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*LeftTourTest*
+--tests
+*LeftFlowTest*
+--tests
+*EntryFormTest*
+--tests
+*FinishedChangesTest*
+--tests
+*SizePicturesTest*
+--tests
+*PlanningPicturesTest*
+--continue
