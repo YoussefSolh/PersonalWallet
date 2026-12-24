@@ -18,7 +18,6 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryNotice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
-import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -123,7 +122,7 @@ class BillViewModelTest {
         advanceUntilIdle()
         val bank = store.wallets.getValue("bank")
         assertThat(notice.text).isEqualTo(
-            uiText(R.string.entry_saved, UiText.Plain("Electricity"), formatMoney(BigDecimal("91.05"), bank.unit), UiText.Plain(bank.name))
+            uiText(R.string.entry_saved, UiText.Plain("Electricity"), UiText.Money(BigDecimal("91.05"), bank.unit), UiText.Plain(bank.name))
         )
 
         assertThat(notice.undo!!.act()).isTrue()
