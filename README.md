@@ -136,4 +136,26 @@ docs/            development plan, privacy policy
 
 ## License
 
-Not yet chosen.
+Copyright (C) 2025-2026 Youssef Solh
+
+Versions up to commit
+[22aa9d0](https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db)
+(24 December 2026) were published under the
+[MIT license](https://github.com/YoussefSolh/PersonalWallet/blob/22aa9d044362d12c2929556f4626ea729f40a3db/LICENSE)
+and stay available under it. Newer versions are under the
+[GNU General Public License, version 3](LICENSE): you may use, study, change and share the app, and
+whoever passes it on, changed or not, has to pass on the source code under the same license. There
+is no warranty.
+
+The name "Personal Wallet" and the app's icon are not covered by the license. A changed version
+needs a name and an icon of its own.
+
+The app uses Google's client library for Play services, which is not free software. So that the app
+can still be shared together with it, this applies as well:
+
+> **Additional permission under GNU GPL version 3 section 7**
+>
+> If you modify this Program, or any covered work, by linking or combining it with the Google Play
+> services client library (or a modified version of that library), containing parts covered by the
+> terms of the Android Software Development Kit License Agreement, the licensors of this Program
+> grant you additional permission to convey the resulting work.
