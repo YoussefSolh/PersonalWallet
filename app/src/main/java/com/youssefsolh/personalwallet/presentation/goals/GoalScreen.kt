@@ -77,6 +77,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
@@ -334,6 +335,7 @@ private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalN
         Card(
             onClick = { navigation.onOpenRegularTransfer(transfer.rule.id) },
             modifier = Modifier
+                .asButton()
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {

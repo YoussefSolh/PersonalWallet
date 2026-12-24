@@ -38,6 +38,7 @@ import com.youssefsolh.personalwallet.domain.left.LeftUntilPayDay
 import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.presentation.home.FittingText
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.ui.HoldStartScreen
@@ -77,7 +78,7 @@ fun LeftCard(
     if (left == null) {
         PayDayQuestion(overview, onPayDayChosen, modifier, onDismiss)
     } else {
-        Card(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
+        Card(onClick = onOpen, modifier = modifier.fillMaxWidth().asButton()) {
             LeftNumber(
                 left = left,
                 style = MaterialTheme.typography.headlineMedium,
