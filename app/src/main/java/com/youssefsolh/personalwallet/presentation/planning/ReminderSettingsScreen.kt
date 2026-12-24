@@ -61,6 +61,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import java.util.Date
 import java.util.TimeZone
 
@@ -143,6 +144,7 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .inTheMiddle()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

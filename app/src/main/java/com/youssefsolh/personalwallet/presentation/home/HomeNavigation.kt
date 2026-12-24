@@ -27,7 +27,9 @@ data class TransactionListRoute(
     val withoutSubcategories: Boolean = false,
     /** The first and the last moment. */
     val start: Long? = null,
-    val end: Long? = null
+    val end: Long? = null,
+    /** Without debts and corrections: a number comes from a report or a budget, and both count the same. */
+    val onlyInReports: Boolean = true
 ) {
     internal fun toFilters() = ListFilters(
         type = type?.let { TransactionType.valueOf(it) },
@@ -35,8 +37,7 @@ data class TransactionListRoute(
         days = if (start != null && end != null) ReportBuckets.Range(start, end) else null,
         categoryId = categoryId,
         withoutSubcategories = withoutSubcategories,
-        // A number comes from a report or a budget, and both count the same
-        onlyInReports = true
+        onlyInReports = onlyInReports
     )
 }
 

@@ -20,7 +20,7 @@ class FeePicturesTest : ScreenPictures() {
 
     @Composable
     private fun Form() =
-        TransferContent(state = SampleData.transfer.copy(fee = "1.50"), actions = TransferActions(), onNavigateBack = {})
+        TransferContent(state = SampleData.transfer.copy(fee = "1.50"), actions = TransferActions(), onNavigateBack = {}, onAddWallet = {})
 
     @Test
     fun form() = capture("fee_form") { Form() }

@@ -33,6 +33,9 @@ import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
+import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -63,6 +66,7 @@ class EditRecurringViewModel @Inject constructor(
     private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
     private val reminderStore: ReminderStore,
+    private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -359,7 +363,16 @@ class EditRecurringViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isSaving || state.isDone) return
         _uiState.update { it.copy(isSaving = true) }
-        write(R.string.recurring_delete_failed) { recurringRepository.delete(rule.id) }
+        write(R.string.recurring_delete_failed) {
+            recurringRepository.delete(rule.id)
+            savedEntries.announce(
+                uiText(
+                    R.string.deleted_notice,
+                    ruleName(rule, state.categories.find { it.id == rule.categoryId }, state.wallets.find { it.id == rule.toWalletId })
+                ),
+                Undo { resultOf { recurringRepository.insert(rule) }.isSuccess }
+            )
+        }
     }
 
     private fun write(failure: Int, work: suspend () -> Unit) {

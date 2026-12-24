@@ -12,12 +12,15 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -48,6 +51,7 @@ class TransferViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val currencyRepository: CurrencyRepository,
+    private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -192,25 +196,26 @@ class TransferViewModel @Inject constructor(
                 descriptionError = null
             )
         }
+        val transfer = Transaction(
+            id = UUID.randomUUID().toString(),
+            amount = amount.value,
+            type = TransactionType.TRANSFER,
+            description = description,
+            categoryId = SystemCategories.TRANSFER,
+            fromWalletId = from.id,
+            toWalletId = to.id,
+            isDebt = state.isDebt,
+            debtSettled = false,
+            // Only a transfer between currencies carries its own received amount
+            destinationAmount = (received as? MoneyParser.Result.Ok)?.value
+        )
+        val cost = (fee as? MoneyParser.Result.Ok)?.value?.takeIf { it.signum() > 0 }
         viewModelScope.launch {
-            val result = addTransactionUseCase(
-                fee = (fee as? MoneyParser.Result.Ok)?.value?.takeIf { it.signum() > 0 },
-                transaction = Transaction(
-                    id = UUID.randomUUID().toString(),
-                    amount = amount.value,
-                    type = TransactionType.TRANSFER,
-                    description = description,
-                    categoryId = SystemCategories.TRANSFER,
-                    fromWalletId = from.id,
-                    toWalletId = to.id,
-                    isDebt = state.isDebt,
-                    debtSettled = false,
-                    // Only a transfer between currencies carries its own received amount
-                    destinationAmount = (received as? MoneyParser.Result.Ok)?.value
-                )
-            )
-            result.fold(
-                onSuccess = { _uiState.update { it.copy(isSaving = false, isSaved = true) } },
+            addTransactionUseCase(transfer, fee = cost).fold(
+                onSuccess = {
+                    savedEntries.announce(savedEntryText(transfer, category = null, from, to), SavedEntry(transfer))
+                    _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                },
                 onFailure = { e ->
                     _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.transfer_failed)) }
                 }

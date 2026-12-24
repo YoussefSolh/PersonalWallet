@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Says what the form has saved, and undoes it when asked. */
+/** Says what was just saved, skipped or deleted, and takes it back when asked. */
 @HiltViewModel
 class SavedEntryViewModel @Inject constructor(
     private val savedEntries: SavedEntries,
@@ -35,12 +35,12 @@ class SavedEntryViewModel @Inject constructor(
     val notice: StateFlow<SavedEntryNotice?> = savedEntries.notice
 
     fun undo(notice: SavedEntryNotice) {
-        val entry = notice.entry ?: return
+        val undo = notice.undo
+            ?: notice.entry?.let { entry -> Undo(R.string.entry_undo_failed) { undoSavedEntry(entry).isSuccess } }
+            ?: return
         viewModelScope.launch {
-            undoSavedEntry(entry)
-                // A report or a budget on the screen has read its numbers with this entry in them
-                .onSuccess { choreSignal.onFinished() }
-                .onFailure { savedEntries.announce(uiText(R.string.entry_undo_failed)) }
+            // A report or a budget on the screen has read its numbers with this entry in them
+            if (undo.act()) choreSignal.onFinished() else savedEntries.announce(uiText(undo.failure))
         }
     }
 
@@ -63,7 +63,7 @@ fun SavedEntryMessage(viewModel: SavedEntryViewModel, hostState: SnackbarHostSta
         message = notice?.text,
         snackbarHostState = hostState,
         onConsumed = { notice?.let(viewModel::onShown) },
-        actionLabel = notice?.entry?.let { stringResource(R.string.action_undo) },
+        actionLabel = if (notice?.entry != null || notice?.undo != null) stringResource(R.string.action_undo) else null,
         // Written anew when the user hides or shows the amounts meanwhile
         actionKey = notice to areAmountsHidden,
         onAction = { notice?.let(viewModel::undo) }

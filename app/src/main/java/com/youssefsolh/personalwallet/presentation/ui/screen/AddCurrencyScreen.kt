@@ -5,28 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -38,20 +27,21 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyPicker
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.RateSection
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
+import com.youssefsolh.personalwallet.presentation.ui.common.goesOnWithEnter
+import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
 import com.youssefsolh.personalwallet.presentation.ui.common.supportingLine
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCurrencyViewModel
@@ -84,15 +74,12 @@ fun AddCurrencyScreen(
     viewModel: AddCurrencyViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
-    val currentOnSaved by rememberUpdatedState(onSaved)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
 
     LaunchedEffect(currencyCode) { viewModel.start(currencyCode, isOwn) }
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) {
-            currentOnSaved(state.code)
-            currentOnNavigateBack()
-        }
+    GoOnWhenSaved(state.isSaved) {
+        onSaved(state.code)
+        onNavigateBack()
     }
 
     if (state.isChoosing) {
@@ -108,7 +95,8 @@ fun AddCurrencyScreen(
 
     // The form was opened from the list, so back leads there
     val cameFromList = currencyCode == null && !isOwn && !state.isLoading
-    BackHandler(enabled = cameFromList && !state.isSaved, onBack = viewModel::chooseAgain)
+    val leave = askBeforeLeaving(hasChanges, onLeave = if (cameFromList) viewModel::chooseAgain else onNavigateBack)
+    BackHandler(enabled = cameFromList && !state.isSaved, onBack = leave)
     val actions = remember(viewModel) {
         AddCurrencyActions(
             onCodeChanged = viewModel::onCodeChanged,
@@ -126,83 +114,61 @@ fun AddCurrencyScreen(
         // Until start() has run the state does not know it is an edit
         state = if (currencyCode != null) state.copy(isEditMode = true) else state,
         actions = actions,
-        onNavigateBack = if (cameFromList) viewModel::chooseAgain else onNavigateBack
+        onNavigateBack = leave
     )
 }
 
 /** The currency form, drawn from state alone so it can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddCurrencyContent(state: AddCurrencyUiState, actions: AddCurrencyActions, onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(if (state.isEditMode) R.string.currency_edit_title else R.string.currency_add_title))
-                },
-                navigationIcon = { BackButton(onNavigateBack) }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
+    FormPage(
+        title = stringResource(if (state.isEditMode) R.string.currency_edit_title else R.string.currency_add_title),
+        onNavigateBack = onNavigateBack,
+        button = FormButton(
+            text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.currency_submit),
+            onClick = actions.onSave,
+            isBusy = state.isSaving || state.isSaved
+        ),
+        messages = snackbarHostState,
+        isLoading = state.isLoading,
+        loadError = state.loadError,
+        spacing = 12.dp
+    ) {
+        if (state.isOwn) NameFields(state, actions) else KnownCurrency(state.name, state.code)
+        WritingFields(state, actions)
+        val defaultCode = state.defaultCode
         when {
-            state.loadError != null -> ErrorState(
-                message = state.loadError.asString(),
-                modifier = Modifier.padding(padding)
+            state.isDefault -> Text(
+                text = stringResource(R.string.currency_default_rate_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            state.isLoading -> LoadingState(Modifier.padding(padding))
-
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (state.isOwn) NameFields(state, actions) else KnownCurrency(state.name, state.code)
-                WritingFields(state, actions)
-                val defaultCode = state.defaultCode
-                when {
-                    state.isDefault -> Text(
-                        text = stringResource(R.string.currency_default_rate_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // The first currency becomes the default, and needs no rate
-                    defaultCode != null -> {
-                        RateSection(
-                            rate = state.rate,
-                            code = state.code,
-                            defaultCode = defaultCode,
-                            onRateChanged = actions.onRateChanged,
-                            onFetch = actions.onFetchRate,
-                            isOptional = !state.needsRate
-                        )
-                        if (state.isEditMode) {
-                            SwitchRow(
-                                title = stringResource(R.string.currency_update_online),
-                                subtitle = stringResource(
-                                    if (state.isUpdatedOnline) R.string.currency_online_on else R.string.currency_online_off
-                                ),
-                                checked = state.isUpdatedOnline,
-                                onCheckedChange = actions.onUpdatedOnlineChanged
-                            )
-                        }
-                    }
-                }
-                SubmitButton(
-                    text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.currency_submit),
-                    onClick = actions.onSave,
-                    busy = state.isSaving || state.isSaved
+            // The first currency becomes the default, and needs no rate
+            defaultCode != null -> {
+                RateSection(
+                    rate = state.rate,
+                    code = state.code,
+                    defaultCode = defaultCode,
+                    onRateChanged = actions.onRateChanged,
+                    onFetch = actions.onFetchRate,
+                    isOptional = !state.needsRate,
+                    // Of a new currency it is the last thing to fill in
+                    onDone = onSave.takeUnless { state.isEditMode }
                 )
+                if (state.isEditMode) {
+                    SwitchRow(
+                        title = stringResource(R.string.currency_update_online),
+                        subtitle = stringResource(
+                            if (state.isUpdatedOnline) R.string.currency_online_on else R.string.currency_online_off
+                        ),
+                        checked = state.isUpdatedOnline,
+                        onCheckedChange = actions.onUpdatedOnlineChanged
+                    )
+                }
             }
         }
     }
@@ -235,7 +201,10 @@ private fun NameFields(state: AddCurrencyUiState, actions: AddCurrencyActions) {
             autoCorrectEnabled = false,
             imeAction = ImeAction.Next
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .showsProblem(state.codeError)
+            .goesOnWithEnter()
     )
     FormTextField(
         value = state.name,

@@ -96,10 +96,10 @@ class SavingsGoalUseCase @Inject constructor(
     }
 
     /**
-     * Moves [amount] from an everyday wallet into the goal. [received] is what arrives when the
-     * two have different currencies; null takes the saved rate.
+     * Moves [amount] from an everyday wallet into the goal, and returns the transfer. [received] is
+     * what arrives when the two have different currencies; null takes the saved rate.
      */
-    suspend fun putAside(goalId: String, walletId: String, amount: BigDecimal, received: BigDecimal? = null): Result<Unit> =
+    suspend fun putAside(goalId: String, walletId: String, amount: BigDecimal, received: BigDecimal? = null): Result<Transaction> =
         resultOf {
             transactionRunner.runInTransaction {
                 transfer(from = findWallet(walletId), to = findOpen(goalId), amount = amount, received = received)
@@ -107,7 +107,7 @@ class SavingsGoalUseCase @Inject constructor(
         }
 
     /** The other way round. There can't be more taken out than there is. */
-    suspend fun takeOut(goalId: String, walletId: String, amount: BigDecimal, received: BigDecimal? = null): Result<Unit> =
+    suspend fun takeOut(goalId: String, walletId: String, amount: BigDecimal, received: BigDecimal? = null): Result<Transaction> =
         resultOf {
             transactionRunner.runInTransaction {
                 val goal = findOpen(goalId)
@@ -177,11 +177,11 @@ class SavingsGoalUseCase @Inject constructor(
         }
     }
 
-    private suspend fun transfer(from: Wallet, to: Wallet, amount: BigDecimal, received: BigDecimal?) {
+    private suspend fun transfer(from: Wallet, to: Wallet, amount: BigDecimal, received: BigDecimal?): Transaction {
         require(amount.signum() > 0) { "A transfer needs an amount" }
-        addTransactionUseCase(
-            transaction(from, to, amount).copy(destinationAmount = received.takeIf { from.currency != to.currency })
-        ).getOrThrow()
+        val transaction = transaction(from, to, amount).copy(destinationAmount = received.takeIf { from.currency != to.currency })
+        addTransactionUseCase(transaction).getOrThrow()
+        return transaction
     }
 
     private fun transaction(from: Wallet, to: Wallet, amount: BigDecimal) = Transaction(

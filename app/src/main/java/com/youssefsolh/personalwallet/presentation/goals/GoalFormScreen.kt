@@ -5,30 +5,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,18 +43,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 
@@ -95,7 +84,7 @@ fun GoalFormScreen(
     viewModel: GoalFormViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnSaved by rememberUpdatedState(onSaved)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnNewCurrencyUsed by rememberUpdatedState(onNewCurrencyUsed)
     LaunchedEffect(goalId) { viewModel.start(goalId) }
     LaunchedEffect(newCurrencyCode) {
@@ -104,7 +93,7 @@ fun GoalFormScreen(
             currentOnNewCurrencyUsed()
         }
     }
-    LaunchedEffect(state.savedId) { state.savedId?.let(currentOnSaved) }
+    GoOnWhenSaved(state.savedId != null) { state.savedId?.let(onSaved) }
 
     val actions = remember(viewModel) {
         GoalFormActions(
@@ -122,18 +111,18 @@ fun GoalFormScreen(
     }
     // Until start() has run the state does not know it is an edit; show the right title from the first frame
     val shown = if (goalId != null && !state.isEditMode) state.copy(isEditMode = true, isLoading = true) else state
+    val leave = askBeforeLeaving(hasChanges, onNavigateBack)
     WithCurrencyPicker(
         inApp = state.currencies,
         selectedCode = state.currencyCode,
         onSelected = viewModel::onCurrencyChosen,
         onAddOwn = onAddOwnCurrency
     ) { openPicker ->
-        GoalFormContent(state = shown, actions = actions, onChooseCurrency = openPicker, onNavigateBack = onNavigateBack)
+        GoalFormContent(state = shown, actions = actions, onChooseCurrency = openPicker, onNavigateBack = leave)
     }
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoalFormContent(
     state: GoalFormUiState,
@@ -146,98 +135,76 @@ fun GoalFormContent(
     var isChoosingSymbol by rememberSaveable { mutableStateOf(false) }
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (state.isEditMode) R.string.goal_edit else R.string.goal_add)) },
-                navigationIcon = { BackButton(onNavigateBack) }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        when {
-            state.loadError != null -> ErrorState(
-                message = state.loadError.asString(),
-                modifier = Modifier.padding(padding)
-            )
-
-            state.isLoading -> LoadingState(Modifier.padding(padding))
-
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SymbolButton(
-                    symbol = state.symbol,
-                    onClick = { isChoosingSymbol = true },
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
-                FormTextField(
-                    value = state.name,
-                    onValueChange = actions.onNameChanged,
-                    label = stringResource(R.string.goal_name_label),
-                    placeholder = stringResource(R.string.goal_name_hint),
-                    error = state.nameError
-                )
-                AmountField(
-                    value = state.target,
-                    onValueChange = actions.onTargetChanged,
-                    label = stringResource(R.string.goal_target_label),
-                    unit = state.currency?.unit,
-                    error = state.targetError
-                )
-                CurrencySection(
-                    selected = state.currency,
-                    onChoose = onChooseCurrency,
-                    new = state.newCurrency,
-                    defaultCode = state.defaultCurrencyCode,
-                    onRateChanged = actions.onRateChanged,
-                    onFetchRate = actions.onFetchRate,
-                    error = state.currencyError,
-                    hint = when {
-                        state.isCurrencyLocked -> stringResource(R.string.goal_currency_locked)
-                        state.newCurrency == null && state.currency?.hasRate == false ->
-                            stringResource(R.string.goal_currency_no_rate)
-                        else -> null
-                    },
-                    enabled = !state.isCurrencyLocked
-                )
-                PickerField(
-                    label = stringResource(R.string.goal_date_label),
-                    value = state.date?.let { formatDate(it) },
-                    placeholder = stringResource(R.string.goal_date_none),
-                    onClick = { isChoosingDate = true },
-                    error = state.dateError,
-                    trailingIcon = Icons.Default.CalendarToday
-                )
-                PreviewText(state)
-                if (state.date != null) {
-                    TextButton(onClick = { actions.onDatePicked(null) }) {
-                        Text(stringResource(R.string.goal_date_remove))
-                    }
-                }
-                AmountField(
-                    value = state.alreadySaved,
-                    onValueChange = actions.onAlreadySavedChanged,
-                    label = stringResource(R.string.goal_start_label),
-                    unit = state.currency?.unit,
-                    error = state.alreadySavedError,
-                    hint = stringResource(R.string.goal_start_hint),
-                    imeAction = ImeAction.Done
-                )
-                SubmitButton(
-                    text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.goal_submit),
-                    onClick = actions.onSave,
-                    busy = state.isSaving || state.savedId != null
-                )
+    FormPage(
+        title = stringResource(if (state.isEditMode) R.string.goal_edit else R.string.goal_add),
+        onNavigateBack = onNavigateBack,
+        button = FormButton(
+            text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.goal_submit),
+            onClick = actions.onSave,
+            isBusy = state.isSaving || state.savedId != null
+        ),
+        messages = snackbarHostState,
+        isLoading = state.isLoading,
+        loadError = state.loadError
+    ) {
+        SymbolButton(
+            symbol = state.symbol,
+            onClick = { isChoosingSymbol = true },
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        FormTextField(
+            value = state.name,
+            onValueChange = actions.onNameChanged,
+            label = stringResource(R.string.goal_name_label),
+            placeholder = stringResource(R.string.goal_name_hint),
+            error = state.nameError
+        )
+        AmountField(
+            value = state.target,
+            onValueChange = actions.onTargetChanged,
+            label = stringResource(R.string.goal_target_label),
+            unit = state.currency?.unit,
+            error = state.targetError
+        )
+        CurrencySection(
+            selected = state.currency,
+            onChoose = onChooseCurrency,
+            new = state.newCurrency,
+            defaultCode = state.defaultCurrencyCode,
+            onRateChanged = actions.onRateChanged,
+            onFetchRate = actions.onFetchRate,
+            error = state.currencyError,
+            hint = when {
+                state.isCurrencyLocked -> stringResource(R.string.goal_currency_locked)
+                state.newCurrency == null && state.currency?.hasRate == false ->
+                    stringResource(R.string.goal_currency_no_rate)
+                else -> null
+            },
+            enabled = !state.isCurrencyLocked
+        )
+        PickerField(
+            label = stringResource(R.string.goal_date_label),
+            value = state.date?.let { formatDate(it) },
+            placeholder = stringResource(R.string.goal_date_none),
+            onClick = { isChoosingDate = true },
+            error = state.dateError,
+            trailingIcon = Icons.Default.CalendarToday
+        )
+        PreviewText(state)
+        if (state.date != null) {
+            TextButton(onClick = { actions.onDatePicked(null) }) {
+                Text(stringResource(R.string.goal_date_remove))
             }
         }
+        AmountField(
+            value = state.alreadySaved,
+            onValueChange = actions.onAlreadySavedChanged,
+            label = stringResource(R.string.goal_start_label),
+            unit = state.currency?.unit,
+            error = state.alreadySavedError,
+            hint = stringResource(R.string.goal_start_hint),
+            onDone = onSave
+        )
     }
 
     if (isChoosingSymbol) {

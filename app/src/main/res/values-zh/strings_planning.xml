@@ -37,8 +37,6 @@
     <string name="budget_carried_less">因之前超支，减少 %1$s</string>
     <string name="budget_load_failed">无法加载此预算。</string>
     <string name="budget_not_found">此预算已不存在。</string>
-    <string name="budget_delete_title">删除此预算？</string>
-    <string name="budget_delete_message">你的交易会保留。</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
     <string name="bills_title">账单和定期交易</string>

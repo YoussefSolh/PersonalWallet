@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -86,8 +87,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.isWindowLow
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import java.math.BigDecimal
 
@@ -303,6 +306,8 @@ private fun CompareRow(row: ListedTransaction, onTick: (Boolean) -> Unit, onOpen
 private fun Outcome(ticked: TickedBalance, state: CompareUiState, actions: CompareActions) {
     // Together with the keyboard there is room for one sentence
     val isTyping = WindowInsets.isImeVisible
+    // With large text, and on a phone held sideways, it has to leave some of the list
+    val height = if (isWindowLow()) 120.dp else 300.dp
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Box(
             modifier = Modifier
@@ -314,8 +319,7 @@ private fun Outcome(ticked: TickedBalance, state: CompareUiState, actions: Compa
                 modifier = Modifier
                     .widthIn(max = MAX_LINE_WIDTH)
                     .fillMaxWidth()
-                    // With large text it has to leave some of the list
-                    .heightIn(max = 300.dp)
+                    .heightIn(max = height)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -373,6 +377,7 @@ private fun Match(openCount: Int) {
 
 @Composable
 private fun Missing(difference: BigDecimal, ticked: TickedBalance, state: CompareUiState, actions: CompareActions) {
+    val view = LocalView.current
     Said(differenceText(difference, ticked.wallet.unit))
     Quiet(ticked)
     if (ticked.openCount > 0) OpenCount(ticked.openCount)
@@ -384,7 +389,13 @@ private fun Missing(difference: BigDecimal, ticked: TickedBalance, state: Compar
                 actions.onAddMissing(type, MoneyFormatter.plain(difference.abs(), ticked.wallet.unit.decimals))
             }
         ) { Text(stringResource(R.string.compare_add_missing)) }
-        OutlinedButton(onClick = actions.onAdjust, enabled = !state.isSaving) { Text(stringResource(R.string.compare_adjust)) }
+        OutlinedButton(
+            onClick = {
+                view.confirmTick()
+                actions.onAdjust()
+            },
+            enabled = !state.isSaving
+        ) { Text(stringResource(R.string.compare_adjust)) }
     }
 }
 

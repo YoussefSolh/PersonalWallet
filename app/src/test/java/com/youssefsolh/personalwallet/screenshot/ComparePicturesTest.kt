@@ -35,6 +35,11 @@ class ComparePicturesTest : ScreenPictures() {
     @Test
     fun differenceInLargeText() = captureLargeText("compare_difference") { Compare(CompareSamples.difference) }
 
+    /** A phone held sideways. */
+    @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun differenceInLandscape() = capture("compare_landscape") { Compare(CompareSamples.difference) }
+
     @Test
     @Config(qualifiers = "+h1700dp")
     fun missing() = capture("compare_missing") { Compare(CompareSamples.missing) }

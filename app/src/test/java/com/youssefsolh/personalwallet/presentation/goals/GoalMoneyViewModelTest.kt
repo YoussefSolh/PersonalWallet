@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,9 +29,10 @@ class GoalMoneyViewModelTest {
     private val data = GoalTestData()
     private val store = data.store
     private val now = System.currentTimeMillis()
+    private val savedEntries = SavedEntries()
     private val viewModel = GoalMoneyViewModel(
         data.observe, store.walletRepository, store.transactionRepository, store.currencyRepository, data.goals,
-        data.saveRecurring, data.addDue
+        data.saveRecurring, data.addDue, savedEntries
     )
     private val state get() = viewModel.uiState.value
 
@@ -69,6 +72,11 @@ class GoalMoneyViewModelTest {
         assertThat(state.isSaved).isTrue()
         assertThat(data.balance("Trip").compareTo(BigDecimal("90"))).isEqualTo(0)
         assertThat(data.balance("cash").compareTo(BigDecimal("410"))).isEqualTo(0)
+
+        // The app says where the money went, and can take it back
+        val notice = savedEntries.notice.value!!
+        val transfer = store.transactions.getValue(notice.entry!!.transaction.id)
+        assertThat(notice.text).isEqualTo(savedEntryText(transfer, null, wallet("cash"), wallet("Trip")))
     }
 
     @Test
@@ -227,7 +235,7 @@ class GoalMoneyViewModelTest {
 
         val regular = GoalMoneyViewModel(
             data.observe, store.walletRepository, store.transactionRepository, store.currencyRepository, data.goals,
-            data.saveRecurring, data.addDue
+            data.saveRecurring, data.addDue, savedEntries
         )
         regular.start("Trip", GoalMoneyMode.REGULARLY)
         advanceUntilIdle()

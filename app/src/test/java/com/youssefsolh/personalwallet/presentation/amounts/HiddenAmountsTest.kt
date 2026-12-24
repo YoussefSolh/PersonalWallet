@@ -307,7 +307,9 @@ class HiddenAmountsTest {
     fun `what the user is typing stays visible, and what comes of it`() {
         setHidden(true)
         show("A transfer to another currency") {
-            TransferContent(SampleData.transfer.copy(amount = "200", receivedInput = "180"), TransferActions(), onNavigateBack = {})
+            TransferContent(
+                SampleData.transfer.copy(amount = "200", receivedInput = "180"), TransferActions(), onNavigateBack = {}, onAddWallet = {}
+            )
         }
         val typed = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.EditableText)?.text }
         assertThat(typed).containsAtLeast("200", "180")

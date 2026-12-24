@@ -38,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -63,6 +64,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 
 /** What the page can ask for. */
@@ -100,6 +102,7 @@ fun DeletedContent(state: DeletedUiState, actions: DeletedActions, onNavigateBac
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var asksAbout by rememberSaveable { mutableStateOf<DeletedForGood?>(null) }
+    val view = LocalView.current
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -114,7 +117,10 @@ fun DeletedContent(state: DeletedUiState, actions: DeletedActions, onNavigateBac
                 ChosenBar(
                     count = state.chosen.size,
                     isEnabled = !state.isWorking,
-                    onPutBack = actions.onPutBack,
+                    onPutBack = {
+                        view.confirmTick()
+                        actions.onPutBack()
+                    },
                     onDelete = { asksAbout = DeletedForGood.CHOSEN }
                 )
             }
@@ -150,6 +156,7 @@ fun DeletedContent(state: DeletedUiState, actions: DeletedActions, onNavigateBac
             confirmLabel = stringResource(R.string.deleted_for_good),
             onConfirm = {
                 asksAbout = null
+                view.confirmTick()
                 actions.onDeleteForGood(what)
             },
             onDismiss = { asksAbout = null },

@@ -86,11 +86,35 @@ class AddTransactionViewModel @Inject constructor(
     private val getEntryHabitsUseCase: GetEntryHabitsUseCase,
     private val findDescriptionsUseCase: FindDescriptionsUseCase,
     private val savedEntries: SavedEntries,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddTransactionUiState(habits = null))
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
+
+    private val form = FormMemory(savedState, _uiState, notes = setOf(ID, BY_HAND)) { state ->
+        state.takeUnless { it.recordId.isEmpty() || it.isLoading || it.isSaved }?.let {
+            mapOf(
+                ID to it.recordId,
+                IS_NEW to (!it.isEditMode).toString(),
+                "type" to it.type.name,
+                "amount" to it.amount,
+                "description" to it.description,
+                "category" to it.categoryId,
+                "wallet" to it.sourceWalletId,
+                // The one that is shown, which is only the user's choice after they have chosen
+                "destination" to (it.destinationWalletId ?: it.destinationWallet?.id).takeIf { _ -> it.type == TransactionType.TRANSFER },
+                "fee" to it.fee,
+                "timestamp" to it.timestamp.toString(),
+                "found_in" to it.foundInWalletId,
+                BY_HAND to it.byHand.toText(),
+                // Those of a new transaction go away with the form. The photos themselves are kept elsewhere
+                "photos" to (it.hasPhotos && !it.isEditMode).toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
+    val isUntouched: Flow<Boolean> = form.isUntouched
 
     private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
 
@@ -118,35 +142,52 @@ class AddTransactionViewModel @Inject constructor(
     ) {
         if (started) return
         started = true
-        val kept = savedState.keptForm()
+        val last = form.last
         // The edited transaction may have become a new one by "Repeat" before Android closed the app
-        val editedId = transactionId.takeUnless { kept?.get(IS_NEW).toBoolean() }
-        val copiedId = repeatId.takeIf { kept == null }
+        val editedId = transactionId.takeUnless { last?.get(IS_NEW).toBoolean() }
+        // Then it comes back as a whole: the transaction it is a copy of may be gone by now
+        val isKeptCopy = last != null && editedId == null && (repeatId != null || transactionId != null)
         val firstType = type ?: TransactionType.EXPENSE
         val openedFrom = walletId.takeIf { repeatId == null && transactionId == null }
         selectedType.value = firstType
-        _uiState.update {
-            it.copy(
-                recordId = editedId ?: newId(),
-                type = firstType,
-                sourceWalletId = openedFrom,
-                amount = foundAmount.orEmpty(),
-                foundInWalletId = openedFrom.takeIf { foundAmount != null },
-                byHand = ByHand(amount = foundAmount != null, wallet = openedFrom != null),
-                isEditMode = editedId != null,
-                isLoading = editedId != null || copiedId != null
-            )
+        form.filledIn {
+            _uiState.update {
+                it.copy(
+                    recordId = editedId ?: newId(),
+                    type = firstType,
+                    sourceWalletId = openedFrom,
+                    amount = foundAmount.orEmpty(),
+                    foundInWalletId = openedFrom.takeIf { foundAmount != null },
+                    byHand = ByHand(amount = foundAmount != null, wallet = openedFrom != null),
+                    isEditMode = editedId != null,
+                    isLoading = editedId != null || repeatId != null || isKeptCopy
+                )
+            }
         }
 
         watchCategories()
         watchWallets()
         watchDescription()
         when {
-            editedId != null -> load(editedId, kept)
-            copiedId != null -> load(copiedId, asCopy = true)
-            kept != null -> _uiState.update { it.restored(kept).withWallet() }
+            editedId != null -> load(editedId)
+            repeatId != null && !isKeptCopy -> load(repeatId, asCopy = true)
+            else -> putBack()
         }
-        savedState.keepForm { _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let(::formOf) }
+    }
+
+    /** What was on the form when Android closed the app. */
+    private fun putBack() {
+        val kept = form.kept() ?: return
+        _uiState.update { it.restored(kept).withWallet() }
+        onShown()
+    }
+
+    /**
+     * The screen came to the front. A new transaction is about today, also when the form has been
+     * open since yesterday, unless the user has picked a day.
+     */
+    fun onShown() = form.filledIn {
+        _uiState.update { if (it.isEditMode || it.byHand.date) it else it.copy(timestamp = System.currentTimeMillis()) }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -178,7 +219,9 @@ class AddTransactionViewModel @Inject constructor(
                 .collect { wallets ->
                     // Together, so that the form does not begin with one wallet and change to another
                     val habits = readingHabits.await()
-                    _uiState.update { it.copy(habits = habits, allWallets = wallets, areWalletsLoaded = true).withWallet() }
+                    form.filledIn {
+                        _uiState.update { it.copy(habits = habits, allWallets = wallets, areWalletsLoaded = true).withWallet() }
+                    }
                 }
         }
     }
@@ -201,7 +244,7 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
-    private fun load(transactionId: String, kept: Map<String, String?>? = null, asCopy: Boolean = false) {
+    private fun load(transactionId: String, asCopy: Boolean = false) {
         viewModelScope.launch {
             try {
                 val wallets = getAllWalletsUseCase().first()
@@ -217,22 +260,24 @@ class AddTransactionViewModel @Inject constructor(
                     storedFee = fee
                 }
                 selectedType.value = transaction.type
-                _uiState.update {
-                    val shown = it.copy(allWallets = wallets).showing(transaction, fee)
-                    if (asCopy) {
-                        // Filed anew, so under a category that can still be chosen
-                        shown.copy(categoryId = shown.categoryId.takeIf { category?.canBeChosen == true })
-                    } else {
-                        shown.copy(
-                            recordId = transaction.id,
-                            timestamp = transaction.timestamp,
-                            isDebt = transaction.isDebt,
-                            canBeRepeated = transaction.canBeRepeated,
-                            storedCategory = category
-                        )
+                form.filledIn {
+                    _uiState.update {
+                        val shown = it.copy(allWallets = wallets).showing(transaction, fee)
+                        if (asCopy) {
+                            // Filed anew, so under a category that can still be chosen
+                            shown.copy(categoryId = shown.categoryId.takeIf { category?.canBeChosen == true }).withWallet()
+                        } else {
+                            shown.copy(
+                                recordId = transaction.id,
+                                timestamp = transaction.timestamp,
+                                isDebt = transaction.isDebt,
+                                canBeRepeated = transaction.canBeRepeated,
+                                storedCategory = category
+                            )
+                        }
                     }
                 }
-                _uiState.update { (if (kept == null) it else it.restored(kept)).withWallet() }
+                putBack()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -284,36 +329,22 @@ class AddTransactionViewModel @Inject constructor(
         return copy(sourceWalletId = wallet?.id, byHand = byHand.copy(wallet = false))
     }
 
-    private fun formOf(state: AddTransactionUiState): Map<String, String?> = mapOf(
-        ID to state.recordId,
-        IS_NEW to (!state.isEditMode).toString(),
-        "type" to state.type.name,
-        "amount" to state.amount,
-        "description" to state.description,
-        "category" to state.categoryId,
-        "wallet" to state.sourceWalletId,
-        "destination" to state.destinationWalletId,
-        "fee" to state.fee,
-        "timestamp" to state.timestamp.toString(),
-        "found_in" to state.foundInWalletId,
-        "by_hand" to state.byHand.toText()
-    )
-
-    private fun AddTransactionUiState.restored(form: Map<String, String?>): AddTransactionUiState {
-        val type = form["type"]?.let { TransactionType.valueOf(it) } ?: return this
+    private fun AddTransactionUiState.restored(kept: Map<String, String?>): AddTransactionUiState {
+        val type = kept["type"]?.let { TransactionType.valueOf(it) } ?: return this
         selectedType.value = type
         return copy(
-            recordId = form[ID] ?: recordId,
+            recordId = kept[ID] ?: recordId,
             type = type,
-            amount = form["amount"].orEmpty(),
-            description = form["description"].orEmpty(),
-            categoryId = form["category"],
-            sourceWalletId = form["wallet"],
-            destinationWalletId = form["destination"],
-            fee = form["fee"].orEmpty(),
-            timestamp = form["timestamp"]?.toLongOrNull() ?: timestamp,
-            foundInWalletId = form["found_in"],
-            byHand = ByHand.fromText(form["by_hand"].orEmpty())
+            amount = kept["amount"].orEmpty(),
+            description = kept["description"].orEmpty(),
+            categoryId = kept["category"],
+            sourceWalletId = kept["wallet"],
+            destinationWalletId = kept["destination"],
+            fee = kept["fee"].orEmpty(),
+            timestamp = kept["timestamp"]?.toLongOrNull() ?: timestamp,
+            foundInWalletId = kept["found_in"],
+            byHand = ByHand.fromText(kept[BY_HAND].orEmpty()),
+            isLoading = false
         )
     }
 
@@ -557,6 +588,7 @@ class AddTransactionViewModel @Inject constructor(
         // Names of what is kept while the app is closed. The first one is also known to the photos
         const val ID = "id"
         const val IS_NEW = "new"
+        const val BY_HAND = "by_hand"
     }
 }
 
@@ -703,9 +735,4 @@ data class AddTransactionUiState(
     val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER
 
     val hasErrors: Boolean get() = amountError != null || descriptionError != null || destinationError != null || feeError != null
-
-    /** A new form that nobody has touched yet, so nothing is lost when it goes away. */
-    val isUntouched: Boolean
-        get() = !isEditMode && amount.isEmpty() && fee.isEmpty() && description.isEmpty() && categoryId == null && !hasPhotos &&
-            !isSaving
 }

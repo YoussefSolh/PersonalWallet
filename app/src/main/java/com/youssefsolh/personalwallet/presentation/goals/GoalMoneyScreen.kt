@@ -5,30 +5,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,20 +35,19 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
-import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
-import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
+import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
-import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
@@ -80,14 +70,13 @@ fun GoalMoneyScreen(
     goalId: String,
     mode: GoalMoneyMode,
     onNavigateBack: () -> Unit,
+    onAddWallet: () -> Unit,
     viewModel: GoalMoneyViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     LaunchedEffect(goalId, mode) { viewModel.start(goalId, mode) }
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) currentOnNavigateBack()
-    }
+    GoOnWhenSaved(state.isSaved, onNavigateBack)
 
     val actions = remember(viewModel) {
         GoalMoneyActions(
@@ -100,13 +89,17 @@ fun GoalMoneyScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    GoalMoneyContent(state = state.copy(mode = mode), actions = actions, onNavigateBack = onNavigateBack)
+    GoalMoneyContent(
+        state = state.copy(mode = mode),
+        actions = actions,
+        onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
+        onAddWallet = onAddWallet
+    )
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavigateBack: () -> Unit) {
+fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavigateBack: () -> Unit, onAddWallet: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.transfer.message, snackbarHostState, actions.onMessageShown)
     val goal = state.goal
@@ -118,43 +111,34 @@ fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavig
         }
     )
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { BackButton(onNavigateBack) }) },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        when {
-            state.transfer.loadError != null -> ErrorState(
-                message = state.transfer.loadError.asString(),
-                modifier = Modifier.padding(padding)
-            )
-
-            goal == null -> LoadingState(Modifier.padding(padding))
-
-            state.wallets.isEmpty() -> EmptyState(
-                icon = Icons.Default.AccountBalanceWallet,
-                title = stringResource(R.string.goal_need_wallet_title),
-                message = stringResource(R.string.goal_need_wallet_message),
-                modifier = Modifier.padding(padding)
-            )
-
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                GoalLine(goal)
-                Fields(state, goal, actions)
-                SubmitButton(
-                    text = if (state.mode == GoalMoneyMode.REGULARLY) stringResource(R.string.action_save) else title,
-                    onClick = actions.onSave,
-                    busy = state.transfer.isSaving || state.isSaved
+    FormPage(
+        title = title,
+        onNavigateBack = onNavigateBack,
+        button = FormButton(
+            text = if (state.mode == GoalMoneyMode.REGULARLY) stringResource(R.string.action_save) else title,
+            onClick = actions.onSave,
+            isBusy = state.transfer.isSaving || state.isSaved
+        ),
+        messages = snackbarHostState,
+        isLoading = goal == null,
+        loadError = state.transfer.loadError,
+        insteadOfForm = if (state.wallets.isEmpty()) {
+            { modifier ->
+                EmptyState(
+                    icon = Icons.Default.AccountBalanceWallet,
+                    title = stringResource(R.string.goal_need_wallet_title),
+                    message = stringResource(R.string.goal_need_wallet_message),
+                    modifier = modifier,
+                    action = { Button(onClick = onAddWallet) { Text(stringResource(R.string.add_wallet_title)) } }
                 )
             }
+        } else {
+            null
+        }
+    ) {
+        if (goal != null) {
+            GoalLine(goal)
+            Fields(state, goal, actions, onSave)
         }
     }
 }
@@ -183,7 +167,7 @@ private fun GoalLine(goal: SavingsGoal) {
 }
 
 @Composable
-private fun Fields(state: GoalMoneyUiState, goal: SavingsGoal, actions: GoalMoneyActions) {
+private fun Fields(state: GoalMoneyUiState, goal: SavingsGoal, actions: GoalMoneyActions, onSave: () -> Unit) {
     val transfer = state.transfer
     val isOut = state.mode == GoalMoneyMode.TAKE_OUT
     WalletDropdown(
@@ -202,14 +186,16 @@ private fun Fields(state: GoalMoneyUiState, goal: SavingsGoal, actions: GoalMone
         unit = transfer.fromWallet?.unit,
         error = transfer.amountError,
         hint = amountHint(state, goal),
-        imeAction = if (state.asksWhatArrived) ImeAction.Next else ImeAction.Done
+        imeAction = if (state.asksWhatArrived) ImeAction.Next else ImeAction.Done,
+        // A recurring transfer goes on with its first date
+        onDone = onSave.takeIf { state.mode != GoalMoneyMode.REGULARLY && !state.asksWhatArrived }
     )
     if (!isOut && transfer.overdraws) {
         transfer.fromWallet?.let {
             WarningText(stringResource(R.string.transfer_overdraw_warning, it.money(it.balance)))
         }
     }
-    if (state.asksWhatArrived) ReceivedField(transfer, actions.onReceivedChanged)
+    if (state.asksWhatArrived) ReceivedField(transfer, actions.onReceivedChanged, onDone = onSave)
     if (state.mode == GoalMoneyMode.REGULARLY) {
         FirstDateField(state, actions.onFirstDatePicked)
         Text(
@@ -239,7 +225,7 @@ private fun amountHint(state: GoalMoneyUiState, goal: SavingsGoal): String? {
 
 /** What arrives on the other side when the two have different currencies. The user can correct it. */
 @Composable
-internal fun ReceivedField(transfer: TransferUiState, onChanged: (String) -> Unit) {
+internal fun ReceivedField(transfer: TransferUiState, onChanged: (String) -> Unit, onDone: (() -> Unit)? = null) {
     val to = transfer.toWallet ?: return
     val converted = transfer.convertedAmount
     AmountField(
@@ -253,7 +239,8 @@ internal fun ReceivedField(transfer: TransferUiState, onChanged: (String) -> Uni
             transfer.receivedInput != null -> stringResource(R.string.transfer_received_rate, formatOpenly(converted, to.unit))
             else -> stringResource(R.string.transfer_received_hint)
         },
-        imeAction = ImeAction.Done
+        imeAction = ImeAction.Done,
+        onDone = onDone
     )
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -61,6 +62,7 @@ class TransferActions(
 fun TransferScreen(
     fromWalletId: String? = null,
     onNavigateBack: () -> Unit,
+    onAddWallet: () -> Unit,
     viewModel: TransferViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -82,14 +84,20 @@ fun TransferScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    TransferContent(state = state, actions = actions, onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack))
+    TransferContent(
+        state = state,
+        actions = actions,
+        onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
+        onAddWallet = onAddWallet
+    )
 }
 
 @Composable
 fun TransferContent(
     state: TransferUiState,
     actions: TransferActions,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onAddWallet: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -111,7 +119,8 @@ fun TransferContent(
                     icon = Icons.Default.SwapHoriz,
                     title = stringResource(R.string.transfer_need_two_wallets_title),
                     message = stringResource(R.string.transfer_need_two_wallets_message),
-                    modifier = modifier
+                    modifier = modifier,
+                    action = { Button(onClick = onAddWallet) { Text(stringResource(R.string.add_wallet_title)) } }
                 )
             }
         } else {

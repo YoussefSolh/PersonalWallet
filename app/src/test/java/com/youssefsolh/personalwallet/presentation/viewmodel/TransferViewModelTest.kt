@@ -13,6 +13,9 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
@@ -56,6 +59,7 @@ class TransferViewModelTest {
 
     private val wallets = MutableStateFlow(listOf(everyday, cash, savings))
     private val saved = slot<Transaction>()
+    private val savedEntries = SavedEntries()
 
     @Before
     fun setup() {
@@ -63,7 +67,7 @@ class TransferViewModelTest {
         coEvery { getAllWalletsUseCase() } returns wallets
         every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd, eur))
         coEvery { addTransactionUseCase(capture(saved)) } returns Result.success(Unit)
-        viewModel = TransferViewModel(addTransactionUseCase, getAllWalletsUseCase, currencyRepository)
+        viewModel = TransferViewModel(addTransactionUseCase, getAllWalletsUseCase, currencyRepository, savedEntries)
     }
 
     @After
@@ -160,6 +164,10 @@ class TransferViewModelTest {
 
         assertThat(viewModel.uiState.value.descriptionError).isNull()
         assertThat(saved.captured.description).isEmpty()
+        // The app says what it was, and can take it back
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.entry).isEqualTo(SavedEntry(saved.captured))
+        assertThat(notice.text).isEqualTo(savedEntryText(saved.captured, null, everyday, cash))
     }
 
     @Test

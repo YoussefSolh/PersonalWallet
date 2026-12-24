@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionsContent
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import org.junit.Test
+import org.robolectric.annotation.Config
 
 /** What was deleted in the last days. */
 class DeletedPicturesTest : ScreenPictures() {
@@ -27,6 +28,11 @@ class DeletedPicturesTest : ScreenPictures() {
 
     @Test
     fun chosenInLargeText() = captureLargeText("deleted_chosen") { Page(DeletedSamples.chosen) }
+
+    /** A phone held sideways. */
+    @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun chosenInLandscape() = capture("deleted_landscape") { Page(DeletedSamples.chosen) }
 
     @Test
     fun empty() = capture("deleted_empty") { Page(DeletedUiState(isLoading = false)) }

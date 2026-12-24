@@ -28,8 +28,4 @@
     <string name="category_parent_none">किसी में नहीं, यह मुख्य कैटेगरी है</string>
     <string name="category_parent_locked_hint">इस कैटेगरी की अपनी सब-कैटेगरी हैं, इसलिए यह किसी दूसरी में नहीं जा सकती।</string>
     <string name="error_category_parent">यह कैटेगरी आपकी चुनी हुई कैटेगरी में नहीं जा सकती। कोई दूसरी चुनें।</string>
-    <plurals name="category_delete_children">
-        <item quantity="one">%1$d सब-कैटेगरी मुख्य कैटेगरी बन जाएगी।</item>
-        <item quantity="other">%1$d सब-कैटेगरी मुख्य कैटेगरी बन जाएँगी।</item>
-    </plurals>
 </resources>

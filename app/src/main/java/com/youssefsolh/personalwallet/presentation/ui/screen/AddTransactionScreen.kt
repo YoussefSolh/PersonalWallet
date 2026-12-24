@@ -32,6 +32,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
@@ -67,13 +70,20 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
+import com.youssefsolh.personalwallet.presentation.ui.common.FormProblems
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.LocalFormProblems
 import com.youssefsolh.personalwallet.presentation.ui.common.SaveButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.TypeSelector
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
+import com.youssefsolh.personalwallet.presentation.ui.common.formBarHeight
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
@@ -119,20 +129,19 @@ fun AddTransactionScreen(
     }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnUntouchedChanged by rememberUpdatedState(onUntouchedChanged)
 
     LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId, foundAmount) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
     LaunchedEffect(newCategoryId) {
         if (newCategoryId != null) {
             viewModel.onCategoryCreated(newCategoryId)
             onNewCategoryUsed()
         }
     }
-    LaunchedEffect(state.isUntouched) { currentOnUntouchedChanged(state.isUntouched) }
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) currentOnNavigateBack()
-    }
+    LaunchedEffect(viewModel) { viewModel.isUntouched.collect { currentOnUntouchedChanged(it) } }
+    GoOnWhenSaved(state.isSaved, onNavigateBack)
 
     val actions = remember(viewModel) {
         AddTransactionActions(
@@ -165,7 +174,7 @@ fun AddTransactionScreen(
     AddTransactionContent(
         state = shown,
         actions = actions,
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
         photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
@@ -233,6 +242,11 @@ private fun EntryForm(
     photos: @Composable () -> Unit
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
+    val problems = remember { FormProblems() }
+    val onSave = {
+        problems.onTryToSave()
+        actions.onSave()
+    }
     val name = stringResource(if (state.isEditMode) R.string.edit_transaction_title else R.string.add_transaction_title)
     Scaffold(
         modifier = Modifier.semantics { paneTitle = name },
@@ -251,16 +265,23 @@ private fun EntryForm(
                         TypeTitle(selected = state.type, onSelected = actions.onTypeSelected, onOpen = keyboard::stepAside)
                     }
                 },
-                navigationIcon = { BackButton(onNavigateBack) },
+                navigationIcon = {
+                    BackButton {
+                        // If the form asks before it closes, the keyboard comes back after the answer
+                        keyboard.stepAside()
+                        onNavigateBack()
+                    }
+                },
                 actions = {
                     if (showsForm) {
                         SaveButton(
-                            onClick = actions.onSave,
+                            onClick = onSave,
                             busy = state.isSaving || state.isSaved,
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
                     }
-                }
+                },
+                expandedHeight = formBarHeight()
             )
         },
         // Above the keyboard, which is usually up. The scaffold has made room for the navigation bar already
@@ -280,25 +301,28 @@ private fun EntryForm(
                 icon = Icons.Default.AccountBalanceWallet,
                 title = stringResource(R.string.entry_no_wallet_title),
                 message = stringResource(R.string.entry_no_wallet_message),
-                modifier = Modifier.padding(padding),
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()),
                 action = { Button(onClick = onAddWallet) { Text(stringResource(R.string.add_wallet_title)) } }
             )
 
-            else -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .onFocusChanged { keyboard.isInField = it.hasFocus }
-                    .verticalScroll(scroll)
-                    .padding(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                EntryFields(state, actions, keyboard, onMoreCategories)
-                photos()
-                if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
-                keyboard.Effect()
+            else -> CompositionLocalProvider(LocalFormProblems provides problems) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .consumeWindowInsets(padding)
+                        .imePadding()
+                        .onFocusChanged { keyboard.isInField = it.hasFocus }
+                        .verticalScroll(scroll)
+                        .inTheMiddle(FORM_WIDTH)
+                        .padding(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    EntryFields(state, actions, keyboard, onMoreCategories, onSave)
+                    photos()
+                    if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
+                    keyboard.Effect()
+                }
             }
         }
     }
@@ -315,7 +339,8 @@ private fun ColumnScope.EntryFields(
     state: AddTransactionUiState,
     actions: AddTransactionActions,
     keyboard: EntryKeyboard,
-    onMoreCategories: () -> Unit
+    onMoreCategories: () -> Unit,
+    onSave: () -> Unit
 ) {
     val isTransfer = state.type == TransactionType.TRANSFER
     val sides = Modifier.padding(horizontal = 16.dp)
@@ -331,7 +356,7 @@ private fun ColumnScope.EntryFields(
         modifier = sides.focusRequester(keyboard.amountField),
         unit = state.sourceWallet?.unit,
         error = state.amountError,
-        onDone = actions.onSave
+        onDone = onSave
     )
 
     val suggestions = remember(state) { state.suggestions }
@@ -359,7 +384,7 @@ private fun ColumnScope.EntryFields(
 
     if (isTransfer) {
         TransferWallets(state, actions, sides)
-        FeeField(state.fee, actions.onFeeChanged, wallet = state.sourceWallet, modifier = sides, error = state.feeError, onDone = actions.onSave)
+        FeeField(state.fee, actions.onFeeChanged, wallet = state.sourceWallet, modifier = sides, error = state.feeError, onDone = onSave)
     } else if (state.categories.isNotEmpty() && state.habits != null) {
         CategoryButtons(
             categories = remember(state.categories, state.habits, state.categoryId, state.storedCategory) { state.quickCategories },
@@ -370,7 +395,7 @@ private fun ColumnScope.EntryFields(
         )
     }
 
-    DescriptionField(state, actions)
+    DescriptionField(state, actions, onSave)
 
     if (choosingDay) {
         DayPickerDialog(
@@ -412,7 +437,7 @@ private fun TransferWallets(state: AddTransactionUiState, actions: AddTransactio
 /** The description, and below it earlier ones that go with what is being typed. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DescriptionField(state: AddTransactionUiState, actions: AddTransactionActions) {
+private fun DescriptionField(state: AddTransactionUiState, actions: AddTransactionActions, onSave: () -> Unit) {
     val inView = remember { BringIntoViewRequester() }
     // The field alone stays above the keyboard by itself; what appears below it does not
     LaunchedEffect(state.matches) { if (state.matches.isNotEmpty()) inView.bringIntoView() }
@@ -430,7 +455,7 @@ private fun DescriptionField(state: AddTransactionUiState, actions: AddTransacti
             placeholder = stringResource(R.string.transaction_description_hint),
             modifier = Modifier.padding(horizontal = 16.dp),
             error = state.descriptionError,
-            onDone = actions.onSave
+            onDone = onSave
         )
         if (state.matches.isNotEmpty()) {
             SuggestionChips(suggestions = state.matches, showsAmount = state::takesAmountOf, onChosen = actions.onMatchChosen)

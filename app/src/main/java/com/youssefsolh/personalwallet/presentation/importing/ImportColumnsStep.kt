@@ -41,6 +41,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /** Asked for in every file. */
 private val USUAL_FIELDS = listOf(ImportField.TYPE, ImportField.CATEGORY, ImportField.WALLET, ImportField.DESCRIPTION, ImportField.CURRENCY)
@@ -68,7 +69,7 @@ internal fun ColumnsStep(
     val extras = remember { EXTRA_FIELDS.filter { it in columns } }
 
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(columnsIntro(reading.app), style = MaterialTheme.typography.bodyLarge)

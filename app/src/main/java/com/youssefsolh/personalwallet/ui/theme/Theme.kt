@@ -7,7 +7,9 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleDefaults
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -92,7 +94,9 @@ fun PersonalWalletTheme(
 
     CompositionLocalProvider(
         LocalMoneyColors provides if (darkTheme) DarkMoneyColors else LightMoneyColors,
-        LocalChartColors provides if (darkTheme) DarkChartColors else LightChartColors
+        LocalChartColors provides if (darkTheme) DarkChartColors else LightChartColors,
+        // With a keyboard: a ring around what has the focus. Material's own light shade is hard to see
+        LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

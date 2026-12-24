@@ -16,7 +16,9 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
@@ -55,7 +57,8 @@ class EditRecurringViewModelTest {
         repository, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     )
     private val reminders = FakeReminderStore()
-    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue, reminders) }
+    private val savedEntries = SavedEntries()
+    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue, reminders, savedEntries) }
     private val state get() = viewModel.uiState.value
 
     private val bank = Wallet(id = "bank", name = "Bank", balance = BigDecimal("1000"))
@@ -166,14 +169,19 @@ class EditRecurringViewModelTest {
     }
 
     @Test
-    fun `a rule can be deleted`() = runTest(testDispatcher) {
+    fun `a rule can be deleted, and brought back as it was`() = runTest(testDispatcher) {
         viewModel.start("r1")
         advanceUntilIdle()
+        val stored = repository.getById("r1")!!
         viewModel.delete()
         advanceUntilIdle()
 
         coVerify(exactly = 1) { repository.delete("r1") }
         assertThat(state.isDone).isTrue()
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(uiText(R.string.deleted_notice, UiText.Plain(stored.description)))
+        assertThat(notice.undo!!.act()).isTrue()
+        coVerify(exactly = 1) { repository.insert(stored) }
     }
 
     @Test
