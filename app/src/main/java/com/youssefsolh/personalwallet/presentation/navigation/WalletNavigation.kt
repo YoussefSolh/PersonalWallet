@@ -43,6 +43,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.entry.AppShortcutsEffect
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
 import com.youssefsolh.personalwallet.presentation.entry.entryScreens
@@ -167,6 +168,9 @@ fun WalletApp(
         if (startSignedIn && onSignIn) navController.showHome()
         if (!startSignedIn && !onSignIn) navController.showSignIn()
     }
+    // While the app is being set up there is nothing to open yet
+    val isSetUp = currentDestination?.hasRoute<LoginRoute>() == false
+    if (isSetUp) AppShortcutsEffect()
     // This runs only while the app is unlocked. The first screen is not there right away
     val request by OpenRequests.pending.collectAsState()
     val hasScreen = currentDestination != null

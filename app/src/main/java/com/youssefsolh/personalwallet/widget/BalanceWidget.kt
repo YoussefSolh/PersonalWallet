@@ -6,7 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
@@ -18,6 +20,8 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
+import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
+import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import dagger.Lazy
 import dagger.hilt.EntryPoint
@@ -83,7 +87,11 @@ class BalanceWidgetLoader @Inject constructor(
 }
 
 object BalanceWidgetViews {
-    fun build(context: Context, state: BalanceWidgetState): RemoteViews {
+    /** Narrower than this, the amount would have no room left next to the button for a new expense. */
+    const val WIDTH_WITH_BUTTON = 140
+
+    /** [hasRoomForButton]: whether the widget is wide enough for the button that adds an expense. */
+    fun build(context: Context, state: BalanceWidgetState, hasRoomForButton: Boolean = true): RemoteViews {
         // Outside an activity the language chosen in the app has to be asked for
         val localized = ContextCompat.getContextForLanguage(context)
         val locale = localized.resources.configuration.locales[0]
@@ -103,6 +111,11 @@ object BalanceWidgetViews {
             setTextViewText(R.id.widget_title, title)
             setTextViewText(R.id.widget_text, text)
             setOnClickPendingIntent(android.R.id.background, openApp(context))
+            // It says nothing about the balance, and the form asks to unlock first, so app lock does not hide it
+            val showsButton = hasRoomForButton && state !is BalanceWidgetState.OpenApp
+            setViewVisibility(R.id.widget_add, if (showsButton) View.VISIBLE else View.GONE)
+            setContentDescription(R.id.widget_add, localized.getString(R.string.shortcut_add_expense))
+            setOnClickPendingIntent(R.id.widget_add, OpenScreenActivity.pendingIntent(context, OutsideScreen.ADD_EXPENSE))
         }
     }
 
@@ -129,9 +142,15 @@ class BalanceWidgetUpdater @Inject constructor(
 
     suspend fun update() {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val widget = ComponentName(context, BalanceWidgetProvider::class.java)
-        if (manager.getAppWidgetIds(widget).isEmpty()) return
-        manager.updateAppWidget(widget, BalanceWidgetViews.build(context, loader.load()))
+        val ids = manager.getAppWidgetIds(ComponentName(context, BalanceWidgetProvider::class.java))
+        if (ids.isEmpty()) return
+        val state = loader.load()
+        ids.forEach { id ->
+            // Zero where the home screen does not tell
+            val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val hasRoom = width == 0 || width >= BalanceWidgetViews.WIDTH_WITH_BUTTON
+            manager.updateAppWidget(id, BalanceWidgetViews.build(context, state, hasRoom))
+        }
     }
 
     fun updateInBackground(onDone: () -> Unit) {
@@ -154,7 +173,12 @@ class BalanceWidgetProvider : AppWidgetProvider() {
         fun updater(): BalanceWidgetUpdater
     }
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = update(context)
+
+    /** The widget was made wider or narrower. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) = update(context)
+
+    private fun update(context: Context) {
         val pending = goAsync()
         EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
             .updater()

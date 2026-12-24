@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import android.os.SystemClock
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +12,10 @@ import kotlinx.coroutines.flow.getAndUpdate
  * stands in its intent. Nothing else can be asked for from outside the app's own screens.
  */
 enum class OutsideScreen(val route: (id: String?) -> Any?) {
+    /** The form for a new transaction, empty. */
+    ADD_EXPENSE({ AddTransactionRoute() }),
+    ADD_INCOME({ AddTransactionRoute(type = TransactionType.INCOME.name) }),
+
     /** The list of bills and recurring transactions. */
     RECURRING({ RecurringRoute }),
 
