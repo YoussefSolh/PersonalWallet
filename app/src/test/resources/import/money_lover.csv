@@ -1,0 +1,7 @@
+﻿ID;Note;Amount;Category;Account;Currency;Date;Event;Exclude Report
+1;Bread and milk;-12.40;Food & Beverage;Cash;EUR;28/02/2026;;False
+2;;2400;Salary;Bank;EUR;27/02/2026;;False
+3;;-150;Outgoing transfer;Bank;EUR;25/02/2026;;True
+4;;150;Incoming transfer;Cash;EUR;25/02/2026;;True
+5;Adjust Balance;-3.10;Others;Cash;EUR;24/02/2026;;True
+6;Night bus;-2.75;Transportation;Cash;EUR;03/02/2026;Trip;False

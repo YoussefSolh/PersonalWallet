@@ -22,6 +22,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
@@ -53,6 +55,7 @@ import io.mockk.mockkObject
 import io.mockk.spyk
 import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -194,8 +197,11 @@ class MainActivityTest {
 
     @Test
     fun `deleting all data ends on the first screen, and everything can begin again`() {
+        val lastImport = stringPreferencesKey("last_import_someone")
         runBlocking {
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
+            // Other parts of the app keep notes of their own among the settings, such as this one
+            app.dataStore.edit { it[lastImport] = "{}" }
         }
         start(launcherIcon)
         tap(R.string.nav_settings)
@@ -209,6 +215,7 @@ class MainActivityTest {
 
         waitFor(firstScreen)
         assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
         tap(R.string.first_start_begin)
         waitFor(firstWallet)
     }

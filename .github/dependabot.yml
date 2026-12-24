@@ -24,10 +24,6 @@ updates:
       # The comments in gradle/libs.versions.toml say why these two stay as they are
       - dependency-name: androidx.security:security-crypto
       - dependency-name: org.robolectric:android-all-instrumented
-      # Version 22 no longer has GoogleSignIn, which the backups to Google Drive still use.
-      # Delete this rule once they use AuthorizationClient instead.
-      - dependency-name: com.google.android.gms:play-services-auth
-        versions: [ ">= 22" ]
 
   - package-ecosystem: github-actions
     directory: /

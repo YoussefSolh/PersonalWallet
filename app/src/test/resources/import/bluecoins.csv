@@ -1,0 +1,7 @@
+﻿"Type","Date","Set Time","Name","Amount","Currency","Exchange Rate","Category Group","Category","Account","Notes","Labels","Status"
+"New Account","2026-07-01 08:00:00.000","08:00","Pocket money","200.00","PKR","1.0","(New Account)","(New Account)","Pocket","","",""
+"Expense","2026-08-03 20:51:39.478","20:51","Noodles","-550.00","PKR","1.0","Food","Eating out","Pocket","[{}]","",""
+"Income","2026-08-04 09:00:00.000","09:00","Tutoring","3500.00","PKR","1.0","Income","Work","Bank","Evening class","",""
+"Transfer","2026-08-05 10:15:00.000","10:15","Withdrawal","-1000.00","PKR","1.0","(Transfer)","(Transfer)","Bank","","",""
+"Transfer","2026-08-05 10:15:00.000","10:15","Withdrawal","1000.00","PKR","1.0","(Transfer)","(Transfer)","Pocket","","",""
+"Expense","2026-08-06 12:00:00.000","12:00","Cancelled order","-80.00","PKR","1.0","Food","Eating out","Pocket","","","V"
