@@ -510,7 +510,7 @@ class UnsavedChangesTest {
 
     private fun openGoal(handle: SavedStateHandle, goalId: String?) = GoalFormViewModel(
         goals.store.walletRepository, goals.store.transactionRepository, goals.store.currencyRepository, goals.goals, goals.addCurrency,
-        mockk(), handle
+        mockk(), goals.getPeriods, handle
     ).apply { start(goalId) }
 
     @Test
