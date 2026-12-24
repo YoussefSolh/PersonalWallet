@@ -35,7 +35,7 @@ object CurrencyCatalog {
         val code = country?.takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: return null
         val changed = CHANGED[code]?.takeIf(::isKnown)
         return changed
-            ?: runCatching { Currency.getInstance(Locale("", code)) }.getOrNull()?.currencyCode?.takeIf { it != NO_CURRENCY }
+            ?: runCatching { Currency.getInstance(Locale.Builder().setRegion(code).build()) }.getOrNull()?.currencyCode?.takeIf { it != NO_CURRENCY }
     }
 
     /**

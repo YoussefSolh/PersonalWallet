@@ -27,6 +27,8 @@ android {
     defaultConfig {
         applicationId = "com.youssefsolh.personalwallet"
         minSdk = 24
+        // The rules of Android 17 come with tests of their own
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = "0.1.0"
@@ -139,7 +141,7 @@ val robolectricAndroids = listOf(libs.robolectric.android, libs.robolectric.andr
     configurations.detachedConfiguration(dependencies.create(it.get())).apply { isTransitive = false }
 }
 
-val prepareRobolectric by tasks.registering(Copy::class) {
+val prepareRobolectric = tasks.register<Copy>("prepareRobolectric") {
     from(robolectricAndroids)
     into(layout.buildDirectory.dir("robolectric"))
 }
