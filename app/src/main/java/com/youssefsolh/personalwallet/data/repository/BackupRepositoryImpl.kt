@@ -35,6 +35,7 @@ import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
+import com.youssefsolh.personalwallet.domain.util.withTransactionCurrencies
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -167,6 +168,7 @@ class BackupRepositoryImpl @Inject constructor(
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
             val backup = backupData.withFreshIds()
+                .withTransactionCurrencies()
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
 

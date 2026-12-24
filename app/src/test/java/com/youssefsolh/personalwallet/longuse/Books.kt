@@ -136,8 +136,8 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         for (table in TABLES - "currencies") {
             for (row in all(table)) {
                 val owner = row.text("userId")
-                val isKnown = owner == this.owner || owner.startsWith("replaced_by_restore:${this.owner}") ||
-                    table == "categories" && owner == "default"
+                // Each restore puts one more "replaced" in front
+                val isKnown = owner.replace("replaced_by_restore:", "") == this.owner || table == "categories" && owner == "default"
                 assertWithMessage("Whose is this in $table: ${row.meaning}").that(isKnown).isTrue()
             }
         }

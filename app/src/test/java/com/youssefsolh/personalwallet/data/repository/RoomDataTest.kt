@@ -482,13 +482,17 @@ class RoomDataTest {
         // It did not store starting balances, but they have to add up
         val restored = wallets.getAllWallets().first().associateBy { it.name }
         assertThat(restored.mapValues { it.value.openingBalance.toPlainString() })
-            .containsExactly("Bank", "100.00", "Cash", "5", "Trip", "20.00")
+            .containsExactly("Bank", "100.00", "Cash", "5", "Trip", "30.00")
         assertThat(CheckBalancesUseCase(wallets, transactions, runner)().getOrThrow()).isEmpty()
         // Nor currencies. Most wallets are in dollars; at what rate the euro was, nobody knows
         assertThat(currencies.getAllCurrencies().first().associate { it.code to it.exchangeRateToDefault.signum() })
             .containsExactly("USD", 1, "EUR", 0)
         assertThat(currencies.getDefaultCurrencySync()?.code).isEqualTo("USD")
         assertThat(restored.getValue("Trip").currencySymbol).isEqualTo("€")
+        // So nobody can say how many euros the ten dollars were. Ten they were not
+        val trip = transactions.getAllTransactions().first().single { it.type == TransactionType.TRANSFER }
+        assertThat(trip.originalCurrency).isEqualTo("USD")
+        assertThat(trip.destinationAmount).isEquivalentAccordingToCompareTo(BigDecimal.ZERO)
 
         // A wallet can be used without a rate
         val add = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
