@@ -87,8 +87,11 @@ class BalanceWidgetLoader @Inject constructor(
 }
 
 object BalanceWidgetViews {
-    /** Narrower than this, the amount would have no room left next to the button for a new expense. */
-    const val WIDTH_WITH_BUTTON = 140
+    /**
+     * In dp. In a narrower widget the button for a new expense would leave the amount so little
+     * room that it had to be written very small.
+     */
+    const val WIDTH_WITH_BUTTON = 180
 
     /** [hasRoomForButton]: whether the widget is wide enough for the button that adds an expense. */
     fun build(context: Context, state: BalanceWidgetState, hasRoomForButton: Boolean = true): RemoteViews {
