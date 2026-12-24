@@ -87,6 +87,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formBarHeight
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
+import com.youssefsolh.personalwallet.presentation.ui.common.stayWhileSaving
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
@@ -246,6 +247,7 @@ private fun EntryForm(
         problems.onTryToSave()
         actions.onSave()
     }
+    val leave = stayWhileSaving(state.isSaving || state.isSaved, onNavigateBack)
     val name = stringResource(if (state.isEditMode) R.string.edit_transaction_title else R.string.add_transaction_title)
     Scaffold(
         modifier = Modifier.semantics { paneTitle = name },
@@ -268,7 +270,7 @@ private fun EntryForm(
                     BackButton {
                         // If the form asks before it closes, the keyboard comes back after the answer
                         keyboard.stepAside()
-                        onNavigateBack()
+                        leave()
                     }
                 },
                 actions = {
