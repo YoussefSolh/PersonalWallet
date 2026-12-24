@@ -29,12 +29,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.util.CategoryGroup
+import com.youssefsolh.personalwallet.presentation.entry.rememberArrangement
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
@@ -104,23 +109,34 @@ fun CategoryListContent(
                 onRetry = onRetry
             )
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                // Room at the bottom so the last category is not hidden behind the button
-                contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
-            ) {
-                categorySection(R.string.categories_expense, state.expense, onEdit) { deletingId = it }
-                categorySection(R.string.categories_income, state.income, onEdit) { deletingId = it }
+            else -> {
+                val expense = rememberArrangement(state.expense).ownFirst
+                val income = rememberArrangement(state.income).ownFirst
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    // Room at the bottom so the last category is not hidden behind the button
+                    contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
+                ) {
+                    categorySection(R.string.categories_expense, expense, onEdit) { deletingId = it }
+                    categorySection(R.string.categories_income, income, onEdit) { deletingId = it }
+                }
             }
         }
     }
 
-    (state.expense + state.income).firstOrNull { it.id == deletingId }?.let { category ->
+    val categories = state.expense + state.income
+    categories.firstOrNull { it.id == deletingId }?.let { category ->
+        val message = stringResource(R.string.category_delete_message, category.displayName())
+        val children = categories.count { it.parentId == category.id }
         ConfirmDialog(
             title = stringResource(R.string.category_delete_title),
-            message = stringResource(R.string.category_delete_message, category.displayName()),
+            message = if (children == 0) {
+                message
+            } else {
+                message + "\n\n" + pluralStringResource(R.plurals.category_delete_children, children, children)
+            },
             confirmLabel = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = {
@@ -132,38 +148,50 @@ fun CategoryListContent(
     }
 }
 
-/** The user's own categories come first, because those are the ones that can be changed. */
+/** Every main category is followed by its subcategories. */
 private fun LazyListScope.categorySection(
     titleRes: Int,
-    categories: List<Category>,
+    groups: List<CategoryGroup>,
     onEdit: (String) -> Unit,
     onDelete: (String) -> Unit
 ) {
-    if (categories.isEmpty()) return
+    if (groups.isEmpty()) return
     item(key = "title_$titleRes") {
         SectionHeading(text = stringResource(titleRes), modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
     }
-    items(categories.sortedBy { it.isDefault }, key = { it.id }) { category ->
-        CategoryRow(category = category, onEdit = { onEdit(category.id) }, onDelete = { onDelete(category.id) })
+    groups.forEach { group ->
+        items(group.all, key = { it.id }) { category ->
+            CategoryRow(
+                category = category,
+                parentName = group.main.takeIf { it.id != category.id }?.displayName(),
+                onEdit = { onEdit(category.id) },
+                onDelete = { onDelete(category.id) }
+            )
+        }
     }
 }
 
+/** A subcategory, which has a [parentName], stands further in. */
 @Composable
-private fun CategoryRow(category: Category, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun CategoryRow(category: Category, parentName: String?, onEdit: () -> Unit, onDelete: () -> Unit) {
     val name = category.displayName()
+    // Standing further in says nothing to someone who can't see it
+    val spokenName = parentName?.let { stringResource(R.string.cd_category_below, name, it) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
+            .heightIn(min = 56.dp)
+            .padding(start = if (parentName != null) 24.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CategoryAvatar(icon = category.icon, colorHex = category.color, size = 40.dp)
+        CategoryAvatar(icon = category.icon, colorHex = category.color, size = if (parentName != null) 32.dp else 40.dp)
         Text(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 16.dp)
+                .semantics { if (spokenName != null) contentDescription = spokenName }
         )
         if (!category.isDefault) {
             IconButton(onClick = onEdit) {

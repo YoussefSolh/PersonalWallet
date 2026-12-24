@@ -39,6 +39,9 @@ class CategoryRepositoryImpl @Inject constructor(
         return categoryDao.getCategoryById(userId, id)?.toDomain()
     }
 
+    override suspend fun getCategoryEvenIfDeleted(id: String): Category? =
+        categoryDao.getCategoryEvenIfDeleted(currentUserProvider.getCurrentUserId(), id)?.toDomain()
+
     override suspend fun insertCategory(category: Category) {
         val userId = currentUserProvider.getCurrentUserId()
         categoryDao.insertCategory(category.toEntity(userId))
@@ -55,6 +58,10 @@ class CategoryRepositoryImpl @Inject constructor(
 
     override suspend fun deleteCategory(id: String) {
         categoryDao.deleteCategory(id, currentUserProvider.getCurrentUserId())
+    }
+
+    override suspend fun makeSubcategoriesMain(parentId: String) {
+        categoryDao.makeSubcategoriesMain(parentId, currentUserProvider.getCurrentUserId())
     }
 
     override suspend fun getDefaultCategories(): List<Category> {
