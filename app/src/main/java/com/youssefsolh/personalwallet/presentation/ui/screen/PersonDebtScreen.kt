@@ -253,7 +253,6 @@ private fun DebtSummary(row: PersonDebtRow) {
                     .fillMaxWidth()
                     .height(8.dp)
                     .clearAndSetSemantics { },
-                trackColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 drawStopIndicator = {}
             )
             Text(

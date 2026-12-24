@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -16,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -23,6 +27,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -37,14 +42,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.ui.HoldStartScreen
 
-/** Centered spinner for a screen or list that is still loading. */
+/** Centered spinner for a screen or list that is still loading. At the start of the app the start screen stays instead. */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
+    HoldStartScreen()
     val label = stringResource(R.string.state_loading)
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = label })
@@ -67,12 +76,7 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        StateIcon(icon)
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -103,12 +107,7 @@ fun ErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
-        Icon(
-            imageVector = Icons.Default.ErrorOutline,
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = MaterialTheme.colorScheme.error
-        )
+        StateIcon(Icons.Default.ErrorOutline, isError = true)
         Text(
             text = stringResource(R.string.state_error_title),
             style = MaterialTheme.typography.titleMedium,
@@ -124,6 +123,42 @@ fun ErrorState(
         if (onRetry != null) {
             Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
+    }
+}
+
+/** The symbol above the words of a screen that has only words to show: an empty, failed or locked one. */
+@Composable
+fun StateIcon(icon: ImageVector, isError: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .size(88.dp)
+            .background(if (isError) colors.errorContainer else colors.secondaryContainer, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(40.dp),
+            tint = if (isError) colors.onErrorContainer else colors.onSecondaryContainer
+        )
+    }
+}
+
+/**
+ * A name where there is no room to grow, such as that of a tab: one line, which gets smaller instead
+ * of breaking in the middle of a word. It follows the phone's text size, but only up to a third more.
+ */
+@Composable
+fun FixedPlaceLabel(text: String) {
+    val density = LocalDensity.current
+    val size = LocalTextStyle.current.fontSize
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        Text(
+            text = text,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = size * 0.6f, maxFontSize = size, stepSize = 0.5.sp)
+        )
     }
 }
 

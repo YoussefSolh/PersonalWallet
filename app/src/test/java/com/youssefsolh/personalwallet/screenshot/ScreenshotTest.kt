@@ -58,6 +58,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.WallpaperColorsRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
@@ -230,7 +231,12 @@ class ScreenshotTest {
     @Config(qualifiers = "+h1400dp")
     fun settings() = capture("settings") {
         TabScreen(TopLevelTab.SETTINGS) {
-            SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
+            SettingsContent(
+                state = SampleData.settings,
+                lockAvailable = true,
+                actions = SettingsActions(),
+                wallpaperColorsRow = { WallpaperColorsRow(enabled = false, onEnabledChange = {}) }
+            )
         }
     }
 

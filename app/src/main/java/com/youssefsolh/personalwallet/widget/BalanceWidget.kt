@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
@@ -118,7 +119,8 @@ object BalanceWidgetViews {
 @Singleton
 class BalanceWidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val loader: BalanceWidgetLoader
+    private val loader: BalanceWidgetLoader,
+    private val lookSettings: LookSettings
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -131,7 +133,8 @@ class BalanceWidgetUpdater @Inject constructor(
         val manager = AppWidgetManager.getInstance(context) ?: return
         val widget = ComponentName(context, BalanceWidgetProvider::class.java)
         if (manager.getAppWidgetIds(widget).isEmpty()) return
-        manager.updateAppWidget(widget, BalanceWidgetViews.build(context, loader.load()))
+        val views = BalanceWidgetViews.build(context, loader.load())
+        manager.updateAppWidget(widget, views.paint(fromWallpaper = lookSettings.wallpaperColors.first()))
     }
 
     fun updateInBackground(onDone: () -> Unit) {
