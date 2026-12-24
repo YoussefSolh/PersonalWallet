@@ -1,0 +1,12 @@
+testDebugUnitTest
+--continue
+--tests
+*AddDueTransactionsUseCaseTest
+--tests
+*RoomDataTest
+--tests
+*StartupViewModelTest
+--tests
+*ReminderNotifierTest
+--tests
+*TransactionBalanceUseCasesTest

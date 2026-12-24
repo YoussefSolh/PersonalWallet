@@ -101,7 +101,7 @@ class ReminderNotifier @Inject constructor(
 
     /** After "Add" in a notification did not work. */
     suspend fun showBillFailed(rule: RecurringTransaction) {
-        if (!isAllowed() || isLocked()) return
+        if (!isAllowed()) return
         post(billTag(rule.id), ReminderNotifications(context).billFailed(rule.id, loadNames().of(rule)))
     }
 

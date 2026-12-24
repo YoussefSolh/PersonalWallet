@@ -33,7 +33,7 @@ interface CurrencyDao {
 
     /** Wallets, budgets and debts with people that are in this currency. */
     @Query("""
-        SELECT (SELECT COUNT(*) FROM wallets WHERE currency = :code AND isDeleted = 0)
+        SELECT (SELECT COUNT(*) FROM wallets WHERE currency = :code)
             + (SELECT COUNT(*) FROM budgets WHERE currency = :code)
             + (SELECT COUNT(*) FROM person_debts WHERE currency = :code)
     """)
