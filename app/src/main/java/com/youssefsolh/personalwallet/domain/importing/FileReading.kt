@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import kotlinx.serialization.Serializable
 import java.util.Calendar
@@ -24,6 +25,8 @@ data class FileReading(
     val unclearAmount: String? = null,
     /** What the amounts are in where no column says it. */
     val currency: String = "USD",
+    /** Whether the file or the user says so. Otherwise it is only the currency most people here use. */
+    val isCurrencyKnown: Boolean = false,
     /** Whether an amount without a minus was spent. Only for files where nothing else tells it. */
     val plainIsExpense: Boolean = false,
     /** What the words in the type column mean where the app does not know them. */
@@ -46,11 +49,11 @@ class ReadingFinder(
     private val table: CsvTable,
     private val defaultCurrency: String,
     private val now: Long,
-    /** The currencies of the app, codes by symbols. */
-    currencySymbols: Map<String, String> = emptyMap(),
+    /** The currencies of the app. */
+    currencies: List<Currency> = emptyList(),
     private val locale: Locale = Locale.getDefault()
 ) {
-    private val marks = CurrencyMarks(defaultCurrency, currencySymbols)
+    private val marks = CurrencyMarks(defaultCurrency, currencies)
     private val thisYear = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.YEAR)
 
     fun find(): FileReading {
@@ -74,6 +77,7 @@ class ReadingFinder(
             dateOrder = if (sameDate) reading.dateOrder else settled.dateOrder,
             decimalSign = if (sameAmounts) reading.decimalSign else settled.decimalSign,
             currency = if (sameAmounts) reading.currency else settled.currency,
+            isCurrencyKnown = if (sameAmounts) reading.isCurrencyKnown || settled.isCurrencyKnown else settled.isCurrencyKnown,
             plainIsExpense = if (sameAmounts && sameType) reading.plainIsExpense else settled.plainIsExpense,
             typeWords = if (sameType) reading.typeWords else emptyMap()
         )
@@ -91,7 +95,8 @@ class ReadingFinder(
         val dates = columns[ImportField.DATE]?.let { DateReader.findOrder(texts(reading, it), now, locale) }
         val amountColumns = columns.filterKeys { it in FileReading.AMOUNTS }.values
         val amounts = amountColumns.asSequence().flatMap { texts(reading, it) }
-        val currency = currencyOf(reading, columns, amounts)
+        val stated = currencyOf(reading, columns, amounts)
+        val currency = stated ?: defaultCurrency
         val decimals = AmountReader.findDecimalSign(amounts, threeDecimals = CurrencyDecimals.of(currency) == 3)
         val hasMinus = amounts.any { WrittenAmount.parse(it)?.isNegative == true }
         return reading.copy(
@@ -101,6 +106,7 @@ class ReadingFinder(
             decimalSign = decimals.sign,
             unclearAmount = decimals.example.takeIf { !decimals.isSure },
             currency = currency,
+            isCurrencyKnown = stated != null || ImportField.CURRENCY in columns,
             plainIsExpense = reading.app == null && ImportField.TYPE !in columns && ImportField.AMOUNT in columns && !hasMinus
         )
     }
@@ -108,14 +114,14 @@ class ReadingFinder(
     private fun texts(reading: FileReading, column: Int): Sequence<String> =
         (reading.firstRow until table.size).asSequence().map { table.cells(it).getOrElse(column) { "" } }.filter { it.isNotEmpty() }
 
-    private fun currencyOf(reading: FileReading, columns: Map<ImportField, Int>, amounts: Sequence<String>): String {
+    /** The currency that the name of the column has, or that stands next to the amounts. */
+    private fun currencyOf(reading: FileReading, columns: Map<ImportField, Int>, amounts: Sequence<String>): String? {
         val names = reading.headerRow?.let { table.cells(it) }.orEmpty()
         val inName = columns.filterKeys { it in FileReading.AMOUNTS }.values.firstNotNullOfOrNull { column ->
             names.getOrNull(column)?.let { marks.inName(it) ?: marks.ofMark(it) }
         }
         return inName
             ?: amounts.take(SAMPLE).mapNotNull { WrittenAmount.parse(it)?.mark?.let(marks::ofMark) }.firstOrNull()
-            ?: defaultCurrency
     }
 
     /** Money Manager names the column with the amounts after the main currency, when it has no other one. */

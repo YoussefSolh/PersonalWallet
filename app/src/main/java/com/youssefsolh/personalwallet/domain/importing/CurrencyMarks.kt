@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import java.util.Locale
 
@@ -9,10 +10,10 @@ import java.util.Locale
  */
 internal class CurrencyMarks(
     private val preferred: String,
-    /** The currencies of the app by their symbols, which may be the user's own. */
-    symbols: Map<String, String> = emptyMap()
+    /** The currencies of the app, whose symbols may be the user's own. */
+    currencies: List<Currency> = emptyList()
 ) {
-    private val known = symbols.mapKeys { plain(it.key) }
+    private val known = currencies.associate { plain(it.symbol) to it.code }
 
     /** For a column of currencies, where three letters are a code even if it is none in use. */
     fun inColumn(text: String): String? = code(text)?.takeIf { it.length == 3 } ?: ofMark(text)

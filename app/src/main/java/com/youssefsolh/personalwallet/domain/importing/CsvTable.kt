@@ -27,6 +27,10 @@ class CsvTable private constructor(
     /** The line of the file on which the row starts, as an editor counts them. */
     fun line(row: Int): Int = lines[row]
 
+    /** The same table without what comes after the first [rows], for looking at a few of them. */
+    fun first(rows: Int): CsvTable =
+        if (rows >= size) this else CsvTable(scanner, starts.copyOf(rows), lines.copyOf(rows))
+
     companion object {
         private val SEPARATORS = charArrayOf(',', ';', '\t', '|')
         private const val ROWS_TO_COMPARE = 100

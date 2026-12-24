@@ -1,8 +1,11 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.TimeZone
 
 /**
@@ -15,15 +18,16 @@ class EntryReader(
     private val reading: FileReading,
     now: Long,
     zone: TimeZone = TimeZone.getDefault(),
-    /** The currencies of the app, codes by symbols. */
-    currencySymbols: Map<String, String> = emptyMap()
+    /** The currencies of the app. */
+    currencies: List<Currency> = emptyList()
 ) {
     private val app = reading.app
     private val columns = IntArray(ImportField.entries.size) { reading.columns[ImportField.entries[it]] ?: -1 }
     private val header = reading.headerRow?.let { table.cells(it) }
     private val dates = DateReader(reading.dateOrder, now, zone)
     private val amounts = AmountReader(reading.decimalSign)
-    private val marks = CurrencyMarks(reading.currency, currencySymbols)
+    private val marks = CurrencyMarks(reading.currency, currencies)
+    private val decimals = currencies.associateTo(HashMap()) { it.code to it.decimals }
     private val hasTwoColumns = ImportField.MONEY_IN in reading.columns || ImportField.MONEY_OUT in reading.columns
 
     /** Whether what went out has a minus although it has a column of its own. */
@@ -73,6 +77,7 @@ class EntryReader(
 
     /** [onStep] is told from time to time how much is done, from 0 to 1, and may throw to stop. */
     fun read(onStep: (Float) -> Unit = {}): FileContent {
+        if (table.size - reading.firstRow > ImportLimits.MAX_ROWS) throw ImportException(ImportFailure.TOO_MANY_ROWS)
         unreadable.clear()
         unreadableCount = 0
         balances.clear()
@@ -158,7 +163,7 @@ class EntryReader(
     private fun readBalance(cells: List<String>) {
         val balance = amounts.read(cells.getOrElse(1) { "" }) as? FileAmount.Number ?: return
         val currency = marks.inColumn(cells.getOrElse(2) { "" }) ?: reading.currency
-        balances[FileWallet(cells[0].name(), currency)] = balance.value
+        balances[FileWallet(cells[0].name(), currency)] = round(balance.value, currency)
     }
 
     private fun readRow(place: Int, cells: List<String>): Outcome {
@@ -179,7 +184,7 @@ class EntryReader(
             kind == RowKind.TRANSFER && transferAmount.isNotEmpty() -> amounts.read(transferAmount)
             else -> amounts.read(cells[ImportField.AMOUNT])
         }
-        val amount = if (written == null) {
+        val exact = if (written == null) {
             val income = amounts.read(cells[ImportField.MONEY_IN])
             val expense = amounts.read(cells[ImportField.MONEY_OUT])
             (problemOf(income) ?: problemOf(expense))?.let { return Failed(it) }
@@ -191,7 +196,6 @@ class EntryReader(
             if (written is FileAmount.Empty) return Failed(RowProblem.NO_AMOUNT)
             valueOf(written)
         }
-        if (amount.signum() == 0) return Failed(RowProblem.ZERO_AMOUNT)
 
         val currencyText = cells[ImportField.CURRENCY]
         val currency = if (currencyText.isEmpty()) {
@@ -199,6 +203,8 @@ class EntryReader(
         } else {
             marks.inColumn(currencyText) ?: return Failed(RowProblem.UNKNOWN_CURRENCY)
         }
+        val amount = round(exact, currency)
+        if (amount.signum() == 0) return Failed(RowProblem.ZERO_AMOUNT)
 
         return Row(place, table.line(place), kind, moment, amount, currency).apply {
             if (kind == null && typeWord.isNotEmpty()) unknownType = typeWord
@@ -210,13 +216,15 @@ class EntryReader(
             wallet = text(cells, ImportField.WALLET).name()
             category = categoryOf(text(cells, ImportField.CATEGORY), text(cells, ImportField.SUBCATEGORY))
             description = joined(text(cells, ImportField.DESCRIPTION), text(cells, ImportField.MORE_DESCRIPTION))
-            balance = (amounts.read(cells[ImportField.BALANCE]) as? FileAmount.Number)?.value
+            balance = (amounts.read(cells[ImportField.BALANCE]) as? FileAmount.Number)?.let { round(it.value, currency) }
             if (app != null) {
                 understand(this, cells)
             } else if (role == Role.TRANSFER || kind == null) {
                 otherWallet = cells[ImportField.OTHER_WALLET].name()
                 if (otherWallet.isNotEmpty()) role = Role.TRANSFER
             }
+            // The app names such an entry itself
+            if (role == Role.BALANCE && RowKinds.of(description) == RowKind.BALANCE) description = ""
         }
     }
 
@@ -227,6 +235,12 @@ class EntryReader(
     }
 
     private fun valueOf(amount: FileAmount): BigDecimal = (amount as? FileAmount.Number)?.value ?: BigDecimal.ZERO
+
+    /** Some programs write "12.299999999999999". Two decimals stay even where the currency usually has none. */
+    private fun round(amount: BigDecimal, currency: String): BigDecimal {
+        val places = maxOf(decimals.getOrPut(currency) { CurrencyDecimals.of(currency) }, CurrencyDecimals.DEFAULT)
+        return if (amount.scale() in 0..places) amount else amount.setScale(amount.scale().coerceIn(0, places), RoundingMode.HALF_UP)
+    }
 
     /** In its own exports this app puts an apostrophe in front of text that a spreadsheet would calculate with. */
     private fun text(cells: List<String>, field: ImportField): String =
@@ -324,8 +338,9 @@ class EntryReader(
     private fun completeTransfer(row: Row, otherWallet: String, cells: List<String>) {
         row.isWhole = true
         row.otherWallet = otherWallet.name()
-        row.receivedAmount = (amounts.read(cells[ImportField.OTHER_AMOUNT]) as? FileAmount.Number)?.value?.abs()?.takeIf { it.signum() > 0 }
         row.receivedCurrency = marks.inColumn(cells[ImportField.OTHER_CURRENCY])
+        row.receivedAmount = (amounts.read(cells[ImportField.OTHER_AMOUNT]) as? FileAmount.Number)
+            ?.let { round(it.value.abs(), row.receivedCurrency ?: row.currency) }?.takeIf { it.signum() > 0 }
     }
 
     /**

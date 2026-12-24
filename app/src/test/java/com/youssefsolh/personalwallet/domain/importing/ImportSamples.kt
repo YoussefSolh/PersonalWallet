@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -12,6 +14,15 @@ object ImportSamples {
 
     /** 31 December 2026, 12:00 UTC. */
     const val NOW = 1_798_718_400_000L
+
+    /** The names of the built-in categories, read from the texts of the app. Unit tests run in the folder of the module. */
+    val builtInNames: Map<String, Set<String>> by lazy {
+        val texts = File("src/main/res").listFiles { file -> File(file, "strings.xml").exists() }.orEmpty().map { folder ->
+            Regex("<string name=\"category_(\\w+)\">(.*?)</string>").findAll(File(folder, "strings.xml").readText())
+                .associate { it.groupValues[1] to it.groupValues[2].replace("&amp;", "&").replace("\\'", "'") }
+        }
+        DefaultCategories.getDefaultCategories().associate { category -> category.id to texts.mapNotNull { it[category.id] }.toSet() }
+    }
 
     fun bytes(name: String): ByteArray =
         requireNotNull(javaClass.getResourceAsStream("/import/$name")) { "No sample $name" }.use { it.readBytes() }

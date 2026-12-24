@@ -1,0 +1,335 @@
+package com.youssefsolh.personalwallet.domain.importing
+
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Works out what importing [content] would do to the wallets and categories in [surroundings].
+ * The user's choices come on top of what the planner suggests, and can change as often as they like.
+ */
+class ImportPlanner(
+    private val content: FileContent,
+    private val reading: FileReading,
+    private val surroundings: ImportSurroundings,
+    builtInNames: Map<String, Set<String>>,
+    /** For naming the wallet of a file that holds only one and does not say which. */
+    fileName: String,
+    now: Long,
+    zone: TimeZone = TimeZone.getDefault(),
+    private val locale: Locale = Locale.getDefault()
+) {
+    private val matcher = CategoryMatcher(surroundings.categories, builtInNames)
+    private val known = KnownEntries(surroundings.saved, zone)
+    private val today = localDay(now, zone)
+    private val isFuture = BooleanArray(content.entries.size) { localDay(content.entries[it].time, zone) > today }
+    private val currencies = surroundings.currencies.associateBy { it.code }
+
+    /** Savings goals are filled by transfers only, so nothing is imported into them. */
+    private val walletsById = surroundings.wallets.filter { it.kind == WalletKind.NORMAL }.associateBy { it.id }
+    private val accountName = NameFromFile.of(fileName)
+
+    /** The wallets of the file with the number of their entries, in the order they turn up. */
+    private val fileWallets: Map<FileWallet, Int> = LinkedHashMap<FileWallet, Int>().apply {
+        for (entry in content.entries) {
+            put(entry.wallet, (get(entry.wallet) ?: 0) + 1)
+            entry.toWallet?.let { put(it, (get(it) ?: 0) + 1) }
+        }
+    }
+    private val byName: Map<String, List<FileWallet>> = fileWallets.keys.groupBy { it.name }
+
+    init {
+        // With this many, the column holds something else, and there is no point in looking any further
+        if (fileWallets.size > ImportLimits.MAX_NEW_WALLETS + walletsById.size) throw ImportException(ImportFailure.TOO_MANY_WALLETS)
+    }
+
+    private val candidates: Map<FileWallet, List<Wallet>> = fileWallets.keys.associateWith { file ->
+        // Where the file does not say what the amounts are in, they are in whatever the wallet is in
+        walletsById.values.filter { !reading.isCurrencyKnown || it.currency == file.currency }
+    }
+    private val walletSuggestions: Map<FileWallet, WalletChoice?> = fileWallets.keys.associateWith(::suggestWallet)
+    private val categorySuggestions = HashMap<CategoryUse, CategoryChoice>()
+
+    /** For telling what a category is mostly used for. */
+    private val useCounts: Map<CategoryUse, Int> = HashMap<CategoryUse, Int>().apply {
+        for (entry in content.entries) useOf(entry)?.let { put(it, (get(it) ?: 0) + 1) }
+    }
+
+    init {
+        val isTooMany = useCounts.size > 2 * (ImportLimits.MAX_NEW_CATEGORIES + matcher.categories.size) ||
+            useCounts.keys.count { it.category != null && suggestCategory(it) == CategoryChoice.Create } > ImportLimits.MAX_NEW_CATEGORIES
+        if (isTooMany) throw ImportException(ImportFailure.TOO_MANY_CATEGORIES)
+    }
+
+    fun plan(choices: ImportChoices): ImportPlan {
+        val walletChoices = HashMap<FileWallet, WalletChoice?>()
+        for (file in fileWallets.keys) {
+            val chosen = choices.wallets[file]
+            // What was chosen before the file was read in another way may not be there any more
+            val isPossible = chosen !is WalletChoice.Existing || candidates.getValue(file).any { it.id == chosen.walletId }
+            walletChoices[file] = if (chosen != null && isPossible) chosen else walletSuggestions[file]
+        }
+
+        val search = known.Search()
+        val entries = ArrayList<FileEntry>(content.entries.size)
+        val duplicates = ArrayList<FileEntry>()
+        val future = ArrayList<FileEntry>()
+        var leftOut = 0
+        val counts = LinkedHashMap<CategoryUse, Int>()
+        val past = HashMap<FileWallet, BigDecimal>()
+        val total = HashMap<FileWallet, BigDecimal>()
+
+        content.entries.forEachIndexed { index, original ->
+            val entry = settle(original, walletChoices)
+            if (entry == null) {
+                leftOut++
+                return@forEachIndexed
+            }
+            if (isFuture[index]) {
+                future.add(entry)
+                if (!choices.withFuture) return@forEachIndexed
+            }
+            if (search.has(entry, changesOfExisting(entry, walletChoices))) {
+                duplicates.add(entry)
+                if (!choices.withDuplicates) return@forEachIndexed
+            }
+            val use = useOf(entry)
+            if (use != null) {
+                counts[use] = (counts[use] ?: 0) + 1
+                if (choiceFor(use, choices) == CategoryChoice.LeaveOut) {
+                    leftOut++
+                    return@forEachIndexed
+                }
+            }
+            entries.add(entry)
+            entry.forEachChange { wallet, change ->
+                total[wallet] = (total[wallet] ?: BigDecimal.ZERO) + change
+                if (!isFuture[index]) past[wallet] = (past[wallet] ?: BigDecimal.ZERO) + change
+            }
+        }
+
+        val wallets = planWallets(walletChoices, past, total)
+        return ImportPlan(
+            wallets = wallets,
+            categories = planCategories(counts, choices),
+            newCurrencies = wallets.filter { it.isNew }.map { it.file.currency }.distinct().filter { it !in currencies }.map(::newCurrency),
+            entries = entries,
+            duplicates = duplicates,
+            future = future,
+            leftOutCount = leftOut
+        )
+    }
+
+    // Wallets
+
+    private fun suggestWallet(file: FileWallet): WalletChoice? {
+        val name = file.name.ifEmpty { if (reading.app == SourceApp.MY_EXPENSES) accountName else "" }
+        val possible = candidates.getValue(file)
+        if (name.isEmpty()) {
+            // Only the user can tell which of their wallets a nameless file is about
+            return if (possible.isEmpty()) WalletChoice.Create(accountName, content.balances[file]) else null
+        }
+        val folded = name.fold()
+        possible.firstOrNull { it.name == name }?.let { return WalletChoice.Existing(it.id) }
+        possible.firstOrNull { it.name.fold() == folded && folded.isNotEmpty() }?.let { return WalletChoice.Existing(it.id) }
+        // One name with two currencies becomes two wallets. The one with more entries keeps the name
+        val isMain = byName.getValue(file.name).maxBy { fileWallets.getValue(it) } == file
+        return WalletChoice.Create(if (isMain) name else "$name (${file.currency})", content.balances[file])
+    }
+
+    /** The entry as it is after the wallets have been chosen, or null when nothing of it is left. */
+    private fun settle(entry: FileEntry, choices: Map<FileWallet, WalletChoice?>): FileEntry? {
+        val isOut = choices[entry.wallet] == WalletChoice.LeaveOut
+        val to = entry.toWallet ?: return entry.takeUnless { isOut }
+        val isToOut = choices[to] == WalletChoice.LeaveOut
+        val target = (choices[entry.wallet] as? WalletChoice.Existing)?.walletId
+        if ((isOut && isToOut) || (target != null && target == (choices[to] as? WalletChoice.Existing)?.walletId)) return null
+        if (isOut) {
+            // Money still arrived in the other wallet
+            return entry.copy(
+                kind = EntryKind.BALANCE_UP, amount = entry.receivedAmount ?: entry.amount, wallet = to, toWallet = null, receivedAmount = null
+            )
+        }
+        fun without() = entry.copy(kind = EntryKind.BALANCE_DOWN, toWallet = null, receivedAmount = null)
+        if (isToOut) return without()
+
+        val from = currencyOf(entry.wallet, choices)
+        val into = currencyOf(to, choices)
+        if (from == into || entry.receivedAmount != null) return entry
+        // The file does not say what arrived, and the wallets the user chose have different currencies
+        val received = convert(entry.amount, from, into) ?: return without()
+        return entry.copy(receivedAmount = received)
+    }
+
+    private fun currencyOf(file: FileWallet, choices: Map<FileWallet, WalletChoice?>): String =
+        (choices[file] as? WalletChoice.Existing)?.let { walletsById[it.walletId]?.currency } ?: file.currency
+
+    private fun convert(amount: BigDecimal, from: String, into: String): BigDecimal? {
+        fun rate(code: String) = currencies[code]?.let { if (it.isDefault) BigDecimal.ONE else it.exchangeRateToDefault }?.takeIf { it.signum() > 0 }
+        val source = rate(from) ?: return null
+        val target = rate(into) ?: return null
+        val decimals = maxOf(currencies.getValue(into).decimals, CurrencyDecimals.DEFAULT)
+        return (amount * target).divide(source, decimals, RoundingMode.HALF_UP).takeIf { it.signum() > 0 }
+    }
+
+    private fun changesOfExisting(entry: FileEntry, choices: Map<FileWallet, WalletChoice?>): List<Pair<String, BigDecimal>> {
+        if (walletsById.isEmpty()) return emptyList()
+        val changes = ArrayList<Pair<String, BigDecimal>>(2)
+        entry.forEachChange { wallet, change -> (choices[wallet] as? WalletChoice.Existing)?.let { changes.add(it.walletId to change) } }
+        return changes
+    }
+
+    private fun planWallets(
+        choices: Map<FileWallet, WalletChoice?>,
+        past: Map<FileWallet, BigDecimal>,
+        total: Map<FileWallet, BigDecimal>
+    ): List<WalletPlan> {
+        val settled = choices.mapValues { (file, choice) ->
+            if (choice is WalletChoice.Existing && choice.keepsBalance == null) choice.copy(keepsBalance = keepsBalance(file, choice, total)) else choice
+        }
+        fun changeOf(file: FileWallet) = total[file] ?: BigDecimal.ZERO
+        fun changeUntilTodayOf(file: FileWallet) = past[file] ?: BigDecimal.ZERO
+        // Several wallets of the file may go into one
+        val changes = HashMap<String, BigDecimal>()
+        for ((file, choice) in settled) {
+            if (choice !is WalletChoice.Existing) continue
+            val change = if (choice.keepsBalance == true) changeOf(file) - changeUntilTodayOf(file) else changeOf(file)
+            changes[choice.walletId] = (changes[choice.walletId] ?: BigDecimal.ZERO) + change
+        }
+        return fileWallets.map { (file, count) ->
+            val choice = settled[file]
+            val wallet = (choice as? WalletChoice.Existing)?.let { walletsById[it.walletId] }
+            WalletPlan(
+                file = file,
+                choice = choice,
+                count = count,
+                wallet = wallet,
+                candidates = candidates.getValue(file),
+                change = changeOf(file),
+                changeUntilToday = changeUntilTodayOf(file),
+                balance = when {
+                    wallet != null -> wallet.balance + changes.getValue(wallet.id)
+                    choice is WalletChoice.Create -> openingOf(choice, changeUntilTodayOf(file)) + changeOf(file)
+                    else -> null
+                }
+            )
+        }
+    }
+
+    /** The balance stays as it is, unless the file says that the entries lead on from there. */
+    private fun keepsBalance(file: FileWallet, choice: WalletChoice.Existing, total: Map<FileWallet, BigDecimal>): Boolean {
+        val stated = content.balances[file] ?: return true
+        val balance = walletsById.getValue(choice.walletId).balance
+        val change = total[file] ?: BigDecimal.ZERO
+        return change.signum() == 0 || (balance + change).compareTo(stated) != 0
+    }
+
+    // Categories
+
+    private fun useOf(entry: FileEntry): CategoryUse? = when (entry.kind) {
+        EntryKind.INCOME -> CategoryUse(entry.category, isIncome = true)
+        EntryKind.EXPENSE -> CategoryUse(entry.category, isIncome = false)
+        else -> null
+    }
+
+    private fun typeOf(use: CategoryUse) = if (use.isIncome) TransactionType.INCOME else TransactionType.EXPENSE
+
+    private fun suggestCategory(use: CategoryUse): CategoryChoice = categorySuggestions.getOrPut(use) {
+        val category = use.category ?: return@getOrPut CategoryChoice.Existing(if (use.isIncome) OTHER_INCOME else OTHER_EXPENSE)
+        matcher.find(category, typeOf(use))?.let { return@getOrPut CategoryChoice.Existing(it.id) }
+        if (matcher.saysNothing(category)) {
+            val parent = suggestCategory(CategoryUse(FileCategory(category.parent!!), use.isIncome))
+            if (parent is CategoryChoice.Existing) return@getOrPut parent
+        }
+        // Money back for groceries is no income from groceries
+        val opposite = useCounts[use.copy(isIncome = !use.isIncome)] ?: 0
+        if (opposite > (useCounts[use] ?: 0)) existing(if (use.isIncome) REFUND else OTHER_EXPENSE)?.let { return@getOrPut it }
+        CategoryChoice.Create
+    }
+
+    private fun existing(id: String): CategoryChoice? = if (id in matcher.categories) CategoryChoice.Existing(id) else null
+
+    private fun choiceFor(use: CategoryUse, choices: ImportChoices): CategoryChoice {
+        val chosen = choices.categories[use]
+        val isPossible = chosen !is CategoryChoice.Existing || matcher.categories[chosen.categoryId]?.type == typeOf(use)
+        return if (chosen != null && isPossible) chosen else suggestCategory(use)
+    }
+
+    private fun planCategories(counts: Map<CategoryUse, Int>, choices: ImportChoices): List<CategoryPlan> {
+        fun planOf(use: CategoryUse): CategoryPlan {
+            val choice = choiceFor(use, choices)
+            return CategoryPlan(use, choice, counts[use] ?: 0, (choice as? CategoryChoice.Existing)?.let { matcher.categories[it.categoryId] })
+        }
+        // A new category goes below the one it had above it, which may have no entries of its own
+        val plans = counts.keys.associateWithTo(LinkedHashMap(), ::planOf)
+        for (plan in plans.values.toList()) {
+            val parent = plan.use.parent ?: continue
+            if (plan.isNew && parent !in plans) plans[parent] = planOf(parent)
+        }
+        val children = plans.values.filter { it.use.parent in plans }.groupBy { it.use.parent }
+        fun weight(plan: CategoryPlan) = plan.count + children[plan.use].orEmpty().sumOf { it.count }
+        return plans.values.filter { it.use.parent !in plans }
+            .sortedWith(compareBy<CategoryPlan> { it.use.isIncome }.thenByDescending(::weight).thenBy { it.use.category == null })
+            .flatMap { plan -> listOf(plan) + children[plan.use].orEmpty().sortedByDescending { it.count } }
+    }
+
+    // Currencies
+
+    private fun newCurrency(code: String): Currency {
+        val known = CurrencyCatalog.find(code, locale)
+        return Currency(
+            code = code,
+            name = known?.name ?: code,
+            symbol = known?.symbol ?: code,
+            // Nobody has entered one yet
+            exchangeRateToDefault = BigDecimal.ZERO,
+            decimals = known?.decimals ?: CurrencyDecimals.of(code)
+        )
+    }
+
+    companion object {
+        /** What a new wallet starts with. Entries still to come are not in the balance of today. */
+        fun openingOf(wallet: WalletChoice.Create, changeUntilToday: BigDecimal): BigDecimal =
+            if (wallet.balanceToday == null) BigDecimal.ZERO else wallet.balanceToday - changeUntilToday
+
+        const val OTHER_INCOME = "income_other"
+        const val OTHER_EXPENSE = "expense_other"
+        const val REFUND = "income_refund"
+    }
+}
+
+/** The use of the category above, or null when it stands on its own. */
+internal val CategoryUse.parent: CategoryUse?
+    get() = category?.parent?.let { CategoryUse(FileCategory(it), isIncome) }
+
+/** What the entry changes in the wallets of the file. */
+internal inline fun FileEntry.forEachChange(action: (wallet: FileWallet, change: BigDecimal) -> Unit) {
+    when (kind) {
+        EntryKind.INCOME, EntryKind.BALANCE_UP -> action(wallet, amount)
+        EntryKind.EXPENSE, EntryKind.BALANCE_DOWN -> action(wallet, amount.negate())
+        EntryKind.TRANSFER -> {
+            action(wallet, amount.negate())
+            action(toWallet!!, receivedAmount ?: amount)
+        }
+    }
+}
+
+/** The name of the account that a file is named after: "Savings-20260315-103000.csv" is "Savings". */
+internal object NameFromFile {
+    private val EXTENSION = Regex("\\.[A-Za-z]{2,5}$")
+    private val DATE_AND_TIME = Regex("[ _-]*\\d{8}([ _-]?\\d{4,6})?$")
+    private val COPY = Regex(" ?\\(\\d+\\)$")
+
+    fun of(fileName: String): String {
+        val bare = fileName.replace(EXTENSION, "").replace(COPY, "").trim()
+        return bare.replace(DATE_AND_TIME, "").replace('_', ' ').trim().ifEmpty { bare }.take(ImportLimits.NAME_LENGTH)
+    }
+}

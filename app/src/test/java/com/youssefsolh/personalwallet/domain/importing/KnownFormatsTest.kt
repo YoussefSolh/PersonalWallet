@@ -23,7 +23,7 @@ class KnownFormatsTest {
             "2026-02-28 EXPENSE 12.40 EUR Cash | Food & Beverage | Bread and milk",
             "2026-02-27 INCOME 2400 EUR Bank | Salary",
             "2026-02-25 TRANSFER 150 EUR Bank -> Cash",
-            "2026-02-24 BALANCE_DOWN 3.10 EUR Cash | Adjust Balance",
+            "2026-02-24 BALANCE_DOWN 3.10 EUR Cash",
             "2026-02-03 EXPENSE 2.75 EUR Cash | Transportation | Night bus"
         ).inOrder()
         assertThat(content.unreadableCount).isEqualTo(0)
@@ -37,7 +37,7 @@ class KnownFormatsTest {
             "2026-09-09 TRANSFER 300.00 SAR City Bank -> Pocket",
             "2026-09-01 TRANSFER 15 SAR City Bank -> Pocket",
             "2026-08-25 BALANCE_UP 50 SAR Pocket",
-            "2026-06-18 BALANCE_DOWN 40 SAR Pocket | Adjust Balance",
+            "2026-06-18 BALANCE_DOWN 40 SAR Pocket",
             "2026-06-15 INCOME 5000 SAR City Bank | Salary | June salary"
         ).inOrder()
     }
@@ -154,7 +154,7 @@ class KnownFormatsTest {
             "2026-01-15 13:45 EXPENSE 12.5 USD Bank | Food > Groceries | Groceries – Weekly",
             "2026-01-31 09:00 INCOME 2000.0 USD Bank | Income | Paycheck",
             "2026-02-01 10:14 TRANSFER 60.0 USD Bank -> Cash",
-            "2026-02-03 10:00 BALANCE_UP 1.3 USD Cash | Updated Total Balance"
+            "2026-02-03 10:00 BALANCE_UP 1.3 USD Cash"
         ).inOrder()
     }
 
@@ -166,7 +166,7 @@ class KnownFormatsTest {
             "2026-03-01 10:00 EXPENSE 1012.50 USD Cash | Food | Lunch, \"big\" – with friends",
             "2026-03-02 23:30 INCOME 0.02 EUR Bank | Car",
             "2026-03-03 10:00 TRANSFER 100.00 USD Cash -> Bank 92.40 EUR",
-            "2026-03-04 10:00 BALANCE_DOWN 3.00 USD Cash | Adjust balance"
+            "2026-03-04 10:00 BALANCE_DOWN 3.00 USD Cash"
         ).inOrder()
         assertThat(problems(content)).containsExactly(6 to RowProblem.PLANNED)
     }

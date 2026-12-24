@@ -47,7 +47,8 @@ internal object RowKinds {
         add(
             RowKind.BALANCE,
             // The category of such entries in this app and in others, and Bluecoins' type for the balance an account starts with
-            "balance adjustment, balance correction, adjust balance, modified bal, initial balance, opening balance, starting balance, new account",
+            "balance adjustment, balance correction, adjust balance, updated total balance, modified bal, initial balance, opening balance, " +
+                "starting balance, new account",
             "余额调整, 余额修正, 调整余额", "बैलेंस में सुधार, शेष समायोजन, संतुलन सुधार", "ajuste de saldo, corrección de saldo",
             "تعديل الرصيد, تسوية الرصيد, تصحيح الرصيد", "ajustement du solde, correction de l'équilibre", "ব্যালেন্স সমন্বয়, ভারসাম্য সংশোধন",
             "ajuste de saldo, correção de saldo", "корректировка баланса, коррекция баланса", "penyesuaian saldo, koreksi keseimbangan"

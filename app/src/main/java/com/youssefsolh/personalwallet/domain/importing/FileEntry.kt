@@ -1,14 +1,17 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 
 /**
  * A wallet as the file names it. A wallet of this app has one currency, so a name that comes with
  * two currencies stands for two wallets. The name is empty where the file has none.
  */
+@Serializable
 data class FileWallet(val name: String, val currency: String)
 
 /** A category as the file names it, with the category above it where the file has two levels. */
+@Serializable
 data class FileCategory(val name: String, val parent: String? = null)
 
 enum class EntryKind {
