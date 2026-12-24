@@ -67,7 +67,7 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         /** The same as [com.youssefsolh.personalwallet.domain.model.isTransferFee]. */
         const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
         const val AMOUNT_COLUMNS =
-            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount"
+            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, timestamp, isChecked"
     }
 }
 
@@ -80,5 +80,7 @@ data class TransactionAmountRow(
     @ColumnInfo(name = "original_currency")
     val originalCurrency: String,
     @ColumnInfo(name = "destination_amount")
-    val destinationAmount: String?
+    val destinationAmount: String?,
+    val timestamp: Long,
+    val isChecked: Boolean
 )

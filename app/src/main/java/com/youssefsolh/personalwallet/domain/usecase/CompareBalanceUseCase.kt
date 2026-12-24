@@ -67,10 +67,13 @@ class CompareBalanceUseCase @Inject constructor(
     /** Follows every change. Null when the wallet does not exist. */
     suspend fun observe(walletId: String, now: Long): Flow<TickedBalance?> = combine(
         walletRepository.getAllWallets(),
-        sumTransactions(TransactionFilter(walletId = walletId, isChecked = true)),
-        sumTransactions(openUntilToday(walletId, now))
-    ) { wallets, ticked, open ->
+        // All in one reading: with a query for each sum, a tick would count in one of them before the other
+        transactionRepository.amounts(TransactionFilter(walletId = walletId))
+    ) { wallets, amounts ->
         wallets.firstOrNull { it.id == walletId }?.let { wallet ->
+            val (found, others) = amounts.partition { it.isChecked }
+            val ticked = sumTransactions.addUp(found, wallet)
+            val open = sumTransactions.addUp(others.filter { it.timestamp <= endOfToday(now) }, wallet)
             val amount = wallet.openingBalance + ticked.moneyIn - ticked.moneyOut
             TickedBalance(
                 wallet = wallet,
@@ -83,8 +86,7 @@ class CompareBalanceUseCase @Inject constructor(
     }
 
     /** The bank can't have anything that is dated after today. */
-    private fun openUntilToday(walletId: String, now: Long) =
-        TransactionFilter(walletId = walletId, isChecked = false, end = LocalDays.end(LocalDays.number(now)))
+    private fun endOfToday(now: Long): Long = LocalDays.end(LocalDays.number(now))
 
     suspend fun tick(transactionId: String, isFound: Boolean): Result<Unit> =
         resultOf { transactionRepository.setChecked(listOf(transactionId), isFound) }
@@ -92,7 +94,8 @@ class CompareBalanceUseCase @Inject constructor(
     /** Ticks everything up to today, and returns what was not ticked before, for [untick]. */
     suspend fun tickAll(walletId: String, now: Long): Result<List<String>> = resultOf {
         transactionRunner.runInTransaction {
-            val open = transactionRepository.search(openUntilToday(walletId, now)).first().map { it.id }
+            val untilToday = TransactionFilter(walletId = walletId, isChecked = false, end = endOfToday(now))
+            val open = transactionRepository.search(untilToday).first().map { it.id }
             transactionRepository.setChecked(open, isChecked = true)
             open
         }

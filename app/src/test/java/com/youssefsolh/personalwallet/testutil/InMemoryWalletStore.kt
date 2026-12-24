@@ -111,7 +111,9 @@ class InMemoryWalletStore {
         override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> =
             flowOf(
                 active().filter(filter::matches).map {
-                    TransactionAmount(it.type, it.amount, it.fromWalletId, it.toWalletId, it.originalCurrency, it.destinationAmount)
+                    TransactionAmount(
+                        it.type, it.amount, it.fromWalletId, it.toWalletId, it.originalCurrency, it.destinationAmount, it.timestamp, it.isChecked
+                    )
                 }
             )
         override suspend fun hasTransactions(walletId: String): Boolean =

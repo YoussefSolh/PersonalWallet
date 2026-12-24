@@ -37,7 +37,8 @@ class SumTransactionsUseCase @Inject constructor(
         if (ownWallet != null) addUp(amounts, ownWallet) else addUp(amounts, wallets, currencies)
     }
 
-    private fun addUp(amounts: List<TransactionAmount>, wallet: Wallet): TransactionSums {
+    /** What [amounts] that have been read already come to in one [wallet]. */
+    fun addUp(amounts: List<TransactionAmount>, wallet: Wallet): TransactionSums {
         val (incoming, outgoing) = amounts.partition { it.toWalletId == wallet.id }
         return TransactionSums(
             count = amounts.size,

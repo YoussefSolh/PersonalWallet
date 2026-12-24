@@ -49,7 +49,10 @@ data class TransactionAmount(
     /** The currency of the wallet the money left, or came into when it is income. */
     val currency: String,
     /** For a transfer: what arrived. */
-    val destinationAmount: BigDecimal?
+    val destinationAmount: BigDecimal?,
+    val timestamp: Long,
+    /** The user has found it at the bank. */
+    val isChecked: Boolean
 )
 
 /** What a number of transactions add up to. */

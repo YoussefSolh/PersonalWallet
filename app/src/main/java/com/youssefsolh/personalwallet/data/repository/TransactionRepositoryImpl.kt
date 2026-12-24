@@ -125,7 +125,9 @@ class TransactionRepositoryImpl @Inject constructor(
         fromWalletId = fromWalletId,
         toWalletId = toWalletId,
         currency = originalCurrency,
-        destinationAmount = destinationAmount?.let { BigDecimal(it) }
+        destinationAmount = destinationAmount?.let { BigDecimal(it) },
+        timestamp = timestamp,
+        isChecked = isChecked
     )
 
     private companion object {
