@@ -1,0 +1,12 @@
+testDebugUnitTest
+--continue
+--tests
+*PasswordKeyTest
+--tests
+*DatabaseKeyFileTest
+--tests
+*DatabaseOpenerTest
+--tests
+*DatabaseRecoveryTest
+--tests
+*StartupViewModelTest
