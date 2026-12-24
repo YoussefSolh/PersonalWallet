@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whether they are counted in lakhs, a hundred thousand each, and in crores, a hundred lakhs each -->
+    <bool name="chart_counts_in_lakhs">true</bool>
+</resources>

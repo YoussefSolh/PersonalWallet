@@ -193,7 +193,7 @@
     <string name="wallet_no_results_message">جرّب بحثًا آخر أو غيّر التصفية.</string>
     <string name="wallet_clear_filters">مسح البحث والتصفية</string>
     <string name="wallet_delete_title">حذف المحفظة؟</string>
-    <string name="wallet_delete_message">ستُحذف «%1$s» مع دخلها ومصاريفها. أما التحويلات من المحافظ الأخرى وإليها فتبقى حتى تظل أرصدتها صحيحة.</string>
+    <string name="wallet_delete_message">ستُحذف «%1$s» نهائيًا مع دخلها ومصاريفها. أما التحويلات من المحافظ الأخرى وإليها فتبقى حتى تظل أرصدتها صحيحة.</string>
     <string name="wallet_delete_failed">تعذّر حذف المحفظة.</string>
     <string name="wallet_deleted_name">محفظة محذوفة</string>
     <string name="wallet_filter_title">تصفية المعاملات</string>
