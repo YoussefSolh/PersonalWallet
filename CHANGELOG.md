@@ -13,7 +13,8 @@ What each version means for the people who use the app. The form follows
   that day and what your budgets still have. A tap explains it line by line, and pay day can be a day
   of the month, every week or two, or the day a recurring income comes.
 - A tab for all transactions. Search and filters also find categories and wallets, and show what the
-  transactions found add up to.
+  transactions found add up to. You can search without accents ("cafe" finds "Café"), and spell
+  Arabic words either way.
 - A transaction can be repeated.
 - In reports a category opens up into its subcategories, and each number leads to its transactions.
 - A wallet can be left out of the total. Wallets without an exchange rate are named under it.

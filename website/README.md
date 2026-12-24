@@ -9,7 +9,7 @@ policy says. The page with the pictures weighs about 220 kB, the others less tha
 
 | | |
 |---|---|
-| `site.json` | the name of the app, its maker and all addresses. They are nowhere else |
+| `site.json` | the name of the app, its maker and all addresses on the pages. The app itself takes them from [gradle.properties](../docs/RELEASING.md#once-the-addresses-in-the-app) |
 | `build.py` | fills them in, checks everything and writes the results. Needs Python 3.10 or later, nothing else |
 | `pages/en`, `pages/ar` | the texts of the pages |
 | `layout.html`, `style.css` | what all pages share |

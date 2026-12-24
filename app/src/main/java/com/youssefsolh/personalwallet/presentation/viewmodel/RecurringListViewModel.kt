@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -38,7 +39,8 @@ class RecurringListViewModel @Inject constructor(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val answerBill: AnswerBillUseCase,
     private val reminderNotifier: ReminderNotifier,
-    private val reminderPlanner: ReminderPlanner
+    private val reminderPlanner: ReminderPlanner,
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RecurringListUiState())
@@ -48,7 +50,6 @@ class RecurringListViewModel @Inject constructor(
     internal var now: () -> Long = System::currentTimeMillis
 
     private var watchJob: Job? = null
-    private var isReminderPutOff = false
 
     init {
         watch()
@@ -126,11 +127,12 @@ class RecurringListViewModel @Inject constructor(
 
     /**
      * For "Later" in a notification while app lock is on: the app is unlocked now, so the reminders
-     * of everything that is due can be put off. Only once for each time the screen is opened.
+     * of everything that is due can be put off. Only once for each time it was asked for, also when
+     * Android closes the app and the screen comes back days later.
      */
     fun putOffReminders() {
-        if (isReminderPutOff) return
-        isReminderPutOff = true
+        if (savedState.get<Boolean>(PUT_OFF) == true) return
+        savedState[PUT_OFF] = true
         viewModelScope.launch {
             val moment = now()
             try {
@@ -152,6 +154,7 @@ class RecurringListViewModel @Inject constructor(
 
     private companion object {
         const val TAG = "RecurringListViewModel"
+        const val PUT_OFF = "put_off"
     }
 }
 

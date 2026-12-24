@@ -480,9 +480,9 @@ class EntryReader(
                         else -> if (row.isIn) EntryKind.BALANCE_UP else EntryKind.BALANCE_DOWN
                     },
                     amount = if (isTransfer) sent else row.amount.abs(),
-                    wallet = if (turnsAround) other!! else wallet,
+                    wallet = if (turnsAround) other else wallet,
                     toWallet = if (!isTransfer) null else if (turnsAround) wallet else other,
-                    receivedAmount = arrived?.takeIf { isTransfer && (other?.currency != wallet.currency || it.compareTo(sent) != 0) },
+                    receivedAmount = arrived?.takeIf { isTransfer && (other.currency != wallet.currency || it.compareTo(sent) != 0) },
                     category = row.category.takeIf { row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null && !isTransfer) },
                     description = if (arrival == null) row.description else descriptionOf(row, arrival),
                     id = row.id

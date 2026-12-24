@@ -11,11 +11,13 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
@@ -39,7 +41,9 @@ class GoalTestData {
     val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner
     )
-    val observe = ObserveGoalsUseCase(store.walletRepository, store.transactionRepository, store.currencyRepository)
+    val periodSettings = FakePeriodSettings()
+    val getPeriods = GetPeriodsUseCase(periodSettings)
+    val observe = ObserveGoalsUseCase(store.walletRepository, store.transactionRepository, store.currencyRepository, getPeriods)
     private val categories: CategoryRepository = mockk {
         coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(SystemCategories.all())
     }

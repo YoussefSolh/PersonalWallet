@@ -11,6 +11,7 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withTranslation
 import com.youssefsolh.personalwallet.presentation.people.StatementLine.Kind
 import com.youssefsolh.personalwallet.ui.theme.LightColorScheme
 import kotlin.math.ceil
@@ -96,10 +97,7 @@ object StatementPainter {
         }
         dividers.forEach { canvas.drawLine(MARGIN.toFloat(), it.toFloat(), (WIDTH - MARGIN).toFloat(), it.toFloat(), divider) }
         for (piece in pieces) {
-            canvas.save()
-            canvas.translate(piece.left.toFloat(), piece.top.toFloat())
-            piece.layout.draw(canvas)
-            canvas.restore()
+            canvas.withTranslation(piece.left.toFloat(), piece.top.toFloat()) { piece.layout.draw(this) }
         }
         return picture
     }

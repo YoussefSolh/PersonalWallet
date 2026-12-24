@@ -46,9 +46,6 @@ interface TransactionDao {
     @Query("UPDATE transactions SET isChecked = :isChecked, updatedAt = :timestamp WHERE userId = :userId AND isDeleted = 0 AND id IN (:ids)")
     suspend fun setChecked(ids: List<String>, isChecked: Boolean, userId: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("UPDATE transactions SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
-    suspend fun deleteTransaction(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
-
     @Query("UPDATE transactions SET debtSettled = 1, relatedTransactionId = :settlementId, updatedAt = :timestamp WHERE id = :debtId AND userId = :userId")
     suspend fun settleDebt(debtId: String, settlementId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 

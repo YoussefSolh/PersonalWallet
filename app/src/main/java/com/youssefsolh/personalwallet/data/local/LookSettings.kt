@@ -51,8 +51,8 @@ class LookSettings internal constructor(
         store.edit { it[WALLPAPER_COLORS] = enabled }
     }
 
-    private companion object {
-        const val TAG = "LookSettings"
-        val WALLPAPER_COLORS = booleanPreferencesKey("wallpaper_colors")
+    companion object {
+        private const val TAG = "LookSettings"
+        internal val WALLPAPER_COLORS = booleanPreferencesKey("wallpaper_colors")
     }
 }

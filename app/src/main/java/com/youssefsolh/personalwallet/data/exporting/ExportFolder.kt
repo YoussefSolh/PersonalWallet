@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.exporting
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.util.Log
 import androidx.core.content.FileProvider
 import com.youssefsolh.personalwallet.data.photos.orStorageFull
 import com.youssefsolh.personalwallet.data.util.requirePicked
@@ -92,6 +93,7 @@ class ExportFolder @Inject constructor(@ApplicationContext private val context: 
 
     private fun takeBack(place: Uri) {
         runCatching { DocumentsContract.deleteDocument(context.contentResolver, place) }
+            .onFailure { Log.w("ExportFolder", "Deleting the unfinished file failed", it) }
     }
 
     /** The file that [create] made, if it is still there. [path] is what [pathOf] said about it. */

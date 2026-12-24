@@ -30,8 +30,6 @@ interface TransactionRepository {
     /** The fee of this transfer, see [isTransferFee]. Null when it has none, or that was deleted. */
     suspend fun findFeeOf(transferId: String): Transaction?
 
-    suspend fun deleteTransaction(id: String)
-
     /**
      * For a wallet that gets another currency, which one without transactions can. To deleted transfers that
      * went there it is gone from then on: what arrived was in its old currency, and nothing in them says so.

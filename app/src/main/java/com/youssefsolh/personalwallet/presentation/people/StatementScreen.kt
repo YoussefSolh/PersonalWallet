@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.presentation.people
 
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -66,7 +65,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -153,13 +152,7 @@ private fun pictureRequest(address: Uri): Intent = Intent(Intent.ACTION_SEND)
 
 /** Leaves the choice of the app to the user. [title] is the subject when that is a mail app. */
 private fun Context.send(request: Intent, title: String) {
-    try {
-        startActivity(Intent.createChooser(request.putExtra(Intent.EXTRA_SUBJECT, title), title))
-        // The user comes back from there, so there is no reason to lock the app at once
-        AppLock.expectReturn()
-    } catch (e: ActivityNotFoundException) {
-        Log.w(TAG, "No app to send with", e)
-    }
+    leaving { startActivity(Intent.createChooser(request.putExtra(Intent.EXTRA_SUBJECT, title), title)) }
 }
 
 /** The screen, drawn from state alone so it can be previewed and screenshot-tested. */

@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.help
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -95,6 +96,7 @@ class CrashReportActivity : AppCompatActivity() {
             val notes = CrashNotes.of(context)
             // The app has not lived long enough to ask why it ended
             runCatching { LastExits(context, notes).look() }
+                .onFailure { Log.w("CrashReportActivity", "Asking why the app ended failed", it) }
             return !notes.isEmpty
         }
     }

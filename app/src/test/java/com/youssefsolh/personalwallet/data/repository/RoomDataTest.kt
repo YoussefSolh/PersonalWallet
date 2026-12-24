@@ -35,12 +35,14 @@ import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -129,13 +131,33 @@ class RoomDataTest {
     }
 
     @Test
-    fun `a currency stays while a budget or a debt is in it`() = runBlocking {
+    fun `a transaction that was deleted counts nowhere`() = runBlocking {
+        val kept = expense("kept", "", 10L)
+        transactions.insertTransaction(kept)
+        transactions.insertTransaction(expense("gone", "", 20L).copy(isDeleted = true))
+        assertThat(transactions.getTransactionById("gone")).isNull()
+        // For the check of the balances, the goals, the reports and the budgets
+        assertThat(transactions.getAllTransactions().first().map { it.id }).containsExactly("kept")
+        assertThat(transactions.getTransactionsByWallet("w").first().map { it.id }).containsExactly("kept")
+        assertThat(transactions.getIncomeAndExpensesBetween(0L, 30L).map { it.id }).containsExactly("kept")
+
+        // A wallet without any can get another currency
+        assertThat(transactions.hasTransactions("w")).isTrue()
+        transactions.updateTransaction(kept.copy(isDeleted = true))
+        assertThat(transactions.hasTransactions("w")).isFalse()
+    }
+
+    @Test
+    fun `a currency stays while a wallet, a budget or a debt is in it`() = runBlocking {
         budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "EUR"))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
         budgets.deleteBudget("b")
         debts.insertDebt(PersonDebt("d", "Sam", DebtDirection.LENT, BigDecimal("5"), "EUR", date = 1L))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
         debts.deleteDebt("d")
+        wallets.insertWallet(Wallet(id = "trip", name = "Trip", balance = BigDecimal("3.00"), currency = "EUR"))
+        assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
+        wallets.deleteWallet("trip")
         assertThat(currencies.deleteCurrency("EUR").isSuccess).isTrue()
         assertThat(currencies.deleteCurrency("USD").isFailure).isTrue()
     }
@@ -333,7 +355,7 @@ class RoomDataTest {
         val goals = SavingsGoalUseCase(
             wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, runner), updater, runner
         )
-        val observe = ObserveGoalsUseCase(wallets, transactions, currencies)
+        val observe = ObserveGoalsUseCase(wallets, transactions, currencies, GetPeriodsUseCase(FakePeriodSettings()))
         val check = CheckBalancesUseCase(wallets, transactions, runner)
         wallets.deleteWallet("w")
         CreateWalletUseCase(wallets)("Cash", BigDecimal("500.00"), "USD")
@@ -603,7 +625,7 @@ class RoomDataTest {
     fun `a new database has the built-in categories and waits for a currency`() = runBlocking {
         val fresh = WalletDatabase.buildDatabase(ApplicationProvider.getApplicationContext(), name = "new")
         try {
-            assertThat(fresh.categoryDao().getAllCategories("anyone").first()).isNotEmpty()
+            assertThat(fresh.categoryDao().getAllCategoriesIncludingDeleted("anyone").first()).isNotEmpty()
             assertThat(fresh.currencyDao().getAllCurrencies().first()).isEmpty()
         } finally {
             fresh.close()

@@ -33,7 +33,7 @@ class CurrencySearch(private val currencies: List<CatalogCurrency>, private val 
     private val countries: Map<String, List<Pair<String, List<String>>>> by lazy {
         Locale.getISOCountries().mapNotNull { country ->
             CurrencyCatalog.codeForCountry(country)?.let { code ->
-                val place = Locale("", country)
+                val place = Locale.Builder().setRegion(country).build()
                 val name = place.getDisplayCountry(locale)
                 val names = listOfNotNull(name, place.getDisplayCountry(Locale.ENGLISH), OTHER_NAMES[country])
                 code to (name to names.map { it.simplified() }.distinct())
@@ -43,7 +43,7 @@ class CurrencySearch(private val currencies: List<CatalogCurrency>, private val 
 
     /** Reads the names of all countries, which takes a moment. Otherwise the first search does it. */
     fun prepare() {
-        countries.size
+        val _ = countries
     }
 
     /** What fits best comes first. An empty [query] finds everything, in the order it was given. */

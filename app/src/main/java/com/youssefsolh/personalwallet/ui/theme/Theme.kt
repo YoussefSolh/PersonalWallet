@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.ui.theme
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -21,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.youssefsolh.personalwallet.data.local.Look
 import com.youssefsolh.personalwallet.data.local.ThemeMode
@@ -82,9 +82,8 @@ fun PersonalWalletTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = android.graphics.Color.TRANSPARENT
             // The system knows only its own theme. Behind the app has to be the one chosen in the app
-            window.setBackgroundDrawable(ColorDrawable(colorScheme.background.toArgb()))
+            window.setBackgroundDrawable(colorScheme.background.toArgb().toDrawable())
             // The system bars are transparent, so their icons have to contrast with the app's own theme
             val insetsController = WindowCompat.getInsetsController(window, view)
             insetsController.isAppearanceLightStatusBars = !darkTheme

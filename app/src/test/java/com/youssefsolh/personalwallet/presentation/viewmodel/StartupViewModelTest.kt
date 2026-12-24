@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.testutil.eventually
 import com.youssefsolh.personalwallet.testutil.finish
 import dagger.Lazy
 import io.mockk.coEvery
@@ -38,6 +39,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -133,7 +135,7 @@ class StartupViewModelTest {
         viewModel.open()
         waitUntilLoaded(viewModel)
         assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
-        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
+        eventually { coVerify(exactly = 1) { addDue(any()) } }
         verify(exactly = 0) { opener.setAside() }
     }
 
@@ -164,28 +166,31 @@ class StartupViewModelTest {
         coVerify(exactly = 0) { scheduler.scheduleAll() }
     }
 
+    /** The rates come last. When the step before them has been seen, they would follow at once if they did. */
+    private fun waitForMore() = Thread.sleep(200)
+
     @Test
     fun `chores run at the start and each time the app is shown again`() {
         val viewModel = start()
-        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
+        eventually { coVerify(exactly = 1) { addDue(any()) } }
         viewModel.onAppShown()
-        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        eventually { coVerify(exactly = 2) { addDue(any()) } }
     }
 
     @Test
     fun `automatic backups are scheduled once, and a failure there stops nothing`() {
         coEvery { scheduler.scheduleAll() } throws IllegalStateException("no work manager")
         val viewModel = start()
-        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
+        eventually { coVerify(exactly = 1) { addDue(any()) } }
         viewModel.onAppShown()
-        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        eventually { coVerify(exactly = 2) { addDue(any()) } }
         coVerify(exactly = 1) { scheduler.scheduleAll() }
     }
 
     @Test
     fun `photos that nothing needs go after the data they belonged to`() {
         start()
-        coVerify(timeout = WAIT) { photos.clearAway(any()) }
+        eventually { coVerify { photos.clearAway(any()) } }
         coVerifyOrder {
             backups.deleteExpiredReplacedData(any())
             photos.clearAway(any())
@@ -195,18 +200,18 @@ class StartupViewModelTest {
     @Test
     fun `old exports and replaced data are cleared away each time the app is shown`() {
         val viewModel = start()
-        coVerify(timeout = WAIT, exactly = 1) { backups.deleteExpiredReplacedData(any()) }
-        coVerify(timeout = WAIT, exactly = 1) { exports.deleteOld() }
+        eventually { coVerify(exactly = 1) { backups.deleteExpiredReplacedData(any()) } }
+        eventually { coVerify(exactly = 1) { exports.deleteOld() } }
         viewModel.onAppShown()
-        coVerify(timeout = WAIT, exactly = 2) { backups.deleteExpiredReplacedData(any()) }
-        coVerify(timeout = WAIT, exactly = 2) { exports.deleteOld() }
+        eventually { coVerify(exactly = 2) { backups.deleteExpiredReplacedData(any()) } }
+        eventually { coVerify(exactly = 2) { exports.deleteOld() } }
     }
 
     @Test
     fun `old exports go even when clearing replaced data fails`() {
         coEvery { backups.deleteExpiredReplacedData(any()) } throws IllegalStateException("database is locked")
         start()
-        coVerify(timeout = WAIT) { exports.deleteOld() }
+        eventually { coVerify { exports.deleteOld() } }
     }
 
     @Test
@@ -222,8 +227,8 @@ class StartupViewModelTest {
         every { preferences.autoRates } returns flowOf(true)
         coEvery { updateRates(any()) } returns Result.success(mockk())
         start()
-        coVerify(timeout = WAIT) { checkData(any()) }
-        coVerify(timeout = WAIT) { updateRates(any()) }
+        eventually { coVerify { checkData(any()) } }
+        eventually { coVerify { updateRates(any()) } }
     }
 
     @Test
@@ -231,7 +236,9 @@ class StartupViewModelTest {
         every { preferences.autoRates } returns flowOf(true)
         coEvery { updateRates(any()) } returns Result.failure(DomainException(DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE))
         start()
-        coVerify(timeout = WAIT) { preferences.setRatesTriedAt(any()) }
+        eventually { coVerify { updateRates(any()) } }
+        waitForMore()
+        coVerify { preferences.setRatesTriedAt(any()) }
         coVerify(exactly = 0) { preferences.setRatesUpdatedAt(any(), any()) }
     }
 
@@ -241,7 +248,11 @@ class StartupViewModelTest {
     private fun turnOnAutoRates() {
         every { preferences.autoRates } returns flowOf(true)
         every { preferences.ratesTriedAt } returns ratesTriedAt
-        coEvery { preferences.setRatesTriedAt(any()) } answers { ratesTriedAt.value = firstArg() }
+        coEvery { preferences.setRatesTriedAt(any()) } coAnswers {
+            // They are written on another thread, which nobody gets to who has been stopped
+            yield()
+            ratesTriedAt.value = firstArg()
+        }
         coEvery { preferences.setRatesUpdatedAt(any(), any()) } answers { ratesTriedAt.value = firstArg() }
     }
 
@@ -260,7 +271,8 @@ class StartupViewModelTest {
         // The app starts again, and the day is not over
         coVerify(exactly = 1) { updateRates(any()) }
         start()
-        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        eventually { coVerify(exactly = 2) { checkData(any()) } }
+        waitForMore()
         coVerify(exactly = 1) { updateRates(any()) }
     }
 
@@ -270,11 +282,11 @@ class StartupViewModelTest {
         ratesTriedAt.value = 7L
         coEvery { updateRates(any()) } returns Result.failure(IllegalStateException("wrapped", UnknownHostException("host")))
         val viewModel = start()
-        coVerify(timeout = WAIT) { preferences.setRatesTriedAt(7L) }
+        eventually { coVerify { preferences.setRatesTriedAt(7L) } }
         assertThat(ratesTriedAt.value).isEqualTo(7L)
 
         viewModel.onAppShown()
-        coVerify(timeout = WAIT, exactly = 2) { updateRates(any()) }
+        eventually { coVerify(exactly = 2) { updateRates(any()) } }
     }
 
     @Test
@@ -300,7 +312,8 @@ class StartupViewModelTest {
         runBlocking { withTimeout(WAIT) { ratesTriedAt.first { it != null } } }
 
         viewModel.onAppShown()
-        coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
+        eventually { coVerify(exactly = 2) { checkData(any()) } }
+        waitForMore()
         coVerify(exactly = 1) { updateRates(any()) }
     }
 
@@ -311,7 +324,7 @@ class StartupViewModelTest {
         coEvery { updateRates(any()) } returns
             Result.success(UpdateExchangeRatesUseCase.Outcome(updated = 1, unknown = emptyList(), skipped = skipped))
         start()
-        coVerify(timeout = WAIT, exactly = 1) { preferences.setRatesUpdatedAt(any(), skipped) }
+        eventually { coVerify(exactly = 1) { preferences.setRatesUpdatedAt(any(), skipped) } }
     }
 
     private companion object {

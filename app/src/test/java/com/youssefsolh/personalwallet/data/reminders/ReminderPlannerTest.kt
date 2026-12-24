@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import com.youssefsolh.personalwallet.testutil.eventually
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -173,15 +174,15 @@ class ReminderPlannerTest {
         val planner = planner()
         planner.onAppShown()
         planner.onAppShown()
-        verify(timeout = 5_000, atLeast = 2) { workManager.enqueueUniquePeriodicWork("reminders_daily", any(), any<PeriodicWorkRequest>()) }
+        eventually { verify(atLeast = 2) { workManager.enqueueUniquePeriodicWork("reminders_daily", any(), any<PeriodicWorkRequest>()) } }
         verify(exactly = 0) { notifier.removeAll() }
 
         // The first value has to be seen before the change, or it would look like the state at the start
         while (appLock.subscriptionCount.value == 0) Thread.sleep(5)
         appLock.value = true
-        verify(timeout = 5_000, exactly = 1) { notifier.removeAll() }
+        eventually { verify(exactly = 1) { notifier.removeAll() } }
         appLock.value = false
         appLock.value = true
-        verify(timeout = 5_000, atLeast = 1) { notifier.removeAll() }
+        eventually { verify(atLeast = 1) { notifier.removeAll() } }
     }
 }

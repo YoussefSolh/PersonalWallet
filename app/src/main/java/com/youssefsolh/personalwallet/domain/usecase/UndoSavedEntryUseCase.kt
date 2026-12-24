@@ -52,7 +52,7 @@ class UndoSavedEntryUseCase @Inject constructor(
                     saved.previousFee?.let { fees.putBack(it) }
                 }
                 // Deleted in the meantime: then there is nothing left to undo
-                stored != null -> deleteTransactionUseCase(stored).getOrThrow()
+                stored != null -> deleteTransactionUseCase(stored).onFailure { throw it }
             }
         }
     }

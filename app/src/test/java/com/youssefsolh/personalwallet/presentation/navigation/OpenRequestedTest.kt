@@ -12,6 +12,7 @@ import androidx.navigation.toRoute
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +38,7 @@ class OpenRequestedTest {
                 composable<TransactionListRoute> { Text("List") }
                 composable<AddTransactionRoute> { Text("Form") }
                 composable<BillRoute> { Text("Bill") }
+                composable<BillsLaterRoute> { Text("Bills") }
                 composable<PersonDebtRoute> { Text("Debt") }
             }
         }
@@ -57,6 +59,7 @@ class OpenRequestedTest {
             entry.destination.hasRoute<TransactionListRoute>() -> entry.toRoute<TransactionListRoute>()
             entry.destination.hasRoute<AddTransactionRoute>() -> entry.toRoute<AddTransactionRoute>()
             entry.destination.hasRoute<BillRoute>() -> entry.toRoute<BillRoute>()
+            entry.destination.hasRoute<BillsLaterRoute>() -> BillsLaterRoute
             entry.destination.hasRoute<PersonDebtRoute>() -> entry.toRoute<PersonDebtRoute>()
             else -> null
         }
@@ -100,5 +103,16 @@ class OpenRequestedTest {
         go { openRequested(PersonDebtRoute("1")) }
         go { openRequested(PersonDebtRoute("2")) }
         assertThat(pages().takeLast(3)).containsExactly(BillRoute("power"), PersonDebtRoute("1"), PersonDebtRoute("2")).inOrder()
+    }
+
+    @Test
+    fun `Later puts the reminders off each time it is tapped`() {
+        go { navigate(PersonDebtRoute("1")) }
+        go { openRequested(BillsLaterRoute) }
+        val first = navigation.currentBackStackEntry!!.id
+        go { openRequested(BillsLaterRoute) }
+        // The page before has done its work: this is another one, in its place
+        assertThat(navigation.currentBackStackEntry!!.id).isNotEqualTo(first)
+        assertThat(pages()).containsExactly(HomeRoute, PersonDebtRoute("1"), BillsLaterRoute).inOrder()
     }
 }

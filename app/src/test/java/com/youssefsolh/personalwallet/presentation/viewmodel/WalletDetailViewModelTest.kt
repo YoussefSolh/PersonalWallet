@@ -29,6 +29,7 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionSearch
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.LocaleRule
 import com.youssefsolh.personalwallet.testutil.matches
 import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
@@ -47,12 +48,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
 /** The search itself is tested in TransactionSearchTest, deleting a transaction in TransactionActionsViewModelTest. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalletDetailViewModelTest {
+
+    @get:Rule
+    val locale = LocaleRule()
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: WalletDetailViewModel

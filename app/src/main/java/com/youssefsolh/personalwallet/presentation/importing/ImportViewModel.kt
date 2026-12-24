@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.importing
 
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -122,7 +123,7 @@ class ImportViewModel @Inject constructor(
 
     private fun open(new: Task) {
         work(ImportWork.READING, R.string.import_read_failed) {
-            val picked = files.read(Uri.parse(new.uri)).getOrThrow()
+            val picked = files.read(new.uri.toUri()).getOrThrow()
             val currencies = currencyRepository.getAllCurrencies().first()
             val opened = calculate { onStep -> OpenedFile.open(picked.bytes, new.alphabet, currencies, System.currentTimeMillis(), onStep = onStep) }
             val reading = new.reading ?: calculate { opened.findReading() }

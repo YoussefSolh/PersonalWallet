@@ -1,12 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.photos
 
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,7 +68,7 @@ import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** What there is to see of a photo right now. */
 sealed interface PhotoPicture {
@@ -129,10 +127,10 @@ internal fun RecordPhotos(viewModel: RecordPhotosViewModel, modifier: Modifier, 
         RecordPhotosActions(
             onTakePhoto = {
                 val address = viewModel.prepareShot()
-                if (address != null && !leave { camera.launch(address) }) viewModel.onNoCamera()
+                if (address != null && !leaving { camera.launch(address) }) viewModel.onNoCamera()
             },
-            onChoosePhoto = { leave { picker.launch(PickVisualMediaRequest(ImageOnly)) } },
-            onShare = { photo -> leave { context.startActivity(shareRequest(context, photo, shareTitle)) } },
+            onChoosePhoto = { leaving { picker.launch(PickVisualMediaRequest(ImageOnly)) } },
+            onShare = { photo -> leaving { context.startActivity(shareRequest(context, photo, shareTitle)) } },
             onDelete = viewModel::delete,
             onUndoDelete = viewModel::undoDelete
         )
@@ -171,16 +169,6 @@ private fun rememberPicture(photo: Attachment, load: suspend (Attachment) -> Ima
         value = load(photo)?.let { PhotoPicture.Ready(it) } ?: PhotoPicture.Damaged
     }
     return picture
-}
-
-/** Opens a screen of another app. Returns false when there is none. The app does not ask to be unlocked right after that. */
-private fun leave(open: () -> Unit): Boolean = try {
-    open()
-    AppLock.expectReturn()
-    true
-} catch (e: ActivityNotFoundException) {
-    Log.w("RecordPhotos", "No app for this", e)
-    false
 }
 
 /** The camera app gets access to the one file it writes. Newer versions of Android leave saying so to the app. */

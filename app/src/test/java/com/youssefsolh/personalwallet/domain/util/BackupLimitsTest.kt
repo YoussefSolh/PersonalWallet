@@ -165,9 +165,11 @@ class BackupLimitsTest {
     private fun ruleWith(startDate: Long, nextIndex: Int) =
         full.copy(recurring = listOf(full.recurring.single().copy(startDate = startDate, nextIndex = nextIndex)))
 
+    private val json = Json { encodeDefaults = true }
+
     /** Past the check that stops the app from writing such a file itself. */
     private fun textOf(backup: BackupData) =
-        Json { encodeDefaults = true }.encodeToString(BackupData.serializer(), backup)
+        json.encodeToString(BackupData.serializer(), backup)
 
     @Test
     fun `dates from 1900 to 2200 are taken, wherever on earth they were entered`() {

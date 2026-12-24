@@ -174,10 +174,8 @@ fun LockScreen(activity: FragmentActivity, modifier: Modifier = Modifier) {
         error = error,
         onUnlock = unlock,
         onOpenSecuritySettings = {
-            try {
-                activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-            } catch (e: ActivityNotFoundException) {
-                activity.startActivity(Intent(Settings.ACTION_SETTINGS))
+            if (!leaving { activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }) {
+                leaving { activity.startActivity(Intent(Settings.ACTION_SETTINGS)) }
             }
         },
         modifier = modifier

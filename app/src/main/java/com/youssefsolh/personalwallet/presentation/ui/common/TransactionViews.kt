@@ -15,8 +15,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -106,7 +106,7 @@ fun CategoryDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDismiss: () -> Unit) {
-    val hasRoom = LocalConfiguration.current.screenHeightDp >= CALENDAR_HEIGHT && LocalDensity.current.fontScale <= CALENDAR_TEXT
+    val hasRoom = LocalWindowInfo.current.containerDpSize.height >= CALENDAR_HEIGHT && LocalDensity.current.fontScale <= CALENDAR_TEXT
     val pickerState = rememberDatePickerState(
         initialSelectedDateMillis = PickerDates.toPickerMillis(initial),
         initialDisplayMode = if (hasRoom) DisplayMode.Picker else DisplayMode.Input
@@ -131,5 +131,5 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
 }
 
 /** What the calendar with its title and buttons needs, in dp, and the largest text its days have room for. */
-private const val CALENDAR_HEIGHT = 580
+private val CALENDAR_HEIGHT = 580.dp
 private const val CALENDAR_TEXT = 1.5f

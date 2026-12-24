@@ -123,9 +123,6 @@ class InMemoryWalletStore {
         override suspend fun getDeletedTransactionById(id: String): Transaction? = transactions[id]?.takeIf { it.isDeleted }
         override suspend fun insertTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun updateTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
-        override suspend fun deleteTransaction(id: String) {
-            transactions[id]?.let { transactions[id] = it.copy(isDeleted = true) }
-        }
         override suspend fun partDeletedFrom(walletId: String) {
             transactions.values.filter { it.isDeleted && it.type == TransactionType.TRANSFER && it.toWalletId == walletId }.forEach {
                 transactions[it.id] = it.copy(toWalletId = "gone")

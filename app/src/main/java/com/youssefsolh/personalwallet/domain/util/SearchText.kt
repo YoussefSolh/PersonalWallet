@@ -26,6 +26,18 @@ fun String.forSearch(): String {
     return plain.trim().uppercase(Locale.ROOT).lowercase(Locale.ROOT)
 }
 
+/** All letters that [forSearch] makes the same as this one, with itself. The database, which can't ask it, looks for these. */
+fun Char.sameInSearch(): Set<Char> =
+    sameLetters[toString().forSearch()].orEmpty() + setOf(this, lowercaseChar(), uppercaseChar())
+
+/** The letters of the Latin, Greek, Cyrillic and Arabic alphabets that there is more than one of, by what is left of them. */
+private val sameLetters: Map<String, Set<Char>> by lazy {
+    ('A'..'\u024F').plus('\u0370'..'\u052F').plus('\u0620'..'\u064A').plus('\u1E00'..'\u1EFF')
+        .filter { it.isLetter() && it != ARABIC_STRETCH }
+        .groupBy { it.toString().forSearch() }
+        .mapValues { (_, letters) -> letters.toSet() }
+}
+
 /** The normalizer takes these off their letters: é becomes e and an accent, أ an alef and a hamza. */
 private val ACCENTS = '\u0300'..'\u036F'
 private val ARABIC_MARKS = '\u064B'..'\u065F'

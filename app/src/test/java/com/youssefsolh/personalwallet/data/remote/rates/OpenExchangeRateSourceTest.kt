@@ -32,7 +32,7 @@ class OpenExchangeRateSourceTest {
             try {
                 server.accept().use { connection ->
                     val request = connection.getInputStream().bufferedReader()
-                    while (request.readLine().orEmpty().isNotEmpty()) Unit
+                    while (request.readLine().orEmpty().isNotEmpty()) { }
                     answer(connection.getOutputStream())
                 }
             } catch (e: IOException) {

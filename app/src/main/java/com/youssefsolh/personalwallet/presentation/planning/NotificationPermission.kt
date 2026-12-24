@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.planning
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -15,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.NotificationManagerCompat
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /**
  * Asks for the permission to show notifications. Android 13 and later want the user's consent;
@@ -50,10 +49,5 @@ fun openNotificationSettings(context: Context, channel: String? = null) {
             .putExtra(Settings.EXTRA_CHANNEL_ID, channel)
         else -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
     }
-    AppLock.expectReturn()
-    try {
-        context.startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        context.startActivity(Intent(Settings.ACTION_SETTINGS))
-    }
+    if (!leaving { context.startActivity(intent) }) leaving { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
 }

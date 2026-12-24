@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.util.CategoryTree
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.domain.util.forSearch
 
 /** The stretches of time a list can be narrowed to. */
 enum class TransactionPeriod {
@@ -63,12 +64,13 @@ data class ListFilters(
         now: Long
     ): TransactionFilter {
         val range = if (period == TransactionPeriod.CUSTOM) days else period.range(periods, now)
+        val wanted = text.forSearch()
         return TransactionFilter(
             text = text,
-            textCategoryIds = if (text.isEmpty()) {
+            textCategoryIds = if (wanted.isEmpty()) {
                 emptySet()
             } else {
-                categories.filter { nameOf(it).contains(text, ignoreCase = true) }.map { it.id }.toSet()
+                categories.filter { nameOf(it).forSearch().contains(wanted) }.map { it.id }.toSet()
             },
             textNamesFees = text.isNotEmpty() && feeName.contains(text, ignoreCase = true),
             type = type,

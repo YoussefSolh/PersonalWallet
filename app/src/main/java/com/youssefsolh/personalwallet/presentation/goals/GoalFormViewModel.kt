@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
@@ -24,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.util.Emoji
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.isOpenGoal
@@ -55,6 +57,7 @@ class GoalFormViewModel @Inject constructor(
     private val goalUseCase: SavingsGoalUseCase,
     private val addCurrency: AddCurrencyUseCase,
     private val getOnlineRate: GetOnlineRateUseCase,
+    private val getPeriods: GetPeriodsUseCase,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -82,6 +85,9 @@ class GoalFormViewModel @Inject constructor(
     /** The goal being changed, as it was loaded. */
     private var stored: Wallet? = null
 
+    /** The months and weeks as the user counts them, once they have been read. */
+    private var periods: Periods? = null
+
     /** Loads the form for a new goal, or for [goalId] when editing. Safe to call again. */
     fun start(goalId: String?) {
         if (started) return
@@ -100,6 +106,10 @@ class GoalFormViewModel @Inject constructor(
                         }
                     }
                 }
+        }
+        viewModelScope.launch {
+            resultOf { periods = getPeriods() }
+            change { it }
         }
         if (goalId == null) restoreForm() else load(goalId)
     }
@@ -177,6 +187,7 @@ class GoalFormViewModel @Inject constructor(
     private fun previewOf(state: GoalFormUiState): GoalPlan? {
         val target = (state.readTarget() as? MoneyParser.Result.Ok)?.value ?: return null
         val date = state.date ?: return null
+        val periods = periods ?: return null
         val goal = stored
         // A plan that is under way is on the page of the goal
         if (goal != null && goal.goalDate == date && goal.goalAmount?.compareTo(target) == 0) return null
@@ -195,7 +206,8 @@ class GoalFormViewModel @Inject constructor(
                 createdAt = now
             ),
             history = emptyList(),
-            now = now
+            now = now,
+            periods = periods
         )
     }
 

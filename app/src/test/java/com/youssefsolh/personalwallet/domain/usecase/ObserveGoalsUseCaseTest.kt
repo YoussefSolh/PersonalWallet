@@ -2,17 +2,30 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ObserveGoalsUseCaseTest {
+
+    @get:Rule
+    val time = FixedTime()
 
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
@@ -21,7 +34,10 @@ class ObserveGoalsUseCaseTest {
         AddTransactionUseCase(store.transactionRepository, updater, store.runner),
         DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.runner), updater, store.runner
     )
-    private val observe = ObserveGoalsUseCase(store.walletRepository, store.transactionRepository, store.currencyRepository)
+    private val periodSettings = FakePeriodSettings()
+    private val observe = ObserveGoalsUseCase(
+        store.walletRepository, store.transactionRepository, store.currencyRepository, GetPeriodsUseCase(periodSettings)
+    )
 
     @Before
     fun setup() {
@@ -36,6 +52,8 @@ class ObserveGoalsUseCaseTest {
             kind = WalletKind.SAVINGS, goalAmount = BigDecimal(target), goalDate = date, createdAt = created
         )
     }
+
+    private fun at(day: String): Long = time.at(day)
 
     private suspend fun overview(now: Long = NOW) = observe { now }.first()
 
@@ -111,12 +129,29 @@ class ObserveGoalsUseCaseTest {
 
         val after = overview(System.currentTimeMillis()).find(id)!!
         assertThat(after.saved.compareTo(part)).isEqualTo(0)
-        assertThat(after.plan!!.isOnTrack).isTrue()
+        val plan = after.plan!!
+        assertThat(plan.isOnTrack).isTrue()
         // Unless the month is nearly over, this month's part is done now and the next one is the same
-        if (before.plan!!.leftNow != null) {
-            assertThat(after.plan!!.isDoneForNow).isTrue()
-            assertThat(after.plan!!.part).isEqualTo(part)
+        if (before.plan.leftNow != null) {
+            assertThat(plan.isDoneForNow).isTrue()
+            assertThat(plan.part).isEqualTo(part)
         }
+    }
+
+    @Test
+    fun `this month is the user's own, also right after another day was chosen`() = runTest(UnconfinedTestDispatcher()) {
+        // Twelve months from 10 February. The first 100 came on 5 March, and it is the 15th now
+        goal("car", "100", "1200", date = at("2027-02-10") - 1, created = at("2026-02-10"))
+        store.transactions["first"] = Transaction(
+            id = "first", amount = BigDecimal("100"), type = TransactionType.TRANSFER, description = "",
+            categoryId = SystemCategories.TRANSFER, fromWalletId = "cash", toWalletId = "car", timestamp = at("2026-03-05")
+        )
+        lateinit var shown: GoalsOverview
+        backgroundScope.launch { observe { NOW }.collect { shown = it } }
+        assertThat(shown.open.single().plan!!.leftNow).isEqualTo(BigDecimal("9.10"))
+
+        periodSettings.setMonthStartDay(10)
+        assertThat(shown.open.single().plan!!.leftNow).isEqualTo(BigDecimal("100.00"))
     }
 
     @Test

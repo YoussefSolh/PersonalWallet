@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.help
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
@@ -35,7 +37,9 @@ import javax.inject.Inject
 class WhatsNewViewModel @Inject constructor(private val memory: WhatsNewMemory) : ViewModel() {
     /** Whoever has the list open knows the news, so Home does not point to them any more. */
     fun onShown() {
-        viewModelScope.launch { memory.markSeen() }
+        viewModelScope.launch {
+            resultOf { memory.markSeen() }.onFailure { Log.w("WhatsNew", "Remembering that the news were seen failed", it) }
+        }
     }
 }
 

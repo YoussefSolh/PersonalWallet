@@ -8,6 +8,8 @@ PACKAGE = "com.youssefsolh.personalwallet"
 APP_NAME = "Personal Wallet"
 TIMEOUT = 60
 TRANSFER_TRIES = 3
+TYPING_TRIES = 3
+TEXT_FIELD = "android.widget.EditText"
 
 
 def adb(*arguments, check=True, timeout=180):
@@ -117,7 +119,7 @@ def tap_field(index):
     """Text fields have their label in a separate element, so go by what they are and by their order."""
     deadline = time.time() + TIMEOUT
     while time.time() < deadline:
-        fields = [node for node in nodes() if node.get("class") == "android.widget.EditText"]
+        fields = [node for node in nodes() if node.get("class") == TEXT_FIELD]
         if len(fields) > index:
             tap_middle(fields[index])
             return
@@ -130,9 +132,28 @@ def tap(label, scroll=False):
     tap_middle(look_for(label, scroll=scroll)[1])
 
 
+def is_typed(text):
+    """Whether one of the text fields has it now or in a moment."""
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        if any(node.get("class") == TEXT_FIELD and text in (node.get("text") or "") for node in nodes()):
+            return True
+        time.sleep(0.5)
+    return False
+
+
 def type_text(text):
-    """Into the field that was tapped. The keyboard may cover the next button; Back closes only the keyboard."""
-    adb("shell", "input", "text", text)
+    """Into the field that was tapped. An emulator that is busy can swallow the first key, so this looks what arrived.
+
+    The keyboard may cover the next button; Back closes only the keyboard.
+    """
+    for _ in range(TYPING_TRIES):
+        adb("shell", "input", "text", text)
+        if is_typed(text):
+            break
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * len(text))
+    else:
+        raise RuntimeError(f"'{text}' could not be typed. On screen: {labels()}")
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
 

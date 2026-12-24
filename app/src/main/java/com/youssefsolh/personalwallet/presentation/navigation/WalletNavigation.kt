@@ -84,6 +84,7 @@ import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
 import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -167,6 +168,11 @@ internal fun NavHostController.openRequested(route: Any) {
     val top = currentBackStackEntry
     when {
         route is AddTransactionRoute -> openForm(route)
+
+        // There it is not enough to be on the page: opening it puts the reminders off
+        route == BillsLaterRoute -> navigate(route) {
+            if (top?.destination?.hasRoute<BillsLaterRoute>() == true) popUpTo<BillsLaterRoute> { inclusive = true }
+        }
 
         route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
             openTab(TopLevelTab.TRANSACTIONS)

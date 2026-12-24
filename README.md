@@ -63,7 +63,7 @@ on Android 7 (API 24) and later.
 ```bash
 ./gradlew assembleDebug                  # the app, for your phone or an emulator
 ./gradlew testDebugUnitTest              # unit tests, which also draw the screens
-./gradlew lintDebug                      # lint, against app/lint-baseline.xml
+./gradlew lintDebug                      # lint; app/lint.xml says what it need not mind
 ./gradlew connectedDebugAndroidTest      # database upgrades and the main flow, on an emulator
 python3 scripts/check_hardcoded_text.py  # text for people belongs in the string resources
 ```
@@ -92,11 +92,15 @@ app/src/main/java/com/youssefsolh/personalwallet/
   data/          database, backups, Drive, exchange rates, repositories
   domain/        models, business rules and repository interfaces, without Android classes
   presentation/  screens, view models, navigation, app lock
+  ui/            colours, type and the start screen
   widget/        the home-screen widget
   di/            Hilt modules
 app/schemas/     the layout of each database version
 scripts/         checks that CI runs, and a tool that opens locked backups
-docs/            roadmap, decisions, privacy policy, how to release
+docs/            roadmap, decisions, privacy policy, how to release, what Google asks for
+design/          the icon, and the script that draws it
+store/           texts and pictures for the store
+website/         the pages for the people who use the app, and the script that builds them
 ```
 
 What the code relies on:

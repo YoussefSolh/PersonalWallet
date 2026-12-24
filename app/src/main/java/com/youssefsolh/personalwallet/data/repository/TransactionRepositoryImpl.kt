@@ -76,10 +76,6 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun findFeeOf(transferId: String): Transaction? =
         transactionDao.findFeeOf(owner.id(), transferId)?.toDomain()
 
-    override suspend fun deleteTransaction(id: String) {
-        transactionDao.deleteTransaction(id, owner.id())
-    }
-
     override suspend fun partDeletedFrom(walletId: String) =
         // Nobody knows a wallet with this id, as after deleting it
         transactionDao.sendDeletedElsewhere(walletId, newWalletId = UUID.randomUUID().toString(), userId = owner.id())

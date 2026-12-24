@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import com.youssefsolh.personalwallet.data.crash.CrashHandler
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import dagger.hilt.android.HiltAndroidApp
@@ -18,6 +19,9 @@ class WalletApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        thread { runCatching { CrashNotes.of(this).deleteOld() } }
+        thread {
+            runCatching { CrashNotes.of(this).deleteOld() }
+                .onFailure { Log.w("WalletApplication", "Deleting old crash notes failed", it) }
+        }
     }
 }

@@ -2,7 +2,7 @@ package com.youssefsolh.personalwallet.domain.model
 
 /** Which transactions a list shows. What is null, empty or false does not narrow it. */
 data class TransactionFilter(
-    /** Part of what the user wrote. Capital letters make no difference. */
+    /** Part of what the user wrote. Capital letters and accents make no difference, see forSearch. */
     val text: String = "",
     /** Categories whose names contain [text] too: a list shows the name where nothing was written. */
     val textCategoryIds: Set<String> = emptySet(),

@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.net.UnknownHostException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -121,6 +122,18 @@ class SettingsViewModelTest {
         chosen.value = null
         advanceUntilIdle()
         assertThat(state.backupFolder).isNull()
+    }
+
+    @Test
+    fun `a setting that can not be saved says so`() = runTest(testDispatcher) {
+        coEvery { userPreferences.setThemeMode(any()) } throws IOException("No space left on device")
+        coEvery { userPreferences.setAppLockEnabled(any()) } throws IOException("No space left on device")
+        for (change in listOf({ viewModel.setThemeMode(ThemeMode.LIGHT) }, { viewModel.setAppLockEnabled(true) })) {
+            change()
+            advanceUntilIdle()
+            assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_storage_full))
+            viewModel.clearMessage()
+        }
     }
 
     @Test

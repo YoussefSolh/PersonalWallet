@@ -46,7 +46,9 @@ class TransactionQueryTest {
         transaction("lent", 50, TransactionType.EXPENSE, "sam", SystemCategories.DEBT_LENT, from = "cash"),
         transaction("corrected", 60, TransactionType.INCOME, "", SystemCategories.ADJUSTMENT_INCOME, to = "cash"),
         transaction("coffee", 70, TransactionType.EXPENSE, "Кофе 100%_", "cafes", from = "cash"),
-        transaction("odd", 80, TransactionType.EXPENSE, "a[l^]?*-🍕]", "odd", from = "bank")
+        transaction("odd", 80, TransactionType.EXPENSE, "a[l^]?*-🍕]", "odd", from = "bank"),
+        transaction("bistro", 2, TransactionType.EXPENSE, "Crème brûlée, ŁÓDŹ", "odd", from = "bank"),
+        transaction("arabic", 3, TransactionType.EXPENSE, "أكل وقهوة في المستشفى", "odd", from = "bank")
     ).map { it.copy(isChecked = it.id in setOf("lunch", "saved", "odd"), updatedAt = it.timestamp + 1_000) }
 
     private fun transaction(
@@ -85,6 +87,9 @@ class TransactionQueryTest {
             TransactionFilter(text = "[L^]?*-🍕"),
             TransactionFilter(text = "кОФЕ"),
             TransactionFilter(text = "é", textCategoryIds = setOf("cafes")),
+            TransactionFilter(text = "creme BRULEE"),
+            TransactionFilter(text = "çrème"),
+            TransactionFilter(text = "اكل وقهوه في المستشفي"),
             TransactionFilter(text = "a", type = TransactionType.EXPENSE, walletId = "cash", start = 15, onlyInReports = false),
             TransactionFilter(text = "fee", textNamesFees = true),
             TransactionFilter(text = "e", textCategoryIds = setOf("cafes"), textNamesFees = true, walletId = "bank"),
@@ -105,6 +110,8 @@ class TransactionQueryTest {
         assertThat(transactions.search(TransactionFilter(text = "кОФЕ")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "[L^]?*-🍕")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "*")).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(text = "creme BRULEE")).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(text = "اكل وقهوه في المستشفي")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "fee", textNamesFees = true)).first().map { it.id }).containsExactly("fee")
         assertThat(transactions.search(TransactionFilter(uncheckedSince = 1_041)).first().map { it.id }).doesNotContain("saved")
         assertThat(transactions.search(TransactionFilter(uncheckedSince = 1_040)).first().map { it.id }).contains("saved")
@@ -124,6 +131,14 @@ class TransactionQueryTest {
         transactions.removeDeleted(listOf("late", "lunch"))
         assertThat(transactions.search(TransactionFilter(deletedSince = 0)).first().map { it.id }).containsExactly("early", "deleted")
         assertThat(transactions.search(TransactionFilter()).first().map { it.id }).contains("lunch")
+    }
+
+    @Test
+    fun `a text of any length can be looked for`() = runBlocking {
+        val long = "ãÉìôu ".repeat(1_000)
+        transactions.insertTransaction(transaction("long", 10, TransactionType.EXPENSE, long, "odd", from = "bank"))
+        assertThat(transactions.search(TransactionFilter(text = "aeiou ".repeat(1_000))).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(text = "aeiou ".repeat(2) + "x")).first()).isEmpty()
     }
 
     @Test

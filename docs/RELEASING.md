@@ -23,7 +23,8 @@ release, then what can't be taken back, what to do when a release is bad, and wh
    Console have to change with it.
 
 4. **Merge into `main`** and wait until all checks there are green. They include the tests on
-   emulators, which the release workflow doesn't repeat.
+   emulators and the update from an older version. The release workflow doesn't repeat them, it only
+   goes on when they have passed for the commit with the tag.
 
 5. **Set the tag**: a `v` and the version.
 
@@ -36,8 +37,9 @@ release, then what can't be taken back, what to do when a release is bad, and wh
 
 6. **Approve the signing.** The tag starts "Release build" on the Actions page of GitHub. It runs
    the unit tests, builds the app, checks that it works with 16 KB memory pages, and then waits for
-   you: open the run, choose "Review deployments", tick `release` and approve. A minute later the
-   run offers a file `release-N` for download. N is the version code. In it are:
+   you; if it stops before that, it says what is missing. Open the run, choose "Review deployments",
+   tick `release` and approve. A minute later the run offers a file `release-N` for download. N is
+   the version code. In it are:
 
    - `app-release.aab`, the bundle for Google Play
    - `app-release.apk`, the same app to install by cable, for tests only
@@ -131,7 +133,7 @@ They are in the settings of the repository, unless the table says otherwise.
 |---|---|---|
 | Two-factor sign-in | The settings of your account > Password and authentication | On, with a passkey or an app. Do the same for the Google account of the Play Console. Keep the recovery codes in a place that isn't your phone. |
 | Environment `release` | Environments > New environment | Required reviewers: you. Leave "Prevent self-review" off, because nobody else could approve. Turn "Allow administrators to bypass" off. Deployment branches and tags: "Selected branches and tags", with a rule for tags named `v*`. Then add the four secrets [below](#once-the-upload-key). |
-| Protected `main` | Rules > Rulesets > New branch ruleset | Active, for the default branch: restrict deletions, block force pushes, require a pull request (0 approvals, because you are alone) and require the status checks `build` and every `instrumented`. |
+| Protected `main` | Rules > Rulesets > New branch ruleset | Active, for the default branch: restrict deletions, block force pushes, require a pull request (0 approvals, because you are alone) and require the status checks `build`, `update` and every `instrumented`. |
 | Protected `v*` tags | Rules > Rulesets > New tag ruleset | Active, for `v*`: restrict creations, updates and deletions. Bypass list: Repository admin, which is you. |
 | Alerts for unsafe libraries | Advanced Security | Turn on the dependency graph, "Automatic dependency submission", Dependabot alerts and Dependabot security updates. Without the second one GitHub can't see which libraries a Gradle project uses. |
 | Secret scanning | Advanced Security | Turn on Secret Protection and push protection. GitHub then refuses a push that contains a kind of key it knows. It doesn't recognize every password. |
@@ -181,18 +183,15 @@ code.
 ## Once: the addresses in the app
 
 `gradle.properties` has three empty lines for the ways in which people reach you: `app.supportEmail`,
-`app.website` and `app.sourceUrl`. Fill them in before the first release. While they are empty the
-app has no "Contact" and no links to the privacy policy and to the source code.
+`app.website` and `app.sourceUrl`. Fill them in before the first release, which stops without them.
+While they are empty the app has no "Contact" and no links to the privacy policy and to the source
+code.
 
 ## Once: Google
 
-- **The closed test before the first release.** A personal developer account needs at least
-  [12 testers who stay in the closed test for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465).
-  Invite about 20, because some will leave.
-- **Google Drive.** Backups only work if Google knows the key that signed the app. In the Play
-  Console, open Protected with Play > Play Store protection > Manage Play app signing, and copy the
-  SHA-1 of every app signing key shown there (there can be three). In the Google Cloud project, turn
-  on the Google Drive API and make an Android OAuth client for each of these keys, with the
-  application id of the app, and one more for the upload key.
-- **Google's permission screen** has to be "In production". As long as it is in "Testing", every
-  permission to use Drive ends after seven days, and the automatic backups end with it.
+- **The closed test** before the first release takes at least 12 people for 14 days in a row:
+  [play/closed-test.md](play/closed-test.md) has the plan and the messages to them.
+- **The forms of the Play Console**, with the answer to each: [play/forms.md](play/forms.md). Its
+  section 6 is a check list for later versions.
+- **Google Drive** only works in a build whose key Google knows:
+  [play/google-cloud.md](play/google-cloud.md) has the steps, and what to look at when it fails.
