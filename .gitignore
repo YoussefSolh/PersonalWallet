@@ -34,6 +34,8 @@ client_secret_*.json
 
 # Android Profiling
 *.hprof
+
+# Python, for the scripts
+__pycache__/
 /.claude/settings.local.json
-/nul
 keystore.properties
