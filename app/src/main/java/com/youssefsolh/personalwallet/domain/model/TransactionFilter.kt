@@ -16,17 +16,4 @@ data class TransactionFilter(
     val end: Long? = null,
     /** Only what a report counts: no balance adjustments and no debts with people. */
     val onlyInReports: Boolean = false
-) {
-    /** The rule that the database's query follows as well. */
-    fun matches(transaction: Transaction): Boolean =
-        matchesText(transaction.description, transaction.categoryId) &&
-            (type == null || transaction.type == type) &&
-            (walletId == null || transaction.fromWalletId == walletId || transaction.toWalletId == walletId) &&
-            (categoryIds.isEmpty() || transaction.categoryId in categoryIds) &&
-            (start == null || transaction.timestamp >= start) &&
-            (end == null || transaction.timestamp <= end) &&
-            (!onlyInReports || transaction.categoryId !in SystemCategories.notInReports)
-
-    fun matchesText(description: String, categoryId: String): Boolean =
-        text.isEmpty() || categoryId in textCategoryIds || description.contains(text, ignoreCase = true)
-}
+)

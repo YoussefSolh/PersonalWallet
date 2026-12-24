@@ -38,18 +38,12 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> {
         val query = TransactionQuery(currentUserProvider.getCurrentUserId(), filter)
-        val rows = transactionDao.search(query.rows(limit))
-        if (query.findsText) return rows.toDomain()
-        return rows.map { all ->
-            all.filter { filter.matchesText(it.description, it.categoryId) }.take(limit ?: Int.MAX_VALUE)
-        }.toDomain()
+        return transactionDao.search(query.rows(limit)).toDomain()
     }
 
     override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> {
         val query = TransactionQuery(currentUserProvider.getCurrentUserId(), filter)
-        return transactionDao.amounts(query.amounts()).map { rows ->
-            rows.filter { query.findsText || filter.matchesText(it.description, it.categoryId) }.map { it.toDomain() }
-        }.flowOn(Dispatchers.Default)
+        return transactionDao.amounts(query.amounts()).map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
     }
 
     override suspend fun hasTransactions(walletId: String): Boolean =
