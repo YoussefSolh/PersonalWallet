@@ -1,31 +1,31 @@
 [versions]
 agp = "8.13.1"
-kotlin = "2.0.20"
-coreKtx = "1.13.1"
+kotlin = "2.5.0"
+coreKtx = "1.20.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.8.5"
 activityCompose = "1.9.2"
 composeBom = "2024.09.02"
-appcompat = "1.7.0"
-material = "1.12.0"
-hilt = "2.52"
-room = "2.6.1"
+appcompat = "1.8.0"
+material = "1.14.0"
+hilt = "2.61"
+room = "2.8.5"
 lifecycle = "2.8.5"
-navigation = "2.8.9"
-coroutines = "1.8.1"
+navigation = "2.10.2"
+coroutines = "1.11.0"
 googleSignIn = "21.2.0"
 googleDrive = "v3-rev20240521-2.0.0"
-googleApiClient = "2.7.0"
-googleApiClientAndroid = "2.7.0"
-biometric = "1.1.0"
+googleApiClient = "2.9.4"
+googleApiClientAndroid = "2.9.4"
+biometric = "1.4.0"
 security = "1.1.0-alpha06"
-kotlinx-serialization = "1.7.1"
+kotlinx-serialization = "1.13.0"
 datastore = "1.1.1"
-work = "2.9.1"
-robolectric = "4.14.1"
-roborazzi = "1.43.1"
+work = "2.12.0"
+robolectric = "4.18.1"
+roborazzi = "1.82.0"
 androidxTestCore = "1.7.0"
 
 [libraries]
@@ -50,7 +50,7 @@ material = { group = "com.google.android.material", name = "material", version.r
 # Hilt
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.2.0" }
+hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.4.0" }
 
 # Room
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
