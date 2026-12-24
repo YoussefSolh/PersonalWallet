@@ -87,6 +87,26 @@ class LeavingFormsTest {
         assertThat(back.hasEnabledCallbacks()).isFalse()
     }
 
+    /** Back from the form of a new currency leads to the list of all, and from there to the next form. */
+    @Test
+    fun `a screen that goes on with something else asks about that as well`() {
+        hasChanges = true
+        open()
+        goBack()
+        text(R.string.discard_confirm).performClick()
+        rule.waitForIdle()
+        assertThat(left).isEqualTo(1)
+        hasChanges = false
+        rule.waitForIdle()
+
+        hasChanges = true
+        rule.waitForIdle()
+        question.assertDoesNotExist()
+        goBack()
+        question.assertIsDisplayed()
+        assertThat(left).isEqualTo(1)
+    }
+
     @Test
     fun `whoever takes back the change is not asked any more`() {
         hasChanges = true

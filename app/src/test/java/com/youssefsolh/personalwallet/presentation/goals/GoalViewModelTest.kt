@@ -135,6 +135,7 @@ class GoalViewModelTest {
     @Test
     fun `deleting closes the page`() = runTest(testDispatcher) {
         data.goal("Trip", saved = "340")
+        val name = store.wallets.getValue("Trip").name
         show()
         viewModel.startDeleting()
         advanceUntilIdle()
@@ -145,7 +146,7 @@ class GoalViewModelTest {
         advanceUntilIdle()
 
         assertThat(state.isDeleted).isTrue()
-        assertThat(savedEntries.notice.value).isEqualTo(SavedEntryNotice(uiText(R.string.deleted_notice, "Trip")))
+        assertThat(savedEntries.notice.value).isEqualTo(SavedEntryNotice(uiText(R.string.deleted_notice, name)))
         assertThat(data.balance("cash").compareTo(BigDecimal("840"))).isEqualTo(0)
         show()
         assertThat(state.loadError).isNull()

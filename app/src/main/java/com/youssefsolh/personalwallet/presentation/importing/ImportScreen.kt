@@ -71,6 +71,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
@@ -117,7 +118,8 @@ fun ImportScreen(onNavigateBack: () -> Unit, viewModel: ImportViewModel = hiltVi
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.openFile(uri)
     }
-    BackHandler(enabled = state.isUnderway, onBack = viewModel::goBack)
+    val goBack = askBeforeLeaving(state.losesAnswers, viewModel::goBack)
+    BackHandler(enabled = state.isUnderway, onBack = goBack)
 
     ImportContent(
         state = state,
@@ -146,7 +148,7 @@ fun ImportScreen(onNavigateBack: () -> Unit, viewModel: ImportViewModel = hiltVi
             onShowCategories = viewModel::showCategories,
             onSave = viewModel::save,
             onStartOver = viewModel::startOver,
-            onBack = viewModel::goBack,
+            onBack = goBack,
             onClose = onNavigateBack,
             onMessageShown = viewModel::clearMessage
         )

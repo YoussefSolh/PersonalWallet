@@ -100,7 +100,8 @@ class AddTransactionViewModel @Inject constructor(
                 "description" to it.description,
                 "category" to it.categoryId,
                 "wallet" to it.sourceWalletId,
-                "destination" to it.destinationWalletId,
+                // The one that is shown, which is only the user's choice after they have chosen
+                "destination" to (it.destinationWalletId ?: it.destinationWallet?.id).takeIf { _ -> it.type == TransactionType.TRANSFER },
                 "timestamp" to it.timestamp.toString(),
                 BY_HAND to it.byHand.toText(),
                 // Those of a new transaction go away with the form. The photos themselves are kept elsewhere

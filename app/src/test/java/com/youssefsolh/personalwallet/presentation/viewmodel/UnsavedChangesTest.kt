@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalFormViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyMode
 import com.youssefsolh.personalwallet.presentation.goals.GoalMoneyViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
+import com.youssefsolh.personalwallet.presentation.goals.GoalViewModel
 import com.youssefsolh.personalwallet.presentation.planning.BillViewModel
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -573,6 +574,34 @@ class UnsavedChangesTest {
         assertThat(runBlocking { back.hasChanges.first() }).isTrue()
     }
 
+    private fun openGoalPage(handle: SavedStateHandle) = GoalViewModel(
+        goals.observe, goals.store.walletRepository, goals.list, goals.store.recurringRepository, goals.store.currencyRepository,
+        goals.goals, SavedEntries(), handle
+    ).apply { refresh("Trip") }
+
+    @Test
+    fun `the question where the money of a goal goes`() {
+        goals.everyday("euros", "500", "EUR")
+        val handle = SavedStateHandle()
+        val page = openGoalPage(handle)
+        page.startFinishing()
+        assertThat(page.uiState.value.closing!!.hasChanges).isFalse()
+        page.onClosingWalletSelected(goals.store.wallets.getValue("euros"))
+        page.onClosingReceivedChanged("95")
+
+        val second = handle.afterProcessDeath()
+        val back = openGoalPage(second)
+        val closing = back.uiState.value.closing!!
+        assertThat(closing.isDeletion).isFalse()
+        assertThat(closing.transfer.toWallet?.id).isEqualTo("euros")
+        assertThat(closing.transfer.received).isEqualTo("95")
+        assertThat(closing.hasChanges).isTrue()
+
+        // Once it is answered it does not come back
+        back.stopClosing()
+        assertThat(openGoalPage(second.afterProcessDeath()).uiState.value.closing).isNull()
+    }
+
     private fun openBill(handle: SavedStateHandle): BillViewModel {
         val rules: RecurringTransactionRepository = mockk { coEvery { getById("r") } answers { storedRule } }
         return BillViewModel(
@@ -647,6 +676,25 @@ class UnsavedChangesTest {
         takeBack = {
             onAmountChanged("")
             onDescriptionChanged("")
+            onWalletSelected(cash)
+        },
+        save = { save() }
+    )
+
+    @Test
+    fun `a transaction that became a transfer and is an expense again`() = check(
+        open = { openEntry(it) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = {
+            onTypeSelected(TransactionType.TRANSFER)
+            onAmountChanged("20")
+            onWalletSelected(bank)
+            onDestinationSelected(cash)
+        },
+        takeBack = {
+            onTypeSelected(TransactionType.EXPENSE)
+            onAmountChanged("")
             onWalletSelected(cash)
         },
         save = { save() }
