@@ -36,6 +36,7 @@
     <string name="about_version">Versi %1$s</string>
     <string-array name="whats_new_0_3_0">
         <item>Beranda baru: pengeluaran bulan ini, yang segera jatuh tempo, dan semua transaksi di tab tersendiri.</item>
+        <item>Berapa sisa uang Anda sampai gajian, setelah tagihan dan anggaran. Lihat di Beranda, dan ketuk untuk melihat hitungannya.</item>
         <item>Semua mata uang di dunia. Cari menurut nama, kode, atau negara.</item>
         <item>Target tabungan: sisihkan uang untuk sesuatu dan lihat berapa yang masih kurang.</item>
         <item>Anggaran untuk satu minggu, dua minggu, atau semua pengeluaran. Bulan Anda dapat dimulai pada tanggal gajian.</item>
