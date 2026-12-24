@@ -27,7 +27,7 @@ data class FileReading(
     val currency: String = "USD",
     /** Whether the file or the user says so. Otherwise it is only the currency most people here use. */
     val isCurrencyKnown: Boolean = false,
-    /** Whether an amount without a minus was spent. Only for files where nothing else tells it. */
+    /** Whether an amount without a minus was spent. Only where no word or column tells it. */
     val plainIsExpense: Boolean = false,
     /** What the words in the type column mean where the app does not know them. */
     val typeWords: Map<String, RowKind> = emptyMap()
@@ -38,6 +38,10 @@ data class FileReading(
 
     /** Whether the app may go on without asking. */
     val isSure: Boolean get() = isComplete && isDateOrderSure && unclearAmount == null
+
+    /** Whether it is the minus alone that says which way the money went, so that it can be the other way round. */
+    val dependsOnMinus: Boolean
+        get() = app == null && ImportField.TYPE !in columns && ImportField.MONEY_IN !in columns && ImportField.MONEY_OUT !in columns
 
     companion object {
         val AMOUNTS = setOf(ImportField.AMOUNT, ImportField.MONEY_IN, ImportField.MONEY_OUT)

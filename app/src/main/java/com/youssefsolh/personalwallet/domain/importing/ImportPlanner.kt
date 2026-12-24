@@ -7,8 +7,9 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.Locale
 import java.util.TimeZone
 
@@ -57,6 +58,9 @@ class ImportPlanner(
     }
     private val walletSuggestions: Map<FileWallet, WalletChoice?> = fileWallets.keys.associateWith(::suggestWallet)
     private val categorySuggestions = HashMap<CategoryUse, CategoryChoice>()
+
+    /** The categories of the app that an entry can go into. */
+    val selectableCategories: List<Category> get() = matcher.categories.values.toList()
 
     /** For telling what a category is mostly used for. */
     private val useCounts: Map<CategoryUse, Int> = HashMap<CategoryUse, Int>().apply {
@@ -165,20 +169,12 @@ class ImportPlanner(
         val into = currencyOf(to, choices)
         if (from == into || entry.receivedAmount != null) return entry
         // The file does not say what arrived, and the wallets the user chose have different currencies
-        val received = convert(entry.amount, from, into) ?: return without()
+        val received = currencies[into]?.let { currencies[from]?.convert(entry.amount, it) }?.takeIf { it.signum() > 0 } ?: return without()
         return entry.copy(receivedAmount = received)
     }
 
     private fun currencyOf(file: FileWallet, choices: Map<FileWallet, WalletChoice?>): String =
         (choices[file] as? WalletChoice.Existing)?.let { walletsById[it.walletId]?.currency } ?: file.currency
-
-    private fun convert(amount: BigDecimal, from: String, into: String): BigDecimal? {
-        fun rate(code: String) = currencies[code]?.let { if (it.isDefault) BigDecimal.ONE else it.exchangeRateToDefault }?.takeIf { it.signum() > 0 }
-        val source = rate(from) ?: return null
-        val target = rate(into) ?: return null
-        val decimals = maxOf(currencies.getValue(into).decimals, CurrencyDecimals.DEFAULT)
-        return (amount * target).divide(source, decimals, RoundingMode.HALF_UP).takeIf { it.signum() > 0 }
-    }
 
     private fun changesOfExisting(entry: FileEntry, choices: Map<FileWallet, WalletChoice?>): List<Pair<String, BigDecimal>> {
         if (walletsById.isEmpty()) return emptyList()
@@ -330,6 +326,6 @@ internal object NameFromFile {
 
     fun of(fileName: String): String {
         val bare = fileName.replace(EXTENSION, "").replace(COPY, "").trim()
-        return bare.replace(DATE_AND_TIME, "").replace('_', ' ').trim().ifEmpty { bare }.take(ImportLimits.NAME_LENGTH)
+        return bare.replace(DATE_AND_TIME, "").replace('_', ' ').trim().ifEmpty { bare }.cutTo(Limits.NAME_LENGTH)
     }
 }

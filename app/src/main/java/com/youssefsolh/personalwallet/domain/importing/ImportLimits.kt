@@ -14,12 +14,6 @@ object ImportLimits {
     /** A file with more of them has something else in the column for wallets or categories. */
     const val MAX_NEW_WALLETS = 200
     const val MAX_NEW_CATEGORIES = 1_000
-
-    const val NAME_LENGTH = 200
-    const val DESCRIPTION_LENGTH = 5_000
-
-    /** Digits before the decimal point of an amount. */
-    const val WHOLE_DIGITS = 15
 }
 
 /** Why a file can't be imported, or an import can't be undone. The screens turn this into a message. */

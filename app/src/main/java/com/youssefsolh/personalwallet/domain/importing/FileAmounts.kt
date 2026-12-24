@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.util.Limits
 import java.math.BigDecimal
 
 /** [isSure] is false when [example] and all amounts like it could mean a thousand times as much. */
@@ -86,7 +87,7 @@ class AmountReader(private val decimalSign: Char) {
             ?: return if (trimmed.none { it.isDigit() } && trimmed.length <= 4) FileAmount.Empty else FileAmount.Unreadable
         val (whole, decimals) = split(written.number) ?: return FileAmount.Unreadable
         val digits = whole.trimStart('0').ifEmpty { "0" }
-        if (digits.length > ImportLimits.WHOLE_DIGITS) return FileAmount.TooLarge
+        if (digits.length > Limits.TYPED_DIGITS) return FileAmount.TooLarge
         val value = BigDecimal(if (decimals.isEmpty()) digits else "$digits.$decimals")
         return FileAmount.Number(if (written.isNegative) value.negate() else value, written.mark)
     }
@@ -110,9 +111,9 @@ class AmountReader(private val decimalSign: Char) {
     /** "2.6117089E7", as some programs write large numbers. Always with a point. */
     private fun scientific(match: MatchResult): FileAmount {
         val exponent = match.groupValues[2].toInt()
-        if (exponent > ImportLimits.WHOLE_DIGITS) return FileAmount.TooLarge
+        if (exponent > Limits.TYPED_DIGITS) return FileAmount.TooLarge
         val value = BigDecimal(match.groupValues[1]).scaleByPowerOfTen(exponent)
-        return if (value.precision() - value.scale() > ImportLimits.WHOLE_DIGITS) {
+        return if (value.precision() - value.scale() > Limits.TYPED_DIGITS) {
             FileAmount.TooLarge
         } else {
             FileAmount.Number(if (value.scale() < 0) value.setScale(0) else value, "")

@@ -4,6 +4,8 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.TimeZone
@@ -108,7 +110,7 @@ class EntryReader(
     private fun refuse(place: Int, problem: RowProblem) {
         unreadableCount++
         if (unreadable.size < MAX_UNREADABLE) {
-            val text = table.cells(place).filter { it.isNotEmpty() }.joinToString(" · ").oneLine().cut(MAX_ROW_TEXT)
+            val text = table.cells(place).filter { it.isNotEmpty() }.joinToString(" · ").oneLine().cutTo(MAX_ROW_TEXT)
             unreadable.add(UnreadableRow(table.line(place), problem, text))
         }
     }
@@ -257,7 +259,7 @@ class EntryReader(
         second.isEmpty() || second.equals(first, ignoreCase = true) -> first
         first.isEmpty() -> second
         else -> "$first – $second"
-    }.oneLine().cut(ImportLimits.DESCRIPTION_LENGTH)
+    }.oneLine().cutTo(Limits.DESCRIPTION_LENGTH)
 
     /** What the known apps mean by what they write. Where that was seen is noted in [KnownFormats]. */
     private fun understand(row: Row, cells: List<String>) {
@@ -467,16 +469,9 @@ class EntryReader(
         else -> out.description
     }
 
-    private fun String.name(): String = oneLine().cut(ImportLimits.NAME_LENGTH)
+    private fun String.name(): String = oneLine().cutTo(Limits.NAME_LENGTH)
 
     private fun String.oneLine(): String = if (any { it == '\n' || it == '\r' || it == '\t' }) replace(LINE_BREAKS, " ").trim() else this
-
-    /** The first [length] characters, without half an emoji at the end. */
-    private fun String.cut(length: Int): String = when {
-        this.length <= length -> this
-        this[length - 1].isHighSurrogate() -> take(length - 1)
-        else -> take(length)
-    }
 
     private companion object {
         const val MAX_UNREADABLE = 200

@@ -10,13 +10,12 @@ import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
-import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -131,8 +130,8 @@ class SaveImportUseCase @Inject constructor(
             created[wallet.file] = Wallet(
                 id = UUID.randomUUID().toString(),
                 name = choice.name.trim(),
-                balance = opening + wallet.change,
-                openingBalance = opening,
+                balance = (opening + wallet.change).requireStorable(),
+                openingBalance = opening.requireStorable(),
                 currency = wallet.file.currency,
                 createdAt = createdAt,
                 updatedAt = createdAt
@@ -171,7 +170,11 @@ class SaveImportUseCase @Inject constructor(
             // Where the balance was right before, the wallet must have started with as much less
             val explained = parts.filter { it.keepsBalance }.fold(BigDecimal.ZERO) { sum, part -> sum + part.changeUntilToday }
             walletRepository.updateWallet(
-                wallet.copy(balance = wallet.balance + change - explained, openingBalance = wallet.openingBalance - explained, updatedAt = now)
+                wallet.copy(
+                    balance = (wallet.balance + change - explained).requireStorable(),
+                    openingBalance = (wallet.openingBalance - explained).requireStorable(),
+                    updatedAt = now
+                )
             )
         }
     }
@@ -191,7 +194,8 @@ class SaveImportUseCase @Inject constructor(
             val wallet = wallets.getValue(entry.wallet)
             val isIn = entry.kind == EntryKind.INCOME || entry.kind == EntryKind.BALANCE_UP
             val toWallet = if (entry.kind == EntryKind.TRANSFER) wallets.getValue(entry.toWallet!!) else wallet.takeIf { isIn }
-            val inDefault = inDefaultCurrency(entry.amount, wallet.currency)
+            val currency = byCode[wallet.currency]
+            val inDefault = default?.let { currency?.convert(entry.amount, it) }
             return Transaction(
                 id = UUID.randomUUID().toString(),
                 amount = entry.amount,
@@ -210,10 +214,10 @@ class SaveImportUseCase @Inject constructor(
                 defaultCurrency = default?.code ?: wallet.currency,
                 amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO,
                 // Zero when there is no rate, so that nobody takes the amount for one in the default currency
-                exchangeRate = if (inDefault == null) BigDecimal.ZERO else byCode.getValue(wallet.currency).exchangeRateToDefault,
+                exchangeRate = if (inDefault == null || currency == null) BigDecimal.ZERO else currency.exchangeRateToDefault,
                 destinationAmount = if (entry.kind == EntryKind.TRANSFER) entry.receivedAmount ?: entry.amount else null,
                 importId = importId
-            )
+            ).requireStorable()
         }
 
         private fun categoryOf(entry: FileEntry): String = when (entry.kind) {
@@ -222,14 +226,6 @@ class SaveImportUseCase @Inject constructor(
             EntryKind.BALANCE_DOWN -> SystemCategories.ADJUSTMENT_EXPENSE
             EntryKind.INCOME, EntryKind.EXPENSE ->
                 checkNotNull(categoryIds[CategoryUse(entry.category, entry.kind == EntryKind.INCOME)]) { "An entry without a category" }
-        }
-
-        /** Null when nobody knows what the currency is worth. */
-        private fun inDefaultCurrency(amount: BigDecimal, code: String): BigDecimal? {
-            if (default == null) return null
-            if (code == default.code) return amount
-            val rate = byCode[code]?.exchangeRateToDefault?.takeIf { it.signum() > 0 } ?: return null
-            return amount.divide(rate, maxOf(default.decimals, CurrencyDecimals.DEFAULT), RoundingMode.HALF_UP)
         }
     }
 
@@ -299,9 +295,9 @@ class UndoImportUseCase @Inject constructor(
             val change = changes[id]?.takeIf { it.signum() != 0 } ?: continue
             walletRepository.updateWallet(
                 if (id in keeping) {
-                    wallet.copy(openingBalance = wallet.openingBalance + change, updatedAt = now)
+                    wallet.copy(openingBalance = (wallet.openingBalance + change).requireStorable(), updatedAt = now)
                 } else {
-                    wallet.copy(balance = wallet.balance - change, updatedAt = now)
+                    wallet.copy(balance = (wallet.balance - change).requireStorable(), updatedAt = now)
                 }
             )
         }
