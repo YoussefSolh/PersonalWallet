@@ -177,7 +177,8 @@ class SavingsGoalUseCase @Inject constructor(
     }
 
     private suspend fun transfer(from: Wallet, to: Wallet, amount: BigDecimal, received: BigDecimal?) {
-        require(amount.signum() > 0) { "A transfer needs an amount" }
+        // What a goal lacks may be too little to be anything in the wallet's currency
+        require(amount.signum() > 0 || received != null && received.signum() > 0) { "A transfer needs an amount" }
         addTransactionUseCase(
             transaction(from, to, amount).copy(destinationAmount = received.takeIf { from.currency != to.currency })
         ).getOrThrow()

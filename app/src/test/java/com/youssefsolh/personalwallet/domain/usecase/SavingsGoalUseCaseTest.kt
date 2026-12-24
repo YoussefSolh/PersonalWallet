@@ -282,6 +282,29 @@ class SavingsGoalUseCaseTest {
     }
 
     @Test
+    fun `a goal that lacks less than a cent can still be closed`() = runTest {
+        store.addCurrency("LBP", "89500")
+        val pounds = holiday.copy(currency = "LBP", target = BigDecimal("5000000"), alreadySaved = BigDecimal("400"))
+        for (close in listOf(goals::finish, goals::delete)) {
+            val id = newGoal(pounds)
+            goals.edit(id, pounds.copy(alreadySaved = BigDecimal.ZERO)).getOrThrow()
+            add(
+                Transaction(
+                    id = "out of $id", amount = BigDecimal("400"), type = TransactionType.TRANSFER, description = "",
+                    categoryId = SystemCategories.TRANSFER, fromWalletId = id, toWalletId = "cash"
+                )
+            ).getOrThrow()
+            assertThat(balance(id).compareTo(BigDecimal("-400"))).isEqualTo(0)
+
+            close(id, "cash", null).getOrThrow()
+
+            assertThat(balance(id).signum()).isEqualTo(0)
+            assertThat(balance("cash").compareTo(BigDecimal("1000"))).isEqualTo(0)
+        }
+        assertBalancesAddUp()
+    }
+
+    @Test
     fun `nothing changes when a step fails half way`() = runTest {
         val id = newGoal(holiday.copy(alreadySaved = BigDecimal("340.00")))
         rule("into", to = id)
