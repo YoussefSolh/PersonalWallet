@@ -19,8 +19,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import org.junit.After
 import org.junit.Before
@@ -69,26 +67,11 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
 
     @Test
     fun settings() = capture("settings") {
-        TabScreen(TopLevelTab.SETTINGS) {
-            SettingsContent(
-                state = SampleData.settings,
-                lockAvailable = true,
-                actions = SettingsActions(),
-                language = language
-            )
-        }
-    }
-
-    @Test
-    fun walletDetail() = captureRightToLeft("wallet_detail") {
-        WalletDetailContent(
-            state = SampleData.walletDetail,
-            actions = WalletDetailActions(),
-            onNavigateBack = {},
-            onAddTransaction = {},
-            onTransfer = {},
-            onEditWallet = {},
-            onEditTransaction = {}
+        SettingsContent(
+            state = SampleData.settings,
+            lockAvailable = true,
+            actions = SettingsActions(),
+            language = language
         )
     }
 
@@ -104,15 +87,14 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
 
     @Test
     fun debts() = captureRightToLeft("debts") {
-        TabScreen(TopLevelTab.DEBTS) {
-            DebtListContent(
-                state = SampleData.debts,
-                people = SampleData.personDebts,
-                actions = DebtListActions(),
-                onAddDebt = {},
-                onOpenDebt = {}
-            )
-        }
+        DebtListContent(
+            state = SampleData.debts,
+            people = SampleData.personDebts,
+            actions = DebtListActions(),
+            onNavigateBack = {},
+            onAddDebt = {},
+            onOpenDebt = {}
+        )
     }
 
     @Composable

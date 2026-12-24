@@ -84,10 +84,16 @@ class MainFlowTest {
         rule.onNode(button(R.string.add_transaction_submit)).performScrollTo().performClick()
 
         waitFor(hasText("74.50", substring = true))
-        waitFor(hasText("25.50", substring = true))
+        // A line of a list is one sentence for a screen reader
+        waitFor(hasContentDescription("25.50", substring = true))
 
         // Signing out leaves nothing behind that would act on the next session
         tap(button(R.string.action_back))
+        // Home tells what was spent, and the Transactions tab has it too
+        waitFor(hasText(text(R.string.home_spent_this_month)))
+        tap(button(R.string.wallet_transactions))
+        waitFor(hasContentDescription("25.50", substring = true))
+        tap(button(R.string.nav_home))
         tap(button(R.string.nav_settings))
         waitFor(button(R.string.settings_sign_out))
         rule.onNode(button(R.string.settings_sign_out)).performScrollTo().performClick()

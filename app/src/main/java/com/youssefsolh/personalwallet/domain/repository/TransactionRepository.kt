@@ -1,30 +1,19 @@
 package com.youssefsolh.personalwallet.domain.repository
 
 import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.TransactionAmount
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import kotlinx.coroutines.flow.Flow
 
 interface TransactionRepository {
     suspend fun getAllTransactions(): Flow<List<Transaction>>
     suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>>
-    suspend fun getTransactionsByWalletFiltered(
-        walletId: String,
-        type: TransactionType? = null,
-        categoryId: String? = null,
-        startDate: Long? = null,
-        endDate: Long? = null,
-        searchQuery: String? = null,
-        /** At most this many, the newest; null for all of them. */
-        limit: Int? = null
-    ): Flow<List<Transaction>>
 
-    /** The user's transactions in all wallets, newest first. */
-    suspend fun search(
-        type: TransactionType? = null,
-        startDate: Long? = null,
-        searchQuery: String? = null,
-        limit: Int? = null
-    ): Flow<List<Transaction>>
+    /** What the [filter] finds in all wallets, the newest first: at most [limit], or all of it. */
+    suspend fun search(filter: TransactionFilter, limit: Int? = null): Flow<List<Transaction>>
+
+    /** Of everything the [filter] finds, what a sum needs. Reads much less than [search]. */
+    suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>>
     suspend fun hasTransactions(walletId: String): Boolean
     suspend fun getTransactionById(id: String): Transaction?
     suspend fun insertTransaction(transaction: Transaction)

@@ -6,13 +6,17 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
+import com.youssefsolh.personalwallet.domain.util.Background
+import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,9 +24,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** What a report covers: the calendar week, month or year around a day, or any range of days. */
+/** What a report covers: the week, month or year around a day, or any range of days. */
 enum class ReportPeriod(val unit: ReportGranularity?) {
     WEEK(ReportGranularity.WEEK),
     MONTH(ReportGranularity.MONTH),
@@ -34,7 +41,9 @@ enum class ReportPeriod(val unit: ReportGranularity?) {
 class ReportsViewModel @Inject constructor(
     private val getReport: GetReportUseCase,
     private val getComparison: GetReportComparisonUseCase,
-    choreSignal: ChoreSignal
+    private val getPeriods: GetPeriodsUseCase,
+    choreSignal: ChoreSignal,
+    @Background private val background: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReportsUiState())
@@ -45,6 +54,9 @@ class ReportsViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
+    /** Two quick taps on an arrow are two steps: the second one waits for the first. */
+    private val oneStepAtATime = Mutex()
+
     init {
         viewModelScope.launch { choreSignal.finished.drop(1).collect { refresh() } }
     }
@@ -52,51 +64,60 @@ class ReportsViewModel @Inject constructor(
     /**
      * Reads the report for the period on screen again: this month when the screen opens
      * for the first time. The screen calls it each time it comes to the front, because
-     * transactions may have been added or changed since the last look.
+     * transactions may have been added or changed since the last look, and the day on which
+     * the user's month starts.
      */
-    fun refresh() {
-        val state = _uiState.value
-        if (state.hasPeriod) {
-            _uiState.update { it.copy(canGoForward = canGoForward(it.period, it.endDate)) }
-            load()
-        } else {
-            onPeriodSelected(state.period)
+    fun refresh() = step { state, periods ->
+        val unit = state.period.unit
+        when {
+            unit == null -> ReportBuckets.Range(state.startDate, state.endDate)
+            !state.hasPeriod || now() in state.startDate..state.endDate -> periods.containing(now(), unit)
+            else -> periods.containing((state.startDate + state.endDate) / 2, unit)
         }
     }
 
     /** Shows the current week, month or year. A custom range comes with its dates, in [onCustomRangeSelected]. */
     fun onPeriodSelected(period: ReportPeriod) {
         val unit = period.unit ?: return
-        show(period, ReportBuckets.unitContaining(now(), unit))
+        step(period) { _, periods -> periods.containing(now(), unit) }
     }
 
     /** Shows the days picked in a date range picker; with no end date, the one day. */
-    fun onCustomRangeSelected(startPickerMillis: Long, endPickerMillis: Long?) {
-        val first = minOf(startPickerMillis, endPickerMillis ?: startPickerMillis)
-        val last = maxOf(startPickerMillis, endPickerMillis ?: startPickerMillis)
-        show(ReportPeriod.CUSTOM, ReportBuckets.Range(PickerDates.startOfDay(first), PickerDates.endOfDay(last)))
-    }
+    fun onCustomRangeSelected(startPickerMillis: Long, endPickerMillis: Long?) =
+        step(ReportPeriod.CUSTOM) { _, _ -> PickerDates.range(startPickerMillis, endPickerMillis) }
 
     /** Steps back to the week, month or year before the one on screen. */
-    fun onPreviousPeriod() {
-        val state = _uiState.value
-        val unit = state.period.unit ?: return
-        if (!state.hasPeriod) return
-        show(state.period, ReportBuckets.unitContaining(state.startDate - 1, unit))
+    fun onPreviousPeriod() = step { state, periods ->
+        state.period.unit?.takeIf { state.hasPeriod }?.let { periods.containing(state.startDate - 1, it) }
     }
 
     /** Steps forward to the next week, month or year, unless it has not started yet. */
-    fun onNextPeriod() {
-        val state = _uiState.value
-        val unit = state.period.unit ?: return
-        if (!state.hasPeriod || !canGoForward(state.period, state.endDate)) return
-        show(state.period, ReportBuckets.unitContaining(state.endDate + 1, unit))
+    fun onNextPeriod() = step { state, periods ->
+        state.period.unit?.takeIf { state.hasPeriod && canGoForward(state.period, state.endDate) }
+            ?.let { periods.containing(state.endDate + 1, it) }
+    }
+
+    /** Shows what a main category is made of, or hides it again. It stays that way in other periods. */
+    fun onCategoryToggled(categoryId: String) = _uiState.update {
+        val open = it.openCategories
+        it.copy(openCategories = if (categoryId in open) open - categoryId else open + categoryId)
     }
 
     private fun canGoForward(period: ReportPeriod, endDate: Long): Boolean =
         period.unit != null && endDate < now()
 
-    private fun show(period: ReportPeriod, range: ReportBuckets.Range) {
+    /** Goes to the range that [to] says, or nowhere when that is null. */
+    private fun step(period: ReportPeriod? = null, to: (ReportsUiState, Periods) -> ReportBuckets.Range?) {
+        viewModelScope.launch {
+            oneStepAtATime.withLock {
+                val state = _uiState.value
+                val periods = getPeriods()
+                to(state, periods)?.let { range -> show(period ?: state.period, range, periods.firstDayOfWeek) }
+            }
+        }
+    }
+
+    private fun show(period: ReportPeriod, range: ReportBuckets.Range, firstDayOfWeek: Int) {
         _uiState.update {
             it.copy(
                 period = period,
@@ -109,18 +130,17 @@ class ReportsViewModel @Inject constructor(
                 error = null
             )
         }
-        load()
+        load(period, range, firstDayOfWeek)
     }
 
-    private fun load() {
+    private fun load(period: ReportPeriod, range: ReportBuckets.Range, firstDayOfWeek: Int) {
         // Only the latest request may fill the screen
         loadJob?.cancel()
-        val state = _uiState.value
         loadJob = viewModelScope.launch {
-            getReport(state.startDate, state.endDate).fold(
+            withContext(background) { getReport(range.start, range.end, firstDayOfWeek = firstDayOfWeek) }.fold(
                 onSuccess = { report ->
                     // Nice to have: without it the report is still complete
-                    val previous = getComparison(state.startDate, state.endDate, state.period.unit, now()).getOrNull()
+                    val previous = withContext(background) { getComparison(range.start, range.end, period.unit, now()) }.getOrNull()
                     _uiState.update { it.copy(report = report, previous = previous, isLoading = false, error = null) }
                 },
                 onFailure = { error ->
@@ -148,6 +168,8 @@ data class ReportsUiState(
     val report: Report? = null,
     /** The totals of the period before, when there was anything in it. */
     val previous: PeriodTotals? = null,
+    /** The ids of the main categories that show their subcategories. */
+    val openCategories: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val error: UiText? = null
 ) {

@@ -29,13 +29,11 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActions
@@ -56,8 +54,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
@@ -111,43 +107,6 @@ class ScreenshotTest {
     }
 
     @Test
-    fun dashboard() = capture("dashboard") {
-        TabScreen(TopLevelTab.HOME) {
-            DashboardContent(
-                state = SampleData.dashboard,
-                onOpenWallet = {},
-                onAddWallet = {},
-                onRetry = {}
-            )
-        }
-    }
-
-    @Test
-    fun dashboardEmpty() = capture("dashboard_empty") {
-        TabScreen(TopLevelTab.HOME) {
-            DashboardContent(
-                state = SampleData.dashboardEmpty,
-                onOpenWallet = {},
-                onAddWallet = {},
-                onRetry = {}
-            )
-        }
-    }
-
-    @Test
-    fun walletDetail() = capture("wallet_detail") {
-        WalletDetailContent(
-            state = SampleData.walletDetail,
-            actions = WalletDetailActions(),
-            onNavigateBack = {},
-            onAddTransaction = {},
-            onTransfer = {},
-            onEditWallet = {},
-            onEditTransaction = {}
-        )
-    }
-
-    @Test
     fun addTransaction() = capture("add_transaction") {
         AddTransactionContent(
             state = SampleData.addTransaction,
@@ -186,15 +145,14 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+h1300dp")
     fun debts() = capture("debts") {
-        TabScreen(TopLevelTab.DEBTS) {
-            DebtListContent(
-                state = SampleData.debts,
-                people = SampleData.personDebts,
-                actions = DebtListActions(),
-                onAddDebt = {},
-                onOpenDebt = {}
-            )
-        }
+        DebtListContent(
+            state = SampleData.debts,
+            people = SampleData.personDebts,
+            actions = DebtListActions(),
+            onNavigateBack = {},
+            onAddDebt = {},
+            onOpenDebt = {}
+        )
     }
 
     @Test
@@ -229,9 +187,7 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+h1400dp")
     fun settings() = capture("settings") {
-        TabScreen(TopLevelTab.SETTINGS) {
-            SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
-        }
+        SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
     }
 
     /** Tall enough to show every card. */
@@ -254,19 +210,6 @@ class ScreenshotTest {
     @Test
     fun editRecurring() = capture("edit_recurring") {
         EditRecurringContent(state = SampleData.editRecurring, actions = EditRecurringActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun allTransactions() = capture("all_transactions") {
-        AllTransactionsContent(
-            state = SampleData.allTransactions,
-            onNavigateBack = {},
-            onOpenTransaction = { _, _ -> },
-            onQueryChanged = {},
-            onTypeSelected = {},
-            onLoadMore = {},
-            onRetry = {}
-        )
     }
 
     /** Tall enough to show every section. */

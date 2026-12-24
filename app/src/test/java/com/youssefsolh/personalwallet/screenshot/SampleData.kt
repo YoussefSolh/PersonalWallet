@@ -13,8 +13,6 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.AllTransactionsRow
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -35,19 +33,15 @@ import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
-import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.TransferUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.WalletListUiState
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
@@ -99,22 +93,6 @@ object SampleData {
         wallet("w4", "Cash", "85.00")
     )
 
-    val dashboard = WalletListUiState(
-        wallets = wallets,
-        totalBalance = TotalBalance(BigDecimal("16031.62")),
-        isLoading = false,
-        currentUser = user,
-        defaultCurrency = usd
-    )
-
-    val dashboardEmpty = WalletListUiState(
-        wallets = emptyList(),
-        totalBalance = TotalBalance(BigDecimal.ZERO),
-        isLoading = false,
-        currentUser = user.copy(displayName = null, isGuest = true),
-        defaultCurrency = usd
-    )
-
     private const val HOUR = 60L * 60 * 1000
     private const val DAY = 24 * HOUR
 
@@ -122,55 +100,8 @@ object SampleData {
     private val restaurants = category("expense_restaurants", "Restaurants", "🍽️", "#FB8C00", TransactionType.EXPENSE)
     private val transport = category("expense_transport", "Transport", "🚌", "#1E88E5", TransactionType.EXPENSE)
     private val salary = category("income_salary", "Salary", "💼", "#2E7D32", TransactionType.INCOME)
-    private val systemCategories = SystemCategories.all().associateBy { it.id }
 
     val expenseCategories = listOf(groceries, restaurants, transport)
-
-    /** The everyday account with one of each kind of row the list can show. */
-    val walletDetail = WalletDetailUiState(
-        wallet = wallets[0],
-        transactions = listOf(
-            row(
-                transaction("t1", "84.30", TransactionType.EXPENSE, "Weekly shop", groceries.id, from = "w1", at = NOW - 2 * HOUR),
-                groceries
-            ),
-            row(
-                transaction("t2", "23.50", TransactionType.EXPENSE, "", restaurants.id, from = "w1", at = NOW - DAY),
-                restaurants
-            ),
-            row(
-                transaction("t3", "3200.00", TransactionType.INCOME, "March salary", salary.id, to = "w1", at = NOW - 3 * DAY),
-                salary
-            ),
-            row(
-                transaction("t4", "500.00", TransactionType.TRANSFER, "", SystemCategories.TRANSFER, from = "w1", to = "w2", at = NOW - 4 * DAY),
-                systemCategories[SystemCategories.TRANSFER],
-                otherWalletName = "Savings"
-            ),
-            row(
-                transaction(
-                    "t5", "100.00", TransactionType.TRANSFER, "Unused holiday money", SystemCategories.TRANSFER,
-                    from = "w3", to = "w1", at = NOW - 6 * DAY, destinationAmount = "108.70"
-                ),
-                systemCategories[SystemCategories.TRANSFER],
-                otherWalletName = "Travel fund"
-            ),
-            row(
-                transaction(
-                    "t6", "60.00", TransactionType.TRANSFER, "Lent to Sam", SystemCategories.TRANSFER,
-                    from = "w1", to = "w4", at = NOW - 9 * DAY, isDebt = true
-                ),
-                systemCategories[SystemCategories.TRANSFER],
-                otherWalletName = "Cash"
-            ),
-            row(
-                transaction("t7", "12.45", TransactionType.EXPENSE, "", SystemCategories.ADJUSTMENT_EXPENSE, from = "w1", at = NOW - 12 * DAY),
-                systemCategories[SystemCategories.ADJUSTMENT_EXPENSE]
-            )
-        ),
-        categories = expenseCategories + salary,
-        isLoading = false
-    )
 
     /** A half-filled expense, as the form looks while someone is using it. */
     val addTransaction = AddTransactionUiState(
@@ -380,15 +311,6 @@ object SampleData {
         destinationAmount = destinationAmount?.let { BigDecimal(it) }
     )
 
-    private fun row(transaction: Transaction, category: Category?, otherWalletName: String? = null) =
-        TransactionWithCategory(
-            transaction = transaction,
-            category = category,
-            currentWalletId = "w1",
-            unit = usd.unit,
-            otherWalletName = otherWalletName
-        )
-
     private fun wallet(id: String, name: String, balance: String, currency: Currency = usd) = Wallet(
         id = id,
         name = name,
@@ -508,7 +430,7 @@ object SampleData {
         isPaused: Boolean = false
     ): RecurringRow {
         val isIncome = type == TransactionType.INCOME
-        val wallet = dashboard.wallets.first()
+        val wallet = wallets.first()
         val category = if (isIncome) salary else groceries
         return RecurringRow(
             rule = RecurringTransaction(
@@ -533,16 +455,11 @@ object SampleData {
         amount = "1200.00",
         description = "Rent",
         categoryId = groceries.id,
-        walletId = dashboard.wallets.first().id,
+        walletId = wallets.first().id,
         nextDate = NOW + 5 * DAY,
         categories = listOf(groceries),
-        wallets = dashboard.wallets,
+        wallets = wallets,
         isEditMode = true,
-        isLoading = false
-    )
-
-    val allTransactions = AllTransactionsUiState(
-        rows = walletDetail.transactions.map { AllTransactionsRow(item = it, walletName = walletDetail.wallet?.name) },
         isLoading = false
     )
 
@@ -593,13 +510,13 @@ object SampleData {
         isLoading = false
     )
 
-    val personDebt = PersonDebtUiState(row = samsDebt, wallets = dashboard.wallets, isLoading = false)
+    val personDebt = PersonDebtUiState(row = samsDebt, wallets = wallets, isLoading = false)
 
     val editPersonDebt = EditPersonDebtUiState(
         person = "Sam",
         amount = "120.00",
-        wallets = dashboard.wallets,
-        walletId = dashboard.wallets.first().id,
+        wallets = wallets,
+        walletId = wallets.first().id,
         description = "Concert tickets",
         date = NOW,
         dueDate = NOW + 20 * DAY,

@@ -10,18 +10,24 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object LoginRoute
 
-// The four tabs of the bottom bar
+// The four tabs
 @Serializable
-data object DashboardRoute
+data object HomeRoute
+
+@Serializable
+data object TransactionsRoute
 
 @Serializable
 data object ReportsRoute
 
 @Serializable
-data object DebtsRoute
+data object PlanningRoute
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data object DebtsRoute
 
 @Serializable
 data class WalletDetailRoute(val walletId: String)
@@ -33,7 +39,14 @@ data object AddWalletRoute
 data class EditWalletRoute(val walletId: String)
 
 @Serializable
-data class AddTransactionRoute(val walletId: String)
+data class AddTransactionRoute(
+    /** The wallet to start with; null for the one used last. */
+    val walletId: String? = null,
+    /** Name of the type to start with. */
+    val type: String? = null,
+    /** An entry to repeat: the form starts as a copy of it, dated today. */
+    val repeatId: String? = null
+)
 
 @Serializable
 data class EditTransactionRoute(val walletId: String, val transactionId: String)
@@ -67,9 +80,6 @@ data class EditPersonDebtRoute(val debtId: String)
 
 @Serializable
 data object PrivacyRoute
-
-@Serializable
-data object AllTransactionsRoute
 
 @Serializable
 data object BudgetsRoute

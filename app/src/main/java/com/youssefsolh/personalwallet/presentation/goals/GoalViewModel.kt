@@ -6,15 +6,14 @@ import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
-import com.youssefsolh.personalwallet.domain.model.SystemCategories
-import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.TransactionDay
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
-import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.GoalsOverview
+import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -48,7 +47,7 @@ import javax.inject.Inject
 class GoalViewModel @Inject constructor(
     private val observeGoals: ObserveGoalsUseCase,
     private val walletRepository: WalletRepository,
-    private val transactionRepository: TransactionRepository,
+    private val listTransactions: ListTransactionsUseCase,
     private val recurringRepository: RecurringTransactionRepository,
     private val currencyRepository: CurrencyRepository,
     private val goalUseCase: SavingsGoalUseCase
@@ -78,9 +77,9 @@ class GoalViewModel @Inject constructor(
             combine(
                 observeGoals(),
                 walletRepository.getAllWallets(),
-                transactionRepository.getTransactionsByWallet(goalId),
+                listTransactions(TransactionFilter(walletId = goalId)),
                 recurringRepository.getAll()
-            ) { overview, wallets, transactions, rules -> Loaded(overview, wallets, transactions, rules) }
+            ) { overview, wallets, transactions, rules -> Loaded(overview, wallets, transactions.days, rules) }
         )
     }
 
@@ -99,7 +98,8 @@ class GoalViewModel @Inject constructor(
             }
             state.copy(
                 goal = goal,
-                history = loaded.transactions.map { row(it, goal.wallet, byId) },
+                history = loaded.history,
+                today = System.currentTimeMillis(),
                 regularTransfers = loaded.rules.filter { it.toWalletId == goalId }
                     .map { RegularTransfer(it, it.fromWalletId?.let(byId::get)) },
                 // Something may be booked while the question is on the screen
@@ -108,17 +108,6 @@ class GoalViewModel @Inject constructor(
                 loadError = null
             )
         }
-    }
-
-    private fun row(transaction: Transaction, goal: Wallet, wallets: Map<String, Wallet>): TransactionWithCategory {
-        val otherId = if (transaction.toWalletId == goal.id) transaction.fromWalletId else transaction.toWalletId
-        return TransactionWithCategory(
-            transaction = transaction,
-            category = TRANSFERS[transaction.categoryId],
-            currentWalletId = goal.id,
-            unit = goal.unit,
-            otherWalletName = otherId?.let { wallets[it]?.name }
-        )
     }
 
     fun startFinishing() = startClosing(isDeletion = false)
@@ -212,22 +201,19 @@ class GoalViewModel @Inject constructor(
     private class Loaded(
         val overview: GoalsOverview,
         val wallets: List<Wallet>,
-        val transactions: List<Transaction>,
+        val history: List<TransactionDay>,
         val rules: List<RecurringTransaction>
     )
 
     private companion object {
         const val TAG = "GoalViewModel"
-
-        /** A goal has nothing but transfers. */
-        val TRANSFERS = SystemCategories.all().associateBy { it.id }
     }
 }
 
 /** The one of [wallets] that the goal last got money from or gave money to. */
-internal fun List<TransactionWithCategory>.lastWalletAmong(wallets: List<Wallet>): Wallet? =
-    firstNotNullOfOrNull { row ->
-        wallets.firstOrNull { it.id == row.transaction.fromWalletId || it.id == row.transaction.toWalletId }
+internal fun List<TransactionDay>.lastWalletAmong(wallets: List<Wallet>): Wallet? =
+    asSequence().flatMap { it.rows }.map { it.item.transaction }.firstNotNullOfOrNull { transaction ->
+        wallets.firstOrNull { it.id == transaction.fromWalletId || it.id == transaction.toWalletId }
     }
 
 /** A recurring transfer into the goal. The wallet is null once it has been deleted. */
@@ -269,7 +255,9 @@ data class GoalClosing(
 data class GoalUiState(
     val goal: SavingsGoal? = null,
     /** What went in and out, the newest first. */
-    val history: List<TransactionWithCategory> = emptyList(),
+    val history: List<TransactionDay> = emptyList(),
+    /** Any moment of the current day. */
+    val today: Long = 0L,
     val regularTransfers: List<RegularTransfer> = emptyList(),
     /** Set while the user is asked before the goal is closed. */
     val closing: GoalClosing? = null,

@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
@@ -62,10 +63,9 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 
 /** What the settings screen can ask for. */
 class SettingsActions(
+    val onNavigateBack: () -> Unit = {},
     val onOpenCategories: () -> Unit = {},
     val onOpenCurrencies: () -> Unit = {},
-    val onOpenBudgets: () -> Unit = {},
-    val onOpenRecurring: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
     val onThemeSelected: (ThemeMode) -> Unit = {},
@@ -80,10 +80,9 @@ private enum class SettingsDialog { LANGUAGE, THEME, SIGN_OUT, DELETE_DATA }
 
 @Composable
 fun SettingsScreen(
+    onNavigateBack: () -> Unit,
     onNavigateToCategories: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
-    onNavigateToBudgets: () -> Unit,
-    onNavigateToRecurring: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onSignedOut: () -> Unit,
@@ -112,10 +111,9 @@ fun SettingsScreen(
         // Changing it rebuilds the activity, so it need not be watched
         language = remember { AppLanguage.current() },
         actions = SettingsActions(
+            onNavigateBack = onNavigateBack,
             onOpenCategories = onNavigateToCategories,
             onOpenCurrencies = onNavigateToCurrencies,
-            onOpenBudgets = onNavigateToBudgets,
-            onOpenRecurring = onNavigateToRecurring,
             onOpenBackup = onNavigateToBackup,
             onOpenPrivacy = onNavigateToPrivacy,
             onThemeSelected = viewModel::setThemeMode,
@@ -163,7 +161,12 @@ fun SettingsContent(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = { BackButton(actions.onNavigateBack) }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -186,16 +189,6 @@ fun SettingsContent(
 
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_money))
-            SettingsRow(
-                title = stringResource(R.string.budgets_title),
-                subtitle = stringResource(R.string.settings_budgets_hint),
-                onClick = actions.onOpenBudgets
-            )
-            SettingsRow(
-                title = stringResource(R.string.recurring_title),
-                subtitle = stringResource(R.string.settings_recurring_hint),
-                onClick = actions.onOpenRecurring
-            )
             SettingsRow(
                 title = stringResource(R.string.settings_categories),
                 subtitle = stringResource(R.string.settings_categories_hint),

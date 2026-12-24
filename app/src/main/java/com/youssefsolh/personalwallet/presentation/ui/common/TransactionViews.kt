@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,15 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.util.PickerDates
-import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 /** Expense, income or transfer. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,53 +138,5 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
         }
     ) {
         DatePicker(state = pickerState)
-    }
-}
-
-/** The colour of an amount: blue for a transfer, otherwise green for money in and red for money out. */
-@Composable
-fun amountColor(row: TransactionWithCategory) = when {
-    row.transaction.type == TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer
-    row.isIncoming -> MaterialTheme.moneyColors.income
-    else -> MaterialTheme.moneyColors.expense
-}
-
-/** One transaction in a list: what it was, where it belongs, and how much. [walletName] is for lists of all wallets. */
-@Composable
-fun TransactionRow(row: TransactionWithCategory, onClick: () -> Unit, walletName: String? = null) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CategoryAvatar(icon = row.category?.icon ?: "💰", colorHex = row.category?.color, size = 40.dp)
-            Column(modifier = Modifier.weight(1f)) {
-                // Two lines each: on one line a long description pushes the date out of sight
-                Text(
-                    text = transactionTitle(row),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = listOfNotNull(walletName, transactionSubtitle(row)).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // The date comes last and must not be cut off
-                    maxLines = if (walletName != null) 3 else 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Text(
-                text = row.displayAmount,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = amountColor(row)
-            )
-        }
     }
 }

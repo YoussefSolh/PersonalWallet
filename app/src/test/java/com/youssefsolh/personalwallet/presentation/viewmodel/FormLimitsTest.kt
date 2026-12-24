@@ -108,7 +108,7 @@ class FormLimitsTest {
         val getWallet: GetWalletByIdUseCase = mockk { coEvery { this@mockk("cash") } returns outgrown }
         val edit: EditWalletUseCase = mockk {
             coEvery { hasTransactions("cash") } returns true
-            coEvery { this@mockk(any(), any(), any(), any()) } returns Result.success(Unit)
+            coEvery { this@mockk(any(), any(), any(), any(), any()) } returns Result.success(Unit)
         }
         val viewModel = AddWalletViewModel(mockk(), getWallet, edit, currencies, mockk(), mockk())
         viewModel.start("cash")
@@ -116,7 +116,7 @@ class FormLimitsTest {
         viewModel.onNameChanged("Pocket")
         viewModel.save()
         idle()
-        coVerify(exactly = 1) { edit("cash", "Pocket", null, "USD") }
+        coVerify(exactly = 1) { edit("cash", "Pocket", null, "USD", true) }
     }
 
     @Test

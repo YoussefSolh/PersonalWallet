@@ -1,0 +1,121 @@
+package com.youssefsolh.personalwallet.data.local.dao
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.WalletDatabase
+import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.math.BigDecimal
+
+/** The query of a filter on a real database, compared with the rule the filter states in Kotlin. */
+@RunWith(RobolectricTestRunner::class)
+class TransactionQueryTest {
+
+    private val database = Room.inMemoryDatabaseBuilder(
+        ApplicationProvider.getApplicationContext(),
+        WalletDatabase::class.java
+    ).allowMainThreadQueries().build()
+
+    private val users: CurrentUserProvider = mockk { coEvery { getCurrentUserId() } returns "alex" }
+    private val transactions = TransactionRepositoryImpl(database.transactionDao(), users)
+
+    @After
+    fun close() = database.close()
+
+    private val all = listOf(
+        transaction("lunch", 10, TransactionType.EXPENSE, "Lunch with Sam", "cafes", from = "cash"),
+        transaction("shop", 20, TransactionType.EXPENSE, "", "food", from = "bank"),
+        transaction("pay", 30, TransactionType.INCOME, "Pay", "salary", to = "bank"),
+        transaction("saved", 40, TransactionType.TRANSFER, "", SystemCategories.TRANSFER, from = "bank", to = "cash"),
+        transaction("lent", 50, TransactionType.EXPENSE, "sam", SystemCategories.DEBT_LENT, from = "cash"),
+        transaction("corrected", 60, TransactionType.INCOME, "", SystemCategories.ADJUSTMENT_INCOME, to = "cash"),
+        transaction("coffee", 70, TransactionType.EXPENSE, "Кофе 100%_", "cafes", from = "cash")
+    )
+
+    private fun transaction(
+        id: String, time: Long, type: TransactionType, description: String, category: String, from: String? = null, to: String? = null
+    ) = Transaction(
+        id = id, amount = BigDecimal("1.50"), type = type, description = description, categoryId = category,
+        fromWalletId = from, toWalletId = to, timestamp = time, createdAt = time, originalCurrency = "EUR",
+        destinationAmount = if (type == TransactionType.TRANSFER) BigDecimal("1.40") else null
+    )
+
+    private fun insertAll() = runBlocking {
+        all.forEach { transactions.insertTransaction(it) }
+        transactions.insertTransaction(all.first().copy(id = "deleted", isDeleted = true))
+    }
+
+    @Test
+    fun `the database finds what the filter says`() = runBlocking {
+        insertAll()
+        val filters = listOf(
+            TransactionFilter(),
+            TransactionFilter(type = TransactionType.EXPENSE),
+            TransactionFilter(walletId = "cash"),
+            TransactionFilter(walletId = "nowhere"),
+            TransactionFilter(categoryIds = setOf("food", "cafes")),
+            TransactionFilter(start = 20, end = 50),
+            TransactionFilter(start = 21),
+            TransactionFilter(end = 19),
+            TransactionFilter(onlyInReports = true),
+            TransactionFilter(text = "SAM"),
+            TransactionFilter(text = "sam", textCategoryIds = setOf("food", "salary")),
+            TransactionFilter(text = "%_"),
+            TransactionFilter(text = "кОФЕ"),
+            TransactionFilter(text = "é", textCategoryIds = setOf("cafes")),
+            TransactionFilter(text = "a", type = TransactionType.EXPENSE, walletId = "cash", start = 15, onlyInReports = false)
+        )
+        for (filter in filters) {
+            val expected = all.filter(filter::matches).sortedByDescending { it.timestamp }.map { it.id }
+            assertWithMessage("$filter").that(transactions.search(filter).first().map { it.id })
+                .containsExactlyElementsIn(expected).inOrder()
+            assertWithMessage("amounts of $filter").that(transactions.amounts(filter).first()).hasSize(expected.size)
+        }
+        // So that the list above can't agree on nothing at all
+        assertThat(transactions.search(TransactionFilter(text = "SAM")).first().map { it.id }).containsExactly("lent", "lunch").inOrder()
+        assertThat(transactions.search(TransactionFilter(text = "кОФЕ")).first()).hasSize(1)
+    }
+
+    @Test
+    fun `a limit counts what was found, the newest first`() = runBlocking {
+        insertAll()
+        val expenses = TransactionFilter(type = TransactionType.EXPENSE)
+        assertThat(transactions.search(expenses, limit = 2).first().map { it.id }).containsExactly("coffee", "lent").inOrder()
+        // Also where the text is looked for outside the database
+        assertThat(transactions.search(TransactionFilter(text = "é", textCategoryIds = setOf("cafes")), limit = 1).first().map { it.id })
+            .containsExactly("coffee")
+        Unit
+    }
+
+    @Test
+    fun `transactions of the same moment keep one order, the one entered last first`() = runBlocking {
+        listOf("a" to 1L, "c" to 3L, "b" to 2L).forEach { (id, created) ->
+            transactions.insertTransaction(all.first().copy(id = id, timestamp = 5, createdAt = created))
+        }
+        assertThat(transactions.search(TransactionFilter()).first().map { it.id }).containsExactly("c", "b", "a").inOrder()
+    }
+
+    @Test
+    fun `an amount comes with all that a sum needs`() = runBlocking {
+        insertAll()
+        val moved = transactions.amounts(TransactionFilter(type = TransactionType.TRANSFER)).first().single()
+        assertThat(moved.amount).isEqualTo(BigDecimal("1.50"))
+        assertThat(moved.destinationAmount).isEqualTo(BigDecimal("1.40"))
+        assertThat(moved.currency).isEqualTo("EUR")
+        assertThat(moved.fromWalletId to moved.toWalletId).isEqualTo("bank" to "cash")
+    }
+}

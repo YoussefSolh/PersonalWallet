@@ -124,6 +124,43 @@ class GetReportUseCaseTest {
     }
 
     @Test
+    fun `a main category has its subcategories added up, and can be opened up`() = runTest {
+        val bakery = food.copy(id = "bakery", name = "Bakery", parentId = "food")
+        val market = food.copy(id = "market", name = "Market", parentId = "food")
+        coEvery { categoryRepository.getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food, bakery, market, rent))
+        put("e1", TransactionType.EXPENSE, "5", "usd", "bakery")
+        put("e2", TransactionType.EXPENSE, "16", "eur", "market") // = 20 USD
+        put("e3", TransactionType.EXPENSE, "10", "usd", "food")
+        put("e4", TransactionType.EXPENSE, "5", "usd", "market")
+        put("e5", TransactionType.EXPENSE, "10", "usd", "rent")
+
+        val (whole, single) = report().categories
+
+        assertThat(whole.categoryId).isEqualTo("food")
+        assertThat(whole.totalAmount).isEqualTo(BigDecimal("40.00"))
+        assertThat(whole.transactionCount).isEqualTo(4)
+        assertThat(whole.share).isWithin(0.0001).of(0.8)
+        // What was booked on the main category itself is a part like the others
+        assertThat(whole.parts.map { it.categoryId to it.totalAmount.toPlainString() })
+            .containsExactly("market" to "25.00", "food" to "10.00", "bakery" to "5.00").inOrder()
+        assertThat(whole.parts.sumOf { it.share }).isWithin(0.0001).of(0.8)
+        assertThat(single.categoryId).isEqualTo("rent")
+        assertThat(single.parts).isEmpty()
+    }
+
+    @Test
+    fun `spending on one subcategory only still says which one`() = runTest {
+        val bakery = food.copy(id = "bakery", name = "Bakery", parentId = "food")
+        coEvery { categoryRepository.getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food, bakery))
+        put("e1", TransactionType.EXPENSE, "5", "usd", "bakery")
+
+        val spending = report().categories.single()
+
+        assertThat(spending.category).isEqualTo(food)
+        assertThat(spending.parts.map { it.categoryId }).containsExactly("bakery")
+    }
+
+    @Test
     fun `a category that no longer exists is kept without its details`() = runTest {
         put("e", TransactionType.EXPENSE, "1", "usd", "gone")
 

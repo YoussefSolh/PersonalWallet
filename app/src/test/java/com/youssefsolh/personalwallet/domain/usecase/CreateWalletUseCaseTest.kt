@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -38,6 +39,17 @@ class CreateWalletUseCaseTest {
         assertEquals(BigDecimal("1000.99"), inserted.captured.balance)
         assertEquals("EUR", inserted.captured.currency)
         assertTrue(inserted.captured.id.isNotBlank())
+        assertTrue(inserted.captured.isInTotal)
+    }
+
+    @Test
+    fun `a wallet can be left out of the total from the start`() = runTest {
+        val inserted = slot<Wallet>()
+        coEvery { walletRepository.insertWallet(capture(inserted)) } returns Unit
+
+        createWalletUseCase("Shop till", BigDecimal("20.00"), "EUR", isInTotal = false)
+
+        assertFalse(inserted.captured.isInTotal)
     }
 
     @Test

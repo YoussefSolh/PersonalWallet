@@ -1,0 +1,245 @@
+package com.youssefsolh.personalwallet.presentation.home
+
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.canBeRepeated
+import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
+
+/** What can be done with a transaction once its details are open. */
+class TransactionActions(
+    val state: TransactionActionsState = TransactionActionsState(),
+    /** The wallet is the one the list sees the transaction from. */
+    val onEdit: (walletId: String, transactionId: String) -> Unit = { _, _ -> },
+    val onRepeat: (transactionId: String) -> Unit = {},
+    val onOpenDebts: () -> Unit = {},
+    val onDelete: (Transaction) -> Unit = {},
+    val onUndo: (DeletedTransaction) -> Unit = {},
+    val onMessageShown: () -> Unit = {}
+)
+
+/** Which transaction of a list is open. Kept by its id, so that it survives the screen being rebuilt. */
+class OpenTransaction internal constructor(private val id: String?, private val onChange: (String?) -> Unit) {
+    fun open(row: ListedTransaction) = onChange(row.id)
+
+    internal fun close() = onChange(null)
+
+    /** Null also when it left the list while it was open. */
+    internal fun findIn(rows: Sequence<ListedTransaction>): ListedTransaction? =
+        id?.let { rows.firstOrNull { row -> row.id == it } }
+}
+
+@Composable
+fun rememberOpenTransaction(): OpenTransaction {
+    var id by rememberSaveable { mutableStateOf<String?>(null) }
+    return OpenTransaction(id) { id = it }
+}
+
+/**
+ * Shows the details of the transaction that was tapped, and the messages about what was done with
+ * it. A tap on a transaction does the same in every list because every list uses this.
+ */
+@Composable
+fun TransactionDetailsHost(
+    open: OpenTransaction,
+    rows: Sequence<ListedTransaction>,
+    actions: TransactionActions,
+    snackbarHostState: SnackbarHostState
+) {
+    val undoable = actions.state.undoable
+    SnackbarMessageEffect(
+        message = actions.state.message,
+        snackbarHostState = snackbarHostState,
+        onConsumed = actions.onMessageShown,
+        actionLabel = undoable?.let { stringResource(R.string.action_undo) },
+        actionKey = undoable,
+        onAction = { undoable?.let(actions.onUndo) }
+    )
+
+    val row = open.findIn(rows) ?: return
+    val view = LocalView.current
+    WholeBottomSheet(onDismiss = open::close) {
+        TransactionDetailsContent(
+            row = row,
+            onEdit = {
+                open.close()
+                actions.onEdit(row.item.currentWalletId, row.id)
+            },
+            onRepeat = {
+                open.close()
+                actions.onRepeat(row.id)
+            },
+            onDelete = {
+                open.close()
+                // It is gone at once and can be brought back, so there is no question before it
+                view.performHapticFeedback(deleteTick)
+                actions.onDelete(row.item.transaction)
+            },
+            onOpenDebts = {
+                open.close()
+                actions.onOpenDebts()
+            }
+        )
+    }
+}
+
+private val deleteTick: Int =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK
+
+/** Everything about one transaction, and what can be done with it. */
+@Composable
+fun TransactionDetailsContent(
+    row: ListedTransaction,
+    onEdit: () -> Unit,
+    onRepeat: () -> Unit,
+    onDelete: () -> Unit,
+    onOpenDebts: () -> Unit,
+    /** The place for pictures that belong to the transaction. */
+    photos: @Composable (transactionId: String) -> Unit = {}
+) {
+    val transaction = row.item.transaction
+    val belongsToDebt = transaction.categoryId in SystemCategories.personDebtIds
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CategoryAvatar(icon = row.item.category?.icon ?: "💰", colorHex = row.item.category?.color, size = 48.dp)
+            Text(
+                text = transactionTitle(row.item),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() }
+            )
+        }
+        Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
+            Text(
+                text = amountText(row),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = amountColor(row)
+            )
+            arrivedText(row)?.let {
+                Text(
+                    text = stringResource(R.string.debts_received, it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Facts(row)
+        photos(row.id)
+        if (belongsToDebt) {
+            Text(stringResource(R.string.error_transaction_belongs_to_debt), style = MaterialTheme.typography.bodyMedium)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (belongsToDebt) {
+                FilledTonalButton(onClick = onOpenDebts) { ButtonContent(Icons.Default.Handshake, stringResource(R.string.debts_title)) }
+            } else {
+                FilledTonalButton(onClick = onEdit) { ButtonContent(Icons.Default.Edit, stringResource(R.string.action_edit)) }
+                if (transaction.canBeRepeated) {
+                    OutlinedButton(onClick = onRepeat) { ButtonContent(Icons.Default.Repeat, stringResource(R.string.action_repeat)) }
+                }
+                OutlinedButton(
+                    onClick = onDelete,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { ButtonContent(Icons.Default.Delete, stringResource(R.string.action_delete)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ButtonContent(icon: ImageVector, label: String) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    Text(label)
+}
+
+@Composable
+private fun Facts(row: ListedTransaction) {
+    val transaction = row.item.transaction
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (transaction.type == TransactionType.TRANSFER) {
+            Fact(stringResource(R.string.type_transfer), transferRoute(row))
+        } else {
+            if (transaction.userDescription.isNotEmpty()) {
+                Fact(
+                    stringResource(R.string.transaction_category_label),
+                    categoryDisplayName(transaction.categoryId, row.item.category?.name)
+                )
+            }
+            Fact(
+                stringResource(R.string.wallet_title_fallback),
+                row.fromWalletName ?: row.toWalletName ?: stringResource(R.string.wallet_deleted_name)
+            )
+        }
+        Fact(stringResource(R.string.transaction_date_label), formatDateTime(transaction.timestamp))
+        if (transaction.isDebt) {
+            Fact(
+                stringResource(R.string.transaction_debt_open),
+                stringResource(if (transaction.debtSettled) R.string.debt_settled else R.string.debt_not_settled)
+            )
+        }
+    }
+}
+
+/** A name and what goes with it, read as one. */
+@Composable
+private fun Fact(name: String, value: String) {
+    Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
+        Text(text = name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+    }
+}

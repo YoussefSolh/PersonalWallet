@@ -1,20 +1,34 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +38,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -41,15 +57,15 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.home.PlanningPlaceholder
+import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
@@ -63,33 +79,33 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailScreen
 
-/** The tabs of the bottom bar. Home is the root: Back from any other tab returns to it. */
+/** The tabs. Home is the root: Back from any other tab returns to it. */
 enum class TopLevelTab(@StringRes val labelRes: Int, val icon: ImageVector) {
     HOME(R.string.nav_home, Icons.Default.Home),
+    TRANSACTIONS(R.string.wallet_transactions, Icons.AutoMirrored.Filled.ReceiptLong),
     REPORTS(R.string.nav_reports, Icons.Default.PieChart),
-    DEBTS(R.string.nav_debts, Icons.Default.Handshake),
-    SETTINGS(R.string.nav_settings, Icons.Default.Settings)
+    PLANNING(R.string.nav_planning, Icons.Default.EditCalendar)
 }
 
 private fun NavDestination.isTab(tab: TopLevelTab): Boolean = when (tab) {
-    TopLevelTab.HOME -> hasRoute<DashboardRoute>()
+    TopLevelTab.HOME -> hasRoute<HomeRoute>()
+    TopLevelTab.TRANSACTIONS -> hasRoute<TransactionsRoute>()
     TopLevelTab.REPORTS -> hasRoute<ReportsRoute>()
-    TopLevelTab.DEBTS -> hasRoute<DebtsRoute>()
-    TopLevelTab.SETTINGS -> hasRoute<SettingsRoute>()
+    TopLevelTab.PLANNING -> hasRoute<PlanningRoute>()
 }
 
-private fun NavHostController.openTab(tab: TopLevelTab) {
+internal fun NavHostController.openTab(tab: TopLevelTab) {
     // Keep one copy of each tab, and bring its state back when it is opened again
     val options: NavOptionsBuilder.() -> Unit = {
-        popUpTo<DashboardRoute> { saveState = true }
+        popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
     when (tab) {
-        TopLevelTab.HOME -> navigate(DashboardRoute, options)
+        TopLevelTab.HOME -> navigate(HomeRoute, options)
+        TopLevelTab.TRANSACTIONS -> navigate(TransactionsRoute, options)
         TopLevelTab.REPORTS -> navigate(ReportsRoute, options)
-        TopLevelTab.DEBTS -> navigate(DebtsRoute, options)
-        TopLevelTab.SETTINGS -> navigate(SettingsRoute, options)
+        TopLevelTab.PLANNING -> navigate(PlanningRoute, options)
     }
 }
 
@@ -109,7 +125,7 @@ internal fun NavHostController.from(entry: NavBackStackEntry, go: NavHostControl
 }
 
 private fun NavHostController.showHome() {
-    navigate(DashboardRoute) {
+    navigate(HomeRoute) {
         popUpTo<LoginRoute> { inclusive = true }
     }
 }
@@ -120,9 +136,9 @@ private fun NavHostController.showSignIn() {
         popUpTo(graph.id) { inclusive = true }
     }
     // Tabs left earlier were saved for later; the next account must not get them back
+    clearBackStack<TransactionsRoute>()
     clearBackStack<ReportsRoute>()
-    clearBackStack<DebtsRoute>()
-    clearBackStack<SettingsRoute>()
+    clearBackStack<PlanningRoute>()
 }
 
 /** Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests]. */
@@ -181,12 +197,22 @@ private object NoLifecycle : LifecycleOwner {
     override val lifecycle: Lifecycle = LifecycleRegistry(this)
 }
 
+/** From this width on, the tabs are at the side: a bar below would take the little height a phone has when it is turned. */
+private val WIDE_WINDOW = 600.dp
+
 /**
- * The frame around every screen: the bottom bar, shown when [currentTab] is one of the
- * four tab screens and hidden on the screens opened from them.
+ * How long a screen fades into the next one. The library's default is 0.7 seconds. Android's
+ * setting for removing animations goes for this one too, as for all of Compose.
+ */
+private const val SCREEN_CHANGE_MILLIS = 250
+
+/**
+ * The frame around every screen: the tabs, shown when [currentTab] is one of the four tab
+ * screens and hidden on the screens opened from them. They are below the screen, or beside it
+ * in a wide window.
  *
  * Each screen draws its own top bar and handles the status bar itself. This frame
- * only reserves room for the bottom bar, and tells the screens that room is taken so
+ * only reserves room for the tabs, and tells the screens that room is taken so
  * they do not add the system navigation bar's space a second time.
  */
 @Composable
@@ -196,11 +222,12 @@ fun WalletAppScaffold(
     modifier: Modifier = Modifier,
     content: @Composable (Modifier) -> Unit
 ) {
+    val isWide = LocalWindowInfo.current.containerDpSize.width >= WIDE_WINDOW
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (currentTab != null) {
+            if (currentTab != null && !isWide) {
                 NavigationBar {
                     TopLevelTab.entries.forEach { tab ->
                         NavigationBarItem(
@@ -214,11 +241,39 @@ fun WalletAppScaffold(
             }
         }
     ) { innerPadding ->
-        content(
-            Modifier
+        val hasRail = currentTab != null && isWide
+        Row(
+            modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-        )
+                // On a phone held sideways the camera is at one side of the screen
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+        ) {
+            if (hasRail) TabRail(currentTab, onTabSelected)
+            val besideRail = if (hasRail) WindowInsets.systemBars.only(WindowInsetsSides.Start) else WindowInsets(0, 0, 0, 0)
+            content(
+                Modifier
+                    .weight(1f)
+                    .consumeWindowInsets(besideRail)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabRail(currentTab: TopLevelTab?, onTabSelected: (TopLevelTab) -> Unit) {
+    NavigationRail {
+        // Large text can make it higher than a phone that is turned
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            TopLevelTab.entries.forEach { tab ->
+                NavigationRailItem(
+                    selected = tab == currentTab,
+                    onClick = { onTabSelected(tab) },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { Text(stringResource(tab.labelRes)) }
+                )
+            }
+        }
     }
 }
 
@@ -230,8 +285,10 @@ private fun WalletNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = if (startSignedIn) DashboardRoute else LoginRoute,
-        modifier = modifier
+        startDestination = if (startSignedIn) HomeRoute else LoginRoute,
+        modifier = modifier,
+        enterTransition = { fadeIn(tween(SCREEN_CHANGE_MILLIS)) },
+        exitTransition = { fadeOut(tween(SCREEN_CHANGE_MILLIS)) }
     ) {
         composable<LoginRoute> { entry ->
             // The sign-in screen has no top bar, so it keeps clear of the system bars here
@@ -242,20 +299,19 @@ private fun WalletNavHost(
             }
         }
 
-        composable<DashboardRoute> { entry ->
-            DashboardScreen(
-                onOpenWallet = { walletId -> navController.from(entry) { navigate(WalletDetailRoute(walletId)) } },
-                onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } },
-                onOpenTransactions = { navController.from(entry) { navigate(AllTransactionsRoute) } }
-            )
-        }
+        homeScreens(navController)
 
         composable<ReportsRoute> { entry ->
-            ReportsScreen()
+            ReportsScreen(onOpenTransactions = { route -> navController.from(entry) { navigate(route) } })
+        }
+
+        composable<PlanningRoute> { entry ->
+            PlanningPlaceholder(onOpen = { route -> navController.from(entry) { navigate(route) } })
         }
 
         composable<DebtsRoute> { entry ->
             DebtListScreen(
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onAddDebt = { navController.from(entry) { navigate(AddPersonDebtRoute) } },
                 onOpenDebt = { debtId -> navController.from(entry) { navigate(PersonDebtRoute(debtId)) } }
             )
@@ -263,10 +319,9 @@ private fun WalletNavHost(
 
         composable<SettingsRoute> { entry ->
             SettingsScreen(
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onNavigateToCategories = { navController.from(entry) { navigate(CategoriesRoute) } },
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
-                onNavigateToBudgets = { navController.from(entry) { navigate(BudgetsRoute) } },
-                onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onSignedOut = navController::showSignIn
@@ -275,15 +330,6 @@ private fun WalletNavHost(
 
         composable<BackupRoute> { entry ->
             BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<AllTransactionsRoute> { entry ->
-            AllTransactionsScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onOpenTransaction = { walletId, transactionId ->
-                    navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
-                }
-            )
         }
 
         composable<BudgetsRoute> { entry ->
@@ -342,7 +388,9 @@ private fun WalletNavHost(
                 onNavigateToEditWallet = { walletId -> navController.from(entry) { navigate(EditWalletRoute(walletId)) } },
                 onNavigateToEditTransaction = { walletId, transactionId ->
                     navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
-                }
+                },
+                onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+                onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } }
             )
         }
 
@@ -372,7 +420,7 @@ private fun WalletNavHost(
             val route: AddTransactionRoute = entry.toRoute()
             val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
             AddTransactionScreen(
-                walletId = route.walletId,
+                walletId = route.walletId.orEmpty(),
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 newCategoryId = newCategoryId,
                 onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },

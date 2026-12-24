@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.CheckDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.testutil.finish
 import dagger.Lazy
@@ -56,6 +57,7 @@ class StartupViewModelTest {
     private val preferences: UserPreferences = mockk(relaxed = true)
     private val scheduler: AutoBackupScheduler = mockk(relaxed = true)
     private val exports: CsvExporter = mockk(relaxed = true)
+    private val checkData: CheckDataUseCase = mockk()
     private val chores = ChoreSignal()
     private val opener: DatabaseOpener = mockk(relaxed = true)
 
@@ -69,6 +71,7 @@ class StartupViewModelTest {
         every { auth.getCurrentUser() } returns session
         coEvery { auth.restoreSession() } answers { session.value }
         coEvery { addDue(any()) } returns Result.success(0)
+        coEvery { checkData(any()) } returns Result.success(Unit)
         every { preferences.autoRates } returns flowOf(false)
         every { preferences.ratesTriedAt } returns flowOf(null)
         every { preferences.autoBackup(any()) } returns flowOf(AutoBackupSettings())
@@ -85,8 +88,8 @@ class StartupViewModelTest {
 
     private fun start(): StartupViewModel {
         val viewModel = StartupViewModel(
-            database, auth, addDue, backups, updateRates, preferences, scheduler, exports, chores, mockk(relaxed = true),
-            opener
+            database, auth, addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores,
+            mockk(relaxed = true), opener
         )
         viewModels += viewModel
         return viewModel.also(::waitUntilLoaded)
@@ -187,6 +190,17 @@ class StartupViewModelTest {
         session.value = alex
         start()
         runBlocking { withTimeout(WAIT) { chores.finished.first { it == 1 } } }
+    }
+
+    @Test
+    fun `the data is checked, and a check that fails does not keep the rest from running`() {
+        coEvery { checkData(any()) } returns Result.failure(IllegalStateException("disk"))
+        every { preferences.autoRates } returns flowOf(true)
+        coEvery { updateRates(any()) } returns Result.success(mockk())
+        session.value = alex
+        start()
+        coVerify(timeout = WAIT) { checkData(any()) }
+        coVerify(timeout = WAIT) { updateRates(any()) }
     }
 
     @Test

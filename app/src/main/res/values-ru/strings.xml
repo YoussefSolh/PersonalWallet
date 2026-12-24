@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Главная</string>
     <string name="nav_reports">Отчёты</string>
-    <string name="nav_debts">Долги</string>
     <string name="nav_settings">Настройки</string>
 
     <!-- Actions used on more than one screen -->
@@ -66,8 +65,6 @@
     <string name="lock_prompt_title">Разблокировать «Личный кошелёк»</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Здравствуйте, %1$s</string>
-    <string name="dashboard_guest_name">Гость</string>
     <string name="dashboard_total_balance">Общий баланс</string>
     <string name="dashboard_total_balance_in">В %1$s по текущим курсам</string>
     <string name="dashboard_wallets">Кошельки</string>
@@ -75,7 +72,6 @@
     <string name="dashboard_empty_title">Кошельков пока нет</string>
     <string name="dashboard_empty_message">Создайте первый кошелёк, чтобы начать учёт денег.</string>
     <string name="dashboard_load_failed">Не удалось загрузить кошельки.</string>
-    <string name="wallet_row_description">%1$s, %2$s, баланс %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Дано в долг</string>
@@ -212,8 +208,6 @@
     <string name="transaction_settlement_of">Погашение: %1$s</string>
     <string name="transaction_debt_open">Долг</string>
     <string name="transaction_debt_settled">Долг погашен</string>
-    <string name="transaction_delete_title">Удалить операцию?</string>
-    <string name="transaction_delete_message">Баланс кошелька изменится.</string>
     <string name="transaction_deleted">Операция удалена</string>
     <string name="transaction_undo_failed">Не удалось вернуть операцию.</string>
     <string name="transaction_delete_failed">Не удалось удалить операцию.</string>
@@ -317,12 +311,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Долги</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d долг между вашими кошельками</item>
-        <item quantity="few">%1$d долга между вашими кошельками</item>
-        <item quantity="many">%1$d долгов между вашими кошельками</item>
-        <item quantity="other">%1$d долга между вашими кошельками</item>
-    </plurals>
     <string name="debts_untitled">Долг</string>
     <string name="debts_route">Из %1$s в %2$s</string>
     <string name="debts_received">Получено %1$s</string>
