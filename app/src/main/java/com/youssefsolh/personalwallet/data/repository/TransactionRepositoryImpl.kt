@@ -64,10 +64,6 @@ class TransactionRepositoryImpl @Inject constructor(
         transactionDao.updateTransaction(transaction.toEntity(userId))
     }
 
-    override suspend fun deleteTransaction(id: String) {
-        transactionDao.deleteTransaction(id, owner.id())
-    }
-
     override suspend fun getDebtTransactions(): Flow<List<Transaction>> {
         val userId = owner.id()
         return transactionDao.getDebtTransactions(userId).toDomain()
