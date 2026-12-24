@@ -52,7 +52,8 @@ public repository.
 1. Buy the domain where you can also set up mail forwarding, and where your name and address stay out of the public register
    ("WHOIS privacy"). Turn on automatic renewal: without the domain, the store and Google Drive lose the privacy policy.
 2. Fill in `site.json`, commit it and run `python3 website/build.py --release`.
-3. Put the pages into a branch of their own. On Windows, use Git Bash:
+3. Put the pages into a branch of their own. Each commit shows your mail address to everybody. If yours is private, take the one
+   that GitHub offers for this (*Settings > Emails* in your profile) and set it with `git config user.email`. On Windows, use Git Bash:
 
    ```bash
    git worktree add --orphan -b gh-pages ../site     # needs Git 2.42 or later
