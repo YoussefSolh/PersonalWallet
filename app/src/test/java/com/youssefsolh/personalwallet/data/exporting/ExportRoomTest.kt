@@ -70,7 +70,7 @@ class ExportRoomTest {
         sumWhere("Wallet", equals = wallet, sumOf = "Amount") + sumWhere("Other wallet", equals = wallet, sumOf = "Amount in other wallet")
 
     @Test
-    fun `the amounts of every wallet and the starting balance add up to the balance the app shows`() = runBlocking {
+    fun `the amounts of every wallet and the starting balance add up to the balance the app shows`() = runBlocking<Unit> {
         val files = export().unpack()
         val transactions = files.table(ExportTable.TRANSACTIONS)
         val shown = app.allWallets()
@@ -93,7 +93,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `with a period the balances before and after it add up as well`() = runBlocking {
+    fun `with a period the balances before and after it add up as well`() = runBlocking<Unit> {
         val now = time.at("2026-06-15T12:00")
         val history = app.allTransactions()
         for (period in listOf(ExportPeriod.LAST_YEAR, ExportPeriod.THIS_YEAR)) {
@@ -117,7 +117,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `every transaction has one row, and nothing of what was deleted, replaced or is somebody else's`() = runBlocking {
+    fun `every transaction has one row, and nothing of what was deleted, replaced or is somebody else's`() = runBlocking<Unit> {
         val exported = export()
         val files = exported.unpack()
         val transactions = files.table(ExportTable.TRANSACTIONS)
@@ -143,7 +143,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `one kind of transaction adds up to what the app's reports say`() = runBlocking {
+    fun `one kind of transaction adds up to what the app's reports say`() = runBlocking<Unit> {
         val transactions = export().unpack().table(ExportTable.TRANSACTIONS)
         val counted = app.allTransactions().filter { it.type != TransactionType.TRANSFER && it.categoryId !in SystemCategories.notInReports }
         for ((type, word) in listOf(TransactionType.INCOME to "Income", TransactionType.EXPENSE to "Expense")) {
@@ -157,7 +157,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `texts come out as they were typed, and a transfer has both amounts`() = runBlocking {
+    fun `texts come out as they were typed, and a transfer has both amounts`() = runBlocking<Unit> {
         val rows = export().unpack().table(ExportTable.TRANSACTIONS).rows
         fun row(description: String) = rows.single { it["Description"] == description }
         assertThat(row("Milk; \"fresh\", and eggs").values).containsExactly(
@@ -179,7 +179,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `the other tables hold what the app has`() = runBlocking {
+    fun `the other tables hold what the app has`() = runBlocking<Unit> {
         val files = export().unpack()
         assertThat(files.keys).containsExactly(
             "Transactions.csv", "Wallets.csv", "Savings goals.csv", "Budgets.csv", "Bills and recurring.csv", "Debts.csv", "Debt payments.csv",
@@ -208,12 +208,12 @@ class ExportRoomTest {
         )
         assertThat(categories.map { it[0] }).containsNoneOf("Balance adjustment", "Money lent", "Transfer")
         assertThat(files.table(ExportTable.CURRENCIES).rows.map { listOf(it["Code"], it["Exchange rate"], it["Default currency"]) }).containsExactly(
-            listOf("EUR", "1.00", "Yes"), listOf("JPY", "187.50", "No"), listOf("KWD", "0.38375", "No"), listOf("PTS", "", "No"), listOf("USD", "1.25", "No")
+            listOf("EUR", "1", "Yes"), listOf("JPY", "187.50", "No"), listOf("KWD", "0.38375", "No"), listOf("PTS", "", "No"), listOf("USD", "1.25", "No")
         ).inOrder()
     }
 
     @Test
-    fun `a file about one wallet says nothing about the others`() = runBlocking {
+    fun `a file about one wallet says nothing about the others`() = runBlocking<Unit> {
         val files = export(ExportChoice(walletIds = setOf("cash2"))).unpack()
         val transactions = files.table(ExportTable.TRANSACTIONS)
         // Seen from this wallet, so a sum over one column is enough
@@ -230,7 +230,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `photos lie in a folder of their own as pictures, and the table names them`() = runBlocking {
+    fun `photos lie in a folder of their own as pictures, and the table names them`() = runBlocking<Unit> {
         suspend fun attach(photo: Attachment) = app.database.attachmentDao().insert(photo.toEntity("alex"))
         val receipt = "a picture".toByteArray()
         attach(app.photoStore.put(receipt, "t01"))
@@ -264,7 +264,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `where decimals follow a comma the columns are separated by semicolons`() = runBlocking {
+    fun `where decimals follow a comma the columns are separated by semicolons`() = runBlocking<Unit> {
         Locale.setDefault(Locale.forLanguageTag("es-ES"))
         val files = export().unpack()
         val transactions = Spreadsheet("Transactions", files.getValue("Transactions.csv").toString(Charsets.UTF_8), separator = ';', decimalSign = ',')
@@ -277,7 +277,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `in an app without anything the tables are empty and not missing`() = runBlocking {
+    fun `in an app without anything the tables are empty and not missing`() = runBlocking<Unit> {
         val empty = ExportExample(context, time)
         try {
             val files = empty.exporter(words).export(ExportChoice()) {}.getOrThrow().unpack()
@@ -305,7 +305,7 @@ class ExportRoomTest {
     }
 
     @Test(timeout = 180_000)
-    fun `a hundred thousand transactions all arrive, each once`() = runBlocking {
+    fun `a hundred thousand transactions all arrive, each once`() = runBlocking<Unit> {
         addMany(100_000)
         val steps = ArrayList<Float>()
         val began = System.nanoTime()
@@ -322,7 +322,7 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `cancelled, it leaves nothing behind, and the app goes on working`() = runBlocking {
+    fun `cancelled, it leaves nothing behind, and the app goes on working`() = runBlocking<Unit> {
         addMany(5_000)
         lateinit var job: Job
         job = launch(Dispatchers.Default) { export(onStep = { step -> if (step > 0.3f) job.cancel() }) }

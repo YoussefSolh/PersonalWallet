@@ -59,7 +59,7 @@ class CsvExporterTest {
     private fun table(text: String) = Spreadsheet("the wallet's file", text, separator = ',', decimalSign = '.')
 
     @Test
-    fun `the short table has one row for each transaction, the newest first`() = runBlocking {
+    fun `the short table has one row for each transaction, the newest first`() = runBlocking<Unit> {
         val (name, text) = export("cash2", detailed = false)
         assertThat(name).matches("transactions_Cash_\\d{8}_\\d{6}\\.csv")
         val table = table(text)
@@ -75,7 +75,7 @@ class CsvExporterTest {
     }
 
     @Test
-    fun `the detailed table has the columns of the one with everything, and the id`() = runBlocking {
+    fun `the detailed table has the columns of the one with everything, and the id`() = runBlocking<Unit> {
         val (name, text) = export("osaka", detailed = true)
         assertThat(name).matches("transactions_detailed_大阪_Trip_\\d{8}_\\d{6}\\.csv")
         val table = table(text)
@@ -90,7 +90,7 @@ class CsvExporterTest {
     }
 
     @Test
-    fun `its amounts add up to what changed in the wallet`() = runBlocking {
+    fun `its amounts add up to what changed in the wallet`() = runBlocking<Unit> {
         for (wallet in app.allWallets()) {
             for (detailed in listOf(true, false)) {
                 val table = table(export(wallet.id, detailed).second)
@@ -101,7 +101,7 @@ class CsvExporterTest {
     }
 
     @Test
-    fun `the columns have their names in the language of the app`() = runBlocking {
+    fun `the columns have their names in the language of the app`() = runBlocking<Unit> {
         RuntimeEnvironment.setQualifiers("+ru")
         val table = table(export("points", detailed = false).second)
         assertThat(table.headings).containsExactly("Дата", "Тип", "Кошелёк", "Сумма", "Валюта", "Категория", "Подкатегория", "Описание").inOrder()

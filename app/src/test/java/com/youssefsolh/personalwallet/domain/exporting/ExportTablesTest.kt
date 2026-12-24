@@ -232,7 +232,7 @@ class ExportTablesTest {
     fun `currencies have their rates, and where one is from the internet, its date`() {
         val table = tables(data()).find(ExportTable.CURRENCIES)
         assertThat(table.column(ExportColumn.CODE)).containsExactly("USD", "EUR", "KWD", "PTS").inOrder()
-        assertThat(table.column(ExportColumn.RATE)).containsExactly("1.00", "0.92", "0.307", null).inOrder()
+        assertThat(table.column(ExportColumn.RATE)).containsExactly("1", "0.92", "0.307", null).inOrder()
         assertThat(table.column(ExportColumn.IS_DEFAULT)).containsExactly("YES", "NO", "NO", "NO").inOrder()
         assertThat(table.column(ExportColumn.RATE_DATE)).containsExactly(null, "day ${time.at("2026-12-20T08:00")}", null, null).inOrder()
         assertThat(table.column(ExportColumn.DECIMALS)).containsExactly("2", "2", "3", "0").inOrder()

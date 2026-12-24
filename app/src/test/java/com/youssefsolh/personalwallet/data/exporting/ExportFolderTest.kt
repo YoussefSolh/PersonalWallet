@@ -35,7 +35,7 @@ class ExportFolderTest {
     private suspend fun create(name: String = "tables.zip", content: String = "content") = folder.create(name) { it.write(content.toByteArray()) }
 
     @Test
-    fun `a file has its name and what was written into it`() = runBlocking {
+    fun `a file has its name and what was written into it`() = runBlocking<Unit> {
         val file = create()
         assertThat(file.name).isEqualTo("tables.zip")
         assertThat(file.readText()).isEqualTo("content")
@@ -46,7 +46,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `a file that could not be written is not there`() = runBlocking {
+    fun `a file that could not be written is not there`() = runBlocking<Unit> {
         val failure = runCatching {
             folder.create("tables.zip") {
                 it.write(ByteArray(100_000))
@@ -61,7 +61,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `cancelled half way through, nothing of it is left`() = runBlocking {
+    fun `cancelled half way through, nothing of it is left`() = runBlocking<Unit> {
         val isUnderway = CompletableDeferred<Unit>()
         val job = launch(Dispatchers.Default) {
             folder.create("tables.zip") {
@@ -78,7 +78,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `clearing away keeps what is being written and what is new`() = runBlocking {
+    fun `clearing away keeps what is being written and what is new`() = runBlocking<Unit> {
         val old = create("old.zip")
         val new = create("new.zip")
         checkNotNull(old.parentFile).setLastModified(System.currentTimeMillis() - 25 * 3_600_000L)
@@ -101,7 +101,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `what an app that crashed did not finish goes at the next start, however new it is`() = runBlocking {
+    fun `what an app that crashed did not finish goes at the next start, however new it is`() = runBlocking<Unit> {
         File(exports, "unfinished-1").mkdirs()
         File(exports, "unfinished-1/tables.zip").writeText("half")
         // From a version that put all files side by side
@@ -113,7 +113,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `a file is found again by its path, but nothing outside`() = runBlocking {
+    fun `a file is found again by its path, but nothing outside`() = runBlocking<Unit> {
         val file = create()
         assertThat(folder.find(folder.pathOf(file))).isEqualTo(file)
         File(context.cacheDir, "secret.txt").writeText("x")
@@ -126,7 +126,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `a copy goes to the place the user has chosen`() = runBlocking {
+    fun `a copy goes to the place the user has chosen`() = runBlocking<Unit> {
         val place = SavingPlace.prepare(context)
         val file = create(content = "x".repeat(200_000))
         assertThat(folder.copyTo(place, file).isSuccess).isTrue()
@@ -136,7 +136,7 @@ class ExportFolderTest {
     }
 
     @Test
-    fun `when saving fails, no empty file is left at that place`() = runBlocking {
+    fun `when saving fails, no empty file is left at that place`() = runBlocking<Unit> {
         val place = SavingPlace.prepare(context, isBroken = true)
         assertThat(folder.copyTo(place, create()).isFailure).isTrue()
         assertThat(SavingPlace.isDeleted).isTrue()
