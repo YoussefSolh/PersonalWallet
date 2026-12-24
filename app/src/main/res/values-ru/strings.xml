@@ -191,7 +191,7 @@
     <string name="wallet_no_results_message">Измените запрос или фильтры.</string>
     <string name="wallet_clear_filters">Сбросить поиск и фильтры</string>
     <string name="wallet_delete_title">Удалить кошелёк?</string>
-    <string name="wallet_delete_message">Кошелёк «%1$s», его доходы и расходы будут удалены. Переводы между ним и другими кошельками останутся, чтобы их балансы не изменились.</string>
+    <string name="wallet_delete_message">Кошелёк «%1$s», его доходы и расходы будут удалены навсегда. Переводы между ним и другими кошельками останутся, чтобы их балансы не изменились.</string>
     <string name="wallet_delete_failed">Не удалось удалить кошелёк.</string>
     <string name="wallet_deleted_name">Удалённый кошелёк</string>
     <string name="wallet_filter_title">Фильтр операций</string>
@@ -512,13 +512,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Вам должны</string>
     <string name="debts_total_you_owe">Вы должны</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Показать %1$d погашенный долг</item>
-        <item quantity="few">Показать %1$d погашенных долга</item>
-        <item quantity="many">Показать %1$d погашенных долгов</item>
-        <item quantity="other">Показать %1$d погашенного долга</item>
-    </plurals>
-    <string name="debts_hide_settled">Скрыть погашенные долги</string>
     <string name="debt_owes_you">Вам должны</string>
     <string name="debt_you_owe">Вы должны</string>
     <string name="debt_settled">Погашен</string>
@@ -549,8 +542,6 @@
     <string name="debt_payment_saved">Платёж записан</string>
     <string name="debt_payment_failed">Не удалось записать платёж.</string>
     <string name="cd_debt_payment_delete">Удалить платёж %1$s от %2$s</string>
-    <string name="debt_payment_delete_title">Удалить этот платёж?</string>
-    <string name="debt_payment_delete_message">Долг снова увеличится, а баланс кошелька исправится.</string>
     <string name="debt_payment_deleted">Платёж удалён</string>
     <string name="debt_payment_delete_failed">Не удалось удалить платёж.</string>
     <string name="error_person_required">Введите имя.</string>

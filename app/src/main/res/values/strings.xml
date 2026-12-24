@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">Try a different search or change the filters.</string>
     <string name="wallet_clear_filters">Clear search and filters</string>
     <string name="wallet_delete_title">Delete wallet?</string>
-    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted. Transfers to and from other wallets are kept so their balances stay correct.</string>
+    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted for good. Transfers to and from other wallets are kept so their balances stay correct.</string>
     <string name="wallet_delete_failed">Couldn\'t delete the wallet.</string>
     <string name="wallet_deleted_name">Deleted wallet</string>
     <string name="wallet_filter_title">Filter transactions</string>
@@ -296,6 +296,7 @@
     <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at the saved exchange rates.</string>
     <string name="reports_load_failed">Couldn\'t load the report.</string>
     <string name="chart_axis_thousands">%1$sK</string>
+    <!-- Hindi and Bengali have no such words. There these two say lakh and crore, see chart_counts_in_lakhs -->
     <string name="chart_axis_millions">%1$sM</string>
     <string name="chart_axis_billions">%1$sB</string>
     <!-- Chinese counts in ten thousands. Only used where chart_counts_in_ten_thousands is true -->
@@ -524,11 +525,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Owed to you</string>
     <string name="debts_total_you_owe">You owe</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Show %1$d settled debt</item>
-        <item quantity="other">Show %1$d settled debts</item>
-    </plurals>
-    <string name="debts_hide_settled">Hide settled debts</string>
     <string name="debt_owes_you">Owes you</string>
     <string name="debt_you_owe">You owe</string>
     <string name="debt_settled">Settled</string>
@@ -559,8 +555,6 @@
     <string name="debt_payment_saved">Payment recorded</string>
     <string name="debt_payment_failed">Couldn\'t record the payment.</string>
     <string name="cd_debt_payment_delete">Delete payment of %1$s made on %2$s</string>
-    <string name="debt_payment_delete_title">Delete this payment?</string>
-    <string name="debt_payment_delete_message">The debt goes up again, and the wallet balance is corrected.</string>
     <string name="debt_payment_deleted">Payment deleted</string>
     <string name="debt_payment_delete_failed">Couldn\'t delete the payment.</string>
     <string name="error_person_required">Enter a name.</string>

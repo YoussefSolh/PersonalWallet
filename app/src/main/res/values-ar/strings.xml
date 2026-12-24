@@ -193,7 +193,7 @@
     <string name="wallet_no_results_message">جرّب بحثًا آخر أو غيّر التصفية.</string>
     <string name="wallet_clear_filters">مسح البحث والتصفية</string>
     <string name="wallet_delete_title">حذف المحفظة؟</string>
-    <string name="wallet_delete_message">ستُحذف «%1$s» مع دخلها ومصاريفها. أما التحويلات من المحافظ الأخرى وإليها فتبقى حتى تظل أرصدتها صحيحة.</string>
+    <string name="wallet_delete_message">ستُحذف «%1$s» نهائيًا مع دخلها ومصاريفها. أما التحويلات من المحافظ الأخرى وإليها فتبقى حتى تظل أرصدتها صحيحة.</string>
     <string name="wallet_delete_failed">تعذّر حذف المحفظة.</string>
     <string name="wallet_deleted_name">محفظة محذوفة</string>
     <string name="wallet_filter_title">تصفية المعاملات</string>
@@ -516,15 +516,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">لك عند الآخرين</string>
     <string name="debts_total_you_owe">عليك للآخرين</string>
-    <plurals name="debts_show_settled">
-        <item quantity="zero">إظهار الديون المسوّاة (%1$d)</item>
-        <item quantity="one">إظهار الديون المسوّاة (%1$d)</item>
-        <item quantity="two">إظهار الديون المسوّاة (%1$d)</item>
-        <item quantity="few">إظهار الديون المسوّاة (%1$d)</item>
-        <item quantity="many">إظهار الديون المسوّاة (%1$d)</item>
-        <item quantity="other">إظهار الديون المسوّاة (%1$d)</item>
-    </plurals>
-    <string name="debts_hide_settled">إخفاء الديون المسوّاة</string>
     <string name="debt_owes_you">مدين لك</string>
     <string name="debt_you_owe">عليك</string>
     <string name="debt_settled">تمت التسوية</string>
@@ -555,8 +546,6 @@
     <string name="debt_payment_saved">سُجّلت الدفعة</string>
     <string name="debt_payment_failed">تعذّر تسجيل الدفعة.</string>
     <string name="cd_debt_payment_delete">حذف دفعة %1$s بتاريخ %2$s</string>
-    <string name="debt_payment_delete_title">حذف هذه الدفعة؟</string>
-    <string name="debt_payment_delete_message">يزيد الدين من جديد ويُصحَّح رصيد المحفظة.</string>
     <string name="debt_payment_deleted">حُذفت الدفعة</string>
     <string name="debt_payment_delete_failed">تعذّر حذف الدفعة.</string>
     <string name="error_person_required">أدخل اسمًا.</string>

@@ -190,7 +190,7 @@
     <string name="wallet_no_results_message">Tente outra busca ou mude os filtros.</string>
     <string name="wallet_clear_filters">Limpar busca e filtros</string>
     <string name="wallet_delete_title">Apagar carteira?</string>
-    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
+    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas para sempre. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
     <string name="wallet_delete_failed">Não foi possível apagar a carteira.</string>
     <string name="wallet_deleted_name">Carteira apagada</string>
     <string name="wallet_filter_title">Filtrar transações</string>
@@ -510,12 +510,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Devem a você</string>
     <string name="debts_total_you_owe">Você deve</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Mostrar %1$d dívida quitada</item>
-        <item quantity="many">Mostrar %1$d dívidas quitadas</item>
-        <item quantity="other">Mostrar %1$d dívidas quitadas</item>
-    </plurals>
-    <string name="debts_hide_settled">Ocultar dívidas quitadas</string>
     <string name="debt_owes_you">Deve a você</string>
     <string name="debt_you_owe">Você deve</string>
     <string name="debt_settled">Quitada</string>
@@ -546,8 +540,6 @@
     <string name="debt_payment_saved">Pagamento registrado</string>
     <string name="debt_payment_failed">Não foi possível registrar o pagamento.</string>
     <string name="cd_debt_payment_delete">Apagar pagamento de %1$s feito em %2$s</string>
-    <string name="debt_payment_delete_title">Apagar este pagamento?</string>
-    <string name="debt_payment_delete_message">O valor da dívida volta a subir, e o saldo da carteira é corrigido.</string>
     <string name="debt_payment_deleted">Pagamento apagado</string>
     <string name="debt_payment_delete_failed">Não foi possível apagar o pagamento.</string>
     <string name="error_person_required">Digite um nome.</string>
@@ -608,7 +600,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">No seu dispositivo</string>
-    <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app não tem contas e nunca pede seu nome.</string>
+    <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app funciona sem cadastro e nunca pede seu nome.</string>
     <string name="privacy_drive_title">Backups no Google Drive</string>
     <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou. O Google o guarda na sua conta. O app não o criptografa; por isso, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
     <string name="privacy_files_title">Exportações e arquivos de backup</string>

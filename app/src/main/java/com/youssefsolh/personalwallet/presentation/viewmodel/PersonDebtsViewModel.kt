@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.model.PersonWithDebts
+import com.youssefsolh.personalwallet.domain.model.byPerson
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
+import com.youssefsolh.personalwallet.domain.util.DebtTotal
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,10 +23,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import javax.inject.Inject
 
-/** Who owes the user, and whom the user owes. */
+/** Who owes the user, and whom the user owes: one line for each person. */
 @HiltViewModel
 class PersonDebtsViewModel @Inject constructor(
     private val debtRepository: PersonDebtRepository,
@@ -52,24 +53,25 @@ class PersonDebtsViewModel @Inject constructor(
                 combine(debtRepository.getAll(), currencyRepository.getAllCurrencies()) { debts, currencies ->
                     val byCode = currencies.associateBy { it.code }
                     val now = System.currentTimeMillis()
-                    val rows = debts.map { PersonDebtRow(it, byCode.unitOf(it.debt.currency), it.isOverdue(now)) }
-                    val (settled, open) = rows.partition { it.item.isSettled }
+                    val (open, settled) = debts.byPerson()
+                        .map { person ->
+                            PersonRow(
+                                person = person,
+                                total = DebtTotal.of(person.open, currencies),
+                                unit = byCode.unitOf(person.debts.first().debt.currency),
+                                isOverdue = person.open.any { it.isOverdue(now) }
+                            )
+                        }
+                        .partition { it.person.open.isNotEmpty() }
                     PersonDebtsUiState(
                         // What needs attention first: overdue, then by due date, then the newest
                         open = open.sortedWith(
-                            compareByDescending<PersonDebtRow> { it.isOverdue }
-                                .thenBy { it.item.debt.dueDate ?: Long.MAX_VALUE }
-                                .thenByDescending { it.item.debt.date }
+                            compareByDescending<PersonRow> { it.isOverdue }
+                                .thenBy { it.person.open.first().debt.dueDate ?: Long.MAX_VALUE }
+                                .thenByDescending { row -> row.person.open.maxOf { it.debt.date } }
                         ),
                         settled = settled,
-                        owedToUser = total(open, DebtDirection.LENT, byCode),
-                        owedByUser = total(open, DebtDirection.BORROWED, byCode),
-                        totalsUnit = currencies.firstOrNull { it.isDefault }?.unit ?: MoneyUnit(symbol = ""),
-                        convertedTo = currencies.firstOrNull { it.isDefault }?.code?.takeIf { default ->
-                            open.any { it.item.debt.currency != default && byCode[it.item.debt.currency]?.hasRate == true }
-                        },
-                        withoutRate = open.map { it.item.debt.currency }.distinct().sorted()
-                            .filterNot { byCode[it]?.hasRate == true },
+                        total = DebtTotal.inDefaultCurrency(debts, currencies),
                         isLoading = false
                     )
                 }.collect { _uiState.value = it }
@@ -80,17 +82,6 @@ class PersonDebtsViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.debts_load_failed)) }
             }
         }
-    }
-
-    /**
-     * What is left of the open debts in one direction, in the default currency at today's rates.
-     * The ones in a currency without a rate are not in it, see [PersonDebtsUiState.withoutRate].
-     */
-    private fun total(rows: List<PersonDebtRow>, direction: DebtDirection, currencies: Map<String, Currency>): BigDecimal {
-        val default = currencies.values.firstOrNull { it.isDefault } ?: return BigDecimal.ZERO
-        return rows.filter { it.item.debt.direction == direction }
-            .mapNotNull { currencies[it.item.debt.currency]?.convert(it.item.remaining, default) }
-            .fold(BigDecimal.ZERO, BigDecimal::add)
     }
 
     private companion object {
@@ -108,17 +99,22 @@ data class PersonDebtRow(
     val isOverdue: Boolean = false
 )
 
+/** Somebody in the list, with everything that is open between them and the user. */
+data class PersonRow(
+    val person: PersonWithDebts,
+    val total: DebtTotal,
+    /** How the amounts of the first debt are written. */
+    val unit: MoneyUnit,
+    val isOverdue: Boolean = false
+)
+
 data class PersonDebtsUiState(
-    val open: List<PersonDebtRow> = emptyList(),
-    val settled: List<PersonDebtRow> = emptyList(),
-    val owedToUser: BigDecimal = BigDecimal.ZERO,
-    val owedByUser: BigDecimal = BigDecimal.ZERO,
-    /** How the two totals are written. */
-    val totalsUnit: MoneyUnit = MoneyUnit(symbol = ""),
-    /** The code of the default currency when debts in other currencies are in the totals, converted to it. */
-    val convertedTo: String? = null,
-    /** The codes of currencies whose debts are missing in the totals, because they have no exchange rate. */
-    val withoutRate: List<String> = emptyList(),
+    /** Those with whom something is open. */
+    val open: List<PersonRow> = emptyList(),
+    /** Those with whom everything is settled. */
+    val settled: List<PersonRow> = emptyList(),
+    /** What is open with all of them, in the default currency. */
+    val total: DebtTotal = DebtTotal(),
     val isLoading: Boolean = true,
     val loadError: UiText? = null
 )

@@ -189,7 +189,7 @@
     <string name="wallet_no_results_message">कुछ और खोजें या फ़िल्टर बदलें।</string>
     <string name="wallet_clear_filters">खोज और फ़िल्टर साफ़ करें</string>
     <string name="wallet_delete_title">वॉलेट डिलीट करें?</string>
-    <string name="wallet_delete_message">“%1$s” और इसकी आय और खर्च डिलीट हो जाएँगे। दूसरे वॉलेट के साथ हुए ट्रांसफ़र रखे जाएँगे, ताकि उनका बैलेंस सही रहे।</string>
+    <string name="wallet_delete_message">“%1$s” और इसकी आय और खर्च हमेशा के लिए डिलीट हो जाएँगे। दूसरे वॉलेट के साथ हुए ट्रांसफ़र रखे जाएँगे, ताकि उनका बैलेंस सही रहे।</string>
     <string name="wallet_delete_failed">वॉलेट डिलीट नहीं हो सका।</string>
     <string name="wallet_deleted_name">डिलीट किया गया वॉलेट</string>
     <string name="wallet_filter_title">लेन-देन फ़िल्टर करें</string>
@@ -296,8 +296,8 @@
     <string name="reports_converted_note">दूसरी करेंसी की रकम सेव किए गए एक्सचेंज रेट पर %1$s में बदली गई है।</string>
     <string name="reports_load_failed">रिपोर्ट लोड नहीं हो सकी।</string>
     <string name="chart_axis_thousands">%1$s हज़ार</string>
-    <string name="chart_axis_millions">%1$s मिलियन</string>
-    <string name="chart_axis_billions">%1$s बिलियन</string>
+    <string name="chart_axis_millions">%1$s लाख</string>
+    <string name="chart_axis_billions">%1$s करोड़</string>
 
     <!-- Debts -->
     <string name="debts_title">उधार</string>
@@ -508,11 +508,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">आपको मिलने हैं</string>
     <string name="debts_total_you_owe">आपको देने हैं</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">%1$d चुकता उधार दिखाएँ</item>
-        <item quantity="other">%1$d चुकता उधार दिखाएँ</item>
-    </plurals>
-    <string name="debts_hide_settled">चुकता उधार छिपाएँ</string>
     <string name="debt_owes_you">आपको मिलने हैं</string>
     <string name="debt_you_owe">आपको देने हैं</string>
     <string name="debt_settled">चुकता</string>
@@ -543,8 +538,6 @@
     <string name="debt_payment_saved">भुगतान दर्ज हो गया</string>
     <string name="debt_payment_failed">भुगतान दर्ज नहीं हो सका।</string>
     <string name="cd_debt_payment_delete">%2$s का %1$s का भुगतान डिलीट करें</string>
-    <string name="debt_payment_delete_title">यह भुगतान डिलीट करें?</string>
-    <string name="debt_payment_delete_message">उधार की रकम फिर से बढ़ जाएगी और वॉलेट का बैलेंस ठीक कर दिया जाएगा।</string>
     <string name="debt_payment_deleted">भुगतान डिलीट हो गया</string>
     <string name="debt_payment_delete_failed">भुगतान डिलीट नहीं हो सका।</string>
     <string name="error_person_required">नाम डालें।</string>

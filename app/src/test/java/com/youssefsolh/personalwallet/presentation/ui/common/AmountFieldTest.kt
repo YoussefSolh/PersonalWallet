@@ -47,14 +47,14 @@ class AmountFieldTest {
 
     private val previousLocale = Locale.getDefault()
     private var value by mutableStateOf("")
-    private var unit by mutableStateOf(MoneyUnit("$"))
+    private var unit by mutableStateOf<MoneyUnit?>(MoneyUnit("$"))
     private var done = 0
     private lateinit var clipboard: Clipboard
 
     @After
     fun restoreLocale() = Locale.setDefault(previousLocale)
 
-    private fun open(language: String = "en-rUS", initial: String = "", unit: MoneyUnit = MoneyUnit("$"), allowNegative: Boolean = false) {
+    private fun open(language: String = "en-rUS", initial: String = "", unit: MoneyUnit? = MoneyUnit("$"), allowNegative: Boolean = false) {
         RuntimeEnvironment.setQualifiers("+$language")
         Locale.setDefault(Locale.forLanguageTag(language.replace("-r", "-").substringBefore("-ldrtl")))
         value = initial
@@ -173,6 +173,30 @@ class AmountFieldTest {
         assertThat(value).isEqualTo("1.234")
         assertThat(shown).isEqualTo("1.234")
         rule.onNodeWithText("¥", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    /** A form is there before the wallets have been read, and its first field has the cursor right away. */
+    @Test
+    fun `a currency that becomes known while one types is shown as well`() {
+        open(unit = null)
+        rule.onNode(hasSetTextAction()).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("45")
+        rule.onNodeWithText("$", useUnmergedTree = true).assertDoesNotExist()
+
+        unit = MoneyUnit("$")
+        rule.onNodeWithText("$", useUnmergedTree = true).assertIsDisplayed()
+        assertThat(value).isEqualTo("45")
+    }
+
+    @Test
+    fun `a currency that becomes known before one types is shown as well`() {
+        open(unit = null)
+        rule.onNode(hasSetTextAction()).performClick()
+
+        unit = MoneyUnit("$")
+        rule.onNodeWithText("$", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).performTextInput("45")
+        rule.onNodeWithText("$", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
