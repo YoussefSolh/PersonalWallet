@@ -69,7 +69,7 @@ class ExportExample(context: Application, private val time: FixedTime) {
     private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), owner, runner)
 
     val photoStore = PhotoStore(context)
-    private val attachments = AttachmentRepositoryImpl(context, database.attachmentDao(), photoStore, mockk(), owner, runner)
+    val attachments = AttachmentRepositoryImpl(context, database.attachmentDao(), photoStore, mockk(), owner, runner)
 
     private val balances = WalletBalanceUpdater(wallets, currencies)
     private val add = AddTransactionUseCase(transactions, balances, runner)

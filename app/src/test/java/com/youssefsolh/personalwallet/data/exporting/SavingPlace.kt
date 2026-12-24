@@ -38,6 +38,7 @@ class SavingPlace : ContentProvider() {
         var isDeleted = false
             private set
         val content: String get() = file.readText()
+        val bytes: ByteArray get() = file.readBytes()
 
         /** Returns the address of a document that was made there. */
         fun prepare(context: Context, isBroken: Boolean = false): Uri {
