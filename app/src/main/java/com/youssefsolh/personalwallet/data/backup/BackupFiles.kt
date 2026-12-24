@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import com.youssefsolh.personalwallet.data.photos.orStorageFull
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
-import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
@@ -37,7 +36,7 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
             if (sizeOf(backup) > maxBytes) throw tooLarge()
             try {
                 // "wt" empties a file that is being replaced; without it the old end would stay
-                val stream = context.contentResolver.openOutputStream(uri.requirePicked(), "wt") ?: throw IOException("No output stream")
+                val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No output stream")
                 stream.buffered().use { if (backup.attachments.isEmpty()) BackupFormat.write(backup, it) else archive.write(backup, it) }
             } catch (e: IOException) {
                 throw e.orStorageFull()
@@ -71,7 +70,7 @@ class BackupFiles(private val context: Context, private val photoFiles: PhotoFil
     }
 
     private fun open(uri: Uri): BufferedInputStream =
-        (context.contentResolver.openInputStream(uri.requirePicked()) ?: throw IOException("No input stream")).buffered()
+        (context.contentResolver.openInputStream(uri) ?: throw IOException("No input stream")).buffered()
 
     /** Any file can be picked, a film too. That is noticed at its beginning, not after reading all there is room for. */
     private fun readText(stream: BufferedInputStream): String {

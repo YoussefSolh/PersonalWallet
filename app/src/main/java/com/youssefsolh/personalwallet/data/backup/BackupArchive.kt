@@ -154,9 +154,8 @@ class BackupArchive(private val photoFiles: PhotoFiles) {
                     throw ZipException("An entry is too large")
                 }
             }
-            // These sizes are only certain once the entry has been read to its end. The whole entry counts,
-            // whether the photo in it was taken or not
-            if (isPhoto && entry.size > piece.size && entry.size / 2 > entry.compressedSize) throw ZipException("Not a photo file")
+            // This size is only certain once the entry has been read to its end
+            if (isPhoto && skipped > piece.size && skipped / 2 > entry.compressedSize) throw ZipException("Not a photo file")
         }
     }
 

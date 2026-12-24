@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
-import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.repository.PictureSource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -81,6 +80,6 @@ class PictureInbox @Inject constructor(@ApplicationContext private val context: 
     /** A picture chosen in the photo picker, which gives access to this one alone. */
     fun picked(picture: Uri): PictureSource = object : PictureSource {
         override fun open(): InputStream =
-            context.contentResolver.openInputStream(picture.requirePicked()) ?: throw IOException("The picture could not be opened")
+            context.contentResolver.openInputStream(picture) ?: throw IOException("The picture could not be opened")
     }
 }
