@@ -11,7 +11,6 @@
 
     <!-- Restoring a backup into an app that has no data yet -->
     <string name="restore_start_title">ব্যাকআপ পুনরুদ্ধার করুন</string>
-    <string name="restore_start_file_message">আগে ফাইলে সেভ করা কোনো ব্যাকআপ খুলুন।</string>
     <string name="restore_start_drive_message">যে Google অ্যাকাউন্টে আপনার ব্যাকআপ আছে, সেটি সংযুক্ত করুন। অ্যাপটি সেখানে শুধু নিজের লুকানো ফোল্ডারটি দেখতে পারে।</string>
     <string name="restore_start_drive_empty">এই Google Drive-এ এই অ্যাপের কোনো ব্যাকআপ নেই।</string>
 </resources>

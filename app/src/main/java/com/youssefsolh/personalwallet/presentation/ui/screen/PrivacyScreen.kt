@@ -56,6 +56,7 @@ fun PrivacyScreen(onNavigateBack: () -> Unit) {
 private val SECTIONS = listOf(
     R.string.privacy_device_title to R.string.privacy_device_text,
     R.string.privacy_reminders_title to R.string.privacy_reminders_text,
+    R.string.privacy_folder_title to R.string.privacy_folder_text,
     R.string.privacy_drive_title to R.string.privacy_drive_text,
     R.string.privacy_files_title to R.string.privacy_files_text,
     R.string.privacy_photos_title to R.string.privacy_photos_text,

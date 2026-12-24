@@ -12,7 +12,7 @@
     <string name="help_backup_question">Como mantenho meus dados seguros?</string>
     <string name="help_backup_answer">Seus dados estão só neste dispositivo, por isso faça backups. Em “%2$s”, em %1$s, você pode salvar um em uma pasta, em um arquivo ou no seu próprio Google Drive. O app também faz backups sozinho se você ativar isso ali. Um backup neste mesmo dispositivo não ajuda se ele for perdido, por isso guarde um em outro lugar também.</string>
     <string name="help_phone_question">Como mudo para um celular novo?</string>
-    <string name="help_phone_answer">O Android não leva os dados deste app, por isso use um backup. No celular antigo, abra “%2$s” em %1$s e salve um backup em um arquivo ou no seu Google Drive. Instale o app no celular novo e restaure o backup nele. Compare os saldos nos dois celulares antes de apagar qualquer coisa no antigo.</string>
+    <string name="help_phone_answer">O Android não leva os dados deste app, por isso use um backup. No celular antigo, abra “%2$s” em %1$s e salve um backup no seu Google Drive, ou em uma pasta ou um arquivo que você leve para o celular novo. Instale o app nele e restaure o backup. Compare os saldos nos dois celulares antes de apagar qualquer coisa no antigo.</string>
     <string name="help_lock_question">O que o bloqueio do app faz e o que ele não faz?</string>
     <string name="help_lock_answer">Com “%1$s” ativado, o app pede sua impressão digital, seu rosto ou o PIN do dispositivo ao ser aberto, e o widget da tela inicial não mostra nenhum valor. Isso ajuda quando outra pessoa está com o seu dispositivo desbloqueado. Não adianta contra quem sabe o seu PIN e não protege arquivos exportados nem backups. Os backups podem ter uma senha própria.</string>
     <string name="help_currency_question">Como adiciono ou mudo uma moeda, e de onde vêm as taxas?</string>
@@ -41,6 +41,7 @@
         <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
         <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
         <item>Traga seu histórico de outro aplicativo ou do seu banco. Você vê tudo antes de ser adicionado.</item>
+        <item>O app pode salvar backups em uma pasta sozinho, com as fotos, e avisa quando não há nenhum.</item>
         <item>Os backups podem ser bloqueados com uma senha que só você conhece.</item>
         <item>Ajuda: respostas para perguntas comuns, em Ajustes.</item>
         <item>Se o app fechar inesperadamente, você pode enviar um relatório. Você o lê antes, e nada é enviado sozinho.</item>

@@ -229,6 +229,7 @@ fun BackupContent(
             lockRow()
             BackupCard(stringResource(R.string.restore_start_title)) {
                 Text(stringResource(R.string.restore_message))
+                Hint(stringResource(R.string.backup_newest_kept, BackupRepository.KEEP_BACKUPS))
                 OutlinedButton(onClick = actions.onRestore, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.restore_choose))
                 }
@@ -320,6 +321,7 @@ private fun FolderCard(state: BackupUiState, enabled: Boolean, actions: BackupAc
         val folder = state.chosenFolder
         if (folder == null) {
             Text(stringResource(R.string.backup_folder_message))
+            if (!state.isLocked) Hint(stringResource(R.string.backup_folder_not_encrypted))
             Button(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.backup_folder_choose))
             }

@@ -6,8 +6,6 @@
     <string name="drive_connecting">Menghubungkan…</string>
     <string name="drive_connected">Google Drive terhubung</string>
     <string name="drive_connect_failed">Tidak dapat menghubungkan Google Drive.</string>
-    <!-- The address of the connected Google account -->
-    <string name="drive_account">Akun terhubung: %1$s</string>
     <string name="drive_permission_message">Aplikasi tidak lagi memiliki izin untuk menggunakan Google Drive Anda. Izinkan akses lagi untuk melanjutkan.</string>
     <string name="drive_auto_stopped">Pencadangan otomatis berhenti karena Google Drive tidak lagi terhubung. Hubungkan lagi agar pencadangan berlanjut.</string>
     <string name="drive_disconnect">Putuskan koneksi</string>

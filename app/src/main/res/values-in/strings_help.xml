@@ -12,7 +12,7 @@
     <string name="help_backup_question">Bagaimana cara menjaga data saya tetap aman?</string>
     <string name="help_backup_answer">Data Anda hanya ada di perangkat ini, jadi buatlah cadangan. Melalui “%2$s” di %1$s, Anda dapat menyimpannya ke folder, ke file, atau ke Google Drive Anda sendiri. Aplikasi juga membuat cadangan sendiri setelah Anda mengaktifkannya di sana. Cadangan yang hanya ada di perangkat ini tidak membantu jika perangkat hilang, jadi simpan juga satu di tempat lain.</string>
     <string name="help_phone_question">Bagaimana cara pindah ke ponsel baru?</string>
-    <string name="help_phone_answer">Android tidak memindahkan data aplikasi ini, jadi gunakan cadangan. Di ponsel lama, buka “%2$s” di %1$s, lalu simpan cadangan ke file atau ke Google Drive Anda. Instal aplikasi di ponsel baru dan pulihkan cadangan di sana. Bandingkan saldo di kedua ponsel sebelum Anda menghapus apa pun di ponsel lama.</string>
+    <string name="help_phone_answer">Android tidak memindahkan data aplikasi ini, jadi gunakan cadangan. Di ponsel lama, buka “%2$s” di %1$s, lalu simpan cadangan ke Google Drive Anda, atau ke folder atau file yang Anda bawa ke ponsel baru. Instal aplikasi di sana dan pulihkan cadangannya. Bandingkan saldo di kedua ponsel sebelum Anda menghapus apa pun di ponsel lama.</string>
     <string name="help_lock_question">Apa yang dilakukan kunci aplikasi, dan apa yang tidak?</string>
     <string name="help_lock_answer">Saat “%1$s” aktif, aplikasi meminta sidik jari, wajah, atau PIN perangkat Anda ketika dibuka, dan widget di layar utama tidak menampilkan jumlah. Ini membantu saat orang lain memegang perangkat Anda yang tidak terkunci. Kunci ini tidak membantu jika orang itu tahu PIN Anda, dan tidak melindungi file yang diekspor atau cadangan. Cadangan bisa memiliki sandinya sendiri.</string>
     <string name="help_currency_question">Bagaimana cara menambah atau mengubah mata uang, dan dari mana kursnya?</string>
@@ -41,6 +41,7 @@
         <item>Anggaran untuk satu minggu, dua minggu, atau semua pengeluaran. Bulan Anda dapat dimulai pada tanggal gajian.</item>
         <item>Pengingat tagihan dan utang. Aplikasi juga dapat bertanya dulu sebelum menambahkan tagihan.</item>
         <item>Bawa riwayat Anda dari aplikasi lain atau dari bank. Anda melihat semuanya sebelum ditambahkan.</item>
+        <item>Aplikasi dapat menyimpan cadangan sendiri ke sebuah folder, termasuk foto, dan memberi tahu Anda jika belum ada cadangan.</item>
         <item>Cadangan bisa dikunci dengan sandi yang hanya Anda ketahui.</item>
         <item>Bantuan: jawaban atas pertanyaan umum, di Pengaturan.</item>
         <item>Jika aplikasi tertutup secara tak terduga, Anda dapat mengirim laporan. Anda membacanya dulu, dan tidak ada yang dikirim secara otomatis.</item>

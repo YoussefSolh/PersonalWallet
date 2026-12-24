@@ -6,8 +6,6 @@
     <string name="drive_connecting">Connexion…</string>
     <string name="drive_connected">Google Drive connecté</string>
     <string name="drive_connect_failed">Impossible de connecter Google Drive.</string>
-    <!-- The address of the connected Google account -->
-    <string name="drive_account">Compte connecté : %1$s</string>
     <string name="drive_permission_message">L\'application n\'est plus autorisée à utiliser votre Google Drive. Autorisez de nouveau l\'accès pour continuer.</string>
     <string name="drive_auto_stopped">Les sauvegardes automatiques se sont arrêtées, car Google Drive n\'est plus connecté. Connectez-le de nouveau pour qu\'elles reprennent.</string>
     <string name="drive_disconnect">Déconnecter</string>

@@ -26,6 +26,7 @@
     <!-- A folder that backups go to -->
     <string name="backup_folder_title">Folder</string>
     <string name="backup_folder_message">The app can save backups to a folder by itself. The best place is a memory card, or a folder that a cloud app copies.</string>
+    <string name="backup_folder_not_encrypted">Backups there are not encrypted: anyone who can open the files can read your transactions.</string>
     <string name="backup_folder_choose">Choose a folder</string>
     <string name="backup_folder_choose_again">Choose the folder again</string>
     <string name="backup_folder_change">Choose another folder</string>
@@ -48,6 +49,8 @@
 
     <!-- Restoring -->
     <string name="restore_message">A backup brings back everything that is in it, on this device or on a new one.</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">In a folder and in Google Drive, the newest %1$d of this device are kept.</string>
     <string name="restore_choose">Choose a backup</string>
     <string name="restore_folder_message">Choose the folder that your backups are in. Photos come along.</string>
     <string name="restore_folder_choose">Choose the folder</string>
@@ -91,4 +94,8 @@
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
     <string name="delete_data_folder">Backups in the folder “%1$s” stay there. You can delete them yourself.</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">Backups in a folder</string>
+    <string name="privacy_folder_text">Only if you choose a folder: the app saves backups there by itself, with everything you have entered and your photos, and deletes its own older ones. It opens and changes no other file in the folder. Anyone who can open the folder can read the backups, unless you set a password for them. If another app copies the folder to a cloud, that app\'s rules apply there.</string>
 </resources>

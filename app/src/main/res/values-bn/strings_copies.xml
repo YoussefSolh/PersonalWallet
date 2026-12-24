@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">শেষ ব্যাকআপ: %1$s, %2$s।</string>
+    <string name="backup_day_today">আজ</string>
+    <string name="backup_day_yesterday">গতকাল</string>
+    <string name="backup_place_file">একটি ফাইলে</string>
+    <string name="backup_place_folder">“%1$s” ফোল্ডারে</string>
+    <string name="backup_place_some_folder">একটি ফোল্ডারে</string>
+    <string name="backup_place_drive">Google Drive-এ</string>
+    <string name="backup_health_complete">এরপর আর কিছু বদলায়নি।</string>
+    <string name="backup_health_changed">এরপর আপনি যা লিখেছেন, তা এতে নেই।</string>
+    <string name="backup_health_changed_automatic">এরপর আপনি যা লিখেছেন, তা পরের ব্যাকআপে থাকবে।</string>
+    <string name="backup_health_none">এখনও কোনো ব্যাকআপ নেই।</string>
+    <string name="backup_health_none_text">আপনার ডেটা শুধু এই ডিভাইসেই আছে। ডিভাইসটি নষ্ট হলে বা হারিয়ে গেলে সবকিছু হারিয়ে যাবে।</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">যে ফাইলে আপনার ডেটা রাখা আছে, সেটি নষ্ট হয়েছে। নতুন ব্যাকআপে সবকিছু না-ও থাকতে পারে, তাই পুরোনোগুলোও রাখা হয়।</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">এরপর অ্যাপটি নিজে থেকে কোনো ব্যাকআপ নিতে পারেনি।</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">%2$s-এর পর %1$s আর কোনো স্বয়ংক্রিয় ব্যাকআপ হয়নি।</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">ফোল্ডার</string>
+    <string name="backup_folder_message">অ্যাপটি নিজে থেকেই একটি ফোল্ডারে ব্যাকআপ সেভ করতে পারে। সবচেয়ে ভালো জায়গা হলো মেমরি কার্ড, বা এমন একটি ফোল্ডার যা কোনো ক্লাউড অ্যাপ কপি করে রাখে।</string>
+    <string name="backup_folder_not_encrypted">সেখানকার ব্যাকআপ এনক্রিপ্ট করা নয়: যে কেউ ফাইলগুলো খুলতে পারলে আপনার লেনদেন পড়তে পারবেন।</string>
+    <string name="backup_folder_choose">ফোল্ডার বেছে নিন</string>
+    <string name="backup_folder_choose_again">ফোল্ডারটি আবার বেছে নিন</string>
+    <string name="backup_folder_change">অন্য ফোল্ডার বেছে নিন</string>
+    <string name="backup_folder_on_device">এই ফোল্ডারটি এই ডিভাইসেই আছে। ডিভাইস হারিয়ে গেলে ব্যাকআপও হারিয়ে যাবে, যদি না অন্য কোনো অ্যাপ ফোল্ডারটি অন্য কোথাও কপি করে রাখে।</string>
+    <string name="backup_folder_choose_failed">এই ফোল্ডারটি ব্যবহার করা যায়নি।</string>
+    <string name="backup_folder_stop">এই ফোল্ডার ব্যবহার বন্ধ করুন</string>
+    <string name="backup_folder_stop_title">এই ফোল্ডার ব্যবহার বন্ধ করবেন?</string>
+    <string name="backup_folder_stop_message">অ্যাপটি “%1$s”-এ আর ব্যাকআপ নেবে না। সেখানে থাকা ব্যাকআপগুলো থেকে যাবে।</string>
+    <string name="backup_folder_stopped">এই ফোল্ডারে আর ব্যাকআপ নেওয়া হবে না</string>
+    <string name="backup_no_folder_picker">এই ডিভাইসে ফোল্ডার বা ফাইল বেছে নেওয়ার কোনো অ্যাপ নেই।</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">প্রতি মাসে</string>
+    <string name="backup_nothing_new">শেষ ব্যাকআপের পর কিছু বদলায়নি</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">যেসব ছবি এখনও কপি হয়নি: %1$d।</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">Wi-Fi পেলেই এটি আবার চলবে।</string>
+    <string name="backup_file_last">শেষ ফাইল: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">ব্যাকআপে যা আছে তার সবই ফিরে আসে, এই ডিভাইসে বা নতুন ডিভাইসে।</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">ফোল্ডারে ও Google Drive-এ এই ডিভাইসের সবচেয়ে নতুন %1$dটি রাখা হয়।</string>
+    <string name="restore_choose">ব্যাকআপ বেছে নিন</string>
+    <string name="restore_folder_message">যে ফোল্ডারে আপনার ব্যাকআপ আছে, সেটি বেছে নিন। ছবিগুলোও সঙ্গে আসবে।</string>
+    <string name="restore_folder_choose">ফোল্ডারটি বেছে নিন</string>
+    <string name="restore_folder_empty">“%1$s”-এ এই অ্যাপের কোনো ব্যাকআপ নেই।</string>
+    <string name="restore_folder_incomplete">এই ফোল্ডারের একটি ব্যাকআপ সম্পূর্ণ নয়, তাই এখানে দেখানো হচ্ছে না। হয়তো কোনো ক্লাউড অ্যাপ এখনও সেটি লোড করছে।</string>
+    <string name="restore_file_message">একটি ব্যাকআপ ফাইল খুলুন। ফাইলটির পাশে ছবির ফোল্ডার থাকলে এর বদলে ওপরে ফোল্ডার বেছে নিন, তাহলে ছবিগুলোও আসবে।</string>
+    <string name="backup_from_this_device">এই ডিভাইস থেকে</string>
+    <string name="backup_from_another_device">অন্য ডিভাইস থেকে</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">যেসব ছবি সঙ্গে আসবে: %1$d।</string>
+    <string name="restore_photos_not_in_file">যেসব ছবি এই ফাইলে নেই: %1$d। সেগুলোও আনতে চাইলে ফাইলটি যে ফোল্ডারে আছে, সেটি বেছে নিন।</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">আপনার ডেটা ফিরে এসেছে</string>
+    <string name="restore_photos_to_come">যেসব ছবি এখনও আসছে: %1$d।</string>
+    <string name="restore_photos_missing">যেসব ছবি পাওয়া যাচ্ছে না: %1$d।</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">অ্যাপটি কি এখন থেকেও %1$s ব্যাকআপ নেবে, কিছু বদলালে প্রতিদিন?</string>
+    <string name="restore_go_on_yes">প্রতিদিন</string>
+    <string name="restore_go_on_no">এখন নয়</string>
+    <string name="photo_return_title">আপনার ছবিগুলো ফিরে আসছে</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">এখনও কোনো ব্যাকআপ নেই</string>
+    <string name="notice_backup_none_action">ব্যাকআপ নিন</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">আপনার শেষ ব্যাকআপ %1$s-এর</string>
+    <string name="notice_backup_old_text">এরপর আপনি যা লিখেছেন, তা শুধু এই ডিভাইসেই আছে।</string>
+    <string name="notice_backup_not_working_title">স্বয়ংক্রিয় ব্যাকআপ কাজ করছে না</string>
+    <string name="notice_backup_not_working_action">কী করবেন দেখুন</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">ফোল্ডারটি পাওয়া যাচ্ছে না। হয়তো সেটি মোছা, সরানো বা অন্য নাম দেওয়া হয়েছে, অথবা মেমরি কার্ডটি ডিভাইসে নেই।</string>
+    <string name="error_folder_not_allowed">অ্যাপটির আর ফোল্ডারটি ব্যবহারের অনুমতি নেই। অনুমতি দিতে ফোল্ডারটি আবার বেছে নিন।</string>
+    <string name="error_folder_full">ফোল্ডারে যথেষ্ট খালি জায়গা নেই। সেখানে কিছু জায়গা খালি করুন বা অন্য ফোল্ডার বেছে নিন।</string>
+    <string name="error_folder_no_answer">ফোল্ডারটি সাড়া দিচ্ছে না। এটি কোনো ক্লাউড অ্যাপের হলে সেই অ্যাপ ও আপনার ইন্টারনেট সংযোগ দেখুন।</string>
+    <string name="error_folder_not_usable">অ্যাপটি এই ফোল্ডারে কিছু সেভ করতে পারে না। অন্য একটি বেছে নিন।</string>
+    <string name="error_backup_differs">ব্যাকআপটি যেভাবে পাঠানো হয়েছিল সেভাবে পৌঁছায়নি, তাই এটি ধরা হচ্ছে না। আবার চেষ্টা করুন বা অন্য জায়গা বেছে নিন।</string>
+    <string name="error_backup_not_kept">এর আগের ব্যাকআপটি পুরোপুরি পৌঁছায়নি। ফোল্ডারটি যে অ্যাপের, সেটি দেখুন: সেখানে কি সাইন ইন করা আছে, আর খালি জায়গা আছে?</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">“%1$s” ফোল্ডারের ব্যাকআপগুলো সেখানেই থাকবে। আপনি নিজে সেগুলো মুছতে পারেন।</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">ফোল্ডারে ব্যাকআপ</string>
+    <string name="privacy_folder_text">শুধু আপনি কোনো ফোল্ডার বেছে নিলেই: অ্যাপটি নিজে থেকে সেখানে ব্যাকআপ সেভ করে, যাতে আপনার লেখা সবকিছু ও আপনার ছবি থাকে, আর নিজের পুরোনো ব্যাকআপ মুছে দেয়। ফোল্ডারের অন্য কোনো ফাইল অ্যাপটি খোলে না বা বদলায় না। যে কেউ ফোল্ডারটি খুলতে পারলে ব্যাকআপ পড়তে পারবেন, যদি না আপনি ব্যাকআপের জন্য পাসওয়ার্ড দেন। অন্য কোনো অ্যাপ ফোল্ডারটি ক্লাউডে কপি করলে সেখানে সেই অ্যাপের নিয়ম চলে।</string>
+</resources>

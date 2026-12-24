@@ -24,11 +24,8 @@
     <string name="error_photo_damaged">Cette photo est manquante ou endommagée et ne peut pas être affichée.</string>
     <string name="error_too_many_photos">Il n\'y a plus de place pour une autre photo ici.</string>
     <string name="error_storage_full">Il n\'y a pas assez d\'espace libre. Libérez de l\'espace et réessayez.</string>
-    <string name="restore_file_photos">Photos dans le fichier : %1$d.</string>
-    <string name="restore_done_photos_missing">Sauvegarde restaurée. Photos manquantes : %1$d.</string>
     <string name="backup_file_saved_photos_missing">Fichier de sauvegarde enregistré. Photos qui n\'ont pas pu y être incluses : %1$d.</string>
-    <string name="backup_drive_without_photos">Ces sauvegardes ne contiennent pas vos photos. Pour les conserver aussi, enregistrez une sauvegarde dans un fichier.</string>
     <string name="backup_file_with_photos">Le fichier contient aussi vos photos, il en va donc de même pour elles.</string>
     <string name="privacy_photos_title">Photos</string>
-    <string name="privacy_photos_text">Les photos que vous ajoutez aux transactions et aux dettes sont prises avec l\'application d\'appareil photo de votre téléphone ou choisies par vous. L\'application ne peut pas voir vos autres images. Elle réduit chaque photo, en retire les informations cachées, comme le lieu, et la conserve chiffrée sur cet appareil. Une photo ne quitte l\'appareil que si vous la partagez ou si vous enregistrez une sauvegarde dans un fichier. Les sauvegardes Google Drive ne contiennent pas de photos. Certaines applications d\'appareil photo gardent aussi une copie dans votre galerie, que vous seul pouvez supprimer.</string>
+    <string name="privacy_photos_text">Les photos que vous ajoutez aux transactions et aux dettes sont prises avec l\'application d\'appareil photo de votre téléphone ou choisies par vous. L\'application ne peut pas voir vos autres images. Elle réduit chaque photo, en retire les informations cachées, comme le lieu, et la conserve chiffrée sur cet appareil. Une photo ne quitte l\'appareil que si vous la partagez ou avec une sauvegarde. Certaines applications d\'appareil photo gardent aussi une copie dans votre galerie, que vous seul pouvez supprimer.</string>
 </resources>

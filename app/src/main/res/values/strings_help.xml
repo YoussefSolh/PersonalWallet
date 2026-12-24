@@ -15,7 +15,7 @@
     <string name="help_backup_question">How do I keep my data safe?</string>
     <string name="help_backup_answer">Your data is only on this device, so make backups. Under “%2$s” in %1$s, you can save one to a folder, to a file or to your own Google Drive. The app also makes backups by itself once you turn that on there. A backup on this same device doesn\'t help if the device is lost, so keep one somewhere else too.</string>
     <string name="help_phone_question">How do I move to a new phone?</string>
-    <string name="help_phone_answer">Android doesn\'t bring this app\'s data along, so use a backup. On the old phone, open “%2$s” in %1$s and save a backup to a file or to your Google Drive. Install the app on the new phone and restore the backup there. Compare the balances on both phones before you delete anything on the old one.</string>
+    <string name="help_phone_answer">Android doesn\'t bring this app\'s data along, so use a backup. On the old phone, open “%2$s” in %1$s and save a backup to your Google Drive, or to a folder or a file that you take along to the new phone. Install the app there and restore the backup. Compare the balances on both phones before you delete anything on the old one.</string>
     <string name="help_lock_question">What does app lock do, and what doesn\'t it do?</string>
     <string name="help_lock_answer">With “%1$s” on, the app asks for your fingerprint, your face or the PIN of your device when you open it, and the home-screen widget shows no amount. That helps when someone else holds your unlocked device. It doesn\'t help against someone who knows your PIN, and it doesn\'t protect exported files or backups. Backups can have a password of their own.</string>
     <string name="help_currency_question">How do I add or change a currency, and where do the rates come from?</string>
@@ -46,6 +46,7 @@
         <item>Budgets for a week, for two weeks or for all your spending. Your month can start on your pay day.</item>
         <item>Reminders of bills and debts. The app can also ask you before it adds a bill.</item>
         <item>Bring your history along from another app or from your bank. You see everything before it is added.</item>
+        <item>The app can save backups to a folder by itself, photos included, and tells you when there is none.</item>
         <item>Backups can be locked with a password that only you know.</item>
         <item>Help: answers to common questions, in Settings.</item>
         <item>If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by itself.</item>
