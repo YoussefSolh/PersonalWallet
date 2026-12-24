@@ -31,23 +31,18 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionConte
 import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.LoginActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.LoginContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
@@ -227,21 +222,6 @@ class ScreenshotTest {
     @Config(qualifiers = "+h1700dp")
     fun backup() = capture("backup") {
         BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun budgets() = capture("budgets") {
-        BudgetsContent(state = SampleData.budgets, actions = BudgetsActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun recurring() = capture("recurring") {
-        RecurringListContent(state = SampleData.recurring, onNavigateBack = {}, onAdd = {}, onEdit = {}, onRetry = {})
-    }
-
-    @Test
-    fun editRecurring() = capture("edit_recurring") {
-        EditRecurringContent(state = SampleData.editRecurring, actions = EditRecurringActions(), onNavigateBack = {})
     }
 
     @Test

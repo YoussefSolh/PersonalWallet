@@ -14,10 +14,12 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
@@ -50,6 +52,7 @@ class EditRecurringViewModel @Inject constructor(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
+    private val reminderStore: ReminderStore,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -77,7 +80,9 @@ class EditRecurringViewModel @Inject constructor(
                     "destination" to it.destinationId,
                     "frequency" to it.frequency.name,
                     "date" to it.nextDate.toString(),
-                    "paused" to it.isPaused.toString()
+                    "paused" to it.isPaused.toString(),
+                    "asks" to it.asksFirst.toString(),
+                    "end" to it.endDate?.toString()
                 )
             }
         }
@@ -117,7 +122,9 @@ class EditRecurringViewModel @Inject constructor(
             destinationId = form["destination"],
             frequency = form["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
             nextDate = form["date"]?.toLongOrNull() ?: nextDate,
-            isPaused = form["paused"].toBoolean()
+            isPaused = form["paused"].toBoolean(),
+            asksFirst = form["asks"].toBoolean(),
+            endDate = form["end"]?.toLongOrNull()
         )
     }
 
@@ -133,7 +140,9 @@ class EditRecurringViewModel @Inject constructor(
             destinationId = if (isTransfer) rule.toWalletId else null,
             frequency = rule.frequency,
             nextDate = rule.nextDate,
-            isPaused = rule.isPaused
+            isPaused = rule.isPaused,
+            asksFirst = rule.asksFirst,
+            endDate = rule.endDate
         )
     }
 
@@ -158,7 +167,22 @@ class EditRecurringViewModel @Inject constructor(
     fun onFrequencySelected(frequency: RecurrenceFrequency) = _uiState.update { it.copy(frequency = frequency) }
 
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
-        it.copy(nextDate = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.nextDate))
+        it.copy(nextDate = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.nextDate), endError = null)
+    }
+
+    fun onAsksFirstChanged(asksFirst: Boolean) = _uiState.update { it.copy(asksFirst = asksFirst) }
+
+    /** Whether the app would remind of this bill, so that Android has to be asked for the permission. */
+    suspend fun remindsOfBills(): Boolean = reminderStore.settings.first().bills
+
+    fun onNotificationsRefused() = _uiState.update { it.copy(message = uiText(R.string.recurring_asks_refused)) }
+
+    /** Null lets it go on for good. */
+    fun onEndPicked(pickerMillis: Long?) = _uiState.update {
+        it.copy(
+            endDate = pickerMillis?.let { day -> PickerDates.fromPickerMillis(day, timeOfDayFrom = it.nextDate) },
+            endError = null
+        )
     }
 
     fun onPausedChanged(paused: Boolean) = _uiState.update { it.copy(isPaused = paused) }
@@ -182,7 +206,8 @@ class EditRecurringViewModel @Inject constructor(
                 uiText(R.string.error_destination_required)
             } else {
                 null
-            }
+            },
+            endError = if (endsTooEarly(state)) uiText(R.string.error_recurring_end) else null
         )
         if (checked.hasErrors || amount !is MoneyParser.Result.Ok) {
             _uiState.value = checked
@@ -193,11 +218,7 @@ class EditRecurringViewModel @Inject constructor(
         val existing = stored
         val keepSchedule = existing != null &&
             existing.frequency == state.frequency && existing.nextDate == state.nextDate
-        val dueNow = if (keepSchedule || state.isPaused) {
-            0
-        } else {
-            Recurrence.firstIndexAfter(now, state.nextDate, state.frequency, from = 0)
-        }
+        val dueNow = countAddedRightAway(state, keepSchedule, now)
         // One that is due today is what people expect; a date years ago may be a slip in the calendar
         if (dueNow > 1 && !backlogConfirmed) {
             _uiState.value = checked.copy(backlog = dueNow)
@@ -218,7 +239,9 @@ class EditRecurringViewModel @Inject constructor(
             startDate = state.nextDate,
             isPaused = state.isPaused,
             createdAt = existing?.createdAt ?: now,
-            updatedAt = now
+            updatedAt = now,
+            endDate = state.endDate,
+            asksFirst = state.asksFirst
         )
         write(R.string.recurring_save_failed) {
             if (existing == null) {
@@ -228,6 +251,28 @@ class EditRecurringViewModel @Inject constructor(
             }
             // One that is due today is added right away. If that fails it is tried at the next start
             addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding due transactions failed", it) }
+        }
+    }
+
+    /**
+     * Whether the last day is before the next date. For a rule that has ended that is right, as
+     * long as neither of the two is changed.
+     */
+    private fun endsTooEarly(state: EditRecurringUiState): Boolean {
+        val end = state.endDate ?: return false
+        val isUnchanged = stored?.let { it.endDate == end && it.nextDate == state.nextDate } ?: false
+        return !isUnchanged && LocalDays.number(end) < LocalDays.number(state.nextDate)
+    }
+
+    /** How many transactions saving would add at once. A bill is asked about instead. */
+    private fun countAddedRightAway(state: EditRecurringUiState, keepSchedule: Boolean, now: Long): Int {
+        val existing = stored
+        return when {
+            state.isPaused || state.asksFirst -> 0
+            !keepSchedule -> Recurrence.firstIndexAfter(now, state.nextDate, state.frequency, from = 0)
+            // Its dates have not been answered yet, and nobody is asked any more
+            existing != null && existing.asksFirst -> existing.openDates(until = now).size
+            else -> 0
         }
     }
 
@@ -272,12 +317,17 @@ data class EditRecurringUiState(
     val frequency: RecurrenceFrequency = RecurrenceFrequency.MONTHLY,
     val nextDate: Long = 0L,
     val isPaused: Boolean = false,
+    /** A bill: the app asks on its day instead of adding it. */
+    val asksFirst: Boolean = false,
+    /** The last day, or null when it goes on for good. */
+    val endDate: Long? = null,
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
     val amountError: UiText? = null,
     val categoryError: UiText? = null,
     val walletError: UiText? = null,
     val destinationError: UiText? = null,
+    val endError: UiText? = null,
     /** Set while asking whether to add the transactions of dates that have passed: how many there are. */
     val backlog: Int? = null,
     val isLoading: Boolean = true,
@@ -291,5 +341,6 @@ data class EditRecurringUiState(
     val destination: Wallet? get() = wallets.firstOrNull { it.id == destinationId }
     val otherWallets: List<Wallet> get() = wallets.filterNot { it.id == walletId }
     val hasErrors: Boolean
-        get() = amountError != null || categoryError != null || walletError != null || destinationError != null
+        get() = amountError != null || categoryError != null || walletError != null || destinationError != null ||
+            endError != null
 }

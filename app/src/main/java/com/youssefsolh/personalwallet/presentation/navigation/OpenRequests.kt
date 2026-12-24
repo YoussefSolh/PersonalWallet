@@ -1,6 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import android.os.SystemClock
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,8 +13,18 @@ import kotlinx.coroutines.flow.getAndUpdate
  * stands in its intent. Nothing else can be asked for from outside the app's own screens.
  */
 enum class OutsideScreen(val route: (id: String?) -> Any?) {
+    /** One bill that is due, to add or to skip it. */
+    BILL({ id -> id?.let { BillRoute(it) } }),
+
     /** The list of bills and recurring transactions. */
     RECURRING({ RecurringRoute }),
+
+    /** The same list, after "Later" was tapped while app lock is on. */
+    BILLS_LATER({ BillsLaterRoute }),
+
+    /** To write something down. Without a screen of its own the app opens as it was left. */
+    ADD_EXPENSE({ null }),
+    TRANSACTIONS({ AllTransactionsRoute }),
 
     /** One debt with a person. */
     DEBT({ id -> id?.let { PersonDebtRoute(it) } }),

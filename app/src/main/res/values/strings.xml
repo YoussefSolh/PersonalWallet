@@ -645,7 +645,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Budgets</string>
     <string name="budgets_empty_title">No budgets yet</string>
-    <string name="budgets_empty_message">Set a monthly limit for a category to see how much of it is left.</string>
     <string name="budgets_load_failed">Couldn\'t load your budgets.</string>
     <string name="budget_add">Add budget</string>
     <string name="budget_edit">Edit budget</string>
@@ -659,7 +658,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">Recurring transactions</string>
     <string name="recurring_empty_title">Nothing repeats yet</string>
-    <string name="recurring_empty_message">Add rent, a salary or a subscription once. The app records it on every due date, the next time you open it.</string>
     <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
     <string name="recurring_add">Add recurring</string>
     <string name="recurring_backlog_title">Add past transactions?</string>

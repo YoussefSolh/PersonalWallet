@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUse
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -48,7 +49,8 @@ class EditRecurringViewModelTest {
     private val getWallets: GetAllWalletsUseCase = mockk()
     private val addDue: AddDueTransactionsUseCase = mockk()
     private val save = SaveRecurringTransactionUseCase(repository, InMemoryWalletStore().runner)
-    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue) }
+    private val reminders = FakeReminderStore()
+    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue, reminders) }
     private val state get() = viewModel.uiState.value
 
     private val bank = Wallet(id = "bank", name = "Bank", balance = BigDecimal("1000"))
@@ -191,5 +193,99 @@ class EditRecurringViewModelTest {
         advanceUntilIdle()
         coVerify(exactly = 1) { repository.insert(any()) }
         assertThat(state.isDone).isTrue()
+    }
+
+    @Test
+    fun `a bill with a first date long ago is asked about, not added`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("500")
+        viewModel.onCategorySelected(rentCategory)
+        viewModel.onDatePicked(PickerDates.toPickerMillis(start))
+        viewModel.onAsksFirstChanged(true)
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertThat(state.backlog).isNull()
+        // It starts with the last date that has come, so there is one question and not one for each month
+        coVerify(exactly = 1) { repository.insert(match { it.asksFirst && it.nextIndex == 1 }) }
+    }
+
+    @Test
+    fun `when nobody is asked any more, the open dates of the bill are named before they are added`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returns rent.copy(asksFirst = true, nextIndex = 0)
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.asksFirst).isTrue()
+        viewModel.onAsksFirstChanged(false)
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.backlog).isEqualTo(2)
+        coVerify(exactly = 0) { repository.update(any()) }
+
+        viewModel.onBacklogAnswered(add = true)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.update(match { !it.asksFirst && it.nextIndex == 0 }) }
+        coVerify(exactly = 1) { addDue(any()) }
+    }
+
+    @Test
+    fun `a last day is kept, and can be taken away again`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.endDate).isNull()
+        viewModel.onEndPicked(PickerDates.toPickerMillis(rent.nextDate + 300L * DAY))
+        val picked = state.endDate
+        assertThat(picked).isNotNull()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify { repository.update(match { it.endDate == picked && it.nextIndex == 2 }) }
+
+        viewModel.onEndPicked(null)
+        assertThat(state.endDate).isNull()
+    }
+
+    @Test
+    fun `the last day can not be before the next date`() = runTest(testDispatcher) {
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.onEndPicked(PickerDates.toPickerMillis(rent.nextDate - DAY))
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.endError).isEqualTo(UiText.Resource(R.string.error_recurring_end))
+        coVerify(exactly = 0) { repository.update(any()) }
+
+        // The day of the next date itself is fine
+        viewModel.onEndPicked(PickerDates.toPickerMillis(rent.nextDate))
+        assertThat(state.endError).isNull()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.update(any()) }
+    }
+
+    @Test
+    fun `a rule that has ended can still be renamed`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returns rent.copy(endDate = rent.dateOf(1))
+        viewModel.start("r1")
+        advanceUntilIdle()
+        viewModel.onDescriptionChanged("Old flat")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.endError).isNull()
+        coVerify { repository.update(match { it.description == "Old flat" && it.hasEnded }) }
+    }
+
+    @Test
+    fun `Android is only asked for the permission when bills are mentioned at all`() = runTest(testDispatcher) {
+        assertThat(viewModel.remindsOfBills()).isTrue()
+        reminders.update { it.copy(bills = false) }
+        assertThat(viewModel.remindsOfBills()).isFalse()
+
+        viewModel.onNotificationsRefused()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.recurring_asks_refused))
+    }
+
+    private companion object {
+        const val DAY = 24L * 60 * 60 * 1000
     }
 }

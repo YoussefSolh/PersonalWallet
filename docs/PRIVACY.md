@@ -53,6 +53,15 @@ choose. Neither is encrypted, so keep them somewhere safe.
 If you place the widget, your total balance is visible on the home screen to anyone who holds
 the unlocked phone. While app lock is on the widget shows no amount.
 
+## Notifications
+
+Reminders name bills and debts with their amounts, for anyone who holds the unlocked phone. On
+the lock screen they follow your phone's settings: where those hide sensitive content, only
+that something is due is shown. While app lock is on, no notification holds a name or an
+amount. Reminders are made on your device, without a server. Android 13 and later ask for your
+permission when you turn one on, and each kind can be turned off. Which reminders you want, at
+what time, and the day your month starts on are kept with the app's settings.
+
 ## Device backups
 
 The app takes no part in Android's own device backup or in the transfer to a new phone. The

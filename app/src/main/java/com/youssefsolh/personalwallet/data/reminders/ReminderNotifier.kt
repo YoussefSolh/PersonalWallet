@@ -1,0 +1,156 @@
+package com.youssefsolh.personalwallet.data.reminders
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.presentation.planning.entryName
+import com.youssefsolh.personalwallet.presentation.planning.ruleName
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.viewmodel.symbolOf
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
+import java.math.BigDecimal
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Shows notifications and takes them away again. Decides what they may say. */
+@Singleton
+class ReminderNotifier @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val userPreferences: UserPreferences,
+    // Lazy, because creating them opens the database, which is not wanted for taking notifications away
+    private val walletRepository: Lazy<WalletRepository>,
+    private val categoryRepository: Lazy<CategoryRepository>,
+    private val currencyRepository: Lazy<CurrencyRepository>
+) {
+    private val manager get() = NotificationManagerCompat.from(context)
+
+    /** Whether the phone lets the app show notifications at all. */
+    fun isAllowed(): Boolean = manager.areNotificationsEnabled() && (
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        )
+
+    /** The kinds that the user has switched off in the phone's settings. */
+    fun blockedKinds(): Set<ReminderKind> {
+        ReminderKind.createChannels(context)
+        return ReminderKind.entries.filterTo(mutableSetOf()) { kind ->
+            manager.getNotificationChannelCompat(kind.channel)?.importance == NotificationManagerCompat.IMPORTANCE_NONE
+        }
+    }
+
+    private suspend fun isLocked(): Boolean = userPreferences.appLockEnabled.first()
+
+    suspend fun show(reminders: List<Reminder>) {
+        if (reminders.isEmpty() || !isAllowed()) return
+        val bills = reminders.filterIsInstance<Reminder.Bill>()
+        val debts = reminders.filterIsInstance<Reminder.Debt>()
+        val notifications = ReminderNotifications(context)
+        if (isLocked()) {
+            if (bills.isNotEmpty()) post(ALL_BILLS, notifications.lockedBills(bills))
+            if (debts.isNotEmpty()) post(ALL_DEBTS, notifications.lockedDebts())
+            return
+        }
+        val names = loadNames()
+        val currencies = currencyRepository.get().getAllCurrencies().first().associateBy { it.code }
+        // Several at once make one sound
+        var isFirst = true
+        for (bill in bills) {
+            post(billTag(bill.rule.id), notifications.bill(bill, names.of(bill.rule), names.amountOf(bill.rule)).setSilent(!isFirst))
+            isFirst = false
+        }
+        for (debt in debts) {
+            val amount = money(debt.debt.remaining, currencies.symbolOf(debt.debt.debt.currency))
+            post(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst))
+            isFirst = false
+        }
+    }
+
+    /** [entries] were added by themselves, each from its rule. */
+    suspend fun showAdded(entries: List<Transaction>) {
+        if (entries.isEmpty() || !isAllowed()) return
+        val notifications = ReminderNotifications(context)
+        if (isLocked()) {
+            post(ADDED, notifications.lockedAdded())
+            return
+        }
+        val names = loadNames()
+        post(ADDED, notifications.added(entries.map { names.of(it) to names.amountOf(it) }))
+    }
+
+    fun showEvening() {
+        if (isAllowed()) post(EVENING, ReminderNotifications(context).evening())
+    }
+
+    /** After "Add" in a notification did not work. */
+    suspend fun showBillFailed(rule: RecurringTransaction) {
+        if (!isAllowed() || isLocked()) return
+        post(billTag(rule.id), ReminderNotifications(context).billFailed(rule.id, loadNames().of(rule)))
+    }
+
+    fun removeBill(ruleId: String) {
+        manager.cancel(billTag(ruleId), ID)
+        // The one for all bills can not say any more whether it is still true
+        manager.cancel(ALL_BILLS, ID)
+    }
+
+    /** When app lock is switched on, and when all data is deleted: nothing may be left that names something. */
+    fun removeAll() = manager.cancelAll()
+
+    // Whoever calls it has asked isAllowed
+    @SuppressLint("MissingPermission")
+    private fun post(tag: String, notification: NotificationCompat.Builder) {
+        ReminderKind.createChannels(context)
+        manager.notify(tag, ID, notification.build())
+    }
+
+    private suspend fun loadNames() = Names(
+        wallets = walletRepository.get().getAllWallets().first().associateBy { it.id },
+        categories = categoryRepository.get().getAllCategoriesIncludingDeleted().first().associateBy { it.id }
+    )
+
+    /** What bills and transactions are called, and their amounts in the currency of their wallet. */
+    private inner class Names(private val wallets: Map<String, Wallet>, private val categories: Map<String, Category>) {
+        fun of(rule: RecurringTransaction): UiText = ruleName(rule, categories[rule.categoryId], wallets[rule.toWalletId])
+
+        fun of(entry: Transaction): UiText = entryName(entry, categories[entry.categoryId], wallets[entry.toWalletId])
+
+        fun amountOf(rule: RecurringTransaction): String = money(rule.amount, symbolOf(rule.fromWalletId ?: rule.toWalletId))
+
+        fun amountOf(entry: Transaction): String = money(entry.amount, symbolOf(entry.fromWalletId ?: entry.toWalletId))
+
+        private fun symbolOf(walletId: String?): String = wallets[walletId]?.currencySymbol.orEmpty()
+    }
+
+    private fun money(amount: BigDecimal, symbol: String): String {
+        val locale = ContextCompat.getContextForLanguage(context).resources.configuration.locales[0]
+        return MoneyFormatter.format(amount, symbol, locale)
+    }
+
+    private companion object {
+        /** The tags tell the notifications apart. */
+        const val ID = 1
+        const val DEBT = "debt:"
+        const val ALL_BILLS = "bills"
+        const val ALL_DEBTS = "debts"
+        const val ADDED = "added"
+        const val EVENING = "evening"
+        fun billTag(ruleId: String) = "bill:$ruleId"
+    }
+}

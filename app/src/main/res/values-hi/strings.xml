@@ -625,7 +625,6 @@
     <!-- Budgets -->
     <string name="budgets_title">बजट</string>
     <string name="budgets_empty_title">अभी कोई बजट नहीं है</string>
-    <string name="budgets_empty_message">किसी कैटेगरी के लिए महीने की सीमा तय करें और देखें कि उसमें से कितना बाकी है।</string>
     <string name="budgets_load_failed">आपके बजट लोड नहीं हो सके।</string>
     <string name="budget_add">बजट जोड़ें</string>
     <string name="budget_edit">बजट में बदलाव करें</string>
@@ -639,7 +638,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">नियमित लेन-देन</string>
     <string name="recurring_empty_title">अभी कोई नियमित लेन-देन नहीं है</string>
-    <string name="recurring_empty_message">किराया, वेतन या सब्सक्रिप्शन एक बार जोड़ें। हर तय तारीख का लेन-देन ऐप अगली बार खोलने पर अपने-आप दर्ज हो जाएगा।</string>
     <string name="recurring_load_failed">आपके नियमित लेन-देन लोड नहीं हो सके।</string>
     <string name="recurring_add">नियमित लेन-देन जोड़ें</string>
     <string name="recurring_backlog_title">पिछले लेन-देन जोड़ें?</string>
