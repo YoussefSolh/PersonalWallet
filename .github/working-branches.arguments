@@ -1,0 +1,9 @@
+testDebugUnitTest
+--tests
+*AppLanguageTest
+--tests
+*HomeViewModelTest
+--tests
+*PasswordKeyTest
+lintDebug
+--continue

@@ -1,0 +1,169 @@
+name: Working emulator
+
+# Only on the temporary branch: measures the app before and after on one emulator, and makes the profile.
+# Runs when the file below has changed. Its lines: what to do, and the commit to compare with.
+on:
+  push:
+    branches: [ "wt/speed" ]
+    paths: [ ".github/emulator.arguments" ]
+
+permissions:
+  contents: read
+
+jobs:
+  what:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      words: ${{ steps.read.outputs.words }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: read
+        run: echo "words=$(sed -n 1p .github/emulator.arguments)" >> "$GITHUB_OUTPUT"
+  size:
+    needs: what
+    if: contains(needs.what.outputs.words, 'size')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Build
+        run: |
+          mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+          printf 'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
+          sh gradlew :app:assembleRelease :app:bundleRelease --console=plain
+          before=$(sed -n 2p .github/emulator.arguments)
+          if [ -n "$before" ]; then
+            git worktree add ../before "$before"
+            (cd ../before && sh gradlew :app:assembleRelease :app:bundleRelease --console=plain)
+          fi
+      - name: Look
+        run: bash .github/emulator-size.sh
+  device:
+    needs: what
+    if: contains(needs.what.outputs.words, 'device')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Build
+        run: |
+          mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+          printf 'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sh gradlew :app:assembleDebug :app:assembleDebugAndroidTest --console=plain
+      - name: Test
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: sh .github/emulator-device.sh
+  profile:
+    needs: what
+    if: contains(needs.what.outputs.words, 'profile')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Prepare
+        run: |
+          mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+          printf 'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sh gradlew :app:assembleNonMinifiedRelease :baselineprofile:assembleNonMinifiedRelease --console=plain
+      - name: Profile
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: sh gradlew :app:generateReleaseBaselineProfile --console=plain --stacktrace || { adb logcat -d | grep -E "AndroidRuntime|TestRunner|Benchmark|BaselineProfile|Measured" | tail -120 | cut -c1-260; exit 1; }
+      - name: Print it
+        run: |
+          cd app/src/release/generated/baselineProfiles && wc -lc *
+          for f in *; do echo "<<<<$f"; gzip -9 -n -c $f | base64 -w 200; echo ">>>>$f"; done
+  emulator:
+    needs: what
+    if: contains(needs.what.outputs.words, 'places') || contains(needs.what.outputs.words, 'starts')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Prepare
+        run: |
+          mkdir -p ~/.gradle/init.d && cp .github/central-mirror.gradle ~/.gradle/init.d/
+          printf 'org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build
+        run: sh .github/emulator-build.sh
+      - name: Use
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: sh .github/emulator-use.sh
+      - name: Look into the traces
+        if: always()
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install perfetto
+          for folder in before after; do
+            [ -d /tmp/traces/$folder ] && { echo "##### $folder"; /tmp/venv/bin/python .github/emulator-trace.py /tmp/traces/$folder/* || true; }
+          done
+          true

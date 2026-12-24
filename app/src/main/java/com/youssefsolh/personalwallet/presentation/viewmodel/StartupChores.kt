@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import android.util.Log
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
+import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
@@ -15,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.isConnectionProblem
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -39,6 +41,7 @@ class StartupChores @Inject constructor(
     private val choreSignal: ChoreSignal,
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
     private val attachmentRepository: AttachmentRepository,
+    private val databaseOpener: DatabaseOpener,
     private val firstContent: FirstContent
 ) {
     private var areBackupsScheduled = false
@@ -57,6 +60,8 @@ class StartupChores @Inject constructor(
             // Not before. When the app is shown again meanwhile, this run ends here and the next one does it
             areBackupsScheduled = true
         }
+        resultOf { withContext(Dispatchers.IO) { databaseOpener.replacePassword() } }
+            .onFailure { Log.w(TAG, "Making the next start quicker failed", it) }
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }

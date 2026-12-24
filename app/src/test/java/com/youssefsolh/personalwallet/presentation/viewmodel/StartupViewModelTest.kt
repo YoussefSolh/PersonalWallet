@@ -89,7 +89,7 @@ class StartupViewModelTest {
     private fun start(firstContent: FirstContent = FirstContent(longestWait = 0, pause = 0)): StartupViewModel {
         val viewModel = StartupViewModel(database, owner, setUp, opener, crashNotes) {
             StartupChores(
-                addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores, mockk(relaxed = true), photos,
+                addDue, backups, updateRates, preferences, scheduler, exports, checkData, chores, mockk(relaxed = true), photos, opener,
                 firstContent
             )
         }

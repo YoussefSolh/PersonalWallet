@@ -152,6 +152,25 @@ class DatabaseKeyTest {
     }
 
     @Test
+    fun theOldKindOfKeyIsReplacedByOneThatOpensQuicker() {
+        useOldVersion()
+        val oldKey = files.oldKey.readBytes()
+        assertThat(startApp().wallets()).containsExactly("Cash")
+        val database = files.database.readBytes()
+        opener!!.replacePassword()
+        assertThat(String(DatabaseKeyFile(files.key, AndroidKeyVault).read())).matches("x'[0-9a-f]{64}'")
+        assertThat(files.oldKey.readBytes()).isEqualTo(oldKey)
+        assertThat(files.database.readBytes()).isEqualTo(database)
+
+        // It opens the database, and so does the old key when the new one is lost
+        startApp().addWallet("Bank")
+        assertThat(startApp().wallets()).containsExactly("Cash", "Bank")
+        opener!!.database.close()
+        assertThat(files.key.delete()).isTrue()
+        assertThat(startApp().wallets()).containsExactly("Cash", "Bank")
+    }
+
+    @Test
     fun withoutTheOldMasterKeyNothingIsChanged() {
         useOldVersion()
         keystore.deleteEntry(MASTER_KEY)

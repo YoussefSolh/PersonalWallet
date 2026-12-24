@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
@@ -46,6 +47,23 @@ class AppLanguageTest {
         assertThat(AppLanguage.INDONESIAN.localeIn("MY")).isEqualTo(Locale("in", "MY"))
         // A phone that does not say where it is
         assertThat(AppLanguage.SPANISH.localeIn("")).isEqualTo(Locale("es"))
+    }
+
+    /** Not English, only because some library in the app speaks German. */
+    @Test
+    fun `a phone in a language without translation gets the next of its languages`() {
+        assertThat(textIn(Locale.GERMAN, Locale.FRENCH, Locale.US)).isEqualTo(textIn(Locale.FRENCH))
+    }
+
+    @Test
+    fun `the build keeps the languages of the app, and Android offers the same ones`() {
+        val tags = AppLanguage.entries.map { it.tag }
+        val offered = Regex("android:name=\"(\\w+)\"").findAll(File("src/main/res/xml/locales_config.xml").readText())
+        assertThat(offered.map { it.groupValues[1] }.toList()).containsExactlyElementsIn(tags)
+
+        val kept = checkNotNull(Regex("localeFilters \\+= listOf\\((.*)\\)").find(File("build.gradle.kts").readText())).groupValues[1]
+        // The folders of the resources still have the old name for Indonesian
+        assertThat(kept.split(", ").map { it.trim('"') }).containsExactlyElementsIn(tags.map { if (it == "id") "in" else it })
     }
 
     /** The languages in the settings of the phone, whatever the app has chosen for itself. */
