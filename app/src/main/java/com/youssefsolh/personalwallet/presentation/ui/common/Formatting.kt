@@ -65,7 +65,8 @@ fun formatRate(base: String, rate: BigDecimal, code: String, locale: Locale = fo
         // Every number and every code needs its own direction, just as in an amount
         "${style.compose("1", sign = null, base)} = ${style.compose(rounded, sign = null, code)}"
     } else {
-        "${style.show("1").text} $base = ${style.show(rounded).text} $code"
+        // No line ends between a number and its code
+        "${style.show("1").text}\u00A0$base = ${style.show(rounded).text}\u00A0$code"
     }
 }
 
