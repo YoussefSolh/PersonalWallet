@@ -1,0 +1,10 @@
+testDebugUnitTest
+--tests
+*AppLockSettingTest
+--tests
+*PictureInboxTest
+--tests
+*AttachmentRepositoryTest
+--tests
+*RecordPhotosTest
+--continue

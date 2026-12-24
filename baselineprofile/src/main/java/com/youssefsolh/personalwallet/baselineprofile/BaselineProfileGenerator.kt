@@ -3,7 +3,6 @@ package com.youssefsolh.personalwallet.baselineprofile
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.uiautomator.By
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -38,35 +37,34 @@ class BaselineProfileGenerator {
 
     private fun MacrobenchmarkScope.addAnExpense() {
         tap("Add")
-        val amount = waitFor(By.clazz("android.widget.EditText"))
-        amount.text = "4.50"
+        type("4.50")
         tap("Groceries")
         tap("Save")
-        waitFor(By.text("Total balance"))
+        waitFor("Total balance")
     }
 
     private fun MacrobenchmarkScope.lookThroughTransactions() {
-        tap("Transactions")
-        waitFor(By.text("Today"))
+        openTransactions()
         scrollDown(3)
         tap("Search")
-        waitFor(By.clazz("android.widget.EditText")).text = "Corner shop"
-        waitFor(By.textContains("transactions"))
+        type("Corner shop")
+        // How many were found
+        waitFor(" transactions")
         tap("Close search")
     }
 
     private fun MacrobenchmarkScope.readReports() {
         tap("Reports")
         tap("Year")
-        waitFor(By.textContains("Groceries"))
+        waitFor("Groceries")
         scrollDown(2)
     }
 
     private fun MacrobenchmarkScope.plan() {
         tap("Planning")
-        waitFor(By.text("Budgets"))
+        waitFor("Budgets")
         scrollDown()
         tap("Home")
-        waitFor(By.text("Total balance"))
+        waitFor("Total balance")
     }
 }
