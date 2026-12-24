@@ -228,6 +228,8 @@ jobs:
           git fetch --depth 1 origin "$OLD_VERSION"
           git worktree add ../old "$OLD_VERSION"
           cd ../old
+          # It names the place of Java on the computer it was written on
+          sed -i '/^org\.gradle\.java\.home/d' gradle.properties
           # The script was not marked as a program then
           sh gradlew assembleDebug --stacktrace
 
