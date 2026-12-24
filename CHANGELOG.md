@@ -21,7 +21,7 @@ What each version means for the people who use the app. The form follows
   transactions, wallets, savings goals, budgets, recurring transactions, debts with their payments,
   categories and currencies. You choose the time and the wallets, and whether photos come along. The
   app can import the transactions from this file again.
-- An expense takes an amount, a tap on a category and Done. The form opens with today's date, the
+- An expense takes an amount, a tap on a category and Save. The form opens with today's date, the
   wallet you used last and the categories you use most.
 - What you enter often is offered as a suggestion, and descriptions are completed from earlier ones.
   Your phone works this out by itself.
@@ -32,6 +32,8 @@ What each version means for the people who use the app. The form follows
 - "Add expense" and "Add income" after a long press on the app's icon, and a "+" on the widget.
 - A first screen that suggests the currency of your country. "Start" creates a first wallet, or
   you restore a backup right there.
+- Home leads a new user on: to the first expense, to entering what is there already, or to importing
+  from another app. A wallet that slips below zero because its balance was never entered says so.
 - Google Drive is connected when you want backups there, and can be disconnected again.
 - Savings goals: what you save for, how much is there, and what to put aside each month to have it
   in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
@@ -48,8 +50,8 @@ What each version means for the people who use the app. The form follows
   on, they show no names and no amounts.
 - Photos of receipts on transactions and debts, up to five each. They are encrypted on the phone, and
   a backup to a file contains them.
-- Help in the settings: answers to common questions, what is new in each version, and a way to write
-  to the maker of the app.
+- Help in the settings: answers to common questions, from a wrong entry to a new phone, what is new
+  in each version, and a way to write to the maker of the app.
 - If the app closes unexpectedly, you can send a report. You read it first, and nothing is sent by
   itself.
 - The licenses of all open-source software in the app.

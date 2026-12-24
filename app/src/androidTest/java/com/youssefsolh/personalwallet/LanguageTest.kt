@@ -31,13 +31,14 @@ class LanguageTest {
     @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private fun choose(language: AppLanguage?) {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        instrumentation.runOnMainSync { AppLanguage.choose(instrumentation.targetContext, language) }
+    private fun choose(language: AppLanguage?) = rebuildScreen(TIMEOUT_MS) {
+        AppLanguage.choose(InstrumentationRegistry.getInstrumentation().targetContext, language)
     }
 
     @After
-    fun followDeviceAgain() = choose(null)
+    fun followDeviceAgain() {
+        if (AppLanguage.current() != null) choose(null)
+    }
 
     @Test
     fun choosingALanguageChangesTheAppAndCanBeTakenBack() {

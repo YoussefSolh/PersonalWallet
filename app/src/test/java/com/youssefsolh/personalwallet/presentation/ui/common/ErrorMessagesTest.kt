@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import android.database.sqlite.SQLiteFullException
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -56,10 +57,23 @@ class ErrorMessagesTest {
 
     @Test
     fun `a file that cannot be written is not blamed on the connection`() {
-        assertThat(IOException("No space left on device").toUiText(R.string.export_failed))
+        assertThat(IOException("open failed: EACCES (Permission denied)").toUiText(R.string.export_failed))
             .isEqualTo(UiText.Resource(R.string.export_failed))
         assertThat(FileNotFoundException("exports/x.csv").toUiText(R.string.export_failed))
             .isEqualTo(UiText.Resource(R.string.export_failed))
+    }
+
+    /** Trying again does not help then, and "Couldn't save" does not say what would. */
+    @Test
+    fun `a full phone is named, whatever was being saved`() {
+        val failures = listOf(
+            SQLiteFullException("database or disk is full (code 13 SQLITE_FULL)"),
+            IOException("write failed: ENOSPC (No space left on device)"),
+            IllegalStateException("The file could not be written", IOException("No space left on device"))
+        )
+        for (failure in failures) {
+            assertThat(failure.toUiText(R.string.wallet_save_failed)).isEqualTo(UiText.Resource(R.string.error_storage_full))
+        }
     }
 
     @Test

@@ -4,14 +4,18 @@
 The shrinker can remove something that is only missed when the app runs, so building the
 release is not enough. This goes through the first start, creates a wallet, stops the app,
 starts it again and looks for the wallet: that covers dependency injection, navigation, the
-encrypted database and its key.
+encrypted database and its key. Then it changes the language, which builds the screen anew, and
+makes sure that the app comes to rest.
 
 Usage: python3 scripts/smoke_release.py app/build/outputs/apk/release/app-release.apk
 """
 import subprocess
 import sys
 
-from emulator import adb, close_app, install, look_for, prepare, print_log, start, tap, tap_field, type_text
+from emulator import (
+    adb, android_version, close_app, comes_to_rest, install, look_for, prepare, print_log, set_language, start, tap,
+    tap_field, type_text,
+)
 
 
 def main(apk):
@@ -27,14 +31,25 @@ def main(apk):
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
-        tap("Create wallet")
+        # The title of the form says the same; the button is the last one with these words
+        tap("Add wallet")
         look_for("Pocket", scroll=True)
         print("Created a wallet. Restarting the app.")
 
         close_app()
         start()
         look_for("Pocket", scroll=True)
-        print("The wallet is still there. The release build works.")
+        print("The wallet is still there.")
+        comes_to_rest()
+
+        if android_version() >= 33:
+            set_language("ar-EG")
+            look_for("المحفظة الشخصية")
+            comes_to_rest()
+            set_language("")
+            look_for("Personal Wallet")
+            print("The language changes and changes back.")
+        print("The release build works.")
         return 0
     except (RuntimeError, subprocess.TimeoutExpired) as error:
         print(f"::error::Release smoke test failed: {error}")

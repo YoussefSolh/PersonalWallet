@@ -44,6 +44,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
  * button or a screen gets the name from the app's own texts ([names]), so the two always agree.
  */
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
+    MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
+    BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
+    BUDGET(R.string.help_budget_question, R.string.help_budget_answer, R.string.planning_title),
+    BILL(R.string.help_bill_question, R.string.help_bill_answer, R.string.planning_title, R.string.recurring_asks_title),
     BACKUP(R.string.help_backup_question, R.string.help_backup_answer, R.string.settings_title, R.string.settings_backup),
     NEW_PHONE(R.string.help_phone_question, R.string.help_phone_answer, R.string.settings_title, R.string.settings_backup),
     LOCK(R.string.help_lock_question, R.string.help_lock_answer, R.string.settings_lock),

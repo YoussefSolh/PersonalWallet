@@ -153,7 +153,8 @@ fun AddWalletContent(
                     unit = state.selectedCurrency?.unit,
                     error = state.balanceError,
                     allowNegative = true,
-                    hint = if (state.isEditMode) stringResource(R.string.wallet_balance_adjust_hint) else null,
+                    // Locked is what has transactions. Without them this is simply what the wallet starts with
+                    hint = if (state.currencyLocked) stringResource(R.string.wallet_balance_adjust_hint) else null,
                     imeAction = ImeAction.Done
                 )
                 CurrencySection(
