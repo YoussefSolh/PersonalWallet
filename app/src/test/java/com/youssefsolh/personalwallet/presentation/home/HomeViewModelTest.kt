@@ -150,13 +150,26 @@ class HomeViewModelTest {
 
     // How much there is
 
+    /** By then the screen is still being built. When it is there, nothing has to be read twice. */
     @Test
-    fun `nothing is read until the screen is shown`() {
-        wallet("cash", "10.00")
+    fun `everything is read as soon as somebody opens Home, and again when they come back`() {
+        val asked = mutableListOf<Long>()
+        coEvery { getTightBudgets(any()) } answers {
+            asked += firstArg<Long>()
+            Result.success(budgets(0))
+        }
         val viewModel = home()
         idle()
-        assertThat(viewModel.uiState.value.isLoading).isTrue()
-        assertThat(viewModel.uiState.value.wallets).isEmpty()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        viewModel.refresh()
+        idle()
+        assertThat(asked).containsExactly(now)
+
+        val before = now
+        now = at(Calendar.MARCH, 16)
+        viewModel.refresh()
+        idle()
+        assertThat(asked).containsExactly(before, now).inOrder()
     }
 
     @Test
@@ -311,28 +324,6 @@ class HomeViewModelTest {
         idle()
         assertThat(viewModel.uiState.value.error).isNull()
         assertThat(viewModel.uiState.value.wallets).hasSize(1)
-    }
-
-    /** By then the screen is still being built. When it is there, nothing has to be read twice. */
-    @Test
-    fun `everything is read as soon as somebody opens Home, and again when they come back`() {
-        val asked = mutableListOf<Long>()
-        coEvery { getTightBudgets(any()) } answers {
-            asked += firstArg<Long>()
-            Result.success(budgets(0))
-        }
-        val viewModel = home()
-        idle()
-        assertThat(viewModel.uiState.value.isLoading).isFalse()
-        viewModel.refresh()
-        idle()
-        assertThat(asked).containsExactly(now)
-
-        val before = now
-        now = at(Calendar.MARCH, 16)
-        viewModel.refresh()
-        idle()
-        assertThat(asked).containsExactly(before, now).inOrder()
     }
 
     @Test
