@@ -22,7 +22,8 @@ transactions, transfers and debts. This policy explains what the app does with y
 - **Notes about crashes**: when the app closes unexpectedly, it writes a short note with its
   version, the version of Android, the phone model, the time, and the kind of the error and its
   place in the code. There is nothing about you or your records in it. The newest five notes are
-  kept, for 30 days at most, and "Delete all my data" deletes them too.
+  kept for 30 days. After that they are deleted the next time the app runs. "Delete all my data"
+  deletes them too.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened, whether or not anyone is signed in.
