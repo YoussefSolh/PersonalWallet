@@ -11,6 +11,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -68,6 +69,7 @@ fun GoalMoneyScreen(
     goalId: String,
     mode: GoalMoneyMode,
     onNavigateBack: () -> Unit,
+    onAddWallet: () -> Unit,
     viewModel: GoalMoneyViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,12 +88,17 @@ fun GoalMoneyScreen(
             onMessageShown = viewModel::clearMessage
         )
     }
-    GoalMoneyContent(state = state.copy(mode = mode), actions = actions, onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack))
+    GoalMoneyContent(
+        state = state.copy(mode = mode),
+        actions = actions,
+        onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
+        onAddWallet = onAddWallet
+    )
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
 @Composable
-fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavigateBack: () -> Unit) {
+fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavigateBack: () -> Unit, onAddWallet: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.transfer.message, snackbarHostState, actions.onMessageShown)
     val goal = state.goal
@@ -120,7 +127,8 @@ fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavig
                     icon = Icons.Default.AccountBalanceWallet,
                     title = stringResource(R.string.goal_need_wallet_title),
                     message = stringResource(R.string.goal_need_wallet_message),
-                    modifier = modifier
+                    modifier = modifier,
+                    action = { Button(onClick = onAddWallet) { Text(stringResource(R.string.add_wallet_title)) } }
                 )
             }
         } else {

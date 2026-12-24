@@ -4,4 +4,7 @@
     <string name="discard_message">你在这里输入的内容还没有保存。</string>
     <string name="discard_confirm">放弃</string>
     <string name="discard_keep">继续编辑</string>
+
+    <string name="deleted_notice">已删除：%1$s</string>
+    <string name="undo_failed">无法撤销。之后可能已有改动。</string>
 </resources>

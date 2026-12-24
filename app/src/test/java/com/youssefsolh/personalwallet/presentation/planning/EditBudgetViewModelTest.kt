@@ -9,14 +9,18 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeleteBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveBudgetUseCase
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -51,9 +55,11 @@ class EditBudgetViewModelTest {
     private val getStatus: GetBudgetStatusUseCase = mockk()
     private val getCategories: GetCategoriesUseCase = mockk()
     private val repository: BudgetRepository = mockk(relaxed = true)
+    private val savedEntries = SavedEntries()
     private val viewModel by lazy {
         EditBudgetViewModel(
-            getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), SaveBudgetUseCase(repository), repository
+            getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), SaveBudgetUseCase(repository),
+            DeleteBudgetUseCase(repository, InMemoryWalletStore().runner), savedEntries
         ).apply { now = { time.at("2026-03-15T10:00") } }
     }
     private val state get() = viewModel.uiState.value
@@ -212,7 +218,7 @@ class EditBudgetViewModelTest {
     }
 
     @Test
-    fun `a budget can be deleted`() = runTest(testDispatcher) {
+    fun `a budget can be deleted, and brought back as it was`() = runTest(testDispatcher) {
         viewModel.start("b1")
         advanceUntilIdle()
         viewModel.delete()
@@ -220,6 +226,17 @@ class EditBudgetViewModelTest {
         advanceUntilIdle()
         coVerify(exactly = 1) { repository.deleteBudget("b1") }
         assertThat(state.isDone).isTrue()
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(uiText(R.string.deleted_notice, UiText.Plain("Food")))
+
+        coEvery { repository.getBudgets() } returns flowOf(emptyList())
+        assertThat(notice.undo!!.act()).isTrue()
+        coVerify(exactly = 1) { repository.setBudget(stored) }
+
+        // Another one for the same category stays
+        coEvery { repository.getBudgets() } returns flowOf(listOf(stored.copy(id = "b2")))
+        assertThat(notice.undo!!.act()).isFalse()
+        coVerify(exactly = 1) { repository.setBudget(any()) }
     }
 
     @Test

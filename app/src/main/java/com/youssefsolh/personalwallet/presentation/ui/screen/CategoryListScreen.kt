@@ -23,13 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,12 +40,12 @@ import com.youssefsolh.personalwallet.presentation.entry.rememberArrangement
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListViewModel
@@ -86,7 +83,11 @@ fun CategoryListContent(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
-    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val view = LocalView.current
+    val deleteWithTick = { categoryId: String ->
+        view.confirmTick()
+        onDelete(categoryId)
+    }
 
     Scaffold(
         topBar = {
@@ -119,32 +120,11 @@ fun CategoryListContent(
                     // Room at the bottom so the last category is not hidden behind the button
                     contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
                 ) {
-                    categorySection(R.string.categories_expense, expense, onEdit) { deletingId = it }
-                    categorySection(R.string.categories_income, income, onEdit) { deletingId = it }
+                    categorySection(R.string.categories_expense, expense, onEdit, deleteWithTick)
+                    categorySection(R.string.categories_income, income, onEdit, deleteWithTick)
                 }
             }
         }
-    }
-
-    val categories = state.expense + state.income
-    categories.firstOrNull { it.id == deletingId }?.let { category ->
-        val message = stringResource(R.string.category_delete_message, category.displayName())
-        val children = categories.count { it.parentId == category.id }
-        ConfirmDialog(
-            title = stringResource(R.string.category_delete_title),
-            message = if (children == 0) {
-                message
-            } else {
-                message + "\n\n" + pluralStringResource(R.plurals.category_delete_children, children, children)
-            },
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingId = null
-                onDelete(category.id)
-            },
-            onDismiss = { deletingId = null }
-        )
     }
 }
 

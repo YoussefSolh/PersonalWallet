@@ -22,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -29,6 +30,8 @@ import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -69,6 +72,7 @@ class GoalMoneyViewModel @Inject constructor(
     private val goalUseCase: SavingsGoalUseCase,
     private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
+    private val savedEntries: SavedEntries,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -248,7 +252,9 @@ class GoalMoneyViewModel @Inject constructor(
             val arrived = (received as? MoneyParser.Result.Ok)?.value
             val result = when (state.mode) {
                 GoalMoneyMode.PUT_ASIDE -> goalUseCase.putAside(goal.id, wallet.id, amount.value, arrived)
+                    .onSuccess { savedEntries.announce(savedEntryText(it, category = null, wallet, goal.wallet), SavedEntry(it)) }
                 GoalMoneyMode.TAKE_OUT -> goalUseCase.takeOut(goal.id, wallet.id, amount.value, arrived)
+                    .onSuccess { savedEntries.announce(savedEntryText(it, category = null, goal.wallet, wallet), SavedEntry(it)) }
                 GoalMoneyMode.REGULARLY -> repeat(goal, wallet, amount.value, state, now)
             }
             result.fold(

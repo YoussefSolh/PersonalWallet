@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -51,11 +52,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.RatesCredit
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
-import com.youssefsolh.personalwallet.presentation.ui.common.RatesCredit
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -105,7 +107,7 @@ fun ManageCurrenciesContent(
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
     var newDefaultCode by rememberSaveable { mutableStateOf<String?>(null) }
-    var deletingCode by rememberSaveable { mutableStateOf<String?>(null) }
+    val view = LocalView.current
 
     Scaffold(
         topBar = {
@@ -154,7 +156,10 @@ fun ManageCurrenciesContent(
                         defaultCode = state.defaultCurrency?.code,
                         onEdit = { onEdit(currency.code) },
                         onMakeDefault = { newDefaultCode = currency.code },
-                        onDelete = { deletingCode = currency.code }
+                        onDelete = {
+                            view.confirmTick()
+                            onDelete(currency.code)
+                        }
                     )
                 }
             }
@@ -171,19 +176,6 @@ fun ManageCurrenciesContent(
                 onMakeDefault(code)
             },
             onDismiss = { newDefaultCode = null }
-        )
-    }
-    deletingCode?.let { code ->
-        ConfirmDialog(
-            title = stringResource(R.string.currency_delete_title, code),
-            message = stringResource(R.string.currency_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingCode = null
-                onDelete(code)
-            },
-            onDismiss = { deletingCode = null }
         )
     }
 }

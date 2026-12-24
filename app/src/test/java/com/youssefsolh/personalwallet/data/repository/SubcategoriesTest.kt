@@ -115,4 +115,51 @@ class SubcategoriesTest {
         assertThat(categories.getCategoryEvenIfDeleted("transport")!!.name).isEqualTo("transport")
         assertThat(categories.getCategoryEvenIfDeleted("transport")!!.isDeleted).isTrue()
     }
+
+    @Test
+    fun `a deleted category comes back with what belonged to it`() = runBlocking {
+        create(category("transport"))
+        create(category("fuel", parent = "transport"))
+        create(category("tickets", parent = "transport"))
+        create(category("travel"))
+        val deleted = delete("transport").getOrThrow()
+        // One of them has found another place in the meantime
+        update(category("tickets", parent = "travel"))
+
+        delete.undo(deleted).getOrThrow()
+
+        assertThat(categories.getCategoryById("transport")!!.name).isEqualTo("transport")
+        assertThat(parentOf("fuel")).isEqualTo("transport")
+        assertThat(parentOf("tickets")).isEqualTo("travel")
+    }
+
+    @Test
+    fun `a deleted subcategory comes back where it was, if that is still a main category`() = runBlocking {
+        create(category("transport"))
+        create(category("fuel", parent = "transport"))
+        create(category("diesel", parent = "transport"))
+        create(category("travel"))
+        delete.undo(delete("fuel").getOrThrow()).getOrThrow()
+        assertThat(parentOf("fuel")).isEqualTo("transport")
+
+        val fuel = delete("fuel").getOrThrow()
+        delete("diesel").getOrThrow()
+        update(category("transport", parent = "travel"))
+        delete.undo(fuel).getOrThrow()
+        assertThat(parentOf("fuel")).isNull()
+
+        // The same when its main category is gone altogether
+        update(category("transport"))
+        update(category("fuel", parent = "transport"))
+        val again = delete("fuel").getOrThrow()
+        delete("transport").getOrThrow()
+        delete.undo(again).getOrThrow()
+        assertThat(parentOf("fuel")).isNull()
+    }
+
+    @Test
+    fun `a category that is not there is not deleted`() = runBlocking {
+        val error = delete("gone").exceptionOrNull() as DomainException
+        assertThat(error.error).isEqualTo(DomainError.CATEGORY_NOT_FOUND)
+    }
 }

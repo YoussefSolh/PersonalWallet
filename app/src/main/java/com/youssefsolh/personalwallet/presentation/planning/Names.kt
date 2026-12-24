@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.planning
 
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -32,12 +33,10 @@ fun dueText(date: Long, daysLeft: Int, locale: Locale = Locale.getDefault(Locale
 }
 
 /** What a budget is for. */
-fun budgetName(status: BudgetStatus): UiText =
-    if (status.budget.isForAllSpending) {
-        uiText(R.string.budget_all_spending)
-    } else {
-        categoryName(status.budget.categoryId, status.category)
-    }
+fun budgetName(status: BudgetStatus): UiText = budgetName(status.budget, status.category)
+
+fun budgetName(budget: Budget, category: Category?): UiText =
+    if (budget.isForAllSpending) uiText(R.string.budget_all_spending) else categoryName(budget.categoryId, category)
 
 /**
  * What a bill or a recurring transaction is called: what the user wrote, or what kind it is. A

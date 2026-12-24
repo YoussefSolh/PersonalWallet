@@ -35,6 +35,9 @@ interface CategoryDao {
     @Query("UPDATE categories SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
     suspend fun deleteCategory(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
+    @Query("UPDATE categories SET isDeleted = 0, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
+    suspend fun restoreCategory(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
+
     @Query("UPDATE categories SET parentId = NULL, updatedAt = :timestamp WHERE parentId = :parentId AND userId = :userId")
     suspend fun makeSubcategoriesMain(parentId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 

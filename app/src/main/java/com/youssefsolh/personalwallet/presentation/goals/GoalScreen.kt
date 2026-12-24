@@ -38,11 +38,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.home.transactionDays
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -114,11 +113,8 @@ fun GoalScreen(
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentNavigation by rememberUpdatedState(navigation)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh(goalId) }
-    LaunchedEffect(state.isDeleted) {
-        if (state.isDeleted) currentNavigation.onBack()
-    }
+    GoOnWhenSaved(state.isDeleted, navigation.onBack)
 
     val actions = remember(viewModel) {
         GoalActions(
