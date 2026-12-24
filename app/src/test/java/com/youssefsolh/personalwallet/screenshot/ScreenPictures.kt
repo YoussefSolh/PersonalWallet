@@ -100,6 +100,7 @@ abstract class ScreenPictures {
 /**
  * Draws [content] into the picture at [path] once it has come to rest. Right after the start a form
  * is still about to take the focus or to scroll, and how far that has got is different each time.
+ * Whatever is drawn also has to be usable with a screen reader and with any finger.
  */
 @OptIn(InternalRoborazziApi::class)
 internal fun drawAtRest(path: String, content: @Composable () -> Unit) {
@@ -113,6 +114,7 @@ internal fun drawAtRest(path: String, content: @Composable () -> Unit) {
                 val composition = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
                 composition.getChildAt(0).captureRoboImage(path, EXACT)
             }
+            assertUsableByEveryone(File(path).name)
         }
     }
 }

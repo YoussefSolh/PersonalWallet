@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -333,8 +335,8 @@ class LookPicturesTest : ScreenPictures() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = true, onClick = {}, label = { Text("Chosen") })
                 FilterChip(selected = false, onClick = {}, label = { Text("Not chosen") })
-                Switch(checked = true, onCheckedChange = {})
-                Switch(checked = false, onCheckedChange = {})
+                Switch(checked = true, onCheckedChange = {}, modifier = Modifier.semantics { contentDescription = "On" })
+                Switch(checked = false, onCheckedChange = {}, modifier = Modifier.semantics { contentDescription = "Off" })
             }
             AmountField(value = "84.30", onValueChange = {}, label = "Amount", unit = MoneyUnit("$"))
             PickerField(
