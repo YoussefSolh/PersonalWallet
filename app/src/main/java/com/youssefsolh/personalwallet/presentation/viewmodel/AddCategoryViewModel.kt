@@ -9,8 +9,10 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateCategoryUseCase
+import com.youssefsolh.personalwallet.domain.usecase.possibleParents
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -18,9 +20,16 @@ import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -32,6 +41,7 @@ class AddCategoryViewModel @Inject constructor(
     private val createCategoryUseCase: CreateCategoryUseCase,
     private val updateCategoryUseCase: UpdateCategoryUseCase,
     private val getCategoryByIdUseCase: GetCategoryByIdUseCase,
+    private val getCategoriesUseCase: GetCategoriesUseCase,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -41,12 +51,16 @@ class AddCategoryViewModel @Inject constructor(
     private var started = false
     private var existing: Category? = null
 
-    /** Loads the form for a new category, or for [categoryId] when editing. Safe to call again. */
-    fun start(categoryId: String?, initialType: TransactionType? = null) {
+    /**
+     * Loads the form for a new category, which can have a type and a name to start with, or for
+     * [categoryId] when editing. Safe to call again.
+     */
+    fun start(categoryId: String?, initialType: TransactionType? = null, initialName: String = "") {
         if (started) return
         started = true
+        watchParents(categoryId)
         if (categoryId == null) {
-            if (initialType != null) _uiState.update { it.copy(type = initialType) }
+            _uiState.update { it.copy(type = initialType ?: it.type, name = initialName) }
             restoreForm()
             keepForm()
             return
@@ -65,7 +79,8 @@ class AddCategoryViewModel @Inject constructor(
                         name = category.name,
                         icon = category.icon,
                         color = category.color,
-                        type = category.type
+                        type = category.type,
+                        parentId = category.parentId
                     )
                 }
                 restoreForm()
@@ -77,9 +92,26 @@ class AddCategoryViewModel @Inject constructor(
         }
     }
 
+    /** The main categories of the type on the form, which this one can belong to. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun watchParents(categoryId: String?) {
+        viewModelScope.launch {
+            uiState.map { it.type }.distinctUntilChanged()
+                .flatMapLatest { type -> flow { emitAll(getCategoriesUseCase(type)) }.catch { emit(emptyList()) } }
+                .collect { categories ->
+                    _uiState.update {
+                        it.copy(
+                            possibleParents = categories.possibleParents(categoryId),
+                            hasSubcategories = categoryId != null && categories.any { other -> other.parentId == categoryId }
+                        )
+                    }
+                }
+        }
+    }
+
     private fun keepForm() = savedState.keepForm {
         _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
-            mapOf("name" to it.name, "icon" to it.icon, "color" to it.color, "type" to it.type.name)
+            mapOf("name" to it.name, "icon" to it.icon, "color" to it.color, "type" to it.type.name, "parent" to it.parentId)
         }
     }
 
@@ -90,7 +122,8 @@ class AddCategoryViewModel @Inject constructor(
                 name = form["name"].orEmpty(),
                 icon = form["icon"] ?: it.icon,
                 color = form["color"] ?: it.color,
-                type = form["type"]?.let { name -> TransactionType.valueOf(name) } ?: it.type
+                type = form["type"]?.let { name -> TransactionType.valueOf(name) } ?: it.type,
+                parentId = form["parent"]
             )
         }
     }
@@ -100,8 +133,13 @@ class AddCategoryViewModel @Inject constructor(
     }
 
     /** Only for a new category: transactions already filed under it would no longer match its type. */
-    fun onTypeChanged(type: TransactionType) =
-        _uiState.update { if (it.isEditMode) it else it.copy(type = type) }
+    fun onTypeChanged(type: TransactionType) = _uiState.update {
+        // A category and the one it belongs to have the same type
+        if (it.isEditMode || it.type == type) it else it.copy(type = type, parentId = null, possibleParents = null)
+    }
+
+    /** Null for a main category. */
+    fun onParentChanged(parent: Category?) = _uiState.update { it.copy(parentId = parent?.id) }
 
     fun onIconChanged(icon: String) = _uiState.update { it.copy(icon = icon) }
 
@@ -127,7 +165,13 @@ class AddCategoryViewModel @Inject constructor(
                 val category = existing
                 if (category != null) {
                     updateCategoryUseCase(
-                        category.copy(name = name, icon = state.icon, color = state.color, updatedAt = now)
+                        category.copy(
+                            name = name,
+                            icon = state.icon,
+                            color = state.color,
+                            parentId = state.parentToSave,
+                            updatedAt = now
+                        )
                     )
                 } else {
                     val id = UUID.randomUUID().toString()
@@ -139,6 +183,7 @@ class AddCategoryViewModel @Inject constructor(
                             icon = state.icon,
                             color = state.color,
                             type = state.type,
+                            parentId = state.parentToSave,
                             isCustom = true,
                             createdAt = now,
                             updatedAt = now
@@ -161,6 +206,12 @@ data class AddCategoryUiState(
     val icon: String = "💰",
     val color: String = "#2196F3",
     val type: TransactionType = TransactionType.EXPENSE,
+    /** The main category this one belongs to; null when it is a main one itself. */
+    val parentId: String? = null,
+    /** Null until they have been read. */
+    val possibleParents: List<Category>? = null,
+    /** Others belong to this category, so it can't belong to another one. */
+    val hasSubcategories: Boolean = false,
     val nameError: UiText? = null,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
@@ -170,4 +221,9 @@ data class AddCategoryUiState(
     /** The category to edit could not be loaded; the form is not shown. */
     val loadError: UiText? = null,
     val message: UiText? = null
-)
+) {
+    val parent: Category? get() = possibleParents?.find { it.id == parentId }
+
+    /** One that has been deleted in the meantime is left out. */
+    val parentToSave: String? get() = if (possibleParents == null) parentId else parent?.id
+}

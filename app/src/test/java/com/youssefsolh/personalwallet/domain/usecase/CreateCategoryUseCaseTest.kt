@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -17,7 +18,7 @@ class CreateCategoryUseCaseTest {
 
     @Before
     fun setup() {
-        createCategoryUseCase = CreateCategoryUseCase(categoryRepository)
+        createCategoryUseCase = CreateCategoryUseCase(categoryRepository, InMemoryWalletStore().runner)
     }
 
     @Test
