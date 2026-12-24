@@ -12,7 +12,7 @@
     <string name="home_put_aside">Из них отложено %1$s</string>
 
     <!-- Names of wallets that the user leaves out of the total -->
-    <string name="home_not_counted">Не учитываются по вашему выбору: %1$s</string>
+    <string name="home_not_counted">Не входят в общий баланс по вашему выбору: %1$s</string>
     <string name="home_set_rate">Задать курс</string>
     <string name="home_spent_this_month">Потрачено в этом месяце</string>
 
@@ -27,6 +27,10 @@
     <string name="home_latest">Последние операции</string>
     <string name="home_first_title">Запишите первый расход</string>
     <string name="home_first_message">Нужны только сумма и на что она потрачена. Через несколько дней здесь будет видно, куда уходят ваши деньги.</string>
+    <string name="home_first_balance">Ввести, сколько у вас есть сейчас</string>
+    <string name="notice_below_zero_title">В кошельке «%1$s» меньше нуля</string>
+    <string name="notice_below_zero_text">Если в нём были деньги до первой операции, введите, сколько их сейчас.</string>
+    <string name="notice_below_zero_action">Ввести баланс</string>
     <string name="cd_notice_close">Закрыть это сообщение</string>
 
     <!-- Whether a wallet counts in the total balance -->

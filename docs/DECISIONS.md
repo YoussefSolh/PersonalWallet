@@ -16,6 +16,7 @@ fine, but it should be made on purpose.
 - **Two currencies with the same symbol** are both shown with a longer one: US$ and CA$.
 - **A balance and its transaction change together** in one database transaction, or not at all.
 - **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
+  Only a wallet without any transactions simply starts with what is entered.
 - **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
   missing ones and never overwrites a rate that is already there.
 - **A currency can be used without an exchange rate.** Nothing is ever counted one to one: what is
@@ -36,6 +37,28 @@ fine, but it should be made on purpose.
 
 - A debt with a person is a record of its own, with part payments, and is never counted as
   income or spending. Its amount, wallet and date are fixed after saving: delete and add it again.
+- **People are known by their names alone.** There is no list of them, and the app does not read the
+  contacts. Spaces, upper and lower case, and characters nobody can see make no difference. Nothing
+  else is guessed: accents and initials count, because two people must never be thrown together.
+- **A name can be corrected in all debts at once.** That also puts two spellings together. The app
+  asks before it does so with somebody who has debts already, because it can't be taken apart again.
+- **The sum with a person** is the difference of both directions. Debts in one currency are added up
+  as they are. Several are converted at the saved exchange rates, and what has no rate is left out and
+  named.
+- **One payment for several debts** goes to what is due first, then to what has no due date, the
+  oldest first. Each currency and each direction is on its own. What goes to which debt is shown
+  before it is saved, and more than what is open is refused.
+- **Each debt gets a transaction of its own** for its part of such a payment, so the part can still be
+  deleted alone. They are saved together or not at all, and "Undo" takes back all of them.
+- **Settling up** sets off what both owe each other, only when the user asks for it and only within
+  one currency. That part is recorded as paid without a wallet. Only the difference goes through
+  one, because only that money has changed hands.
+- **The summary for the other person** says neither "you" nor "I", so it is right for whoever reads it,
+  and no language has to choose between a polite and a familiar "you". Amounts stay in their own
+  currency: which one the user counts in, and at which rates, is nobody else's business. It is short
+  enough for a messenger: about thirty lines, with what is older summed up at the beginning.
+- **The user sees the summary before it leaves**, and can leave out settled debts and descriptions. The
+  picture of it is drawn the same way on every phone, on white.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
@@ -52,6 +75,33 @@ fine, but it should be made on purpose.
 - **No more can be taken out than there is**, unlike a wallet, which can be overdrawn.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
+
+## Left until pay day
+
+- **The number** is the money in the wallets that count towards the total, without savings goals, less
+  everything that is planned before pay day, less what the budgets still have for the days until then.
+  `domain/left` has the rule, and the page behind the card shows every line of it.
+- **Money that should come in counts when it is there.** A bill is sure to come. Money may come later
+  or not at all, and then too much would have been spent. The page names what is expected.
+- **What is due on pay day itself** is paid from the new money. If the pay is a recurring income that
+  waits for an answer, the time before it goes on until it is added. When its next date has come as
+  well, nobody waits for it any more.
+- **A planned payment in a category with a budget counts once**, as a payment. It is set aside in the
+  budget first, also when it is due after pay day. What the budget has left after that is spread evenly
+  over its days, as in the budget itself, and the days before pay day count. So do those of the periods
+  that begin before pay day. An overspent budget has nothing left and gives nothing back.
+- **Budgets inside each other**, a subcategory in its main category or all of them in "All spending":
+  the larger one counts, the budget itself or those inside it together.
+- **What is written down for a later day** is in the balance already, but has not happened yet. Here it
+  counts as planned, or as expected.
+- **Debts count with a due date**, and savings goals with a recurring transfer. What a goal's plan
+  suggests is not a promise.
+- **The amount for a day** is rounded down to something that is easy to remember. More digits would
+  promise more than anyone knows.
+- **Pay day is asked for, never guessed.** The day the month starts on is taken only if the user has
+  chosen it. Home asks once. Whoever sends the question away finds the page in the settings.
+- **There is no card** when it would only repeat the balance: nothing is planned before pay day, and
+  there are no budgets.
 
 ## Home and lists
 

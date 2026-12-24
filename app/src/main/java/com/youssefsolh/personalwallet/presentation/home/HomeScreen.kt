@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -61,10 +62,13 @@ import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
+import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
+import com.youssefsolh.personalwallet.presentation.left.leftCard
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.CurrenciesRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
+import com.youssefsolh.personalwallet.presentation.navigation.EditWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.SettingsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
@@ -109,7 +113,8 @@ fun HomeScreen(
     HomeContent(
         state = state,
         actions = HomeActions(onOpen, onOpenTab, viewModel::dismissNotice, viewModel::retry),
-        transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts)
+        transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts),
+        left = leftCard(onOpen)
     )
 }
 
@@ -119,7 +124,13 @@ fun HomeScreen(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeContent(state: HomeUiState, actions: HomeActions, transactionActions: TransactionActions) {
+fun HomeContent(
+    state: HomeUiState,
+    actions: HomeActions,
+    transactionActions: TransactionActions,
+    /** The card that says what is left until pay day. */
+    left: @Composable () -> Unit = {}
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     val openTransaction = rememberOpenTransaction()
     val isReady = !state.isLoading && state.error == null
@@ -158,8 +169,9 @@ fun HomeContent(state: HomeUiState, actions: HomeActions, transactionActions: Tr
                         }
                     }
                     if (state.isNew) {
-                        item(key = "first") { FirstStep(hasWallet = state.wallets.isNotEmpty(), onOpen = actions.onOpen) }
+                        item(key = "first") { FirstStep(state.wallets, onOpen = actions.onOpen) }
                     } else {
+                        item(key = "left") { left() }
                         overview(state, actions, openTransaction)
                     }
                     if (!state.isEmpty) wallets(state, onOpen = actions.onOpen)
@@ -475,14 +487,23 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
 
 /** For someone who has just begun: one thing to do next, and what it is good for. */
 @Composable
-private fun FirstStep(hasWallet: Boolean, onOpen: (route: Any) -> Unit) {
-    if (hasWallet) {
+private fun FirstStep(wallets: List<Wallet>, onOpen: (route: Any) -> Unit) {
+    if (wallets.isNotEmpty()) {
         EmptyState(
             icon = Icons.AutoMirrored.Filled.ReceiptLong,
             title = stringResource(R.string.home_first_title),
             message = stringResource(R.string.home_first_message),
             action = {
-                Button(onClick = { onOpen(AddTransactionRoute()) }) { Text(stringResource(R.string.wallet_add_transaction)) }
+                Button(onClick = { onOpen(AddTransactionRoute()) }) { Text(stringResource(R.string.shortcut_add_expense)) }
+                // The first wallet starts with nothing in it, and only its form can say otherwise
+                wallets.singleOrNull()?.takeIf { it.balance.signum() == 0 }?.let { wallet ->
+                    TextButton(onClick = { onOpen(EditWalletRoute(wallet.id)) }) {
+                        Text(stringResource(R.string.home_first_balance), textAlign = TextAlign.Center)
+                    }
+                }
+                TextButton(onClick = { onOpen(ImportRoute) }) {
+                    Text(stringResource(R.string.settings_import), textAlign = TextAlign.Center)
+                }
             }
         )
     } else {

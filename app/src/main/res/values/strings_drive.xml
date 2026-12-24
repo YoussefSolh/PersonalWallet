@@ -8,8 +8,8 @@
     <string name="drive_connect_failed">Couldn\'t connect Google Drive.</string>
     <!-- The address of the connected Google account -->
     <string name="drive_account">Connected account: %1$s</string>
-    <string name="drive_permission_message">The app no longer has permission to use your Google Drive. Allow access again to go on.</string>
-    <string name="drive_auto_stopped">Automatic backups have stopped, because Google Drive is no longer connected. Connect it again and they go on.</string>
+    <string name="drive_permission_message">The app no longer has permission to use your Google Drive. Allow access again to continue.</string>
+    <string name="drive_auto_stopped">Automatic backups have stopped, because Google Drive is no longer connected. Connect it again to continue them.</string>
     <string name="drive_disconnect">Disconnect</string>
     <string name="drive_disconnect_title">Disconnect Google Drive?</string>
     <string name="drive_disconnect_message">The app forgets the account, and automatic backups stop. Your backups stay in your Google Drive, and you find them there when you connect it again. You can take back the app\'s permission at myaccount.google.com/permissions. Google may then delete the backups.</string>

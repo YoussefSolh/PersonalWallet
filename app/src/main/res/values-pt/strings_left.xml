@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Left until pay day": a card on Home, the page behind it that explains the number, and the choice of the pay day -->
+<resources>
+    <string name="left_title">Resta até o dia do pagamento</string>
+    <!-- Instead of the title above, when the money is not enough. Calm, without blame -->
+    <string name="left_missing_title">Falta até o dia do pagamento</string>
+    <!-- %1$s is the last day before pay day, such as Tue, Mar 24. %2$s is an amount of money, rounded down -->
+    <string name="left_until_per_day">Até %1$s, cerca de %2$s por dia</string>
+    <string name="left_until">Até %1$s</string>
+    <string name="left_missing_until">Até %1$s, se não entrar mais nada</string>
+    <string name="left_today">Para hoje. Amanhã é dia de pagamento.</string>
+    <string name="left_pay_due">Seu salário está pendente. Ele conta assim que for adicionado.</string>
+
+    <!-- The question on Home. It is asked once -->
+    <string name="left_ask_title">Quando você recebe seu pagamento?</string>
+    <string name="left_ask_message">Assim você vê quanto ainda pode gastar até esse dia.</string>
+    <string name="left_ask_first">Dia 1º do mês</string>
+    <string name="left_ask_last">Último dia do mês</string>
+    <string name="left_ask_other">Outro dia</string>
+    <string name="cd_left_ask_close">Não perguntar de novo</string>
+
+    <!-- The page. Its parts are the lines of a calculation: what is there, less this, less that -->
+    <string name="left_wallets">Nas suas carteiras</string>
+    <!-- About the amount of a wallet, when transactions with a later date are in its balance -->
+    <string name="left_without_later">Sem as transações com data depois de hoje</string>
+    <!-- Savings goals and wallets that are not in the total. %1$s is a list of names -->
+    <string name="left_not_counted">Não contam: %1$s</string>
+    <string name="left_planned">Previsto antes do pagamento</string>
+    <string name="left_planned_none">Nada previsto.</string>
+    <!-- A payment that comes several times before pay day. %2$s is the day of the first one, such as Wed, Mar 18 -->
+    <plurals name="left_times">
+        <item quantity="one">%1$d vez, em %2$s</item>
+        <item quantity="many">%1$d vezes, a primeira em %2$s</item>
+        <item quantity="other">%1$d vezes, a primeira em %2$s</item>
+    </plurals>
+    <string name="left_budgets">Ainda nos seus orçamentos</string>
+    <string name="left_budgets_message">O que eles têm para os dias até lá. Nada é contado duas vezes.</string>
+    <!-- Notes below a budget that say how its amount comes about -->
+    <string name="left_budget_planned">Pagamentos previstos: %1$s</string>
+    <string name="left_budget_days">Dias antes do pagamento: %1$d de %2$d</string>
+    <string name="left_budget_later">Para o próximo período: %1$s</string>
+    <!-- %1$s is an amount of money, %2$s the names of other budgets that are a part of this one -->
+    <string name="left_budget_inside">Contado acima: %1$s (%2$s)</string>
+    <!-- %1$s is a list of budgets -->
+    <string name="left_budgets_empty">Nada mais em: %1$s</string>
+    <string name="left_expected">Ainda não contado</string>
+    <string name="left_expected_message">O dinheiro que deve entrar conta assim que chega.</string>
+    <string name="left_load_failed">Não foi possível calcular quanto resta.</string>
+    <string name="left_on_home_title">Mostrar no Início</string>
+    <string name="left_on_home_message">Quanto resta até o dia do pagamento</string>
+
+    <!-- In Settings. %1$s is the next pay day, such as Wed, Mar 25 -->
+    <string name="left_setting">Dia do pagamento: %1$s</string>
+
+    <!-- Choosing the pay day -->
+    <string name="left_pay_day">Dia do pagamento</string>
+    <string name="left_pay_day_choose">Escolher dia do pagamento</string>
+    <string name="left_pay_day_month_start">O dia em que meu mês começa</string>
+    <!-- For someone who is paid twice a month, for example. The hint is below it -->
+    <string name="left_pay_day_next_income">Minha próxima receita recorrente</string>
+    <string name="left_pay_day_next_income_hint">A que vier primeiro</string>
+    <string name="left_pay_day_of_month">Outro dia do mês</string>
+    <string name="left_pay_day_pick_next">Você escolhe seu próximo dia de pagamento</string>
+    <string name="left_pay_day_grid_title">Qual dia do mês?</string>
+
+    <!-- Help. %1$s is Settings, %2$s is the title of this page -->
+    <string name="help_left_question">Como “Resta até o dia do pagamento” é calculado?</string>
+    <string name="help_left_answer">O app pega o dinheiro das suas carteiras, sem as metas de poupança e sem as carteiras que você deixa fora do total. Dele desconta tudo o que está previsto antes do dia do pagamento: contas, despesas recorrentes, transferências para metas de poupança e dívidas que você precisa pagar. Também desconta o que seus orçamentos ainda têm para os dias até lá. Um pagamento previsto que faz parte de um orçamento é contado só uma vez. O dinheiro que deve entrar conta assim que chega. Toque em “%2$s” no Início para ver cada linha e mudar seu dia de pagamento. Você também encontra isso em %1$s.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">আপনার পরিবর্তনগুলো বাদ দেবেন?</string>
+    <string name="discard_message">এখানে যা লিখেছেন, তা এখনও সেভ হয়নি।</string>
+    <string name="discard_confirm">বাদ দিন</string>
+    <string name="discard_keep">এডিট চালিয়ে যান</string>
+</resources>

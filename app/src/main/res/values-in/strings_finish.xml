@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">Buang perubahan Anda?</string>
+    <string name="discard_message">Yang Anda masukkan di sini belum disimpan.</string>
+    <string name="discard_confirm">Buang</string>
+    <string name="discard_keep">Lanjut mengedit</string>
+</resources>

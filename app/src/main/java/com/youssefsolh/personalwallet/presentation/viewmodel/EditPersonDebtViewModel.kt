@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.byPerson
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
@@ -29,6 +30,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,63 +52,70 @@ class EditPersonDebtViewModel @Inject constructor(
     private val personDebtUseCase: PersonDebtUseCase,
     private val addCurrency: AddCurrencyUseCase,
     private val getOnlineRate: GetOnlineRateUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditPersonDebtUiState())
     val uiState: StateFlow<EditPersonDebtUiState> = _uiState.asStateFlow()
 
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isSaved }?.let {
+            mapOf(
+                "direction" to it.direction.name,
+                "person" to it.person,
+                "amount" to it.amount,
+                "wallet" to it.walletId,
+                "currency" to it.currencyCode,
+                "rate" to it.newCurrency?.rate?.text,
+                "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
+                "description" to it.description,
+                "date" to it.date.toString(),
+                "due" to it.dueDate?.toString()
+            )
+        }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
+
     private var started = false
     private var debtId: String? = null
 
-    /** Loads the form for a new debt, or for [debtId] when editing. Safe to call again. */
-    fun start(debtId: String?) {
+    /** Loads the form for a new debt, with a [person] if it is known, or for [debtId] when editing. Safe to call again. */
+    fun start(debtId: String?, person: String? = null) {
         if (started) return
         started = true
         this.debtId = debtId
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
-                mapOf(
-                    "direction" to it.direction.name,
-                    "person" to it.person,
-                    "amount" to it.amount,
-                    "wallet" to it.walletId,
-                    "currency" to it.currencyCode,
-                    "rate" to it.newCurrency?.rate?.text,
-                    "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
-                    "description" to it.description,
-                    "date" to it.date.toString(),
-                    "due" to it.dueDate?.toString()
-                )
-            }
-        }
         viewModelScope.launch {
             resultOf {
                 if (debtId != null) {
                     val debt = debtRepository.getById(debtId)?.debt ?: throw DomainException(DomainError.DEBT_NOT_FOUND)
-                    _uiState.update {
-                        it.copy(
-                            isEditMode = true,
-                            direction = debt.direction,
-                            person = debt.person,
-                            description = debt.description,
-                            dueDate = debt.dueDate,
-                            date = debt.date,
-                            isLoading = false
-                        )
+                    form.filledIn {
+                        _uiState.update {
+                            it.copy(
+                                isEditMode = true,
+                                direction = debt.direction,
+                                person = debt.person,
+                                description = debt.description,
+                                dueDate = debt.dueDate,
+                                date = debt.date,
+                                isLoading = false
+                            )
+                        }
                     }
                 } else {
                     val wallets = getAllWalletsUseCase().first().everyday()
                     val currencies = currencyRepository.getAllCurrencies().first()
-                    _uiState.update {
-                        it.copy(
-                            wallets = wallets,
-                            walletId = wallets.firstOrNull()?.id,
-                            currencies = currencies,
-                            currencyCode = currencies.firstOrNull { currency -> currency.isDefault }?.code,
-                            date = System.currentTimeMillis(),
-                            isLoading = false
-                        )
+                    form.filledIn {
+                        _uiState.update {
+                            it.copy(
+                                person = person.orEmpty(),
+                                wallets = wallets,
+                                walletId = wallets.firstOrNull()?.id,
+                                currencies = currencies,
+                                currencyCode = currencies.firstOrNull { currency -> currency.isDefault }?.code,
+                                date = System.currentTimeMillis(),
+                                isLoading = false
+                            )
+                        }
                     }
                 }
                 restoreForm()
@@ -114,21 +123,26 @@ class EditPersonDebtViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.debts_load_failed)) }
             }
         }
+        viewModelScope.launch {
+            // Only a help: without it the form works as well
+            resultOf { debtRepository.getAll().first().byPerson().map { it.name } }
+                .onSuccess { names -> _uiState.update { it.copy(knownPeople = names) } }
+        }
     }
 
     private fun restoreForm() {
-        val form = savedState.keptForm() ?: return
+        val kept = form.kept() ?: return
         _uiState.update {
             it.copy(
-                direction = form["direction"]?.let { name -> DebtDirection.valueOf(name) } ?: it.direction,
-                person = form["person"].orEmpty(),
-                amount = form["amount"].orEmpty(),
-                walletId = form["wallet"],
-                currencyCode = form["currency"],
-                newCurrency = NewCurrency.restored(form["currency"], form["rate"], form["fetched"]),
-                description = form["description"].orEmpty(),
-                date = form["date"]?.toLongOrNull() ?: it.date,
-                dueDate = form["due"]?.toLongOrNull()
+                direction = kept["direction"]?.let { name -> DebtDirection.valueOf(name) } ?: it.direction,
+                person = kept["person"].orEmpty(),
+                amount = kept["amount"].orEmpty(),
+                walletId = kept["wallet"],
+                currencyCode = kept["currency"],
+                newCurrency = NewCurrency.restored(kept["currency"], kept["rate"], kept["fetched"]),
+                description = kept["description"].orEmpty(),
+                date = kept["date"]?.toLongOrNull() ?: it.date,
+                dueDate = kept["due"]?.toLongOrNull()
             )
         }
     }
@@ -269,6 +283,8 @@ data class EditPersonDebtUiState(
     val isEditMode: Boolean = false,
     val direction: DebtDirection = DebtDirection.LENT,
     val person: String = "",
+    /** The names of all people there are debts with already, the most recent first. */
+    val knownPeople: List<String> = emptyList(),
     val amount: String = "",
     val wallets: List<Wallet> = emptyList(),
     /** Null when the money does not go through a wallet of the app. */

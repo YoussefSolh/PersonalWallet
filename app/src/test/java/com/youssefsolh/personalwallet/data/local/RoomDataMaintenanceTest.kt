@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import android.database.MatrixCursor
+import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -56,6 +57,30 @@ class RoomDataMaintenanceTest {
 
         assertThat(isSound).isFalse()
         assertThat(file.readBytes().contentEquals(damaged)).isTrue()
+    }
+
+    @Test
+    fun `once everything is deleted, the file does not tell any more how much there was`() = withDatabase { database ->
+        val sqlite = database.openHelper.writableDatabase
+        val sizeOfNew = file.length()
+        database.withTransaction {
+            repeat(2_000) { number ->
+                val transaction = Transaction(
+                    id = "t$number", amount = BigDecimal.ONE, type = TransactionType.EXPENSE, description = "x".repeat(200),
+                    categoryId = "food", fromWalletId = "w", toWalletId = null, timestamp = number.toLong()
+                )
+                database.transactionDao().insertTransaction(transaction.toEntity("alex"))
+            }
+        }
+        sqlite.execSQL("ANALYZE")
+        assertThat(file.length()).isGreaterThan(3 * sizeOfNew)
+
+        database.transactionDao().deleteAllTransactionsForUser("alex")
+        RoomDataMaintenance(database).forgetSizes()
+
+        assertThat(file.length()).isLessThan(2 * sizeOfNew)
+        val known = sqlite.query("SELECT tbl FROM sqlite_stat1").use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
+        assertThat(known).doesNotContain("transactions")
     }
 
     @Test

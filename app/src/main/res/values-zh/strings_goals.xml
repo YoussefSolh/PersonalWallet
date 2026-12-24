@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">储蓄目标</string>
-    <string name="goals_show_all">全部储蓄目标</string>
     <string name="goals_put_aside">已存金额</string>
     <string name="goals_empty_title">还没有储蓄目标</string>
     <string name="goals_empty_message">为旅行、新手机或应急存一笔钱。这些钱仍计入总余额，但与日常钱包分开。</string>
@@ -55,10 +54,11 @@
     <string name="goal_money_failed">无法转移这笔钱。</string>
     <string name="goal_regular_title">定期转账</string>
     <string name="goal_regular_add">设置定期转账</string>
-    <string name="goal_regular_note">每到约定日期，应用会在你下次打开时转入这笔钱。</string>
+    <string name="goal_regular_note">每到约定日期，这笔钱会自动转入。</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">每次 %1$s，即可在 %2$s 前达成。</string>
+    <string name="goal_regular_no_rate">这两种货币之间没有汇率。请先在“设置”的“货币”中设置汇率。</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">结束目标</string>
@@ -79,14 +79,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">添加目标</string>
     <string name="goal_edit">编辑目标</string>
-    <string name="goal_submit">创建目标</string>
+    <string name="goal_submit">添加目标</string>
     <string name="goal_name_label">名称</string>
     <string name="goal_name_hint">例如：旅行</string>
     <string name="goal_symbol_choose">选择图标</string>
     <string name="goal_symbol_own">或输入表情符号</string>
     <string name="goal_target_label">目标金额</string>
     <string name="goal_currency_locked">此目标已有转账，无法更改。</string>
-    <string name="goal_currency_no_rate">此货币没有汇率，因此该目标不计入总额。你可以在设置中输入汇率。</string>
+    <string name="goal_currency_no_rate">此货币没有汇率，因此该目标不计入总额。你可以在“设置”的“货币”中设置汇率。</string>
     <string name="goal_date_label">截止日期（可选）</string>
     <string name="goal_date_none">无日期</string>
     <string name="goal_date_remove">移除日期</string>

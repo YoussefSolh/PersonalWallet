@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -9,7 +10,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,25 +22,27 @@ class RatesCreditTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val app = ApplicationProvider.getApplicationContext<Application>()
+    private val app: Application = ApplicationProvider.getApplicationContext()
 
-    @Before
-    fun show() = rule.setContent { RatesCredit() }
-
-    private fun tap() = rule.onNodeWithText(app.getString(R.string.rates_credit)).performClick()
-
-    @Test
-    fun `the credit leads to the page of the rates service`() {
-        tap()
-        val started = shadowOf(app).nextStartedActivity
-        assertThat(started.action).isEqualTo(Intent.ACTION_VIEW)
-        assertThat(started.dataString).isEqualTo(OpenExchangeRateSource.WEBSITE)
+    private fun tapCredit() {
+        rule.setContent { RatesCredit() }
+        rule.onNodeWithText(app.getString(R.string.rates_credit)).performClick()
     }
 
     @Test
-    fun `it is only text on a phone without a browser`() {
+    fun `it opens the page of the rates service`() {
+        tapCredit()
+
+        val request = shadowOf(app).nextStartedActivity
+        assertThat(request.action).isEqualTo(Intent.ACTION_VIEW)
+        assertThat(request.dataString).isEqualTo(OpenExchangeRateSource.WEBSITE)
+    }
+
+    @Test
+    fun `on a phone without a browser it does nothing`() {
         shadowOf(app).checkActivities(true)
-        tap()
-        rule.onNodeWithText(app.getString(R.string.rates_credit)).assertExists()
+        tapCredit()
+
+        rule.onNodeWithText(app.getString(R.string.rates_credit)).assertIsDisplayed()
     }
 }

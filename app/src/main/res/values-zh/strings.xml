@@ -38,9 +38,9 @@
     <string name="error_debt_settled_delete">此债务已结清。请先删除对应的结清记录。</string>
     <string name="error_debt_settled_edit">此债务已结清。如需更改金额、类型或钱包，请先删除对应的结清记录。</string>
     <string name="error_settlement_edit">这笔转账用于结清债务，无法更改金额、类型或钱包。请将其删除，然后重新结清债务。</string>
-    <string name="error_currency_in_use">仍有钱包、预算或债务在使用此货币，无法删除。</string>
-    <string name="error_currency_not_deletable">此货币无法删除。</string>
-    <string name="error_currency_no_rate">此货币没有汇率。</string>
+    <string name="error_currency_in_use">仍有钱包、储蓄目标、预算或债务在使用此货币，无法删除。</string>
+    <string name="error_currency_not_deletable">这是你的默认货币。请先将其他货币设为默认。</string>
+    <string name="error_currency_no_rate">此货币还没有汇率。请先输入汇率，再将其设为默认。</string>
     <string name="error_not_a_backup_file">此文件不是“个人钱包”的备份。</string>
     <string name="error_nothing_to_undo">恢复之前的数据已不再保留。</string>
     <string name="error_undo_not_possible">债务已发生变化，无法再撤销此操作。</string>
@@ -53,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">“个人钱包”无法打开数据</string>
-    <string name="recovery_title">无法解锁钱包数据</string>
-    <string name="recovery_message">此设备无法解密已保存的钱包数据，因此应用以空钱包启动。旧数据已保留，并未删除。如果你有 Google 云端硬盘备份，可在“设置”中恢复。</string>
+    <string name="recovery_title">无法打开你的数据</string>
+    <string name="recovery_message">应用无法读取保存在此设备上的数据，因此以空白状态启动。旧数据已保留，并未删除。如果你有备份，可以在下一个屏幕恢复。</string>
     <string name="lock_title">“个人钱包”已锁定</string>
     <string name="lock_unlock">解锁</string>
     <string name="lock_unavailable">应用锁需要使用此设备的屏幕锁定，但设备目前未设置。请设置 PIN 码、图案、密码或指纹，然后再打开应用。</string>
@@ -63,11 +63,11 @@
 
     <!-- Home -->
     <string name="dashboard_total_balance">总余额</string>
-    <string name="dashboard_total_balance_in">按当前汇率以 %1$s 计</string>
+    <string name="dashboard_total_balance_in">按已保存的汇率以 %1$s 计</string>
     <string name="dashboard_wallets">钱包</string>
     <string name="dashboard_add_wallet">添加钱包</string>
     <string name="dashboard_empty_title">还没有钱包</string>
-    <string name="dashboard_empty_message">创建第一个钱包，开始记录你的收支。</string>
+    <string name="dashboard_empty_message">添加你的第一个钱包，例如现金或银行账户。</string>
     <string name="dashboard_load_failed">无法加载你的钱包。</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
@@ -160,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">更改后会记录为一笔余额调整。</string>
     <string name="wallet_currency_label">货币</string>
     <string name="wallet_currency_locked_hint">此钱包已有交易，无法更改。</string>
-    <string name="add_wallet_submit">创建钱包</string>
+    <string name="add_wallet_submit">添加钱包</string>
     <string name="error_wallet_name_required">请输入钱包名称。</string>
     <string name="error_wallet_name_short">请至少输入 %1$d 个字符。</string>
     <string name="error_currency_required">请选择货币。</string>
@@ -180,7 +180,7 @@
     </plurals>
     <string name="wallet_menu_transfer">转账</string>
     <string name="wallet_menu_edit">编辑钱包</string>
-    <string name="wallet_menu_export">导出为 CSV</string>
+    <string name="wallet_menu_export">导出交易</string>
     <string name="wallet_menu_delete">删除钱包</string>
     <string name="wallet_empty_title">还没有交易</string>
     <string name="wallet_empty_message">添加第一笔收入或支出，开始使用此钱包记账。</string>
@@ -188,7 +188,7 @@
     <string name="wallet_no_results_message">请尝试其他搜索词或更改筛选条件。</string>
     <string name="wallet_clear_filters">清除搜索和筛选</string>
     <string name="wallet_delete_title">删除钱包？</string>
-    <string name="wallet_delete_message">“%1$s”及其收入和支出将被删除。与其他钱包之间的转账会保留，以确保其他钱包的余额正确。</string>
+    <string name="wallet_delete_message">“%1$s”及其收入和支出将被永久删除。与其他钱包之间的转账会保留，以确保其他钱包的余额正确。</string>
     <string name="wallet_delete_failed">无法删除钱包。</string>
     <string name="wallet_deleted_name">已删除的钱包</string>
     <string name="wallet_filter_title">筛选交易</string>
@@ -207,7 +207,7 @@
 
     <!-- Export to CSV -->
     <string name="export_title">导出交易</string>
-    <string name="export_message">将当前显示的交易导出为 CSV 文件，可用电子表格软件打开。详细版还包含时间、货币和交易 ID。</string>
+    <string name="export_message">将当前显示的交易导出为表格（CSV 文件），可用电子表格应用打开。详细版还包含时间、货币和每笔交易的代码。</string>
     <string name="export_basic">基本版</string>
     <string name="export_detailed">详细版</string>
     <string name="export_nothing">没有可导出的交易。</string>
@@ -249,7 +249,7 @@
     <string name="transfer_overdraw_warning">金额超过了钱包余额（%1$s），转账后余额将变为负数。</string>
     <string name="transfer_description_hint">例如：每月储蓄</string>
     <string name="transfer_debt_title">标记为债务</string>
-    <string name="transfer_debt_message">将这笔转账记为债务，以后再结清。</string>
+    <string name="transfer_debt_message">适用于以后要转回来的钱。可在“债务”中查看。</string>
     <string name="transfer_submit">转账</string>
     <string name="transfer_need_two_wallets_title">需要两个钱包</string>
     <string name="transfer_need_two_wallets_message">再添加一个钱包，即可在钱包之间转账。</string>
@@ -261,7 +261,7 @@
     <string name="reports_period_week">周</string>
     <string name="reports_period_month">月</string>
     <string name="reports_period_year">年</string>
-    <string name="reports_period_custom">自定义</string>
+    <string name="reports_period_custom">日期</string>
     <string name="cd_reports_previous">上一时间段</string>
     <string name="cd_reports_next">下一时间段</string>
     <string name="reports_net">结余</string>
@@ -291,7 +291,7 @@
     </plurals>
     <string name="reports_empty_title">此时间段内没有记录</string>
     <string name="reports_empty_message">日期在此时间段内的收入和支出会显示在这里。</string>
-    <string name="reports_converted_note">其他货币的金额已按今天的汇率换算为 %1$s。</string>
+    <string name="reports_converted_note">其他货币的金额已按已保存的汇率换算为 %1$s。</string>
     <string name="reports_load_failed">无法加载报表。</string>
     <string name="chart_axis_thousands">%1$s千</string>
     <string name="chart_axis_millions">%1$s百万</string>
@@ -340,7 +340,7 @@
     <string name="settings_categories">分类</string>
     <string name="settings_categories_hint">添加和更改你的自定义分类</string>
     <string name="settings_currencies">货币</string>
-    <string name="settings_currencies_default">默认：%1$s。汇率</string>
+    <string name="settings_currencies_default">默认：%1$s · 汇率</string>
     <string name="settings_currencies_hint">默认货币和汇率</string>
     <string name="settings_backup">备份与恢复</string>
     <string name="settings_backup_auto_failed">上次自动备份失败</string>
@@ -396,7 +396,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">删除我的所有数据？</string>
-    <string name="delete_data_message">应用保存在此设备上的所有内容都将被永久删除：你的钱包、储蓄目标、交易、债务、预算、定期交易和自定义分类。</string>
+    <string name="delete_data_message">应用保存在此设备上的所有内容都将被永久删除：你的钱包、储蓄目标、交易、债务、预算、定期交易、自定义分类，以及你添加的照片。</string>
     <string name="delete_data_drive">同时删除我的 Google 云端硬盘备份</string>
     <string name="delete_data_word">删除</string>
     <string name="delete_data_type_word">输入“%1$s”以确认</string>
@@ -423,7 +423,7 @@
     <string name="category_icon_choose">选择图标</string>
     <string name="category_color_label">颜色</string>
     <string name="category_color_choose">选择颜色</string>
-    <string name="category_submit">创建分类</string>
+    <string name="category_submit">添加分类</string>
     <string name="error_category_name_required">请输入分类名称。</string>
     <string name="category_save_failed">无法保存分类。</string>
     <string name="category_load_failed">无法加载此分类。</string>
@@ -462,7 +462,7 @@
     <string name="currency_default_changed">%1$s 现在是默认货币</string>
     <string name="currency_default_failed">无法更改默认货币。</string>
     <string name="currency_delete_title">删除 %1$s？</string>
-    <string name="currency_delete_message">如果有钱包、预算或债务使用此货币，则无法删除。</string>
+    <string name="currency_delete_message">如果有钱包、储蓄目标、预算或债务使用此货币，则无法删除。</string>
     <string name="currency_deleted">%1$s 已删除</string>
     <string name="currency_delete_failed">无法删除货币。</string>
     <string name="currency_add_title">添加货币</string>
@@ -475,7 +475,7 @@
     <string name="currency_symbol_hint">例如：£</string>
     <string name="currency_rate_label">%2$d %1$s 的汇率</string>
     <string name="currency_rate_hint">1 单位默认货币可兑换多少此货币。</string>
-    <string name="currency_default_rate_hint">这是你的默认货币。其他货币的汇率均以它为基准。</string>
+    <string name="currency_default_rate_hint">这是你的默认货币。它不需要汇率，因为其他货币都以它为基准。</string>
     <string name="rates_auto_title">每天更新汇率</string>
     <string name="rates_auto_message">在你打开应用时更新。你自己设置的汇率不会被更改。</string>
     <string name="rates_last_update">上次更新：%1$s</string>
@@ -506,10 +506,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">别人欠你</string>
     <string name="debts_total_you_owe">你欠别人</string>
-    <plurals name="debts_show_settled">
-        <item quantity="other">显示 %1$d 笔已结清的债务</item>
-    </plurals>
-    <string name="debts_hide_settled">隐藏已结清的债务</string>
     <string name="debt_owes_you">欠你</string>
     <string name="debt_you_owe">你欠</string>
     <string name="debt_settled">已结清</string>
@@ -540,8 +536,6 @@
     <string name="debt_payment_saved">还款已记录</string>
     <string name="debt_payment_failed">无法记录还款。</string>
     <string name="cd_debt_payment_delete">删除 %2$s 的还款 %1$s</string>
-    <string name="debt_payment_delete_title">删除这笔还款？</string>
-    <string name="debt_payment_delete_message">未还金额会重新增加，钱包余额也会相应更正。</string>
     <string name="debt_payment_deleted">还款已删除</string>
     <string name="debt_payment_delete_failed">无法删除还款。</string>
     <string name="error_person_required">请输入姓名。</string>
@@ -569,10 +563,12 @@
     <string name="recurring_load_failed">无法加载你的定期交易。</string>
     <string name="recurring_add">添加定期交易</string>
     <string name="recurring_backlog_title">补记过去的交易？</string>
-    <string name="recurring_backlog_message">你选择的日期已过。将立即为此后的各个日期补记交易，数量：%1$d。</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="other">你选择的日期已过，因此会立即补记 %1$d 笔交易，此后的每个日期各一笔。</item>
+    </plurals>
     <string name="recurring_backlog_confirm">添加</string>
     <string name="recurring_edit">编辑定期交易</string>
-    <string name="recurring_submit">创建</string>
+    <string name="recurring_submit">添加</string>
     <string name="recurring_description_hint">例如：房租</string>
     <string name="recurring_frequency_label">重复频率</string>
     <string name="recurring_first_label">首次日期</string>
@@ -580,8 +576,8 @@
     <string name="recurring_next">下次：%1$s</string>
     <string name="recurring_paused">已暂停</string>
     <string name="recurring_pause">暂停</string>
-    <string name="recurring_delete_title">停止重复这笔交易？</string>
-    <string name="recurring_delete_message">已添加的交易会保留。</string>
+    <string name="recurring_delete_title">删除这笔定期交易？</string>
+    <string name="recurring_delete_message">它将不再重复。已添加的交易会保留。</string>
     <string name="recurring_save_failed">无法保存定期交易。</string>
     <string name="recurring_delete_failed">无法删除定期交易。</string>
     <string name="error_wallet_required">请选择钱包。</string>
@@ -604,9 +600,9 @@
     <string name="privacy_files_title">导出文件和备份文件</string>
     <string name="privacy_files_text">导出的 CSV 文件或备份文件只会发送或保存到你选择的位置。这些文件未加密，请妥善保管。</string>
     <string name="privacy_rates_title">汇率</string>
-    <string name="privacy_rates_text">如果你在线更新汇率，应用会向 exchangerate-api.com 请求其公开的汇率列表。所有人的请求都相同，不包含任何关于你或你所用货币的信息。与访问任何网站一样，该服务可以看到你的 IP 地址。</string>
+    <string name="privacy_rates_text">如果你在线更新汇率，应用会向 exchangerate-api.com 的服务 open.er-api.com 请求其公开的汇率列表。所有人的请求都相同，不包含任何关于你或你所用货币的信息。与访问任何网站一样，该服务可以看到你的 IP 地址。</string>
     <string name="privacy_nothing_title">仅此而已</string>
     <string name="privacy_nothing_text">没有广告，没有跟踪，也没有自动崩溃报告。你的数据不会被出售或共享。</string>
     <string name="privacy_delete_title">删除你的数据</string>
-    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘备份和你保存的文件不会被删除。</string>
+    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。只有主题、语言和应用锁的设置会保留。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘备份和你保存的文件不会被删除。</string>
 </resources>

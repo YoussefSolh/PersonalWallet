@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">Не сохранять изменения?</string>
+    <string name="discard_message">То, что вы здесь ввели, ещё не сохранено.</string>
+    <string name="discard_confirm">Не сохранять</string>
+    <string name="discard_keep">Продолжить</string>
+</resources>

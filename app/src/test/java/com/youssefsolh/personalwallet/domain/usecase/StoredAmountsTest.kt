@@ -34,7 +34,7 @@ class StoredAmountsTest {
     private val editWallet = EditWalletUseCase(store.walletRepository, store.transactionRepository, add, store.runner)
     private val setDefault = SetDefaultCurrencyUseCase(store.currencyRepository, store.runner)
     private val debts = PersonDebtUseCase(
-        store.personDebtRepository, store.transactionRepository, store.walletRepository, add, delete, store.runner
+        store.personDebtRepository, store.transactionRepository, store.walletRepository, add, delete, undoDelete, store.runner
     )
 
     /** The largest amount and the lowest and highest rate that can be typed in. */
@@ -184,6 +184,9 @@ class StoredAmountsTest {
 
     @Test
     fun `from the lowest to the highest balance and back`() = runTest {
+        // Only in a wallet with a history is a new balance a difference
+        add(tx("in", TransactionType.INCOME, BigDecimal.ONE, to = "usd")).getOrThrow()
+        add(tx("out", TransactionType.EXPENSE, BigDecimal.ONE, from = "usd")).getOrThrow()
         editWallet("usd", "Bank", most, "USD").getOrThrow()
         editWallet("usd", "Bank", most.negate(), "USD").getOrThrow()
         editWallet("usd", "Bank", most, "USD").getOrThrow()

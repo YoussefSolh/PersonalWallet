@@ -5,10 +5,10 @@
     <string name="error_amount_whole_only">المبالغ بهذه العملة بلا منازل عشرية. اكتب المبلغ هكذا: %1$s.</string>
     <string name="error_amount_unclear">يمكن أن يُقرأ هذا بطريقتين. اكتب المبلغ هكذا: %1$s.</string>
     <string name="without_rate_note">غير محسوب لعدم وجود سعر صرف: %1$s</string>
-    <string name="error_transfer_no_rate">لا يوجد سعر صرف بين هاتين العملتين. استخدم «تحويل أموال» لإدخال المبلغ الذي وصل، أو حدّد سعر الصرف في الإعدادات.</string>
+    <string name="error_transfer_no_rate">لا يوجد سعر صرف بين هاتين العملتين. حدّد سعرًا في الإعدادات ضمن «العملات»، أو استخدم «تحويل أموال» في قائمة المحفظة.</string>
     <string name="widget_total_without">الإجمالي من دون %1$s</string>
     <string name="currency_list_search">البحث بالاسم أو الرمز أو البلد</string>
-    <string name="currency_list_in_use">في التطبيق</string>
+    <string name="currency_list_in_use">عملاتك</string>
     <string name="currency_list_nearby">لمنطقتك</string>
     <string name="currency_list_all">كل العملات</string>
     <string name="currency_list_empty_title">لا توجد عملة مطابقة</string>
@@ -18,7 +18,7 @@
     <string name="currency_decimals_hint">هكذا تظهر المبالغ: %1$s</string>
     <string name="currency_symbol_shared">العلامة نفسها مستخدمة مع %1$s، لذلك تظهر المبالغ بالعلامة %2$s.</string>
     <string name="currency_rate_optional">يمكنك ترك هذا الحقل فارغًا. عندئذٍ لا تُحسب المحافظ بهذه العملة في الإجمالي.</string>
-    <string name="currency_rate_missing">لا يوجد سعر صرف لهذه العملة، لذلك لا تُحسب المحفظة في الإجمالي. يمكنك تحديد السعر في الإعدادات.</string>
+    <string name="currency_rate_missing">لا يوجد سعر صرف لهذه العملة، لذلك لا تُحسب المحفظة في الإجمالي. يمكنك تحديد سعر في الإعدادات ضمن «العملات».</string>
     <string name="currency_rate_fetch">جلب السعر من الإنترنت</string>
     <string name="currency_rate_fetch_failed">تعذّر جلب السعر من الإنترنت. أدخل سعرًا بنفسك أو حاول لاحقًا.</string>
     <string name="error_currency_no_online_rate">لا يوجد سعر على الإنترنت لهذه العملة. أدخل سعرًا بنفسك.</string>

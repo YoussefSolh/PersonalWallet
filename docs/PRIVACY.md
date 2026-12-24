@@ -27,13 +27,16 @@ explains what the app does with your data.
   exchange rates on or off, when rates, backups and restores last happened, and a random id
   for this installation. After an import from a file: when it was, from which app, how many
   transactions it had, and which wallets, categories and currencies came with it, so that you
-  can undo it. At the first start the app looks at the country of your SIM card, or of your
-  device's language, to suggest a currency. It does not keep it.
+  can undo it. At the first start, and when you choose a currency, the app looks at the country
+  of your SIM card, or of your device's language, to suggest one. It does not keep it.
 - **Notes about crashes**: when the app closes unexpectedly, it writes a short note with its
   version, the version of Android, the phone model, the time, and the kind of the error and its
   place in the code. There is nothing about you or your records in it. The newest five notes are
   kept for 30 days. After that they are deleted the next time the app runs. "Delete all my data"
   deletes them too.
+- **What you deleted**: a transaction with its photos, a wallet or a category is gone from your
+  device for good after one to two months, when the app next checks its data. Only the name of a
+  category stays as long as one of your records has it. A debt is gone at once.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened.
@@ -60,16 +63,25 @@ explains what the app does with your data.
 - **Permission from Google.** Google Play services on your device ask you which account to use
   and whether the app may use its folder, under Google's own privacy policy. They give the app a
   key that is good for about an hour. The app does not store it.
-- **Exchange rates.** If you turn on daily updates or tap "Update now", the app downloads a
-  public list of rates from exchangerate-api.com. The request is the same for everyone and
-  contains nothing about you, your currencies or your records. As with any website, the
-  service can see your internet address. This is off until you use it.
+- **Exchange rates.** If you turn on daily updates, or tap one of the buttons for online rates,
+  the app downloads a public list of rates from open.er-api.com, a service of
+  exchangerate-api.com. The request is the same for everyone and contains nothing about you,
+  your currencies or your records. As with any website, the service can see your internet
+  address. This is off until you use it.
 - **Reports about crashes.** After a crash the app asks whether you want to send such a note. You
   see all of it before you decide, and it goes through your own mail app or the app you choose
   in the share sheet. The app never sends it by itself.
 
 Nothing else is sent anywhere. The app has no analytics, advertising or crash-reporting
 SDKs and does not sell or share your data.
+
+## What Google Play tells the developer
+
+If you installed the app from Google Play, Google handles data about that under its own privacy
+policy. The developer sees numbers there, such as how many people in a country have installed the
+app, and your public name if you write a review. If you agreed in your phone's settings to share
+usage and diagnostics with Google, Google also shows technical reports about crashes, without
+your name.
 
 ## Imports
 
@@ -88,6 +100,15 @@ whoever has a backup file can read your records and look at your photos.
 
 When you share a photo, it goes to the app you choose in the share sheet, and to nobody else.
 The app does not store a readable copy of it for that.
+
+## Sending a summary of debts
+
+When you send somebody a summary of the debts between you, it goes to the app you choose in the
+share sheet, and to nobody else. You see all of it before. It holds the name you typed for that
+person and the debts with their dates, amounts and payments, and also your descriptions and the
+settled debts unless you leave them out. Nothing about your wallets, your categories or your debts
+with other people is in it. A text is handed over directly. For a picture the app makes a file in its
+own storage, which is kept for a day. After that it is deleted the next time the app is opened.
 
 ## Home-screen widget
 
@@ -115,8 +136,9 @@ or in a file.
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
   wallets, savings goals, transactions, debts, photos, budgets, recurring transactions, custom
-  categories, currencies, data replaced by a restore, data of other accounts, exported files,
-  databases that could not be opened, and the settings except for theme, language and app lock.
+  categories, currencies, data replaced by a restore, data of other accounts, exported files and
+  pictures of summaries, databases that could not be opened, and the settings except for theme,
+  language and app lock.
   If you tick the option, it first deletes your Google Drive backups, those of your other devices
   included, and then gives the app's permission back to Google.
 - Individual backups can be deleted in **Settings > Backup and restore**.

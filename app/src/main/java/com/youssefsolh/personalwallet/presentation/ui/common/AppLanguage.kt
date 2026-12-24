@@ -44,6 +44,9 @@ enum class AppLanguage(
             // Compared as locales: Indonesian is "in" to older versions of Java and "id" to newer ones
             entries.firstOrNull { Locale.forLanguageTag(it.tag).language == locale.language }
 
+        /** The language of the texts on a phone in [locale]: English wherever the app has no translation. */
+        fun ofTexts(locale: Locale): Locale = if (of(locale) != null) locale else Locale.ENGLISH
+
         /** Changes the language of the app; null follows the device. The screen is rebuilt in it. */
         fun choose(context: Context, language: AppLanguage?) = AppCompatDelegate.setApplicationLocales(
             if (language == null) {

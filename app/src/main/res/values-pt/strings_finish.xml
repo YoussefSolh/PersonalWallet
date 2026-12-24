@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">Descartar suas alterações?</string>
+    <string name="discard_message">O que você inseriu aqui ainda não foi salvo.</string>
+    <string name="discard_confirm">Descartar</string>
+    <string name="discard_keep">Continuar editando</string>
+</resources>

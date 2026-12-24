@@ -298,6 +298,7 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | The policy says | In the code |
 |---|---|
 | The app talks only to `open.er-api.com` and, if connected, to Google Drive | Search for `https://` in `app/src/main/java`. Any other address is a link for the user or a mistake |
+| The country of the SIM card or the language only serves to suggest a currency | `PhoneRegion`: nothing of it is stored or sent |
 | The request for rates is the same for everyone | `OpenExchangeRateSource`: one fixed address, no name of the phone or its Android version |
 | Google Drive: only the hidden folder, and only the address of the account | One permission, `drive.appdata`. The question about the account asks for the address and nothing else |
 | Replaced data 7 days, deleted entries one to two months, exports one day, five backups in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS` and the monthly check, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS` |

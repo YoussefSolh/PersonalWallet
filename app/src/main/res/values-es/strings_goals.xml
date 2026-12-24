@@ -2,7 +2,6 @@
 <resources>
     <!-- The list of savings goals -->
     <string name="goals_title">Metas de ahorro</string>
-    <string name="goals_show_all">Todas las metas de ahorro</string>
     <string name="goals_put_aside">Apartado</string>
     <string name="goals_empty_title">Aún no hay metas de ahorro</string>
     <string name="goals_empty_message">Aparta dinero para unas vacaciones, un teléfono nuevo o un imprevisto. Sigue contando en tu saldo total, pero queda separado de tus billeteras de uso diario.</string>
@@ -38,7 +37,7 @@
     <!-- One goal -->
     <string name="goal_put_aside">Apartar dinero</string>
     <string name="goal_take_out">Retirar dinero</string>
-    <string name="goal_reached_title">Ya lo tienes todo reunido</string>
+    <string name="goal_reached_title">Ya está todo el dinero</string>
     <string name="goal_reached_message">Deja el dinero aquí todo el tiempo que quieras. Cuando lo necesites, termina la meta y pásalo a una billetera.</string>
     <string name="goal_regular_goes_on">La transferencia recurrente continúa hasta que la pauses.</string>
     <string name="goal_finished_message">Esta meta está terminada. Aquí puedes seguir viendo su historial.</string>
@@ -57,10 +56,11 @@
     <string name="goal_money_failed">No se pudo mover el dinero.</string>
     <string name="goal_regular_title">Transferencia recurrente</string>
     <string name="goal_regular_add">Configurar una transferencia recurrente</string>
-    <string name="goal_regular_note">El dinero se mueve en cada fecha, la próxima vez que abras la app.</string>
+    <string name="goal_regular_note">El dinero se mueve solo en cada una de estas fechas.</string>
 
     <!-- How much has to be moved each time for the goal to be reached on its date -->
     <string name="goal_regular_needed">Con %1$s cada vez llegas a la meta para el %2$s.</string>
+    <string name="goal_regular_no_rate">No hay un tipo de cambio entre estas monedas. Primero define uno en Ajustes, en “Monedas”.</string>
 
     <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
     <string name="goal_finish">Terminar meta</string>
@@ -81,14 +81,14 @@
     <!-- The form of a goal -->
     <string name="goal_add">Agregar meta</string>
     <string name="goal_edit">Editar meta</string>
-    <string name="goal_submit">Crear meta</string>
+    <string name="goal_submit">Agregar meta</string>
     <string name="goal_name_label">Nombre</string>
     <string name="goal_name_hint">Por ejemplo: Vacaciones</string>
-    <string name="goal_symbol_choose">Elige un símbolo</string>
+    <string name="goal_symbol_choose">Elige un icono</string>
     <string name="goal_symbol_own">O escribe un emoji</string>
     <string name="goal_target_label">Importe a reunir</string>
     <string name="goal_currency_locked">No se puede cambiar porque esta meta tiene transferencias.</string>
-    <string name="goal_currency_no_rate">Esta moneda no tiene tipo de cambio, por eso la meta no se incluye en el total. Puedes definirlo en Ajustes.</string>
+    <string name="goal_currency_no_rate">Esta moneda no tiene tipo de cambio, por eso la meta no se incluye en el total. Puedes definir uno en Ajustes, en “Monedas”.</string>
     <string name="goal_date_label">Para cuándo (opcional)</string>
     <string name="goal_date_none">Sin fecha</string>
     <string name="goal_date_remove">Quitar fecha</string>

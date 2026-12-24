@@ -42,6 +42,16 @@ interface WalletDao {
     @Query("UPDATE wallets SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
     suspend fun deleteWallet(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
+    /**
+     * Of every owner: empties what is left of wallets that were deleted before [deletedBefore]. Only
+     * their ids stay, because an import can be undone as long as the wallets it brought are known.
+     */
+    @Query("""
+        UPDATE wallets SET name = '', balance = '0', openingBalance = '0', goalAmount = NULL, goalDate = NULL
+        WHERE isDeleted = 1 AND updatedAt < :deletedBefore AND name <> ''
+    """)
+    suspend fun emptyDeleted(deletedBefore: Long)
+
     @Query("SELECT COUNT(*) FROM wallets WHERE userId = :userId AND isDeleted = 0")
     suspend fun countWallets(userId: String): Int
 

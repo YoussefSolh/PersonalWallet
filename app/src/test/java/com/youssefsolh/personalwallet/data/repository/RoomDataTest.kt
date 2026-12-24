@@ -324,6 +324,33 @@ class RoomDataTest {
     }
 
     @Test
+    fun `tidying up keeps no name and no amount of wallets and categories that were deleted long ago`() = runBlocking {
+        val now = System.currentTimeMillis()
+        fun daysAgo(days: Int) = now - days * 24L * 60 * 60 * 1000
+        val categories = CategoryRepositoryImpl(database.categoryDao(), owner)
+        for ((id, days) in listOf("old" to 31, "new" to 29)) {
+            wallets.insertWallet(Wallet(id = id, name = "Wallet $id", balance = BigDecimal("12.00"), openingBalance = BigDecimal("5"), currency = "USD"))
+            database.walletDao().deleteWallet(id, "alex", timestamp = daysAgo(days))
+        }
+        for ((id, days) in listOf("unused" to 31, "used" to 31, "just deleted" to 29)) {
+            categories.insertCategory(Category(id, "Category $id", "🍎", "#FFFFFF", TransactionType.EXPENSE, isCustom = true))
+            database.categoryDao().deleteCategory(id, "alex", timestamp = daysAgo(days))
+        }
+        transactions.insertTransaction(expense("t", "Tea", 1L).copy(categoryId = "used"))
+
+        assertThat(RoomDataMaintenance(database).tidyUp(now)).isTrue()
+
+        val left = database.openHelper.writableDatabase.query("SELECT id, name, balance, openingBalance FROM wallets WHERE isDeleted = 1 ORDER BY id")
+            .use { rows -> buildList { while (rows.moveToNext()) add(List(4) { rows.getString(it) }) } }
+        assertThat(left).containsExactly(listOf("new", "Wallet new", "12.00", "5"), listOf("old", "", "0", "0")).inOrder()
+        assertThat(wallets.getAllWallets().first().map { it.name }).containsExactly("Pocket")
+        // The history still needs the name of one of them
+        assertThat(categories.getAllCategoriesIncludingDeleted().first().map { it.id }).containsExactly("used", "just deleted")
+        // An import that brought both wallets can still be undone
+        assertThat(database.importDao().countWallets("alex", listOf("old", "new"))).isEqualTo(2)
+    }
+
+    @Test
     fun `replaced data goes after a week, and only that`() = runBlocking {
         val backup = backups.createBackup().getOrThrow()
         backups.restoreBackup(backup).getOrThrow()

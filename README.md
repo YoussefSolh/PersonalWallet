@@ -17,11 +17,12 @@ the app behaves the way it does.
 
 ## What it does
 
-- **Home** answers what you open the app for: how much there is, what you spent this month compared
-  with the last one, which budgets are nearly used up, what is due, and what you entered last.
+- **Home** answers what you open the app for: how much there is, how much of it is left until pay day,
+  what you spent this month compared with the last one, which budgets are nearly used up, what is due,
+  and what you entered last.
 - **Wallets** in any currency, and their total in the currency you choose.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
-  expense takes an amount, a tap on a category and Done, and what you enter often is suggested.
+  expense takes an amount, a tap on a category and Save, and what you enter often is suggested.
   Saving and deleting can be undone.
 - **Recurring transactions**, such as rent or a salary, are added by themselves when they are due. A
   bill can ask first, and reminders come if you want them.
@@ -31,7 +32,8 @@ the app behaves the way it does.
   and whether you are on track. The money stays part of your total, apart from your everyday wallets.
 - **Reports** for a week, a month, a year or any dates, compared with the period before. A category
   opens up into its subcategories, and each number leads to its transactions.
-- **Debts** with other people, with part payments and due dates.
+- **Debts** with other people, with part payments and due dates. Each person has a page. One payment
+  can go to several debts, and a summary can be sent to them as text or as a picture.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
   backups to a file.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on.
@@ -64,6 +66,10 @@ them with the images in `app/src/test/screenshots`. When you change a screen on 
 the new image in `app/build/outputs/roborazzi` (or in the `screenshots` artifact of the CI run) and
 copy `NAME_actual.png` over `NAME.png`. The images come from Linux; another system may draw text
 slightly differently.
+
+**Ways through the app.** `FirstDayTest` and `FirstMonthTest` use the whole app like a person who
+has just installed it, from screen to screen and by what stands on them. They run without a phone,
+where a dialog with a text field never comes to rest, so they go round those.
 
 **Google Drive.** Backups to Drive only work in a build that Google knows: a Google Cloud project
 with the Drive API turned on needs an Android OAuth client with the package name and the SHA-1 of

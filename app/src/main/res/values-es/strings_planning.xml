@@ -4,7 +4,7 @@
     <!-- The day the user's month starts on -->
     <string name="month_start_title">Mi mes empieza el</string>
     <string name="month_start_day">Día %1$d del mes</string>
-    <string name="month_start_message">Elige, por ejemplo, tu día de pago. Los presupuestos, los informes y el inicio cuentan desde ese día. Tus transacciones no cambian.</string>
+    <string name="month_start_message">Elige, por ejemplo, tu día de pago. Los presupuestos, los informes e Inicio cuentan desde ese día. Tus transacciones no cambian.</string>
     <string name="month_start_short_months">En un mes con menos días es el último.</string>
     <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
     <string name="month_start_now">Este mes: %1$s</string>
@@ -22,10 +22,10 @@
     <string name="budget_period_two_weeks">Dos semanas</string>
     <!-- The period that is going on. %1$s is a stretch of days -->
     <string name="budget_period_now">Ahora: %1$s</string>
-    <string name="budget_period_month_hint">El día en que empieza tu mes está en Ajustes.</string>
+    <string name="budget_period_month_hint">Puedes cambiar el día en que empieza tu mes en Ajustes.</string>
     <string name="budget_start_label">Las dos semanas empiezan el</string>
     <string name="budget_carry_title">Pasar lo que sobra</string>
-    <string name="budget_carry_message">Lo que sobra, o lo que gastaste de más, pasa al siguiente período; cuando cambias el presupuesto, esto vuelve a empezar.</string>
+    <string name="budget_carry_message">Lo que sobra al final se suma al período siguiente, y lo que gastas de más se le resta. Si cambias el presupuesto, esto vuelve a empezar.</string>
     <!-- %2$s is an amount of money -->
     <plurals name="budget_days_per_day">
         <item quantity="one">Queda %1$d día, %2$s al día</item>
@@ -45,7 +45,7 @@
     <string name="budget_delete_message">Tus transacciones se conservan.</string>
 
     <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
-    <string name="bills_title">Facturas y recurrentes</string>
+    <string name="bills_title">Facturas y transacciones recurrentes</string>
     <string name="bills_none_message">Agrega una sola vez el alquiler, un salario o una suscripción. La app lo agrega en cada fecha o te pregunta antes.</string>
     <string name="bills_due">Pendientes</string>
     <string name="bills_next">Próximas</string>
