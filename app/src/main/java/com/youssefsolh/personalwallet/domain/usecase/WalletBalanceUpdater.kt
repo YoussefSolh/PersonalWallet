@@ -1,9 +1,12 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import java.math.BigDecimal
 import java.math.RoundingMode
 import javax.inject.Inject
@@ -51,9 +54,18 @@ class WalletBalanceUpdater @Inject constructor(
     /**
      * Fills in everything derived from the wallets and rates of the moment: the transfer's
      * credited amount and the currency record (wallet currency, default currency, rate,
-     * and the amount in the default currency).
+     * and the amount in the default currency). Fails for income and spending in a savings goal:
+     * what is saved would count as earned or spent.
      */
-    suspend fun prepare(transaction: Transaction): Transaction = withCurrencyStamp(withDestinationAmount(transaction))
+    suspend fun prepare(transaction: Transaction): Transaction {
+        val isTransfer = transaction.type == TransactionType.TRANSFER
+        if (!isTransfer && listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
+            throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
+        }
+        return withCurrencyStamp(withDestinationAmount(transaction))
+    }
+
+    private suspend fun isSavingsGoal(walletId: String): Boolean = walletRepository.getWalletById(walletId)?.isGoal == true
 
     /** Records the currency data for [transaction] at the current rates. */
     suspend fun withCurrencyStamp(transaction: Transaction): Transaction {

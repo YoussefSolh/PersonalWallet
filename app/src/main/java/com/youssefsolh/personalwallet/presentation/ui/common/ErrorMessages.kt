@@ -39,6 +39,10 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
     DomainError.WALLET_CURRENCY_DIFFERS -> R.string.error_wallet_currency_differs
     DomainError.TRANSACTION_BELONGS_TO_DEBT -> R.string.error_transaction_belongs_to_debt
+    DomainError.GOAL_NOT_FOUND -> R.string.error_goal_not_found
+    DomainError.GOAL_HOLDS_MONEY -> R.string.error_goal_holds_money
+    DomainError.GOAL_TAKES_ONLY_TRANSFERS -> R.string.error_goal_only_transfers
+    DomainError.MORE_THAN_IN_GOAL -> R.string.error_goal_more_than_in_it
 }
 
 /**

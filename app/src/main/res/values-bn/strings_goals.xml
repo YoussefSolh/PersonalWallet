@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of savings goals -->
+    <string name="goals_title">সঞ্চয়ের লক্ষ্য</string>
+    <string name="goals_show_all">সঞ্চয়ের সব লক্ষ্য</string>
+    <string name="goals_put_aside">জমানো টাকা</string>
+    <string name="goals_empty_title">এখনও সঞ্চয়ের কোনো লক্ষ্য নেই</string>
+    <string name="goals_empty_message">ছুটি, নতুন ফোন বা দুঃসময়ের জন্য টাকা জমান। এই টাকা আপনার মোট ব্যালেন্সে থাকে, তবে রোজকার ওয়ালেট থেকে আলাদা রাখা হয়।</string>
+    <string name="goals_load_failed">আপনার সঞ্চয়ের লক্ষ্য লোড করা যায়নি।</string>
+    <plurals name="goals_show_finished">
+        <item quantity="one">শেষ হওয়া %1$dটি লক্ষ্য দেখুন</item>
+        <item quantity="other">শেষ হওয়া %1$dটি লক্ষ্য দেখুন</item>
+    </plurals>
+    <string name="goals_hide_finished">শেষ হওয়া লক্ষ্য লুকান</string>
+
+    <!-- For a goal among wallets: that it is one, and what is in it -->
+    <string name="goal_wallet_line">সঞ্চয়ের লক্ষ্য · %1$s</string>
+
+    <!-- How far a goal is. The amounts are written out, such as $340.00 of $1,200.00 -->
+    <string name="goal_saved_of">%2$s-এর মধ্যে %1$s</string>
+    <string name="goal_to_go">আরও %1$s দরকার</string>
+
+    <!-- What gets one there in time: an amount and a date -->
+    <string name="goal_month_until">%2$s পর্যন্ত মাসে %1$s</string>
+    <string name="goal_week_until">%2$s পর্যন্ত সপ্তাহে %1$s</string>
+    <string name="goal_rest_by">%2$s-এর মধ্যে আরও %1$s</string>
+    <string name="goal_on_track">পরিকল্পনা মতো চলছে</string>
+    <string name="goal_behind">পরিকল্পনার চেয়ে %1$s কম</string>
+    <string name="goal_overdue">তারিখ পেরিয়ে গেছে: %1$s</string>
+    <string name="goal_reached">লক্ষ্য পূরণ হয়েছে</string>
+    <string name="goal_finished">শেষ হয়েছে</string>
+    <string name="goal_month_left">এই মাসে আরও জমাতে হবে: %1$s</string>
+    <string name="goal_month_done">এই মাসের অংশ জমানো হয়ে গেছে।</string>
+    <string name="goal_week_left">এই সপ্তাহে আরও জমাতে হবে: %1$s</string>
+    <string name="goal_week_done">এই সপ্তাহের অংশ জমানো হয়ে গেছে।</string>
+
+    <!-- One goal -->
+    <string name="goal_put_aside">টাকা জমান</string>
+    <string name="goal_take_out">টাকা তুলুন</string>
+    <string name="goal_reached_title">পুরো টাকা জমা হয়ে গেছে</string>
+    <string name="goal_reached_message">যতদিন ইচ্ছা টাকা এখানেই রাখুন। দরকার হলে লক্ষ্যটি শেষ করে টাকা কোনো ওয়ালেটে সরিয়ে নিন।</string>
+    <string name="goal_regular_goes_on">আপনি না থামানো পর্যন্ত নিয়মিত ট্রান্সফার চলতে থাকবে।</string>
+    <string name="goal_finished_message">এই লক্ষ্যটি শেষ হয়েছে। এর ইতিহাস এখানে দেখতে পারেন।</string>
+    <string name="goal_history">ইতিহাস</string>
+    <string name="goal_history_empty">এখনও কিছু জমানো হয়নি।</string>
+    <string name="goal_start_amount">শুরুতেই ছিল</string>
+    <string name="goal_load_failed">এই লক্ষ্যটি লোড করা যায়নি।</string>
+
+    <!-- A notice on Home, with the name of the goal -->
+    <string name="goal_notice_text">“%1$s”-এর পুরো টাকা জমা হয়েছে।</string>
+    <string name="goal_notice_action">লক্ষ্য দেখুন</string>
+
+    <!-- Moving money into a goal and out of it, once or regularly -->
+    <string name="goal_need_wallet_title">আগে একটি ওয়ালেট যোগ করুন</string>
+    <string name="goal_need_wallet_message">লক্ষ্যের টাকা আপনার কোনো ওয়ালেট থেকে আসে এবং কোনো ওয়ালেটেই ফিরে যায়।</string>
+    <string name="goal_money_failed">টাকা সরানো যায়নি।</string>
+    <string name="goal_regular_title">নিয়মিত ট্রান্সফার</string>
+    <string name="goal_regular_add">নিয়মিত ট্রান্সফার চালু করুন</string>
+    <string name="goal_regular_note">প্রতিটি নির্ধারিত তারিখের টাকা সরানো হবে, যখন আপনি এরপর অ্যাপ খুলবেন।</string>
+
+    <!-- How much has to be moved each time for the goal to be reached on its date -->
+    <string name="goal_regular_needed">প্রতিবার %1$s করে জমালে %2$s-এর মধ্যে লক্ষ্য পূরণ হবে।</string>
+
+    <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
+    <string name="goal_finish">লক্ষ্য শেষ করুন</string>
+    <string name="goal_finish_title">এই লক্ষ্য শেষ করবেন?</string>
+    <string name="goal_finish_message">লক্ষ্যটি বন্ধ হবে, তবে এর ইতিহাস থাকবে।</string>
+    <string name="goal_finish_confirm">শেষ করুন</string>
+    <string name="goal_finish_failed">লক্ষ্যটি শেষ করা যায়নি।</string>
+    <string name="goal_reopen">আবার চালু করুন</string>
+    <string name="goal_reopen_failed">লক্ষ্যটি আবার চালু করা যায়নি।</string>
+    <string name="goal_delete">লক্ষ্য মুছুন</string>
+    <string name="goal_delete_title">এই লক্ষ্য মুছবেন?</string>
+    <string name="goal_delete_message">লক্ষ্যটি মুছে যাবে। এর ট্রান্সফারগুলো আপনার ওয়ালেটের ইতিহাসে থাকবে।</string>
+    <string name="goal_delete_failed">লক্ষ্যটি মোছা যায়নি।</string>
+    <string name="goal_close_money">এতে %1$s আছে। টাকা কোথায় যাবে বেছে নিন।</string>
+    <string name="goal_close_lacking">যতটা জমানো হয়েছে, তার চেয়ে %1$s বেশি তোলা হয়েছে। কোন ওয়ালেট থেকে তা পূরণ হবে বেছে নিন।</string>
+    <string name="goal_close_pauses">নিয়মিত ট্রান্সফার থামানো হবে।</string>
+
+    <!-- The form of a goal -->
+    <string name="goal_add">লক্ষ্য যোগ করুন</string>
+    <string name="goal_edit">লক্ষ্য এডিট করুন</string>
+    <string name="goal_submit">লক্ষ্য তৈরি করুন</string>
+    <string name="goal_name_label">নাম</string>
+    <string name="goal_name_hint">যেমন: ছুটি</string>
+    <string name="goal_symbol_choose">একটি প্রতীক বেছে নিন</string>
+    <string name="goal_symbol_own">অথবা একটি ইমোজি লিখুন</string>
+    <string name="goal_target_label">কত টাকা জমাতে চান</string>
+    <string name="goal_currency_locked">এই লক্ষ্যে ট্রান্সফার আছে, তাই বদলানো যাবে না।</string>
+    <string name="goal_date_label">কবের মধ্যে (ঐচ্ছিক)</string>
+    <string name="goal_date_none">তারিখ নেই</string>
+    <string name="goal_date_remove">তারিখ সরান</string>
+    <string name="goal_start_label">আগে থেকে জমানো (ঐচ্ছিক)</string>
+    <string name="goal_start_hint">শুধু সেই টাকা, যা এখনও আপনার কোনো ওয়ালেটে নেই। ওয়ালেট থেকে টাকা পরে সরাতে পারবেন।</string>
+    <string name="goal_save_failed">লক্ষ্যটি সেভ করা যায়নি।</string>
+
+    <!-- Messages when something can't be done -->
+    <string name="error_goal_name">নাম লিখুন।</string>
+    <string name="error_goal_date">আজকের পরের কোনো দিন বেছে নিন।</string>
+    <string name="error_goal_first_date">আজ বা পরের কোনো দিন বেছে নিন।</string>
+    <string name="error_goal_not_found">এই লক্ষ্যটি আর নেই।</string>
+    <string name="error_goal_holds_money">এই লক্ষ্যে এখনও টাকা আছে। আগে এর জন্য একটি ওয়ালেট বেছে নিন।</string>
+    <string name="error_goal_only_transfers">সঞ্চয়ের লক্ষ্যে টাকা শুধু ট্রান্সফারের মাধ্যমেই আসে ও যায়।</string>
+    <string name="error_goal_more_than_in_it">লক্ষ্যে এত টাকা জমা নেই।</string>
+</resources>
