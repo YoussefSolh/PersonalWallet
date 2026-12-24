@@ -1,8 +1,9 @@
 package com.youssefsolh.personalwallet.presentation.lockedcopy
 
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +21,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -47,20 +48,19 @@ import org.robolectric.annotation.GraphicsMode
 
 /** The fields for a password, with a keyboard in front of them. */
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w360dp-h800dp-xhdpi")
 class LockedCopyScreensTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private lateinit var activity: ComponentActivity
     private val password = "my dog eats blue socks"
-    private val isSecure get() = activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+    private val isSecure get() = rule.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
 
     private var question by mutableStateOf<PasswordQuestion?>(PasswordQuestion(canLockNew = true))
     private val answers = mutableListOf<Pair<String, Boolean>>()
 
     private fun showDialog() = rule.setContent {
-        activity = LocalActivity.current as ComponentActivity
         question?.let { UnlockDialog(it, onAnswer = { typed, lockNew -> answers += String(typed) to lockNew }, onDismiss = { question = null }) }
     }
 
@@ -68,16 +68,19 @@ class LockedCopyScreensTest {
     private val chosen = mutableListOf<Pair<String, String>>()
     private val checked = mutableListOf<String>()
     private var typing = 0
+    private var left = 0
 
     private val actions = BackupLockActions(
         onChoose = { typed, again -> chosen += String(typed) to String(again) },
         onCheck = { checked += String(it) },
+        onChoosing = { state = state.copy(isChoosing = it) },
         onTyping = { typing++ }
     )
 
-    private fun showScreen() = rule.setContent { BackupLockContent(state, actions, onNavigateBack = {}) }
+    private fun showScreen() = rule.setContent { BackupLockContent(state, actions, onNavigateBack = { left++ }) }
 
     private val fields get() = rule.onAllNodes(hasSetTextAction())
+    private val back get() = rule.onNodeWithContentDescription("Back")
 
     /** What is drawn in the field. */
     private val SemanticsNodeInteraction.shown: String
@@ -87,11 +90,10 @@ class LockedCopyScreensTest {
             return layouts.single().layoutInput.text.text
         }
 
-    /** What a screen reader gets as the content of the field. */
-    private val SemanticsNodeInteraction.readOut: String
+    /** What a screen reader gets. */
+    private val SemanticsNodeInteraction.forScreenReader: AccessibilityNodeInfo
         get() = fetchSemanticsNode().let { node ->
-            val view = (node.root as ViewRootForTest).view
-            view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.id)!!.also { assertThat(it.isPassword).isTrue() }.text.toString()
+            (node.root as ViewRootForTest).view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.id)!!
         }
 
     @Test
@@ -147,10 +149,13 @@ class LockedCopyScreensTest {
         fields[0].performTextInput(password)
         fields[1].performTextInput(password)
         assertThat(fields[0].shown).doesNotContain("dog")
-        assertThat(fields[0].readOut).doesNotContain("dog")
+        assertThat(fields[0].forScreenReader.isPassword).isTrue()
+        assertThat(fields[0].forScreenReader.text.toString()).isEqualTo("•".repeat(password.length))
         rule.onNodeWithContentDescription("Show password").performScrollTo().performClick()
         assertThat(fields[0].shown).isEqualTo(password)
         assertThat(fields[1].shown).isEqualTo(password)
+        assertThat(fields[0].forScreenReader.isPassword).isFalse()
+        assertThat(fields[0].forScreenReader.text.toString()).isEqualTo(password)
         rule.onNodeWithContentDescription("Hide password").performClick()
         assertThat(fields[0].shown).doesNotContain("dog")
     }
@@ -163,6 +168,71 @@ class LockedCopyScreensTest {
         rule.runOnIdle { assertThat(typing).isGreaterThan(0) }
         rule.onNodeWithText("Turn on the lock").performScrollTo().performClick()
         assertThat(chosen).containsExactly(password to "something else")
+    }
+
+    @Test
+    fun `a password that is typed and not saved is not thrown away without a word`() {
+        showScreen()
+        back.performClick()
+        assertThat(left).isEqualTo(1)
+
+        fields[0].performTextInput(password)
+        back.performClick()
+        rule.onNodeWithText("Keep editing").performClick()
+        assertThat(left).isEqualTo(1)
+        back.performClick()
+        rule.onNodeWithText("Discard").performClick()
+        assertThat(left).isEqualTo(2)
+    }
+
+    @Test
+    fun `what is being saved goes on when the user leaves, so nothing is asked`() {
+        showScreen()
+        fields[0].performTextInput(password)
+        state = state.copy(isBusy = true)
+        back.performClick()
+        assertThat(left).isEqualTo(1)
+    }
+
+    @Test
+    fun `from another password the way back leads to the one there is`() {
+        state = BackupLockUiState(lock = BackupLockState.ON)
+        showScreen()
+        rule.onNodeWithText("Choose a new password").performScrollTo().performClick()
+        fields[1].performTextInput(password)
+        rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.onNodeWithText("Discard").performClick()
+        rule.onNodeWithText("New backups are locked").assertExists()
+
+        rule.onNodeWithText("Choose a new password").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Show password").performScrollTo().performClick()
+        assertThat(fields[1].shown).isEmpty()
+        rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.onNodeWithText("New backups are locked").assertExists()
+        assertThat(left).isEqualTo(0)
+    }
+
+    @Test
+    fun `turning the phone takes nothing away that was typed, leaving does`() {
+        var isOpen by mutableStateOf(true)
+        fun show() = rule.activityRule.scenario.onActivity { activity ->
+            activity.setContent { if (isOpen) BackupLockContent(state, actions, onNavigateBack = {}) }
+        }
+        show()
+        fields[0].performTextInput(password)
+        fields[1].performTextInput("my dog")
+        rule.activityRule.scenario.recreate()
+        show()
+        rule.onNodeWithContentDescription("Show password").performScrollTo().performClick()
+        assertThat(fields[0].shown).isEqualTo(password)
+        assertThat(fields[1].shown).isEqualTo("my dog")
+
+        isOpen = false
+        rule.waitForIdle()
+        isOpen = true
+        rule.onNodeWithContentDescription("Show password").performScrollTo().performClick()
+        assertThat(fields[0].shown).isEmpty()
+        assertThat(fields[1].shown).isEmpty()
     }
 
     @Test
@@ -224,7 +294,6 @@ class LockedCopyScreensTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w360dp-h800dp-xhdpi")
     fun `while a password is saved or checked something turns`() {
         rule.mainClock.autoAdvance = false
         state = BackupLockUiState(lock = BackupLockState.OFF, isBusy = true)
@@ -237,7 +306,7 @@ class LockedCopyScreensTest {
         }
         for ((name, change) in listOf<Pair<String, () -> Unit>>(
             "backup_password_saving_light" to { },
-            "backup_password_checking_light" to { state = BackupLockUiState(lock = BackupLockState.ON, isBusy = true) },
+            "backup_password_checking_light" to { state = BackupLockUiState(lock = BackupLockState.ON, isBusy = true, isChecking = true) },
             "backup_unlock_checking_light" to { question = PasswordQuestion(isChecking = true, canLockNew = true) }
         )) {
             change()
@@ -255,7 +324,7 @@ class LockedCopyScreensTest {
         rule.runOnIdle { assertThat(isSecure).isFalse() }
 
         // With app lock on the whole app is like that, and stays so
-        rule.runOnUiThread { activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        rule.runOnUiThread { rule.activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         question = PasswordQuestion()
         rule.waitForIdle()
         question = null

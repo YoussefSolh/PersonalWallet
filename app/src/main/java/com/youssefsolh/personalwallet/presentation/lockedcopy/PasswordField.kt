@@ -18,27 +18,31 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.PasswordRules
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
 
 /**
  * A field for a password, with a button that shows what was typed when there is [onShownChange].
  *
- * Remember its [state] with `remember { TextFieldState() }` and never with rememberTextFieldState(): that one gives the
- * text to Android, which writes it down when it closes the app in the background.
- *
- * The phone's password manager may fill the field in, or offer to save a [isNew] password.
+ * Its [state] comes from [rememberPassword]. The phone's password manager may fill the field in, or offer to save a
+ * [isNew] password.
  */
 @Composable
 internal fun PasswordField(
@@ -55,11 +59,17 @@ internal fun PasswordField(
     onDone: (() -> Unit)? = null
 ) {
     val line = error?.asString() ?: hint
+    val length = state.text.length
     OutlinedSecureTextField(
         state = state,
         modifier = modifier
             .fillMaxWidth()
-            .semantics { contentType = if (isNew) ContentType.NewPassword else ContentType.Password },
+            .showsProblem(error)
+            .semantics {
+                contentType = if (isNew) ContentType.NewPassword else ContentType.Password
+                // Other apps that read the screen get what is on it, as from Android's own fields, and not more
+                if (!isShown) editableText = AnnotatedString(DOT.repeat(length))
+            },
         enabled = enabled,
         label = { Text(label) },
         trailingIcon = onShownChange?.let { change -> { ShowButton(isShown, enabled, change) } },
@@ -81,6 +91,8 @@ internal fun PasswordField(
     )
 }
 
+private const val DOT = "\u2022"
+
 @Composable
 private fun ShowButton(isShown: Boolean, enabled: Boolean, onShownChange: (Boolean) -> Unit) {
     IconButton(onClick = { onShownChange(!isShown) }, enabled = enabled) {
@@ -89,6 +101,28 @@ private fun ShowButton(isShown: Boolean, enabled: Boolean, onShownChange: (Boole
             contentDescription = stringResource(if (isShown) R.string.backup_password_hide else R.string.backup_password_show)
         )
     }
+}
+
+/**
+ * What is typed into a [PasswordField]. It is still there after the phone was turned, and gone as soon as the field is.
+ * Never use rememberTextFieldState() instead: that one gives the text to Android, which writes it down when it closes the
+ * app in the background. [name] tells the fields of one screen apart.
+ */
+@Composable
+internal fun rememberPassword(name: String): TextFieldState {
+    val typed = viewModel { TypedPasswords() }
+    val activity = LocalActivity.current
+    val state = remember(typed, name) { typed.fields.getOrPut(name) { TextFieldState() } }
+    DisposableEffect(typed, state) {
+        typed.fields[name] = state
+        onDispose { if (activity?.isChangingConfigurations != true) typed.fields.remove(name, state) }
+    }
+    return state
+}
+
+/** Lives in memory only. */
+internal class TypedPasswords : ViewModel() {
+    val fields = mutableMapOf<String, TextFieldState>()
 }
 
 /** A copy of what was typed, which can be wiped after use, unlike a String. */

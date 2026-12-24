@@ -36,7 +36,7 @@
     <string name="backup_password_wrong">ليست هذه كلمة المرور. تحقق من الأحرف الكبيرة ومن لغة لوحة المفاتيح. وإذا لم تعد تتذكرها فاختر كلمة جديدة، حتى تُفتح نسخك القادمة على الأقل.</string>
     <string name="backup_password_change">اختيار كلمة مرور جديدة</string>
     <string name="backup_password_change_text">ستُفتح النسخ الجديدة بكلمة المرور الجديدة. أما النسخ الموجودة فتبقى بالكلمة القديمة، فلا تتخلّص منها.</string>
-    <string name="backup_password_change_action">استخدام الكلمة الجديدة</string>
+    <string name="backup_password_change_action">استخدام كلمة المرور الجديدة</string>
     <string name="backup_password_turn_off">إيقاف القفل</string>
     <string name="backup_password_turn_off_title">إيقاف قفل النسخ الاحتياطية؟</string>
     <string name="backup_password_turn_off_text">عندها يستطيع كل من تصل إليه نسخة جديدة قراءتها. أما النسخ المقفلة فتبقى بحاجة إلى كلمة المرور.</string>
