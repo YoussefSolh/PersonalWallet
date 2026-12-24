@@ -126,9 +126,9 @@ class RoomDataTest {
 
     @Test
     fun `a transaction that was deleted counts nowhere`() = runBlocking {
-        transactions.insertTransaction(expense("kept", "", 10L))
-        transactions.insertTransaction(expense("gone", "", 20L))
-        transactions.deleteTransaction("gone")
+        val kept = expense("kept", "", 10L)
+        transactions.insertTransaction(kept)
+        transactions.insertTransaction(expense("gone", "", 20L).copy(isDeleted = true))
         assertThat(transactions.getTransactionById("gone")).isNull()
         // For the check of the balances, the goals, the reports and the budgets
         assertThat(transactions.getAllTransactions().first().map { it.id }).containsExactly("kept")
@@ -137,7 +137,7 @@ class RoomDataTest {
 
         // A wallet without any can get another currency
         assertThat(transactions.hasTransactions("w")).isTrue()
-        transactions.deleteTransaction("kept")
+        transactions.updateTransaction(kept.copy(isDeleted = true))
         assertThat(transactions.hasTransactions("w")).isFalse()
     }
 
@@ -463,7 +463,7 @@ class RoomDataTest {
     fun `a new database has the built-in categories and waits for a currency`() = runBlocking {
         val fresh = WalletDatabase.buildDatabase(ApplicationProvider.getApplicationContext(), name = "new")
         try {
-            assertThat(fresh.categoryDao().getAllCategories("anyone").first()).isNotEmpty()
+            assertThat(fresh.categoryDao().getAllCategoriesIncludingDeleted("anyone").first()).isNotEmpty()
             assertThat(fresh.currencyDao().getAllCurrencies().first()).isEmpty()
         } finally {
             fresh.close()
