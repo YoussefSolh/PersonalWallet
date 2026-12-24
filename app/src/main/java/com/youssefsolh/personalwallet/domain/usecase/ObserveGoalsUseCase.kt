@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
+import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.isOpenGoal
@@ -46,15 +47,18 @@ data class GoalsOverview(
 class ObserveGoalsUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val transactionRepository: TransactionRepository,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val getPeriods: GetPeriodsUseCase
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<GoalsOverview> = flow {
         emitAll(
-            combine(walletRepository.getAllWallets(), currencyRepository.getAllCurrencies()) { wallets, currencies ->
-                wallets.filter { it.isGoal } to currencies
-            }.flatMapLatest { (goals, currencies) ->
-                histories(goals).map { overview(goals, it, currencies, now()) }
+            combine(
+                walletRepository.getAllWallets(), currencyRepository.getAllCurrencies(), getPeriods.observe()
+            ) { wallets, currencies, periods ->
+                Triple(wallets.filter { it.isGoal }, currencies, periods)
+            }.flatMapLatest { (goals, currencies, periods) ->
+                histories(goals).map { overview(goals, it, currencies, periods, now()) }
             }
         )
     }
@@ -71,13 +75,14 @@ class ObserveGoalsUseCase @Inject constructor(
         goals: List<Wallet>,
         histories: Map<String, List<Transaction>>,
         currencies: List<Currency>,
+        periods: Periods,
         now: Long
     ): GoalsOverview {
         val (open, finished) = goals.partition { it.isOpenGoal }
         val default = currencies.firstOrNull { it.isDefault }
         val total = TotalBalance.of(open, currencies, default)
         return GoalsOverview(
-            open = open.map { progress(it, histories[it.id].orEmpty(), now) }
+            open = open.map { progress(it, histories[it.id].orEmpty(), periods, now) }
                 .sortedWith(compareBy({ it.isReached }, { it.wallet.goalDate ?: Long.MAX_VALUE }, { it.wallet.createdAt })),
             finished = finished.sortedByDescending { it.updatedAt }.map { SavingsGoal(it) },
             putAside = total.amount,
@@ -86,9 +91,9 @@ class ObserveGoalsUseCase @Inject constructor(
         )
     }
 
-    private fun progress(goal: Wallet, history: List<Transaction>, now: Long): SavingsGoal {
+    private fun progress(goal: Wallet, history: List<Transaction>, periods: Periods, now: Long): SavingsGoal {
         val date = goal.goalDate
-        return SavingsGoal(goal, GoalPlanner.plan(goal, history, now)).let {
+        return SavingsGoal(goal, GoalPlanner.plan(goal, history, now, periods)).let {
             it.copy(isOverdue = date != null && date < now && it.missing.signum() > 0)
         }
     }

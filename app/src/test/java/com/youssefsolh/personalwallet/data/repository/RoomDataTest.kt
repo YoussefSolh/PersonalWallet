@@ -31,11 +31,13 @@ import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -224,7 +226,7 @@ class RoomDataTest {
         val goals = SavingsGoalUseCase(
             wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, runner), updater, runner
         )
-        val observe = ObserveGoalsUseCase(wallets, transactions, currencies)
+        val observe = ObserveGoalsUseCase(wallets, transactions, currencies, GetPeriodsUseCase(FakePeriodSettings()))
         val check = CheckBalancesUseCase(wallets, transactions, runner)
         wallets.deleteWallet("w")
         CreateWalletUseCase(wallets)("Cash", BigDecimal("500.00"), "USD")
