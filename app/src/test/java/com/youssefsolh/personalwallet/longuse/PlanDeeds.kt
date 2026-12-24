@@ -24,7 +24,26 @@ suspend fun Person.newRule(asksFirst: Boolean = oneIn(3)) {
     if (books.mine("recurring_transactions").size >= MOST_RULES) return
     val rule = anyRule(books, newId())?.copy(asksFirst = asksFirst) ?: return
     note("${rule.type} ${rule.amount} ${rule.frequency} from ${Instant.ofEpochMilli(rule.startDate)}" + if (rule.asksFirst) ", asks first" else "")
-    expect(refusalOf(rule, books)) { app.saveRule.create(rule, clock.now) }
+    // Some run a number of times, as instalments do
+    val times = if (rule.endDate == null && oneIn(3)) random.nextInt(1, 15) else null
+    if (times != null) note(", $times times")
+    expect(refusalOf(rule, books)) { app.saveRule.create(rule, clock.now, times) } ?: return
+    val saved = books().mine("recurring_transactions").single { it["id"] == rule.id }
+    if (times != null) assertWithMessage("Dates in all").that(datesFrom(0, saved)).isEqualTo(times)
+}
+
+/** How many dates a rule has from number [index] to its end, whether it is paused or not. */
+private fun datesFrom(index: Long, rule: Books.Row): Int {
+    val last = dayOf(rule.time("endDate"))
+    return generateSequence(index) { it + 1 }.takeWhile { dayOf(rule, it) <= last }.count()
+}
+
+/** The number stays the number. What has been dealt with was a part of it, and the dates of a pause were not. */
+private suspend fun Person.requireTimes(ruleId: String, times: Int?, done: Int) {
+    val rule = books().mine("recurring_transactions").single { it["id"] == ruleId }
+    // A bill starts with the last date that has come
+    if (times == null || rule.isSet("asksFirst")) return
+    assertWithMessage("Still to come of $times times").that(datesFrom(rule.time("nextIndex"), rule)).isEqualTo((times - done).coerceAtLeast(0))
 }
 
 private fun refusalOf(rule: RecurringTransaction, books: Books): DomainError? {
@@ -62,7 +81,11 @@ suspend fun Person.changeRule() {
     val row = pickOrMake({ books().mine("recurring_transactions") }) { newRule() } ?: return
     val books = books()
     val stored = app.recurring.getById(row.text("id"))!!
+    // The form shows either a number or a last day, and saves what it shows
+    val times = stored.times.takeIf { stored.runsNumberOfTimes }
+    val shown = if (times == null) stored else stored.copy(endDate = null)
     note("${stored.type} ${stored.amount} ${stored.frequency}, ")
+    if (times != null) note("${stored.nextIndex} of $times, ")
     when (random.nextInt(5)) {
         0 -> {
             note("delete")
@@ -75,27 +98,35 @@ suspend fun Person.changeRule() {
             clock.pass(random.nextInt(0, 4) * DAY)
             everyDay()
             val seen = app.recurring.getById(stored.id)!!
-            val changed = stored.copy(frequency = RecurrenceFrequency.entries.pick()!!, startDate = stored.nextDate)
+            val changed = shown.copy(frequency = RecurrenceFrequency.entries.pick()!!, startDate = stored.nextDate)
             note(", now ${changed.frequency}")
             val keeps = changed.frequency == stored.frequency
-            expect(refusalOf(changed, books())) { app.saveRule.update(changed, keepSchedule = keeps, now = clock.now, isDateKept = true) } ?: return
+            expect(refusalOf(changed, books())) {
+                app.saveRule.update(changed, keepSchedule = keeps, now = clock.now, times = times, isDateKept = true)
+            } ?: return
+            requireTimes(stored.id, times, done = seen.nextIndex)
             val next = app.recurring.getById(stored.id)!!.nextDate
             if (seen.nextIndex > 0) assertWithMessage("The next date, after the last one").that(next).isGreaterThan(seen.dateOf(seen.nextIndex - 1))
             assertWithMessage("The next date").that(next).isAtLeast(stored.nextDate)
         }
         1 -> {
             val changed = anyRule(books, stored.id) ?: return
-            note("now ${changed.type} ${changed.amount} ${changed.frequency}")
-            expect(refusalOf(changed, books)) { app.saveRule.update(changed, keepSchedule = false, now = clock.now) }
+            // Not fewer than there were already
+            val newTimes = if (changed.endDate == null && oneIn(3)) stored.nextIndex + random.nextInt(1, 15) else null
+            note("now ${changed.type} ${changed.amount} ${changed.frequency}, $newTimes times")
+            expect(refusalOf(changed, books)) { app.saveRule.update(changed, keepSchedule = false, now = clock.now, times = newTimes) } ?: return
+            requireTimes(stored.id, newTimes, done = stored.nextIndex)
         }
         else -> {
             if (listOfNotNull(stored.fromWalletId, stored.toWalletId).any { books.wallet(it) == null }) return
-            val changed = stored.copy(isPaused = oneIn(2), amount = stored.amount + BigDecimal.ONE, startDate = stored.nextDate)
+            val changed = shown.copy(isPaused = oneIn(2), amount = stored.amount + BigDecimal.ONE, startDate = stored.nextDate)
             note(if (changed.isPaused) "pause" else "go on")
-            expect(refusalOf(changed, books)) { app.saveRule.update(changed, keepSchedule = true, now = clock.now) } ?: return
+            expect(refusalOf(changed, books)) { app.saveRule.update(changed, keepSchedule = true, now = clock.now, times = times) } ?: return
             val now = app.recurring.getById(stored.id)!!
-            assertThat(now.startDate).isEqualTo(stored.startDate)
-            assertThat(now.nextIndex).isAtLeast(stored.nextIndex)
+            requireTimes(stored.id, times, done = stored.nextIndex)
+            // The dates of a pause are made up for at the end, so then it is counted from another day
+            if (times == null) assertThat(now.startDate).isEqualTo(stored.startDate)
+            assertThat(now.nextDate).isAtLeast(stored.nextDate)
         }
     }
 }

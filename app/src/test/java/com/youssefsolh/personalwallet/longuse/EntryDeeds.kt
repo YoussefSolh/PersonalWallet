@@ -47,8 +47,8 @@ private suspend fun Person.requireRecordOf(entryId: String, before: Books, coin:
     assertWithMessage("Rate of its day").that(stored.number("exchange_rate")).isEquivalentAccordingToCompareTo(rate)
 }
 
-suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?) {
-    val saved = SavedEntry(app.transactions.getTransactionById(entryId)!!, previous)
+suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?, previousFee: Transaction? = null) {
+    val saved = SavedEntry(app.transactions.getTransactionById(entryId)!!, previous, previousFee)
     fun refusal(books: Books): DomainError? {
         val row = books.entries.firstOrNull { it["id"] == entryId }
         return when {
@@ -82,24 +82,43 @@ suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
     // What arrived may be typed, too: a bank has rates of its own
     val typed = if (coin != toCoin && oneIn(2)) anyAmount(books.decimals(toCoin)) else null
     val arrives = typed ?: books.worth(amount, coin, toCoin)
+    // A savings goal pays no fee
+    val fee = if (from["kind"] == "NORMAL" && oneIn(3)) anyAmount(books.decimals(coin)) else null
     note("$amount $coin from ${from["name"]} to ${to["name"]}, ${typed?.toString() ?: "at the rate"} $toCoin")
+    if (fee != null) note(", and a fee of $fee")
     val entry = Transaction(
         id = newId(), amount = amount, type = TransactionType.TRANSFER, description = anyText(), categoryId = SystemCategories.TRANSFER,
         fromWalletId = from.text("id"), toWalletId = to.text("id"), isDebt = isDebt, timestamp = anyMoment(),
         createdAt = clock.now, updatedAt = clock.now, destinationAmount = typed
     )
-    val changes = mapOf(from.text("id") to amount.negate(), to.text("id") to (arrives ?: BigDecimal.ZERO))
-    val refusal = if (arrives == null) DomainError.NO_RATE_FOR_TRANSFER else books.refusesAmount(amount, coin, changes)
-    expect(refusal, changes) { app.addTransaction(entry) } ?: return
+    val changes = mapOf(from.text("id") to amount.negate() - (fee ?: BigDecimal.ZERO), to.text("id") to (arrives ?: BigDecimal.ZERO))
+    val refusal = when {
+        arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
+        else -> books.refusesAmount(amount, coin, changes) ?: fee?.let { books.refusesAmount(it, coin, changes) }
+    }
+    expect(refusal, changes) { app.addTransaction(entry, fee) } ?: return
     requireRecordOf(entry.id, books, coin)
+    requireFeeOf(entry.id, fee)
     offerUndo(entry.id, books, previous = null)
 }
 
+/** [amount] is what the transfer has cost, null when nothing. */
+private suspend fun Person.requireFeeOf(entryId: String, amount: BigDecimal?) {
+    val after = books()
+    val fee = after.feeOf(after.entry(entryId))
+    assertWithMessage("Fee").that(fee?.number("amount")?.stripTrailingZeros()).isEqualTo(amount?.stripTrailingZeros())
+}
+
 suspend fun Person.changeEntry() {
-    suspend fun choices() = books().entries.filterNot { it.text("categoryId") in SystemCategories.personDebtIds }
+    // What a transfer has cost is changed with the transfer
+    suspend fun choices() = books().let { books ->
+        books.entries.filterNot { it.text("categoryId") in SystemCategories.personDebtIds || books.isFee(it) }
+    }
     val row = pickOrMake(::choices) { write(TransactionType.EXPENSE) } ?: return
     val books = books()
     val stored = app.transactions.getTransactionById(row.text("id"))!!
+    val feeRow = books.feeOf(row)
+    val storedFee = feeRow?.let { app.transactions.getTransactionById(it.text("id"))!! }
     val coin = books.coinOf(row)
     val isIncome = stored.type == TransactionType.INCOME
     val isTransfer = stored.type == TransactionType.TRANSFER
@@ -132,13 +151,28 @@ suspend fun Person.changeEntry() {
 
     val sameWallets = entered.type == stored.type && entered.fromWalletId == stored.fromWalletId && entered.toWalletId == stored.toWalletId
     val sameAmount = entered.amount.compareTo(stored.amount) == 0
-    // A few pounds can have been worth no cent. Then they tell nothing about the rate
-    val keepsRate = sameWallets && (sameAmount || stored.amount.signum() > 0)
     val isSettlement = books.entries.any { it["relatedTransactionId"] == stored.id && it.isSet("isDebt") }
     val newCoin = books.wallet(if (entered.type == TransactionType.INCOME) entered.toWalletId else entered.fromWalletId)?.text("currency") ?: coin
     val arrivesIn = books.wallet(entered.toWalletId)?.text("currency") ?: newCoin
+    val staysTransfer = entered.type == TransactionType.TRANSFER
+    // The form also says what has really arrived, and what it has cost. Mostly nobody touches that
+    val typed = if (staysTransfer && newCoin != arrivesIn && oneIn(3)) anyAmount(books.decimals(arrivesIn)) else null
+    val payer = books.wallet(entered.fromWalletId)?.takeIf { staysTransfer && it["kind"] == "NORMAL" }
+    val cost = when {
+        payer == null -> BigDecimal.ZERO
+        oneIn(3) -> if (oneIn(2)) BigDecimal.ZERO else anyAmount(books.decimals(newCoin))
+        // With a wallet in another currency it is the same number, as far as that has such small coins
+        storedFee != null && !sameWallets -> storedFee.amount.setScale(books.decimals(newCoin), RoundingMode.UP)
+        else -> storedFee?.amount ?: BigDecimal.ZERO
+    }
+    if (typed != null) note(", and $typed $arrivesIn arrived")
+    if (storedFee != null || cost.signum() > 0) note(", fee ${storedFee?.amount} -> $cost")
+    val sameLegs = sameWallets && sameAmount && (typed == null || typed.compareTo(stored.destinationAmount) == 0)
+    // A few pounds can have been worth no cent. Then they tell nothing about the rate
+    val keepsRate = sameWallets && (sameLegs || stored.amount.signum() > 0)
     val arrives = when {
-        entered.type != TransactionType.TRANSFER -> entered.amount
+        !staysTransfer -> entered.amount
+        typed != null -> typed
         sameWallets && sameAmount -> stored.destinationAmount ?: stored.amount
         keepsRate -> stored.destinationAmount?.let { arrived ->
             atTheRateOf(stored, arrived, entered.amount, books, books.wallet(stored.toWalletId)?.text("currency"))
@@ -147,7 +181,8 @@ suspend fun Person.changeEntry() {
     }
     val changes = books.wallets.associate { wallet ->
         val id = wallet.text("id")
-        var change = books.effect(row, id).negate()
+        var change = books.effect(row, id).negate() - (feeRow?.let { books.effect(it, id) } ?: BigDecimal.ZERO)
+        if (payer === wallet) change -= cost
         if (entered.type != TransactionType.INCOME && entered.fromWalletId == id) change -= entered.amount
         if (entered.type != TransactionType.EXPENSE && entered.toWalletId == id) change += arrives ?: BigDecimal.ZERO
         id to change
@@ -159,18 +194,24 @@ suspend fun Person.changeEntry() {
         else -> atTheRateOf(stored, stored.amountInDefaultCurrency, entered.amount, books, stored.defaultCurrency)
     }
     val refusal = when {
-        !(sameWallets && sameAmount) && stored.isDebt && stored.debtSettled -> DomainError.DEBT_SETTLED_CANNOT_EDIT
-        !(sameWallets && sameAmount) && isSettlement -> DomainError.SETTLEMENT_CANNOT_EDIT
+        !sameLegs && stored.isDebt && stored.debtSettled -> DomainError.DEBT_SETTLED_CANNOT_EDIT
+        !sameLegs && isSettlement -> DomainError.SETTLEMENT_CANNOT_EDIT
         arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
-        sameWallets && sameAmount -> null
+        sameLegs && cost.signum() == 0 -> null
         isTooLarge(arrives) -> DomainError.AMOUNT_TOO_LARGE
-        else -> books.refusesAmount(entered.amount, newCoin, changes, worth)
+        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes)
     }
-    expect(refusal, changes) { app.updateTransaction(stored, entered) } ?: return
-    val noted = books().entry(stored.id).number("amount_in_default_currency")
-    assertWithMessage("Worth on its day").that(noted).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
+    // Zero takes a fee away, and is only said about a transfer that has one
+    val fee = cost.takeIf { it.signum() > 0 || storedFee != null }
+    expect(refusal, changes) { app.updateTransaction(stored, entered, fee, typed) } ?: return
+    val after = books().entry(stored.id)
+    assertWithMessage("Worth on its day").that(after.number("amount_in_default_currency")).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
     if (!keepsRate) requireRecordOf(stored.id, books, newCoin)
-    offerUndo(stored.id, books, previous = stored)
+    requireFeeOf(stored.id, cost.takeIf { it.signum() > 0 })
+    // What was found at the bank was this amount, in this wallet and on this day
+    val isStillFound = stored.isChecked && sameLegs && dayOf(stored.timestamp) == dayOf(entered.timestamp)
+    assertWithMessage("Still found at the bank").that(after.isSet("isChecked")).isEqualTo(isStillFound)
+    offerUndo(stored.id, books, previous = stored, previousFee = storedFee)
 }
 
 private fun Books.name(walletId: String?): String? = walletId?.let { wallet(it)?.text("name") ?: "a deleted wallet" }
@@ -201,13 +242,16 @@ suspend fun Person.deleteEntry() {
         row.text("categoryId") in SystemCategories.personDebtIds -> DomainError.TRANSACTION_BELONGS_TO_DEBT
         else -> null
     }
-    val changes = books.wallets.associate { it.text("id") to books.effect(row, it.text("id")).negate() }
+    // What a transfer has cost goes with it
+    val changes = books.withoutEntry(listOf(row["id"], books.feeOf(row)?.get("id")))
     val deleted = expect(refusal, changes) { app.deleteTransaction(entry) } ?: return
     // A second tap finds nothing to delete
     assertThat(expect { app.deleteTransaction(entry) }).isNull()
     val hadPlace = entry.hasPlaceIn(books)
     val debtId = books.entries.firstOrNull { it.isSet("isDebt") && it["relatedTransactionId"] == entry.id }?.text("id")
     fun refusal(books: Books): DomainError? {
+        // It may be back already, from the page with what was deleted
+        if (books.entries.any { it["id"] == entry.id }) return null
         val isKept = books.mine("transactions").any { it["id"] == entry.id }
         val debt = books.entries.firstOrNull { it["id"] == debtId }
         val hasPlace = !hadPlace || entry.hasPlaceIn(books)

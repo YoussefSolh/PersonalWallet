@@ -153,6 +153,29 @@ class TransferFeeTest {
     }
 
     @Test
+    fun `it comes back to its transfer, unless that has another wallet or another fee by now`() = runBlocking {
+        move()
+        suspend fun deleteFee() = room.delete(fee()!!).getOrThrow()!!
+        room.undoDelete(deleteFee()).getOrThrow()
+        assertThat(fee()!!.amount).isEqualTo(BigDecimal("2.50"))
+
+        val withAnother = deleteFee()
+        change(fee = "1.00")
+        room.undoDelete(withAnother).getOrThrow()
+        assertThat(fee()!!.amount).isEqualTo(BigDecimal("1.00"))
+        // Both were paid, so both count
+        assertThat(room.stored(withAnother.transaction.id).relatedTransactionId).isNull()
+        room.assertBalances("bank" to "896.50", "cash" to "200.00")
+
+        val fromTheBank = deleteFee()
+        room.addWallet("spare", "500.00")
+        change { it.copy(fromWalletId = "spare") }
+        room.undoDelete(fromTheBank).getOrThrow()
+        assertThat(fee()).isNull()
+        room.assertBalances("bank" to "996.50", "spare" to "400.00", "cash" to "200.00")
+    }
+
+    @Test
     fun `undoing what was just saved undoes the fee too`() = runBlocking {
         move()
         room.undoSaved(SavedEntry(room.stored("moved"))).getOrThrow()

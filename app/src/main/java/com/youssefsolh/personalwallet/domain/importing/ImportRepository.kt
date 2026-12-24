@@ -14,9 +14,6 @@ interface ImportRepository {
     /** What is left of an import. */
     suspend fun getEntriesOf(importId: String): List<SavedEntry>
 
-    /** What the user has deleted of it. After a month nobody knows that any more. */
-    suspend fun getDeletedEntriesOf(importId: String): List<SavedEntry>
-
     /** What has become of the transactions of an import, or null when there is no trace of it. */
     suspend fun getStateOf(importId: String): ImportState?
 
@@ -55,8 +52,12 @@ data class LastImport(
     /** The app the file came from, where that was known. */
     val app: SourceApp? = null,
     val newWalletIds: List<String> = emptyList(),
-    /** Wallets the user had before and whose balance the import did not change. */
-    val keptWalletIds: List<String> = emptyList(),
+    /**
+     * Wallets the user had before and whose balance the import did not change. Their starting balance took
+     * the difference instead, by so much, as plain text. It is noted down, because nobody can work it out any
+     * more once a transaction of the import was changed, or deleted for good.
+     */
+    val startChanges: Map<String, String> = emptyMap(),
     val newCategoryIds: List<String> = emptyList(),
     val newCurrencyCodes: List<String> = emptyList()
 )

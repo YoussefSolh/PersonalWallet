@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -22,7 +23,8 @@ class UndoDeleteTransactionUseCase @Inject constructor(
             val kept = transactionRepository.getDeletedTransactionById(deletion.transaction.id)
                 ?: throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "It was cleared away, or set aside by a restore")
             // The wallets it belongs to by now
-            val transaction = deletion.transaction.copy(fromWalletId = kept.fromWalletId, toWalletId = kept.toWalletId)
+            val deleted = deletion.transaction.copy(fromWalletId = kept.fromWalletId, toWalletId = kept.toWalletId)
+            val transaction = if (deleted.isTransferFee) fees.returning(deleted) else deleted
             // A wallet takes its own transactions with it. This one would have been among them
             if (deletion.hadWallet && !balanceUpdater.canReturn(transaction)) {
                 throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "The wallet was deleted, or has another currency by now")

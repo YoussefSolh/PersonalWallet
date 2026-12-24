@@ -31,9 +31,6 @@ class ImportRepositoryImpl @Inject constructor(
 
     override suspend fun getEntriesOf(importId: String): List<SavedEntry> = dao.getEntriesOf(userId(), importId).map { it.toDomain() }
 
-    override suspend fun getDeletedEntriesOf(importId: String): List<SavedEntry> =
-        dao.getDeletedEntriesOf(userId(), importId).map { it.toDomain() }
-
     override suspend fun getStateOf(importId: String): ImportState? =
         dao.countEntriesOf(userId(), importId).takeIf { it.written > 0 }?.let { ImportState(count = it.existing, changed = it.changed) }
 
