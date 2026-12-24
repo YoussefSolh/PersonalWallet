@@ -142,13 +142,16 @@ class RoomDataTest {
     }
 
     @Test
-    fun `a currency stays while a budget or a debt is in it`() = runBlocking {
+    fun `a currency stays while a wallet, a budget or a debt is in it`() = runBlocking {
         budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "EUR"))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
         budgets.deleteBudget("b")
         debts.insertDebt(PersonDebt("d", "Sam", DebtDirection.LENT, BigDecimal("5"), "EUR", date = 1L))
         assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
         debts.deleteDebt("d")
+        wallets.insertWallet(Wallet(id = "trip", name = "Trip", balance = BigDecimal("3.00"), currency = "EUR"))
+        assertThat(currencies.deleteCurrency("EUR").isFailure).isTrue()
+        wallets.deleteWallet("trip")
         assertThat(currencies.deleteCurrency("EUR").isSuccess).isTrue()
         assertThat(currencies.deleteCurrency("USD").isFailure).isTrue()
     }
