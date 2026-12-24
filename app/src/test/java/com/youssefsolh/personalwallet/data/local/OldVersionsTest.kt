@@ -278,6 +278,31 @@ class OldVersionsTest {
         }
     }
 
+    /** Only the last versions before this one kept what a restore replaced. */
+    @Test
+    fun `a restore from just before the update can still be undone`() = runBlocking {
+        val old = OldDatabase(10).apply {
+            make {
+                builtIn()
+                currency("USD", "1.0", isDefault = true)
+                wallet("before", "93.0", owner = "replaced_by_restore:$ME")
+                entry("lunch", "EXPENSE", "7.0", "before", null, owner = "replaced_by_restore:$ME", category = "expense_food")
+                wallet("restored", "1.0")
+            }
+        }
+        update(old).use { app ->
+            app.preferences.setRestoreTime(ME, System.currentTimeMillis())
+            assertThat(app.wallets.getAllWallets().first().map { it.id }).containsExactly("restored")
+
+            app.backups.undoRestore().getOrThrow()
+
+            val wallet = app.wallets.getAllWallets().first().single()
+            assertThat(listOf(wallet.id, wallet.openingBalance.plain(), wallet.balance.plain())).containsExactly("before", "100", "93").inOrder()
+            assertThat(app.transactions.getAllTransactions().first().map { it.id }).containsExactly("lunch")
+            Books.of(app).requireSound()
+        }
+    }
+
     /** What the formats before this one had no place for. The first one is a file of its own in BackupFormatTest. */
     @Test
     fun `a file of an earlier format brings all that it knew`() = runBlocking {

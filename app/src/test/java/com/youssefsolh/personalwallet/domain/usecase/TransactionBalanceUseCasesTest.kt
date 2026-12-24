@@ -451,6 +451,19 @@ class TransactionBalanceUseCasesTest {
     }
 
     @Test
+    fun `another description keeps what arrived for less than a cent`() = runTest {
+        store.addCurrency("LBP", "89500")
+        store.addWallet("lbp", "0", "LBP")
+        add(tx("t", TransactionType.TRANSFER, "0", from = "usd", to = "lbp").copy(destinationAmount = BigDecimal("400"))).getOrThrow()
+        val stored = store.transactions.getValue("t")
+
+        update(stored, stored.copy(description = "Coins")).getOrThrow()
+
+        assertBalance("400", "lbp")
+        assertEquals(BigDecimal("400"), store.transactions.getValue("t").destinationAmount)
+    }
+
+    @Test
     fun `changing the amount of a settlement is refused`() = runTest {
         val (_, settlement) = settledDebt()
 
