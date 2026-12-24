@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -16,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -23,6 +25,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -37,8 +40,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
 
@@ -127,6 +133,23 @@ fun ErrorState(
     }
 }
 
+/**
+ * A name where there is no room to grow, such as that of a tab: one line, which gets smaller instead
+ * of breaking in the middle of a word. It follows the phone's text size, but only up to a third more.
+ */
+@Composable
+fun FixedPlaceLabel(text: String) {
+    val density = LocalDensity.current
+    val size = LocalTextStyle.current.fontSize
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        Text(
+            text = text,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = size * 0.6f, maxFontSize = size, stepSize = 0.5.sp)
+        )
+    }
+}
+
 /** The back arrow for a top bar. */
 @Composable
 fun BackButton(onClick: () -> Unit) {
@@ -190,7 +213,8 @@ fun CategoryAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp
 ) {
-    // Sized in dp so a large font setting does not push the emoji out of its box
+    // Sized in dp so a large font setting does not push the emoji out of its box. The height of the
+    // line goes with it, or the emoji would sink to the bottom
     val emojiSize = with(LocalDensity.current) { (size * 0.5f).toSp() }
     Surface(
         modifier = modifier.size(size),
@@ -201,6 +225,7 @@ fun CategoryAvatar(
             Text(
                 text = icon,
                 fontSize = emojiSize,
+                lineHeight = 1.2.em,
                 modifier = Modifier.clearAndSetSemantics { }
             )
         }

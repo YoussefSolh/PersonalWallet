@@ -12,16 +12,9 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
  */
 internal class TransactionQuery(private val userId: String, private val filter: TransactionFilter) {
 
-    /**
-     * The database ignores upper and lower case only for the letters A to Z. For text with others
-     * ("кофе", "épicerie") the query leaves the text out, and whoever runs it has to look through
-     * the result with [TransactionFilter.matchesText].
-     */
-    val findsText: Boolean = filter.text.all { it.code < 128 }
-
     /** Whole transactions, the newest first. */
     fun rows(limit: Int?): SupportSQLiteQuery =
-        build("*", end = " ORDER BY timestamp DESC, createdAt DESC, id" + if (limit != null && findsText) " LIMIT $limit" else "")
+        build("*", end = " ORDER BY timestamp DESC, createdAt DESC, id" + if (limit != null) " LIMIT $limit" else "")
 
     /** Only the columns of [TransactionAmountRow]. */
     fun amounts(): SupportSQLiteQuery = build(AMOUNT_COLUMNS, end = "")
@@ -42,10 +35,10 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         }
         filter.start?.let { add("timestamp >= ?", it) }
         filter.end?.let { add("timestamp <= ?", it) }
-        if (filter.text.isNotEmpty() && findsText) {
+        if (filter.text.isNotEmpty()) {
             val names = filter.textCategoryIds
             val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)
-            add("(description LIKE ? ESCAPE '\\'$orCategory)", likePattern(filter.text), *names.toTypedArray())
+            add("(description GLOB ?$orCategory)", patternFor(filter.text), *names.toTypedArray())
         }
         return SimpleSQLiteQuery(
             "SELECT $columns FROM transactions WHERE ${conditions.joinToString(" AND ")}$end",
@@ -55,16 +48,23 @@ internal class TransactionQuery(private val userId: String, private val filter: 
 
     private fun isOneOf(ids: Set<String>): String = "categoryId IN (${ids.joinToString(",") { "?" }})"
 
-    /** % and _ stand for other characters in a LIKE pattern; here they are meant as they are. */
-    private fun likePattern(text: String): String = "%" + text.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
+    /**
+     * Upper and lower case are the same to someone who searches. LIKE knows that only of the letters
+     * A to Z, so each letter is written with its other form: "*[cC][aA][fF][éÉ]*". In brackets, the
+     * signs that stand for something else in a pattern are meant as they are, too.
+     */
+    private fun patternFor(text: String): String = text.toList().joinToString("", prefix = "*", postfix = "*") { char ->
+        val forms = setOf(char, char.lowercaseChar(), char.uppercaseChar())
+        if (forms.size > 1 || char in "*?[") forms.joinToString("", prefix = "[", postfix = "]") else char.toString()
+    }
 
     private companion object {
         const val AMOUNT_COLUMNS =
-            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, description, categoryId"
+            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount"
     }
 }
 
-/** What is read of a transaction for a sum, and to look for text in it. */
+/** What is read of a transaction for a sum. */
 data class TransactionAmountRow(
     val type: String,
     val amount: String,
@@ -73,7 +73,5 @@ data class TransactionAmountRow(
     @ColumnInfo(name = "original_currency")
     val originalCurrency: String,
     @ColumnInfo(name = "destination_amount")
-    val destinationAmount: String?,
-    val description: String,
-    val categoryId: String
+    val destinationAmount: String?
 )

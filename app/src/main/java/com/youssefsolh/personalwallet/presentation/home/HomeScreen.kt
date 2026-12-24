@@ -292,6 +292,8 @@ private fun TotalCard(state: HomeUiState, onOpen: (route: Any) -> Unit) {
 @Composable
 private fun TotalCardLink(text: String, onClick: () -> Unit) = TextButton(
     onClick = onClick,
+    // Round ends would cut into the first letters of large text, which has no room beside it
+    shape = MaterialTheme.shapes.small,
     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
     contentPadding = PaddingValues(vertical = 8.dp)
 ) {

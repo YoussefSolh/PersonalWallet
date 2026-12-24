@@ -89,7 +89,7 @@ class HomeContentTest {
         tap(hasText("All transactions"))
         tap(hasContentDescription("Travel fund", substring = true))
         tap(hasText("Add wallet"))
-        rule.onNodeWithText("Add").performClick()
+        rule.onNodeWithContentDescription("Add").performClick()
 
         assertThat(opened).containsExactly(
             GoalsRoute,
@@ -129,7 +129,11 @@ class HomeContentTest {
         val deleted = mutableListOf<Transaction>()
         show(
             HomeSamples.home,
-            TransactionActions(onEdit = { wallet, id -> edited += wallet to id }, onRepeat = { repeated += it }, onDelete = { deleted += it })
+            TransactionActions(
+                onEdit = { wallet, id -> edited += wallet to id },
+                onRepeat = { repeated += it },
+                onDelete = { deleted += it }
+            )
         )
 
         for (button in listOf("Edit", "Repeat", "Delete")) {

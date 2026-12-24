@@ -29,6 +29,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 import java.math.BigDecimal
@@ -142,7 +143,11 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
 @Composable
 fun transferRoute(row: ListedTransaction): String {
     val deleted = stringResource(R.string.wallet_deleted_name)
-    return stringResource(R.string.transfer_route, row.fromWalletName ?: deleted, row.toWalletName ?: deleted)
+    return stringResource(
+        R.string.transfer_route,
+        ownDirection(row.fromWalletName ?: deleted),
+        ownDirection(row.toWalletName ?: deleted)
+    )
 }
 
 /** With "+" or "-" when money came in or went out, without a sign when it only moved. */

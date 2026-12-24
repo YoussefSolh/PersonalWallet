@@ -1,13 +1,18 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import android.database.MatrixCursor
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.testutil.fakeSqlCipher
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,10 +29,7 @@ class RoomDataMaintenanceTest {
     private val file: File = context.getDatabasePath("damaged.db")
 
     private fun <T> withDatabase(block: suspend (WalletDatabase) -> T): T {
-        val database = Room.databaseBuilder(context, WalletDatabase::class.java, file.name)
-            .allowMainThreadQueries()
-            .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-            .build()
+        val database = WalletDatabase.buildDatabase(context, fakeSqlCipher(ByteArray(32)), file.name)
         return try {
             runBlocking { block(database) }
         } finally {
@@ -54,6 +56,21 @@ class RoomDataMaintenanceTest {
 
         assertThat(isSound).isFalse()
         assertThat(file.readBytes().contentEquals(damaged)).isTrue()
+    }
+
+    @Test
+    fun `a page that can't be decrypted is known before anything tries to read it`() = runBlocking {
+        val sqlite: SupportSQLiteDatabase = mockk()
+        every { sqlite.query("PRAGMA cipher_integrity_check") } returns MatrixCursor(arrayOf("cipher_integrity_check")).apply {
+            addRow(arrayOf("HMAC verification failed for page 7"))
+        }
+        val database: WalletDatabase = mockk { every { openHelper.writableDatabase } returns sqlite }
+
+        assertThat(RoomDataMaintenance(database).tidyUp(now = 0L)).isFalse()
+
+        // With SQLCipher, any other query could be the last one
+        verify(exactly = 1) { sqlite.query(any<String>()) }
+        confirmVerified(sqlite)
     }
 
     private fun overwriteLastPage() = RandomAccessFile(file, "rw").use {

@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.testutil.matches
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
@@ -21,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
 
-/** The query of a filter on a real database, compared with the rule the filter states in Kotlin. */
+/** The query of a filter on a real database, compared with the same rule in Kotlin. */
 @RunWith(RobolectricTestRunner::class)
 class TransactionQueryTest {
 
@@ -43,7 +44,8 @@ class TransactionQueryTest {
         transaction("saved", 40, TransactionType.TRANSFER, "", SystemCategories.TRANSFER, from = "bank", to = "cash"),
         transaction("lent", 50, TransactionType.EXPENSE, "sam", SystemCategories.DEBT_LENT, from = "cash"),
         transaction("corrected", 60, TransactionType.INCOME, "", SystemCategories.ADJUSTMENT_INCOME, to = "cash"),
-        transaction("coffee", 70, TransactionType.EXPENSE, "Кофе 100%_", "cafes", from = "cash")
+        transaction("coffee", 70, TransactionType.EXPENSE, "Кофе 100%_", "cafes", from = "cash"),
+        transaction("odd", 80, TransactionType.EXPENSE, "a[l^]?*-🍕]", "odd", from = "bank")
     )
 
     private fun transaction(
@@ -75,6 +77,11 @@ class TransactionQueryTest {
             TransactionFilter(text = "SAM"),
             TransactionFilter(text = "sam", textCategoryIds = setOf("food", "salary")),
             TransactionFilter(text = "%_"),
+            // Signs that could stand for others in a pattern
+            TransactionFilter(text = "*"),
+            TransactionFilter(text = "S?m"),
+            TransactionFilter(text = "[l^]"),
+            TransactionFilter(text = "[L^]?*-🍕"),
             TransactionFilter(text = "кОФЕ"),
             TransactionFilter(text = "é", textCategoryIds = setOf("cafes")),
             TransactionFilter(text = "a", type = TransactionType.EXPENSE, walletId = "cash", start = 15, onlyInReports = false)
@@ -88,14 +95,15 @@ class TransactionQueryTest {
         // So that the list above can't agree on nothing at all
         assertThat(transactions.search(TransactionFilter(text = "SAM")).first().map { it.id }).containsExactly("lent", "lunch").inOrder()
         assertThat(transactions.search(TransactionFilter(text = "кОФЕ")).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(text = "[L^]?*-🍕")).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(text = "*")).first()).hasSize(1)
     }
 
     @Test
     fun `a limit counts what was found, the newest first`() = runBlocking {
         insertAll()
         val expenses = TransactionFilter(type = TransactionType.EXPENSE)
-        assertThat(transactions.search(expenses, limit = 2).first().map { it.id }).containsExactly("coffee", "lent").inOrder()
-        // Also where the text is looked for outside the database
+        assertThat(transactions.search(expenses, limit = 2).first().map { it.id }).containsExactly("odd", "coffee").inOrder()
         assertThat(transactions.search(TransactionFilter(text = "é", textCategoryIds = setOf("cafes")), limit = 1).first().map { it.id })
             .containsExactly("coffee")
         Unit
