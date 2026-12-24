@@ -119,4 +119,13 @@ class MoneyStyleTest {
     fun `digits that are not known are written as Latin ones`() {
         assertThat(MoneyStyle.read("\u00A4", "-\u00A4", rightToLeft = false).show("1234.5").text).isEqualTo("1,234.5")
     }
+
+    @Test
+    fun `a symbol with a place of its own keeps the same distance from the number`() {
+        val english = MoneyStyle.of(Locale.US)
+        assertThat(english.besideNumber("$")).isEqualTo("$")
+        assertThat(english.besideNumber("KD")).isEqualTo("KD\u00A0")
+        val german = MoneyStyle.of(Locale.GERMANY)
+        assertThat(german.besideNumber("€")).isEqualTo("\u00A0€")
+    }
 }

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import android.content.ClipData
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -15,8 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipboardManager
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -110,8 +112,8 @@ fun NumberField(
     state.follow(value)
 
     val changeSign = stringResource(R.string.cd_amount_change_sign)
-    val clipboard = LocalClipboardManager.current
-    CompositionLocalProvider(LocalClipboardManager provides remember(clipboard, style) { NumberClipboard(clipboard, style) }) {
+    val clipboard = LocalClipboard.current
+    CompositionLocalProvider(LocalClipboard provides remember(clipboard, style) { NumberClipboard(clipboard, style) }) {
         OutlinedTextField(
             value = state.field,
             onValueChange = { state.change(it, input)?.let(onValueChange) },
@@ -130,8 +132,8 @@ fun NumberField(
                 imeAction = if (onDone != null) ImeAction.Done else imeAction
             ),
             keyboardActions = KeyboardActions(onDone = onDone?.let { act -> { act() } }),
-            prefix = symbol.takeIf { it.isNotEmpty() && style.symbolFirst }?.let { { Text(it) } },
-            suffix = symbol.takeIf { it.isNotEmpty() && !style.symbolFirst }?.let { { Text(it) } },
+            prefix = symbol.takeIf { it.isNotBlank() && style.symbolFirst }?.let { { Text(style.besideNumber(it)) } },
+            suffix = symbol.takeIf { it.isNotBlank() && !style.symbolFirst }?.let { { Text(style.besideNumber(it)) } },
             placeholder = placeholder?.let { { Text(it) } },
             trailingIcon = if (allowNegative) {
                 {
@@ -199,14 +201,13 @@ private class NumberFieldState(value: String) {
 }
 
 /** Copies what is seen, "1.234,50", so that it is read the same way wherever it is pasted. */
-private class NumberClipboard(private val clipboard: ClipboardManager, private val style: MoneyStyle) :
-    ClipboardManager by clipboard {
-    override fun setText(annotatedString: AnnotatedString) = clipboard.setText(annotatedString.shownIn(style))
+private class NumberClipboard(private val clipboard: Clipboard, private val style: MoneyStyle) : Clipboard by clipboard {
+    override suspend fun setClipEntry(clipEntry: ClipEntry?) {
+        val copied = clipEntry?.clipData?.getItemAt(0)?.text?.toString()
+        val isNumber = copied != null && MoneyParser.isPlain(copied)
+        clipboard.setClipEntry(if (isNumber) ClipEntry(ClipData.newPlainText(null, style.show(copied).text)) else clipEntry)
+    }
 }
-
-/** Plain text with the digits and separators of [style]. What is not a number stays as it was pasted. */
-private fun AnnotatedString.shownIn(style: MoneyStyle): AnnotatedString =
-    if (MoneyParser.isPlain(text)) AnnotatedString(style.show(text).text) else this
 
 /** Shows plain text with the digits and separators of [style]. */
 private data class NumberTransformation(private val style: MoneyStyle) : VisualTransformation {
