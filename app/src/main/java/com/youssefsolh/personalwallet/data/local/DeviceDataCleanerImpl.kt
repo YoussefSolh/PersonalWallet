@@ -2,6 +2,8 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
+import com.youssefsolh.personalwallet.data.backup.PhotoReturn
+import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
@@ -22,6 +24,8 @@ class DeviceDataCleanerImpl @Inject constructor(
     private val userPreferences: UserPreferences,
     private val owner: DataOwner,
     private val autoBackupScheduler: AutoBackupScheduler,
+    private val photoReturn: PhotoReturn,
+    private val backupFolder: BackupFolder,
     private val csvExporter: CsvExporter,
     private val reminderNotifier: ReminderNotifier,
     private val pictureInbox: PictureInbox,
@@ -30,6 +34,9 @@ class DeviceDataCleanerImpl @Inject constructor(
 ) : DeviceDataCleaner {
     override suspend fun forgetEverything() = withContext(Dispatchers.IO) {
         autoBackupScheduler.cancelAll()
+        photoReturn.cancel()
+        // The backups in it stay. The user has put them there, and only the user can see everything in that folder
+        backupFolder.forget()
         reminderNotifier.removeAll()
         csvExporter.deleteAll()
         crashNotes.deleteAll()

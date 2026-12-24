@@ -2,9 +2,13 @@ package com.youssefsolh.personalwallet.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 /** When an owner's records changed last. */
 data class OwnerChange(val owner: String, val lastChange: Long)
+
+/** How much an owner has written down. [since] is when the first wallet was made. */
+data class OwnerUse(val entries: Int, val since: Long?, val holdsData: Boolean)
 
 /** What concerns all owners at once. The other queries only ever see the records of one. */
 @Dao
@@ -23,4 +27,30 @@ interface OwnerDao {
         ) GROUP BY userId
     """)
     suspend fun lastChanges(): List<OwnerChange>
+
+    /** Counts up to [enough] transactions, and debts. The empty wallet that every new app begins with holds no data. */
+    @Query("""
+        SELECT
+            (SELECT COUNT(*) FROM (SELECT 1 FROM transactions WHERE userId = :owner AND isDeleted = 0 LIMIT :enough))
+                + (SELECT COUNT(*) FROM person_debts WHERE userId = :owner) AS entries,
+            (SELECT MIN(createdAt) FROM wallets WHERE userId = :owner) AS since,
+            (SELECT COUNT(*) FROM wallets WHERE userId = :owner AND isDeleted = 0) > 1
+                OR EXISTS (SELECT 1 FROM wallets WHERE userId = :owner AND isDeleted = 0 AND CAST(balance AS REAL) <> 0)
+                OR EXISTS (SELECT 1 FROM transactions WHERE userId = :owner AND isDeleted = 0)
+                OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner) AS holdsData
+    """)
+    fun observeUse(owner: String, enough: Int): Flow<OwnerUse>
+
+    /** Wallets first: they change with nearly everything else, and there are few of them to look at. */
+    @Query("""
+        SELECT EXISTS (SELECT 1 FROM wallets WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM transactions WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM categories WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM budgets WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM recurring_transactions WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM debt_payments WHERE userId = :owner AND createdAt > :time)
+            OR EXISTS (SELECT 1 FROM attachments WHERE userId = :owner AND createdAt > :time)
+    """)
+    suspend fun wasChangedAfter(owner: String, time: Long): Boolean
 }

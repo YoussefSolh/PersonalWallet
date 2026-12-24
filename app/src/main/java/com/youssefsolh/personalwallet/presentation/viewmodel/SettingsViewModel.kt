@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.backup.BackupWatch
+import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
-import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.DriveAccount
 import com.youssefsolh.personalwallet.domain.usecase.DeleteAllUserDataUseCase
@@ -23,10 +23,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val backupRepository: BackupRepository,
+    private val backupWatch: BackupWatch,
+    private val backupFolder: BackupFolder,
     private val deleteAllUserDataUseCase: DeleteAllUserDataUseCase,
     private val driveAccount: DriveAccount,
-    private val owner: DataOwner,
     private val currencyRepository: CurrencyRepository,
     private val userPreferences: UserPreferences
 ) : ViewModel() {
@@ -36,17 +36,18 @@ class SettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            backupRepository.observeLastBackupTimestamp().collect { timestamp ->
-                _uiState.update { it.copy(lastBackupTimestamp = timestamp) }
+            backupWatch.health().collect { health -> _uiState.update { it.copy(lastBackupTimestamp = health.newest?.madeAt) } }
+        }
+        viewModelScope.launch {
+            backupWatch.places().collect { places ->
+                _uiState.update { it.copy(autoBackupFailed = places.any { place -> place.everyDays != null && place.hasFailed }) }
             }
+        }
+        viewModelScope.launch {
+            backupFolder.chosen.collect { folder -> _uiState.update { it.copy(backupFolder = folder?.name) } }
         }
         viewModelScope.launch {
             userPreferences.themeMode.collect { mode -> _uiState.update { it.copy(themeMode = mode) } }
-        }
-        viewModelScope.launch {
-            userPreferences.autoBackup(owner.id()).collect { settings ->
-                _uiState.update { it.copy(autoBackupFailed = settings.lastFailed) }
-            }
         }
         viewModelScope.launch {
             userPreferences.appLockEnabled.collect { enabled -> _uiState.update { it.copy(appLockEnabled = enabled) } }
@@ -104,9 +105,12 @@ enum class DataDeletion {
 }
 
 data class SettingsUiState(
+    /** That of the newest one, wherever it is. */
     val lastBackupTimestamp: Long? = null,
-    /** The last automatic backup did not work. */
+    /** The last automatic backup did not work, in one of the places that they go to. */
     val autoBackupFailed: Boolean = false,
+    /** The name of the folder that backups go to, or null when there is none. They stay when all data is deleted. */
+    val backupFolder: String? = null,
     val isDeletingData: Boolean = false,
     val appLockEnabled: Boolean = false,
     val defaultCurrency: String? = null,

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">Last backup: %1$s, %2$s.</string>
+    <string name="backup_day_today">today</string>
+    <string name="backup_day_yesterday">yesterday</string>
+    <string name="backup_place_file">in a file</string>
+    <string name="backup_place_folder">in the folder “%1$s”</string>
+    <string name="backup_place_some_folder">in a folder</string>
+    <string name="backup_place_drive">in Google Drive</string>
+    <string name="backup_health_complete">Nothing has changed since then.</string>
+    <string name="backup_health_changed">What you have entered since then is not in it.</string>
+    <string name="backup_health_changed_automatic">What you have entered since then will be in the next one.</string>
+    <string name="backup_health_none">There is no backup yet.</string>
+    <string name="backup_health_none_text">Your data is only on this device. If it breaks or gets lost, everything is gone.</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">Since then the app couldn\'t make one by itself.</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">There has been no automatic backup %1$s since %2$s.</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">Folder</string>
+    <string name="backup_folder_message">The app can save backups to a folder by itself. The best place is a memory card, or a folder that a cloud app copies.</string>
+    <string name="backup_folder_choose">Choose a folder</string>
+    <string name="backup_folder_choose_again">Choose the folder again</string>
+    <string name="backup_folder_change">Choose another folder</string>
+    <string name="backup_folder_on_device">This folder is on this device. If the device gets lost, so do the backups, unless another app copies the folder to another place.</string>
+    <string name="backup_folder_choose_failed">Couldn\'t use this folder.</string>
+    <string name="backup_folder_stop">Stop using this folder</string>
+    <string name="backup_folder_stop_title">Stop using this folder?</string>
+    <string name="backup_folder_stop_message">The app will make no more backups in “%1$s”. The ones there stay.</string>
+    <string name="backup_folder_stopped">No more backups go to this folder</string>
+    <string name="backup_no_folder_picker">This device has no app for choosing a folder or a file.</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">Every month</string>
+    <string name="backup_nothing_new">Nothing has changed since the last backup</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">Photos that still have to be copied: %1$d.</string>
+    <string name="backup_photos_wait_for_wifi">That happens as soon as there is Wi-Fi.</string>
+    <string name="backup_file_last">Last file: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">A backup brings back everything that is in it, on this device or on a new one.</string>
+    <string name="restore_choose">Choose a backup</string>
+    <string name="restore_folder_message">Choose the folder that your backups are in. Photos come along.</string>
+    <string name="restore_folder_choose">Choose the folder</string>
+    <string name="restore_folder_empty">There are no backups from this app in “%1$s”.</string>
+    <string name="restore_folder_incomplete">A backup in this folder is not complete, so it isn\'t shown here. A cloud app may still be loading it.</string>
+    <string name="restore_file_message">Open a single backup file. If there is a folder with photos next to it, choose the folder above instead, so that the photos come along.</string>
+    <string name="backup_from_this_device">From this device</string>
+    <string name="backup_from_another_device">From another device</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">Photos that come along: %1$d.</string>
+    <string name="restore_photos_not_in_file">Photos that are not in this file: %1$d. To bring them along, choose the folder that the file is in.</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">Your data is back</string>
+    <string name="restore_photos_to_come">Photos that are still on their way: %1$d.</string>
+    <string name="restore_photos_missing">Photos that are missing: %1$d.</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">Should the app go on making backups %1$s, every day when something has changed?</string>
+    <string name="restore_go_on_yes">Every day</string>
+    <string name="restore_go_on_no">Not now</string>
+    <string name="photo_return_title">Your photos are coming back</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">There is no backup yet</string>
+    <string name="notice_backup_none_action">Make a backup</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">Your last backup is from %1$s</string>
+    <string name="notice_backup_old_text">What you have entered since then is only on this device.</string>
+    <string name="notice_backup_not_working_title">Automatic backups aren\'t working</string>
+    <string name="notice_backup_not_working_action">See what to do</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">The folder can\'t be found. It may have been deleted, moved or renamed, or the memory card is out.</string>
+    <string name="error_folder_not_allowed">The app is no longer allowed to use the folder. Choose it again to allow it.</string>
+    <string name="error_folder_full">There isn\'t enough free space in the folder. Free up some space there, or choose another folder.</string>
+    <string name="error_folder_no_answer">The folder doesn\'t respond. If it belongs to a cloud app, check that app and your internet connection.</string>
+    <string name="error_folder_not_usable">The app can\'t save anything in this folder. Choose another one.</string>
+    <string name="error_backup_differs">The backup didn\'t arrive the way it was sent, so it doesn\'t count. Try again, or choose another place.</string>
+    <string name="error_backup_not_kept">The backup before this one didn\'t arrive completely. Check the app that the folder belongs to: is it signed in, and does it have free space?</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">Backups in the folder “%1$s” stay there. You can delete them yourself.</string>
+</resources>

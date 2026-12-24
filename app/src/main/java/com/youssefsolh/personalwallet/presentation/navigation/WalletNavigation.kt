@@ -41,6 +41,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.entry.AppShortcutsEffect
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
@@ -50,7 +51,6 @@ import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
-import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
@@ -61,7 +61,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
@@ -294,11 +293,7 @@ private fun WalletNavHost(
 
         importScreens(navController)
 
-        composable<BackupRoute> { entry ->
-            BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        backupLockScreens(navController)
+        backupScreens(navController)
 
         composable<AllTransactionsRoute> { entry ->
             AllTransactionsScreen(

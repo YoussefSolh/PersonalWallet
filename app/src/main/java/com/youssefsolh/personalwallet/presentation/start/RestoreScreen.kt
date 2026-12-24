@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.start
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -22,64 +24,102 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.backup.StoredBackup
+import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.presentation.backup.BackupCard
+import com.youssefsolh.personalwallet.presentation.backup.BackupRow
+import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
+import com.youssefsolh.personalwallet.presentation.backup.FinishedRestore
+import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
+import com.youssefsolh.personalwallet.presentation.backup.OpenedFolder
+import com.youssefsolh.personalwallet.presentation.backup.PickedBackup
+import com.youssefsolh.personalwallet.presentation.backup.RestoreJob
+import com.youssefsolh.personalwallet.presentation.backup.RestoreUiState
+import com.youssefsolh.personalwallet.presentation.backup.RestoreViewModel
+import com.youssefsolh.personalwallet.presentation.backup.leaving
+import com.youssefsolh.personalwallet.presentation.backup.placeName
+import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
+import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupCard
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupRow
-import com.youssefsolh.personalwallet.presentation.ui.screen.DrivePermission
-import com.youssefsolh.personalwallet.presentation.ui.screen.GoogleScreenEffect
-import com.youssefsolh.personalwallet.presentation.ui.screen.leaving
-import com.youssefsolh.personalwallet.presentation.ui.screen.progressRes
-import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 
-/** Brings the data of a backup into an app that has none yet, from a file or from Google Drive. */
+/** What the screen for restoring can ask for. */
+class RestoreActions(
+    val onChooseFolder: () -> Unit = {},
+    val onRestoreFromFolder: (StoredBackup) -> Unit = {},
+    /** Also when Google wants to be asked for the permission again. */
+    val onConnectDrive: () -> Unit = {},
+    val onDisconnectDrive: () -> Unit = {},
+    val onReloadDrive: () -> Unit = {},
+    val onRestoreFromDrive: (StoredBackup) -> Unit = {},
+    val onDeleteFromDrive: (StoredBackup) -> Unit = {},
+    val onOpenFile: () -> Unit = {},
+    val onPassword: (password: CharArray, lockNew: Boolean) -> Unit = { _, _ -> },
+    val onPasswordDismissed: () -> Unit = {},
+    val onReplaceAnswered: (replace: Boolean) -> Unit = {},
+    val onGoOnAnswered: (goOn: Boolean) -> Unit = {},
+    val onFinish: () -> Unit = {},
+    val onMessageShown: () -> Unit = {}
+)
+
+/**
+ * Brings the data of a backup into the app, from a folder, from Google Drive or from a file. The first screen leads
+ * here on a new phone, and the backup screen on one that already [hasData].
+ */
 @Composable
 fun RestoreScreen(
+    hasData: Boolean,
     onNavigateBack: () -> Unit,
     onRestored: () -> Unit,
-    viewModel: BackupViewModel = hiltViewModel()
+    viewModel: RestoreViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnRestored by rememberUpdatedState(onRestored)
-    LaunchedEffect(state.isRestored) {
-        if (state.isRestored && state.missingPhotos == 0) currentOnRestored()
-    }
-    // This screen goes away afterwards, so it can't be told later
-    if (state.isRestored && state.missingPhotos > 0) {
-        AlertDialog(
-            onDismissRequest = onRestored,
-            text = { Text(stringResource(R.string.restore_done_photos_missing, state.missingPhotos)) },
-            confirmButton = { TextButton(onClick = onRestored) { Text(stringResource(R.string.action_ok)) } }
-        )
+    LaunchedEffect(state.isDone) {
+        if (state.isDone) currentOnRestored()
     }
 
+    val pickFolder = rememberFolderPicker(viewModel::openFolder, viewModel::onNoPicker)
     // Any type: some file apps do not know .json files and would grey them out
     val openFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
-    ) { uri -> if (uri != null) viewModel.restoreFromFile(uri) }
+    ) { uri -> if (uri != null) viewModel.restoreFile(uri) }
     GoogleScreenEffect(state.googleScreen, viewModel::onGoogleScreenOpened, viewModel::onGoogleAnswered)
 
     RestoreContent(
         state = state,
+        hasData = hasData,
         onNavigateBack = onNavigateBack,
-        actions = BackupActions(
-            onOpenFile = { leaving { openFile.launch(arrayOf("*/*")) } },
+        actions = RestoreActions(
+            onChooseFolder = { pickFolder(null) },
+            onRestoreFromFolder = viewModel::restoreFromFolder,
             onConnectDrive = viewModel::connectDrive,
             onDisconnectDrive = viewModel::disconnectDrive,
-            onRestore = viewModel::restoreFromDrive,
-            onReload = viewModel::loadDriveBackups,
+            onReloadDrive = viewModel::loadDriveBackups,
+            onRestoreFromDrive = viewModel::restoreFromDrive,
+            onDeleteFromDrive = viewModel::deleteDriveBackup,
+            onOpenFile = { leaving(viewModel::onNoPicker) { openFile.launch(arrayOf("*/*")) } },
+            onPassword = viewModel::onPassword,
+            onPasswordDismissed = viewModel::onPasswordDismissed,
+            onReplaceAnswered = viewModel::onReplaceAnswered,
+            onGoOnAnswered = viewModel::onGoOnAnswered,
+            onFinish = viewModel::finish,
             onMessageShown = viewModel::clearMessage
         )
     )
@@ -88,10 +128,10 @@ fun RestoreScreen(
 /** Drawn from state alone so it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RestoreContent(state: BackupUiState, actions: BackupActions, onNavigateBack: () -> Unit) {
+fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActions, onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarMessageEffect(if (state.isRestored) null else state.message, snackbarHostState, actions.onMessageShown)
-    val enabled = state.job == null && !state.isRestored
+    SnackbarMessageEffect(if (state.isDone) null else state.message, snackbarHostState, actions.onMessageShown)
+    val enabled = state.job == null && state.finished == null && !state.isDone
 
     Scaffold(
         topBar = {
@@ -110,47 +150,180 @@ fun RestoreContent(state: BackupUiState, actions: BackupActions, onNavigateBack:
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            state.job?.let { ProgressRow(stringResource(it.progressRes())) }
+            // The dialog for the password says itself that it is busy
+            state.job?.let { if (state.question == null) ProgressRow(stringResource(it.progressRes())) }
 
-            BackupCard(stringResource(R.string.backup_file_title)) {
-                Text(stringResource(R.string.restore_start_file_message))
-                Button(onClick = actions.onOpenFile, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.backup_file_restore))
-                }
-            }
+            BackupCard(stringResource(R.string.backup_folder_title)) { FolderToRestoreFrom(state, enabled, actions) }
 
             BackupCard(stringResource(R.string.backup_drive_title)) {
                 if (state.driveAccount == null) {
                     Text(stringResource(R.string.restore_start_drive_message))
-                    Button(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.drive_connect))
                     }
                 } else {
-                    BackupsToRestore(state, state.driveAccount, enabled, actions)
+                    DriveToRestoreFrom(state.driveAccount, state, hasData, enabled, actions)
+                }
+            }
+
+            BackupCard(stringResource(R.string.backup_file_title)) {
+                Text(stringResource(R.string.restore_file_message))
+                OutlinedButton(onClick = actions.onOpenFile, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.backup_file_restore))
                 }
             }
         }
     }
+
+    state.question?.let { UnlockDialog(it, onAnswer = actions.onPassword, onDismiss = actions.onPasswordDismissed) }
+    state.opened?.let { ReplaceDialog(it, actions.onReplaceAnswered) }
+    if (!state.isDone) state.finished?.let { FinishedDialog(it, state, actions) }
+}
+
+@StringRes
+private fun RestoreJob.progressRes(): Int = when (this) {
+    RestoreJob.CONNECTING -> R.string.drive_connecting
+    RestoreJob.DISCONNECTING -> R.string.drive_disconnecting
+    RestoreJob.DELETING -> R.string.backup_delete_progress
+    RestoreJob.READING -> R.string.state_loading
+    RestoreJob.RESTORING -> R.string.restore_progress
+    RestoreJob.FINISHING -> R.string.state_saving
 }
 
 @Composable
-private fun BackupsToRestore(state: BackupUiState, account: String, enabled: Boolean, actions: BackupActions) {
-    Text(text = stringResource(R.string.drive_account, account), color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun FolderToRestoreFrom(state: RestoreUiState, enabled: Boolean, actions: RestoreActions) {
+    val folder = state.folder
+    when {
+        state.isLoadingFolder -> ProgressRow(stringResource(R.string.state_loading))
+        folder != null -> BackupsInFolder(folder, enabled, actions.onRestoreFromFolder)
+        state.folderError != null -> InlineError(state.folderError)
+        else -> Text(stringResource(R.string.restore_folder_message))
+    }
+    if (folder == null) {
+        Button(onClick = actions.onChooseFolder, enabled = enabled && !state.isLoadingFolder, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.restore_folder_choose))
+        }
+    } else {
+        TextButton(onClick = actions.onChooseFolder, enabled = enabled) { Text(stringResource(R.string.backup_folder_change)) }
+    }
+}
+
+@Composable
+private fun BackupsInFolder(folder: OpenedFolder, enabled: Boolean, onRestore: (StoredBackup) -> Unit) {
+    if (folder.backups.isEmpty()) {
+        Text(stringResource(R.string.restore_folder_empty, folder.name))
+    } else {
+        Text(text = folder.name, style = MaterialTheme.typography.titleSmall)
+        folder.backups.forEach { backup -> BackupRow(backup, enabled, onRestore = { onRestore(backup) }) }
+    }
+    if (folder.hasParts) {
+        Text(text = stringResource(R.string.restore_folder_incomplete), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun DriveToRestoreFrom(account: String, state: RestoreUiState, hasData: Boolean, enabled: Boolean, actions: RestoreActions) {
+    var deletingKey by rememberSaveable { mutableStateOf<String?>(null) }
+
+    Text(text = account, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (state.needsPermission) DrivePermission(enabled = enabled, onAllow = actions.onConnectDrive)
-    state.backups.forEach { backup ->
-        BackupRow(backup = backup, enabled = enabled, onRestore = { actions.onRestore(backup.id) })
+    state.driveBackups.forEach { backup ->
+        BackupRow(
+            backup = backup,
+            enabled = enabled,
+            onRestore = { actions.onRestoreFromDrive(backup) },
+            // Nobody can delete them anywhere else, and on a new phone nobody should
+            onDelete = if (hasData) ({ deletingKey = backup.key }) else null
+        )
     }
     when {
-        state.isLoadingBackups -> if (state.backups.isEmpty()) ProgressRow(stringResource(R.string.state_loading))
+        state.isLoadingDrive -> if (state.driveBackups.isEmpty()) ProgressRow(stringResource(R.string.state_loading))
 
-        state.backupsError != null -> {
+        // Also below a list from before, which may be out of date now
+        state.driveError != null -> {
             // The permission message above already says what is wrong
-            if (!state.needsPermission) InlineError(state.backupsError)
-            TextButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
+            if (!state.needsPermission) InlineError(state.driveError)
+            TextButton(onClick = actions.onReloadDrive) { Text(stringResource(R.string.action_retry)) }
         }
 
-        state.backups.isEmpty() -> Text(stringResource(R.string.restore_start_drive_empty))
+        state.driveBackups.isEmpty() -> Text(stringResource(R.string.restore_start_drive_empty))
     }
     // The way to another account. Without data there is nothing to be careful about
-    TextButton(onClick = actions.onDisconnectDrive, enabled = enabled) { Text(stringResource(R.string.drive_disconnect)) }
+    if (!hasData) TextButton(onClick = actions.onDisconnectDrive, enabled = enabled) { Text(stringResource(R.string.drive_disconnect)) }
+
+    state.driveBackups.firstOrNull { it.key == deletingKey }?.let { backup ->
+        ConfirmDialog(
+            title = stringResource(R.string.backup_delete_title),
+            message = stringResource(R.string.backup_delete_message, formatDateTime(backup.time)),
+            confirmLabel = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = {
+                deletingKey = null
+                actions.onDeleteFromDrive(backup)
+            },
+            onDismiss = { deletingKey = null }
+        )
+    }
+}
+
+/** Asks before the data on this phone is replaced. */
+@Composable
+private fun ReplaceDialog(backup: PickedBackup, onAnswer: (Boolean) -> Unit) {
+    val message = stringResource(
+        R.string.restore_file_confirm_message,
+        formatDateTime(backup.timestamp),
+        backup.walletCount,
+        backup.transactionCount,
+        BackupRepository.KEEP_REPLACED_DATA_DAYS
+    )
+    val photos = when {
+        backup.photoCount == 0 -> null
+        backup.photosComeAlong -> stringResource(R.string.restore_photos_along, backup.photoCount)
+        else -> stringResource(R.string.restore_photos_not_in_file, backup.photoCount)
+    }
+    ConfirmDialog(
+        title = stringResource(R.string.restore_confirm_title),
+        message = listOfNotNull(message, photos).joinToString("\n\n"),
+        confirmLabel = stringResource(R.string.restore_confirm),
+        destructive = true,
+        onConfirm = { onAnswer(true) },
+        onDismiss = { onAnswer(false) }
+    )
+}
+
+/** What there is to say when the data is back, and on a new phone the question whether to go on with backups. */
+@Composable
+private fun FinishedDialog(finished: FinishedRestore, state: RestoreUiState, actions: RestoreActions) {
+    val goOnIn = finished.goOnIn
+    val lines = listOfNotNull(
+        state.photosToCome.takeIf { it > 0 }?.let { stringResource(R.string.restore_photos_to_come, it) },
+        finished.photosMissing.takeIf { it > 0 }?.let {
+            stringResource(if (finished.isFileWithoutPhotos) R.string.restore_photos_not_in_file else R.string.restore_photos_missing, it)
+        },
+        goOnIn?.let { stringResource(R.string.restore_go_on, placeName(it, state.folder?.name).asString()) }
+    )
+    AlertDialog(
+        // Not by a tap next to it: the question about backups would be gone for good
+        onDismissRequest = { if (goOnIn == null) actions.onFinish() },
+        title = { Text(stringResource(R.string.restore_finished_title)) },
+        text = if (lines.isEmpty()) null else {
+            {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    lines.forEach { Text(it) }
+                }
+            }
+        },
+        confirmButton = {
+            if (goOnIn == null) {
+                TextButton(onClick = actions.onFinish) { Text(stringResource(R.string.action_ok)) }
+            } else {
+                TextButton(onClick = { actions.onGoOnAnswered(true) }, enabled = state.job == null) {
+                    Text(stringResource(R.string.restore_go_on_yes))
+                }
+            }
+        },
+        dismissButton = if (goOnIn == null) null else {
+            { TextButton(onClick = { actions.onGoOnAnswered(false) }, enabled = state.job == null) { Text(stringResource(R.string.restore_go_on_no)) } }
+        }
+    )
 }

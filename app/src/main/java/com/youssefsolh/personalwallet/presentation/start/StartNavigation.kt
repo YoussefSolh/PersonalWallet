@@ -30,6 +30,7 @@ fun NavGraphBuilder.startScreens(navController: NavHostController, onReady: () -
 
     composable<RestoreRoute> { entry ->
         RestoreScreen(
+            hasData = false,
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onRestored = onReady
         )

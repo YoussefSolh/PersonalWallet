@@ -490,6 +490,7 @@ private fun DeleteDataDialog(state: SettingsUiState, onDelete: (alsoDrive: Boole
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.delete_data_message))
+                if (state.backupFolder != null) Text(stringResource(R.string.delete_data_folder, state.backupFolder))
                 if (state.isDriveConnected) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
