@@ -79,6 +79,16 @@ internal object OwnTables {
         )
     )
 
+    /** Whether this is the file with one of these tables. Its first line tells. */
+    fun isTransactions(file: ByteArray): Boolean {
+        val end = file.indexOf('\n'.code.toByte())
+        if (end !in 1..MAX_HEADER_BYTES) return false
+        val header = CsvTable.read(String(file, 0, end, Charsets.UTF_8).removePrefix("\uFEFF"))
+        return header.size > 0 && KnownFormats.find(header.cells(0).map { ColumnNames.fold(it) })?.app == SourceApp.THIS_APP
+    }
+
+    private const val MAX_HEADER_BYTES = 2_000
+
     /** [debt] is the word in the column of the type for money lent and borrowed. Without the debt it only changed a balance. */
     private fun table(columns: String, debt: String): KnownFormat {
         val names = fields.zip(columns.split(", ")) { field, options -> field to options.split('/').map { ColumnNames.fold(it) } }.toMap()

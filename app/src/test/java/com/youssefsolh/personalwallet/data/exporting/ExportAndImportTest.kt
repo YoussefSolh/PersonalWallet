@@ -1,10 +1,12 @@
 package com.youssefsolh.personalwallet.data.exporting
 
 import android.app.Application
+import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.data.importing.ImportFiles
 import com.youssefsolh.personalwallet.data.importing.ImportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.LastImportStoreImpl
 import com.youssefsolh.personalwallet.data.local.DataOwner
@@ -43,6 +45,8 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.math.BigDecimal
 import java.util.Locale
@@ -138,7 +142,7 @@ class ExportAndImportTest {
     private val renamed = mapOf("cash2" to "Cash (EUR)")
 
     @Test
-    fun `in every language a new app reads back what an old one has written`() = runBlocking {
+    fun `in every language a new app reads back what an old one has written`() = runBlocking<Unit> {
         val expected = old.describe(renamed)
         assertThat(expected.size).isAtLeast(30)
         // The region decides on the signs in the numbers: a point, a comma, and the point with semicolons
@@ -167,7 +171,7 @@ class ExportAndImportTest {
     }
 
     @Test
-    fun `an app that has everything already finds nothing new in it`() = runBlocking {
+    fun `an app that has everything already finds nothing new in it`() = runBlocking<Unit> {
         speak(AppLanguage.FRENCH, "FR")
         val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
         val imports = ImportRepositoryImpl(old.database.importDao(), owner)
@@ -187,9 +191,19 @@ class ExportAndImportTest {
         assertThat(categories.filter { it.isNew }.map { it.use.category?.name }).containsExactly("Cigars")
     }
 
+    /** On a phone nobody has to unpack anything. */
+    @Test
+    fun `the file with everything can be picked as it is`() = runBlocking<Unit> {
+        speak(AppLanguage.CHINESE, "CN")
+        val everything = exportEverything()
+        val address = Uri.parse("content://files/export.zip")
+        shadowOf(context.contentResolver).registerInputStreamSupplier(address) { ByteArrayInputStream(everything) }
+        assertThat(ImportFiles(context).read(address).getOrThrow().bytes).isEqualTo(Spreadsheet.unpack(everything).values.first())
+    }
+
     /** The menu of a wallet writes its own table, in a short and in a detailed form. */
     @Test
-    fun `the tables of a single wallet come back as well`() = runBlocking {
+    fun `the tables of a single wallet come back as well`() = runBlocking<Unit> {
         val categories = old.categories.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
         speak(AppLanguage.PORTUGUESE, "BR")
         for (detailed in listOf(true, false)) {

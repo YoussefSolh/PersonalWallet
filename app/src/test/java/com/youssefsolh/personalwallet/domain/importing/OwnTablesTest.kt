@@ -61,6 +61,22 @@ class OwnTablesTest {
         }
     }
 
+    @Test
+    fun `a file with these transactions is told by its first line`() {
+        fun isOwn(text: String) = OwnTables.isTransactions(text.toByteArray())
+        for ((language, texts) in languages) {
+            val names = columns.map { texts.getValue("export_column_" + it.first) }
+            for (separator in listOf(",", ";")) {
+                assertWithMessage(language).that(isOwn("\uFEFF" + names.joinToString(separator) + "\r\n")).isTrue()
+            }
+            assertWithMessage(language).that(isOwn(names.take(2).joinToString(",") + "\r\n")).isFalse()
+        }
+        assertThat(isOwn("")).isFalse()
+        assertThat(isOwn("\n")).isFalse()
+        assertThat(isOwn("Date,Amount")).isFalse()
+        assertThat(isOwn("x".repeat(100_000) + "\n")).isFalse()
+    }
+
     private val header = "Date,Time,Type,Wallet,Amount,Currency,Category,Subcategory,Description,Other wallet,Amount in other wallet,Currency of other wallet"
 
     @Test
