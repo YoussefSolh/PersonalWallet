@@ -13,10 +13,11 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +41,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
@@ -193,7 +195,9 @@ fun WalletAppScaffold(
                             selected = tab == currentTab,
                             onClick = { onTabSelected(tab) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes)) }
+                            label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
+                            // Material's own choice hardly differs from the other labels
+                            colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
                         )
                     }
                 }

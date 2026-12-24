@@ -54,7 +54,7 @@ fun TypeSelector(selected: TransactionType, onSelected: (TransactionType) -> Uni
                 onClick = { onSelected(type) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = types.size)
             ) {
-                Text(stringResource(type.labelRes()), maxLines = 1)
+                FixedPlaceLabel(stringResource(type.labelRes()))
             }
         }
     }
@@ -147,7 +147,7 @@ fun DayPickerDialog(initial: Long, onPicked: (pickerMillis: Long) -> Unit, onDis
     }
 }
 
-/** The colour of an amount: blue for a transfer, otherwise green for money in and red for money out. */
+/** The colour of an amount: neutral for a transfer, otherwise green for money in and orange for money out. */
 @Composable
 fun amountColor(row: TransactionWithCategory) = when {
     row.transaction.type == TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer

@@ -178,7 +178,6 @@ private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit
                         // The text below says the same in words
                         .clearAndSetSemantics { },
                     color = color,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     drawStopIndicator = {}
                 )
                 Text(

@@ -273,7 +273,7 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
                             Icon(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = null,
-                                tint = if (color.luminance() > 0.4f) Color.Black else Color.White
+                                tint = if (color.luminance() > 0.3f) Color.Black else Color.White
                             )
                         }
                     }
