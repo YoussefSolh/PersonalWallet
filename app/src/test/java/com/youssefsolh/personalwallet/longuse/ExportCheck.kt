@@ -4,6 +4,8 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
 import com.youssefsolh.personalwallet.data.exporting.ZipExportTarget
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
 import com.youssefsolh.personalwallet.domain.exporting.ExportCell
 import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
@@ -15,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportChoices
 import com.youssefsolh.personalwallet.domain.importing.ImportPlanner
 import com.youssefsolh.personalwallet.domain.importing.OpenedFile
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.domain.util.isStorable
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
 import kotlinx.coroutines.flow.first
 import java.io.ByteArrayOutputStream
@@ -130,7 +133,14 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         )
         val plan = planner.plan(ImportChoices(withFuture = true, withDuplicates = true))
         assertThat(plan.isReady).isTrue()
-        other.saveImport(plan, reading.app).getOrThrow()
+        val import = other.saveImport(plan, reading.app)
+        // An imported entry is worth what its amount is worth today. For some amounts that is too much to be stored
+        val worth = expected.mapNotNull { books.worth(it.number("amount"), books.coinOf(it), books.default!!.text("code")) }
+        if (worth.any { !it.isStorable() }) {
+            assertThat((import.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.AMOUNT_TOO_LARGE)
+            return
+        }
+        import.getOrThrow()
 
         val arrived = Books.of(other)
         arrived.requireSound()
