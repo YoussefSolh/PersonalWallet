@@ -1,0 +1,149 @@
+package com.youssefsolh.personalwallet.longuse
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
+import com.youssefsolh.personalwallet.data.exporting.ZipExportTarget
+import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
+import com.youssefsolh.personalwallet.domain.exporting.ExportCell
+import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
+import com.youssefsolh.personalwallet.domain.exporting.ExportColumn
+import com.youssefsolh.personalwallet.domain.exporting.ExportTable
+import com.youssefsolh.personalwallet.domain.exporting.ExportTarget
+import com.youssefsolh.personalwallet.domain.exporting.PlainWords
+import com.youssefsolh.personalwallet.domain.importing.ImportChoices
+import com.youssefsolh.personalwallet.domain.importing.ImportPlanner
+import com.youssefsolh.personalwallet.domain.importing.OpenedFile
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import kotlinx.coroutines.flow.first
+import java.io.ByteArrayOutputStream
+import java.math.BigDecimal
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.random.Random
+
+private typealias Cells = Map<String, ExportCell>
+
+/**
+ * What somebody gets who exports everything. In a spreadsheet the amounts of a wallet add up to its
+ * balance, and an empty app that imports the file comes to the same numbers.
+ */
+class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneClock) {
+
+    private class Tables : ExportTarget {
+        private val rows = HashMap<String, List<Cells>>()
+        operator fun get(table: ExportTable): List<Cells> = rows.getValue(table.name)
+
+        override suspend fun addTable(name: String, headings: List<String>, write: suspend (addRow: (List<ExportCell>) -> Unit) -> Unit) {
+            val rows = ArrayList<Cells>()
+            write { row ->
+                assertThat(row).hasSize(headings.size)
+                rows += headings.zip(row).toMap()
+            }
+            assertThat(this.rows.put(name, rows)).isNull()
+        }
+
+        override suspend fun addText(name: String, text: String) = Unit
+        override suspend fun addPicture(folder: String, name: String, picture: ByteArray) = Unit
+    }
+
+    private fun Cells.text(column: ExportColumn): String = (getValue(column.name) as? ExportCell.Text)?.value.orEmpty()
+    private fun Cells.number(column: ExportColumn): BigDecimal = (getValue(column.name) as? ExportCell.Number)?.value ?: BigDecimal.ZERO
+    private fun Collection<BigDecimal>.sum(): BigDecimal = fold(BigDecimal.ZERO, BigDecimal::add)
+    private fun BigDecimal.plain(): String = stripTrailingZeros().toPlainString()
+
+    /** Everything, or one stretch of days with the balances before and after it. */
+    suspend fun check(random: Random) {
+        val books = Books.of(app)
+        val from = clock.now - random.nextLong(200) * DAY
+        val period = if (random.nextBoolean()) null else ReportBuckets.Range(from, from + random.nextLong(1, 200) * DAY)
+        val tables = Tables()
+        app.exportEverything(ExportChoice(period), PlainWords, CsvStyle.WITH_POINT, tables, clock.now)
+
+        val history = tables[ExportTable.TRANSACTIONS]
+        val expected = books.entries.filter { period == null || it.time("timestamp") in period.start..period.end }
+        // A transfer is seen from either of its ends
+        assertThat(history.map { row ->
+            row.getValue(ExportColumn.DATE.name) to listOf(ExportColumn.AMOUNT, ExportColumn.OTHER_AMOUNT).map { row.number(it).plain() }.sorted()
+        }).containsExactlyElementsIn(expected.map { entry ->
+            val left = if (entry["type"] == "INCOME") BigDecimal.ZERO else entry.number("amount").negate()
+            val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else entry.numberOrNull("destination_amount") ?: entry.number("amount")
+            ExportCell.Day(entry.time("timestamp")) to listOf(left, arrived).map { it.plain() }.sorted()
+        })
+
+        val wallets = tables[ExportTable.WALLETS].map { it to it.text(ExportColumn.WALLET) } +
+            tables[ExportTable.GOALS].map { it to it.text(ExportColumn.GOAL) }
+        val shown = wallets.map { (row, name) ->
+            val before = row.number(if (period == null) ExportColumn.STARTING_BALANCE else ExportColumn.BALANCE_BEFORE)
+            val after = row.number(if (period == null) ExportColumn.CURRENT_BALANCE else ExportColumn.BALANCE_AFTER)
+            val changes = history.filter { it.text(ExportColumn.WALLET) == name }.map { it.number(ExportColumn.AMOUNT) } +
+                history.filter { it.text(ExportColumn.OTHER_WALLET) == name }.map { it.number(ExportColumn.OTHER_AMOUNT) }
+            assertWithMessage("Rows of $name").that(before + changes.sum()).isEquivalentAccordingToCompareTo(after)
+            listOf(row.text(ExportColumn.CURRENCY), before.plain(), after.plain(), row.number(ExportColumn.CURRENT_BALANCE).plain())
+        }
+        assertThat(shown).containsExactlyElementsIn(books.wallets.map { wallet ->
+            val id = wallet.text("id")
+            fun balanceAt(isCounted: (Long) -> Boolean) =
+                wallet.number("openingBalance") + books.entries.filter { isCounted(it.time("timestamp")) }.map { books.effect(it, id) }.sum()
+            val before = balanceAt { period != null && it < period.start }
+            val after = balanceAt { period == null || it <= period.end }
+            listOf(wallet["currency"], before.plain(), after.plain(), wallet.number("balance").plain())
+        })
+
+        for (type in listOf("INCOME", "EXPENSE")) for (coin in books.coins.keys) {
+            val rows = history.filter { it.text(ExportColumn.TYPE) == type && it.text(ExportColumn.CURRENCY) == coin }
+            val reported = books.reported(type, period?.start ?: Long.MIN_VALUE, period?.end ?: Long.MAX_VALUE).filter { books.coinOf(it) == coin }
+            assertWithMessage("$type in $coin").that(rows.map { it.number(ExportColumn.AMOUNT).abs() }.sum())
+                .isEquivalentAccordingToCompareTo(reported.map { it.number("amount") }.sum())
+        }
+        assertThat(tables[ExportTable.BUDGETS]).hasSize(books.mine("budgets").size)
+        assertThat(tables[ExportTable.RECURRING]).hasSize(books.mine("recurring_transactions").size)
+        assertThat(tables[ExportTable.DEBTS]).hasSize(books.mine("person_debts").size)
+        assertThat(tables[ExportTable.DEBT_PAYMENTS]).hasSize(books.mine("debt_payments").size)
+        assertThat(tables[ExportTable.CURRENCIES]).hasSize(books.coins.size)
+    }
+
+    /** [other] is empty. It reads the file as somebody would who picks it and changes nothing. */
+    suspend fun importInto(other: AppWithoutScreens) {
+        val books = Books.of(app)
+        // Less than a cent can arrive for nothing. The import has no use for a row without an amount
+        val expected = books.entries.filter { it.number("amount").signum() > 0 }
+        if (expected.isEmpty()) return
+        for (currency in app.currencies.getAllCurrencies().first()) other.currencies.insertCurrency(currency)
+        val file = OpenedFile.open(
+            transactionsFile(), null, other.currencies.getAllCurrencies().first(), clock.now, TimeZone.getDefault(), Locale.US
+        )
+        val reading = file.findReading()
+        val content = file.read(reading)
+        val planner = ImportPlanner(
+            content, reading, other.importSurroundings(content), builtInNames = emptyMap(), fileName = "file.csv", now = clock.now,
+            zone = TimeZone.getDefault(), locale = Locale.US
+        )
+        val plan = planner.plan(ImportChoices(withFuture = true, withDuplicates = true))
+        assertThat(plan.isReady).isTrue()
+        other.saveImport(plan, reading.app).getOrThrow()
+
+        val arrived = Books.of(other)
+        arrived.requireSound()
+        assertThat(arrived.entries.map { arrived.describe(it) }).containsExactlyElementsIn(expected.map { books.describe(it) })
+        fun changes(books: Books, entries: List<Books.Row>) = books.wallets
+            .map { wallet -> wallet["currency"] to entries.map { books.effect(it, wallet.text("id")) }.sum().plain() }.filter { it.second != "0" }
+        assertThat(changes(arrived, arrived.entries)).containsAtLeastElementsIn(changes(books, expected))
+    }
+
+    private suspend fun transactionsFile(): ByteArray {
+        val file = ByteArrayOutputStream()
+        val target = ZipExportTarget(file, CsvStyle.WITH_POINT, clock.now)
+        app.exportEverything(ExportChoice(), app.exportWords, CsvStyle.WITH_POINT, target, clock.now)
+        target.finish()
+        return Spreadsheet.unpack(file.toByteArray()).values.first()
+    }
+
+    /** Without the wallets, which have other ids there. What only changed a balance comes back as a corrected balance. */
+    private fun Books.describe(entry: Books.Row): String {
+        val kind = if (entry["categoryId"] in Books.NOT_REPORTED) "balance" else entry.text("type")
+        val arrived = if (entry["type"] == "TRANSFER") (entry.numberOrNull("destination_amount") ?: entry.number("amount")).plain() else ""
+        return listOf(entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived).joinToString(" ")
+    }
+}

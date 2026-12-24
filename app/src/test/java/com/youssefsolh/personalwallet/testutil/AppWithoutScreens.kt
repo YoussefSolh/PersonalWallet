@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
+import com.youssefsolh.personalwallet.data.exporting.ExportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.ImportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.LastImportStoreImpl
 import com.youssefsolh.personalwallet.data.local.DataOwner
@@ -25,6 +26,7 @@ import com.youssefsolh.personalwallet.data.repository.RecurringTransactionReposi
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
+import com.youssefsolh.personalwallet.domain.exporting.ExportEverythingUseCase
 import com.youssefsolh.personalwallet.domain.importing.GetImportSurroundingsUseCase
 import com.youssefsolh.personalwallet.domain.importing.SaveImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.UndoImportUseCase
@@ -62,6 +64,7 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -166,6 +169,11 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val importSurroundings = GetImportSurroundingsUseCase(wallets, categories, currencies, imports)
     val saveImport = SaveImportUseCase(wallets, categories, currencies, addCurrency, imports, lastImport, runner)
     val undoImport = UndoImportUseCase(wallets, imports, lastImport, runner)
+    val exportWords = TranslatedExportWords(context)
+    val exportEverything = ExportEverythingUseCase(
+        ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner), categories, currencies, budgets, recurring, debts, photos,
+        runner
+    )
 
     /** The rows a query finds, as they are stored, past everything the app makes of them. */
     fun rows(query: String): List<Map<String, String?>> = database.openHelper.writableDatabase.query(query).use { row ->

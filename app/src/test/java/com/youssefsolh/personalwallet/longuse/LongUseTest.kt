@@ -76,7 +76,10 @@ class LongUseTest {
                 try {
                     person.take(step)
                     audit.check(Random(step.seed))
-                    if (index % STEPS_BETWEEN_PHONES == 0 || index == steps.lastIndex) moveToAnotherPhone(app)
+                    if (index % STEPS_BETWEEN_PHONES == 0 || index == steps.lastIndex) {
+                        moveToAnotherPhone(app)
+                        exportEverything(ExportCheck(app, clock), Random(step.seed))
+                    }
                 } catch (e: Throwable) {
                     return@runBlocking Failure(index, person.diary.toList(), e)
                 }
@@ -95,6 +98,11 @@ class LongUseTest {
             assertThat(arrived.currenciesAsText()).containsExactlyElementsIn(data.currenciesAsText()).inOrder()
             Books.of(other).requireSound()
         }
+    }
+
+    private suspend fun exportEverything(export: ExportCheck, random: Random) {
+        export.check(random)
+        AppWithoutScreens(folder.newFolder(), "export${++lives}").use { export.importInto(it) }
     }
 
     /** Leaves out one part after the other, as long as something still goes wrong without it. */
