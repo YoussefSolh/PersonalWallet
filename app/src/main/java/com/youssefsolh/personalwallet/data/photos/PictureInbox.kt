@@ -25,7 +25,8 @@ import javax.inject.Singleton
 @Singleton
 class PictureInbox @Inject constructor(@ApplicationContext private val context: Context) {
 
-    private val folder = File(context.cacheDir, "camera")
+    /** Android looks for the cache on the disk when it is asked for it, so not before a picture is. */
+    private val folder by lazy { File(context.cacheDir, "camera") }
 
     /** Makes an empty file for one picture and returns its name. It ends in [take] or in [discard]. */
     fun prepareShot(): String {

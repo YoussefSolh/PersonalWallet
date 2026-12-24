@@ -59,7 +59,7 @@ class UserPreferences @Inject constructor(
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
     }
 
-    private val appLock = AppLockSetting(store, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
+    private val appLock = AppLockSetting(store, APP_LOCK_KEY) { File(context.noBackupFilesDir, "app_lock") }
 
     /** Whether the app asks for fingerprint, face or the device PIN when opened. */
     val appLockEnabled: Flow<Boolean> = appLock.enabled

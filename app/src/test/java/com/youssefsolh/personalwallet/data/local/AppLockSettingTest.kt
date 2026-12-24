@@ -41,7 +41,7 @@ class AppLockSettingTest {
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             scope = CoroutineScope(Dispatchers.IO + job)
         ) { settingsFile }
-        AppLockSetting(settings, booleanPreferencesKey("lock"), note).block().also { job.cancelAndJoin() }
+        AppLockSetting(settings, booleanPreferencesKey("lock")) { note }.block().also { job.cancelAndJoin() }
     }
 
     private fun isOn(): Boolean = start { enabled.first() }
