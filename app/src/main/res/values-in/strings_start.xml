@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">Pantau dompet, pengeluaran, dan utang Anda, dengan semua data di perangkat ini.</string>
+    <string name="first_start_currency_label">Mata uang Anda</string>
+    <string name="first_start_begin">Mulai</string>
+    <string name="first_start_have_backup">Saya punya cadangan</string>
+    <string name="first_start_failed">Tidak dapat menyiapkan aplikasi. Coba lagi.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">Tunai</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">Pulihkan cadangan</string>
+    <string name="restore_start_file_message">Buka cadangan yang pernah Anda simpan ke file.</string>
+    <string name="restore_start_drive_message">Hubungkan akun Google tempat cadangan Anda berada. Aplikasi hanya dapat melihat folder tersembunyinya sendiri di sana.</string>
+    <string name="restore_start_drive_empty">Tidak ada cadangan dari aplikasi ini di Google Drive tersebut.</string>
+</resources>

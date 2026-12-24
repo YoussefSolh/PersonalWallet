@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">ربط Google Drive</string>
+    <string name="drive_connect_message">احتفظ بنسخ احتياطية على Google Drive الخاص بك لتجدها على جهاز جديد أيضًا. لا يرى التطبيق هناك سوى مجلده المخفي.</string>
+    <string name="drive_connecting">جارٍ الربط…</string>
+    <string name="drive_connected">تم ربط Google Drive</string>
+    <string name="drive_connect_failed">تعذّر ربط Google Drive.</string>
+    <!-- The address of the connected Google account -->
+    <string name="drive_account">الحساب المرتبط: %1$s</string>
+    <string name="drive_permission_message">لم يعد لدى التطبيق إذن لاستخدام Google Drive الخاص بك. اسمح بالوصول من جديد للمتابعة.</string>
+    <string name="drive_auto_stopped">توقف النسخ الاحتياطي التلقائي، لأن Google Drive لم يعد مرتبطًا. اربطه من جديد ليُستأنف.</string>
+    <string name="drive_disconnect">إلغاء الربط</string>
+    <string name="drive_disconnect_title">إلغاء ربط Google Drive؟</string>
+    <string name="drive_disconnect_message">ينسى التطبيق الحساب، ويتوقف النسخ الاحتياطي التلقائي. تبقى نسخك الاحتياطية على Google Drive الخاص بك، وستجدها هناك عند ربطه مرة أخرى. يمكنك سحب إذن التطبيق من myaccount.google.com/permissions، وعندها قد تحذف Google النسخ الاحتياطية.</string>
+    <string name="drive_disconnecting">جارٍ إلغاء الربط…</string>
+    <string name="drive_disconnected">أُلغي ربط Google Drive</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">امتلأت مساحة Google Drive الخاص بك. أفرغ بعض المساحة هناك وحاول مرة أخرى.</string>
+    <string name="error_drive_not_connected">اربط Google Drive أولًا.</string>
+    <string name="error_drive_not_set_up">لم يُجهَّز Google Drive لهذا الإصدار من التطبيق. يمكنك حفظ النسخ الاحتياطية في ملف بدلًا من ذلك.</string>
+    <string name="error_no_google_services">لا يمكن استخدام Google Drive على هذا الجهاز، لأن خدمات Google Play غير موجودة أو قديمة جدًا. يمكنك حفظ النسخ الاحتياطية في ملف بدلًا من ذلك.</string>
+    <string name="error_backup_gone">لم تعد هذه النسخة الاحتياطية موجودة على Google Drive الخاص بك.</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">توجد بيانات حساب آخر على هذا الجهاز</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">هذه البيانات من إصدار سابق من التطبيق. المحافظ: %1$d. آخر تغيير: %2$s. يمكنك حفظها في ملف نسخة احتياطية أو حذفها.</string>
+    <string name="other_data_save">حفظ كنسخة احتياطية</string>
+    <string name="other_data_delete">حذف هذه البيانات</string>
+    <string name="other_data_delete_title">حذف بيانات الحساب الآخر؟</string>
+    <string name="other_data_delete_message">ستُحذف نهائيًا من هذا الجهاز محافظه ومعاملاته وديونه وميزانياته ومعاملاته المتكررة وفئاته. تبقى بياناتك أنت كما هي.</string>
+    <string name="other_data_deleted">حُذفت بيانات الحساب الآخر</string>
+    <string name="other_data_delete_failed">تعذّر حذف بيانات الحساب الآخر.</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">إذا احتفظت بنسخك الاحتياطية على Google Drive، يبقى إذن التطبيق الخاص بـ Google Drive أيضًا، لأن Google قد تحذفها بدونه.</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">حُذفت بياناتك ونسخك الاحتياطية. قد يظل إذن التطبيق الخاص بـ Google Drive مدرجًا في حسابك على Google. يمكنك إزالته من myaccount.google.com/permissions.</string>
+</resources>

@@ -1,6 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.EntryHistoryDao
 import com.youssefsolh.personalwallet.data.local.dao.PastEntryRow
 import com.youssefsolh.personalwallet.data.local.dao.toDomain
@@ -14,14 +14,14 @@ import javax.inject.Inject
 
 class EntryHistoryImpl @Inject constructor(
     private val dao: EntryHistoryDao,
-    private val currentUserProvider: CurrentUserProvider
+    private val owner: DataOwner
 ) : EntryHistory {
 
     override suspend fun latest(limit: Int): List<PastEntry> =
-        dao.getLatest(currentUserProvider.getCurrentUserId(), SystemCategories.ids, limit).toDomain()
+        dao.getLatest(owner.id(), SystemCategories.ids, limit).toDomain()
 
     override suspend fun descriptions(type: TransactionType): List<PastEntry> =
-        dao.getDescriptions(currentUserProvider.getCurrentUserId(), type.name, SystemCategories.ids).toDomain()
+        dao.getDescriptions(owner.id(), type.name, SystemCategories.ids).toDomain()
 
     /** Off the main thread: there can be thousands of descriptions. */
     private suspend fun List<PastEntryRow>.toDomain(): List<PastEntry> =

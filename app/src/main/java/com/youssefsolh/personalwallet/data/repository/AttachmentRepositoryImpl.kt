@@ -1,7 +1,7 @@
 package com.youssefsolh.personalwallet.data.repository
 
 import android.content.Context
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.DatabaseFiles
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
@@ -39,18 +39,18 @@ class AttachmentRepositoryImpl @Inject constructor(
     private val dao: AttachmentDao,
     private val store: PhotoStore,
     private val inbox: PictureInbox,
-    private val currentUserProvider: CurrentUserProvider,
+    private val owner: DataOwner,
     private val transactionRunner: TransactionRunner
 ) : AttachmentRepository {
 
     override fun observePhotos(recordId: String): Flow<List<Attachment>> = flow {
         // Only a backup made by somebody else can bring more than that
-        val rows = dao.getForRecord(currentUserProvider.getCurrentUserId(), recordId, limit = AttachmentRepository.MAX_PER_RECORD)
+        val rows = dao.getForRecord(owner.id(), recordId, limit = AttachmentRepository.MAX_PER_RECORD)
         emitAll(rows.map { photos -> photos.map { it.toDomain() } })
     }
 
     override fun observeRecordsWithPhotos(): Flow<Set<String>> = flow {
-        emitAll(dao.getRecordIds(currentUserProvider.getCurrentUserId()).map { it.toSet() })
+        emitAll(dao.getRecordIds(owner.id()).map { it.toSet() })
     }
 
     /** One picture after the other: each takes a lot of memory while it is made smaller. */
@@ -87,11 +87,11 @@ class AttachmentRepositoryImpl @Inject constructor(
     }
 
     private suspend fun insert(photo: Attachment) = transactionRunner.runInTransaction {
-        val userId = currentUserProvider.getCurrentUserId()
-        if (dao.countForRecord(userId, photo.recordId) >= AttachmentRepository.MAX_PER_RECORD) {
+        val ownerId = owner.id()
+        if (dao.countForRecord(ownerId, photo.recordId) >= AttachmentRepository.MAX_PER_RECORD) {
             throw DomainException(DomainError.TOO_MANY_PHOTOS, "There is no room for another photo")
         }
-        dao.insert(photo.toEntity(userId))
+        dao.insert(photo.toEntity(ownerId))
     }
 
     override suspend fun read(photo: Attachment): Result<ByteArray> = withContext(Dispatchers.IO) {
@@ -101,7 +101,7 @@ class AttachmentRepositoryImpl @Inject constructor(
     override suspend fun delete(photo: Attachment): Result<Unit> = resultOf {
         store.hold(photo.fileName)
         try {
-            dao.delete(photo.id, currentUserProvider.getCurrentUserId())
+            dao.delete(photo.id, owner.id())
         } catch (e: Exception) {
             store.release(photo.fileName)
             throw e
@@ -125,7 +125,7 @@ class AttachmentRepositoryImpl @Inject constructor(
     }
 
     override suspend fun countMissing(): Int = withContext(Dispatchers.IO) {
-        dao.getAll(currentUserProvider.getCurrentUserId()).first().count { !store.has(it.toDomain()) }
+        dao.getAll(owner.id()).first().count { !store.has(it.toDomain()) }
     }
 
     override suspend fun clearAway(now: Long) {

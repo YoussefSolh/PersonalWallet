@@ -22,13 +22,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
-import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.presentation.help.CrashReportActivity
 import com.youssefsolh.personalwallet.presentation.navigation.WalletApp
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -38,6 +40,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.RecoveryNoticeDialo
 import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupState
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupViewModel
+import com.youssefsolh.personalwallet.ui.StartScreenCondition
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import dagger.hilt.android.AndroidEntryPoint
@@ -49,6 +52,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var userPreferences: UserPreferences
+
+    @Inject
+    lateinit var lookSettings: LookSettings
 
     @Inject
     lateinit var balanceWidgetUpdater: BalanceWidgetUpdater
@@ -67,12 +73,16 @@ class MainActivity : AppCompatActivity() {
     private var nextCoveredNotice = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val startScreen = installSplashScreen()
         // The app has no deep links, so every start is one from the launcher icon. Whatever else came
         // with the request is dropped here, before the navigation or a view model can look at it
         intent = Intent.makeMainActivity(componentName)
         super.onCreate(savedInstanceState)
+        // When the app crashed right after the last two starts, its report comes before everything else
+        if (CrashReportActivity.comesFirst(this)) return
         // Started afresh, so nothing is awaited from the camera any more. What it left is not encrypted
         if (savedInstanceState == null) pictureInbox.clear()
+        startScreen.setKeepOnScreenCondition(StartScreenCondition())
         blockScreenshots(true)
         lifecycleScope.launch {
             userPreferences.appLockEnabled.collect { isOn ->
@@ -87,7 +97,7 @@ class MainActivity : AppCompatActivity() {
         AppLanguage.completeChoice(this)
         enableEdgeToEdge()
         setContent {
-            val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+            val look by lookSettings.look.collectAsState()
 
             val startupState by startupViewModel.state.collectAsState()
             val unlocked by AppLock.unlocked.collectAsState()
@@ -96,7 +106,7 @@ class MainActivity : AppCompatActivity() {
             val appStateHolder = rememberSaveableStateHolder()
             var recoveryNotice by remember { mutableStateOf<RecoveryNotice?>(null) }
 
-            PersonalWalletTheme(themeMode = themeMode) {
+            PersonalWalletTheme(look) {
                 // The app draws edge to edge. Screens with a top bar handle the system bars
                 // themselves; the plain ones below keep clear of them with safeDrawingPadding.
                 Surface(
@@ -126,7 +136,7 @@ class MainActivity : AppCompatActivity() {
                                     recoveryNotice = DatabaseRecovery.pendingNotice(this@MainActivity)
                                 }
                                 appStateHolder.SaveableStateProvider("app") {
-                                    WalletApp(startSignedIn = state.signedIn, isFirstShow = startupViewModel::takeFirstShow)
+                                    WalletApp(needsSetUp = state.needsSetUp, isFirstShow = startupViewModel::takeFirstShow)
                                 }
                             }
                         }

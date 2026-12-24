@@ -21,6 +21,7 @@ data class Currency(
     val symbol: String,
     val exchangeRateToDefault: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ONE,
     val isDefault: Boolean = false,
+    /** Without a meaning today. It was set for a currency that came with the app and could not be deleted. */
     val isSystemCurrency: Boolean = false,
     val isManualRate: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),

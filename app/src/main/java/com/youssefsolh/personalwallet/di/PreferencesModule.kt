@@ -19,9 +19,10 @@ object PreferencesModule {
     @Provides
     @Singleton
     fun provideUserPreferences(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        settings: DataStore<Preferences>
     ): UserPreferences {
-        return UserPreferences(context)
+        return UserPreferences(context, settings)
     }
 
     /** For parts of the app that keep settings of their own. There is one store for the whole app. */

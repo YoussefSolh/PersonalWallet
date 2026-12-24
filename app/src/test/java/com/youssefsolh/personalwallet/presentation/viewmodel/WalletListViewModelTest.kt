@@ -4,19 +4,14 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
-import com.youssefsolh.personalwallet.domain.usecase.ClaimGuestDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,7 +23,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -54,18 +48,11 @@ class WalletListViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: WalletListViewModel
     private val getAllWalletsUseCase: GetAllWalletsUseCase = mockk()
-    private val authRepository: AuthRepository = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
-
-    private val claimGuestDataUseCase: ClaimGuestDataUseCase = mockk()
-    private val userPreferences: UserPreferences = mockk(relaxed = true)
 
     private fun createViewModel(calculating: CoroutineDispatcher = testDispatcher) = WalletListViewModel(
         getAllWalletsUseCase,
-        authRepository,
         currencyRepository,
-        claimGuestDataUseCase,
-        userPreferences,
         calculating
     )
 
@@ -74,8 +61,6 @@ class WalletListViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        every { authRepository.getCurrentUser() } returns flowOf(null)
-        coEvery { claimGuestDataUseCase.countClaimableWallets() } returns 0
         every { currencyRepository.getAllCurrencies() } returns flowOf(listOf(usd))
         every { currencyRepository.getDefaultCurrency() } returns flowOf(usd)
     }
@@ -240,20 +225,6 @@ class WalletListViewModelTest {
     }
 
     @Test
-    fun `signed-in user is kept when the wallets reload`() = runTest {
-        val user = User(id = "u1", email = "a@example.com", displayName = "A")
-        every { authRepository.getCurrentUser() } returns flowOf(user)
-        coEvery { getAllWalletsUseCase() } returns flowOf(emptyList())
-
-        viewModel = createViewModel()
-        testDispatcher.scheduler.advanceUntilIdle()
-        viewModel.refresh()
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertThat(viewModel.uiState.value.currentUser).isEqualTo(user)
-    }
-
-    @Test
     fun `refresh should reload wallets`() = runTest {
         // Given
         val initialWallets = listOf(
@@ -398,58 +369,5 @@ class WalletListViewModelTest {
         }
         // With coroutine debugging on, the name of the coroutine is added to that of the thread
         assertThat(threads.map { it.substringBefore(" @") }.toSet()).containsExactly("calculator")
-    }
-
-    private val googleUser = User(id = "google-1", email = "alex@example.com", displayName = "Alex")
-
-    @Test
-    fun `someone who was already signed in is asked about guest wallets`() = runTest(testDispatcher) {
-        coEvery { getAllWalletsUseCase() } returns flowOf(emptyList())
-        every { authRepository.getCurrentUser() } returns flowOf(googleUser)
-        coEvery { userPreferences.hasAnsweredMoveData("google-1") } returns false
-        coEvery { claimGuestDataUseCase.countClaimableWallets() } returns 2
-        coEvery { claimGuestDataUseCase() } returns Result.success(Unit)
-
-        viewModel = createViewModel()
-        advanceUntilIdle()
-        assertThat(viewModel.uiState.value.moveDataQuestion).isEqualTo(MoveDataQuestion(2, "alex@example.com"))
-
-        viewModel.onMoveDataAnswered(true)
-        advanceUntilIdle()
-        assertThat(viewModel.uiState.value.moveDataQuestion).isNull()
-        coVerify(exactly = 1) { claimGuestDataUseCase() }
-        coVerify { userPreferences.markMoveDataAnswered("google-1") }
-    }
-
-    @Test
-    fun `a failed move keeps the question open with the reason`() = runTest(testDispatcher) {
-        coEvery { getAllWalletsUseCase() } returns flowOf(emptyList())
-        every { authRepository.getCurrentUser() } returns flowOf(googleUser)
-        coEvery { userPreferences.hasAnsweredMoveData("google-1") } returns false
-        coEvery { claimGuestDataUseCase.countClaimableWallets() } returns 1
-        coEvery { claimGuestDataUseCase() } returns Result.failure(IllegalStateException("disk"))
-
-        viewModel = createViewModel()
-        advanceUntilIdle()
-        viewModel.onMoveDataAnswered(true)
-        advanceUntilIdle()
-
-        val question = viewModel.uiState.value.moveDataQuestion
-        assertThat(question?.error).isEqualTo(UiText.Resource(R.string.move_data_failed))
-        assertThat(question?.isMoving).isFalse()
-        coVerify(exactly = 0) { userPreferences.markMoveDataAnswered(any()) }
-    }
-
-    @Test
-    fun `the question is asked only once per account`() = runTest(testDispatcher) {
-        coEvery { getAllWalletsUseCase() } returns flowOf(emptyList())
-        every { authRepository.getCurrentUser() } returns flowOf(googleUser)
-        coEvery { userPreferences.hasAnsweredMoveData("google-1") } returns true
-
-        viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertThat(viewModel.uiState.value.moveDataQuestion).isNull()
-        coVerify(exactly = 0) { claimGuestDataUseCase.countClaimableWallets() }
     }
 }

@@ -1,6 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
@@ -19,31 +19,31 @@ import javax.inject.Singleton
 class WalletRepositoryImpl @Inject constructor(
     private val walletDao: WalletDao,
     private val currencyDao: CurrencyDao,
-    private val currentUserProvider: CurrentUserProvider
+    private val owner: DataOwner
 ) : WalletRepository {
 
     override suspend fun getAllWallets(): Flow<List<Wallet>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return walletDao.getAllWallets(userId).map { entities -> entities.withSymbols() }
     }
 
     override suspend fun getWalletById(id: String): Wallet? {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return walletDao.getWalletById(id, userId)?.let { listOf(it).withSymbols().single() }
     }
 
     override suspend fun insertWallet(wallet: Wallet) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         walletDao.insertWallet(wallet.toEntity(userId))
     }
 
     override suspend fun updateWallet(wallet: Wallet) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         walletDao.updateWallet(wallet.toEntity(userId))
     }
 
     override suspend fun deleteWallet(id: String) {
-        walletDao.deleteWallet(id, currentUserProvider.getCurrentUserId())
+        walletDao.deleteWallet(id, owner.id())
     }
 
     /** What a wallet's amounts are written with depends on the other currencies, see [Currency.shownSymbol]. */

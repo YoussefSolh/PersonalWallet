@@ -4,6 +4,6 @@
     <string name="startup_failed_keep_app">Jangan hapus instalan aplikasi. Data Anda akan ikut terhapus.</string>
     <string name="startup_start_empty">Mulai dengan aplikasi kosong</string>
     <string name="startup_start_empty_title">Mulai dengan aplikasi kosong?</string>
-    <string name="startup_start_empty_message">Anda akan mulai tanpa dompet. Data Anda tidak dihapus, tetapi tidak lagi ditampilkan di aplikasi. Selama masih kosong, aplikasi akan mencoba mengembalikan data Anda setiap kali dibuka. Jika Anda memiliki cadangan, Anda dapat memulihkannya di Pengaturan.</string>
+    <string name="startup_start_empty_message">Anda akan mulai tanpa dompet. Data Anda tidak dihapus, tetapi tidak lagi ditampilkan di aplikasi. Selama masih kosong, aplikasi akan mencoba mengembalikan data Anda setiap kali dibuka. Jika Anda memiliki cadangan, Anda dapat memulihkannya di layar berikutnya.</string>
     <string name="recovery_brought_back">Data Anda sebelumnya dapat dibaca lagi, jadi aplikasi mengembalikannya.</string>
 </resources>

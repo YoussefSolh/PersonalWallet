@@ -44,6 +44,8 @@ class SavedEntryViewModel @Inject constructor(
     }
 
     fun onShown(notice: SavedEntryNotice) = savedEntries.onShown(notice)
+
+    fun forget() = savedEntries.forget()
 }
 
 /**

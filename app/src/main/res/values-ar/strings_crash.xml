@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">أُغلق التطبيق بشكل غير متوقع</string>
+    <string name="crash_notice_text">هل تريد إرسال تقرير؟</string>
+    <string name="crash_notice_action">عرض التقرير</string>
+
+    <string name="crash_report_title">الإبلاغ عن مشكلة</string>
+    <string name="crash_report_text">يساعد هذا التقرير في معرفة السبب. يذكر إصدار التطبيق وإصدار Android وطراز هاتفك، ومتى حدثت المشكلة وأين في كود التطبيق. لا يتضمّن شيئًا عنك أو عن بياناتك، ولا يُرسل إلا إذا أرسلته أنت.</string>
+    <string name="crash_report_whole">التقرير كاملًا</string>
+    <string name="crash_send_mail">إرسال بالبريد الإلكتروني</string>
+    <string name="crash_share">مشاركة التقرير</string>
+    <string name="crash_none">لا يوجد تقرير.</string>
+
+    <string name="crash_subject">%1$s: أُغلق التطبيق بشكل غير متوقع</string>
+
+    <string name="crash_first_text">حدث هذا مرتين بعد فتح التطبيق مباشرة. بياناتك ما زالت على هذا الجهاز. لا تُلغِ تثبيت التطبيق، لأن ذلك يحذف بياناتك.</string>
+    <string name="crash_open_app">فتح التطبيق</string>
+
+    <string name="crash_send_report">إرسال تقرير</string>
+</resources>

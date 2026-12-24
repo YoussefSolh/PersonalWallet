@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">Suivez vos portefeuilles, vos dépenses et vos dettes, avec toutes vos données sur cet appareil.</string>
+    <string name="first_start_currency_label">Votre devise</string>
+    <string name="first_start_begin">Commencer</string>
+    <string name="first_start_have_backup">J\'ai une sauvegarde</string>
+    <string name="first_start_failed">Impossible de préparer l\'application. Veuillez réessayer.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">Espèces</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">Restaurer une sauvegarde</string>
+    <string name="restore_start_file_message">Ouvrez une sauvegarde que vous avez enregistrée dans un fichier.</string>
+    <string name="restore_start_drive_message">Connectez le compte Google qui contient vos sauvegardes. L\'application n\'y voit que son propre dossier caché.</string>
+    <string name="restore_start_drive_empty">Ce Google Drive ne contient aucune sauvegarde de cette application.</string>
+</resources>

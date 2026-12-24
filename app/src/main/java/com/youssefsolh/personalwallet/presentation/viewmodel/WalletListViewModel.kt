@@ -4,19 +4,13 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
-import com.youssefsolh.personalwallet.domain.usecase.ClaimGuestDataUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
-import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,23 +31,15 @@ import javax.inject.Inject
 @HiltViewModel
 class WalletListViewModel(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
-    private val authRepository: AuthRepository,
     private val currencyRepository: CurrencyRepository,
-    private val claimGuestDataUseCase: ClaimGuestDataUseCase,
-    private val userPreferences: UserPreferences,
     /** Where the total is added up. This is the first screen, so it must not keep the main thread busy. */
     private val calculating: CoroutineDispatcher
 ) : ViewModel() {
 
     @Inject constructor(
         getAllWalletsUseCase: GetAllWalletsUseCase,
-        authRepository: AuthRepository,
-        currencyRepository: CurrencyRepository,
-        claimGuestDataUseCase: ClaimGuestDataUseCase,
-        userPreferences: UserPreferences
-    ) : this(
-        getAllWalletsUseCase, authRepository, currencyRepository, claimGuestDataUseCase, userPreferences, Dispatchers.Default
-    )
+        currencyRepository: CurrencyRepository
+    ) : this(getAllWalletsUseCase, currencyRepository, Dispatchers.Default)
 
     private val _uiState = MutableStateFlow(WalletListUiState())
     val uiState: StateFlow<WalletListUiState> = _uiState.asStateFlow()
@@ -63,7 +49,6 @@ class WalletListViewModel(
 
     init {
         observeWallets()
-        observeCurrentUser()
     }
 
     /**
@@ -99,60 +84,7 @@ class WalletListViewModel(
                         )
                     )
                 }
-            }.collect { loaded ->
-                // The signed-in user and the question about guest data have their own sources
-                _uiState.update { loaded.copy(currentUser = it.currentUser, moveDataQuestion = it.moveDataQuestion) }
-            }
-        }
-    }
-
-    private fun observeCurrentUser() {
-        viewModelScope.launch {
-            authRepository.getCurrentUser().collect { user ->
-                _uiState.update { it.copy(currentUser = user) }
-                if (user != null) offerGuestData(user)
-            }
-        }
-    }
-
-    /**
-     * Someone who was already signed in when the app started never sees the sign-in
-     * screen, so wallets left without an owner by an older version are offered here, once.
-     */
-    private suspend fun offerGuestData(user: User) {
-        try {
-            if (user.isGuest || userPreferences.hasAnsweredMoveData(user.id)) return
-            val count = claimGuestDataUseCase.countClaimableWallets()
-            if (count > 0) {
-                _uiState.update { it.copy(moveDataQuestion = MoveDataQuestion(count, user.email)) }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Looking for guest data failed", e)
-        }
-    }
-
-    /** The answer to "move this device's guest wallets to your account?". */
-    fun onMoveDataAnswered(move: Boolean) {
-        val state = _uiState.value
-        val question = state.moveDataQuestion ?: return
-        val userId = state.currentUser?.id ?: return
-        if (question.isMoving) return
-
-        _uiState.update { it.copy(moveDataQuestion = question.copy(isMoving = move, error = null)) }
-        viewModelScope.launch {
-            if (move) {
-                claimGuestDataUseCase().onFailure { e ->
-                    Log.w(TAG, "Moving guest data failed", e)
-                    _uiState.update {
-                        it.copy(moveDataQuestion = question.copy(isMoving = false, error = e.toUiText(R.string.move_data_failed)))
-                    }
-                    return@launch
-                }
-            }
-            userPreferences.markMoveDataAnswered(userId)
-            _uiState.update { it.copy(moveDataQuestion = null) }
+            }.collect { loaded -> _uiState.value = loaded }
         }
     }
 
@@ -172,15 +104,5 @@ data class WalletListUiState(
     val totalBalance: TotalBalance = TotalBalance(BigDecimal.ZERO),
     val isLoading: Boolean = true,
     val error: UiText? = null,
-    val currentUser: User? = null,
-    val defaultCurrency: Currency? = null,
-    /** Set while the user is asked about wallets created on this device without an account. */
-    val moveDataQuestion: MoveDataQuestion? = null
-)
-
-data class MoveDataQuestion(
-    val walletCount: Int,
-    val email: String,
-    val isMoving: Boolean = false,
-    val error: UiText? = null
+    val defaultCurrency: Currency? = null
 )

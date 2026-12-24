@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.local
 
+import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
@@ -14,7 +15,8 @@ import java.math.BigDecimal
 @RunWith(RobolectricTestRunner::class)
 class RateSettingsTest {
 
-    private val preferences = UserPreferences(ApplicationProvider.getApplicationContext())
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val preferences = UserPreferences(context, context.dataStore)
 
     @Test
     fun `an update leaves its time and the rates it skipped, and an attempt can be taken back`() = runBlocking {

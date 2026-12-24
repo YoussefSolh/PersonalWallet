@@ -1,6 +1,8 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
+import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
+import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.util.CsvExporter
@@ -15,20 +17,27 @@ import javax.inject.Singleton
 @Singleton
 class DeviceDataCleanerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val crashNotes: CrashNotes,
     private val userPreferences: UserPreferences,
+    private val owner: DataOwner,
+    private val autoBackupScheduler: AutoBackupScheduler,
     private val csvExporter: CsvExporter,
     private val reminderNotifier: ReminderNotifier,
     private val pictureInbox: PictureInbox,
     private val attachmentRepository: AttachmentRepository
 ) : DeviceDataCleaner {
-    override suspend fun forget(userId: String) = withContext(Dispatchers.IO) {
+    override suspend fun forgetEverything() = withContext(Dispatchers.IO) {
+        autoBackupScheduler.cancelAll()
         reminderNotifier.removeAll()
         csvExporter.deleteAll()
+        crashNotes.deleteAll()
         DatabaseRecovery.deleteQuarantined(context)
         // After the databases that were set aside, because those could still need their photos
         pictureInbox.clear()
         attachmentRepository.clearAway(System.currentTimeMillis())
+        DatabaseRecovery.releaseAutoBackup(context)
         DatabaseKeyStore.deleteUnreadableCopies(context)
-        userPreferences.forget(userId)
+        userPreferences.forgetEverything()
+        owner.startOver()
     }
 }

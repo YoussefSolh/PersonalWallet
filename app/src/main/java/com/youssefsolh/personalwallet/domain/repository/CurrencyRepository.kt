@@ -11,6 +11,6 @@ interface CurrencyRepository {
     suspend fun insertCurrency(currency: Currency)
     suspend fun updateCurrency(currency: Currency)
 
-    /** Deletes a currency. Fails for the default/system currency or one still used by a wallet. */
+    /** Deletes a currency. Fails for the default currency and for one that is still used. */
     suspend fun deleteCurrency(code: String): Result<Unit>
 }

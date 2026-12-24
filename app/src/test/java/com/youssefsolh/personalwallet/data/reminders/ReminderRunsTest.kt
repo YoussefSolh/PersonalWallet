@@ -8,10 +8,10 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -37,7 +37,7 @@ class ReminderRunsTest {
 
     private val store = InMemoryWalletStore()
     private val settings = FakeReminderStore()
-    private val auth: AuthRepository = mockk()
+    private val setUp: SetUpUseCase = mockk { coEvery { isNeeded() } returns false }
     private val chores = ChoreSignal()
 
     /** What was shown, in order. */
@@ -54,7 +54,7 @@ class ReminderRunsTest {
     }
 
     private val runs = ReminderRuns(
-        auth,
+        setUp,
         settings,
         store.recurringRepository,
         AddDueTransactionsUseCase(
@@ -74,7 +74,6 @@ class ReminderRunsTest {
 
     @Before
     fun setup() {
-        coEvery { auth.restoreSession() } returns mockk()
         store.addCurrency("USD", "1", isDefault = true)
         store.addWallet("bank", "1000")
     }
@@ -168,7 +167,7 @@ class ReminderRunsTest {
 
     @Test
     fun `nothing happens before the app has been set up`() = runTest {
-        coEvery { auth.restoreSession() } returns null
+        coEvery { setUp.isNeeded() } returns true
         settings.update { it.copy(evening = true) }
         rule("rent", "2026-03-15", asksFirst = false)
         runs.daily(time.at("2026-03-15T09:00"))

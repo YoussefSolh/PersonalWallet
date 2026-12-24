@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+  <title>A stack of coins, pushed along a little</title>
+  <path fill="#8CDCB9" d="M22,18 h32 a5,5,0,0,1,5,5 v0 a5,5,0,0,1,-5,5 h-32 a5,5,0,0,1,-5,-5 v0 a5,5,0,0,1,5,-5 Z"/>
+  <path fill="#FFFFFF" d="M16,31 h32 a5,5,0,0,1,5,5 v0 a5,5,0,0,1,-5,5 h-32 a5,5,0,0,1,-5,-5 v0 a5,5,0,0,1,5,-5 Z"/>
+  <path fill="#FFFFFF" d="M20,44 h32 a5,5,0,0,1,5,5 v0 a5,5,0,0,1,-5,5 h-32 a5,5,0,0,1,-5,-5 v0 a5,5,0,0,1,5,-5 Z"/>
+</svg>
