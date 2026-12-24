@@ -115,7 +115,7 @@ def self_test():
         'Text("${if (a) "Yes" else "x"} ok")': 2,
         '// Text("Add wallet")\nval a = "b"': 0,
         'Log.w(TAG, "Loading wallets failed", e)': 0,
-        'throw DomainException(X, "Not signed in")': 0,
+        'throw DomainException(X, "No Drive")': 0,
         'private const val TAG = "HomeScreen"': 0,
         'Text(stringResource(R.string.action_ok))': 0,
         'val key = "title_$id"; val hex = "#FF5722"; val dot = " · "': 0,

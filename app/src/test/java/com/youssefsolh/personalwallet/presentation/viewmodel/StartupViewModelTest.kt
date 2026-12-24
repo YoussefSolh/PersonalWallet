@@ -161,6 +161,7 @@ class StartupViewModelTest {
     fun `automatic backups are scheduled once, and a failure there stops nothing`() {
         coEvery { scheduler.scheduleAll() } throws IllegalStateException("no work manager")
         val viewModel = start()
+        coVerify(timeout = WAIT, exactly = 1) { addDue(any()) }
         viewModel.onAppShown()
         coVerify(timeout = WAIT, exactly = 2) { addDue(any()) }
         coVerify(exactly = 1) { scheduler.scheduleAll() }

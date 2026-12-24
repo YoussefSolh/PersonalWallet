@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">Мой месяц начинается</string>
+    <string name="month_start_day">%1$d-го числа</string>
+    <string name="month_start_message">Например, в день зарплаты. Бюджеты, отчёты и главный экран считают с этого дня. Ваши операции не меняются.</string>
+    <string name="month_start_short_months">В более коротком месяце это последний день.</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">Этот месяц: %1$s</string>
+    <string name="month_start_failed">Не удалось сохранить день.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">Задайте лимит для категории или для всех расходов, чтобы видеть, сколько осталось.</string>
+    <string name="budget_all_spending">Все расходы</string>
+    <string name="budget_one_category">Одна категория</string>
+    <string name="budget_limit_week">Лимит в неделю</string>
+    <string name="budget_limit_two_weeks">Лимит на две недели</string>
+    <string name="budget_period_title">Период</string>
+    <string name="budget_period_month">Месяц</string>
+    <string name="budget_period_week">Неделя</string>
+    <string name="budget_period_two_weeks">Две недели</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">Сейчас: %1$s</string>
+    <string name="budget_period_month_hint">День, с которого начинается ваш месяц, выбирается в настройках.</string>
+    <string name="budget_start_label">Две недели начинаются</string>
+    <string name="budget_carry_title">Переносить остаток</string>
+    <string name="budget_carry_message">Остаток или перерасход переходит на следующий период, а после изменения бюджета счёт начинается заново.</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="one">Остался %1$d день, по %2$s в день</item>
+        <item quantity="few">Осталось %1$d дня, по %2$s в день</item>
+        <item quantity="many">Осталось %1$d дней, по %2$s в день</item>
+        <item quantity="other">Осталось %1$d дня, по %2$s в день</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="one">Остался %1$d день</item>
+        <item quantity="few">Осталось %1$d дня</item>
+        <item quantity="many">Осталось %1$d дней</item>
+        <item quantity="other">Осталось %1$d дня</item>
+    </plurals>
+    <string name="budget_carried_more">Из них с прошлого раза: %1$s</string>
+    <string name="budget_carried_less">Меньше на %1$s из-за прошлого перерасхода</string>
+    <string name="budget_load_failed">Не удалось загрузить этот бюджет.</string>
+    <string name="budget_not_found">Этого бюджета больше нет.</string>
+    <string name="budget_delete_title">Удалить этот бюджет?</string>
+    <string name="budget_delete_message">Ваши операции останутся.</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">Счета и регулярные</string>
+    <string name="bills_none_message">Добавьте аренду, зарплату или подписку один раз. Приложение добавит их в каждую дату или сначала спросит вас.</string>
+    <string name="bills_due">Срок наступил</string>
+    <string name="bills_next">Скоро</string>
+    <string name="bills_paused">На паузе или завершены</string>
+    <string name="bill_due_today">Срок сегодня</string>
+    <string name="bill_due_tomorrow">Срок завтра</string>
+    <string name="bill_due_on">Срок %1$s</string>
+    <string name="bill_due_since">Ждёт с %1$s</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="one">Ждёт ещё %1$d дата</item>
+        <item quantity="few">Ждут ещё %1$d даты</item>
+        <item quantity="many">Ждут ещё %1$d дат</item>
+        <item quantity="other">Ждут ещё %1$d даты</item>
+    </plurals>
+    <string name="bill_asks_first">Сначала спрашивает</string>
+    <string name="bill_ended">Завершена %1$s</string>
+    <string name="bill_until">До %1$s</string>
+    <string name="bill_add">Добавить</string>
+    <string name="bill_skip">Пропустить</string>
+    <string name="bill_skip_once">Пропустить в этот раз</string>
+    <string name="cd_bill_add">Добавить: %1$s</string>
+    <string name="cd_bill_skip">Пропустить: %1$s</string>
+    <string name="bill_skipped">Пропущено: %1$s</string>
+    <string name="bills_later">Напомним ещё раз позже</string>
+    <string name="bill_answered_title">Здесь ничего делать не нужно</string>
+    <string name="bill_answered_already">С этим уже разобрались.</string>
+    <string name="bill_add_failed">Не удалось добавить. Ничего не изменилось.</string>
+    <string name="bill_skip_failed">Не удалось пропустить. Ничего не изменилось.</string>
+    <string name="recurring_asks_title">Сначала спросить меня</string>
+    <string name="recurring_asks_message">В нужный день приложение спросит вас, а не добавит операцию само. Удобно для счетов, сумма которых каждый раз разная.</string>
+    <string name="recurring_asks_refused">Без уведомлений вы увидите срок на главном экране.</string>
+    <string name="recurring_end_label">Последний день (необязательно)</string>
+    <string name="recurring_end_none">Без последнего дня</string>
+    <string name="recurring_end_remove">Убрать последний день</string>
+    <string name="error_recurring_end">Последний день не может быть раньше следующей даты.</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">Планы</string>
+    <string name="planning_show_all">Показать все</string>
+    <string name="cd_planning_show_all">Показать все: %1$s</string>
+    <string name="planning_start_budget">Задайте лимит для расходов</string>
+    <string name="planning_start_bill">Добавьте счёт, аренду или зарплату</string>
+    <string name="planning_start_debt">Запишите деньги, которые вы дали или взяли в долг</string>
+    <string name="planning_load_failed">Не удалось загрузить этот раздел.</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">Напоминания</string>
+    <string name="reminders_hint">Счета, долги и вопрос вечером</string>
+    <string name="reminders_bills">Счета</string>
+    <string name="reminders_bills_message">В день, когда подходит срок счёта</string>
+    <string name="reminders_debts">Долги</string>
+    <string name="reminders_debts_message">В день возврата и ещё раз, когда срок прошёл</string>
+    <string name="reminders_before">Также заранее</string>
+    <string name="reminders_before_none">Нет</string>
+    <plurals name="reminders_before_days">
+        <item quantity="one">За %1$d день</item>
+        <item quantity="few">За %1$d дня</item>
+        <item quantity="many">За %1$d дней</item>
+        <item quantity="other">За %1$d дня</item>
+    </plurals>
+    <string name="reminders_time">Время</string>
+    <string name="reminders_added">Добавленное приложением</string>
+    <string name="reminders_added_message">Тихо сообщает, что добавлена регулярная операция</string>
+    <string name="reminders_evening">Вечером</string>
+    <string name="reminders_evening_message">Спрашивает, есть ли что записать, в дни без операций</string>
+    <string name="reminders_lock_note">Когда включена блокировка приложения, в уведомлениях нет имён и сумм.</string>
+    <string name="reminders_inexact_note">Чтобы беречь заряд, телефон может показать напоминание немного позже.</string>
+    <string name="reminders_blocked_title">Телефон не разрешает приложению присылать уведомления</string>
+    <string name="reminders_blocked_message">Напоминания будут приходить только после того, как вы разрешите уведомления.</string>
+    <string name="reminders_refused_message">Без вашего разрешения напоминания не придут. Всё, чему подошёл срок, по-прежнему видно на главном экране и в разделе «Планы». Чтобы изменить это, разрешите уведомления в настройках телефона.</string>
+    <string name="reminders_allow">Разрешить уведомления</string>
+    <string name="reminders_open_settings">Открыть настройки телефона</string>
+    <string name="reminders_kind_blocked">Выключено в настройках телефона. Нажмите, чтобы изменить.</string>
+    <string name="reminders_save_failed">Не удалось сохранить эту настройку.</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">Счета, срок которых подошёл</string>
+    <string name="notify_group_debts">Долги, срок которых подошёл</string>
+    <string name="notify_group_added">Добавленное приложением</string>
+    <string name="notify_group_evening">Вечерний вопрос</string>
+    <string name="notify_later">Позже</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s: вам должны %2$s</string>
+    <string name="notify_debt_borrowed">%1$s: вы должны %2$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">Добавлено: %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="one">Добавлена %1$d регулярная операция</item>
+        <item quantity="few">Добавлены %1$d регулярные операции</item>
+        <item quantity="many">Добавлено %1$d регулярных операций</item>
+        <item quantity="other">Добавлено %1$d регулярной операции</item>
+    </plurals>
+    <string name="notify_evening">Есть что записать за сегодня?</string>
+    <string name="notify_evening_text">Нажмите, чтобы добавить операцию.</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">Подошёл срок счёта</string>
+    <string name="notify_locked_debt">Подошёл срок долга</string>
+    <string name="notify_locked_added">Добавлены регулярные операции</string>
+    <string name="notify_locked_text">Откройте приложение, чтобы посмотреть.</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">Не удалось добавить: %1$s</string>
+    <string name="notify_add_failed_text">Откройте приложение, чтобы узнать причину.</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">Срок наступил: %1$s</string>
+    <string name="notice_bills_title">Счета, срок которых наступил: %1$d</string>
+    <string name="notice_bills_text">Самый старый ждёт с %1$s</string>
+    <string name="notice_bill_action">Добавить или пропустить</string>
+    <string name="notice_bills_action">Показать</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">Уведомления</string>
+    <string name="privacy_reminders_text">Напоминания показывают в уведомлениях названия и суммы счетов и долгов, если телефон это разрешает. Когда включена блокировка приложения, они сообщают только, что чему-то подошёл срок. Они создаются на этом устройстве, ничего никуда не отправляется.</string>
+</resources>

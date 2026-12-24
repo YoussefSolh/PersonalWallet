@@ -574,7 +574,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Orçamentos</string>
     <string name="budgets_empty_title">Nenhum orçamento ainda</string>
-    <string name="budgets_empty_message">Defina um limite mensal para uma categoria e veja quanto ainda resta.</string>
     <string name="budgets_load_failed">Não foi possível carregar seus orçamentos.</string>
     <string name="budget_add">Adicionar orçamento</string>
     <string name="budget_edit">Editar orçamento</string>
@@ -588,7 +587,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">Transações recorrentes</string>
     <string name="recurring_empty_title">Nada se repete ainda</string>
-    <string name="recurring_empty_message">Adicione o aluguel, um salário ou uma assinatura uma única vez. O app registra a transação em cada data prevista, na próxima vez que você o abrir.</string>
     <string name="recurring_load_failed">Não foi possível carregar suas transações recorrentes.</string>
     <string name="recurring_add">Adicionar recorrente</string>
     <string name="recurring_backlog_title">Adicionar transações passadas?</string>

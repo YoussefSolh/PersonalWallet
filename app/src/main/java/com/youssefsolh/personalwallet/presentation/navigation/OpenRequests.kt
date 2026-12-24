@@ -1,0 +1,63 @@
+package com.youssefsolh.personalwallet.presentation.navigation
+
+import android.os.SystemClock
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+
+/**
+ * Every screen that a notification, an app shortcut or the widget can open, by the name that
+ * stands in its intent. Nothing else can be asked for from outside the app's own screens.
+ */
+enum class OutsideScreen(val route: (id: String?) -> Any?) {
+    /** One bill that is due, to add or to skip it. */
+    BILL({ id -> id?.let { BillRoute(it) } }),
+
+    /** The list of bills and recurring transactions. */
+    RECURRING({ RecurringRoute }),
+
+    /** The same list, after "Later" was tapped while app lock is on. */
+    BILLS_LATER({ BillsLaterRoute }),
+
+    /** To write something down. Without a screen of its own the app opens as it was left. */
+    ADD_EXPENSE({ null }),
+    TRANSACTIONS({ AllTransactionsRoute }),
+
+    /** One debt with a person. */
+    DEBT({ id -> id?.let { PersonDebtRoute(it) } }),
+    DEBTS({ DebtsRoute })
+}
+
+/**
+ * Where the app should go next because somebody tapped a notification, a shortcut or the widget.
+ *
+ * A request waits here, in memory, until the app is unlocked and shows its screens. It does not
+ * come with the intent that starts MainActivity: every app on the phone can start that one, so
+ * nothing it brings along is looked at. See [OpenScreenActivity] for the way in.
+ */
+object OpenRequests {
+    /** Who comes back later than that has something else in mind. */
+    internal const val MAX_WAIT_MS = 5 * 60_000L
+
+    /** Not a data class: the same screen can be asked for twice in a row. */
+    class Request internal constructor(internal val route: Any, internal val askedAt: Long)
+
+    private val _pending = MutableStateFlow<Request?>(null)
+    val pending: StateFlow<Request?> = _pending.asStateFlow()
+
+    /** The time since the phone was started, so tests can set it. */
+    internal var clock: () -> Long = SystemClock::elapsedRealtime
+
+    fun ask(route: Any) {
+        _pending.value = Request(route, clock())
+    }
+
+    /** The route to open. It is handed out once, and not at all when it has waited for too long. */
+    fun take(): Any? {
+        val request = _pending.getAndUpdate { null } ?: return null
+        return request.route.takeIf { clock() - request.askedAt <= MAX_WAIT_MS }
+    }
+}

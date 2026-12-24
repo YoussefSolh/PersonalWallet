@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -16,10 +17,12 @@ class DeviceDataCleanerImpl @Inject constructor(
     private val userPreferences: UserPreferences,
     private val owner: DataOwner,
     private val autoBackupScheduler: AutoBackupScheduler,
-    private val csvExporter: CsvExporter
+    private val csvExporter: CsvExporter,
+    private val reminderNotifier: ReminderNotifier
 ) : DeviceDataCleaner {
     override suspend fun forgetEverything() = withContext(Dispatchers.IO) {
         autoBackupScheduler.cancelAll()
+        reminderNotifier.removeAll()
         csvExporter.deleteAll()
         DatabaseRecovery.deleteQuarantined(context)
         DatabaseRecovery.releaseAutoBackup(context)

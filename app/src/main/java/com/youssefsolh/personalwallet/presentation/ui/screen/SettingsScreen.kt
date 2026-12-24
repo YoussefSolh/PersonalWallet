@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.planning.MonthStartSetting
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -66,6 +67,7 @@ class SettingsActions(
     val onOpenCurrencies: () -> Unit = {},
     val onOpenBudgets: () -> Unit = {},
     val onOpenRecurring: () -> Unit = {},
+    val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
     val onThemeSelected: (ThemeMode) -> Unit = {},
@@ -84,6 +86,7 @@ fun SettingsScreen(
     onNavigateToCurrencies: () -> Unit,
     onNavigateToBudgets: () -> Unit,
     onNavigateToRecurring: () -> Unit,
+    onNavigateToReminders: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onDataDeleted: () -> Unit,
@@ -117,6 +120,7 @@ fun SettingsScreen(
             onOpenCurrencies = onNavigateToCurrencies,
             onOpenBudgets = onNavigateToBudgets,
             onOpenRecurring = onNavigateToRecurring,
+            onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
             onOpenPrivacy = onNavigateToPrivacy,
             onThemeSelected = viewModel::setThemeMode,
@@ -138,7 +142,8 @@ fun SettingsScreen(
             onDeleteAllData = viewModel::deleteAllData,
             onDataDeleted = onDataDeleted,
             onMessageShown = viewModel::clearMessage
-        )
+        ),
+        monthStart = { MonthStartSetting() }
     )
 }
 
@@ -149,7 +154,8 @@ fun SettingsContent(
     state: SettingsUiState,
     lockAvailable: Boolean,
     actions: SettingsActions,
-    language: AppLanguage? = null
+    language: AppLanguage? = null,
+    monthStart: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
@@ -194,6 +200,7 @@ fun SettingsContent(
                     ?: stringResource(R.string.settings_currencies_hint),
                 onClick = actions.onOpenCurrencies
             )
+            monthStart()
 
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_app))
@@ -219,6 +226,11 @@ fun SettingsContent(
                 checked = state.appLockEnabled,
                 enabled = lockAvailable,
                 onCheckedChange = actions.onAppLockToggled
+            )
+            SettingsRow(
+                title = stringResource(R.string.reminders_title),
+                subtitle = stringResource(R.string.reminders_hint),
+                onClick = actions.onOpenReminders
             )
 
             HorizontalDivider()
@@ -327,7 +339,7 @@ private fun SettingsLabels(title: String, subtitle: String, modifier: Modifier =
 }
 
 @Composable
-private fun SettingsRow(
+internal fun SettingsRow(
     title: String,
     subtitle: String,
     titleColor: Color = Color.Unspecified,
