@@ -9,6 +9,7 @@ import android.util.Printer
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.data.local.DataOwner
@@ -122,13 +123,13 @@ class MeasureActivity : AppCompatActivity() {
             measure("Monthly check: the file") { check(maintenance.tidyUp(System.currentTimeMillis())) }
             measure("Monthly check: the balances") { check(withContext(Dispatchers.Default) { checkBalances() }.getOrThrow().isEmpty()) }
 
-            val file = File(cacheDir, "measured.json")
+            val file = file("measured.json")
             measure("Backup: reading the data") { backups.createBackup().getOrThrow() }
             val backup = backups.createBackup().getOrThrow()
             measure("Backup: writing the file") {
-                backupFiles.write(Uri.fromFile(file), backup.copy(attachments = emptyList())).getOrThrow()
+                backupFiles.write(addressOf(file), backup.copy(attachments = emptyList())).getOrThrow()
             }
-            measure("Restore: reading the file") { backupFiles.read(Uri.fromFile(file)).getOrThrow() }
+            measure("Restore: reading the file") { backupFiles.read(addressOf(file)).getOrThrow() }
             file.delete()
             measure("Restore: writing the data", times = 1) { backups.restoreBackup(backup).getOrThrow() }
             measure("Restore: undoing it", times = 1) { backups.undoRestore().getOrThrow() }
@@ -147,6 +148,11 @@ class MeasureActivity : AppCompatActivity() {
             deleteDatabase(name)
         }
 
+        private fun file(name: String) = File(File(cacheDir, "exports").apply { mkdirs() }, name)
+
+        /** As a file picker gives it, because the app does not take a path. */
+        private fun addressOf(file: File): Uri = FileProvider.getUriForFile(this@MeasureActivity, "$packageName.fileprovider", file)
+
         private suspend fun addAndDelete() {
             val account = wallets.getAllWallets().first().first()
             val entry = Transaction(
@@ -160,10 +166,10 @@ class MeasureActivity : AppCompatActivity() {
 
         /** Through the screen's own view model, which reads the file step by step. */
         private suspend fun importAndUndo() {
-            val file = File(cacheDir, "measured.csv")
+            val file = file("measured.csv")
             withContext(Dispatchers.IO) { file.writeText(data.toCsv()) }
             measure("Import: reading the file and planning", times = 1) {
-                importing.openFile(Uri.fromFile(file))
+                importing.openFile(addressOf(file))
                 importing.uiState.first { it.step == ImportStep.PREVIEW && it.work == null || it.failure != null }.also { check(it.failure == null) }
             }
             measure("Import: writing the entries", times = 1) {
