@@ -46,8 +46,9 @@ fine, but it should be made on purpose.
   part of the total, but are not offered where it is about income, spending or debts with people;
   `domain/util/WalletRoles.kt` has the rule.
 - **The plan** spreads what is missing evenly over the months that are left, and over the weeks in
-  the last eight of them. A goal is on track when there is at least as much as an even pace would
-  have brought by now. Another amount or date starts a new plan with what is there.
+  the last eight of them. They are the user's months, as in budgets and reports. A goal is on track
+  when there is at least as much as an even pace would have brought by now. Another amount or date
+  starts a new plan with what is there.
 - **No more can be taken out than there is**, unlike a wallet, which can be overdrawn.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
@@ -87,8 +88,8 @@ fine, but it should be made on purpose.
   client libraries.
 - **Disconnecting Google Drive leaves the permission**, because Google may delete the copies of an
   app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
-- **"Delete all my data"** keeps the theme, the language and the app lock, and ends on the first
-  screen, as if the app had just been installed.
+- **"Delete all my data"** keeps the look of the app, its language and the app lock, and ends on the
+  first screen, as if the app had just been installed.
 - **Automatic copies** are off until switched on, never run for an empty app, and wait after
   data was lost, so that they can't push out the good copies. Each phone clears away only its own.
 - **Exported tables** have English headers and ISO dates in every language, so that other
