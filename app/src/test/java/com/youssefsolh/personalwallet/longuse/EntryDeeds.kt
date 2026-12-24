@@ -9,9 +9,11 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
+import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
+import com.youssefsolh.personalwallet.domain.util.personKey
+import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.math.RoundingMode
-import kotlinx.coroutines.flow.first
 // Entries and debts: what somebody writes down, changes, deletes and takes back
 
 suspend fun Person.write(type: TransactionType) {
@@ -267,15 +269,15 @@ suspend fun Person.settle() {
     expect(DomainError.DEBT_NOT_OPEN) { app.settleDebt(debt) }
 }
 
-suspend fun Person.lend() {
+suspend fun Person.lend(to: String = if (oneIn(2)) next("Sam") else listOf("Sara", "Alex").pick()!!) {
     val books = books()
     val wallet = if (oneIn(3)) null else books.everyday().pick()
     val coin = wallet?.text("currency") ?: books.coins.keys.toList().pick()!!
     val amount = anyAmount(books.decimals(coin))
     val direction = if (oneIn(2)) DebtDirection.LENT else DebtDirection.BORROWED
-    note("$direction $amount $coin, ${wallet?.get("name") ?: "in none of the wallets"}")
+    note("$direction $amount $coin, $to, ${wallet?.get("name") ?: "in none of the wallets"}")
     val debt = PersonDebt(
-        id = newId(), person = next("Sam"), direction = direction, amount = amount, currency = coin, description = anyText(),
+        id = newId(), person = to, direction = direction, amount = amount, currency = coin, description = anyText(),
         date = anyMoment(), dueDate = anyMoment().takeIf { oneIn(2) }, createdAt = clock.now, updatedAt = clock.now
     )
     val changes = wallet?.let { mapOf(it.text("id") to if (direction == DebtDirection.LENT) amount.negate() else amount) }.orEmpty()
@@ -288,8 +290,7 @@ private suspend fun Person.anyDebt(): Books.Row? = pickOrMake({ books().mine("pe
 suspend fun Person.payBack() {
     val debt = anyDebt() ?: return
     val books = books()
-    val paid = books.mine("debt_payments").filter { it["debtId"] == debt["id"] }.fold(BigDecimal.ZERO) { sum, it -> sum + it.number("amount") }
-    val left = debt.number("amount") - paid
+    val left = debt.number("amount") - books.paid(debt)
     val coin = debt.text("currency")
     val amount = partOf(left, books.decimals(coin))
     val wallet = if (oneIn(3)) null else books.everyday().filter { it["currency"] == coin }.pick()
@@ -311,9 +312,65 @@ suspend fun Person.deletePayment() {
     val payment = pickOrMake({ books().mine("debt_payments") }) { payBack() } ?: return
     val books = books()
     note("${payment["amount"]}")
-    expect(changes = books.withoutEntry(listOf(payment["transactionId"]))) {
+    val deleted = expect(changes = books.withoutEntry(listOf(payment["transactionId"]))) {
         app.personDebts.deletePayment(payment.text("debtId"), payment.text("id"))
     }
+    if (oneIn(2)) {
+        note(", and undo it")
+        app.personDebts.restorePayment(deleted!!).getOrThrow()
+        books.requireSame(books(), "Undoing the deletion of a payment")
+    }
+}
+
+/** One payment for all that is open with somebody in one currency, or a part of it. What both owe each other can be set off. */
+suspend fun Person.paySeveral() {
+    val debt = anyDebt() ?: return
+    val name = debt.text("person")
+    val coin = debt.text("currency")
+    if (books().mine("person_debts").count { it["person"] == name } < 2) lend(name)
+    val books = books()
+    val debts = app.debts.getAll().first().filter { personKey(it.debt.person) == personKey(name) }
+    fun left(direction: String) = books.mine("person_debts")
+        .filter { it["person"] == name && it["currency"] == coin && it["direction"] == direction }
+        .fold(BigDecimal.ZERO) { sum, it -> sum + it.number("amount") - books.paid(it) }
+    val (lent, borrowed) = left("LENT") to left("BORROWED")
+    if (lent.signum() == 0 && borrowed.signum() == 0) return
+    val isSettlement = oneIn(2)
+    val plan = if (isSettlement) {
+        PaymentPlanner.settlement(debts, coin)
+    } else {
+        val (direction, open) = if (lent.signum() > 0) DebtDirection.LENT to lent else DebtDirection.BORROWED to borrowed
+        PaymentPlanner.payment(debts, coin, direction, partOf(open, books.decimals(coin)).min(open))
+    }
+    val wallet = if (oneIn(3)) null else books.everyday().filter { it["currency"] == coin }.pick()
+    note("; ${if (isSettlement) "settle" else "pay"} ${plan.amount} $coin of $lent lent and $borrowed borrowed, $name, ${wallet?.get("name")}")
+    if (isSettlement) assertThat(plan.amount).isEquivalentAccordingToCompareTo((lent - borrowed).abs())
+    val change = if (plan.direction == DebtDirection.LENT) plan.amount else plan.amount.negate()
+    val changes = wallet?.let { mapOf(it.text("id") to change) }.orEmpty()
+    val refusal = wallet?.let { books.refusesAmount(plan.amount, coin, changes) }
+    val payments = expect(refusal, changes) { app.personDebts.addPayments(plan.parts, anyMoment(), wallet?.text("id")) } ?: return
+    val after = books()
+    val open = after.mine("person_debts").filter { it["person"] == name && it["currency"] == coin }
+    val stillOpen = open.fold(BigDecimal.ZERO) { sum, it -> sum + it.number("amount") - after.paid(it) }
+    assertWithMessage("What is still open").that(stillOpen)
+        .isEquivalentAccordingToCompareTo(if (isSettlement) BigDecimal.ZERO else lent + borrowed - plan.amount)
+    if (oneIn(2)) {
+        note(", and undo it")
+        app.personDebts.undoPayments(payments).getOrThrow()
+        books.requireSame(books(), "Undoing a payment for several debts")
+    }
+}
+
+private fun Books.paid(debt: Books.Row): BigDecimal =
+    mine("debt_payments").filter { it["debtId"] == debt["id"] }.fold(BigDecimal.ZERO) { sum, it -> sum + it.number("amount") }
+
+suspend fun Person.rename() {
+    val debt = anyDebt() ?: return
+    val name = if (oneIn(2)) "Sara" else next("Sam")
+    note("${debt["person"]} is $name")
+    val count = books().mine("person_debts").count { it["person"] == debt["person"] || it["person"] == name }
+    expect { app.personDebts.rename(debt.text("person"), name) }
+    assertThat(books().mine("person_debts").count { it["person"] == name }).isEqualTo(count)
 }
 
 suspend fun Person.changeDebt() {

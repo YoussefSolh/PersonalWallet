@@ -7,7 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
  * The same data gets other ids with every restore. This says what is in a backup without them: in
  * the place of an id stands what it refers to. Two backups with the same lines hold the same data.
  *
- * Wallets, categories and people are told apart by their names, so these must not repeat.
+ * Wallets and categories are told apart by their names, so these must not repeat.
  */
 fun BackupData.withoutIds(): List<String> {
     val categoriesById = categories.associateBy { it.id }
@@ -15,7 +15,7 @@ fun BackupData.withoutIds(): List<String> {
     wallets.forEach { names[it.id] = "[wallet ${it.name}]" }
     categories.filterNot { it.isDefault }.forEach { names[it.id] = "[category ${it.name}]" }
     transactions.forEach { names[it.id] = "[entry ${it.createdAt} ${it.amount} ${it.description}]" }
-    personDebts.forEach { names[it.id] = "[debt ${it.person}]" }
+    personDebts.forEach { names[it.id] = "[debt ${it.createdAt} ${it.person}]" }
     fun name(id: String?): String = names[id] ?: "[$id]"
     fun main(category: Category): String = name(category.parentId?.takeIf { it in categoriesById })
 

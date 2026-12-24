@@ -128,7 +128,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val editWallet = EditWalletUseCase(wallets, transactions, addTransaction, runner)
     val deleteWallet = DeleteWalletUseCase(wallets, transactions, runner)
     val goals = SavingsGoalUseCase(wallets, transactions, recurring, addTransaction, deleteWallet, balances, runner)
-    val personDebts = PersonDebtUseCase(debts, transactions, wallets, addTransaction, deleteTransaction, runner)
+    val personDebts = PersonDebtUseCase(debts, transactions, wallets, addTransaction, deleteTransaction, undoDelete, runner)
 
     val addCurrency = AddCurrencyUseCase(currencies, runner)
     val setDefaultCurrency = SetDefaultCurrencyUseCase(currencies, runner)
