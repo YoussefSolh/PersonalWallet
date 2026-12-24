@@ -119,6 +119,10 @@ want it, only an organisation account helps.
 | US export laws | agree | The app uses only common encryption (AES, HTTPS), and its source code is public. It is your own legal statement; Google's page [gives no advice](https://support.google.com/googleplay/android-developer/answer/113770) but names where to ask |
 | Play App Signing | agree | Google then holds the key that signs the app for users. Write down [all three fingerprints](google-cloud.md) |
 
+**After the first upload**, look above the list of apps on the home page of the Play Console: is the package name
+[registered](https://support.google.com/googleplay/android-developer/answer/16984799) for Android's developer verification?
+Google does this by itself for nearly all apps. If it did not, follow the instructions there: apps without it are removed.
+
 ## 4. App content: all declarations
 
 *Monitor and improve > Policy and programs > App content*. The closed test needs all of them; only the
@@ -149,6 +153,7 @@ does, a library has brought in something new: find out which before you answer.
 | [Contacts](https://support.google.com/googleplay/android-developer/answer/16935362) (from 27 January 2027) | `READ_CONTACTS` | Names of people are typed |
 | [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821) | `FOREGROUND_SERVICE_...` with a type | Backups and reminders are short jobs in the background |
 | [Full-screen messages](https://support.google.com/googleplay/android-developer/answer/13392821) | `USE_FULL_SCREEN_INTENT` | Reminders are ordinary notifications |
+| [Exact alarms](https://developer.android.com/develop/background-work/services/alarms) | `USE_EXACT_ALARM` | Meant for alarm clocks and calendars. A reminder about a bill may come a few minutes late |
 | [Permissions declaration](https://support.google.com/googleplay/android-developer/answer/9214102) | SMS, call log and others | The app has nothing to do with them |
 
 ### Note for the reviewers (sign-in details)
@@ -235,8 +240,15 @@ permission (`play-services-auth`) no such page was found.
 | Website | `https://<domain>/` | |
 | Mail address | the address on your domain | [Required](https://support.google.com/googleplay/android-developer/answer/9859152) |
 | Phone number | leave empty | Only traders have to give one |
-| Countries | Egypt and Jordan first | A few countries whose users you can answer. For the closed test also every country where a tester lives |
+| Countries | Egypt and Jordan first | A few countries whose users you can answer. For the closed test also every country in which a tester's [Play account is registered](https://support.google.com/googleplay/android-developer/answer/7550024) |
 | Automatic translation of the app's texts | leave **off** for our ten languages | It would [replace our own translations](https://support.google.com/googleplay/android-developer/answer/9844778) |
+
+**More countries later.** Google lists [extra rules for some countries](https://support.google.com/googleplay/android-developer/answer/6223646), none of them for Egypt or Jordan.
+Two of them matter for our plans:
+
+- *European Union:* open it as a whole. Google asks developers not to shut out single EU countries without a good reason, because
+  EU law forbids it. So "France first" means the whole EU, with the question about the trader (section 2) settled before.
+- *Brazil:* a law of its own protects children and teenagers online. Read Google's summary before you open the app there.
 
 Spanish is entered as *Spanish (Latin America)*, `es-419`, because the app says "billetera" and "app" as people do there.
 For Spain, add `es-ES` once somebody from Spain has read the text.
@@ -277,7 +289,9 @@ For Spain, add `es-ES` once somebody from Spain has read the text.
       [1.09% crashes and 0.47% freezes](https://developer.android.com/google/play/vitals).
 - [ ] More countries only after two quiet weeks, and a language only after
       [a native speaker has read it](closed-test.md#6-for-native-readers).
-- [ ] If data gets lost or amounts are wrong: stop the rollout, publish a repaired version, then answer the people.
+- [ ] If data gets lost or amounts are wrong: [stop the version](https://support.google.com/googleplay/android-developer/answer/16285429), publish a repaired one,
+      [ask people to update](https://support.google.com/googleplay/android-developer/answer/13812041) from the Play Console, then answer them. The very first version
+      cannot be stopped.
 - [ ] Mark the version in Git and in the change log. Leave the installable file (APK) out of the public GitHub release: it is
       signed with another key, so Google Play could not update it, and changing over would delete the user's data.
 
