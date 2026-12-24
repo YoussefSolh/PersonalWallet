@@ -171,10 +171,7 @@ private fun Difference(state: PersonPaymentUiState, plan: PaymentPlan) {
     val balance = state.balance ?: return
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                R.string.debts_total_owed_to_you to balance.owedToUser,
-                R.string.debts_total_you_owe to balance.owedByUser
-            ).forEach { (label, amount) -> Sum(stringResource(label), amount, state, isResult = false) }
+            DebtDirection.entries.forEach { Sum(stringResource(it.labelRes()), balance.of(it), state, isResult = false) }
             HorizontalDivider()
             Sum(stringResource(R.string.settle_up_difference), plan.amount, state, isResult = true)
             val amount = formatMoney(plan.amount, state.unit)

@@ -48,7 +48,8 @@ fun MoneyRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    /** More below the title than the one line of a [subtitle]. */
+    details: (@Composable () -> Unit)? = null,
     amountColor: Color = MaterialTheme.colorScheme.onSurface,
     /** Something small below the amount. */
     note: String? = null,
@@ -95,11 +96,12 @@ fun MoneyRow(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (isLarge) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                details?.invoke()
                 if (isLarge) Amount(amount, amountColor, note, Alignment.Start)
             }
             if (!isLarge) Amount(amount, amountColor, note, Alignment.End)

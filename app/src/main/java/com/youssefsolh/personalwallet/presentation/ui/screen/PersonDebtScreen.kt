@@ -67,6 +67,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.viewmodel.PaymentForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonDebtUiState
@@ -190,6 +191,7 @@ fun PersonDebtContent(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .inTheMiddle()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

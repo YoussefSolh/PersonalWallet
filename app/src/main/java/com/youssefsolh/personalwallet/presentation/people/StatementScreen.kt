@@ -64,6 +64,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import kotlinx.coroutines.Dispatchers
@@ -193,6 +194,7 @@ fun StatementContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
+                        .inTheMiddle()
                         .padding(16.dp)
                         .heightIn(min = 48.dp)
                 ) {
@@ -213,6 +215,7 @@ fun StatementContent(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .inTheMiddle()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

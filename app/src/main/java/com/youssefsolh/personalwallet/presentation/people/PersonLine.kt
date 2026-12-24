@@ -15,12 +15,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonWithDebts
 import com.youssefsolh.personalwallet.presentation.home.MoneyRow
+import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -45,8 +47,8 @@ fun PersonLine(row: PersonRow, onClick: () -> Unit) {
         row.total.isUnknown -> person.open.map { it.debt.direction }.distinct().singleOrNull()?.labelRes()
         else -> differenceLabel(row.total.difference)
     }?.let { stringResource(it) }
+    val due = dueText(person, row.isOverdue)
     val details = listOfNotNull(
-        dueText(person, row.isOverdue),
         if (only != null) {
             only.debt.description.ifBlank { null }
         } else {
@@ -58,14 +60,25 @@ fun PersonLine(row: PersonRow, onClick: () -> Unit) {
     MoneyRow(
         title = person.name,
         amount = amount.orEmpty(),
-        description = (listOfNotNull(person.name, direction, amount) + details).joinToString(separator),
+        description = (listOfNotNull(person.name, direction, amount, due) + details).joinToString(separator),
         onClick = onClick,
-        subtitle = details.joinToString(" · "),
-        subtitleColor = if (row.isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        details = {
+            if (due != null) Detail(due, isWarning = row.isOverdue)
+            if (details.isNotEmpty()) Detail(details.joinToString(" · "))
+        },
         note = direction,
         leading = { PersonAvatar(person.name) }
     )
 }
+
+@Composable
+private fun Detail(text: String, isWarning: Boolean = false) = Text(
+    text = text,
+    style = MaterialTheme.typography.bodySmall,
+    color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = if (isTextLarge()) Int.MAX_VALUE else 1,
+    overflow = TextOverflow.Ellipsis
+)
 
 /** When something is due with this person for the first time. Null when nothing has a due date. */
 @Composable

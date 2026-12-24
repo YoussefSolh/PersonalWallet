@@ -6,11 +6,15 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.util.LEFT_TO_RIGHT_MARK
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.OpenBalance
+import com.youssefsolh.personalwallet.domain.util.RIGHT_TO_LEFT_MARK
 import com.youssefsolh.personalwallet.domain.util.Statement
 import com.youssefsolh.personalwallet.domain.util.StatementDebt
 import com.youssefsolh.personalwallet.domain.util.StatementPart
+import com.youssefsolh.personalwallet.domain.util.isRightToLeft
+import com.youssefsolh.personalwallet.domain.util.withMarksForIsolates
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import java.math.BigDecimal
@@ -55,7 +59,7 @@ class StatementWords(private val context: Context, private val units: Map<String
         statement.open.forEach { addTotal(it, name) }
         addPart(R.string.statement_lent, statement.lent, name)
         addPart(R.string.statement_borrowed, statement.borrowed, name)
-    }
+    }.map { StatementLine(it.kind, readable(it.text), it.amount?.let(::readable)) }
 
     private fun MutableList<StatementLine>.addTotal(balance: OpenBalance, name: String) {
         val difference = balance.difference
@@ -85,8 +89,9 @@ class StatementWords(private val context: Context, private val units: Map<String
     }
 
     private fun MutableList<StatementLine>.addDebt(debt: StatementDebt) {
-        val what = listOf(formatDate(debt.date), debt.description.takeIf { it.isNotEmpty() }?.let(::isolated))
-        add(StatementLine(StatementLine.Kind.DEBT, what.filterNotNull().joinToString(" · "), money(debt.amount, debt.currency)))
+        val date = formatDate(debt.date)
+        val what = if (debt.description.isEmpty()) date else text(R.string.statement_day_and_description, date, isolated(debt.description))
+        add(StatementLine(StatementLine.Kind.DEBT, what, money(debt.amount, debt.currency)))
         debt.dueDate?.let { add(StatementLine(StatementLine.Kind.DETAIL, text(R.string.debt_due_on, formatDate(it)))) }
         if (debt.earlierPayments > 0) {
             val payments = plural(R.plurals.person_earlier_payments, debt.earlierPayments)
@@ -128,17 +133,16 @@ class StatementWords(private val context: Context, private val units: Map<String
      */
     private fun directed(line: String): String = when {
         isRightToLeft -> RIGHT_TO_LEFT_MARK + line
-        hasRightToLeft(line) -> LEFT_TO_RIGHT_MARK + line
+        line.any { it.isRightToLeft() } -> LEFT_TO_RIGHT_MARK + line
         else -> line
     }
 
+    /** For whatever app it is read in. */
+    private fun readable(text: String): String = text.withMarksForIsolates(isRightToLeft)
+
     /** What the user has written keeps its own direction, and the words around it keep theirs. */
     private fun isolated(written: String): String =
-        if (isRightToLeft || hasRightToLeft(written)) ownDirection(written) else written
-
-    private fun hasRightToLeft(text: String): Boolean = text.any {
-        it.directionality == CharDirectionality.RIGHT_TO_LEFT || it.directionality == CharDirectionality.RIGHT_TO_LEFT_ARABIC
-    }
+        if (isRightToLeft || written.any { it.isRightToLeft() }) ownDirection(written) else written
 
     /** Not with formatMoney, which is for the screens of this phone. Here somebody else has to read the amount. */
     private fun money(amount: BigDecimal, currency: String): String =
@@ -147,9 +151,4 @@ class StatementWords(private val context: Context, private val units: Map<String
     private fun text(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
 
     private fun plural(@PluralsRes id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
-
-    private companion object {
-        const val LEFT_TO_RIGHT_MARK = "\u200E"
-        const val RIGHT_TO_LEFT_MARK = "\u200F"
-    }
 }

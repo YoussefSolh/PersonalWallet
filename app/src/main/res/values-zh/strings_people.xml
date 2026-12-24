@@ -88,6 +88,9 @@
     <string name="statement_lent">借给 %1$s</string>
     <string name="statement_borrowed">向 %1$s 借入</string>
     <string name="statement_paid_back">%1$s 还款</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
     <string name="statement_open">未还</string>
 
     <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->

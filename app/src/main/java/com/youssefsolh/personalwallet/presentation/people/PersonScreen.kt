@@ -3,7 +3,9 @@ package com.youssefsolh.personalwallet.presentation.people
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -42,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -227,21 +230,18 @@ private fun SummaryCard(state: PersonUiState) {
                 )
             }
             val single = state.balances.singleOrNull()
-            if (single == null) {
+            if (state.balances.size > 1) {
                 Balances(state)
-            } else if (single.isBothWays) {
+            } else if (single?.isBothWays == true) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     maxItemsInEachRow = if (isTextLarge()) 1 else 2
                 ) {
-                    listOf(
-                        R.string.debts_total_owed_to_you to single.owedToUser,
-                        R.string.debts_total_you_owe to single.owedByUser
-                    ).forEach { (label, amount) ->
+                    DebtDirection.entries.forEach { direction ->
                         LabeledAmount(
-                            label = stringResource(label),
-                            amount = formatMoney(amount, total.unit),
+                            label = stringResource(direction.labelRes()),
+                            amount = formatMoney(single.of(direction), total.unit),
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f)
                         )
@@ -282,12 +282,15 @@ private fun LabeledAmount(label: String, amount: String, style: TextStyle, modif
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionButtons(state: PersonUiState, navigation: PersonNavigation) {
-    val size = Modifier.heightIn(min = 48.dp)
+    val height = Modifier.heightIn(min = 48.dp)
+    // Two of them stand next to each other, and the words are long in some languages
+    val padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.balances.isNotEmpty()) {
-            Button(onClick = { navigation.onPay(state.name) }, enabled = !state.isBusy, modifier = size.fillMaxWidth()) {
+            Button(onClick = { navigation.onPay(state.name) }, enabled = !state.isBusy, modifier = height.fillMaxWidth()) {
                 Text(stringResource(R.string.debt_payment_add))
             }
         }
@@ -296,16 +299,22 @@ private fun ActionButtons(state: PersonUiState, navigation: PersonNavigation) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             maxItemsInEachRow = if (isTextLarge()) 1 else 2
         ) {
+            val half = height.weight(1f).fillMaxRowHeight()
             if (state.canSettleUp) {
                 FilledTonalButton(
                     onClick = { navigation.onSettleUp(state.name) },
                     enabled = !state.isBusy,
-                    modifier = size.weight(1f)
-                ) { Text(stringResource(R.string.settle_up)) }
+                    modifier = half,
+                    contentPadding = padding
+                ) { Text(text = stringResource(R.string.settle_up), textAlign = TextAlign.Center) }
             }
-            FilledTonalButton(onClick = { navigation.onSendStatement(state.name) }, modifier = size.weight(1f)) {
+            FilledTonalButton(onClick = { navigation.onSendStatement(state.name) }, modifier = half, contentPadding = padding) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                Text(stringResource(R.string.statement_send), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+                Text(
+                    text = stringResource(R.string.statement_send),
+                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

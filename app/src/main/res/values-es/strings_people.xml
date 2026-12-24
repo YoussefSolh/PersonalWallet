@@ -94,6 +94,9 @@
     <string name="statement_lent">Prestado a %1$s</string>
     <string name="statement_borrowed">Prestado por %1$s</string>
     <string name="statement_paid_back">Devuelto el %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
     <string name="statement_open">Pendiente</string>
 
     <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->

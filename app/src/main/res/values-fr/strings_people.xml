@@ -20,15 +20,15 @@
     <string name="people_hide_settled">Masquer les personnes sans dette en cours</string>
 
     <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
-    <string name="people_label_and_amount">%1$s : %2$s</string>
+    <string name="people_label_and_amount">%1$s : %2$s</string>
 
     <!-- For screen readers: what a tap on a suggested name does -->
     <string name="people_use_name">utiliser ce nom</string>
 
     <!-- The page of one person -->
     <string name="person_all_debts">Toutes les dettes avec %1$s</string>
-    <string name="person_difference_owes_you">Différence : vous doit</string>
-    <string name="person_difference_you_owe">Différence : vous devez</string>
+    <string name="person_difference_owes_you">Différence : vous doit</string>
+    <string name="person_difference_you_owe">Différence : vous devez</string>
     <string name="person_nothing_open">Aucune dette en cours</string>
     <string name="person_open_title">En cours</string>
     <string name="person_settled_title">Réglées</string>
@@ -43,19 +43,19 @@
     <!-- Correcting the name of a person, which can put two names together -->
     <string name="person_rename">Corriger le nom</string>
     <string name="person_rename_message">Le nom change dans toutes les dettes avec cette personne.</string>
-    <string name="person_join_title">Réunir les deux noms ?</string>
+    <string name="person_join_title">Réunir les deux noms ?</string>
     <string name="person_join_message">Il y a déjà des dettes avec %1$s. S\'il s\'agit de la même personne, toutes seront réunies sur une seule page. Elles ne pourront plus être séparées ensuite.</string>
     <string name="person_join">Réunir</string>
     <string name="person_renamed">Nom corrigé</string>
     <string name="person_rename_failed">Impossible de modifier le nom.</string>
 
     <!-- One payment for several debts with a person -->
-    <string name="person_payment_for">Qu\'est-ce qui est remboursé ?</string>
-    <string name="person_payment_open">Reste dû : %1$s</string>
-    <string name="error_person_payment_too_large">C\'est plus que ce qu\'il reste à rembourser : %1$s.</string>
+    <string name="person_payment_for">Qu\'est-ce qui est remboursé ?</string>
+    <string name="person_payment_open">Reste dû : %1$s</string>
+    <string name="error_person_payment_too_large">C\'est plus que ce qu\'il reste à rembourser : %1$s.</string>
     <string name="person_payment_preview">Ce que ce paiement rembourse</string>
     <string name="person_payment_order">Il va d\'abord à ce qui arrive à échéance en premier.</string>
-    <string name="person_payment_left">Reste dû : %1$s</string>
+    <string name="person_payment_left">Reste dû : %1$s</string>
     <string name="person_payment_undo_failed">Impossible d\'annuler le paiement.</string>
 
     <!-- After "Undo" for a payment that was deleted -->
@@ -67,7 +67,7 @@
     <string name="settle_up_difference">Différence</string>
     <string name="settle_up_person_pays">%1$s vous paie %2$s.</string>
     <string name="settle_up_you_pay">Vous payez %2$s à %1$s.</string>
-    <string name="settle_up_even">Vous vous devez la même somme : personne n\'a rien à payer.</string>
+    <string name="settle_up_even">Vous vous devez la même somme : personne n\'a rien à payer.</string>
     <string name="settle_up_done">Comptes soldés</string>
     <string name="settle_up_failed">Impossible de solder les comptes.</string>
 
@@ -90,10 +90,13 @@
     <string name="statement_total_borrowed">Encore dû à %1$s</string>
     <string name="statement_difference">Différence entre %1$s et %2$s</string>
     <string name="statement_nothing_open">Tout est remboursé</string>
-    <string name="statement_even">Les deux se doivent la même somme : personne n\'a rien à payer</string>
+    <string name="statement_even">Les deux se doivent la même somme : personne n\'a rien à payer</string>
     <string name="statement_lent">Prêté à %1$s</string>
     <string name="statement_borrowed">Emprunté à %1$s</string>
     <string name="statement_paid_back">Remboursé le %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
     <string name="statement_open">Reste dû</string>
 
     <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
@@ -110,5 +113,5 @@
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
     <string name="privacy_statement_title">Récapitulatifs de dettes</string>
-    <string name="privacy_statement_text">Le récapitulatif que vous envoyez à quelqu\'un ne va qu\'à l\'application que vous choisissez. Si c\'est une image, cette application en garde une copie pendant un jour, hors de portée des autres applications. Les noms sont ceux que vous avez saisis : l\'application ne lit pas vos contacts.</string>
+    <string name="privacy_statement_text">Le récapitulatif que vous envoyez à quelqu\'un ne va qu\'à l\'application que vous choisissez. Si c\'est une image, cette application en garde une copie pendant un jour, hors de portée des autres applications. Les noms sont ceux que vous avez saisis : l\'application ne lit pas vos contacts.</string>
 </resources>
