@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -43,6 +44,19 @@ import com.youssefsolh.personalwallet.presentation.ui.common.StateIcon
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Opens a screen outside the app that leads back here, such as a file picker or a page in the browser. The app does not
+ * ask to be unlocked right after that. Returns false when the phone has nothing to open it with.
+ */
+fun leaving(open: () -> Unit): Boolean = try {
+    open()
+    AppLock.expectReturn()
+    true
+} catch (e: ActivityNotFoundException) {
+    Log.w("AppLock", "No app for this", e)
+    false
+}
 
 /**
  * App lock: fingerprint, face, or the device PIN/pattern/password.
@@ -95,7 +109,7 @@ object AppLock {
         returnExpected = false
     }
 
-    /** Call this right before the app opens a screen of another app that leads back here. */
+    /** The app opens a screen that leads back here. For one of another app there is [leaving]. */
     fun expectReturn() {
         returnExpected = true
     }
@@ -159,10 +173,8 @@ fun LockScreen(activity: FragmentActivity, modifier: Modifier = Modifier) {
         error = error,
         onUnlock = unlock,
         onOpenSecuritySettings = {
-            try {
-                activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-            } catch (e: ActivityNotFoundException) {
-                activity.startActivity(Intent(Settings.ACTION_SETTINGS))
+            if (!leaving { activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }) {
+                leaving { activity.startActivity(Intent(Settings.ACTION_SETTINGS)) }
             }
         },
         modifier = modifier

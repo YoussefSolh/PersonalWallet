@@ -73,7 +73,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
@@ -147,12 +147,6 @@ fun BackupScreen(onNavigateBack: () -> Unit, viewModel: BackupViewModel = hiltVi
             onMessageShown = viewModel::clearMessage
         )
     )
-}
-
-/** Opens a screen of the system that comes back with an answer, without locking the app meanwhile. */
-internal fun leaving(open: () -> Unit) {
-    AppLock.expectReturn()
-    open()
 }
 
 /** Opens the screen on which Google asks for permission, when there is one, and passes its answer on. */

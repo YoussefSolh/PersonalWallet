@@ -34,12 +34,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupCard
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupRow
 import com.youssefsolh.personalwallet.presentation.ui.screen.DrivePermission
 import com.youssefsolh.personalwallet.presentation.ui.screen.GoogleScreenEffect
-import com.youssefsolh.personalwallet.presentation.ui.screen.leaving
 import com.youssefsolh.personalwallet.presentation.ui.screen.progressRes
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
