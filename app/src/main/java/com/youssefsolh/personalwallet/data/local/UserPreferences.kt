@@ -68,12 +68,12 @@ class UserPreferences @Inject constructor(
 
     private val guestIdMutex = Mutex()
 
-    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
-    val appLockEnabled: Flow<Boolean> = context.dataStore.data.map { it[APP_LOCK_KEY] ?: false }
+    private val appLock = AppLockSetting(context.dataStore, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
 
-    suspend fun setAppLockEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[APP_LOCK_KEY] = enabled }
-    }
+    /** Whether the app asks for fingerprint, face or the device PIN when opened. */
+    val appLockEnabled: Flow<Boolean> = appLock.enabled
+
+    suspend fun setAppLockEnabled(enabled: Boolean) = appLock.set(enabled)
 
     /** One of the SESSION_ constants, or null when the app was never signed in to since this was added. */
     suspend fun getSessionMode(): String? = context.dataStore.data.first()[SESSION_MODE_KEY]

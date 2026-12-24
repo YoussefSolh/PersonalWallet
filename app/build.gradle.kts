@@ -131,7 +131,25 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// The Android system that Robolectric runs the tests on. It would download this by itself during
+// the tests, past Gradle's cache and without a second try when the server is busy.
+val robolectricAndroid: Configuration by configurations.creating { isTransitive = false }
+
+val prepareRobolectric by tasks.registering(Copy::class) {
+    from(robolectricAndroid)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(prepareRobolectric)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
+}
+
 dependencies {
+    // For the version of Robolectric and the sdk in src/test/resources/robolectric.properties.
+    // When either changes, the failing tests name the file they miss
+    robolectricAndroid(libs.robolectric.android)
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)

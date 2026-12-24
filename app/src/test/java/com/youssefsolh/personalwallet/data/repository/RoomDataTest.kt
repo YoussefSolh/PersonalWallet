@@ -81,7 +81,7 @@ class RoomDataTest {
         userData, mockk<DriveService>(), mockk<AuthService>(), users, runner, times
     )
 
-    private fun user(id: String) = User(id = id, email = "", displayName = null, photoUrl = null)
+    private fun user(id: String) = User(id = id, email = "", displayName = null)
 
     private fun expense(id: String, description: String, time: Long) = Transaction(
         id = id, amount = BigDecimal("1.00"), type = TransactionType.EXPENSE, description = description,

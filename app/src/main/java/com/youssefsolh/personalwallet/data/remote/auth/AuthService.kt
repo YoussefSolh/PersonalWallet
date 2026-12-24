@@ -23,8 +23,9 @@ class AuthService @Inject constructor(
     }
 
     /**
-     * Asks for the name, the email address and the photo, and for the app's own folder in
-     * Google Drive. There is no server, so no token for one is asked for.
+     * Asks for the name and the email address, and for the app's own folder in Google Drive.
+     * There is no server, so no token for one is asked for. Google sends the address of the
+     * profile photo along with the name; the app does not use it.
      */
     val googleSignInClient: GoogleSignInClient by lazy {
         val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -58,7 +59,6 @@ class AuthService @Inject constructor(
             id = account.id ?: account.email?.hashCode()?.toString() ?: "",
             email = account.email ?: "",
             displayName = account.displayName,
-            photoUrl = account.photoUrl?.toString(),
             isGuest = false
         )
     }

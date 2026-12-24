@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import com.youssefsolh.personalwallet.data.local.DatabaseRecovery
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
@@ -45,6 +47,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.StartupViewModel
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -58,24 +61,32 @@ class MainActivity : AppCompatActivity() {
 
     private val startupViewModel: StartupViewModel by viewModels()
 
+    /** Null until the settings have been read. */
+    private var lockEnabled by mutableStateOf<Boolean?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The app has no deep links, so every start is one from the launcher icon. Whatever else came
+        // with the request is dropped here, before the navigation or a view model can look at it
+        intent = Intent.makeMainActivity(componentName)
         super.onCreate(savedInstanceState)
+        blockScreenshots(true)
+        lifecycleScope.launch {
+            userPreferences.appLockEnabled.collect { isOn ->
+                // The window first, then what is in it: a dialog takes over how the window is when it opens
+                blockScreenshots(isOn)
+                lockEnabled = isOn
+            }
+        }
+        // Taps that went through a window of another app do not count. From Android 14 on this also
+        // keeps the content from services that are not declared as accessibility tools
+        window.decorView.filterTouchesWhenObscured = true
         enableEdgeToEdge()
         setContent {
             val themeMode by userPreferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
 
             val startupState by startupViewModel.state.collectAsState()
-            val lockEnabled by userPreferences.appLockEnabled.collectAsState(initial = null)
             val unlocked by AppLock.unlocked.collectAsState()
 
-            // Keep wallet contents out of screenshots and the recent-apps preview while locking is on
-            LaunchedEffect(lockEnabled) {
-                if (lockEnabled == true) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                }
-            }
             // Remembers which screen was open, and what was typed there, while the lock screen is shown
             val appStateHolder = rememberSaveableStateHolder()
             var showRecoveryNotice by remember { mutableStateOf(false) }
@@ -130,10 +141,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Keeps wallet contents out of screenshots and the recent-apps preview while app lock is on,
+     * and from the start until it is known to be off.
+     */
+    private fun blockScreenshots(block: Boolean) {
+        val flag = WindowManager.LayoutParams.FLAG_SECURE
+        if (block) window.addFlags(flag) else window.clearFlags(flag)
+    }
+
     override fun onStart() {
         super.onStart()
         AppLock.onAppShown()
         startupViewModel.onAppShown()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppLock.onAppInFront()
     }
 
     override fun onStop() {

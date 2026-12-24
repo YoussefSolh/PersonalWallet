@@ -70,7 +70,7 @@ class StartupViewModel @Inject constructor(
             combine(authRepository.getCurrentUser(), shown) { user, count -> user?.id to count }
                 .collectLatest { (userId, _) ->
                     scheduleAutoBackup(userId)
-                    if (userId != null) runChores()
+                    runChores(isSignedIn = userId != null)
                 }
         }
         viewModelScope.launch {
@@ -100,25 +100,32 @@ class StartupViewModel @Inject constructor(
     }
 
     /**
-     * Small chores for whoever is signed in, each time the app comes to the front and right
-     * after signing in: adding recurring transactions that are due, clearing away data and
-     * files that are no longer needed, and, if the user wants it, the daily rates. A failure
-     * is logged and tried again next time.
+     * Small chores each time the app comes to the front and right after signing in or out. For
+     * whoever is signed in: adding recurring transactions that are due and, if the user wants
+     * it, the daily rates. Always: clearing away data and files that are no longer needed,
+     * because their owner may never sign in here again. A failure is logged and tried again
+     * next time.
      */
-    private suspend fun runChores() {
+    private suspend fun runChores(isSignedIn: Boolean) {
         val now = System.currentTimeMillis()
-        val added = addDueTransactionsUseCase(now)
-            .onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
-        // A failure may come after some were added
-        if (added.getOrDefault(1) > 0) announceChanges()
+        if (isSignedIn) addDueTransactions(now)
 
         resultOf { backupRepository.deleteExpiredReplacedData(now) }
             .onFailure { Log.w(TAG, "Deleting replaced data failed", it) }
         resultOf { csvExporter.deleteOld() }
             .onFailure { Log.w(TAG, "Deleting old exports failed", it) }
+
+        if (!isSignedIn) return
         // Last, because it can take as long as the network does
         resultOf { updateRates(now) }
             .onFailure { Log.w(TAG, "Updating exchange rates failed", it) }
+    }
+
+    private suspend fun addDueTransactions(now: Long) {
+        val added = addDueTransactionsUseCase(now)
+            .onFailure { Log.w(TAG, "Adding recurring transactions failed", it) }
+        // A failure may come after some were added
+        if (added.getOrDefault(1) > 0) announceChanges()
     }
 
     private suspend fun updateRates(now: Long) {
