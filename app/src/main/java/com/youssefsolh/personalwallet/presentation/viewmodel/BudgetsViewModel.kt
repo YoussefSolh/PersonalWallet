@@ -12,6 +12,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -26,7 +28,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import java.util.UUID
 import javax.inject.Inject
 
@@ -102,7 +103,7 @@ class BudgetsViewModel @Inject constructor(
             form = BudgetForm(
                 existing = status.budget,
                 category = status.category,
-                amount = status.limit.setScale(2, RoundingMode.HALF_UP).toPlainString()
+                amount = MoneyFormatter.plain(status.limit, it.overview?.unit?.decimals ?: CurrencyDecimals.DEFAULT)
             )
         )
     }
@@ -111,7 +112,7 @@ class BudgetsViewModel @Inject constructor(
 
     fun onCategorySelected(category: Category) = updateForm { it.copy(category = category, categoryError = null) }
 
-    fun onAmountChanged(amount: String) = updateForm { it.copy(amount = amount, amountError = null) }
+    fun onAmountChanged(amount: String) = updateForm { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
 
     private fun updateForm(change: (BudgetForm) -> BudgetForm) =
         _uiState.update { state -> state.copy(form = state.form?.let(change)) }
@@ -119,16 +120,17 @@ class BudgetsViewModel @Inject constructor(
     fun save() {
         val state = _uiState.value
         val form = state.form ?: return
-        val currency = state.overview?.currencyCode ?: return
+        val overview = state.overview ?: return
         if (form.isSaving) return
 
-        val amount = MoneyParser.parse(form.amount)
+        val limit = overview.budgets.firstOrNull { it.budget.id == form.existing?.id }?.limit
+        val amount = readAmount(form.amount, overview.unit.decimals, stored = limit)
         val categoryId = form.category?.id ?: form.existing?.categoryId
         if (categoryId == null || amount !is MoneyParser.Result.Ok) {
             updateForm {
                 it.copy(
                     categoryError = if (categoryId == null) uiText(R.string.error_category_required) else null,
-                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText()
+                    amountError = (amount as? MoneyParser.Result.Error)?.toUiText(overview.unit.decimals)
                 )
             }
             return
@@ -139,7 +141,7 @@ class BudgetsViewModel @Inject constructor(
             id = form.existing?.id ?: UUID.randomUUID().toString(),
             categoryId = categoryId,
             amount = amount.value,
-            currency = currency,
+            currency = overview.currencyCode,
             createdAt = form.existing?.createdAt ?: now,
             updatedAt = now
         )

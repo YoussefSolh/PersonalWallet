@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -52,6 +53,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
@@ -137,8 +139,9 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
                     SectionHeading(formatPeriod(LocalContext.current, first.start, first.end))
                 }
                 items(overview.budgets, key = { it.budget.id }) { status ->
-                    BudgetRow(status, overview.currencySymbol, onClick = { actions.onEdit(status) })
+                    BudgetRow(status, overview.unit, onClick = { actions.onEdit(status) })
                 }
+                item(key = "without_rate") { WithoutRateNote(overview.withoutRate) }
             }
         }
     }
@@ -147,14 +150,14 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
         BudgetFormDialog(
             form = form,
             categories = state.freeCategories,
-            currencySymbol = overview?.currencySymbol.orEmpty(),
+            unit = overview?.unit,
             actions = actions
         )
     }
 }
 
 @Composable
-private fun BudgetRow(status: BudgetStatus, symbol: String, onClick: () -> Unit) {
+private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit) {
     val color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -182,17 +185,17 @@ private fun BudgetRow(status: BudgetStatus, symbol: String, onClick: () -> Unit)
                 Text(
                     text = stringResource(
                         R.string.budget_spent_of,
-                        formatMoney(status.spent, symbol),
-                        formatMoney(status.limit, symbol)
+                        formatMoney(status.spent, unit),
+                        formatMoney(status.limit, unit)
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = if (status.isOver) {
-                        stringResource(R.string.budget_over, formatMoney(status.remaining.negate(), symbol))
+                        stringResource(R.string.budget_over, formatMoney(status.remaining.negate(), unit))
                     } else {
-                        stringResource(R.string.budget_left, formatMoney(status.remaining, symbol))
+                        stringResource(R.string.budget_left, formatMoney(status.remaining, unit))
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (status.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -206,7 +209,7 @@ private fun BudgetRow(status: BudgetStatus, symbol: String, onClick: () -> Unit)
 private fun BudgetFormDialog(
     form: BudgetForm,
     categories: List<Category>,
-    currencySymbol: String,
+    unit: MoneyUnit?,
     actions: BudgetsActions
 ) {
     var choosingCategory by rememberSaveable { mutableStateOf(false) }
@@ -232,7 +235,7 @@ private fun BudgetFormDialog(
                     value = form.amount,
                     onValueChange = actions.onAmountChanged,
                     label = stringResource(R.string.budget_amount_label),
-                    currencySymbol = currencySymbol,
+                    unit = unit,
                     error = form.amountError,
                     imeAction = ImeAction.Done
                 )

@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
@@ -98,7 +99,7 @@ object SampleData {
 
     val dashboard = WalletListUiState(
         wallets = wallets,
-        totalBalance = BigDecimal("16031.62"),
+        totalBalance = TotalBalance(BigDecimal("16031.62")),
         isLoading = false,
         currentUser = user,
         defaultCurrency = usd
@@ -106,7 +107,7 @@ object SampleData {
 
     val dashboardEmpty = WalletListUiState(
         wallets = emptyList(),
-        totalBalance = BigDecimal.ZERO,
+        totalBalance = TotalBalance(BigDecimal.ZERO),
         isLoading = false,
         currentUser = user.copy(displayName = null, isGuest = true),
         defaultCurrency = usd
@@ -320,7 +321,7 @@ object SampleData {
                 startDate = range.start,
                 endDate = range.end,
                 currencyCode = usd.code,
-                currencySymbol = usd.symbol,
+                unit = usd.unit,
                 totalIncome = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.income },
                 totalExpense = totalExpense,
                 categories = spending.map { (category, amount, count) ->
@@ -382,7 +383,7 @@ object SampleData {
             transaction = transaction,
             category = category,
             currentWalletId = "w1",
-            currencySymbol = "$",
+            unit = usd.unit,
             otherWalletName = otherWalletName
         )
 
@@ -391,7 +392,8 @@ object SampleData {
         name = name,
         balance = BigDecimal(balance),
         currency = currency.code,
-        currencySymbol = currency.symbol,
+        currencySymbol = currency.shownSymbol,
+        currencyDecimals = currency.decimals,
         createdAt = NOW,
         updatedAt = NOW
     )
@@ -454,7 +456,7 @@ object SampleData {
     val budgets = BudgetsUiState(
         overview = GetBudgetStatusUseCase.Budgets(
             currencyCode = "USD",
-            currencySymbol = "$",
+            unit = usd.unit,
             budgets = listOf(
                 budget(restaurants, limit = "150.00", spent = "182.40"),
                 budget(groceries, limit = "400.00", spent = "312.75"),
@@ -558,7 +560,7 @@ object SampleData {
                 }
             )
         ),
-        currencySymbol = "$",
+        unit = usd.unit,
         isOverdue = dueDate != null && dueDate < NOW
     )
 
@@ -575,7 +577,7 @@ object SampleData {
         settled = listOf(personDebt("Lena", DebtDirection.LENT, "40.00", paid = "40.00")),
         owedToUser = BigDecimal("90.50"),
         owedByUser = BigDecimal("300.00"),
-        totalsSymbol = "$",
+        totalsUnit = usd.unit,
         isLoading = false
     )
 

@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.GetActiveDebtsUseCase
@@ -101,6 +102,10 @@ data class DebtRow(
 ) {
     /** What settling moves back, in the currency of the wallet that received the money. */
     val amountToReturn: BigDecimal get() = debt.destinationAmount ?: debt.amount
+
+    /** How the debt's amount and [amountToReturn] are written. */
+    val sentUnit: MoneyUnit get() = fromWallet?.unit ?: MoneyUnit.ofCode(debt.originalCurrency)
+    val returnUnit: MoneyUnit get() = toWallet?.unit ?: sentUnit
 
     /** True when the two wallets hold different currencies, so the two amounts differ. */
     val isCrossCurrency: Boolean

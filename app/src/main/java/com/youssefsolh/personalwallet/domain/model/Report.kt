@@ -13,7 +13,8 @@ data class Report(
     val startDate: Long,
     val endDate: Long,
     val currencyCode: String,
-    val currencySymbol: String,
+    /** How the amounts are written. */
+    val unit: MoneyUnit,
     val totalIncome: BigDecimal,
     val totalExpense: BigDecimal,
     /** Spending per category, largest first. */
@@ -23,12 +24,14 @@ data class Report(
     val granularity: ReportGranularity,
     /** True when some amounts were converted from another currency, at today's rates. */
     val hasConvertedAmounts: Boolean = false,
-    /** How many income and expense transactions the period has. */
-    val transactionCount: Int = 0
+    /** How many income and expense transactions the report is about. */
+    val transactionCount: Int = 0,
+    /** The codes of currencies whose transactions are missing here, because they have no exchange rate. */
+    val withoutRate: List<String> = emptyList()
 ) {
     val net: BigDecimal get() = totalIncome - totalExpense
 
-    val isEmpty: Boolean get() = transactionCount == 0
+    val isEmpty: Boolean get() = transactionCount == 0 && withoutRate.isEmpty()
 }
 
 /** What came in and went out during a period, for comparing it with another one. */

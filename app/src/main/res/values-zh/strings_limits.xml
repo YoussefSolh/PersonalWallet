@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers and texts in forms -->
+    <string name="error_amount_digits">小数点前最多输入 %1$d 位数字。</string>
+    <string name="error_text_too_long">最多可输入 %1$d 个字符，超出部分已省略。</string>
+    <string name="error_amount_too_large">无法保存，因为某个金额或余额会过大。</string>
+    <string name="error_recurring_too_long_ago">自该日期起需要补记的交易超过 %1$d 笔。请选择较晚的日期。</string>
+
+    <!-- Backups -->
+    <string name="error_backup_too_large">此备份过大，应用无法处理。</string>
+
+    <!-- Exchange rates -->
+    <string name="error_rates_out_of_range">若将其设为默认货币，某个汇率会过大或过小。请先检查你的汇率。</string>
+    <string name="rates_updated_except_skipped">新汇率差异很大，因此未更新：%1$s</string>
+    <string name="rates_skipped_title">需要核对的汇率</string>
+    <string name="rates_skipped_message">在线汇率与已保存的汇率相差很大，因此仍使用已保存的汇率。请核对哪个正确。</string>
+    <string name="rates_skipped_saved">已保存：%1$s</string>
+    <string name="rates_skipped_online">在线：%1$s</string>
+    <string name="rates_skipped_use">对 %1$s 使用在线汇率</string>
+    <string name="rates_skipped_used">现在对 %1$s 使用在线汇率</string>
+</resources>

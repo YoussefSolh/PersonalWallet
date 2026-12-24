@@ -1,6 +1,8 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -21,7 +23,7 @@ class SaveRecurringTransactionUseCaseTest {
         AddTransactionUseCase(store.transactionRepository, updater, store.runner),
         store.runner
     )
-    private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner)
+    private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
 
     private val start = 1_773_570_600_000L
     private val rule = RecurringTransaction(
@@ -91,5 +93,21 @@ class SaveRecurringTransactionUseCaseTest {
         store.recurring.clear()
         assertThat(save.update(rule, keepSchedule = true, now = start).isFailure).isTrue()
         assertThat(store.recurring).isEmpty()
+    }
+
+    @Test
+    fun `a transfer between currencies needs a rate, because nobody is asked later what arrived`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "0.00", "XYZ")
+        val transfer = rule.copy(id = "t", type = TransactionType.TRANSFER, toWalletId = "xyz")
+
+        val error = save.create(transfer).exceptionOrNull() as DomainException
+        assertThat(error.error).isEqualTo(DomainError.NO_RATE_FOR_TRANSFER)
+        assertThat(save.update(rule.copy(type = TransactionType.TRANSFER, toWalletId = "xyz"), keepSchedule = true, now = start).isFailure)
+            .isTrue()
+        assertThat(store.recurring).containsExactly("r", rule)
+
+        store.addCurrency("XYZ", "4")
+        assertThat(save.create(transfer).isSuccess).isTrue()
     }
 }

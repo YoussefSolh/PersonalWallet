@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.math.BigDecimal
@@ -29,7 +30,7 @@ class BalanceWidgetViewsTest {
 
     @Test
     fun everyStateCanBeDrawn() {
-        assertThat(textOf(BalanceWidgetState.Balance(BigDecimal("1234.5"), "$"))).isEqualTo("$1,234.50")
+        assertThat(textOf(BalanceWidgetState.Balance(BigDecimal("1234.5"), MoneyUnit("$")))).isEqualTo("$1,234.50")
         assertThat(textOf(BalanceWidgetState.Locked)).isEqualTo(context.getString(R.string.widget_locked))
         assertThat(textOf(BalanceWidgetState.OpenApp)).isEqualTo(context.getString(R.string.widget_open_app))
     }

@@ -8,7 +8,9 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -103,12 +105,17 @@ class AddCurrencyViewModel @Inject constructor(
         it.copy(code = code.trim().take(CODE_LENGTH).uppercase(Locale.ROOT), codeError = null)
     }
 
-    fun onNameChanged(name: String) = _uiState.update { it.copy(name = name, nameError = null) }
+    fun onNameChanged(name: String) = _uiState.update {
+        it.copy(name = name.cutTo(Limits.NAME_LENGTH), nameError = lengthError(name, Limits.NAME_LENGTH))
+    }
 
-    fun onSymbolChanged(symbol: String) = _uiState.update { it.copy(symbol = symbol, symbolError = null) }
+    fun onSymbolChanged(symbol: String) = _uiState.update {
+        it.copy(symbol = symbol.cutTo(Limits.SYMBOL_LENGTH), symbolError = lengthError(symbol, Limits.SYMBOL_LENGTH))
+    }
 
     /** Typing a rate makes it the user's own, which the next update must not replace. */
-    fun onRateChanged(rate: String) = _uiState.update { it.copy(rate = rate, rateError = null, isOnlineRate = false) }
+    fun onRateChanged(rate: String) =
+        _uiState.update { it.copy(rate = MoneyParser.shorten(rate), rateError = null, isOnlineRate = false) }
 
     fun onOnlineRateChanged(online: Boolean) = _uiState.update { it.copy(isOnlineRate = online) }
 
@@ -161,8 +168,8 @@ class AddCurrencyViewModel @Inject constructor(
             val rateChanged = state.rate != loadedRate
             currencyRepository.updateCurrency(
                 currency.copy(
-                    name = state.name.trim(),
-                    symbol = state.symbol.trim(),
+                    name = state.name.trim().cutTo(Limits.NAME_LENGTH),
+                    symbol = state.symbol.trim().cutTo(Limits.SYMBOL_LENGTH),
                     exchangeRateToDefault = if (rateChanged) rate else currency.exchangeRateToDefault,
                     isManualRate = if (currency.isDefault) currency.isManualRate else !state.isOnlineRate,
                     updatedAt = now,
@@ -176,8 +183,8 @@ class AddCurrencyViewModel @Inject constructor(
             currencyRepository.insertCurrency(
                 Currency(
                     code = state.code,
-                    name = state.name.trim(),
-                    symbol = state.symbol.trim(),
+                    name = state.name.trim().cutTo(Limits.NAME_LENGTH),
+                    symbol = state.symbol.trim().cutTo(Limits.SYMBOL_LENGTH),
                     exchangeRateToDefault = rate,
                     isManualRate = !state.isOnlineRate,
                     createdAt = now,
@@ -191,6 +198,7 @@ class AddCurrencyViewModel @Inject constructor(
     private fun rateError(error: MoneyParser.Result.Error): UiText = when (error.reason) {
         MoneyParser.Reason.REQUIRED -> uiText(R.string.error_rate_required)
         MoneyParser.Reason.NOT_POSITIVE -> uiText(R.string.error_rate_not_positive)
+        MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(R.string.error_amount_decimals, Limits.STORED_DECIMALS)
         else -> error.toUiText()
     }
 

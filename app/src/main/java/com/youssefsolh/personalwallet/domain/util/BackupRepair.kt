@@ -4,7 +4,6 @@ import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.UUID
 
 /**
@@ -23,19 +22,16 @@ fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupD
             }
             val from = walletsById[transaction.fromWalletId]?.currency
             val to = walletsById[transaction.toWalletId]?.currency
-            val fromCurrency = currenciesByCode[from]
-            val toCurrency = currenciesByCode[to]
-            val credited = if (from == to || toCurrency == null ||
-                fromCurrency == null || fromCurrency.exchangeRateToDefault.signum() <= 0 ||
-                toCurrency.exchangeRateToDefault.signum() <= 0
-            ) {
-                transaction.amount
-            } else {
-                toCurrency.fromDefault(fromCurrency.toDefault(transaction.amount)).setScale(2, RoundingMode.HALF_UP)
-            }
-            transaction.copy(destinationAmount = credited)
+            val credited = currenciesByCode[to]?.let { currenciesByCode[from]?.convert(transaction.amount, it) }
+            transaction.copy(destinationAmount = credited?.requireStorable() ?: transaction.amount)
         }
     )
+}
+
+/** Fills in how many decimals each currency has, for backups made before that was stored. */
+fun BackupData.withCurrencyDecimals(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_CURRENCY_DECIMALS) return this
+    return copy(currencies = currencies.map { it.copy(decimals = CurrencyDecimals.of(it.code)) })
 }
 
 /**

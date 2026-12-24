@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Ingresa solo un número, por ejemplo, %1$s.</string>
+    <string name="error_amount_too_many_decimals">Tiene demasiados decimales. Escríbelo así: %1$s.</string>
+    <string name="error_amount_whole_only">Los importes en esta moneda no llevan decimales. Escríbelo así: %1$s.</string>
+    <string name="error_amount_unclear">Esto se puede leer de dos maneras. Escríbelo así: %1$s.</string>
+    <string name="without_rate_note">No se incluye por falta de tipo de cambio: %1$s</string>
+    <string name="error_transfer_no_rate">No hay un tipo de cambio entre estas monedas. Usa «Transferir dinero» para ingresar el importe que llegó o define un tipo de cambio en Ajustes.</string>
+    <string name="widget_total_without">Total sin %1$s</string>
+</resources>

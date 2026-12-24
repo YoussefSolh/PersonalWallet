@@ -19,6 +19,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -317,8 +318,8 @@ class ScreenshotTest {
     @Test
     fun widget() {
         val states = listOf(
-            BalanceWidgetState.Balance(BigDecimal("16031.62"), "$"),
-            BalanceWidgetState.Balance(BigDecimal("1234567890.12"), "LBP "),
+            BalanceWidgetState.Balance(BigDecimal("16031.62"), MoneyUnit("$")),
+            BalanceWidgetState.Balance(BigDecimal("1234567890"), MoneyUnit("L£", decimals = 0), withoutRate = listOf("KWD")),
             BalanceWidgetState.Locked,
             BalanceWidgetState.OpenApp
         )

@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
+import android.icu.text.ListFormatter
+import android.os.Build
 import android.text.format.DateUtils
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
@@ -18,7 +21,15 @@ import java.util.Locale
 
 private fun formatLocale(): Locale = Locale.getDefault(Locale.Category.FORMAT)
 
-fun formatMoney(amount: BigDecimal, symbol: String): String = MoneyFormatter.format(amount, symbol)
+fun formatMoney(amount: BigDecimal, unit: MoneyUnit): String = MoneyFormatter.format(amount, unit)
+
+/** Several names the way the language writes a list, such as "Cash, Trip, and Bank". */
+fun formatList(names: List<String>, locale: Locale = formatLocale()): String =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        ListFormatter.getInstance(locale).format(names)
+    } else {
+        names.joinToString(", ")
+    }
 
 /** A date like "Dec 23, 2026" in en-US, or "23.12.2026" in de-DE. */
 fun formatDate(millis: Long, locale: Locale = formatLocale()): String =

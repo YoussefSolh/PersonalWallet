@@ -330,7 +330,7 @@ class WalletDetailViewModel @Inject constructor(
                         transaction = transaction,
                         category = categoriesById[transaction.categoryId],
                         currentWalletId = wallet.id,
-                        currencySymbol = wallet.currencySymbol,
+                        unit = wallet.unit,
                         otherWalletName = otherWalletId?.let { walletNames[it] }
                     )
                 }
