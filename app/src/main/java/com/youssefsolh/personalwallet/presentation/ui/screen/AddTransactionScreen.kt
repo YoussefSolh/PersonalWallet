@@ -95,7 +95,7 @@ class AddTransactionActions(
 
 /**
  * Adds a transaction: an empty one, for [type] and the wallet it was opened from, or a copy of
- * [repeatId]. With a [transactionId] it edits that one.
+ * [repeatId]. With a [transactionId] it edits that one. [photos] shows the pictures of the record with that id.
  */
 @Composable
 fun AddTransactionScreen(
@@ -109,7 +109,10 @@ fun AddTransactionScreen(
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
     onUntouchedChanged: (Boolean) -> Unit = {},
-    viewModel: AddTransactionViewModel = hiltViewModel()
+    viewModel: AddTransactionViewModel = hiltViewModel(),
+    photos: @Composable (recordId: String) -> Unit = { recordId ->
+        RecordPhotos(recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
+    }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
@@ -160,11 +163,7 @@ fun AddTransactionScreen(
         onNavigateBack = onNavigateBack,
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
-        photos = {
-            if (shown.recordId.isNotEmpty()) {
-                RecordPhotos(shown.recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
-            }
-        }
+        photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
     )
 }
 
