@@ -14,7 +14,6 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.model.canBeRepeated
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -33,6 +32,8 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.everyday
+import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
@@ -246,10 +247,15 @@ class AddTransactionViewModel @Inject constructor(
 
     /**
      * A new transaction always has a wallet: the one it was opened from or that was chosen,
-     * otherwise the one used last. An edited one keeps its own, even when that has been deleted.
+     * otherwise the one used last. And it does not go to a wallet that is no longer offered: the
+     * transfer it is a copy of may have gone to one that was deleted since. An edited one keeps
+     * its own.
      */
-    private fun AddTransactionUiState.withWallet(): AddTransactionUiState =
-        if (isEditMode || isLoading || !areWalletsLoaded || sourceWallet in sourceWallets) this else withLastWallet()
+    private fun AddTransactionUiState.withWallet(): AddTransactionUiState {
+        if (isEditMode || isLoading || !areWalletsLoaded) return this
+        val form = if (sourceWallet in sourceWallets) this else withLastWallet()
+        return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null)
+    }
 
     private fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
         val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
@@ -589,10 +595,10 @@ data class AddTransactionUiState(
 
     /** The wallets to choose from. Money only gets into savings, and out again, by a transfer. */
     val sourceWallets: List<Wallet>
-        get() = if (type == TransactionType.TRANSFER) allWallets else allWallets.filter { it.kind == WalletKind.NORMAL }
+        get() = if (type == TransactionType.TRANSFER) allWallets.forTransfers() else allWallets.everyday()
 
     /** The wallets a transfer can go to. */
-    val otherWallets: List<Wallet> get() = allWallets.filter { it.id != sourceWalletId }
+    val otherWallets: List<Wallet> get() = allWallets.forTransfers().filter { it.id != sourceWalletId }
 
     /** With two wallets there is nothing to choose. */
     val destinationWallet: Wallet?

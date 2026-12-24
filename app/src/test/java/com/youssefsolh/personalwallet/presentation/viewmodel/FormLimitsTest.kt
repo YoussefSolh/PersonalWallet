@@ -24,14 +24,19 @@ import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SaveBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -230,17 +235,18 @@ class FormLimitsTest {
 
     @Test
     fun `a budget`() {
-        val budgets: BudgetRepository = mockk(relaxed = true)
+        val budgets: BudgetRepository = mockk(relaxed = true) { coEvery { getBudgets() } returns flowOf(emptyList()) }
         val getStatus: GetBudgetStatusUseCase = mockk()
-        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Month(0, 1, "USD", MoneyUnit("$"), emptyList()))
-        val viewModel = BudgetsViewModel(getStatus, getCategories, budgets, ChoreSignal())
-        viewModel.refresh()
+        coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), emptyList()))
+        val viewModel = EditBudgetViewModel(
+            getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), SaveBudgetUseCase(budgets), budgets
+        )
+        viewModel.start(null)
         idle()
-        viewModel.startNew()
         viewModel.onCategorySelected(food)
         viewModel.onAmountChanged(tooManyDigits)
         viewModel.save()
-        assertThat(viewModel.uiState.value.form?.amountError).isEqualTo(tooLarge)
+        assertThat(viewModel.uiState.value.amountError).isEqualTo(tooLarge)
 
         viewModel.onAmountChanged(mostDigits)
         viewModel.save()
@@ -299,7 +305,7 @@ class FormLimitsTest {
         val save = SaveRecurringTransactionUseCase(
             rules, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
         )
-        val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, save, addDue)
+        val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, save, addDue, FakeReminderStore())
         viewModel.start(null)
         idle()
         viewModel.onCategorySelected(food)

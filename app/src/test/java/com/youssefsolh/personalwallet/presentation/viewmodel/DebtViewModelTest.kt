@@ -119,6 +119,18 @@ class DebtViewModelTest {
     }
 
     @Test
+    fun `once the receiving wallet is deleted, what goes back is what the other one gets`() = runTest(testDispatcher) {
+        wallets.value = listOf(everyday, cash)
+        advanceUntilIdle()
+
+        val row = state.debts.first { it.debt.id == "d2" }
+        assertThat(row.toWallet).isNull()
+        // Not 230.00, which were euros
+        assertThat(row.amountToReturn).isEqualTo(BigDecimal("250.00"))
+        assertThat(row.returnUnit).isEqualTo(everyday.unit)
+    }
+
+    @Test
     fun `the list follows the debts and the wallets as they change`() = runTest(testDispatcher) {
         advanceUntilIdle()
 

@@ -4,16 +4,20 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -151,21 +155,27 @@ class FormMemoryTest {
         try {
             val food = Category(id = "food", name = "Food", icon = "x", color = "#000000", type = TransactionType.EXPENSE)
             val getStatus: GetBudgetStatusUseCase = mockk()
-            coEvery { getStatus(any()) } returns Result.success(mockk(relaxed = true) { every { budgets } returns emptyList() })
+            coEvery { getStatus(any()) } returns Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), emptyList()))
             val getCategories: GetCategoriesUseCase = mockk()
             coEvery { getCategories(any()) } returns flowOf(listOf(food))
-            fun open(handle: SavedStateHandle) = BudgetsViewModel(getStatus, getCategories, mockk(), ChoreSignal(), handle)
+            fun open(handle: SavedStateHandle) =
+                EditBudgetViewModel(getStatus, getCategories, GetPeriodsUseCase(FakePeriodSettings()), mockk(), mockk(), handle)
+                    .apply { start(null) }
 
             val before = SavedStateHandle()
             open(before).apply {
-                refresh()
-                startNew()
                 onCategorySelected(food)
                 onAmountChanged("150")
+                onPeriodSelected(BudgetPeriod.WEEK)
+                onCarriesOverChanged(true)
             }
-            val after = open(before.afterProcessDeath()).apply { refresh() }
 
-            assertThat(after.uiState.value.form).isEqualTo(BudgetForm(category = food, amount = "150"))
+            with(open(before.afterProcessDeath()).uiState.value) {
+                assertThat(category).isEqualTo(food)
+                assertThat(amount).isEqualTo("150")
+                assertThat(period).isEqualTo(BudgetPeriod.WEEK)
+                assertThat(carriesOver).isTrue()
+            }
         } finally {
             Dispatchers.resetMain()
         }

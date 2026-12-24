@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -94,7 +95,7 @@ class TransferViewModel @Inject constructor(
             }
                 .catch { e -> _uiState.update { it.copy(isLoading = false, loadError = e.toUiText()) } }
                 .collect { (wallets, currencies) ->
-                    _uiState.update { it.copy(wallets = wallets, currencies = currencies, isLoading = false) }
+                    _uiState.update { it.copy(wallets = wallets.forTransfers(), currencies = currencies, isLoading = false) }
                 }
         }
     }
@@ -208,6 +209,7 @@ class TransferViewModel @Inject constructor(
 }
 
 data class TransferUiState(
+    /** Everyday wallets and savings goals. */
     val wallets: List<Wallet> = emptyList(),
     val currencies: List<Currency> = emptyList(),
     val fromWalletId: String? = null,

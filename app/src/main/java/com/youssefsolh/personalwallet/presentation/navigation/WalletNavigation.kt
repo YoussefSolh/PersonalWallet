@@ -48,21 +48,21 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
 import com.youssefsolh.personalwallet.presentation.entry.entryScreens
 import com.youssefsolh.personalwallet.presentation.entry.openForm
+import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
+import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.LoginScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.TransferScreen
@@ -99,7 +99,7 @@ private fun NavHostController.openTab(tab: TopLevelTab) {
 }
 
 /** Under this name a form finds the user's own currency that was added from it. */
-private const val NEW_CURRENCY = "new_currency"
+internal const val NEW_CURRENCY = "new_currency"
 
 /**
  * Goes on from the screen of [entry], but only while that is the current screen. A screen
@@ -278,6 +278,7 @@ private fun WalletNavHost(
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
                 onNavigateToBudgets = { navController.from(entry) { navigate(BudgetsRoute) } },
                 onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
+                onNavigateToReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
                 onSignedOut = navController::showSignIn
@@ -297,25 +298,7 @@ private fun WalletNavHost(
             )
         }
 
-        composable<BudgetsRoute> { entry ->
-            BudgetsScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<RecurringRoute> { entry ->
-            RecurringListScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onAdd = { navController.from(entry) { navigate(AddRecurringRoute) } },
-                onEdit = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
-            )
-        }
-
-        composable<AddRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<EditRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
-        }
+        planningScreens(navController)
 
         composable<AddPersonDebtRoute> { entry ->
             val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
@@ -410,5 +393,7 @@ private fun WalletNavHost(
             val route: EditCurrencyRoute = entry.toRoute()
             AddCurrencyScreen(currencyCode = route.currencyCode, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
+
+        goals(navController)
     }
 }

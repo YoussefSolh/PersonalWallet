@@ -88,18 +88,20 @@ class AddTransactionViewModelTest {
             (listOf(food, leisure, salary) + SystemCategories.all()).find { it.id == firstArg<String>() }
         }
         usually()
-        viewModel = AddTransactionViewModel(
-            addTransactionUseCase,
-            getCategoriesUseCase,
-            getAllWalletsUseCase,
-            getTransactionByIdUseCase,
-            updateTransactionUseCase,
-            getCategoryByIdUseCase,
-            getEntryHabitsUseCase,
-            findDescriptionsUseCase,
-            savedEntries
-        )
+        viewModel = form()
     }
+
+    private fun form() = AddTransactionViewModel(
+        addTransactionUseCase,
+        getCategoriesUseCase,
+        getAllWalletsUseCase,
+        getTransactionByIdUseCase,
+        updateTransactionUseCase,
+        getCategoryByIdUseCase,
+        getEntryHabitsUseCase,
+        findDescriptionsUseCase,
+        savedEntries
+    )
 
     /** What was written down before, the latest first. */
     private fun usually(vararg entries: PastEntry) {
@@ -782,6 +784,36 @@ class AddTransactionViewModelTest {
         assertThat(saved.captured.timestamp).isAtLeast(opened)
         assertThat(saved.captured.relatedTransactionId).isNull()
         coVerify(exactly = 0) { updateTransactionUseCase(any(), any()) }
+    }
+
+    @Test
+    fun `a repeated transfer asks where to when that wallet is gone or was a goal that is finished`() = runTest {
+        val finished = holiday.copy(id = "done", balance = BigDecimal("0.00"), kind = WalletKind.FINISHED_GOAL)
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(everyday, savings, holiday, finished))
+        for (gone in listOf("deleted", "done")) {
+            viewModel = form()
+            startRepeating(stored(type = TransactionType.TRANSFER, to = gone, categoryId = SystemCategories.TRANSFER))
+            assertThat(state.otherWallets).containsExactly(savings, holiday).inOrder()
+            assertThat(state.destinationWallet).isNull()
+            viewModel.save()
+            idle()
+            assertThat(state.destinationError).isEqualTo(UiText.Resource(R.string.error_destination_required))
+        }
+        coVerify(exactly = 0) { addTransactionUseCase(any()) }
+    }
+
+    @Test
+    fun `an edited transfer stays with the wallet it went to, whatever became of it`() = runTest {
+        val finished = holiday.copy(id = "done", balance = BigDecimal("0.00"), kind = WalletKind.FINISHED_GOAL)
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(everyday, savings, finished))
+        val edited = slot<Transaction>()
+        coEvery { updateTransactionUseCase(any(), capture(edited)) } returns Result.success(Unit)
+        startEditing(stored(type = TransactionType.TRANSFER, to = "done", categoryId = SystemCategories.TRANSFER))
+        assertThat(state.destinationWallet).isEqualTo(finished)
+        viewModel.onDescriptionChanged("For the holiday")
+        viewModel.save()
+        idle()
+        assertThat(edited.captured.toWalletId).isEqualTo("done")
     }
 
     @Test

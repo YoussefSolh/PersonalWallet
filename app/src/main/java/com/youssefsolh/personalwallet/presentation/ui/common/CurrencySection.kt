@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.presentation.viewmodel.NewCurrency
 
 /**
@@ -59,4 +62,12 @@ fun CurrencySection(
             )
         }
     }
+}
+
+/** "USD ($) – US Dollar" */
+@Composable
+fun currencyLabel(currency: Currency): String {
+    val configuration = LocalConfiguration.current
+    val described = remember(currency, configuration) { CurrencyCatalog.describe(currency) }
+    return stringResource(R.string.currency_option, described.code, described.symbol, described.name)
 }

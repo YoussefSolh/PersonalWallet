@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -13,9 +14,11 @@ import javax.inject.Singleton
 class DeviceDataCleanerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userPreferences: UserPreferences,
-    private val csvExporter: CsvExporter
+    private val csvExporter: CsvExporter,
+    private val reminderNotifier: ReminderNotifier
 ) : DeviceDataCleaner {
     override suspend fun forget(userId: String) = withContext(Dispatchers.IO) {
+        reminderNotifier.removeAll()
         csvExporter.deleteAll()
         DatabaseRecovery.deleteQuarantined(context)
         DatabaseKeyStore.deleteUnreadableCopies(context)

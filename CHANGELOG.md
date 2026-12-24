@@ -19,6 +19,16 @@ What each version means for the people who use the app. The form follows
 - Any currency of the world, from a list that finds it by name, code, symbol or country. It gets
   its exchange rate from the internet, from you, or none for now.
 - The symbol and the number of decimals of a currency can be changed.
+- Savings goals: what you save for, how much is there, and what to put aside each month to have it
+  in time. Money goes in and out by transfers with your wallets, also regularly, and never counts
+  as spent.
+- Your month can start on any day, on your pay day for example.
+- Budgets for everything you spend, for a week or for two weeks, and budgets that carry over what
+  is left. Each says how much there is for every day that is left.
+- Bills: a recurring transaction can ask you first. When it is due you add it, with another
+  amount if need be, or skip it. It can also have a last day.
+- Reminders of bills and debts, and a question in the evening if you want one. While app lock is
+  on, they show no names and no amounts.
 
 ### Changed
 
@@ -26,9 +36,15 @@ What each version means for the people who use the app. The form follows
 - Amounts have the decimals of their currency, and are written the way your country does, also
   when you choose another language for the app.
 - Thousands are separated while you type an amount, and "1,500" is understood.
+- Recurring transactions are also added while the app is closed, in the morning of their day.
+- A budget for a main category includes its subcategories.
 - A wallet whose currency has no exchange rate is left out of the total, and the app says so. It
   used to count one to one.
 - "Online rate" is only said about a rate that was really fetched, with its date.
+
+### Fixed
+
+- Settling a debt with a wallet that was deleted names the amount that really comes back.
 
 ## [0.1.2] - 2026-12-24
 

@@ -641,7 +641,6 @@
     <!-- Budgets -->
     <string name="budgets_title">الميزانيات</string>
     <string name="budgets_empty_title">لا توجد ميزانيات بعد</string>
-    <string name="budgets_empty_message">حدّد سقفًا شهريًا لفئة لترى كم تبقّى منه.</string>
     <string name="budgets_load_failed">تعذّر تحميل ميزانياتك.</string>
     <string name="budget_add">إضافة ميزانية</string>
     <string name="budget_edit">تعديل الميزانية</string>
@@ -655,7 +654,6 @@
     <!-- Recurring transactions -->
     <string name="recurring_title">المعاملات المتكررة</string>
     <string name="recurring_empty_title">لا شيء يتكرر بعد</string>
-    <string name="recurring_empty_message">أضف الإيجار أو الراتب أو اشتراكًا مرة واحدة. يسجّله التطبيق في كل موعد عند فتحه في المرة التالية.</string>
     <string name="recurring_load_failed">تعذّر تحميل معاملاتك المتكررة.</string>
     <string name="recurring_add">إضافة معاملة متكررة</string>
     <string name="recurring_backlog_title">إضافة المعاملات السابقة؟</string>
