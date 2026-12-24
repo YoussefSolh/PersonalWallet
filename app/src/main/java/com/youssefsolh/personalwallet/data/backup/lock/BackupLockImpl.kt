@@ -6,9 +6,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import com.youssefsolh.personalwallet.data.backup.BackupRecords
 import com.youssefsolh.personalwallet.data.local.AndroidKeyVault
 import com.youssefsolh.personalwallet.data.local.KeyVault
+import com.youssefsolh.personalwallet.data.local.toHex
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
@@ -36,6 +36,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -48,12 +49,11 @@ class BackupLockImpl(
     private val rounds: Int = LockedCopy.ROUNDS,
     private val pausesMs: List<Long> = PAUSES_MS,
     private val now: () -> Long = System::currentTimeMillis,
-    /** Backups from before open with another password, so the next one should not wait for something new to save. */
     private val onNewPassword: suspend () -> Unit = {}
 ) : BackupLock, BackupLockControl {
 
-    @Inject constructor(@ApplicationContext context: Context, settings: DataStore<Preferences>, records: BackupRecords) :
-        this(context.noBackupFilesDir, AndroidKeyVault, settings, onNewPassword = records::forgetContents)
+    @Inject constructor(@ApplicationContext context: Context, settings: DataStore<Preferences>) :
+        this(context.noBackupFilesDir, AndroidKeyVault, settings)
 
     private val file = BackupLockFile(File(folder, "backup_lock"), vault)
     private val mutex = Mutex()
@@ -72,6 +72,16 @@ class BackupLockImpl(
 
     override val askAgainAt: Flow<Long?> =
         combine(isOn, settings.data) { isOn, stored -> if (isOn) stored[ASK_AT] ?: 0L else null }.distinctUntilChanged()
+
+    /** Of the header that all backups with this password begin with. It needs no Keystore, which may have lost the key. */
+    override suspend fun mark(): String? = withContext(Dispatchers.IO) {
+        val header = file.readHeader()
+        when {
+            header != null -> MessageDigest.getInstance("SHA-256").digest(header.bytes).toHex()
+            file.exists -> DAMAGED
+            else -> null
+        }
+    }
 
     override suspend fun seal(out: OutputStream): OutputStream = mutex.withLock {
         withContext(Dispatchers.IO) {
@@ -125,6 +135,7 @@ class BackupLockImpl(
             LockedCopy.Header.create(password, key, rounds)
         }
         askIn(FIRST_QUESTION_MS)
+        // Last. If anything fails before, nothing has changed
         store(BackupLockFile.Lock(header, key))
         onNewPassword()
     }
@@ -163,6 +174,7 @@ class BackupLockImpl(
 
     private companion object {
         const val TAG = "BackupLock"
+        const val DAMAGED = "damaged"
         val ASK_AT = longPreferencesKey("backup_password_ask_at")
         val PAUSES_MS = listOf(500L, 1_000L, 2_000L)
         const val DAY_MS = 24 * 60 * 60 * 1000L

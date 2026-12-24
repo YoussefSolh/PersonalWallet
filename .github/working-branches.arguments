@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*BackupJourneyTest
+--tests
+*BackupKeeperTest
+--tests
+*DriveStorageTest
+--tests
+*RestoreViewModelTest
+--tests
+*LockedCopyScreensTest
+--tests
+*BackupLockImplTest
+--continue

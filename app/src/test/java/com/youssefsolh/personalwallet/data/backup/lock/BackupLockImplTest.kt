@@ -28,10 +28,9 @@ class BackupLockImplTest {
     private val vault = FakeKeyVault()
     private val settings by lazy { PreferenceDataStoreFactory.create { File(folder.root, "settings.preferences_pb") } }
     private var now = 1_000_000_000_000L
-    private var newPasswords = 0
 
     private fun newLock(rounds: Int = 3) =
-        BackupLockImpl(folder.root, vault, settings, rounds = rounds, pausesMs = listOf(0, 0), now = { now }, onNewPassword = { newPasswords++ })
+        BackupLockImpl(folder.root, vault, settings, rounds = rounds, pausesMs = listOf(0, 0), now = { now })
 
     private val lock by lazy { newLock() }
     private val lockFile get() = File(folder.root, "backup_lock")
@@ -102,11 +101,30 @@ class BackupLockImplTest {
         assertThat(errorOf { read(first, "second password") }).isEqualTo(DomainError.WRONG_PASSWORD)
         assertThat(errorOf { read(second, "first password") }).isEqualTo(DomainError.WRONG_PASSWORD)
         // Not only the password is another one: who knows the first could open the key and with it all later backups
-        assertThat(newPasswords).isEqualTo(2)
         val keys = mapOf(first to "first password", second to "second password").map { (file, password) ->
             LockedCopy.Header.read(file.inputStream()).keyFor(password.toCharArray())!!.asList()
         }
         assertThat(keys[0]).isNotEqualTo(keys[1])
+    }
+
+    @Test
+    fun `each lock has a mark of its own, which stays when the Keystore loses the key`() = runBlocking {
+        assertThat(lock.mark()).isNull()
+        lock.turnOn("a password".toCharArray())
+        val first = lock.mark()!!
+        lock.confirm("a password".toCharArray())
+        vault.keys.clear()
+        assertThat(newLock().mark()).isEqualTo(first)
+        lock.confirm("a password".toCharArray())
+        assertThat(lock.mark()).isEqualTo(first)
+
+        // The same password again comes with another key
+        lock.turnOn("a password".toCharArray())
+        assertThat(lock.mark()).isNotEqualTo(first)
+        lockFile.writeText("damaged")
+        assertThat(lock.mark()).isNotNull()
+        lock.turnOff()
+        assertThat(lock.mark()).isNull()
     }
 
     @Test

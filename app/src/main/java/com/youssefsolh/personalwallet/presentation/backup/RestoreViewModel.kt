@@ -352,6 +352,7 @@ data class FinishedRestore(
     val photosMissing: Int = 0,
     /** It was a single file that holds no photos. They may lie next to it. */
     val isFileWithoutPhotos: Boolean = false,
+    val isNotLocked: Boolean = false,
     /** Where the app could go on making backups: the place that the data has come from. */
     val goOnIn: BackupPlace? = null
 )

@@ -64,7 +64,7 @@ class BackupKeeper @Inject constructor(
     }
 
     private suspend fun save(storage: BackupStorage, id: String, backup: BackupData): Saved {
-        val isLocked = lock.isOn.first()
+        val isLocked = (lock.mark() != null)
         val content = contentOf(backup, isLocked)
         val newest = records.newest(id)
         val last = newest?.let { look(storage).getOrThrow().find { backup -> backup.name == it.name } }
@@ -134,6 +134,8 @@ class BackupKeeper @Inject constructor(
         if (doubtful.isNotEmpty()) records.setDoubtful(id, doubtful intersect (whole - old.toSet()).mapTo(mutableSetOf()) { it.name })
     }
 
+    fun opensLikeNewOnes(id: String): Boolean = id.isNotEmpty()
+
     /** The photos of [backup] that this phone has and [storage] does not. */
     private suspend fun photosToCopy(storage: BackupStorage, backup: BackupData, there: List<StoredPhoto>): List<PhotoFile> {
         val id = storage.recordId()
@@ -192,7 +194,7 @@ class BackupKeeper @Inject constructor(
         if (left.isEmpty() && there.all { it.name in needed }) return
         val newest = records.newest(id) ?: return
         // Something has changed since that was made, so it may need photos that the data does not need any more
-        if (newest.content != contentOf(backup, lock.isOn.first())) return
+        if (newest.content != contentOf(backup, (lock.mark() != null))) return
         val backups = storage.backups()
         val decision = UnneededPhotos.decide(
             there = there.mapTo(mutableSetOf()) { it.name },

@@ -80,7 +80,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     val checkRecord = CheckRecordStore(settings)
     val photoStore = photoStoreIn(File(space, "photos"))
     private val photoFiles = PhotoFilesImpl(photoStore)
-    val lock = backupLockIn(File(space, "lock"))
+    val lock = backupLockIn(File(space, "lock"), onNewPassword = records::forgetContents)
 
     private val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
