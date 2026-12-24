@@ -228,7 +228,8 @@ jobs:
           git fetch --depth 1 origin "$OLD_VERSION"
           git worktree add ../old "$OLD_VERSION"
           cd ../old
-          ./gradlew assembleDebug --stacktrace
+          # The script was not marked as a program then
+          sh gradlew assembleDebug --stacktrace
 
       - name: Build the new version
         run: ./gradlew assembleRelease --stacktrace
