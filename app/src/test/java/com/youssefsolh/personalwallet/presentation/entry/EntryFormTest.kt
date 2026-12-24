@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -75,6 +76,7 @@ class EntryFormTest {
     )
     private val add: AddTransactionUseCase = mockk { coEvery { this@mockk(any()) } returns Result.success(Unit) }
 
+    private var found = emptyList<PastEntry>()
     private val wallets = MutableStateFlow(
         listOf("cash", "bank").map { Wallet(id = it, name = it, balance = BigDecimal.TEN, currencySymbol = "$") }
     )
@@ -93,7 +95,7 @@ class EntryFormTest {
             coEvery { evenIfDeleted(any()) } answers { DefaultCategories.getDefaultCategories().find { it.id == firstArg<String>() } }
         },
         getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits(listOf(coffee), now) },
-        findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
+        findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } answers { found } },
         savedEntries = SavedEntries()
     )
 
@@ -276,6 +278,23 @@ class EntryFormTest {
         rule.onNode(hasSetTextAction()).assertIsDisplayed()
         button(R.string.category_expense_groceries).assertIsDisplayed().performClick()
         assertThat(chosen).isEqualTo("expense_groceries")
+    }
+
+    /** Above the keyboard there is room for the field or for what was found, but not for both. */
+    @Test
+    @Config(qualifiers = "w640dp-h160dp-land")
+    fun `what was found for a description does not push the field out of sight`() {
+        found = listOf(coffee.copy(description = "Lunch at work"))
+        open()
+        val description = field(R.string.transaction_description_optional_label)
+        description.performScrollTo().performTextInput("Lun")
+        rule.waitForIdle()
+        rule.onNodeWithText("Lunch at work", substring = true).assertExists()
+
+        val bar = button(R.string.action_save).getUnclippedBoundsInRoot()
+        val shown = description.getUnclippedBoundsInRoot()
+        assertThat(shown.top.value).isAtLeast(bar.bottom.value)
+        assertThat(shown.bottom.value).isAtMost(160f)
     }
 
     @Test
