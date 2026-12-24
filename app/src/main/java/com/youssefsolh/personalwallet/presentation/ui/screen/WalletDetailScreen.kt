@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.MoreVert
@@ -92,6 +93,7 @@ fun WalletDetailScreen(
     onNavigateToAddTransaction: (String) -> Unit,
     onNavigateToTransfer: (String) -> Unit = {},
     onNavigateToEditWallet: (String) -> Unit = {},
+    onNavigateToCompare: (String) -> Unit = {},
     onNavigateToEditTransaction: (String, String) -> Unit = { _, _ -> },
     onRepeatTransaction: (transactionId: String) -> Unit = {},
     onNavigateToDebts: () -> Unit = {},
@@ -142,7 +144,8 @@ fun WalletDetailScreen(
         onNavigateBack = onNavigateBack,
         onAddTransaction = { onNavigateToAddTransaction(walletId) },
         onTransfer = { onNavigateToTransfer(walletId) },
-        onEditWallet = { onNavigateToEditWallet(walletId) }
+        onEditWallet = { onNavigateToEditWallet(walletId) },
+        onCompare = { onNavigateToCompare(walletId) }
     )
 }
 
@@ -160,7 +163,8 @@ fun WalletDetailContent(
     onNavigateBack: () -> Unit,
     onAddTransaction: () -> Unit,
     onTransfer: () -> Unit,
-    onEditWallet: () -> Unit
+    onEditWallet: () -> Unit,
+    onCompare: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -203,6 +207,14 @@ fun WalletDetailContent(
                                     onClick = {
                                         menuOpen = false
                                         onTransfer()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.compare_title)) },
+                                    leadingIcon = { Icon(Icons.Default.DoneAll, contentDescription = null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        onCompare()
                                     }
                                 )
                                 DropdownMenuItem(

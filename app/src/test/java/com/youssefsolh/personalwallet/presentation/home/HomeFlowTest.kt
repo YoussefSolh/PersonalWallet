@@ -9,7 +9,10 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -165,6 +168,32 @@ class HomeFlowTest {
 
         tap(button(R.string.action_back))
         waitFor(hasText(name(R.string.nav_reports)) and isSelected())
+    }
+
+    @Test
+    fun `a wallet is compared with the bank, and what is missing here is added`() {
+        tap(line("$74.50"))
+        tap(button(R.string.action_more))
+        tap(button(R.string.compare_title))
+
+        // The bank has taken a fee of 2.50, too
+        val balance = hasSetTextAction() and hasText(name(R.string.compare_bank_label))
+        waitFor(balance)
+        rule.onNode(balance).performTextInput("72")
+        val shop = isToggleable() and hasContentDescription("Weekly shop", substring = true)
+        waitFor(shop and isOff())
+        rule.onNode(shop).performClick()
+        waitFor(hasText("$2.50 less than what you marked"))
+
+        tap(button(R.string.compare_add_missing))
+        waitFor(hasSetTextAction() and hasText("2.50"))
+        tap(button(R.string.action_save))
+
+        // What was entered from here is found already
+        waitFor(hasText(name(R.string.compare_match)))
+        waitFor(isToggleable() and isOn() and hasContentDescription("$2.50", substring = true))
+        tap(button(R.string.action_back))
+        waitFor(line("Weekly shop") and hasContentDescription(name(R.string.cd_compare_found), substring = true))
     }
 
     @Test

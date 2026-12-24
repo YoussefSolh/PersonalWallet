@@ -3,4 +3,35 @@
     <string name="amounts_hide">Sembunyikan jumlah</string>
     <string name="amounts_show">Tampilkan jumlah</string>
     <string name="amount_hidden">disembunyikan</string>
+    <string name="compare_title">Cocokkan dengan bank</string>
+    <string name="compare_message">Masukkan saldo yang ditampilkan bank Anda, atau hitung uang tunai Anda. Lalu centang setiap transaksi yang Anda temukan di sana.</string>
+    <string name="compare_bank_label">Saldo di bank atau uang tunai yang dihitung</string>
+    <string name="compare_open_title">Belum dicocokkan</string>
+    <string name="compare_tick_all">Centang semua</string>
+    <string name="compare_all_ticked">Semua transaksi sudah dicentang</string>
+    <string name="compare_nothing_open">Semua di sini sudah dicocokkan.</string>
+    <string name="compare_show_earlier">Tampilkan yang sudah dicocokkan</string>
+    <string name="compare_hide_earlier">Sembunyikan yang sudah dicocokkan</string>
+    <string name="compare_transfer_note">Transfer punya satu centang untuk kedua dompetnya. Begitu ditemukan di satu sisi, transfer juga dihitung di sisi lainnya.</string>
+    <string name="compare_ticked_sum">Saldo awal dan transaksi yang dicentang: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="other">%1$d transaksi belum dicentang</item>
+    </plurals>
+    <string name="compare_match">Cocok</string>
+    <string name="compare_same">Kedua saldo sama. Centang semua transaksi untuk menyelesaikan.</string>
+    <string name="compare_begin">Centang transaksi yang Anda temukan di sana. Setelah itu terlihat apa yang kurang.</string>
+    <string name="compare_more">%1$s lebih banyak daripada yang dicentang</string>
+    <string name="compare_less">%1$s lebih sedikit daripada yang dicentang</string>
+    <string name="compare_suspect_open">“%1$s” tanggal %2$s jumlahnya persis sama dan belum dicentang.</string>
+    <string name="compare_suspect_ticked">“%1$s” tanggal %2$s jumlahnya persis sama dan sudah dicentang. Apakah memang sudah ada di sana?</string>
+    <string name="compare_tick">Centang</string>
+    <string name="compare_untick">Hapus centang</string>
+    <string name="compare_add_missing">Tambahkan yang kurang</string>
+    <string name="compare_adjust">Sesuaikan saldo: %1$s</string>
+    <string name="compare_adjusted">Saldo disesuaikan: %1$s</string>
+    <string name="compare_save_failed">Tidak dapat menyimpan. Tidak ada yang berubah.</string>
+    <string name="cd_compare_tick">Ditemukan di sana: %1$s, %2$s</string>
+    <string name="compare_fact">Pencocokan dengan bank atau uang tunai</string>
+    <string name="compare_found">Ditemukan</string>
+    <string name="cd_compare_found">sudah dicocokkan</string>
 </resources>

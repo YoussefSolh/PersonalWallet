@@ -6,4 +6,46 @@
     <string name="amounts_show">Show amounts</string>
     <!-- What a screen reader says for an amount while amounts are hidden: Total balance, hidden -->
     <string name="amount_hidden">hidden</string>
+
+    <!-- Comparing a wallet with the balance at the bank or with counted cash. What the user finds there gets a mark -->
+    <string name="compare_title">Compare with the bank</string>
+    <string name="compare_message">Enter the balance your bank shows, or count your cash. Then mark every transaction you find there.</string>
+    <string name="compare_bank_label">Balance at the bank, or counted cash</string>
+    <!-- The transactions without a mark, also as a filter of the list of a wallet -->
+    <string name="compare_open_title">Not compared yet</string>
+    <string name="compare_tick_all">Mark all</string>
+    <string name="compare_all_ticked">All transactions are marked</string>
+    <string name="compare_nothing_open">Everything here is compared.</string>
+    <string name="compare_show_earlier">Show what was compared before</string>
+    <string name="compare_hide_earlier">Hide what was compared before</string>
+    <string name="compare_transfer_note">A transfer has one mark for both of its wallets. Once you have found it on one side, it counts on the other side too.</string>
+    <string name="compare_ticked_sum">Starting balance and marked transactions: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="one">%1$d transaction is not marked</item>
+        <item quantity="other">%1$d transactions are not marked</item>
+    </plurals>
+    <!-- The balance at the bank is just what is marked here -->
+    <string name="compare_match">It matches</string>
+    <string name="compare_same">Both balances are the same. Mark all transactions to finish.</string>
+    <string name="compare_begin">Mark the transactions you find there. Then you see what is missing.</string>
+    <!-- What the bank has, compared with the transactions marked here. %1$s is an amount of money -->
+    <string name="compare_more">%1$s more than what you marked</string>
+    <string name="compare_less">%1$s less than what you marked</string>
+    <!-- %1$s is a transaction, such as Weekly shop, %2$s its date -->
+    <string name="compare_suspect_open">“%1$s” of %2$s is exactly this amount and is not marked.</string>
+    <string name="compare_suspect_ticked">“%1$s” of %2$s is exactly this amount and is marked. Is it really there already?</string>
+    <string name="compare_tick">Mark it</string>
+    <string name="compare_untick">Remove the mark</string>
+    <string name="compare_add_missing">Add what is missing</string>
+    <!-- %1$s is an amount of money with its sign -->
+    <string name="compare_adjust">Adjust balance: %1$s</string>
+    <string name="compare_adjusted">Balance adjusted: %1$s</string>
+    <string name="compare_save_failed">Couldn\'t save this. Nothing was changed.</string>
+    <!-- For screen readers: the check box of a transaction and its amount -->
+    <string name="cd_compare_tick">Found there: %1$s, %2$s</string>
+    <!-- In the details of a transaction that has a mark, with the word below it -->
+    <string name="compare_fact">Comparison with bank or cash</string>
+    <string name="compare_found">Found</string>
+    <!-- For screen readers: the sign for a mark in the list of a wallet -->
+    <string name="cd_compare_found">compared</string>
 </resources>

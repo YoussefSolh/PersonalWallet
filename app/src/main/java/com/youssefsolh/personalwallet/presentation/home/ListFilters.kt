@@ -44,11 +44,13 @@ data class ListFilters(
     val categoryId: String? = null,
     val withoutSubcategories: Boolean = false,
     /** Set when the list explains a number in a report: it then shows just what the report counts. */
-    val onlyInReports: Boolean = false
+    val onlyInReports: Boolean = false,
+    /** Only what the user has not found at the bank yet. */
+    val onlyUnchecked: Boolean = false
 ) {
     /** How many of them the user sees and can take away. */
     val count: Int
-        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null).count { it }
+        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, onlyUnchecked).count { it }
 
     fun toFilter(
         text: String,
@@ -75,7 +77,8 @@ data class ListFilters(
             },
             start = range?.start,
             end = range?.end,
-            onlyInReports = onlyInReports
+            onlyInReports = onlyInReports,
+            isChecked = false.takeIf { onlyUnchecked }
         )
     }
 
@@ -88,7 +91,8 @@ data class ListFilters(
         "wallet" to walletId,
         "category" to categoryId,
         "categoryOnly" to withoutSubcategories.toString(),
-        "inReports" to onlyInReports.toString()
+        "inReports" to onlyInReports.toString(),
+        "unchecked" to onlyUnchecked.toString()
     )
 
     companion object {
@@ -102,7 +106,8 @@ data class ListFilters(
                 walletId = form["wallet"],
                 categoryId = form["category"],
                 withoutSubcategories = form["categoryOnly"].toBoolean(),
-                onlyInReports = form["inReports"].toBoolean()
+                onlyInReports = form["inReports"].toBoolean(),
+                onlyUnchecked = form["unchecked"].toBoolean()
             )
         }
     }

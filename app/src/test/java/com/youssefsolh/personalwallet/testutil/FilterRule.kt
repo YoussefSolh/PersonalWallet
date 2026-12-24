@@ -11,4 +11,6 @@ fun TransactionFilter.matches(transaction: Transaction): Boolean =
         (walletId == null || transaction.fromWalletId == walletId || transaction.toWalletId == walletId) &&
         (categoryIds.isEmpty() || transaction.categoryId in categoryIds) &&
         transaction.timestamp in (start ?: Long.MIN_VALUE)..(end ?: Long.MAX_VALUE) &&
-        (!onlyInReports || transaction.categoryId !in SystemCategories.notInReports)
+        (!onlyInReports || transaction.categoryId !in SystemCategories.notInReports) &&
+        (isChecked == null || transaction.isChecked == isChecked) &&
+        (!transaction.isChecked || transaction.updatedAt >= (uncheckedSince ?: Long.MIN_VALUE))

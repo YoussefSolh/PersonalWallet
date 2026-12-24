@@ -101,14 +101,15 @@ class AddTransactionViewModel @Inject constructor(
 
     /**
      * Starts the form: empty, as a copy of [repeatId], or with [transactionId] to edit it. An
-     * empty one is for [type], and for [walletId] when it was opened from a wallet. Safe to call
-     * again.
+     * empty one is for [type], and for [walletId] when it was opened from a wallet. With a
+     * [foundAmount] it is about something the bank has and the wallet has not. Safe to call again.
      */
     fun start(
         walletId: String? = null,
         type: TransactionType? = null,
         repeatId: String? = null,
-        transactionId: String? = null
+        transactionId: String? = null,
+        foundAmount: String? = null
     ) {
         if (started) return
         started = true
@@ -124,7 +125,9 @@ class AddTransactionViewModel @Inject constructor(
                 recordId = editedId ?: newId(),
                 type = firstType,
                 sourceWalletId = openedFrom,
-                byHand = ByHand(wallet = openedFrom != null),
+                amount = foundAmount.orEmpty(),
+                foundInWalletId = openedFrom.takeIf { foundAmount != null },
+                byHand = ByHand(amount = foundAmount != null, wallet = openedFrom != null),
                 isEditMode = editedId != null,
                 isLoading = editedId != null || copiedId != null
             )
@@ -272,6 +275,7 @@ class AddTransactionViewModel @Inject constructor(
         "wallet" to state.sourceWalletId,
         "destination" to state.destinationWalletId,
         "timestamp" to state.timestamp.toString(),
+        "found_in" to state.foundInWalletId,
         "by_hand" to state.byHand.toText()
     )
 
@@ -287,6 +291,7 @@ class AddTransactionViewModel @Inject constructor(
             sourceWalletId = form["wallet"],
             destinationWalletId = form["destination"],
             timestamp = form["timestamp"]?.toLongOrNull() ?: timestamp,
+            foundInWalletId = form["found_in"],
             byHand = ByHand.fromText(form["by_hand"].orEmpty())
         )
     }
@@ -404,6 +409,7 @@ class AddTransactionViewModel @Inject constructor(
                 storedCategory = null,
                 categoryId = it.categoryId.takeUnless { id -> id == lostCategoryId },
                 timestamp = System.currentTimeMillis(),
+                foundInWalletId = null,
                 byHand = it.byHand.copy(date = false),
                 message = uiText(R.string.entry_repeated)
             ).withWallet()
@@ -446,7 +452,8 @@ class AddTransactionViewModel @Inject constructor(
         }
         // A form that has been open for a while is still about today
         val timestamp = if (existing == null && !state.byHand.date) System.currentTimeMillis() else state.timestamp
-        val entered = (existing ?: emptyTransaction(state.recordId)).copy(
+        val isFound = state.foundInWalletId != null && state.foundInWalletId == state.sourceWalletId
+        val entered = (existing ?: emptyTransaction(state.recordId).copy(isChecked = isFound)).copy(
             amount = amount.value,
             type = state.type,
             description = description,
@@ -568,6 +575,8 @@ data class AddTransactionUiState(
     val areWalletsLoaded: Boolean = false,
     /** The wallet money comes from (or goes into, for income). */
     val sourceWalletId: String? = null,
+    /** The wallet at whose bank a new transaction was found: there it is ticked from the start. */
+    val foundInWalletId: String? = null,
     val byHand: ByHand = ByHand(),
     /** What the user usually writes down; null until it has been worked out. */
     val habits: EntryHabits? = EntryHabits.NONE,

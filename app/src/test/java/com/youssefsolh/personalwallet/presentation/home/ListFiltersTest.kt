@@ -99,14 +99,20 @@ class ListFiltersTest {
     }
 
     @Test
+    fun `what was not compared yet is what has no tick`() {
+        assertThat(filter(ListFilters(onlyUnchecked = true)).isChecked).isFalse()
+        assertThat(filter(ListFilters()).isChecked).isNull()
+    }
+
+    @Test
     fun `filters survive the app being closed`() {
         val all = ListFilters(
             type = TransactionType.EXPENSE, period = TransactionPeriod.CUSTOM, days = ReportBuckets.Range(5, 9),
-            walletId = "w", categoryId = "food", withoutSubcategories = true, onlyInReports = true
+            walletId = "w", categoryId = "food", withoutSubcategories = true, onlyInReports = true, onlyUnchecked = true
         )
         assertThat(ListFilters.fromForm(all.toForm())).isEqualTo(all)
         assertThat(ListFilters.fromForm(ListFilters().toForm())).isEqualTo(ListFilters())
-        assertThat(all.count).isEqualTo(4)
+        assertThat(all.count).isEqualTo(5)
         assertThat(ListFilters().count).isEqualTo(0)
     }
 }
