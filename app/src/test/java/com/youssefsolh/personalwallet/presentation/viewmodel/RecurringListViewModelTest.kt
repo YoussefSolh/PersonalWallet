@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
@@ -67,16 +68,19 @@ class RecurringListViewModelTest {
     private val planner: ReminderPlanner = mockk(relaxed = true)
     private var now = time.at("2026-03-15T10:00")
 
-    private val viewModel by lazy {
-        RecurringListViewModel(
-            rules,
-            categories,
-            GetAllWalletsUseCase(store.walletRepository),
-            AnswerBillUseCase(rules, store.walletRepository, addTransaction, store.runner),
-            notifier,
-            planner
-        ).apply { now = { this@RecurringListViewModelTest.now } }
-    }
+    private val savedState = SavedStateHandle()
+
+    private fun newViewModel() = RecurringListViewModel(
+        rules,
+        categories,
+        GetAllWalletsUseCase(store.walletRepository),
+        AnswerBillUseCase(rules, store.walletRepository, addTransaction, store.runner),
+        notifier,
+        planner,
+        savedState
+    ).apply { now = { this@RecurringListViewModelTest.now } }
+
+    private val viewModel by lazy(::newViewModel)
     private val state get() = viewModel.uiState.value
 
     private fun rule(id: String, start: String, asksFirst: Boolean = true) = RecurringTransaction(
@@ -187,6 +191,11 @@ class RecurringListViewModelTest {
         coVerify(exactly = 2) { planner.remindLater(any(), any(), any()) }
         verify { notifier.removeBill("rent") }
         assertThat(state.message).isEqualTo(uiText(R.string.bills_later))
+
+        // Android closed the app, and the screen comes back as it was
+        newViewModel().putOffReminders()
+        advanceUntilIdle()
+        coVerify(exactly = 2) { planner.remindLater(any(), any(), any()) }
     }
 
     @Test
