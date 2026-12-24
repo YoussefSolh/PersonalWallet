@@ -56,6 +56,7 @@ class EditWalletUseCaseTest {
     @Test
     fun `raising the balance records an income adjustment`() = runTest {
         spendOne()
+        val start = store.wallets.getValue("w").openingBalance
 
         edit("w", "w", BigDecimal("150.00"), "USD").getOrThrow()
 
@@ -64,7 +65,7 @@ class EditWalletUseCaseTest {
         assertEquals(TransactionType.INCOME, adjustment.type)
         assertEquals(SystemCategories.ADJUSTMENT_INCOME, adjustment.categoryId)
         assertEquals(0, BigDecimal("51").compareTo(adjustment.amount))
-        assertEquals(0, BigDecimal("100").compareTo(store.wallets.getValue("w").openingBalance))
+        assertEquals(start, store.wallets.getValue("w").openingBalance)
     }
 
     @Test
