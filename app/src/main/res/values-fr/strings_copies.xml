@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">Ne plus utiliser ce dossier ?</string>
     <string name="backup_folder_stop_message">L\'application ne fera plus de sauvegardes dans « %1$s ». Celles qui s\'y trouvent y restent.</string>
     <string name="backup_folder_stopped">Plus aucune sauvegarde ne va dans ce dossier</string>
-    <string name="backup_no_folder_picker">Cet appareil n\'a pas d\'application pour choisir un dossier ou un fichier.</string>
+    <string name="no_app_for_choosing">Cet appareil n\'a pas d\'application pour choisir un dossier ou un fichier.</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">Tous les mois</string>

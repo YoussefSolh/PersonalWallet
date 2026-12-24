@@ -335,6 +335,20 @@ class BackupKeeperTest {
     }
 
     @Test
+    fun `it ends before the next photo when it is told to, and the next run does the rest`() {
+        repeat(5) { takePhoto("p$it") }
+        save()
+        var left = 2
+        runBlocking { keeper.copyPhotos(storage, data(), goOn = { left-- > 0 }) }.getOrThrow()
+        assertThat(storage.photos.keys).containsExactly("p0", "p1")
+        assertThat(known.photosToCome).isEqualTo(3)
+
+        copyPhotos().getOrThrow()
+        assertThat(storage.photos).hasSize(5)
+        assertThat(known.photosToCome).isEqualTo(0)
+    }
+
+    @Test
     fun `photos that a cloud is still sending are not copied twice`() {
         takePhoto("lunch")
         save()

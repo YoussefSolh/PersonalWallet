@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">要停止使用此文件夹吗？</string>
     <string name="backup_folder_stop_message">应用不会再把备份保存到“%1$s”。那里已有的备份会保留。</string>
     <string name="backup_folder_stopped">备份不再保存到此文件夹</string>
-    <string name="backup_no_folder_picker">此设备上没有可用于选择文件夹或文件的应用。</string>
+    <string name="no_app_for_choosing">此设备上没有可用于选择文件夹或文件的应用。</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">每月</string>
@@ -92,7 +92,7 @@
     <string name="error_backup_differs">备份到达后与发送时不一致，因此不算数。请重试，或选择其他位置。</string>
     <string name="error_backup_not_kept">上一个备份未完整送达。请检查该文件夹所属的应用：是否已登录，是否有可用空间？</string>
     <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
-    <string name="error_backups_not_run">设备可能不允许应用在后台运行。你可以在设备设置的“应用”或“电池”中允许。</string>
+    <string name="error_backups_not_run">设备可能不允许应用在后台运行。你可以在设备设置的应用或电池部分允许。</string>
     <string name="error_backups_without_wifi">可能没有可用的 Wi-Fi。如果有，则设备可能不允许应用在后台运行。</string>
 
     <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->

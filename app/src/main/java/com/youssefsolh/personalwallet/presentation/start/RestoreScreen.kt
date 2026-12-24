@@ -40,6 +40,7 @@ import com.youssefsolh.personalwallet.data.backup.StoredBackup
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.presentation.backup.BackupCard
 import com.youssefsolh.personalwallet.presentation.backup.BackupRow
+import com.youssefsolh.personalwallet.presentation.backup.ButtonLabel
 import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
 import com.youssefsolh.personalwallet.presentation.backup.FinishedRestore
 import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
@@ -48,7 +49,6 @@ import com.youssefsolh.personalwallet.presentation.backup.PickedBackup
 import com.youssefsolh.personalwallet.presentation.backup.RestoreJob
 import com.youssefsolh.personalwallet.presentation.backup.RestoreUiState
 import com.youssefsolh.personalwallet.presentation.backup.RestoreViewModel
-import com.youssefsolh.personalwallet.presentation.backup.leaving
 import com.youssefsolh.personalwallet.presentation.backup.placeName
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
@@ -60,6 +60,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** What the screen for restoring can ask for. */
 class RestoreActions(
@@ -116,7 +117,7 @@ fun RestoreScreen(
             onReloadDrive = viewModel::loadDriveBackups,
             onRestoreFromDrive = viewModel::restoreFromDrive,
             onDeleteFromDrive = viewModel::deleteDriveBackup,
-            onOpenFile = { leaving(viewModel::onNoPicker) { openFile.launch(arrayOf("*/*")) } },
+            onOpenFile = { if (!leaving { openFile.launch(arrayOf("*/*")) }) viewModel.onNoPicker() },
             onPassword = viewModel::onPassword,
             onPasswordDismissed = viewModel::onPasswordDismissed,
             onReplaceAnswered = viewModel::onReplaceAnswered,
@@ -164,7 +165,7 @@ fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActi
                 if (state.driveAccount == null) {
                     Text(stringResource(R.string.restore_start_drive_message))
                     OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.drive_connect))
+                        ButtonLabel(R.string.drive_connect)
                     }
                 } else {
                     DriveToRestoreFrom(state.driveAccount, state, hasData, enabled, actions)
@@ -174,7 +175,7 @@ fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActi
             BackupCard(stringResource(R.string.backup_file_title)) {
                 Text(stringResource(R.string.restore_file_message))
                 OutlinedButton(onClick = actions.onOpenFile, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.backup_file_restore))
+                    ButtonLabel(R.string.backup_file_restore)
                 }
             }
         }
@@ -206,7 +207,7 @@ private fun FolderToRestoreFrom(state: RestoreUiState, enabled: Boolean, actions
     }
     if (folder == null) {
         Button(onClick = actions.onChooseFolder, enabled = enabled && !state.isLoadingFolder, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.restore_folder_choose))
+            ButtonLabel(R.string.restore_folder_choose)
         }
     } else {
         TextButton(onClick = actions.onChooseFolder, enabled = enabled) { Text(stringResource(R.string.backup_folder_change)) }

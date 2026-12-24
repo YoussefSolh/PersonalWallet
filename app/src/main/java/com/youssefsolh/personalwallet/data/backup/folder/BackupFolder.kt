@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.youssefsolh.personalwallet.data.backup.BackupRecords
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -51,7 +52,7 @@ class BackupFolder(
         return ChosenFolder(folder.uri, stored[NAME].orEmpty(), folder.isOnThisPhone)
     }
 
-    private fun open(uri: Uri) = DocumentFolder(resolver, uri, patience)
+    private fun open(uri: Uri) = DocumentFolder(resolver, uri.requirePicked(), patience)
 
     /**
      * Takes the folder at [uri], which the user has just chosen, instead of the one before. Fails when the app can't

@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">هل تريد التوقف عن استخدام هذا المجلد؟</string>
     <string name="backup_folder_stop_message">لن ينشئ التطبيق نسخًا احتياطية أخرى في «%1$s». وتبقى النسخ الموجودة هناك.</string>
     <string name="backup_folder_stopped">لن تُحفظ نسخ احتياطية أخرى في هذا المجلد</string>
-    <string name="backup_no_folder_picker">لا يوجد على هذا الجهاز تطبيق لاختيار مجلد أو ملف.</string>
+    <string name="no_app_for_choosing">لا يوجد على هذا الجهاز تطبيق لاختيار مجلد أو ملف.</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">كل شهر</string>

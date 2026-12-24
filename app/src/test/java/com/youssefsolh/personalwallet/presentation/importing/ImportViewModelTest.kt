@@ -306,6 +306,14 @@ class ImportViewModelTest {
     }
 
     @Test
+    fun `without an app for choosing files the user hears that there is none`() {
+        val viewModel = viewModel()
+        viewModel.onNoPicker()
+        assertThat(viewModel.uiState.value.message).isEqualTo(uiText(R.string.no_app_for_choosing))
+        assertThat(viewModel.uiState.value.isUnderway).isFalse()
+    }
+
+    @Test
     fun `after Android closed the app the choices are still there`() {
         give(known)
         val before = viewModel()
