@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import android.app.Application
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,11 +17,14 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
+import com.youssefsolh.personalwallet.presentation.help.CrashReportActivity
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,6 +56,17 @@ class StartupFailedScreenTest {
         rule.waitForIdle()
         assertThat(retries).isEqualTo(1)
         assertThat(emptyStarts).isEqualTo(0)
+    }
+
+    @Test
+    fun `the report about the failure can be read and sent from here`() {
+        CrashNotes.of(context).record(IllegalStateException("file is not a database"))
+        showPage()
+        val button = hasText(text(R.string.crash_send_report))
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(button).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(button).performScrollTo().performClick()
+        val opened = shadowOf(context as Application).nextStartedActivity
+        assertThat(opened.component!!.className).isEqualTo(CrashReportActivity::class.java.name)
     }
 
     @Test
@@ -89,5 +104,9 @@ class StartupFailedScreenTest {
         rule.onNodeWithText(text(R.string.recovery_brought_back)).assertIsDisplayed()
         tapInDialog(R.string.action_ok)
         assertThat(dismissed).isEqualTo(1)
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 10_000L
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.data.backup.AutoBackupScheduler
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
@@ -62,7 +63,8 @@ class StartupViewModel @Inject constructor(
     private val csvExporter: CsvExporter,
     private val choreSignal: ChoreSignal,
     private val balanceWidgetUpdater: BalanceWidgetUpdater,
-    private val databaseOpener: DatabaseOpener
+    private val databaseOpener: DatabaseOpener,
+    private val crashNotes: CrashNotes
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
@@ -102,6 +104,8 @@ class StartupViewModel @Inject constructor(
                 StartupState.Ready(signedIn = user != null)
             } catch (e: Exception) {
                 Log.e(TAG, "Startup failed", e)
+                // The page that is shown now offers to send it
+                withContext(Dispatchers.IO) { runCatching { crashNotes.record(e) } }
                 StartupState.Failed
             }
         }
