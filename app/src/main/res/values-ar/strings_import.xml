@@ -60,8 +60,8 @@
     <string name="import_error_outdated">تغيّرت محفظة أو فئة في هذه الأثناء. يُرجى مراجعة اختياراتك مرة أخرى.</string>
     <string name="import_error_undo">لم يعد التراجع عن هذا الاستيراد ممكنًا.</string>
     <string name="import_no_entries">لم يمكن قراءة أي معاملة بهذه الطريقة. يُرجى مراجعة الأعمدة.</string>
-    <string name="import_columns_intro">لا يعرف التطبيق هذا النوع من الملفات. يُرجى التأكد من أنه فهم الأعمدة فهمًا صحيحًا.</string>
-    <string name="import_columns_intro_app">هذا الملف من %1$s. لا تحتاج إلى تغيير شيء هنا إلا إذا كانت إحدى المعاملات أدناه غير صحيحة.</string>
+    <string name="import_columns_intro">لا يعرف التطبيق هذا النوع من الملفات. يُرجى التأكد أدناه من أنه يقرأ المعاملات قراءة صحيحة.</string>
+    <string name="import_columns_intro_app">هذا الملف من %1$s. لا تحتاج إلى تغيير شيء هنا إلا إذا قرأ التطبيق معاملة قراءة خاطئة.</string>
     <string name="import_rows_title">الصفوف الأولى من الملف</string>
     <string name="import_column_number">العمود %1$d</string>
     <string name="import_letters_wrong">الحروف لا تظهر كما يجب</string>
@@ -125,6 +125,7 @@
     <string name="import_categories_summary">موجودة في التطبيق: %1$s. جديدة: %2$s.</string>
     <string name="import_categories_show">عرض كل الفئات</string>
     <string name="import_categories_message">ترى هنا إلى أين تذهب كل فئة من فئات الملف. اضغط على إحداها لتغيير ذلك.</string>
+    <string name="import_category_goes">تذهب إلى «%1$s»</string>
     <string name="import_category_new">فئة جديدة</string>
     <string name="import_category_new_in">جديدة، ضمن «%1$s»</string>
     <string name="import_category_create">إنشاء فئة جديدة</string>

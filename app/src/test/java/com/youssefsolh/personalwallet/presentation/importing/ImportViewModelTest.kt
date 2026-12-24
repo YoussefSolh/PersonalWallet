@@ -32,6 +32,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -73,9 +74,11 @@ class ImportViewModelTest {
     private val cash = Wallet(id = "w", name = "Cash", balance = BigDecimal("100.00"), currency = "USD")
     private val import = LastImport(id = "i", time = 5L, count = 3)
 
+    private val viewModels = mutableListOf<ImportViewModel>()
+
     private fun viewModel() = ImportViewModel(
         files, app.currencyRepository, getSurroundings, saveImport, undoImport, { ImportSamples.builtInNames }, chores, savedState
-    )
+    ).also { viewModels += it }
 
     @Before
     fun setup() {
@@ -90,6 +93,7 @@ class ImportViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.forEach { it.finish() }
         Dispatchers.resetMain()
         TimeZone.setDefault(zone)
         Locale.setDefault(locale)

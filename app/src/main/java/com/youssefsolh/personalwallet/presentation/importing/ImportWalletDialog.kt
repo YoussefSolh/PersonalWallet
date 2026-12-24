@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,7 +31,6 @@ import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -84,25 +84,11 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
         onDismissRequest = onDismiss,
         title = { Text(plan.file.name.ifEmpty { stringResource(R.string.import_wallet_which) }) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(modifier = Modifier.selectableGroup()) {
-                    RadioRow(label = stringResource(R.string.import_wallet_create), selected = answer == NEW, onClick = { answer = NEW })
-                    plan.candidates.forEach { wallet ->
-                        RadioRow(
-                            label = wallet.name,
-                            detail = stringResource(R.string.wallet_balance_value, formatMoney(wallet.balance, wallet.unit)),
-                            selected = answer == wallet.id,
-                            onClick = { answer = wallet.id }
-                        )
-                    }
-                    RadioRow(
-                        label = stringResource(R.string.import_leave_out_transactions),
-                        selected = answer == LEAVE_OUT,
-                        onClick = { answer = LEAVE_OUT }
-                    )
-                }
-                when (answer) {
-                    NEW -> {
+            // What more there is to say about an answer comes right below it
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                RadioRow(label = stringResource(R.string.import_wallet_create), selected = answer == NEW, onClick = { answer = NEW })
+                if (answer == NEW) {
+                    Column(modifier = Modifier.padding(start = 32.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         FormTextField(
                             value = name,
                             onValueChange = {
@@ -126,11 +112,21 @@ internal fun WalletDialog(plan: WalletPlan, currencies: List<Currency>, onChosen
                             imeAction = ImeAction.Done
                         )
                     }
-                    null, LEAVE_OUT -> Unit
-                    else -> plan.candidates.firstOrNull { it.id == answer }?.let { wallet ->
-                        BalanceQuestion(wallet, plan.change, keepsBalance, onAnswered = { keepsBalance = it })
-                    }
                 }
+                plan.candidates.forEach { wallet ->
+                    RadioRow(
+                        label = wallet.name,
+                        detail = stringResource(R.string.wallet_balance_value, formatMoney(wallet.balance, wallet.unit)),
+                        selected = answer == wallet.id,
+                        onClick = { answer = wallet.id }
+                    )
+                    if (answer == wallet.id) BalanceQuestion(wallet, plan.change, keepsBalance, onAnswered = { keepsBalance = it })
+                }
+                RadioRow(
+                    label = stringResource(R.string.import_leave_out_transactions),
+                    selected = answer == LEAVE_OUT,
+                    onClick = { answer = LEAVE_OUT }
+                )
             }
         },
         confirmButton = { TextButton(onClick = ::confirm, enabled = answer != null) { Text(stringResource(R.string.action_ok)) } },
@@ -145,8 +141,8 @@ private fun readBalance(text: String, decimals: Int): MoneyParser.Result? =
 /** Whether the balance of the wallet is right already, or the transactions are missing in it. */
 @Composable
 private fun BalanceQuestion(wallet: Wallet, change: BigDecimal, keepsBalance: Boolean, onAnswered: (Boolean) -> Unit) {
-    Column(modifier = Modifier.padding(top = 4.dp).selectableGroup()) {
-        SectionHeading(stringResource(R.string.import_balance_title))
+    Column(modifier = Modifier.padding(start = 32.dp, bottom = 8.dp).selectableGroup()) {
+        Text(stringResource(R.string.import_balance_title), style = MaterialTheme.typography.titleSmall)
         RadioRow(
             label = stringResource(R.string.import_balance_stays, formatMoney(wallet.balance, wallet.unit)),
             detail = stringResource(R.string.import_balance_stays_hint),

@@ -63,6 +63,14 @@ class OpenedFileTest {
     }
 
     @Test
+    fun `without any currency in the app it is the one of the country`() {
+        fun currency(locale: Locale) =
+            OpenedFile.open("Date,Amount\n13/03/2026,1\n".toByteArray(), null, emptyList(), NOW, utc, locale).findReading().let { it.currency to it.isCurrencyKnown }
+        assertThat(currency(Locale.forLanguageTag("ar-EG"))).isEqualTo("EGP" to false)
+        assertThat(currency(Locale.FRENCH)).isEqualTo("USD" to false)
+    }
+
+    @Test
     fun `too many rows are refused with a message`() {
         val text = "Date,Amount\n" + "13/03/2026,1\n".repeat(ImportLimits.MAX_ROWS + 1)
         val file = OpenedFile.open(text.toByteArray(), null, currencies, NOW, utc, Locale.UK)

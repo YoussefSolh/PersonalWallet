@@ -45,8 +45,8 @@
     <string name="import_error_outdated">期间有钱包或分类发生了变化。请再检查一遍你的选择。</string>
     <string name="import_error_undo">这次导入已无法撤销。</string>
     <string name="import_no_entries">按这种方式读不出任何交易。请检查各列。</string>
-    <string name="import_columns_intro">应用不认识这种文件。请检查它对各列的理解是否正确。</string>
-    <string name="import_columns_intro_app">此文件来自 %1$s。只有下面的交易不对时，才需要在这里修改。</string>
+    <string name="import_columns_intro">应用不认识这种文件。请在下面检查交易是否读取正确。</string>
+    <string name="import_columns_intro_app">此文件来自 %1$s。只有交易读取不对时，才需要在这里修改。</string>
     <string name="import_rows_title">文件的前几行</string>
     <string name="import_column_number">第 %1$d 列</string>
     <string name="import_letters_wrong">文字显示不正确</string>
@@ -105,6 +105,7 @@
     <string name="import_categories_summary">应用中已有：%1$s。新增：%2$s。</string>
     <string name="import_categories_show">查看所有分类</string>
     <string name="import_categories_message">这里显示文件中的每个分类会归到哪里。点按即可更改。</string>
+    <string name="import_category_goes">归入“%1$s”</string>
     <string name="import_category_new">新分类</string>
     <string name="import_category_new_in">新分类，属于“%1$s”</string>
     <string name="import_category_create">新建分类</string>
@@ -113,11 +114,11 @@
     <plurals name="import_known_title">
         <item quantity="other">%1$s 笔交易看起来你已经有了</item>
     </plurals>
-    <string name="import_known_message">日期、金额、钱包和说明都相同。不打开此开关，就不会添加它们。</string>
+    <string name="import_known_message">日期、金额、钱包和说明都相同。不打开此开关就不会添加。</string>
     <plurals name="import_future_title">
         <item quantity="other">%1$s 笔交易的日期在今天之后</item>
     </plurals>
-    <string name="import_future_message">它们会现在就改变你的余额。不打开此开关，就不会添加它们。</string>
+    <string name="import_future_message">这会立即改变你的余额。不打开此开关就不会添加。</string>
     <string name="import_add_anyway">仍然添加</string>
     <plurals name="import_unreadable_title">
         <item quantity="other">%1$s 行无法添加</item>

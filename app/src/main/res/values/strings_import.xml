@@ -62,8 +62,8 @@
     <string name="import_no_entries">No transaction could be read like this. Please check the columns.</string>
 
     <!-- Telling what is in the columns of a file -->
-    <string name="import_columns_intro">The app doesn\'t know this kind of file. Please check whether it has understood the columns.</string>
-    <string name="import_columns_intro_app">This file is from %1$s. You only need to change something here if a transaction below is wrong.</string>
+    <string name="import_columns_intro">The app doesn\'t know this kind of file. Please check below whether it reads the transactions correctly.</string>
+    <string name="import_columns_intro_app">This file is from %1$s. You only need to change something here if the app reads a transaction wrongly.</string>
     <string name="import_rows_title">The first rows of the file</string>
     <string name="import_column_number">Column %1$d</string>
     <string name="import_letters_wrong">The letters look wrong</string>
@@ -127,6 +127,7 @@
     <string name="import_categories_summary">Already in the app: %1$s. New: %2$s.</string>
     <string name="import_categories_show">See all categories</string>
     <string name="import_categories_message">Here you see where each category of the file goes. Tap one to change that.</string>
+    <string name="import_category_goes">Goes to “%1$s”</string>
     <string name="import_category_new">New category</string>
     <string name="import_category_new_in">New, part of “%1$s”</string>
     <string name="import_category_create">Create a new category</string>
@@ -137,13 +138,13 @@
         <item quantity="one">%1$s transaction looks like one you already have</item>
         <item quantity="other">%1$s transactions look like ones you already have</item>
     </plurals>
-    <string name="import_known_message">Same day, amount, wallet and description. Without this switch they are left out.</string>
+    <string name="import_known_message">Same day, amount, wallet and description. Left out unless you turn this on.</string>
     <plurals name="import_future_title">
         <item quantity="one">%1$s transaction is dated after today</item>
         <item quantity="other">%1$s transactions are dated after today</item>
     </plurals>
-    <string name="import_future_message">They would change your balance now. Without this switch they are left out.</string>
-    <string name="import_add_anyway">Add them anyway</string>
+    <string name="import_future_message">This would change your balance now. Left out unless you turn this on.</string>
+    <string name="import_add_anyway">Add anyway</string>
     <plurals name="import_unreadable_title">
         <item quantity="one">%1$s row can\'t be added</item>
         <item quantity="other">%1$s rows can\'t be added</item>

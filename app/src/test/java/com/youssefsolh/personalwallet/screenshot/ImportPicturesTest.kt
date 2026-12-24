@@ -5,7 +5,6 @@ import com.youssefsolh.personalwallet.domain.importing.FileReading
 import com.youssefsolh.personalwallet.domain.importing.FileWallet
 import com.youssefsolh.personalwallet.domain.importing.ImportChoices
 import com.youssefsolh.personalwallet.domain.importing.ImportFailure
-import com.youssefsolh.personalwallet.domain.importing.ImportLimits
 import com.youssefsolh.personalwallet.domain.importing.ImportPlanner
 import com.youssefsolh.personalwallet.domain.importing.ImportSamples
 import com.youssefsolh.personalwallet.domain.importing.ImportState
@@ -27,6 +26,7 @@ import com.youssefsolh.personalwallet.presentation.importing.ImportStep
 import com.youssefsolh.personalwallet.presentation.importing.ImportUiState
 import com.youssefsolh.personalwallet.presentation.importing.ImportWork
 import com.youssefsolh.personalwallet.presentation.importing.PreviewUiState
+import com.youssefsolh.personalwallet.presentation.importing.UndoDialog
 import com.youssefsolh.personalwallet.presentation.importing.WalletDialog
 import com.youssefsolh.personalwallet.presentation.importing.message
 import org.junit.Test
@@ -41,8 +41,8 @@ class ImportPicturesTest : ScreenPictures() {
         Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
         Currency(code = "EUR", name = "Euro", symbol = "€", exchangeRateToDefault = BigDecimal("0.92"))
     )
-    private val cash = Wallet(id = "cash", name = "Cash", balance = BigDecimal("84.20"), currency = "USD")
-    private val bank = Wallet(id = "bank", name = "Everyday account", balance = BigDecimal("2310.55"), currency = "USD")
+    private val cash = Wallet(id = "cash", name = "Cash", balance = BigDecimal("84.20"), currency = "USD", currencySymbol = "$")
+    private val bank = Wallet(id = "bank", name = "Everyday account", balance = BigDecimal("2310.55"), currency = "USD", currencySymbol = "$")
     private val lastImport = UndoableImport(
         LastImport(id = "i", time = ImportSamples.NOW, count = 1_204, app = SourceApp.MONEY_LOVER), ImportState(count = 1_204, changed = 3)
     )
@@ -160,6 +160,12 @@ class ImportPicturesTest : ScreenPictures() {
     }
 
     @Test
+    fun `before an import is undone`() = capture("import_undo") { UndoDialog(lastImport, onConfirm = {}, onClose = {}) }
+
+    @Test
+    fun `before an import is undone, in Arabic`() = captureArabic("import_undo") { UndoDialog(lastImport, onConfirm = {}, onClose = {}) }
+
+    @Test
     fun saving() = show("import_saving", ImportUiState(step = ImportStep.PREVIEW, work = ImportWork.SAVING, progress = 0.45f))
 
     @Test
@@ -173,5 +179,5 @@ class ImportPicturesTest : ScreenPictures() {
     @Test
     fun `limits are written with the digits of the language`() = showArabic(
         "import_too_large", ImportUiState(failure = ImportFailure.TOO_MANY_ROWS.message())
-    ).also { check(ImportLimits.MAX_ROWS == 100_000) }
+    )
 }

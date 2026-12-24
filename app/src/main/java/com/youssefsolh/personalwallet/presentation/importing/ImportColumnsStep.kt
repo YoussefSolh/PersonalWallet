@@ -50,9 +50,18 @@ private val EXTRA_FIELDS = listOf(
     ImportField.TIME, ImportField.SUBCATEGORY, ImportField.MORE_DESCRIPTION, ImportField.OTHER_WALLET, ImportField.BALANCE
 )
 
-/** Telling the app what is in the columns, with what it makes of the first rows right below. */
+/**
+ * Telling the app what is in the columns. What it makes of the first rows stands right below them:
+ * when that is right, nobody has to look at the rest.
+ */
 @Composable
-internal fun ColumnsStep(state: ColumnsUiState, currencies: List<Currency>, actions: ImportActions, modifier: Modifier = Modifier) {
+internal fun ColumnsStep(
+    state: ColumnsUiState,
+    currencies: List<Currency>,
+    actions: ImportActions,
+    openCurrencies: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val reading = state.reading
     val sample = state.sample
     val columns = reading.columns
@@ -68,13 +77,6 @@ internal fun ColumnsStep(state: ColumnsUiState, currencies: List<Currency>, acti
         FileTable(sample)
         LettersButton(state.alphabet, actions.onChooseAlphabet)
 
-        SectionHeading(stringResource(R.string.import_columns_title))
-        ColumnPicker(ImportField.DATE, state, actions, isNeeded = true)
-        AmountPickers(state, actions)
-        (USUAL_FIELDS + extras).forEach { field -> ColumnPicker(field, state, actions) }
-
-        Questions(state, currencies, actions)
-
         ImportCard(stringResource(R.string.import_result_title)) {
             if (sample.results.isEmpty()) {
                 Text(stringResource(R.string.import_result_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -84,7 +86,31 @@ internal fun ColumnsStep(state: ColumnsUiState, currencies: List<Currency>, acti
                 row.problem?.let { ProblemRow(it) }
             }
         }
+        Questions(state, currencies, actions)
+
+        SectionHeading(stringResource(R.string.import_columns_title))
+        ColumnPicker(ImportField.DATE, state, actions, isNeeded = true)
+        AmountPickers(state, actions)
+        (USUAL_FIELDS + extras).forEach { field -> ColumnPicker(field, state, actions) }
+        if (ImportField.CURRENCY !in columns) {
+            PickerField(
+                label = stringResource(R.string.import_currency_title),
+                value = currencyName(reading.currency, currencies),
+                placeholder = reading.currency,
+                onClick = openCurrencies
+            )
+        }
     }
+}
+
+/** "EUR · Euro", in the language of the app also for a currency it does not have yet. */
+@Composable
+private fun currencyName(code: String, currencies: List<Currency>): String {
+    val configuration = LocalConfiguration.current
+    val name = remember(configuration, code, currencies) {
+        currencies.firstOrNull { it.code == code }?.let { CurrencyCatalog.describe(it) }?.name ?: CurrencyCatalog.find(code)?.name
+    }
+    return listOfNotNull(code, name).joinToString(" · ")
 }
 
 @Composable
@@ -235,7 +261,6 @@ private fun Questions(state: ColumnsUiState, currencies: List<Currency>, actions
         }
     }
     sample.unknownTypes.forEach { word -> TypeWordPicker(word, state, actions) }
-    if (ImportField.CURRENCY !in reading.columns) CurrencyPicker(reading.currency, currencies, actions.onChooseCurrency)
 }
 
 @Composable
@@ -263,35 +288,6 @@ private fun TypeWordPicker(word: String, state: ColumnsUiState, actions: ImportA
             onSelected = {
                 isOpen = false
                 actions.onChooseTypeWord(word, it)
-            },
-            onDismiss = { isOpen = false }
-        )
-    }
-}
-
-/** The currencies of the app first, then all others. */
-@Composable
-private fun CurrencyPicker(selected: String, currencies: List<Currency>, onSelected: (String) -> Unit) {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    val configuration = LocalConfiguration.current
-    val all = remember(configuration, currencies) {
-        val own = currencies.map { it.code to it.name }
-        own + CurrencyCatalog.all().map { it.code to it.name }.filter { (code, _) -> currencies.none { it.code == code } }
-    }
-    PickerField(
-        label = stringResource(R.string.import_currency_title),
-        value = all.firstOrNull { it.first == selected }?.let { (code, name) -> "$code · $name" } ?: selected,
-        placeholder = selected,
-        onClick = { isOpen = true }
-    )
-    if (isOpen) {
-        OptionDialog(
-            title = stringResource(R.string.import_currency_title),
-            options = all.map { (code, name) -> Option(code, code, name) },
-            selected = selected,
-            onSelected = {
-                isOpen = false
-                onSelected(it)
             },
             onDismiss = { isOpen = false }
         )

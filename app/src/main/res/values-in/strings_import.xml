@@ -45,8 +45,8 @@
     <string name="import_error_outdated">Ada dompet atau kategori yang berubah sementara itu. Periksa lagi pilihan Anda.</string>
     <string name="import_error_undo">Impor ini tidak dapat diurungkan lagi.</string>
     <string name="import_no_entries">Tidak ada transaksi yang bisa dibaca seperti ini. Periksa kolomnya.</string>
-    <string name="import_columns_intro">Aplikasi tidak mengenal jenis file ini. Periksa apakah kolomnya sudah dipahami dengan benar.</string>
-    <string name="import_columns_intro_app">File ini dari %1$s. Anda hanya perlu mengubah sesuatu di sini jika ada transaksi di bawah yang salah.</string>
+    <string name="import_columns_intro">Aplikasi tidak mengenal jenis file ini. Periksa di bawah apakah transaksinya dibaca dengan benar.</string>
+    <string name="import_columns_intro_app">File ini dari %1$s. Anda hanya perlu mengubah sesuatu di sini jika ada transaksi yang salah dibaca.</string>
     <string name="import_rows_title">Baris pertama dari file</string>
     <string name="import_column_number">Kolom %1$d</string>
     <string name="import_letters_wrong">Hurufnya tampak salah</string>
@@ -105,6 +105,7 @@
     <string name="import_categories_summary">Sudah ada di aplikasi: %1$s. Baru: %2$s.</string>
     <string name="import_categories_show">Lihat semua kategori</string>
     <string name="import_categories_message">Di sini Anda melihat ke mana setiap kategori dari file masuk. Ketuk salah satu untuk mengubahnya.</string>
+    <string name="import_category_goes">Masuk ke “%1$s”</string>
     <string name="import_category_new">Kategori baru</string>
     <string name="import_category_new_in">Baru, bagian dari “%1$s”</string>
     <string name="import_category_create">Buat kategori baru</string>

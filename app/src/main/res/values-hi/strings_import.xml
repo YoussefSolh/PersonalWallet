@@ -48,8 +48,8 @@
     <string name="import_error_outdated">इस बीच कोई वॉलेट या कैटेगरी बदल गई है। कृपया अपने चुनाव एक बार फिर देख लें।</string>
     <string name="import_error_undo">यह इंपोर्ट अब वापस नहीं लिया जा सकता।</string>
     <string name="import_no_entries">इस तरह एक भी लेन-देन नहीं पढ़ा जा सका। कृपया कॉलम देखें।</string>
-    <string name="import_columns_intro">ऐप इस तरह की फ़ाइल नहीं पहचानता। कृपया देखें कि उसने कॉलम ठीक समझे हैं या नहीं।</string>
-    <string name="import_columns_intro_app">यह फ़ाइल %1$s की है। यहाँ बदलाव तभी करें, जब नीचे का कोई लेन-देन गलत हो।</string>
+    <string name="import_columns_intro">ऐप इस तरह की फ़ाइल नहीं पहचानता। कृपया नीचे देखें कि वह लेन-देन ठीक पढ़ रहा है या नहीं।</string>
+    <string name="import_columns_intro_app">यह फ़ाइल %1$s की है। यहाँ बदलाव तभी करें, जब ऐप कोई लेन-देन गलत पढ़ रहा हो।</string>
     <string name="import_rows_title">फ़ाइल की पहली पंक्तियाँ</string>
     <string name="import_column_number">कॉलम %1$d</string>
     <string name="import_letters_wrong">अक्षर ठीक नहीं दिख रहे</string>
@@ -109,6 +109,7 @@
     <string name="import_categories_summary">ऐप में पहले से: %1$s। नई: %2$s।</string>
     <string name="import_categories_show">सभी कैटेगरी देखें</string>
     <string name="import_categories_message">यहाँ दिखता है कि फ़ाइल की हर कैटेगरी कहाँ जाएगी। बदलने के लिए किसी पर टैप करें।</string>
+    <string name="import_category_goes">“%1$s” में जाएगी</string>
     <string name="import_category_new">नई कैटेगरी</string>
     <string name="import_category_new_in">नई, “%1$s” के अंदर</string>
     <string name="import_category_create">नई कैटेगरी बनाएँ</string>
@@ -118,12 +119,12 @@
         <item quantity="one">%1$s लेन-देन पहले से मौजूद लेन-देन जैसा दिखता है</item>
         <item quantity="other">%1$s लेन-देन पहले से मौजूद लेन-देन जैसे दिखते हैं</item>
     </plurals>
-    <string name="import_known_message">दिन, रकम, वॉलेट और विवरण एक जैसे हैं। यह स्विच चालू न हो, तो इन्हें नहीं जोड़ा जाता।</string>
+    <string name="import_known_message">दिन, रकम, वॉलेट और विवरण एक जैसे हैं। यह स्विच चालू करने पर ही जोड़ा जाएगा।</string>
     <plurals name="import_future_title">
         <item quantity="one">%1$s लेन-देन की तारीख आज के बाद की है</item>
         <item quantity="other">%1$s लेन-देन की तारीख आज के बाद की है</item>
     </plurals>
-    <string name="import_future_message">इनसे आपका बैलेंस अभी बदल जाएगा। यह स्विच चालू न हो, तो इन्हें नहीं जोड़ा जाता।</string>
+    <string name="import_future_message">इससे आपका बैलेंस अभी बदल जाएगा। यह स्विच चालू करने पर ही जोड़ा जाएगा।</string>
     <string name="import_add_anyway">फिर भी जोड़ें</string>
     <plurals name="import_unreadable_title">
         <item quantity="one">%1$s पंक्ति नहीं जोड़ी जा सकती</item>

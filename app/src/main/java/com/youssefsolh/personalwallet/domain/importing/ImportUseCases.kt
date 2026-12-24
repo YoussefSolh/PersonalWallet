@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.NonCancellable
@@ -55,6 +56,7 @@ class SaveImportUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val categoryRepository: CategoryRepository,
     private val currencyRepository: CurrencyRepository,
+    private val addCurrency: AddCurrencyUseCase,
     private val importRepository: ImportRepository,
     private val lastImportStore: LastImportStore,
     private val transactionRunner: TransactionRunner
@@ -84,7 +86,7 @@ class SaveImportUseCase @Inject constructor(
         if (plan.categories.any { it.category != null && it.category.id !in known }) throw ImportException(ImportFailure.CHOICE_OUTDATED)
 
         val newCurrencies = plan.newCurrencies.filter { currencyRepository.getCurrencyByCode(it.code) == null }
-        newCurrencies.forEach { currencyRepository.insertCurrency(it.copy(createdAt = now, updatedAt = now)) }
+        newCurrencies.forEach { addCurrency(it.copy(createdAt = now, updatedAt = now)).getOrThrow() }
         val currencies = currencyRepository.getAllCurrencies().first()
 
         val newWallets = createWallets(plan, now)

@@ -65,9 +65,9 @@ import com.youssefsolh.personalwallet.domain.importing.WalletChoice
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -148,9 +148,18 @@ fun ImportScreen(onNavigateBack: () -> Unit, viewModel: ImportViewModel = hiltVi
 }
 
 /** The import screens, drawn from state alone so they can be previewed and screenshot-tested. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImportContent(state: ImportUiState, actions: ImportActions) {
+    WithCurrencyPicker(
+        inApp = state.currencies,
+        selectedCode = state.columns?.reading?.currency,
+        onSelected = { actions.onChooseCurrency(it.code) }
+    ) { openCurrencies -> ImportSteps(state, actions, openCurrencies) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ImportSteps(state: ImportUiState, actions: ImportActions, openCurrencies: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     val isBusy = state.work != null
@@ -202,7 +211,7 @@ fun ImportContent(state: ImportUiState, actions: ImportActions) {
             isBusy -> ReadingStep(state.progress, modifier)
             else -> stateHolder.SaveableStateProvider(state.step) {
                 when (state.step) {
-                    ImportStep.COLUMNS -> state.columns?.let { ColumnsStep(it, state.currencies, actions, modifier) }
+                    ImportStep.COLUMNS -> state.columns?.let { ColumnsStep(it, state.currencies, actions, openCurrencies, modifier) }
                     ImportStep.PREVIEW -> state.preview?.let { PreviewStep(it, state.fileName, state.currencies, actions, modifier) }
                     else -> state.preview?.let { CategoriesStep(it, actions, modifier) }
                 }
@@ -309,7 +318,7 @@ private fun LastImportCard(last: UndoableImport, enabled: Boolean, onUndo: () ->
 
 /** Says what will go before it goes. */
 @Composable
-private fun UndoDialog(last: UndoableImport?, onConfirm: () -> Unit, onClose: () -> Unit) {
+internal fun UndoDialog(last: UndoableImport?, onConfirm: () -> Unit, onClose: () -> Unit) {
     val state = last?.state ?: return
     val message = pluralStringResource(R.plurals.import_undo_message, state.count, formatCount(state.count))
     val changed = if (state.changed > 0) pluralStringResource(R.plurals.import_undo_changed, state.changed, formatCount(state.changed)) else null
@@ -367,7 +376,12 @@ private fun DoneStep(state: ImportUiState, actions: ImportActions, modifier: Mod
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
-        SectionHeading(pluralStringResource(R.plurals.import_done_title, state.addedCount, formatCount(state.addedCount)))
+        Text(
+            text = pluralStringResource(R.plurals.import_done_title, state.addedCount, formatCount(state.addedCount)),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
+        )
         Text(stringResource(R.string.import_done_message), textAlign = TextAlign.Center)
         if (state.work == ImportWork.UNDOING) {
             ProgressRow(stringResource(R.string.import_undoing))

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.importing
 
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import java.math.BigDecimal
 import java.util.Locale
 import java.util.TimeZone
@@ -14,7 +15,10 @@ class OpenedFile private constructor(
     private val zone: TimeZone,
     locale: Locale
 ) {
-    private val finder = ReadingFinder(table, currencies.firstOrNull { it.isDefault }?.code ?: "USD", now, currencies, locale)
+    /** Without a currency in the app, it is probably the one people pay with where the phone is from. */
+    private val defaultCurrency =
+        currencies.firstOrNull { it.isDefault }?.code ?: CurrencyCatalog.codeForCountry(locale.country) ?: "USD"
+    private val finder = ReadingFinder(table, defaultCurrency, now, currencies, locale)
 
     /** How the file seems to be meant. */
     fun findReading(): FileReading = finder.find()

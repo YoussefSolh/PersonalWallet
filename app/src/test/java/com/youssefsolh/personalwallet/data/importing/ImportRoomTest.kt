@@ -45,6 +45,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.User
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
@@ -102,7 +103,8 @@ class ImportRoomTest {
     private val checkBalances = CheckBalancesUseCase(wallets, transactions, runner)
     private val balances = WalletBalanceUpdater(wallets, currencies)
 
-    private fun save(repository: ImportRepository = imports) = SaveImportUseCase(wallets, categories, currencies, repository, store, runner)
+    private fun save(repository: ImportRepository = imports) =
+        SaveImportUseCase(wallets, categories, currencies, AddCurrencyUseCase(currencies, runner), repository, store, runner)
 
     @Before
     fun setup() = runBlocking {
@@ -219,6 +221,20 @@ class ImportRoomTest {
         assertThat(byText.getValue("Tokyo").amountInDefaultCurrency.signum()).isEqualTo(0)
         assertThat(import.newCurrencyCodes).containsExactly("JPY")
         assertBalancesAddUp()
+    }
+
+    @Test
+    fun `in an app without any currency the one of the file becomes the default`() = runBlocking {
+        database.clearAllTables()
+        SystemCategories.all().plus(DefaultCategories.getDefaultCategories()).forEach { database.categoryDao().insertCategory(it.toEntity("default")) }
+        val import = import("Date,Wallet,Amount,Currency\n01/03/2026,Bank,1000,CHF\n02/03/2026,Trip,-20,THB\n")
+        assertThat(currencies.getDefaultCurrencySync()?.code).isEqualTo("CHF")
+        assertThat(currencies.getCurrencyByCode("THB")?.hasRate).isFalse()
+        assertThat(allTransactions().map { it.originalCurrency to it.amountInDefaultCurrency.plain() }).containsExactly("CHF" to "1000", "THB" to "0")
+        // Every total needs a default, so that one stays
+        undo(import.id).getOrThrow()
+        assertThat(currencies.getAllCurrencies().first().map { it.code }).containsExactly("CHF")
+        assertThat(allWallets()).isEmpty()
     }
 
     @Test

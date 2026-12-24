@@ -51,8 +51,8 @@
     <string name="import_error_outdated">Uma carteira ou categoria mudou nesse meio-tempo. Confira suas escolhas mais uma vez.</string>
     <string name="import_error_undo">Esta importação não pode mais ser desfeita.</string>
     <string name="import_no_entries">Nenhuma transação pôde ser lida assim. Confira as colunas.</string>
-    <string name="import_columns_intro">O aplicativo não conhece este tipo de arquivo. Confira se ele entendeu bem as colunas.</string>
-    <string name="import_columns_intro_app">Este arquivo é do %1$s. Você só precisa mudar algo aqui se uma transação abaixo estiver errada.</string>
+    <string name="import_columns_intro">O aplicativo não conhece este tipo de arquivo. Confira abaixo se ele lê bem as transações.</string>
+    <string name="import_columns_intro_app">Este arquivo é do %1$s. Você só precisa mudar algo aqui se o aplicativo ler mal uma transação.</string>
     <string name="import_rows_title">As primeiras linhas do arquivo</string>
     <string name="import_column_number">Coluna %1$d</string>
     <string name="import_letters_wrong">As letras aparecem erradas</string>
@@ -113,6 +113,7 @@
     <string name="import_categories_summary">Já no aplicativo: %1$s. Novas: %2$s.</string>
     <string name="import_categories_show">Ver todas as categorias</string>
     <string name="import_categories_message">Aqui você vê para onde vai cada categoria do arquivo. Toque em uma para mudar isso.</string>
+    <string name="import_category_goes">Vai para “%1$s”</string>
     <string name="import_category_new">Nova categoria</string>
     <string name="import_category_new_in">Nova, dentro de “%1$s”</string>
     <string name="import_category_create">Criar uma nova categoria</string>
@@ -123,13 +124,13 @@
         <item quantity="many">%1$s de transações parecem outras que você já tem</item>
         <item quantity="other">%1$s transações parecem outras que você já tem</item>
     </plurals>
-    <string name="import_known_message">Mesmo dia, valor, carteira e descrição. Sem esta opção, elas não são adicionadas.</string>
+    <string name="import_known_message">Mesmo dia, valor, carteira e descrição. Só entra se você ativar esta opção.</string>
     <plurals name="import_future_title">
         <item quantity="one">%1$s transação tem data depois de hoje</item>
         <item quantity="many">%1$s de transações têm data depois de hoje</item>
         <item quantity="other">%1$s transações têm data depois de hoje</item>
     </plurals>
-    <string name="import_future_message">Elas mudariam seu saldo desde já. Sem esta opção, elas não são adicionadas.</string>
+    <string name="import_future_message">Isso mudaria seu saldo desde já. Só entra se você ativar esta opção.</string>
     <string name="import_add_anyway">Adicionar mesmo assim</string>
     <plurals name="import_unreadable_title">
         <item quantity="one">%1$s linha não pode ser adicionada</item>

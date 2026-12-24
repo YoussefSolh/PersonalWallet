@@ -54,8 +54,8 @@
     <string name="import_error_outdated">Тем временем изменился кошелёк или категория. Проверьте свой выбор ещё раз.</string>
     <string name="import_error_undo">Этот импорт уже нельзя отменить.</string>
     <string name="import_no_entries">Так не удалось прочитать ни одной операции. Проверьте столбцы.</string>
-    <string name="import_columns_intro">Приложение не знает такие файлы. Проверьте, правильно ли оно поняло столбцы.</string>
-    <string name="import_columns_intro_app">Этот файл из %1$s. Менять здесь что-то нужно, только если операция ниже прочитана неверно.</string>
+    <string name="import_columns_intro">Приложение не знает такие файлы. Проверьте ниже, правильно ли оно читает операции.</string>
+    <string name="import_columns_intro_app">Этот файл из %1$s. Менять здесь что-то нужно, только если приложение читает операцию неверно.</string>
     <string name="import_rows_title">Первые строки файла</string>
     <string name="import_column_number">Столбец %1$d</string>
     <string name="import_letters_wrong">Буквы отображаются неправильно</string>
@@ -117,6 +117,7 @@
     <string name="import_categories_summary">Уже есть: %1$s. Новых: %2$s.</string>
     <string name="import_categories_show">Показать все категории</string>
     <string name="import_categories_message">Здесь видно, куда попадёт каждая категория из файла. Нажмите на любую, чтобы это изменить.</string>
+    <string name="import_category_goes">Попадёт в «%1$s»</string>
     <string name="import_category_new">Новая категория</string>
     <string name="import_category_new_in">Новая, внутри «%1$s»</string>
     <string name="import_category_create">Создать новую категорию</string>
@@ -128,14 +129,14 @@
         <item quantity="many">%1$s операций похожи на уже имеющиеся</item>
         <item quantity="other">%1$s операции похожи на уже имеющиеся</item>
     </plurals>
-    <string name="import_known_message">Совпадают день, сумма, кошелёк и описание. Без этого переключателя они не добавляются.</string>
+    <string name="import_known_message">Совпадают день, сумма, кошелёк и описание. Добавится, только если включить этот переключатель.</string>
     <plurals name="import_future_title">
         <item quantity="one">%1$s операция с датой позже сегодняшней</item>
         <item quantity="few">%1$s операции с датой позже сегодняшней</item>
         <item quantity="many">%1$s операций с датой позже сегодняшней</item>
         <item quantity="other">%1$s операции с датой позже сегодняшней</item>
     </plurals>
-    <string name="import_future_message">Они изменили бы ваш баланс уже сейчас. Без этого переключателя они не добавляются.</string>
+    <string name="import_future_message">Это изменило бы ваш баланс уже сейчас. Добавится, только если включить этот переключатель.</string>
     <string name="import_add_anyway">Всё равно добавить</string>
     <plurals name="import_unreadable_title">
         <item quantity="one">%1$s строку нельзя добавить</item>

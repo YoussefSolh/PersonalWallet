@@ -336,7 +336,10 @@ private fun CategoryCard(plan: CategoryPlan, onClick: () -> Unit) {
         target = when (plan.choice) {
             CategoryChoice.Create ->
                 if (parent == null) stringResource(R.string.import_category_new) else stringResource(R.string.import_category_new_in, parent)
-            is CategoryChoice.Existing -> plan.category?.displayName() ?: stringResource(R.string.category_unknown)
+            is CategoryChoice.Existing -> stringResource(
+                R.string.import_category_goes,
+                plan.category?.displayName() ?: stringResource(R.string.category_unknown)
+            )
             CategoryChoice.LeaveOut -> stringResource(R.string.import_left_out)
         },
         onClick = onClick,
