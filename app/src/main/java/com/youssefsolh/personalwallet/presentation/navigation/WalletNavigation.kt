@@ -112,7 +112,7 @@ internal fun NavHostController.openTab(tab: TopLevelTab) {
 private const val NEW_CATEGORY = "new_category"
 
 /** And under this one a form finds the user's own currency that was added from it. */
-private const val NEW_CURRENCY = "new_currency"
+internal const val NEW_CURRENCY = "new_currency"
 
 /**
  * Goes on from the screen of [entry], but only while that is the current screen. A screen

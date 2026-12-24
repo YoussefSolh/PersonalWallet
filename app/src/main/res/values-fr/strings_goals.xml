@@ -88,6 +88,7 @@
     <string name="goal_symbol_own">Ou saisissez un emoji</string>
     <string name="goal_target_label">Montant à atteindre</string>
     <string name="goal_currency_locked">Non modifiable, car cet objectif contient des transferts.</string>
+    <string name="goal_currency_no_rate">Cette devise n\'a pas de taux de change, l\'objectif n\'est donc pas inclus dans le total. Vous pouvez en définir un dans les paramètres.</string>
     <string name="goal_date_label">Pour quand (facultatif)</string>
     <string name="goal_date_none">Aucune date</string>
     <string name="goal_date_remove">Supprimer la date</string>

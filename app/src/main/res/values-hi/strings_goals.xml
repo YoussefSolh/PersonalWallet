@@ -87,6 +87,7 @@
     <string name="goal_symbol_own">या कोई इमोजी डालें</string>
     <string name="goal_target_label">कितनी रकम चाहिए</string>
     <string name="goal_currency_locked">इसे बदला नहीं जा सकता, क्योंकि इस लक्ष्य में ट्रांसफ़र हैं।</string>
+    <string name="goal_currency_no_rate">इस करेंसी का कोई एक्सचेंज रेट नहीं है, इसलिए लक्ष्य कुल में शामिल नहीं होगा। आप सेटिंग में रेट डाल सकते हैं।</string>
     <string name="goal_date_label">कब तक (वैकल्पिक)</string>
     <string name="goal_date_none">कोई तारीख नहीं</string>
     <string name="goal_date_remove">तारीख हटाएँ</string>

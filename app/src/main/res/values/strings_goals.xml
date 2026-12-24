@@ -87,6 +87,7 @@
     <string name="goal_symbol_own">Or type an emoji</string>
     <string name="goal_target_label">Amount to reach</string>
     <string name="goal_currency_locked">Can\'t be changed because this goal has transfers.</string>
+    <string name="goal_currency_no_rate">This currency has no exchange rate, so the goal is left out of the total. You can set one in Settings.</string>
     <string name="goal_date_label">By when (optional)</string>
     <string name="goal_date_none">No date</string>
     <string name="goal_date_remove">Remove date</string>

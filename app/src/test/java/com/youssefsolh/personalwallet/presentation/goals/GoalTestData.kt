@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
@@ -44,6 +45,7 @@ class GoalTestData {
     val list = ListTransactionsUseCase(store.transactionRepository, categories, store.walletRepository, store.currencyRepository)
     val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
     val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
+    val addCurrency = AddCurrencyUseCase(store.currencyRepository, store.runner)
     val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
 
     fun everyday(id: String, balance: String, currency: String = "USD") {

@@ -35,7 +35,7 @@ class GoalPicturesTest : ScreenPictures() {
     }
 
     private fun form(state: GoalFormUiState): @Composable () -> Unit = {
-        GoalFormContent(state = state, actions = GoalFormActions(), onNavigateBack = {})
+        GoalFormContent(state = state, actions = GoalFormActions(), onChooseCurrency = {}, onNavigateBack = {})
     }
 
     private fun money(state: GoalMoneyUiState): @Composable () -> Unit = {

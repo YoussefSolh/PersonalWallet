@@ -88,6 +88,7 @@
     <string name="goal_symbol_own">O escribe un emoji</string>
     <string name="goal_target_label">Importe a reunir</string>
     <string name="goal_currency_locked">No se puede cambiar porque esta meta tiene transferencias.</string>
+    <string name="goal_currency_no_rate">Esta moneda no tiene tipo de cambio, por eso la meta no se incluye en el total. Puedes definirlo en Ajustes.</string>
     <string name="goal_date_label">Para cuándo (opcional)</string>
     <string name="goal_date_none">Sin fecha</string>
     <string name="goal_date_remove">Quitar fecha</string>

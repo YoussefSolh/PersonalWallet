@@ -3,10 +3,15 @@ package com.youssefsolh.personalwallet.presentation.goals
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
+import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -23,8 +28,11 @@ class GoalFormViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val data = GoalTestData()
     private val store = data.store
+    private val getOnlineRate: GetOnlineRateUseCase = mockk()
     private val viewModel by lazy {
-        GoalFormViewModel(store.walletRepository, store.transactionRepository, store.currencyRepository, data.goals)
+        GoalFormViewModel(
+            store.walletRepository, store.transactionRepository, store.currencyRepository, data.goals, data.addCurrency, getOnlineRate
+        )
     }
     private val state get() = viewModel.uiState.value
 
@@ -36,6 +44,9 @@ class GoalFormViewModelTest {
 
     /** What a date picker gives for the day that is so many days from now. */
     private fun picked(days: Int): Long = PickerDates.toPickerMillis(System.currentTimeMillis() + days * GoalTestData.DAY)
+
+    /** A currency that the app has, as the list of all currencies gives it. */
+    private fun ofApp(code: String) = CurrencyCatalog.describe(store.currencies.getValue(code))
 
     private fun created() = store.wallets.values.single()
 
@@ -67,7 +78,7 @@ class GoalFormViewModelTest {
         viewModel.onSymbolChosen("🏖️")
         viewModel.onNameChanged("Holiday")
         viewModel.onTargetChanged("1200,50")
-        viewModel.onCurrencySelected(store.currencies.getValue("EUR"))
+        viewModel.onCurrencyChosen(ofApp("EUR"))
         viewModel.onDatePicked(picked(400))
         viewModel.onAlreadySavedChanged("200")
         viewModel.save()
@@ -186,21 +197,67 @@ class GoalFormViewModelTest {
         viewModel.start(null)
         advanceUntilIdle()
         viewModel.onNameChanged("Trip")
-        viewModel.onCurrencySelected(store.currencies.getValue("KWD"))
+        viewModel.onCurrencyChosen(ofApp("KWD"))
         viewModel.onTargetChanged("10.125")
         viewModel.onAlreadySavedChanged("0.5")
         assertThat(state.hasErrors).isFalse()
         // The amounts stay as they were typed, and are looked at again
-        viewModel.onCurrencySelected(store.currencies.getValue("JPY"))
+        viewModel.onCurrencyChosen(ofApp("JPY"))
         viewModel.save()
         assertThat((state.targetError as UiText.Resource).id).isEqualTo(R.string.error_amount_whole_only)
         assertThat((state.alreadySavedError as UiText.Resource).id).isEqualTo(R.string.error_amount_whole_only)
 
-        viewModel.onCurrencySelected(store.currencies.getValue("KWD"))
+        viewModel.onCurrencyChosen(ofApp("KWD"))
         viewModel.save()
         advanceUntilIdle()
         assertThat(created().goalAmount).isEqualTo(BigDecimal("10.125"))
         assertThat(created().balance).isEqualTo(BigDecimal("0.500"))
+    }
+
+    @Test
+    fun `a currency that is new to the app is added together with the goal`() = runTest(testDispatcher) {
+        coEvery { getOnlineRate("CHF") } returns Result.success(BigDecimal("0.81"))
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onNameChanged("Trip")
+        viewModel.onTargetChanged("500")
+        viewModel.onCurrencyChosen(CurrencyCatalog.find("CHF")!!)
+        assertThat(state.currency?.code).isEqualTo("CHF")
+        assertThat(state.defaultCurrencyCode).isEqualTo("USD")
+        viewModel.onRateChanged("0")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.newCurrency?.rate?.error).isEqualTo(UiText.Resource(R.string.error_rate_not_positive))
+        assertThat(store.wallets).isEmpty()
+        assertThat(store.currencies).doesNotContainKey("CHF")
+
+        viewModel.fetchRate()
+        advanceUntilIdle()
+        assertThat(state.newCurrency?.rate?.text).isEqualTo("0.81")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.savedId).isEqualTo(created().id)
+        assertThat(created().currency).isEqualTo("CHF")
+        assertThat(store.currencies.getValue("CHF").exchangeRateToDefault).isEqualTo(BigDecimal("0.81"))
+    }
+
+    @Test
+    fun `a new currency needs no rate, and is left alone when another one is chosen`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onNameChanged("Trip")
+        viewModel.onTargetChanged("500")
+        viewModel.onCurrencyChosen(CurrencyCatalog.find("CHF")!!)
+        viewModel.onCurrencyChosen(ofApp("EUR"))
+        assertThat(state.newCurrency).isNull()
+        viewModel.onCurrencyChosen(CurrencyCatalog.find("SEK")!!)
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertThat(store.currencies).doesNotContainKey("CHF")
+        assertThat(store.currencies.getValue("SEK").hasRate).isFalse()
+        assertThat(created().currency).isEqualTo("SEK")
+        assertThat(data.observe().first().leftOut.map { it.name }).containsExactly("Trip")
     }
 
     @Test
