@@ -36,6 +36,7 @@ import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -73,6 +74,7 @@ class BackupViewModel @Inject constructor(
     private val owner: DataOwner,
     private val userPreferences: UserPreferences,
     private val attachmentRepository: AttachmentRepository,
+    private val traffic: BackupTraffic,
     private val afterClosing: AfterClosing
 ) : ViewModel() {
 
@@ -282,7 +284,7 @@ class BackupViewModel @Inject constructor(
     }
 
     /** No app on this phone can show the screen for choosing a folder or a file. */
-    fun onNoPicker() = _uiState.update { it.copy(message = uiText(R.string.backup_no_folder_picker)) }
+    fun onNoPicker() = _uiState.update { it.copy(message = uiText(R.string.no_app_for_choosing)) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -294,7 +296,7 @@ class BackupViewModel @Inject constructor(
         if (_uiState.value.job != null) return
         _uiState.update { it.copy(job = job, message = null) }
         afterClosing.scope.launch {
-            val result = resultOf { work() }
+            val result = resultOf { traffic.move(work) }
             val problem = result.exceptionOrNull()
             if (problem != null) Log.w(TAG, "$job failed", problem)
             val message = if (problem == null) result.getOrNull() else problem.toUiText(failure)

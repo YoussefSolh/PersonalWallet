@@ -11,15 +11,20 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import com.youssefsolh.personalwallet.testutil.FakeStorage
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -27,6 +32,7 @@ import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 
 /** One automatic backup, to a place that works or does not. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class AutoBackupRunTest {
 
     /** Stands for any place, not only Google Drive. */
@@ -49,7 +55,8 @@ class AutoBackupRunTest {
     /** Which backups and photos were kept, and in which order. */
     private val kept = mutableListOf<String>()
     private val keeper: BackupKeeper = mockk()
-    private val run = AutoBackupRun(owner, userData, backups, preferences, records, keeper)
+    private val traffic = BackupTraffic()
+    private val run = AutoBackupRun(owner, userData, backups, preferences, records, keeper, traffic)
 
     private val settings = MutableStateFlow(mapOf(target.settingsName() to AutoBackupSettings(AutoBackupInterval.DAILY)))
     private val backup = BackupData(emptyList(), emptyList(), emptyList(), timestamp = 7L)
@@ -69,7 +76,7 @@ class AutoBackupRunTest {
             records.noteTime(id, now)
             Result.success(mockk())
         }
-        coEvery { keeper.copyPhotos(any(), backup) } coAnswers {
+        coEvery { keeper.copyPhotos(any(), backup, any()) } coAnswers {
             val id = firstArg<BackupStorage>().recordId()
             kept += "photos in $id"
             records.notePhotosToCome(id, 0)
@@ -182,6 +189,22 @@ class AutoBackupRunTest {
         assertThat(run(target, now, isLastTry = false)).isEqualTo(Outcome.DONE)
         assertThat(kept).containsExactly("photos in settings of somewhere")
         assertThat(run(target, now, isLastTry = false)).isEqualTo(Outcome.NOT_DUE)
+    }
+
+    @Test
+    fun `photos make way for somebody who waits for all backups to end, and go on later`() = runTest {
+        coEvery { keeper.copyPhotos(any(), backup, any()) } coAnswers {
+            val goOn = thirdArg<() -> Boolean>()
+            while (goOn()) delay(1_000)
+            Result.success(Unit)
+        }
+        val night = async { run(target, now, isLastTry = true) }
+        runCurrent()
+        assertThat(night.isCompleted).isFalse()
+
+        assertThat(traffic.stop { "nothing moves" }).isEqualTo("nothing moves")
+        assertThat(night.await()).isEqualTo(Outcome.TRY_AGAIN)
+        assertThat(hasFailed).isFalse()
     }
 
     @Test

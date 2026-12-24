@@ -155,6 +155,10 @@ fine, but it should be made on purpose.
   photos stay, because only that phone knows what its backups need.
 - **When the data file is damaged, backups go on**, but they are kept besides the five good ones and never
   push one out.
+- **"Delete all my data" waits for a backup that is on its way**, and none begins before it is done
+  (`BackupTraffic`). It doesn't break one off, because nobody can say whether a file still arrives that was
+  sent already. Backups in a folder stay, because only the user can see everything in it, and the app says
+  so before.
 - **A restore asks only where there is something to lose**, and after it has read the backup, so that it
   can say what is in it. The data is back at once, and the photos follow. On a new phone the app asks
   whether it should go on in the place that the backup came from.

@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
@@ -81,7 +82,9 @@ internal fun HealthCard(
                 details(health, folderName, isAutomatic, now).forEach { Text(it.asString()) }
                 if (isOnlyOnThisPhone) Text(stringResource(R.string.backup_folder_on_device))
                 if (action != null) {
-                    Button(onClick = action.onClick, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) { Text(action.label.asString()) }
+                    Button(onClick = action.onClick, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(action.label.asString(), textAlign = TextAlign.Center)
+                    }
                 }
             }
         }

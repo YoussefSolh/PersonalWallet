@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">এই ফোল্ডার ব্যবহার বন্ধ করবেন?</string>
     <string name="backup_folder_stop_message">অ্যাপটি “%1$s”-এ আর ব্যাকআপ নেবে না। সেখানে থাকা ব্যাকআপগুলো থেকে যাবে।</string>
     <string name="backup_folder_stopped">এই ফোল্ডারে আর ব্যাকআপ নেওয়া হবে না</string>
-    <string name="backup_no_folder_picker">এই ডিভাইসে ফোল্ডার বা ফাইল বেছে নেওয়ার কোনো অ্যাপ নেই।</string>
+    <string name="no_app_for_choosing">এই ডিভাইসে ফোল্ডার বা ফাইল বেছে নেওয়ার কোনো অ্যাপ নেই।</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">প্রতি মাসে</string>

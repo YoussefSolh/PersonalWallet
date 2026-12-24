@@ -1,6 +1,8 @@
 package com.youssefsolh.personalwallet.data.backup.folder
 
 import android.app.Application
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -95,6 +97,17 @@ class FolderStorageTest {
         assertThat(add(storage(documents)).getOrThrow().isWhole).isTrue()
         assertThat(documents.names).containsExactly(nameOf(TIME).toString())
         assertThat(documents.find(nameOf(TIME).toString())!!.content!!.readBytes()).isEqualTo(content)
+    }
+
+    @Test
+    fun `nothing is written anywhere but in the folder, whatever address its app answers with`() {
+        val own = File(space.root, "a file of this app").apply { writeText("do not touch") }
+        val addresses = listOf(Uri.fromFile(own), DocumentsContract.buildDocumentUri("org.example.other", "any"))
+        for (authority in listOf(FakeDocuments.STORAGE, FakeDocuments.CLOUD)) for (address in addresses) {
+            val documents = folder(authority).apply { leadsTo = address }
+            assertWithMessage("$authority, $address").that(add(storage(documents)).isFailure).isTrue()
+            assertThat(own.readText()).isEqualTo("do not touch")
+        }
     }
 
     @Test

@@ -6,14 +6,22 @@ import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.youssefsolh.personalwallet.domain.repository.DriveAccount
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
+import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DeleteAllUserDataUseCaseTest {
 
     private val userDataRepository: UserDataRepository = mockk(relaxed = true)
@@ -28,8 +36,9 @@ class DeleteAllUserDataUseCaseTest {
         }
     }
 
+    private val traffic = BackupTraffic()
     private val deleteAll =
-        DeleteAllUserDataUseCase(userDataRepository, backupRepository, driveAccount, deviceDataCleaner, transactionRunner)
+        DeleteAllUserDataUseCase(userDataRepository, backupRepository, driveAccount, deviceDataCleaner, transactionRunner, traffic)
 
     @Before
     fun setup() {
@@ -51,6 +60,35 @@ class DeleteAllUserDataUseCaseTest {
             deviceDataCleaner.forgetEverything()
         }
         assertThat(deletedInTransaction).isTrue()
+    }
+
+    @Test
+    fun `a backup that is on its way is waited for, and the next one waits until everything is deleted`() = runTest {
+        val arrived = CompletableDeferred<Unit>()
+        launch { traffic.move { arrived.await() } }
+        runCurrent()
+        val deletion = async { deleteAll(alsoDeleteDriveBackups = true) }
+        runCurrent()
+        coVerify(exactly = 0) { backupRepository.deleteAllDriveBackups() }
+
+        var isAllGone = false
+        coEvery { deviceDataCleaner.forgetEverything() } coAnswers {
+            delay(1_000)
+            isAllGone = true
+        }
+        val next = async { traffic.move { isAllGone } }
+        arrived.complete(Unit)
+
+        assertThat(deletion.await().getOrThrow()).isTrue()
+        assertThat(next.await()).isTrue()
+    }
+
+    @Test
+    fun `when it fails, backups go on`() = runTest {
+        coEvery { backupRepository.deleteAllDriveBackups() } returns Result.failure(IllegalStateException("offline"))
+        assertThat(deleteAll(alsoDeleteDriveBackups = true).isFailure).isTrue()
+        assertThat(traffic.isStopping).isFalse()
+        assertThat(traffic.move { "arrived" }).isEqualTo("arrived")
     }
 
     @Test

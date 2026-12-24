@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">Больше не использовать эту папку?</string>
     <string name="backup_folder_stop_message">Приложение больше не будет сохранять копии в папку «%1$s». Те, что там есть, останутся.</string>
     <string name="backup_folder_stopped">Копии больше не сохраняются в эту папку</string>
-    <string name="backup_no_folder_picker">На этом устройстве нет приложения для выбора папки или файла.</string>
+    <string name="no_app_for_choosing">На этом устройстве нет приложения для выбора папки или файла.</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">Каждый месяц</string>

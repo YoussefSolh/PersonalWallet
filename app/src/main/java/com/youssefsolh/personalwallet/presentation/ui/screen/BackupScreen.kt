@@ -55,11 +55,11 @@ import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.presentation.backup.BackupCard
+import com.youssefsolh.personalwallet.presentation.backup.ButtonLabel
 import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
 import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
 import com.youssefsolh.personalwallet.presentation.backup.HealthAction
 import com.youssefsolh.personalwallet.presentation.backup.HealthCard
-import com.youssefsolh.personalwallet.presentation.backup.leaving
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.lockedcopy.BackupLockRow
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -73,6 +73,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BackupViewModel
@@ -151,7 +152,7 @@ fun BackupScreen(
             onWifiOnlyChanged = viewModel::setWifiOnly,
             onDisconnectDrive = viewModel::disconnectDrive,
             onSaveToFile = {
-                leaving(viewModel::onNoPicker) { saveFile.launch(backupFileName(System.currentTimeMillis(), fileType)) }
+                if (!leaving { saveFile.launch(backupFileName(System.currentTimeMillis(), fileType)) }) viewModel.onNoPicker()
             },
             onOpenLock = onOpenLock,
             onRestore = onRestore,
@@ -159,9 +160,8 @@ fun BackupScreen(
             onUndoRestore = viewModel::undoRestore,
             onSaveOtherData = { owner ->
                 savedOwner = owner
-                leaving(viewModel::onNoPicker) {
-                    saveOtherData.launch(backupFileName(System.currentTimeMillis(), otherFileType, "other-account-"))
-                }
+                val name = backupFileName(System.currentTimeMillis(), otherFileType, "other-account-")
+                if (!leaving { saveOtherData.launch(name) }) viewModel.onNoPicker()
             },
             onDeleteOtherData = viewModel::deleteOtherData,
             onMessageShown = viewModel::clearMessage
@@ -235,7 +235,7 @@ fun BackupContent(
                 Text(stringResource(R.string.restore_message))
                 Hint(stringResource(R.string.backup_newest_kept, BackupRepository.KEEP_BACKUPS))
                 OutlinedButton(onClick = actions.onRestore, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.restore_choose))
+                    ButtonLabel(R.string.restore_choose)
                 }
             }
 
@@ -344,7 +344,7 @@ private fun FolderCard(state: BackupUiState, isOnlyOnThisPhone: Boolean, enabled
             Text(stringResource(R.string.backup_folder_message))
             if (!state.isLocked) Hint(stringResource(R.string.backup_folder_not_encrypted))
             OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.backup_folder_choose))
+                ButtonLabel(R.string.backup_folder_choose)
             }
         } else {
             FolderInUse(folder, state, hasHint = folder.isOnThisPhone && !isOnlyOnThisPhone, enabled, actions)
@@ -367,20 +367,20 @@ private fun FolderInUse(folder: ChosenFolder, state: BackupUiState, hasHint: Boo
     PlaceProblems(problem, state, state.folder)
     if (problem?.reason in SOLVED_BY_CHOOSING_AGAIN) {
         OutlinedButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.backup_folder_choose_again))
+            ButtonLabel(R.string.backup_folder_choose_again)
         }
     }
     OutlinedButton(onClick = actions.onBackUpToFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.backup_now))
+        ButtonLabel(R.string.backup_now)
     }
     IntervalChoice(state.folder.settings.interval, actions.onFolderIntervalSelected)
     if (hasHint) Hint(stringResource(R.string.backup_folder_on_device))
     Column {
         TextButton(onClick = actions.onChooseFolder, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.backup_folder_change))
+            ButtonLabel(R.string.backup_folder_change)
         }
         TextButton(onClick = { stopping = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.backup_folder_stop))
+            ButtonLabel(R.string.backup_folder_stop)
         }
     }
 
@@ -407,7 +407,7 @@ private fun DriveCard(state: BackupUiState, enabled: Boolean, actions: BackupAct
             }
             Text(stringResource(R.string.drive_connect_message))
             OutlinedButton(onClick = actions.onConnectDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.drive_connect))
+                ButtonLabel(R.string.drive_connect)
             }
         } else {
             ConnectedDrive(state.driveAccount, state, enabled, actions)
@@ -430,13 +430,13 @@ private fun ConnectedDrive(account: String, state: BackupUiState, enabled: Boole
             DrivePermission(enabled, onAllow = actions.onConnectDrive)
     }
     OutlinedButton(onClick = actions.onBackUpToDrive, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.backup_now))
+        ButtonLabel(R.string.backup_now)
     }
     IntervalChoice(state.drive.settings.interval, actions.onDriveIntervalSelected)
     // Photos are what makes it matter, also when backups are only made by hand
     if (state.drive.isAutomatic || state.hasPhotos) WifiOnly(state.drive.settings.wifiOnly, actions.onWifiOnlyChanged)
     TextButton(onClick = { disconnecting = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.drive_disconnect))
+        ButtonLabel(R.string.drive_disconnect)
     }
 
     if (disconnecting) {
@@ -524,7 +524,7 @@ private fun FileCard(state: BackupUiState, enabled: Boolean, onSave: () -> Unit)
         if (state.hasPhotos && !state.isLocked) Text(stringResource(R.string.backup_file_with_photos))
         state.lastFile?.let { Hint(stringResource(R.string.backup_file_last, formatDateTime(it))) }
         OutlinedButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.backup_file_save))
+            ButtonLabel(R.string.backup_file_save)
         }
     }
 }
@@ -537,7 +537,7 @@ private fun OtherAccountCards(accounts: List<OtherAccount>, enabled: Boolean, ac
         BackupCard(stringResource(R.string.other_data_title)) {
             Text(stringResource(R.string.other_data_message, account.walletCount, formatDate(account.lastChange)))
             OutlinedButton(onClick = { actions.onSaveOtherData(account.owner) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.other_data_save))
+                ButtonLabel(R.string.other_data_save)
             }
             TextButton(onClick = { deletingOwner = account.owner }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(

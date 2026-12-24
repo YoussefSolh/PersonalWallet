@@ -36,7 +36,7 @@
     <string name="backup_folder_stop_title">Parar de usar esta pasta?</string>
     <string name="backup_folder_stop_message">O app não fará mais backups em “%1$s”. Os que estão lá continuam.</string>
     <string name="backup_folder_stopped">Esta pasta não recebe mais backups</string>
-    <string name="backup_no_folder_picker">Este dispositivo não tem um app para escolher uma pasta ou um arquivo.</string>
+    <string name="no_app_for_choosing">Este dispositivo não tem um app para escolher uma pasta ou um arquivo.</string>
 
     <!-- Backups the app makes by itself -->
     <string name="backup_auto_monthly">Todos os meses</string>
