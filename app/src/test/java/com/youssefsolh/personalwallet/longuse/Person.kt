@@ -249,6 +249,8 @@ class Undoable(
     var before: Books?,
     val time: Long,
     val refusal: (Books) -> DomainError? = { null },
+    /** What has to be true afterwards, whatever else was done in between: how it was right before, and how it is now. */
+    val check: (Books, Books) -> Unit = { _, _ -> },
     val undo: suspend () -> Result<Any?>
 )
 

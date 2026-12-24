@@ -14,6 +14,9 @@ interface ImportRepository {
     /** What is left of an import. */
     suspend fun getEntriesOf(importId: String): List<SavedEntry>
 
+    /** What the user has deleted of it. After a month nobody knows that any more. */
+    suspend fun getDeletedEntriesOf(importId: String): List<SavedEntry>
+
     /** What has become of the transactions of an import, or null when there is no trace of it. */
     suspend fun getStateOf(importId: String): ImportState?
 

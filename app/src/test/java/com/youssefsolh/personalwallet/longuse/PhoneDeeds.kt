@@ -62,7 +62,19 @@ suspend fun Person.importFile() {
         assertWithMessage("Balance of a new wallet").that(wallet.number("balance")).isEquivalentAccordingToCompareTo(sum)
     }
     assertThat(after.entries.count { it["importId"] == import.id }).isEqualTo(plan.entries.size)
-    undoableImport = Undoable("the import", books, clock.now) { app.undoImport(import.id) }
+    /** A wallet starts again with what it had before the import. Only who has changed what was imported has changed that, too. */
+    fun check(untilNow: Books, now: Books) {
+        fun start(books: Books, id: String?) = books.wallet(id)?.number("openingBalance")
+        val imported = untilNow.entries.filter { it["importId"] == import.id }
+        if (imported.any { it["updatedAt"] != it["createdAt"] }) return
+        for (wallet in books.wallets) {
+            val start = start(untilNow, wallet["id"])
+            if (start == null || start.compareTo(start(after, wallet["id"])) != 0) continue
+            assertWithMessage("${wallet["name"]} starts with").that(start(now, wallet["id"]))
+                .isEquivalentAccordingToCompareTo(wallet.number("openingBalance"))
+        }
+    }
+    undoableImport = Undoable("the import", books, clock.now, check = ::check) { app.undoImport(import.id) }
 }
 
 /** Only what the database knows of a photo. It goes into backups and comes back with them. */

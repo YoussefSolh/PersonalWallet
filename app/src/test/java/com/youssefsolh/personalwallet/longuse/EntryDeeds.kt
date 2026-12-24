@@ -227,7 +227,9 @@ suspend fun Person.undo() {
         undoable = null
         return
     }
-    (endingHalfWay(books()) { last.undo() } ?: last.undo()).getOrThrow()
+    val untilNow = books()
+    (endingHalfWay(untilNow) { last.undo() } ?: last.undo()).getOrThrow()
+    last.check(untilNow, books())
     // Currencies belong to the phone: those that came with a backup stay
     last.before?.requireSame(books(), "Undoing ${last.what}", except = if (last in restores) setOf("currencies") else emptySet())
     // Twice changes nothing more, as after a second tap on the button

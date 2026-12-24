@@ -289,6 +289,30 @@ class ImportRoomTest {
     }
 
     @Test
+    fun `undoing gives a balance back that the user has kept, also after some of it was deleted`() = runBlocking {
+        wallets.insertWallet(Wallet(id = "cash", name = "Cash", balance = BigDecimal("300.00"), openingBalance = BigDecimal("300.00"), currency = "USD"))
+        AddTransactionUseCase(transactions, balances, runner)(
+            Transaction(
+                id = "own", amount = BigDecimal("4"), type = TransactionType.EXPENSE, description = "", categoryId = "expense_food",
+                fromWalletId = "cash", toWalletId = null
+            )
+        ).getOrThrow()
+        val file = "Date,Wallet,Amount,Currency,Description\n01/03/2026,Cash,-10,USD,Bread\n02/03/2026,Cash,-25,USD,Station\n"
+        val choices = ImportChoices(wallets = mapOf(FileWallet("Cash", "USD") to WalletChoice.Existing("cash", keepsBalance = true)))
+        val import = import(file.toByteArray(), choices)
+        suspend fun balance() = wallets.getWalletById("cash")!!.balance.plain()
+        assertThat(balance()).isEqualTo("296")
+
+        DeleteTransactionUseCase(transactions, balances, runner)(allTransactions().first { it.description == "Station" }).getOrThrow()
+        assertThat(balance()).isEqualTo("321")
+        undo(import.id).getOrThrow()
+
+        assertThat(balance()).isEqualTo("296")
+        assertThat(wallets.getWalletById("cash")!!.openingBalance.plain()).isEqualTo("300")
+        assertBalancesAddUp()
+    }
+
+    @Test
     fun `the same file a second time has nothing new`() = runBlocking {
         import(list)
         val (again, _) = planOf(list.trimIndent().toByteArray())
