@@ -176,7 +176,7 @@ class RoomDataTest {
         assertThat(times.restoredAt.value).isNull()
     }
 
-    private fun copyWith(wallet: String) = BackupData(
+    private fun backupWith(wallet: String) = BackupData(
         wallets = listOf(Wallet(id = "x", name = wallet, balance = BigDecimal.ONE, currency = "USD", openingBalance = BigDecimal.ONE)),
         transactions = emptyList(),
         categories = emptyList()
@@ -190,12 +190,12 @@ class RoomDataTest {
         budgets.setBudget(Budget(id = "b", categoryId = "food", amount = BigDecimal("5"), currency = "USD"))
         val before = backups.createBackup().getOrThrow()
 
-        backups.restoreBackup(copyWith("The wrong copy")).getOrThrow()
-        backups.restoreBackup(copyWith("Another wrong copy")).getOrThrow()
-        assertThat(walletNames()).containsExactly("Another wrong copy")
+        backups.restoreBackup(backupWith("The wrong backup")).getOrThrow()
+        backups.restoreBackup(backupWith("Another wrong backup")).getOrThrow()
+        assertThat(walletNames()).containsExactly("Another wrong backup")
 
         backups.undoRestore().getOrThrow()
-        assertThat(walletNames()).containsExactly("The wrong copy")
+        assertThat(walletNames()).containsExactly("The wrong backup")
         assertThat(times.restoredAt.value).isNotNull()
 
         backups.undoRestore().getOrThrow()
@@ -211,7 +211,7 @@ class RoomDataTest {
         val balances = WalletBalanceUpdater(wallets, currencies)
         transactions.insertTransaction(expense("t", "Lunch", 1L))
         val deleted = DeleteTransactionUseCase(transactions, balances, runner)(expense("t", "Lunch", 1L)).getOrThrow()!!
-        backups.restoreBackup(copyWith("Restored")).getOrThrow()
+        backups.restoreBackup(backupWith("Restored")).getOrThrow()
 
         val undone = UndoDeleteTransactionUseCase(transactions, balances, runner)(deleted)
 
@@ -221,10 +221,10 @@ class RoomDataTest {
 
     @Test
     fun `a restore into an app that was emptied by hand can bring back what the one before has replaced`() = runBlocking {
-        backups.restoreBackup(copyWith("The wrong copy")).getOrThrow()
+        backups.restoreBackup(backupWith("The wrong backup")).getOrThrow()
         val restoredAt = times.restoredAt.value
         wallets.deleteWallet(wallets.getAllWallets().first().single().id)
-        backups.restoreBackup(copyWith("The right copy")).getOrThrow()
+        backups.restoreBackup(backupWith("The right backup")).getOrThrow()
 
         assertThat(times.restoredAt.value).isEqualTo(restoredAt)
         backups.undoRestore().getOrThrow()
@@ -234,7 +234,7 @@ class RoomDataTest {
 
     @Test
     fun `a restore that was cut off has nothing to undo, and does not undo the one before it`() = runBlocking {
-        backups.restoreBackup(copyWith("Restored")).getOrThrow()
+        backups.restoreBackup(backupWith("Restored")).getOrThrow()
         val restoredAt = times.restoredAt.value
         // The process ended after the time of the next one was noted, and before it has replaced anything
         times.setRestoreTime("alex", restoredAt!! + 1_000)
@@ -254,9 +254,9 @@ class RoomDataTest {
     @Test
     fun `what several restores have replaced goes after a week each`() = runBlocking {
         val day = 24L * 60 * 60 * 1000
-        backups.restoreBackup(copyWith("First")).getOrThrow()
+        backups.restoreBackup(backupWith("First")).getOrThrow()
         times.setRestoreTime("alex", 100 * day)
-        backups.restoreBackup(copyWith("Second")).getOrThrow()
+        backups.restoreBackup(backupWith("Second")).getOrThrow()
         times.setRestoreTime("alex", 105 * day)
 
         // Of the two only the first one is older than a week
@@ -268,9 +268,9 @@ class RoomDataTest {
 
         // The clock was wrong for the last one. What is older stays with it, or nobody could get at it
         times.setRestoreTime("alex", null)
-        backups.restoreBackup(copyWith("Third")).getOrThrow()
+        backups.restoreBackup(backupWith("Third")).getOrThrow()
         times.setRestoreTime("alex", 200 * day)
-        backups.restoreBackup(copyWith("Fourth")).getOrThrow()
+        backups.restoreBackup(backupWith("Fourth")).getOrThrow()
         times.setRestoreTime("alex", 10 * day)
         backups.deleteExpiredReplacedData(now = 201 * day)
         backups.undoRestore().getOrThrow()
@@ -538,7 +538,7 @@ class RoomDataTest {
     @Test
     fun `a restore brings the rate of a currency that had none here`() = runBlocking {
         currencies.insertCurrency(Currency("LBP", "Lebanese Pound", "LL", exchangeRateToDefault = BigDecimal.ZERO))
-        val copy = copyWith("Pounds").copy(
+        val backup = backupWith("Pounds").copy(
             currencies = listOf(
                 Currency("EUR", "Euro", "€", isDefault = true),
                 Currency("USD", "US Dollar", "$", exchangeRateToDefault = BigDecimal("1.25")),
@@ -546,7 +546,7 @@ class RoomDataTest {
             )
         )
 
-        backups.restoreBackup(copy).getOrThrow()
+        backups.restoreBackup(backup).getOrThrow()
 
         val pound = currencies.getCurrencyByCode("LBP")!!
         assertThat(pound.exchangeRateToDefault).isEquivalentAccordingToCompareTo(BigDecimal("80000"))

@@ -72,7 +72,8 @@ class OldVersionsTest {
         fun insert(table: String, vararg values: Pair<String, Any?>) {
             val known = columns[table] ?: return
             val used = values.filter { (column, _) -> column in known }
-            opened.execSQL("INSERT INTO $table (${used.joinToString { it.first }}) VALUES (${used.joinToString { "?" }})", used.map { it.second }.toTypedArray())
+            val sql = "INSERT INTO $table (${used.joinToString { it.first }}) VALUES (${used.joinToString { "?" }})"
+            opened.execSQL(sql, used.map { it.second }.toTypedArray())
         }
 
         fun wallet(id: String, balance: String, currency: String = "USD", name: String = id, owner: String = ME, isDeleted: Boolean = false) = insert(
@@ -154,7 +155,10 @@ class OldVersionsTest {
         entry("of a deleted wallet", "EXPENSE", "8.0", "deleted", null)
         entry("of pounds", "EXPENSE", "2.0", "pounds", null, currency = "GBP")
         entry("lent", "TRANSFER", "20.0", "bank", "dinar", arrived = "6.140", isDebt = true, settledBy = "settled")
-        entry("settled", "TRANSFER", "6.140", "dinar", "bank", category = "settlement", currency = "KWD", arrived = "20.0", description = "Debt Settlement: lent")
+        entry(
+            "settled", "TRANSFER", "6.140", "dinar", "bank", category = "settlement", currency = "KWD", arrived = "20.0",
+            description = "Debt Settlement: lent"
+        )
         entry("still lent", "TRANSFER", "1.0", "bank", "dinar", arrived = "0.307", isDebt = true)
         entry("long ago", "INCOME", "1.0", null, "bank", category = "income_other", time = 0L)
 
@@ -199,7 +203,8 @@ class OldVersionsTest {
                         if (row["isDefault"] == "1") continue
                         val same = arrived[row[key]] ?: throw AssertionError("Version $version: lost from $table: $row")
                         // An owner is a later idea, and what an entry was worth on its day is worked out again
-                        val kept = row.keys - setOf("userId", "updatedAt", "original_currency", "default_currency", "amount_in_default_currency", "exchange_rate")
+                        val changing = setOf("userId", "updatedAt", "original_currency", "default_currency", "amount_in_default_currency", "exchange_rate")
+                        val kept = row.keys - changing
                         assertWithMessage("Version $version, $table").that(kept.associateWith { same[it] }).isEqualTo(kept.associateWith { row[it] })
                     }
                 }
@@ -258,19 +263,19 @@ class OldVersionsTest {
     }
 
     @Test
-    fun `a copy of it brings the same into another phone and back`() = runBlocking {
+    fun `a backup of it brings the same into another phone and back`() = runBlocking {
         for (version in 1..10) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
-                val copy = BackupFormat.encode(app.backups.createBackup().getOrThrow())
-                val content = BackupFormat.decode(copy).withoutIds()
+                val backup = BackupFormat.encode(app.backups.createBackup().getOrThrow())
+                val content = BackupFormat.decode(backup).withoutIds()
                 AppWithoutScreens(folder.newFolder(), "other_phone_$version").use { other ->
-                    other.backups.restoreBackup(BackupFormat.decode(copy)).getOrThrow()
+                    other.backups.restoreBackup(BackupFormat.decode(backup)).getOrThrow()
                     assertWithMessage("Version $version").that(other.backups.createBackup().getOrThrow().withoutIds()).containsExactlyElementsIn(content)
                     assertThat(other.checkBalances().getOrThrow()).isEmpty()
                 }
                 val before = Books.of(app)
-                app.backups.restoreBackup(BackupFormat.decode(copy)).getOrThrow()
+                app.backups.restoreBackup(BackupFormat.decode(backup)).getOrThrow()
                 assertWithMessage("Version $version").that(app.backups.createBackup().getOrThrow().withoutIds()).containsExactlyElementsIn(content)
                 app.backups.undoRestore().getOrThrow()
                 before.requireSame(Books.of(app), "Version $version, after undoing a restore")
@@ -338,7 +343,7 @@ class OldVersionsTest {
 
     private fun Books.requireSameSums(other: Books) = assertThat(sum(entries)).isEqualTo(other.sum(other.entries))
 
-    /** There was no limit for what could be typed. Such an amount has to be put right before a copy can be made. */
+    /** There was no limit for what could be typed. Such an amount has to be put right before a backup can be made. */
     @Test
     fun `amounts beyond every limit arrive, and can be put right`() = runBlocking {
         val old = OldDatabase(10).apply {

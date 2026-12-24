@@ -42,9 +42,10 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     /** What an entry does to the wallet with this id. */
     fun effect(entry: Row, walletId: String): BigDecimal {
         val amount = entry.number("amount")
-        val leaves = if (entry["type"] != "INCOME" && entry["fromWalletId"] == walletId) amount else BigDecimal.ZERO
-        val arrives = if (entry["type"] != "EXPENSE" && entry["toWalletId"] == walletId) entry.numberOrNull("destination_amount") ?: amount else BigDecimal.ZERO
-        return arrives - leaves
+        val leaves = entry["type"] != "INCOME" && entry["fromWalletId"] == walletId
+        val arrives = entry["type"] != "EXPENSE" && entry["toWalletId"] == walletId
+        val arrived = if (arrives) entry.numberOrNull("destination_amount") ?: amount else BigDecimal.ZERO
+        return if (leaves) arrived - amount else arrived
     }
 
     /** The currency an entry is in: that of its wallet, or the one that was noted, once the wallet is gone. */
@@ -103,9 +104,12 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     fun withSubcategories(id: String): Set<String> =
         categories.filter { it["parentId"] == id }.map { it.text("id") }.toSet() + id
 
-    /** What can be seen somewhere. A deleted entry is only kept for a while, so that nothing else refers to what is gone. */
-    private fun visible(table: String): Set<String> =
-        all(table).filterNot { table == "transactions" && it.isSet("isDeleted") }.map { it.meaning }.toSet()
+    /** What can be seen somewhere. A deleted entry is only kept for a while with its photos, so that nothing else refers to what is gone. */
+    private fun visible(table: String): Set<String> {
+        val deleted = all("transactions").filter { it.isSet("isDeleted") }.map { it["id"] }.toSet()
+        return all(table).filterNot { table == "transactions" && it["id"] in deleted || table == "attachments" && it["recordId"] in deleted }
+            .map { it.meaning }.toSet()
+    }
 
     /** Fails and names the rows that differ, unless both books say the same. */
     fun requireSame(other: Books, what: String, except: Set<String> = emptySet()) {
@@ -145,7 +149,8 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             }
         }
         assertWithMessage("Default currencies").that(coins.values.count { it.isSet("is_default") }).isEqualTo(1)
-        assertWithMessage("Rate of the default currency").that(default!!.number("exchange_rate_to_default")).isEquivalentAccordingToCompareTo(BigDecimal.ONE)
+        assertWithMessage("Rate of the default currency").that(default!!.number("exchange_rate_to_default"))
+            .isEquivalentAccordingToCompareTo(BigDecimal.ONE)
 
         val categories = this.categories.associateBy { it["id"] }
         for (wallet in wallets) requireThere(wallet, wallet["currency"] in coins, "its currency")

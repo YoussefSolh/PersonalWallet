@@ -1,0 +1,171 @@
+package com.youssefsolh.personalwallet.longuse
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.TotalBalance
+import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import kotlinx.coroutines.flow.first
+import java.math.BigDecimal
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
+import kotlin.random.Random
+
+/**
+ * Compares the numbers the app shows with the [Books]: the total, reports, lists with their sums,
+ * and budgets. The calendar here is java.time, which the app does not use.
+ */
+class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
+
+    private val zone: ZoneId get() = ZoneId.systemDefault()
+
+    suspend fun check(random: Random) {
+        val books = Books.of(app)
+        books.requireSound()
+        assertWithMessage("What the app's own check finds").that(app.checkBalances().getOrThrow()).isEmpty()
+        checkTotal(books)
+        checkReport(books, random)
+        checkLists(books, random)
+        checkBudgets(books)
+    }
+
+    private fun Books.defaultCode(): String = default!!.text("code")
+
+    private fun assertSame(what: String, actual: BigDecimal, expected: BigDecimal) =
+        assertWithMessage(what).that(actual).isEquivalentAccordingToCompareTo(expected)
+
+    private suspend fun checkTotal(books: Books) {
+        val currencies = app.currencies.getAllCurrencies().first()
+        val total = TotalBalance.of(app.wallets.getAllWallets().first(), currencies, currencies.first { it.isDefault })
+        val (counted, notCounted) = books.wallets.partition { it.isSet("isInTotal") }
+        val worth = counted.associateWith { books.worth(it.number("balance"), it.text("currency"), books.defaultCode()) }
+        assertSame("Total", total.amount, worth.values.filterNotNull().sum())
+        assertSame("Put aside", total.putAside, worth.filterKeys { it["kind"] != "NORMAL" }.values.filterNotNull().sum())
+        assertThat(total.leftOut.map { it.id }).containsExactlyElementsIn(worth.filterValues { it == null }.keys.map { it["id"] })
+        assertThat(total.notCounted.map { it.id }).containsExactlyElementsIn(notCounted.map { it["id"] })
+    }
+
+    private fun Collection<BigDecimal>.sum(): BigDecimal = fold(BigDecimal.ZERO, BigDecimal::add)
+
+    private fun LocalDate.start(): Long = atStartOfDay(zone).toInstant().toEpochMilli()
+    private fun dayOf(moment: Long): LocalDate = Instant.ofEpochMilli(moment).atZone(zone).toLocalDate()
+
+    /** Any stretch of days. Everything a report shows has to add up to the same entries. */
+    private suspend fun checkReport(books: Books, random: Random) {
+        val first = dayOf(clock.now).minusDays(random.nextLong(0, 150))
+        val from = first.start()
+        val to = first.plusDays(random.nextLong(1, 200)).start() - 1
+        val report = app.report(from, to).getOrThrow()
+
+        val income = books.reported("INCOME", from, to)
+        val spending = books.reported("EXPENSE", from, to)
+        val (earned, withoutRate) = books.sum(income)
+        val (spent, alsoWithoutRate) = books.sum(spending)
+        assertSame("Income of a report", report.totalIncome, earned)
+        assertSame("Spending of a report", report.totalExpense, spent)
+        assertThat(report.withoutRate).containsExactlyElementsIn(withoutRate + alsoWithoutRate)
+        assertThat(report.transactionCount).isEqualTo((income + spending).count { books.sum(listOf(it)).second.isEmpty() })
+
+        assertSame("Categories of a report", report.categories.map { it.totalAmount }.sum(), spent)
+        for (category in report.categories) {
+            val own = spending.filter { it["categoryId"] in books.withSubcategories(category.categoryId) }
+            assertSame("Spending on ${category.categoryId}", category.totalAmount, books.sum(own).first)
+            val parts = category.parts.map { it.totalAmount }
+            if (parts.isNotEmpty()) assertSame("Parts of ${category.categoryId}", parts.sum(), category.totalAmount)
+        }
+        assertSame("Income of all steps", report.buckets.map { it.income }.sum(), earned)
+        assertSame("Spending of all steps", report.buckets.map { it.expense }.sum(), spent)
+        assertThat(report.buckets.first().start).isEqualTo(from)
+        assertThat(report.buckets.last().end).isEqualTo(to)
+        report.buckets.zipWithNext { one, next -> assertThat(next.start).isEqualTo(one.end + 1) }
+    }
+
+    private suspend fun checkLists(books: Books, random: Random) {
+        val all = app.listTransactions(TransactionFilter()).first()
+        assertThat(all.rows.map { it.id }).containsExactlyElementsIn(books.entries.map { it["id"] })
+        assertThat(all.rows.map { it.item.transaction.timestamp }).isInOrder(reverseOrder<Long>())
+        for (day in all.days) {
+            val date = dayOf(day.start)
+            assertThat(day.start).isEqualTo(date.start())
+            val entries = books.entries.filter { dayOf(it.time("timestamp")) == date }
+            assertWithMessage("Entries of $date").that(day.rows).hasSize(entries.size)
+            val counted = entries.filter { it["type"] != "TRANSFER" }
+            val (sumIn, unknown) = books.sum(counted.filter { it["type"] == "INCOME" })
+            val (sumOut, alsoUnknown) = books.sum(counted.filter { it["type"] == "EXPENSE" })
+            val total = (sumIn - sumOut).takeIf { counted.isNotEmpty() && unknown.isEmpty() && alsoUnknown.isEmpty() }
+            assertWithMessage("Total of $date").that(day.total?.stripTrailingZeros()).isEqualTo(total?.stripTrailingZeros())
+        }
+        val limit = random.nextInt(1, 30)
+        assertThat(app.listTransactions(TransactionFilter(), limit).first().rows).hasSize(minOf(limit, books.entries.size))
+
+        val sums = app.sumTransactions(TransactionFilter()).first()
+        assertSame("Everything that came in", sums.moneyIn, books.sum(books.entries.filter { it["type"] == "INCOME" }).first)
+        assertSame("Everything that went out", sums.moneyOut, books.sum(books.entries.filter { it["type"] == "EXPENSE" }).first)
+
+        val wallet = if (books.wallets.isEmpty()) return else books.wallets[random.nextInt(books.wallets.size)]
+        val filter = TransactionFilter(walletId = wallet["id"])
+        val change = wallet.number("balance") - wallet.number("openingBalance")
+        assertSame("Days of ${wallet["name"]}", app.listTransactions(filter).first().days.map { it.total!! }.sum(), change)
+        val ofWallet = app.sumTransactions(filter).first()
+        assertSame("Sums of ${wallet["name"]}", ofWallet.moneyIn - ofWallet.moneyOut, change)
+        val type = TransactionType.entries[random.nextInt(3)]
+        assertThat(app.listTransactions(TransactionFilter(type = type)).first().rows).hasSize(books.entries.count { it["type"] == type.name })
+    }
+
+    private suspend fun checkBudgets(books: Books) {
+        val shown = app.budgetStatus(clock.now).getOrThrow()
+        val today = dayOf(clock.now)
+        val budgets = books.mine("budgets")
+        // What nobody can convert is left out, and the app says so
+        val (known, unknown) = budgets.partition { books.worth(it.number("amount"), it.text("currency"), books.defaultCode()) != null }
+        assertThat(shown.budgets.map { it.budget.id }).containsExactlyElementsIn(known.map { it["id"] })
+        assertThat(shown.withoutRate).containsAtLeastElementsIn(unknown.map { it["currency"] })
+        for (budget in known) {
+            val status = shown.budgets.single { it.budget.id == budget["id"] }
+            val (first, last) = periodOf(budget, today)
+            assertThat(dayOf(status.start)).isEqualTo(first)
+            assertThat(dayOf(status.end)).isEqualTo(last)
+            assertThat(status.daysLeft.toLong()).isEqualTo(ChronoUnit.DAYS.between(today, last) + 1)
+
+            fun spent(from: LocalDate, to: LocalDate): BigDecimal {
+                val counted = if (budget["categoryId"] == "all_spending") null else books.withSubcategories(budget.text("categoryId"))
+                val entries = books.reported("EXPENSE", from.start(), to.plusDays(1).start() - 1)
+                return books.sum(entries.filter { counted == null || it["categoryId"] in counted }).first
+            }
+            assertSame("Spent of a budget", status.spent, spent(first, last))
+            val amount = books.worth(budget.number("amount"), budget.text("currency"), books.defaultCode())!!
+            var limit = amount
+            if (budget.isSet("carriesOver")) {
+                // One period after the other, as somebody with envelopes would do it
+                var (start, end) = periodOf(budget, dayOf(minOf(budget.time("updatedAt"), clock.now)))
+                while (end < today) {
+                    limit += amount - spent(start, end)
+                    periodOf(budget, end.plusDays(1)).let { start = it.first; end = it.second }
+                }
+            }
+            assertSame("Limit of a budget", status.limit, limit)
+        }
+    }
+
+    /** The first and the last day of the period of a budget that this day is in. */
+    private suspend fun periodOf(budget: Books.Row, day: LocalDate): Pair<LocalDate, LocalDate> = when (budget["period"]) {
+        "WEEK" -> day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).let { it to it.plusDays(6) }
+        "TWO_WEEKS" -> {
+            val counted = ChronoUnit.DAYS.between(dayOf(budget.time("startDate")), day)
+            day.minusDays(Math.floorMod(counted, 14L)).let { it to it.plusDays(13) }
+        }
+        else -> {
+            val startDay = app.periodSettings.monthStartDay.first()
+            fun startIn(month: YearMonth) = month.atDay(minOf(startDay, month.lengthOfMonth()))
+            val month = YearMonth.from(day)
+            val first = startIn(month).takeIf { it <= day } ?: startIn(month.minusMonths(1))
+            first to startIn(YearMonth.from(first).plusMonths(1)).minusDays(1)
+        }
+    }
+}

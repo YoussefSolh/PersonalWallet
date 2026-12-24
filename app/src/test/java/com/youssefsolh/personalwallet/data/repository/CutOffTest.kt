@@ -69,8 +69,8 @@ class CutOffTest {
     /** What somebody would tell it by: what is written about its only transaction. */
     private suspend fun AppWithoutScreens.content(): String = transactions.getAllTransactions().first().single().description
 
-    private suspend fun copyWith(description: String): BackupData =
-        AppWithoutScreens(folder.newFolder(), "copy").use { app ->
+    private suspend fun backupWith(description: String): BackupData =
+        AppWithoutScreens(folder.newFolder(), "other_phone").use { app ->
             app.start(description)
             app.backups.createBackup().getOrThrow()
         }
@@ -89,8 +89,8 @@ class CutOffTest {
         }
     }
 
-    private suspend fun AppWithoutScreens.restore(copy: BackupData): Long {
-        backups.restoreBackup(copy).getOrThrow()
+    private suspend fun AppWithoutScreens.restore(backup: BackupData): Long {
+        backups.restoreBackup(backup).getOrThrow()
         delay(5)
         return backups.observeUndoableRestore().first()!!
     }
@@ -119,7 +119,7 @@ class CutOffTest {
 
     @Test
     fun `a restore that ends anywhere is done or not done, and an undo takes back the one that is named`() = runBlocking {
-        val (first, second) = copyWith("first copy") to copyWith("second copy")
+        val (first, second) = backupWith("first backup") to backupWith("second backup")
         var restoredAt = 0L
         endingAnywhere(
             prepare = { app ->
@@ -128,9 +128,10 @@ class CutOffTest {
             },
             work = { it.restoreBackup(second).getOrThrow() },
             check = { app, where ->
-                val isDone = app.content() == "second copy"
+                val isDone = app.content() == "second backup"
                 val undone = app.undoEverything()
-                assertWithMessage(where).that(undone.values).containsExactlyElementsIn(if (isDone) listOf("first copy", "my own") else listOf("my own")).inOrder()
+                val expected = if (isDone) listOf("first backup", "my own") else listOf("my own")
+                assertWithMessage(where).that(undone.values).containsExactlyElementsIn(expected).inOrder()
                 assertWithMessage(where).that(undone[restoredAt]).isEqualTo("my own")
             }
         )
@@ -138,7 +139,7 @@ class CutOffTest {
 
     @Test
     fun `an undo that ends anywhere takes back one restore and not two`() = runBlocking {
-        val (first, second) = copyWith("first copy") to copyWith("second copy")
+        val (first, second) = backupWith("first backup") to backupWith("second backup")
         var restoredAt = 0L
         endingAnywhere(
             prepare = { app ->
@@ -148,9 +149,10 @@ class CutOffTest {
             },
             work = { it.undoRestore().getOrThrow() },
             check = { app, where ->
-                val isDone = app.content() == "first copy"
+                val isDone = app.content() == "first backup"
                 val undone = app.undoEverything()
-                assertWithMessage(where).that(undone.values).containsExactlyElementsIn(if (isDone) listOf("my own") else listOf("first copy", "my own")).inOrder()
+                val expected = if (isDone) listOf("my own") else listOf("first backup", "my own")
+                assertWithMessage(where).that(undone.values).containsExactlyElementsIn(expected).inOrder()
                 assertWithMessage(where).that(undone[restoredAt]).isEqualTo("my own")
             }
         )
@@ -158,12 +160,12 @@ class CutOffTest {
 
     @Test
     fun `what a restore has replaced is cleared away in the end, and then no longer offered`() = runBlocking {
-        val (copy, next) = copyWith("copy") to copyWith("next copy")
+        val (backup, next) = backupWith("a backup") to backupWith("next backup")
         val later = System.currentTimeMillis() + 8L * 24 * 60 * 60 * 1000
         endingAnywhere(
             prepare = { app ->
                 app.start("my own")
-                app.restore(copy)
+                app.restore(backup)
             },
             work = { it.deleteExpiredReplacedData(later) },
             check = { app, where ->
@@ -173,7 +175,7 @@ class CutOffTest {
                 assertWithMessage(where).that(app.backups.observeUndoableRestore().first()).isNull()
                 app.restore(next)
                 app.backups.undoRestore().getOrThrow()
-                assertWithMessage(where).that(app.content()).isEqualTo("copy")
+                assertWithMessage(where).that(app.content()).isEqualTo("a backup")
             }
         )
     }

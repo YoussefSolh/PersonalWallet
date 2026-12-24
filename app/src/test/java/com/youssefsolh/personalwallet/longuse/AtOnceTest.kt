@@ -130,7 +130,8 @@ class AtOnceTest {
 
     @Test
     fun `money leaves a savings goal once`() = runBlocking {
-        val goal = app.goals.create(GoalDetails(GoalLabel("", "Holiday"), "USD", BigDecimal("500.00"), alreadySaved = BigDecimal("50.00"))).getOrThrow()
+        val holiday = GoalDetails(GoalLabel("", "Holiday"), "USD", BigDecimal("500.00"), alreadySaved = BigDecimal("50.00"))
+        val goal = app.goals.create(holiday).getOrThrow()
         val results = atOnce({ app.goals.takeOut(goal, cash, BigDecimal("50.00")) }, { app.goals.finish(goal, cash) })
         assertThat(results.any { it.isSuccess }).isTrue()
         assertThat(balance(goal)).isEqualTo("0")
@@ -156,14 +157,14 @@ class AtOnceTest {
     fun `a restore during the daily work, a new entry and a backup leaves everything whole`() = runBlocking {
         app.saveRule.create(rule("rent"), now).getOrThrow()
         app.addTransaction(entry("lunch")).getOrThrow()
-        val copy = app.backups.createBackup().getOrThrow()
+        val backup = app.backups.createBackup().getOrThrow()
         repeat(5) { round ->
             val count = AtomicInteger()
             val results = atOnce(
-                { app.backups.restoreBackup(copy) },
+                { app.backups.restoreBackup(backup) },
                 { app.addDue(now) },
                 { app.addTransaction(entry("extra $round ${count.incrementAndGet()}").copy(fromWalletId = idOf("Cash"))) },
-                { app.backups.createBackup().onSuccess { copy -> requireWhole(copy.wallets.map { it.id }.toSet(), copy.transactions) } }
+                { app.backups.createBackup().onSuccess { made -> requireWhole(made.wallets.map { it.id }.toSet(), made.transactions) } }
             )
             // The wallet may be another one by the time the entry is saved
             val failures = results.mapNotNull { it.exceptionOrNull() }.filterNot { (it as? DomainException)?.error == DomainError.WALLET_NOT_FOUND }
