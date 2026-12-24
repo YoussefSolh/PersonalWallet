@@ -234,17 +234,21 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun undoRestore(): Result<Unit> = resultOf {
         val userId = owner.id()
+        val times = restoreTimes(userId)
+        var kept = 0
         val isDone = transactionRunner.runInTransaction {
             val places = placesInUse(userId)
-            if (places.isNotEmpty()) {
-                userDataRepository.deleteAllData(userId)
-                // Everything moves back by one place
-                (listOf(userId) + places).zipWithNext { to, from -> userDataRepository.moveData(listOf(from), to) }
-            }
-            places.isNotEmpty()
+            kept = places.size
+            // The time of a restore is noted before it replaces anything. One without replaced data is from a
+            // restore that was cut off, and undoing the one before it is not what anybody has asked for
+            if (places.isEmpty() || times.size > places.size) return@runInTransaction false
+            userDataRepository.deleteAllData(userId)
+            // Everything moves back by one place
+            (listOf(userId) + places).zipWithNext { to, from -> userDataRepository.moveData(listOf(from), to) }
+            true
         }
-        setRestoreTimes(userId, if (isDone) restoreTimes(userId).drop(1) else emptyList())
-        if (!isDone) throw DomainException(DomainError.NOTHING_TO_UNDO, "No replaced data is kept")
+        setRestoreTimes(userId, if (isDone) times.drop(1) else times.takeLast(kept))
+        if (!isDone) throw DomainException(DomainError.NOTHING_TO_UNDO, "The last restore has replaced nothing")
     }
 
     override suspend fun deleteExpiredReplacedData(now: Long) {

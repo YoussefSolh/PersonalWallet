@@ -29,6 +29,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
@@ -229,6 +230,25 @@ class RoomDataTest {
         backups.undoRestore().getOrThrow()
         assertThat(walletNames()).containsExactly("Pocket")
         Unit
+    }
+
+    @Test
+    fun `a restore that was cut off has nothing to undo, and does not undo the one before it`() = runBlocking {
+        backups.restoreBackup(copyWith("Restored")).getOrThrow()
+        val restoredAt = times.restoredAt.value
+        // The process ended after the time of the next one was noted, and before it has replaced anything
+        times.setRestoreTime("alex", restoredAt!! + 1_000)
+        times.setRestoreTime(UserDataRepository.REPLACED_PREFIX + "alex", restoredAt)
+
+        val undone = backups.undoRestore()
+
+        assertThat((undone.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.NOTHING_TO_UNDO)
+        assertThat(walletNames()).containsExactly("Restored")
+        // From now on it is the one before that is offered, with its own time
+        assertThat(times.restoredAt.value).isEqualTo(restoredAt)
+        backups.undoRestore().getOrThrow()
+        assertThat(walletNames()).containsExactly("Pocket")
+        assertThat(times.restoredAt.value).isNull()
     }
 
     @Test
