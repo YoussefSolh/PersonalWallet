@@ -10,7 +10,7 @@
     <string name="open_source_title">Open-source licenses</string>
     <string name="open_source_hint">The software inside this app</string>
 
-    <!-- Help. %1$s and %2$s stand for the name of a button or a screen, as the app itself writes it.
+    <!-- Help. %1$s, %2$s and %3$s stand for the names of buttons and screens, as the app itself writes them.
          The answers describe version 1.0: no account, backups to a folder, a file or Google Drive -->
     <string name="help_mistake_question">I entered something wrong. How do I correct it?</string>
     <string name="help_mistake_answer">Tap the transaction in the list. You can then edit or delete it. Right after saving or deleting, “%1$s” at the bottom of the screen takes that back.</string>
@@ -31,7 +31,7 @@
     <string name="help_transfer_question">How do transfers and debts work?</string>
     <string name="help_transfer_answer">A transfer moves money between two of your own wallets, so it counts neither as income nor as an expense. If the wallets have different currencies, you can enter the amount that really arrived. A debt is money you lent to someone or borrowed from someone. You record each payment, and the app shows how much is still open.</string>
     <string name="help_export_question">How do I get everything out of the app?</string>
-    <string name="help_export_answer">“%1$s” in the menu of a wallet creates a file that you can open in a spreadsheet. A backup file holds everything at once, including budgets, debts and categories. Whoever can open these files can read them, so keep them somewhere safe. Only backups can be locked with a password.</string>
+    <string name="help_export_answer">“%2$s” in %1$s creates one file with a table for each kind of thing: transactions, wallets, budgets, debts and more. Every spreadsheet app can open them. “%3$s” in the menu of a wallet does that for one wallet. To move to a new phone, use a backup instead, because only that can be restored. Whoever has these files can read them, so keep them somewhere safe. Only backups can be locked with a password.</string>
     <string name="help_delete_question">How do I delete everything?</string>
     <string name="help_delete_answer">Choose “%2$s” in %1$s and type the word the app asks for. This removes everything from this device and, if you like, your backups from Google Drive. Uninstalling the app also removes everything from this device, but not the backups and files you saved elsewhere. Only a backup can bring deleted data back.</string>
     <string name="help_where_question">Where is my data, and who can see it?</string>
@@ -58,6 +58,7 @@
         <item>Photos of receipts, up to five for each transaction or debt. They are kept encrypted on your phone.</item>
         <item>Debts by person: everything on one page, one payment for several debts, and a summary to send.</item>
         <item>Bring your history along from another app or from your bank. You see everything before it is added.</item>
+        <item>Export everything: all your data in one file, as tables that every spreadsheet app opens.</item>
         <item>No account any more. Your data belongs to your phone, and Google Drive is only for backups, if you want it.</item>
         <item>The app can save backups to a folder by itself, photos included, and tells you when there is none.</item>
         <item>Backups can be locked with a password that only you know.</item>

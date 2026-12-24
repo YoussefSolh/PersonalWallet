@@ -101,7 +101,12 @@ class ReadingFinder(
         val amounts = amountColumns.asSequence().flatMap { texts(reading, it) }
         val stated = currencyOf(reading, columns, amounts)
         val currency = stated ?: defaultCurrency
-        val decimals = AmountReader.findDecimalSign(amounts, threeDecimals = CurrencyDecimals.of(currency) == 3)
+        val decimals = AmountReader.findDecimalSign(
+            amounts,
+            threeDecimals = CurrencyDecimals.of(currency) == 3,
+            // This app never separates thousands in a file
+            hasThousands = reading.app != SourceApp.THIS_APP
+        )
         val hasMinus = amounts.any { WrittenAmount.parse(it)?.isNegative == true }
         return reading.copy(
             columns = columns,

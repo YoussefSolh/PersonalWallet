@@ -42,7 +42,8 @@ the app behaves the way it does.
   involved only if you use Drive. A password that only you know can lock them;
   [docs/BACKUP_FORMAT.md](docs/BACKUP_FORMAT.md) says how, and how to open them without the app.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
-- **Export** of transactions to CSV.
+- **Export** of everything into one file, as tables for a spreadsheet, or of the transactions of one
+  wallet.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, and a button that deletes all your
   data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone, and when.
 - **Home-screen widget** with the total balance and a button for a new expense. It shows no amount

@@ -166,8 +166,6 @@ fine, but it should be made on purpose.
 - **"Delete all my data"** keeps the theme, the language and the app lock, and ends on the first
   screen, as if the app had just been installed. Backups in a folder stay, and the question before
   it says so.
-- **Exported tables** have English headers and ISO dates in every language, so that other
-  programs can read them. For the same reason they are never locked.
 
 ## Backups
 
@@ -239,6 +237,35 @@ fine, but it should be made on purpose.
 - **Files are kept for years.** [BACKUP_FORMAT.md](BACKUP_FORMAT.md) describes them byte by byte, and
   [a script](../scripts/open_backup.py) opens them without the app. The app goes on reading every
   version there was. It uses Tink and what comes with Android, and no encryption of its own.
+
+## Exports
+
+- **Tables are for people and their spreadsheets**, backups are for the app. So tables have names
+  instead of ids, words in the user's language and no password. The app says so before it makes them.
+- **One row for each transaction**, also for a transfer, so that nothing is counted twice. It is seen
+  from the wallet the money left, and has the other wallet and what arrived there next to it.
+- **The tables add up.** What a wallet started with, plus its amounts in both columns, is its balance.
+  Corrected balances and money lent to people are kinds of their own, so that a sum over "Expense"
+  is the number the reports have.
+- **The signs in the file follow the region of the phone**: a comma between the columns and a point
+  before the decimals, or a semicolon and a comma. With the wrong ones a spreadsheet puts the whole
+  table into one column, or takes 1.50 for a date. Digits are Western and dates look like 2026-12-24
+  in every language.
+- **The import knows the names of the columns in all ten languages** and reads the transactions back
+  as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
+- **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
+  the history has them. The app forgets the name of a wallet one to two months after it was deleted.
+  Then "Deleted wallet" stands there.
+- **Two wallets with the same name** are told apart by their currency or a number, "Cash (EUR)".
+- **A choice of wallets makes a file about them and nothing else**: their transactions and recurring
+  entries, the debts whose money went through them, and the categories and currencies used there.
+  Budgets count for all wallets together and stay out.
+- **A choice of time is only about the transactions.** Everything else goes into the file as it is
+  now, and the wallets have their balance before and after that time.
+- **What an amount was worth in the default currency** is what was recorded on its day. Without a rate
+  on that day the cell is empty; today's rate would only pretend to know.
+- **The app keeps no copy.** The file waits in its private folder until the page is closed, or for a day
+  if it was sent to another app.
 
 ## Imports
 

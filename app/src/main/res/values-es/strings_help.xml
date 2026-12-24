@@ -28,7 +28,7 @@
     <string name="help_transfer_question">¿Cómo funcionan las transferencias y las deudas?</string>
     <string name="help_transfer_answer">Una transferencia mueve dinero entre dos de tus billeteras, así que no cuenta ni como ingreso ni como gasto. Si las billeteras tienen monedas distintas, puedes escribir el importe que llegó de verdad. Una deuda es dinero que prestaste a alguien o que alguien te prestó. Registras cada pago, y la app muestra cuánto queda pendiente.</string>
     <string name="help_export_question">¿Cómo saco todos mis datos de la app?</string>
-    <string name="help_export_answer">“%1$s”, en el menú de una billetera, crea un archivo que puedes abrir en una hoja de cálculo. Un archivo de copia de seguridad lo contiene todo a la vez, también los presupuestos, las deudas y las categorías. Quien pueda abrir estos archivos puede leerlos, así que guárdalos en un lugar seguro. Solo las copias se pueden bloquear con una contraseña.</string>
+    <string name="help_export_answer">“%2$s”, en %1$s, crea un archivo con una tabla para cada cosa: transacciones, billeteras, presupuestos, deudas y más. Cualquier hoja de cálculo puede abrirlas. “%3$s”, en el menú de una billetera, hace lo mismo con una sola billetera. Para pasar a un teléfono nuevo, usa una copia de seguridad, porque solo esa se puede restaurar. Quien tenga estos archivos puede leerlos, así que guárdalos en un lugar seguro. Solo las copias se pueden bloquear con una contraseña.</string>
     <string name="help_delete_question">¿Cómo elimino todo?</string>
     <string name="help_delete_answer">Elige “%2$s” en %1$s y escribe la palabra que pide la app. Esto elimina todo de este dispositivo y, si quieres, también tus copias de seguridad de Google Drive. Desinstalar la app también elimina todo de este dispositivo, pero no las copias ni los archivos que guardaste en otro lugar. Los datos eliminados solo se recuperan con una copia de seguridad.</string>
     <string name="help_where_question">¿Dónde están mis datos y quién puede verlos?</string>
@@ -53,6 +53,7 @@
         <item>Fotos de los recibos, hasta cinco por transacción o deuda. Se guardan cifradas en tu teléfono.</item>
         <item>Deudas por persona: todo en una sola página, un pago para varias deudas y un resumen para enviar.</item>
         <item>Trae tu historial desde otra app o desde tu banco. Verás todo antes de agregarlo.</item>
+        <item>Exportar todo: todos tus datos en un archivo, en tablas que abre cualquier hoja de cálculo.</item>
         <item>Ya no hace falta una cuenta. Tus datos pertenecen a tu teléfono, y Google Drive es solo para copias de seguridad, si quieres.</item>
         <item>La app puede guardar copias de seguridad en una carpeta por sí sola, también con las fotos, y te avisa cuando no hay ninguna.</item>
         <item>Las copias de seguridad se pueden bloquear con una contraseña que solo conoces tú.</item>

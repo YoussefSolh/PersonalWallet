@@ -8,6 +8,7 @@ import android.graphics.Color
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.exporting.ExportFolder
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -24,8 +25,8 @@ class StatementPicturesTest {
 
     private val context: Application = ApplicationProvider.getApplicationContext()
     private val folder = File(context.cacheDir, "exports")
-    private val pictures = StatementPictures(context)
-    private val exporter = CsvExporter(context)
+    private val exports = ExportFolder(context)
+    private val pictures = StatementPictures(exports)
     private val picture = Bitmap.createBitmap(30, 20, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.GREEN) }
 
     /** The provider remembers the app's folders, and they are others in every test. */
@@ -60,10 +61,10 @@ class StatementPicturesTest {
         pictures.save(picture).getOrThrow()
         folder.listFiles()!!.single().setLastModified(System.currentTimeMillis() - 25L * 60 * 60 * 1000)
         pictures.save(picture).getOrThrow()
-        exporter.deleteOld()
+        exports.deleteOld()
         assertThat(files()).hasSize(1)
 
-        exporter.deleteAll()
+        exports.deleteAll()
         assertThat(folder.exists()).isFalse()
     }
 
