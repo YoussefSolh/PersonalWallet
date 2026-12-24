@@ -30,15 +30,25 @@ class SaveRecurringTransactionUseCase @Inject constructor(
         recurringRepository.insert(rule.copy(nextIndex = firstIndex(rule, now)))
     }
 
-    /** With [keepSchedule] the rule goes on counting from its first date; without, it starts anew at its start date. */
-    suspend fun update(rule: RecurringTransaction, keepSchedule: Boolean, now: Long): Result<Unit> = resultOf {
+    /**
+     * With [keepSchedule] the rule goes on counting from its first date; without, it starts anew at its
+     * start date. [isDateKept] says that nobody chose that date: it is what the form showed as the next one.
+     */
+    suspend fun update(
+        rule: RecurringTransaction,
+        keepSchedule: Boolean,
+        now: Long,
+        isDateKept: Boolean = false
+    ): Result<Unit> = resultOf {
         requireRate(rule)
         transactionRunner.runInTransaction {
             val stored = recurringRepository.getById(rule.id)
                 ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND, "This rule no longer exists")
             recurringRepository.update(
                 when {
-                    !keepSchedule -> rule.copy(nextIndex = firstIndex(rule, now))
+                    !keepSchedule -> rule.copy(
+                        nextIndex = maxOf(firstIndex(rule, now), if (isDateKept) firstIndexSince(stored, rule) else 0)
+                    )
 
                     // Dates that went by while the rule was paused, or after its end, are left out
                     // rather than caught up on
@@ -63,6 +73,14 @@ class SaveRecurringTransactionUseCase @Inject constructor(
                 .coerceAtLeast(0)
         } else {
             0
+        }
+
+    /** The first date of [rule] after the last one that [stored] has dealt with. */
+    private fun firstIndexSince(stored: RecurringTransaction, rule: RecurringTransaction): Int =
+        if (stored.nextIndex == 0) {
+            0
+        } else {
+            Recurrence.firstIndexAfter(stored.dateOf(stored.nextIndex - 1), rule.startDate, rule.frequency, from = 0)
         }
 
     /** Works out what would arrive today, which fails without a rate. */

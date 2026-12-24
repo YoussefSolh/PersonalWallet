@@ -222,8 +222,8 @@ class EditRecurringViewModel @Inject constructor(
 
         val now = System.currentTimeMillis()
         val existing = stored
-        val keepSchedule = existing != null &&
-            existing.frequency == state.frequency && existing.nextDate == state.nextDate
+        val isDateKept = existing?.nextDate == state.nextDate
+        val keepSchedule = isDateKept && existing?.frequency == state.frequency
 
         val decimals = state.wallet.decimals
         val amount = readAmount(
@@ -282,7 +282,7 @@ class EditRecurringViewModel @Inject constructor(
             if (existing == null) {
                 saveRecurringTransactionUseCase.create(rule).getOrThrow()
             } else {
-                saveRecurringTransactionUseCase.update(rule, keepSchedule, now).getOrThrow()
+                saveRecurringTransactionUseCase.update(rule, keepSchedule, now, isDateKept).getOrThrow()
             }
             // One that is due today is added right away. If that fails it is tried at the next start
             addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding due transactions failed", it) }
