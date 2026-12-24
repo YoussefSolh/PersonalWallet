@@ -315,6 +315,18 @@ class BudgetStatusTest {
     }
 
     @Test
+    fun `a limit in a currency without a rate is left out, and the currency is named`() = runTest {
+        store.addCurrency("LBP", "0", decimals = 0)
+        budget("5000000", currency = "LBP")
+        budget("100", category = "fuel")
+
+        val shown = getStatus(time.at("2026-03-15T10:30")).getOrThrow()
+
+        assertThat(shown.budgets.map { it.budget.id }).containsExactly("fuel")
+        assertThat(shown.withoutRate).containsExactly("LBP")
+    }
+
+    @Test
     fun `changing the amount starts the counting anew, saving without a change does not`() = runTest {
         budget("100", carriesOver = true, since = "2026-01-20T12:00")
         val stored = budgets.getValue("food")

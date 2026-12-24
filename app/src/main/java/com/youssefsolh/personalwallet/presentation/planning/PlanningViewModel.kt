@@ -61,7 +61,8 @@ class PlanningViewModel @Inject constructor(
                 _uiState.update { state ->
                     state.copy(
                         budgets = part(budgets.map { it.budgets }),
-                        budgetUnit = budgets.getOrNull()?.unit ?: state.budgetUnit
+                        budgetUnit = budgets.getOrNull()?.unit ?: state.budgetUnit,
+                        areBudgetsLeftOut = budgets.getOrNull()?.withoutRate.orEmpty().isNotEmpty()
                     )
                 }
             }
@@ -149,6 +150,8 @@ data class PlanningUiState(
     val budgets: PlanningPart<BudgetStatus> = PlanningPart(),
     /** How the amounts of the budgets are written. */
     val budgetUnit: MoneyUnit = MoneyUnit(symbol = ""),
+    /** Something about budgets can't be told, because a currency has no exchange rate. Their own screen says which. */
+    val areBudgetsLeftOut: Boolean = false,
     /** Bills that are due, then what comes next. */
     val bills: PlanningPart<RecurringRow> = PlanningPart(),
     val debts: PlanningPart<PlanningDebt> = PlanningPart()

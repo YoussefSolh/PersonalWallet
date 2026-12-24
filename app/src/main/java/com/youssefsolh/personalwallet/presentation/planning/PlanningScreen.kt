@@ -116,7 +116,7 @@ fun PlanningContent(
                 start = R.string.planning_start_budget,
                 onStart = { onOpen(EditBudgetRoute()) },
                 // Without budgets there is nothing more to see. The other two may have some that are paused or paid
-                onShowAll = if (state.budgets.items.isEmpty()) null else ({ onOpen(BudgetsRoute) })
+                onShowAll = if (state.budgets.items.isEmpty() && !state.areBudgetsLeftOut) null else ({ onOpen(BudgetsRoute) })
             ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(EditBudgetRoute(it.budget.id)) }) }
 
             Part(

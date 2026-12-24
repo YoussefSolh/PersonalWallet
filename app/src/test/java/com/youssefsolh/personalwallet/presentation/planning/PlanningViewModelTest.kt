@@ -140,6 +140,19 @@ class PlanningViewModelTest {
     }
 
     @Test
+    fun `it knows of budgets that can't be shown`() = runTest(testDispatcher) {
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(state.areBudgetsLeftOut).isFalse()
+
+        coEvery { getStatus(any()) } returns
+            Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), emptyList(), withoutRate = listOf("LBP")))
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(state.areBudgetsLeftOut).isTrue()
+    }
+
+    @Test
     fun `it reads again when the app has added something by itself`() = runTest(testDispatcher) {
         viewModel.refresh()
         advanceUntilIdle()
