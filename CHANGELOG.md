@@ -5,6 +5,10 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+A safer version for the phone that already has the app. It keeps all data.
+
 ### Changed
 
 - New versions are under the GNU General Public License, version 3, instead of the MIT license.
@@ -39,5 +43,6 @@ The first complete version. It was not published in a store.
 - A home-screen widget with the total balance.
 - Ten languages, light and dark theme, and labels for screen readers.
 
-[Unreleased]: https://github.com/YoussefSolh/PersonalWallet/compare/22aa9d044362d12c2929556f4626ea729f40a3db...HEAD
+[Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2
 [0.1.0]: https://github.com/YoussefSolh/PersonalWallet/tree/22aa9d044362d12c2929556f4626ea729f40a3db

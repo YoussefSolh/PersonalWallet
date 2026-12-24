@@ -21,6 +21,8 @@ updates:
       # Delete this rule once they use AuthorizationClient instead.
       - dependency-name: com.google.android.gms:play-services-auth
         versions: [ ">= 22" ]
+      # Its versions belong to the version of Robolectric, see gradle/libs.versions.toml
+      - dependency-name: org.robolectric:android-all-instrumented
 
   - package-ecosystem: github-actions
     directory: /
