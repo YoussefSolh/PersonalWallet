@@ -41,7 +41,7 @@ class ExportPicturesTest : ScreenPictures() {
         wallet("holiday", "🏖️ Holiday", "EUR", WalletKind.SAVINGS), wallet("bike", "🚲 Bicycle", "EUR", WalletKind.FINISHED_GOAL)
     )
 
-    private fun choice(monthStartDay: Int = 1) = ExportUiState(
+    private fun choosing(monthStartDay: Int = 1) = ExportUiState(
         ranges = ExportPeriod.entries.mapNotNull { period -> period.range(Periods(monthStartDay, utc), now)?.let { period to it } }.toMap(),
         wallets = wallets,
         hasPhotos = true
@@ -50,7 +50,7 @@ class ExportPicturesTest : ScreenPictures() {
     /** From 2 March to 18 April 2026. */
     private val someDays = ReportBuckets.Range(1_772_409_600_000L, 1_776_556_799_999L)
 
-    private val narrowed = choice(monthStartDay = 25).let {
+    private val narrowed = choosing(monthStartDay = 25).let {
         it.copy(
             period = ExportPeriod.OWN_DATES, ranges = it.ranges + (ExportPeriod.OWN_DATES to someDays),
             chosenWalletIds = setOf("bank", "trip", "holiday"), withPhotos = true
@@ -64,11 +64,11 @@ class ExportPicturesTest : ScreenPictures() {
 
     @Test
     @Config(qualifiers = "+h1000dp")
-    fun choice() = show("export_choice", choice())
+    fun choice() = show("export_choice", choosing())
 
     @Test
     fun `an app with one wallet and no photos asks for the time only`() =
-        show("export_choice_simple", choice().copy(wallets = wallets.take(1), hasPhotos = false))
+        show("export_choice_simple", choosing().copy(wallets = wallets.take(1), hasPhotos = false))
 
     @Test
     @Config(qualifiers = "+h1250dp")
