@@ -19,6 +19,24 @@ import org.junit.Test
 /** The password for backups: setting, trying and changing it, and opening a backup with it. */
 class LockedCopyPicturesTest : ScreenPictures() {
 
+    @get:org.junit.Rule
+    val watchdog = object : org.junit.rules.TestWatcher() {
+        @Volatile var done = false
+        override fun starting(description: org.junit.runner.Description) {
+            done = false
+            kotlin.concurrent.thread(isDaemon = true) {
+                Thread.sleep(60_000)
+                if (!done) {
+                    val text = description.displayName + "\n" + Thread.getAllStackTraces().entries.joinToString("\n\n") { (t, s) -> t.name + " " + t.state + "\n  " + s.joinToString("\n  ") }
+                    java.io.File("build/outputs/roborazzi").mkdirs()
+                    java.io.File("build/outputs/roborazzi/threads_actual.png").writeText(text)
+                    Runtime.getRuntime().halt(3)
+                }
+            }
+        }
+        override fun finished(description: org.junit.runner.Description) { done = true }
+    }
+
     private val off = BackupLockUiState(lock = BackupLockState.OFF)
     private val on = BackupLockUiState(lock = BackupLockState.ON)
     private val lost = BackupLockUiState(lock = BackupLockState.NEEDS_PASSWORD)
