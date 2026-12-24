@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">Este backup está bloqueado. Ele abre com a senha dele.</string>
     <string name="error_backup_wrong_password">Esta senha não abre o backup. Um backup mais antigo mantém a senha com que foi feito. Se você tem certeza de que ela está certa, o arquivo pode estar danificado.</string>
+    <string name="error_backup_damaged">Este backup está danificado e não pode ser aberto. Tente outro.</string>
+    <string name="error_backup_lock_needs_password">Nenhum backup foi feito, porque este dispositivo perdeu a chave para bloqueá-lo. Digite primeiro a senha dos seus backups de novo.</string>
 </resources>

@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">এই ব্যাকআপটি লক করা। এটি এর পাসওয়ার্ড দিয়ে খোলে।</string>
     <string name="error_backup_wrong_password">এই পাসওয়ার্ডে ব্যাকআপটি খুলছে না। পুরোনো ব্যাকআপে তৈরির সময়ের পাসওয়ার্ডই থাকে। পাসওয়ার্ড ঠিক আছে বলে নিশ্চিত হলে, ফাইলটি হয়তো ক্ষতিগ্রস্ত।</string>
+    <string name="error_backup_damaged">এই ব্যাকআপটি ক্ষতিগ্রস্ত, তাই খোলা যাচ্ছে না। অন্য একটি চেষ্টা করুন।</string>
+    <string name="error_backup_lock_needs_password">ব্যাকআপ হয়নি, কারণ এটি লক করার চাবি এই ডিভাইসে আর নেই। আগে আপনার ব্যাকআপের পাসওয়ার্ড আবার দিন।</string>
 </resources>

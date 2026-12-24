@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.di
 
 import com.youssefsolh.personalwallet.data.backup.lock.BackupLockImpl
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
+import com.youssefsolh.personalwallet.domain.repository.BackupLockControl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -13,4 +14,7 @@ abstract class BackupLockModule {
 
     @Binds
     abstract fun bindBackupLock(impl: BackupLockImpl): BackupLock
+
+    @Binds
+    abstract fun bindBackupLockControl(impl: BackupLockImpl): BackupLockControl
 }

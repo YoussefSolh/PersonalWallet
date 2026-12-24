@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">Esta copia de seguridad está bloqueada. Se abre con su contraseña.</string>
     <string name="error_backup_wrong_password">Esta contraseña no abre la copia de seguridad. Una copia más antigua conserva la contraseña con la que se creó. Si no tienes dudas de que es la correcta, puede que el archivo esté dañado.</string>
+    <string name="error_backup_damaged">Esta copia de seguridad está dañada y no se puede abrir. Prueba con otra.</string>
+    <string name="error_backup_lock_needs_password">No se creó ninguna copia de seguridad, porque este dispositivo perdió la clave para bloquearla. Primero escribe de nuevo la contraseña de tus copias.</string>
 </resources>

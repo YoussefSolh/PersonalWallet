@@ -3,4 +3,6 @@
 <resources>
     <string name="error_backup_password_needed">This backup is locked. It opens with its password.</string>
     <string name="error_backup_wrong_password">This password doesn\'t open the backup. An older backup keeps the password it was made with. If you\'re sure it\'s right, the file may be damaged.</string>
+    <string name="error_backup_damaged">This backup is damaged and can\'t be opened. Try another one.</string>
+    <string name="error_backup_lock_needs_password">No backup was made, because this device has lost the key for locking it. Enter your backup password again first.</string>
 </resources>

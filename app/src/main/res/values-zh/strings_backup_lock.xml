@@ -2,4 +2,6 @@
 <resources>
     <string name="error_backup_password_needed">此备份已锁定，需要用它的密码打开。</string>
     <string name="error_backup_wrong_password">此密码无法打开该备份。较早的备份仍使用创建时的密码。如果你确定密码正确，文件可能已损坏。</string>
+    <string name="error_backup_damaged">此备份已损坏，无法打开。请尝试另一个备份。</string>
+    <string name="error_backup_lock_needs_password">未创建备份，因为此设备丢失了用来锁定备份的密钥。请先重新输入备份密码。</string>
 </resources>

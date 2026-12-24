@@ -63,6 +63,8 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.MORE_THAN_IN_GOAL -> R.string.error_goal_more_than_in_it
     DomainError.PASSWORD_NEEDED -> R.string.error_backup_password_needed
     DomainError.WRONG_PASSWORD -> R.string.error_backup_wrong_password
+    DomainError.BACKUP_DAMAGED -> R.string.error_backup_damaged
+    DomainError.BACKUP_LOCK_NEEDS_PASSWORD -> R.string.error_backup_lock_needs_password
 }
 
 /**

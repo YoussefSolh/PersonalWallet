@@ -217,6 +217,8 @@ dependencies {
     // The app theme extends Theme.AppCompat and MainActivity is an AppCompatActivity (for BiometricPrompt and the language setting)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.security)
+    // Encrypts backups that are locked with a password
+    implementation(libs.tink.android)
 
     // Serialization
     implementation(libs.kotlinx.serialization.json)
