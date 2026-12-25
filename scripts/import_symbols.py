@@ -2,9 +2,8 @@
 """Fetches icons of the interface from Google's Material Symbols, rounded, in the one weight and size the app uses.
 
 They are drawable resources called symbol_NAME, and symbol_NAME_filled for what is chosen. The names
-are those of https://fonts.google.com/icons. Google's files contain many lines of no length, left
-over from the font they are made from. Those are taken out: nothing that can be seen changes, and
-the files are a third smaller.
+are those of https://fonts.google.com/icons. The paths are written in a shorter way, because there are
+many of them and each phone downloads them all: nothing changes that could be seen.
 
 Usage: python3 scripts/import_symbols.py NAME [NAME:filled ...]
        python3 scripts/import_symbols.py --self-test
@@ -29,8 +28,9 @@ VECTOR = """<?xml version="1.0" encoding="utf-8"?>
 POINTS = {"M": 1, "L": 1, "Q": 2, "C": 3}
 
 
-def without_empty_lines(path):
-    """Leaves out each line that ends where it began, and each figure of which nothing is left."""
+def shortened(path):
+    """The same path in fewer characters. It leaves out each line that ends where it began and each figure of
+    which nothing is left, and gives distances instead of places, rounded to a fortieth of a dp."""
     rest = re.sub(r"[MLQCZ]|-?\d*\.?\d+|[\s,]+", "", path)
     if rest:
         raise ValueError(f"Unknown commands in a path: {rest[:20]}")
@@ -40,26 +40,33 @@ def without_empty_lines(path):
         lines = ""
         for command, numbers in re.findall(r"([MLQCZ])([^MLQCZ]*)", figure):
             if command == "Z":
-                lines += "Z" if lines else ""
+                lines += "z" if lines else ""
                 here = start
                 continue
-            values = re.findall(r"-?\d*\.?\d+", numbers)
-            points = [tuple(values[i:i + 2]) for i in range(0, len(values), 2)]
-            if len(points) != POINTS[command]:
+            values = [round(float(value)) for value in re.findall(r"-?\d*\.?\d+", numbers)]
+            points = list(zip(values[::2], values[1::2]))
+            if len(values) != 2 * POINTS[command]:
                 raise ValueError(f"Unexpected numbers after {command}: {numbers}")
             if command == "M":
                 here = start = points[0]
             elif any(point != here for point in points):
-                lines += command + " ".join(",".join(point) for point in points)
+                # From the rounded place, so that the roundings do not add up
+                steps = [(x - here[0], y - here[1]) for x, y in points]
+                if command == "L" and steps[0][1] == 0:
+                    lines += f"h{steps[0][0]}"
+                elif command == "L" and steps[0][0] == 0:
+                    lines += f"v{steps[0][1]}"
+                else:
+                    lines += command.lower() + " ".join(f"{x} {y}" for x, y in steps).replace(" -", "-")
                 here = points[-1]
-        if lines.strip("Z"):
-            result += "M" + ",".join(start) + lines
+        if lines.strip("z"):
+            result += f"M{start[0]} {start[1]}{lines}"
     return result
 
 
 def convert(source):
     paths = "\n".join(
-        f'    <path\n        android:fillColor="#FF000000"\n        android:pathData="{without_empty_lines(path)}" />'
+        f'    <path\n        android:fillColor="#FF000000"\n        android:pathData="{shortened(path)}" />'
         for path in re.findall(r'android:pathData="([^"]+)"', source)
     )
     if not paths or "fillType" in source or "<group" in source:
@@ -69,8 +76,8 @@ def convert(source):
 
 
 def self_test():
-    assert without_empty_lines("M1,2L1,2L3,4Q3,4 3,4Q3,4 5,6L1,2ZM7,7L7,7Q7,7 7,7Z") == "M1,2L3,4Q3,4 5,6L1,2Z"
-    assert without_empty_lines("M1,1L2,2ZL3,3Z") == "M1,1L2,2ZL3,3Z"
+    assert shortened("M1,2L1,2L3,4Q3,4 3,4Q3,4 5.4,6L1,6L1,2ZM7,7L7,7Q7,7 7,7Z") == "M1 2l2 2q0 0 2 2h-4v-4z"
+    assert shortened("M9,9L2,2ZL3,3Z") == "M9 9l-7-7zl-6-6z"
     print("Self-test passed.")
 
 
