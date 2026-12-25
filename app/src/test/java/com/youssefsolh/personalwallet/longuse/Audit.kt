@@ -36,6 +36,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         checkLists(books, random)
         checkBudgets(books)
         checkLeft(books)
+        checkCards(books)
         checkTicks(books, random)
         checkDeleted(books)
     }
@@ -51,7 +52,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val (counted, notCounted) = books.wallets.partition { it.isSet("isInTotal") }
         val worth = counted.associateWith { books.worth(it.number("balance"), it.text("currency"), books.defaultCode()) }
         assertSame("Total", total.amount, worth.values.filterNotNull().sum())
-        assertSame("Put aside", total.putAside, worth.filterKeys { it["kind"] != "NORMAL" }.values.filterNotNull().sum())
+        assertSame("Put aside", total.putAside, worth.filterKeys { it.isGoal }.values.filterNotNull().sum())
         assertThat(total.leftOut.map { it.id }).containsExactlyElementsIn(worth.filterValues { it == null }.keys.map { it["id"] })
         assertThat(total.notCounted.map { it.id }).containsExactlyElementsIn(notCounted.map { it["id"] })
     }
@@ -125,7 +126,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
 
     /** What was found at the bank, and what it would be with all that can be there. */
     private suspend fun checkTicks(books: Books, random: Random) {
-        val wallets = books.wallets.filter { it["kind"] == "NORMAL" }.ifEmpty { return }
+        val wallets = books.wallets.filterNot { it.isGoal }.ifEmpty { return }
         val wallet = wallets[random.nextInt(wallets.size)]
         val id = wallet.text("id")
         val (found, others) = books.entriesOf(id).partition { it.isSet("isChecked") }
@@ -202,7 +203,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val entries = later.filter { dayOf(it.time("timestamp")) <= lastDay && leaves(it) }.map { it.number("amount") to books.coinOf(it) }
         val rules = books.mine("recurring_transactions")
             .filter { rule -> leaves(rule) && listOfNotNull(rule["fromWalletId"], rule["toWalletId"]).all { books.wallet(it) != null } }
-            .flatMap { rule -> List(datesUntil(rule, lastDay)) { rule.number("amount") to books.coinOf(rule) } }
+            .flatMap { rule -> List(datesUntil(rule, lastDay)) { books.amountOf(rule, rule.time("nextIndex") + it) to books.coinOf(rule) } }
         val debts = books.mine("person_debts")
             .filter { debt -> debt["direction"] == "BORROWED" && debt["dueDate"]?.let { dayOf(it.toLong()) <= lastDay } == true }
             .map { debt ->
@@ -211,10 +212,66 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
             }
         fun worth(amounts: List<Pair<BigDecimal, String>>) = amounts.mapNotNull { (amount, coin) -> books.worth(amount, coin, books.defaultCode()) }.sum()
         assertSame("Money that is there", left.money, worth(money))
-        assertSame("What is planned until $lastDay", left.plannedSum, worth(entries) + worth(rules) + worth(debts))
+        assertSame("What is planned until $lastDay", left.plannedSum, worth(entries) + worth(rules) + worth(debts) + worth(cardsUntil(books, today, lastDay)))
         assertSame("Left until pay day", left.amount, left.money - left.plannedSum - left.reserved)
         assertThat(left.reserved.signum()).isAtLeast(0)
     }
+
+    /** What is owed on each card and what its bills ask for, and that both are the same money. */
+    private suspend fun checkCards(books: Books) {
+        for (card in books.wallets.filter { it["kind"] == "CARD" }) {
+            val overview = app.observeCard(card.text("id")) { clock.now }.first()!!
+            val standing = overview.standing
+            assertSame("Balance of ${card["name"]}", standing.credit - standing.owed, card.number("balance"))
+            assertThat(standing.owed.signum() * standing.credit.signum()).isEqualTo(0)
+            val purchases = books.mine("recurring_transactions").filter { it["instalmentTotal"] != null && it["fromWalletId"] == card["id"] }
+            val toCome = purchases.map { books.toCome(it) }.sum()
+            assertSame("Instalments to come on ${card["name"]}", overview.instalmentsToCome, toCome)
+            card.numberOrNull("creditLimit")?.let { limit ->
+                assertSame("Available on ${card["name"]}", overview.available!!, limit + card.number("balance") - toCome)
+            }
+            val statementDay = card["statementDay"]?.toInt()
+            if (statementDay == null) {
+                assertThat(standing.bills).isEmpty()
+                continue
+            }
+            val open = standing.bills.filterNot { it.isPaid }.associate { LocalDate.ofEpochDay(it.closingDay) to it.open.stripTrailingZeros() }
+            val expected = openBills(statementDay, books.cardHistory(card)).mapValues { it.value.stripTrailingZeros() }
+            assertWithMessage("Open bills of ${card["name"]}").that(open).isEqualTo(expected)
+        }
+    }
+
+    /** What has to be paid for the cards until [lastDay], with what is planned to be bought and paid until then. */
+    private fun cardsUntil(books: Books, today: LocalDate, lastDay: LocalDate): List<Pair<BigDecimal, String>> =
+        books.wallets.filter { it["kind"] == "CARD" && it.isSet("isInTotal") }.flatMap { card ->
+            val id = card.text("id")
+            val coin = card.text("currency")
+            val planned = books.mine("recurring_transactions")
+                .filter { rule -> listOfNotNull(rule["fromWalletId"], rule["toWalletId"]).all { books.wallet(it) != null } }
+                .filter { it["fromWalletId"] == id || it["toWalletId"] == id }
+                .flatMap { rule ->
+                    List(datesUntil(rule, lastDay)) { number ->
+                        val index = rule.time("nextIndex") + number
+                        val amount = books.amountOf(rule, index)
+                        val effect = when {
+                            rule["fromWalletId"] == id -> amount.negate()
+                            rule["type"] == "INCOME" -> amount
+                            else -> books.worth(amount, books.coinOf(rule), coin) ?: BigDecimal.ZERO
+                        }
+                        dayOf(rule, index) to effect
+                    }
+                }
+            // Money that comes after that day comes too late
+            val changes = (books.cardHistory(card) + planned).filter { (day, amount) -> amount.signum() < 0 || day <= lastDay }
+            val statementDay = card["statementDay"]?.toInt()
+            val dueDay = card["dueDay"]?.toInt()
+            if (statementDay == null || dueDay == null) {
+                val owed = changes.filter { it.first <= lastDay }.map { it.second }.sum().negate()
+                listOf(owed.max(BigDecimal.ZERO) to coin)
+            } else {
+                openBills(statementDay, changes).filterKeys { dueDayOf(it, statementDay, dueDay) <= lastDay }.values.map { it to coin }
+            }
+        }
 
     /** Null when it follows an income. */
     private suspend fun payDayAfter(today: LocalDate): LocalDate? = when (val payDay = app.payDaySettings.payDay.first()) {

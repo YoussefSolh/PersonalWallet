@@ -61,6 +61,8 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.backup.backupScreens
+import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
+import com.youssefsolh.personalwallet.presentation.cards.cardScreens
 import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
 import com.youssefsolh.personalwallet.presentation.compare.compareScreens
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
@@ -177,6 +179,9 @@ internal fun NavHostController.openRequested(route: Any) {
         route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
             openTab(TopLevelTab.TRANSACTIONS)
 
+        // Home is below everything. From one of the tabs it can be gone to, a form that is open stays
+        route == HomeRoute -> if (TopLevelTab.entries.any { top?.destination?.isTab(it) == true }) openTab(TopLevelTab.HOME)
+
         else -> {
             // Going to the tab would close what is open, so there the list comes as a page of its own
             val page = if (route == TransactionsRoute) TransactionListRoute(onlyInReports = false) else route
@@ -190,6 +195,7 @@ private fun NavBackStackEntry.shows(page: Any): Boolean = when (page) {
     is BillRoute -> isAt(page)
     is PersonDebtRoute -> isAt(page)
     is TransactionListRoute -> isAt(page)
+    is WalletDetailRoute -> isAt(page)
     else -> destination.hasRoute(page::class)
 }
 
@@ -433,7 +439,9 @@ private fun WalletNavHost(
                     navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
                 },
                 onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
-                onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } }
+                onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } },
+                onPayCard = { cardId -> navController.from(entry) { navigate(PayCardRoute(cardId)) } },
+                onOpenRule = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
             )
         }
 
@@ -491,5 +499,7 @@ private fun WalletNavHost(
         }
 
         goals(navController)
+
+        cardScreens(navController)
     }
 }

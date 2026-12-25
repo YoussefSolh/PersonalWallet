@@ -42,6 +42,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.cards.InstalmentFacts
 import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
 import com.youssefsolh.personalwallet.presentation.times.TimesField
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
@@ -158,14 +159,18 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
             }
         }
     ) {
-        TypeSelector(selected = state.type, onSelected = actions.onTypeSelected)
-        AmountField(
-            value = state.amount,
-            onValueChange = actions.onAmountChanged,
-            label = stringResource(R.string.transaction_amount_label),
-            unit = state.wallet?.unit,
-            error = state.amountError
-        )
+        if (state.instalments == null) {
+            TypeSelector(selected = state.type, onSelected = actions.onTypeSelected)
+            AmountField(
+                value = state.amount,
+                onValueChange = actions.onAmountChanged,
+                label = stringResource(R.string.transaction_amount_label),
+                unit = state.wallet?.unit,
+                error = state.amountError
+            )
+        } else {
+            InstalmentFacts(state.instalments, state.wallet)
+        }
         WalletDropdown(
             label = stringResource(
                 when (state.type) {
@@ -205,37 +210,39 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
             error = state.descriptionError,
             imeAction = ImeAction.Done
         )
-        FrequencyDropdown(selected = state.frequency, onSelected = actions.onFrequencySelected)
-        PickerField(
-            label = stringResource(
-                if (state.isEditMode) R.string.recurring_next_label else R.string.recurring_first_label
-            ),
-            value = formatDate(state.nextDate),
-            placeholder = "",
-            onClick = { choosingDate = true },
-            error = state.dateError,
-            trailingIcon = Icons.Default.CalendarToday
-        )
-        PickerField(
-            label = stringResource(R.string.recurring_end_label),
-            value = state.lastDay?.let { formatDate(it) },
-            placeholder = stringResource(R.string.recurring_end_none),
-            onClick = { choosingEnd = true },
-            error = state.endError,
-            trailingIcon = Icons.Default.CalendarToday
-        )
-        if (state.endDate != null) {
-            TextButton(onClick = { actions.onEndPicked(null) }) {
-                Text(stringResource(R.string.recurring_end_remove))
+        if (state.instalments == null) {
+            FrequencyDropdown(selected = state.frequency, onSelected = actions.onFrequencySelected)
+            PickerField(
+                label = stringResource(
+                    if (state.isEditMode) R.string.recurring_next_label else R.string.recurring_first_label
+                ),
+                value = formatDate(state.nextDate),
+                placeholder = "",
+                onClick = { choosingDate = true },
+                error = state.dateError,
+                trailingIcon = Icons.Default.CalendarToday
+            )
+            PickerField(
+                label = stringResource(R.string.recurring_end_label),
+                value = state.lastDay?.let { formatDate(it) },
+                placeholder = stringResource(R.string.recurring_end_none),
+                onClick = { choosingEnd = true },
+                error = state.endError,
+                trailingIcon = Icons.Default.CalendarToday
+            )
+            if (state.endDate != null) {
+                TextButton(onClick = { actions.onEndPicked(null) }) {
+                    Text(stringResource(R.string.recurring_end_remove))
+                }
             }
+            TimesField(state, actions.onTimesChanged)
+            SwitchRow(
+                title = stringResource(R.string.recurring_asks_title),
+                subtitle = stringResource(R.string.recurring_asks_message),
+                checked = state.asksFirst,
+                onCheckedChange = actions.onAsksFirstChanged
+            )
         }
-        TimesField(state, actions.onTimesChanged)
-        SwitchRow(
-            title = stringResource(R.string.recurring_asks_title),
-            subtitle = stringResource(R.string.recurring_asks_message),
-            checked = state.asksFirst,
-            onCheckedChange = actions.onAsksFirstChanged
-        )
         if (state.isEditMode) {
             Row(
                 modifier = Modifier

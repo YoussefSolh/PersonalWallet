@@ -65,10 +65,12 @@ class ReminderNotifier @Inject constructor(
         if (reminders.isEmpty() || !isAllowed()) return
         val bills = reminders.filterIsInstance<Reminder.Bill>()
         val debts = reminders.filterIsInstance<Reminder.Debt>()
+        val cards = reminders.filterIsInstance<Reminder.CardBill>()
         val notifications = ReminderNotifications(context)
         if (isLocked()) {
             if (bills.isNotEmpty()) post(ALL_BILLS, notifications.lockedBills(bills))
             if (debts.isNotEmpty()) post(ALL_DEBTS, notifications.lockedDebts())
+            if (cards.isNotEmpty()) post(ALL_CARDS, notifications.lockedCards(cards))
             return
         }
         val names = loadNames()
@@ -82,6 +84,10 @@ class ReminderNotifier @Inject constructor(
         for (debt in debts) {
             val amount = names.money(debt.debt.remaining, currencies.unitOf(debt.debt.debt.currency))
             post(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst))
+            isFirst = false
+        }
+        for (bill in cards) {
+            post(CARD + bill.card.id, notifications.card(bill, names.money(bill.amount, bill.card.unit)).setSilent(!isFirst))
             isFirst = false
         }
     }
@@ -145,7 +151,7 @@ class ReminderNotifier @Inject constructor(
 
         fun of(entry: Transaction): UiText = entryName(entry, categories[entry.categoryId], wallets[entry.toWalletId])
 
-        fun amountOf(rule: RecurringTransaction): String = money(rule.amount, unitOf(rule.fromWalletId ?: rule.toWalletId))
+        fun amountOf(rule: RecurringTransaction): String = money(rule.nextAmount, unitOf(rule.fromWalletId ?: rule.toWalletId))
 
         fun amountOf(entry: Transaction): String = money(entry.amount, unitOf(entry.fromWalletId ?: entry.toWalletId))
 
@@ -158,8 +164,10 @@ class ReminderNotifier @Inject constructor(
         /** The tags tell the notifications apart. */
         const val ID = 1
         const val DEBT = "debt:"
+        const val CARD = "card:"
         const val ALL_BILLS = "bills"
         const val ALL_DEBTS = "debts"
+        const val ALL_CARDS = "cards"
         const val ADDED = "added"
         const val EVENING = "evening"
         fun billTag(ruleId: String) = "bill:$ruleId"

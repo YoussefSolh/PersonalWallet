@@ -22,7 +22,9 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.InstalmentsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoSavedEntryUseCase
@@ -55,6 +57,8 @@ class RoomWallet(photos: AttachmentRepository = photosOf()) : AutoCloseable {
     val delete = DeleteTransactionUseCase(transactions, balances, runner)
     val undoDelete = UndoDeleteTransactionUseCase(transactions, balances, runner)
     val undoSaved = UndoSavedEntryUseCase(transactions, delete, balances, runner)
+    val instalments = InstalmentsUseCase(recurring, transactions, add, delete, runner)
+    val cards = ObserveCardUseCase(wallets, transactions, recurring, categories)
     val list = ListTransactionsUseCase(transactions, categories, wallets, currencies, photos)
     val sum = SumTransactionsUseCase(transactions, wallets, currencies)
 

@@ -30,7 +30,13 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
 
     /** One debt with a person. */
     DEBT({ id -> id?.let { PersonDebtRoute(it) } }),
-    DEBTS({ DebtsRoute })
+    DEBTS({ DebtsRoute }),
+
+    /** One wallet, for the bill of a credit card. */
+    WALLET({ id -> id?.let { WalletDetailRoute(it) } }),
+
+    /** Where all wallets are. */
+    HOME({ HomeRoute })
 }
 
 /**

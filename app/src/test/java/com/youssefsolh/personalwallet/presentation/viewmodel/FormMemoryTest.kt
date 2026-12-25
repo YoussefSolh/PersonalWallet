@@ -176,6 +176,7 @@ class FormMemoryTest {
             findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
             currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
             savedEntries = SavedEntries(),
+            instalmentsUseCase = mockk(),
             savedState = handle
         )
     }

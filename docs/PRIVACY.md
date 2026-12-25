@@ -9,8 +9,9 @@ explains what the app does with your data.
 
 ## What the app stores
 
-- **Your financial records**: wallets, savings goals, balances, transactions, debts, categories,
-  budgets, recurring transactions, currencies and exchange rates you enter. A debt holds the name
+- **Your financial records**: wallets, savings goals, credit cards with their limit and the days of
+  their bills, balances, transactions, debts, categories, budgets, recurring transactions, currencies
+  and exchange rates you enter. The app never asks for the number of a card. A debt holds the name
   you type for the other person; the app does not read your contacts. They are stored on your
   device, in an encrypted database. Its key is protected by the Android Keystore.
 - **Photos** you add to transactions and debts. You take them with your phone's own camera app

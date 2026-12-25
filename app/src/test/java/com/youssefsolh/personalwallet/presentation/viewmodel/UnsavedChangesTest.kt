@@ -670,6 +670,7 @@ class UnsavedChangesTest {
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         currencyRepository = currencies,
         savedEntries = SavedEntries(),
+        instalmentsUseCase = mockk(),
         savedState = handle
     ).apply(open)
 

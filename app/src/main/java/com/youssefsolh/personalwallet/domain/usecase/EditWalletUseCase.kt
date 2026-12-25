@@ -2,13 +2,24 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.CardTerms
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.model.asCard
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.balanceAdjustment
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import javax.inject.Inject
+
+/** What an everyday wallet is used as. */
+sealed interface WalletUse {
+    data object Everyday : WalletUse
+    data class Card(val terms: CardTerms) : WalletUse
+}
 
 /**
  * Edits a wallet's name, currency and balance.
@@ -20,6 +31,8 @@ import javax.inject.Inject
  * - Otherwise it is never written directly. The difference is recorded as a balance
  *   adjustment income or expense, so the history still adds up.
  * - Null leaves the balance alone.
+ * - A wallet can become a credit card and the other way round. Nothing about its transactions changes, and
+ *   a wallet that was a card still knows its limit and its days.
  */
 class EditWalletUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
@@ -33,7 +46,9 @@ class EditWalletUseCase @Inject constructor(
         balance: BigDecimal?,
         currency: String,
         /** Whether the wallet counts in the total. Null leaves it as it is. */
-        isInTotal: Boolean? = null
+        isInTotal: Boolean? = null,
+        /** What it is to be from now on. Null leaves it as it is. */
+        use: WalletUse? = null
     ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val stored = walletRepository.getWalletById(walletId)
@@ -58,12 +73,18 @@ class EditWalletUseCase @Inject constructor(
                     openingBalance = start ?: stored.openingBalance,
                     isInTotal = isInTotal ?: stored.isInTotal,
                     updatedAt = System.currentTimeMillis()
-                )
+                ).usedAs(use)
             )
 
             val difference = if (balance != null && !isUnused) balance - stored.balance else BigDecimal.ZERO
             if (difference.signum() != 0) addTransactionUseCase(balanceAdjustment(walletId, difference)).getOrThrow()
         }
+    }
+
+    private fun Wallet.usedAs(use: WalletUse?): Wallet = when {
+        use == null || isGoal -> this
+        use is WalletUse.Card -> asCard(use.terms)
+        else -> copy(kind = WalletKind.NORMAL)
     }
 
     suspend fun hasTransactions(walletId: String): Boolean =

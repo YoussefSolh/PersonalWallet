@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
@@ -24,11 +25,11 @@ import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 /** What happens at the planned times, and that nothing happens twice. */
 class ReminderRunsTest {
@@ -52,6 +53,7 @@ class ReminderRunsTest {
     private fun describe(reminder: Reminder): String = when (reminder) {
         is Reminder.Bill -> "${reminder.rule.id} ${reminder.daysLeft}"
         is Reminder.Debt -> "${reminder.debt.debt.id} ${reminder.daysLeft}"
+        is Reminder.CardBill -> "${reminder.card.id} ${reminder.daysLeft}"
     }
 
     private val runs = ReminderRuns(
@@ -67,7 +69,7 @@ class ReminderRunsTest {
             store.runner,
             FakeDailyWork()
         ),
-        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository),
+        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk())),
         WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),
         notifier,
         chores,

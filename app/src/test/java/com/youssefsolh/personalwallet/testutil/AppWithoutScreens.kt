@@ -51,7 +51,9 @@ import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
+import com.youssefsolh.personalwallet.domain.usecase.InstalmentsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RecentlyDeletedUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
@@ -70,14 +72,14 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import io.mockk.mockk
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import java.io.Closeable
 import java.io.File
 import java.io.FileOutputStream
 import java.math.BigDecimal
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 
 /**
  * Everything of the app that is below its screens, put together as Hilt does it: a real database in a
@@ -156,6 +158,8 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val answerBacklog = AnswerBacklogUseCase(recurring, addDue, runner, dailyWork)
     val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner)
     val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner)
+    val instalments = InstalmentsUseCase(recurring, transactions, addTransaction, deleteTransaction, runner)
+    val observeCard = ObserveCardUseCase(wallets, transactions, recurring, categories)
 
     val periodSettings = FakePeriodSettings()
     val periods = GetPeriodsUseCase(periodSettings)

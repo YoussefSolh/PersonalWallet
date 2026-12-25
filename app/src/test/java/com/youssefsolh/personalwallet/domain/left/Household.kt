@@ -89,6 +89,12 @@ class Household(private val time: FixedTime, monthStart: Int = 25) {
         store.wallets[id] = store.wallets.getValue(id).copy(kind = WalletKind.SAVINGS, goalAmount = BigDecimal("5000"))
     }
 
+    /** A credit card on which nothing is owed yet. */
+    fun card(id: String, statement: Int?, due: Int?, currency: String = "USD") {
+        store.addWallet(id, "0", currency)
+        store.wallets[id] = store.wallets.getValue(id).copy(kind = WalletKind.CARD, statementDay = statement, dueDay = due)
+    }
+
     fun change(id: String, change: (Wallet) -> Wallet) {
         store.wallets[id] = change(store.wallets.getValue(id))
     }

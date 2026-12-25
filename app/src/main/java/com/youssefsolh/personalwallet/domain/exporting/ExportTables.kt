@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.CategoryArrangement
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isFinishedGoal
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import java.math.BigDecimal
@@ -128,6 +129,15 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     private val walletLayout = TableLayout.of<Wallet> {
         column(ExportColumn.WALLET) { textCell(walletNames.of(it.id)) }
         balances()
+        // Most people have none, and need no empty columns
+        if (wallets.any { it.isCard }) {
+            fun day(wallet: Wallet, day: Int?) = if (day != null && wallet.isCard) ExportCell.Number(BigDecimal(day)) else ExportCell.Empty
+            column(ExportColumn.CREDIT_LIMIT) { card ->
+                card.creditLimit?.takeIf { card.isCard }?.let { amount(it, card.currency) } ?: ExportCell.Empty
+            }
+            column(ExportColumn.STATEMENT_DAY) { day(it, it.statementDay) }
+            column(ExportColumn.CARD_DUE_DAY) { day(it, it.dueDay) }
+        }
     }
 
     private val goalLayout = TableLayout.of<Wallet> {
@@ -197,6 +207,9 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.LAST_DAY) { dayCell(it.endDate) }
         column(ExportColumn.ASKS_FIRST) { yesOrNo(it.asksFirst) }
         column(ExportColumn.IS_PAUSED) { yesOrNo(it.isPaused) }
+        if (rules.any { it.instalmentTotal != null }) {
+            column(ExportColumn.PRICE_IN_ALL) { rule -> rule.instalmentTotal?.let { amount(it.negate(), currency(rule)) } ?: ExportCell.Empty }
+        }
     }
 
     // Debts with people
