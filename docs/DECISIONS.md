@@ -200,10 +200,12 @@ fine, but it should be made on purpose.
 - **The list behind the bell is worked out from the data.** Only what was seen, cleared, put off or answered is kept, as ids
   and days. So nothing in it can be out of date, and what is dealt with is gone by itself. Something that was cleared
   comes back for a new reason: the next day of the plan, or a budget that is now over its limit.
-- **A low balance, interest to enter and a debit card that expires are only in the list.** They can wait until the app is
+- **A low balance, interest to enter and a debit card that expires are only in the app**: in the list, and the first two on
+  Home. They can wait until the app is
   opened, and notifications that can wait make people silence those that can't.
 - **An empty list does not say that nothing is due** when a card has no due day. It names the card.
 - **Home still has one notice at a time.** The bill of a card is one from seven days before it is due.
+  Interest comes after everything that is due.
 
 ## Left until pay day
 

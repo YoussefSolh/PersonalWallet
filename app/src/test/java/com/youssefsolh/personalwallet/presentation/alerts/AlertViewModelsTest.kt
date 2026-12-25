@@ -4,20 +4,29 @@ import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.reminders.ReminderKind
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
+import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.InterestAlerts
+import com.youssefsolh.personalwallet.domain.usecase.LowBalanceAlerts
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveInterestUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveLowBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetCardPlanUseCase
 import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.home.HomeNotice
+import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
+import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -245,8 +254,37 @@ class AlertViewModelsTest {
     }
 
     @Test
+    fun `Home speaks of an account with too little in it, until it is closed or there is enough again`() = runTest(dispatcher) {
+        fun hold(balance: String) {
+            store.wallets["bank"] = Wallet("bank", "Bank", BigDecimal(balance), lowBalance = BigDecimal("100"))
+            wallets.value = store.wallets.values.toList()
+        }
+        val notice = LowBalanceNotice(LowBalanceAlerts(ObserveLowBalancesUseCase(walletRepository)), alerts)
+        hold("120")
+        assertThat(notice.observe().first()).isNull()
+        hold("80")
+        assertThat(notice.observe().first()!!.destination).isEqualTo(WalletDetailRoute("bank"))
+        notice.onDismissed()
+        assertThat(notice.observe().first()).isNull()
+    }
+
+    @Test
+    fun `Home speaks of interest that waits, and leads to its form`() = runTest(dispatcher) {
+        store.wallets["savings"] = Wallet(
+            "savings", "Savings", BigDecimal("1000"), openingBalance = BigDecimal("1000"), createdAt = time.at("2026-01-01"),
+            accountType = AccountType.SAVINGS_ACCOUNT, interestRate = BigDecimal("3"), interestEvery = InterestPeriod.MONTH, interestDay = 1
+        )
+        wallets.value = store.wallets.values.toList()
+        val source = InterestAlerts(ObserveInterestUseCase(walletRepository, store.transactionRepository))
+        val notice = InterestNotice(source, alerts).apply { now = { this@AlertViewModelsTest.now } }
+        val shown = notice.observe().first()!!
+        assertThat(shown.importance).isEqualTo(HomeNotice.Importance.HINT)
+        assertThat((shown.destination as AddTransactionRoute).walletId).isEqualTo("savings")
+    }
+
+    @Test
     fun `Home speaks of a bill that is due soon, and leads to its payment`() = runTest(dispatcher) {
-        val notice = CardBillNotice(cardReminders, alerts).apply { now = { this@AlertViewModelsTest.now } }
+        val notice = CardBillNotice(CardBillAlerts(cardReminders), alerts).apply { now = { this@AlertViewModelsTest.now } }
         assertThat(notice.observe().first()!!.destination).isEqualTo(PayCardRoute("visa", LocalDays.number(time.at("2026-03-05"))))
         notice.onDismissed()
         assertThat(notice.observe().first()).isNull()

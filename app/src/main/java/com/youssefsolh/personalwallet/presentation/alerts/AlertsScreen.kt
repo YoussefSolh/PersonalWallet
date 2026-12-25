@@ -263,7 +263,8 @@ fun AlertBell(newCount: Int, onClick: () -> Unit) {
                 if (newCount > 0) {
                     Badge(modifier = Modifier.clearAndSetSemantics { }) {
                         // As large as the icon it stands on: larger text would be cut off. The number is in the label as well
-                        Text(formatCount(newCount), fontSize = with(LocalDensity.current) { 11.dp.toSp() })
+                        val size = with(LocalDensity.current) { 11.dp.toSp() }
+                        Text(formatCount(newCount), fontSize = size, lineHeight = size)
                     }
                 }
             }
