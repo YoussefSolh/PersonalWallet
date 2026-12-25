@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
@@ -49,6 +51,11 @@ class GuidePicturesTest : ScreenPictures() {
         CompositionLocalProvider(LocalGuideTargets provides targets) {
             Box {
                 page()
+                val view = LocalView.current
+                // Without a real display nothing is laid out again when it has only been scrolled
+                LaunchedEffect(Unit) {
+                    while (true) withFrameNanos { view.requestLayout() }
+                }
                 LaunchedEffect(Unit) {
                     targets.want(target)
                     targets.find(target, inList = true)

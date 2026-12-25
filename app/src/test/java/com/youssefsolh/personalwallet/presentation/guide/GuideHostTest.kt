@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.guide
 
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -22,11 +23,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -34,6 +37,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -64,14 +68,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The tour over pages that are as simple as can be, on the routes of the real ones. What the real pages have to do
  * for it, they do with the same marks.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-mdpi")
 class GuideHostTest {
 
@@ -90,7 +96,7 @@ class GuideHostTest {
     private var hasEntries by mutableStateOf(false)
     private var linesBefore by mutableStateOf(0)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
-    private var isShown by mutableStateOf(true)
+    private var fontScale by mutableStateOf(1f)
 
     private fun viewModel() = GuideViewModel(GuideMemory(MemorySettings()), useCase, savedState)
 
@@ -100,7 +106,7 @@ class GuideHostTest {
         navigation = rememberNavController()
         val targets = remember { GuideTargets() }
         val entry by navigation.currentBackStackEntryAsState()
-        CompositionLocalProvider(LocalGuideTargets provides targets, LocalLayoutDirection provides direction) {
+        CompositionLocalProvider(LocalGuideTargets provides targets, LocalLayoutDirection provides direction, LocalDensity provides Density(1f, fontScale)) {
             Box(Modifier.fillMaxSize()) {
                 NavHost(navigation, startDestination = start) {
                     composable<FirstStartRoute> { Text("First start") }
@@ -157,7 +163,7 @@ class GuideHostTest {
     }
 
     private fun open(start: Any = HomeRoute) {
-        rule.setContent { if (isShown) App(start) }
+        rule.setContent { App(start) }
         rule.waitForIdle()
     }
 
@@ -181,7 +187,12 @@ class GuideHostTest {
     private val target get() = guide.progress.value?.move?.target
     private fun bounds(node: SemanticsNodeInteraction): Rect = node.fetchSemanticsNode().boundsInRoot
 
-    /** Whether a screen reader gets to it. Android leaves out what is covered. */
+    private fun turnOnTheScreenReader() = shadowOf(rule.activity.getSystemService(AccessibilityManager::class.java)).run {
+        setEnabled(true)
+        setTouchExplorationEnabled(true)
+    }
+
+    /** Whether a screen reader gets to it. For what is covered there is no answer. */
     private fun isReachable(node: SemanticsNodeInteraction): Boolean =
         view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.fetchSemanticsNode().id) != null
 
@@ -251,6 +262,7 @@ class GuideHostTest {
 
     @Test
     fun `everything but the target is out of reach`() {
+        turnOnTheScreenReader()
         open()
         begin()
         val inTheDark = rule.onNodeWithText("Add wallet")
@@ -298,9 +310,7 @@ class GuideHostTest {
         open()
         begin()
         rule.runOnUiThread { hasPurse = false }
-        rule.mainClock.advanceTimeBy(PATIENCE)
-        rule.waitForIdle()
-        text(R.string.guide_elsewhere).assertIsDisplayed()
+        rule.waitUntil(2 * PATIENCE) { text(R.string.guide_elsewhere).isDisplayed() }
     }
 
     @Test
@@ -341,6 +351,7 @@ class GuideHostTest {
 
     @Test
     fun `on another page the tour waits and lets the user do as they like`() {
+        turnOnTheScreenReader()
         open()
         begin()
         onScreen { navigation.navigate(SettingsRoute) }
@@ -396,6 +407,7 @@ class GuideHostTest {
 
     @Test
     fun `the first start ends with one question, which is asked once`() {
+        turnOnTheScreenReader()
         open()
         onScreen(guide::onSetUp)
         text(R.string.guide_offer_text).assertIsDisplayed()
@@ -419,7 +431,7 @@ class GuideHostTest {
     @Test
     @Config(qualifiers = "w320dp-h480dp-mdpi")
     fun `with large text on a small phone the words come first, then the place`() {
-        RuntimeEnvironment.setFontScale(2f)
+        fontScale = 2f
         hasPurse = false
         open()
         begin()
