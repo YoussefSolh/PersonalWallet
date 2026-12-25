@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.local.dao
 import androidx.room.ColumnInfo
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.youssefsolh.personalwallet.data.local.entity.TAG_BOUNDARY
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.util.sameInSearch
@@ -43,12 +44,30 @@ internal class TransactionQuery(private val userId: String, private val filter: 
             val names = filter.textCategoryIds
             val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)
             val orFee = if (filter.textNamesFees) " OR $IS_FEE" else ""
-            add("(description GLOB ?$orCategory$orFee)", patternFor(filter.text), *names.toTypedArray())
+            // Lists show a tag as "#holiday"
+            val tag = patternFor(filter.text.removePrefix("#"))
+            add("(description GLOB ? OR tags GLOB ?$orCategory$orFee)", patternFor(filter.text), tag, *names.toTypedArray())
         }
+        if (filter.tagSpellings.isNotEmpty()) return withTag(columns, conditions, arguments, end)
         val where = conditions.joinToString(" AND ")
         val walletId = filter.walletId
             ?: return SimpleSQLiteQuery("SELECT $columns FROM transactions WHERE $where$end", arguments.toTypedArray())
         return ofWallet(walletId, columns, where, arguments, end)
+    }
+
+    /**
+     * Few transactions have a tag, so all of those are looked at, in every wallet and at any time. "tags > ''" is what
+     * leads into the index: it has them at its end, behind the many that have none.
+     */
+    private fun withTag(columns: String, conditions: List<String>, arguments: List<Any>, end: String): SupportSQLiteQuery {
+        val spellings = filter.tagSpellings.map { TAG_BOUNDARY + it + TAG_BOUNDARY }
+        val hasTag = spellings.joinToString(" OR ", prefix = "(", postfix = ")") { "instr(tags, ?) > 0" }
+        val inWallet = if (filter.walletId == null) "" else " AND (fromWalletId = ? OR toWalletId = ?)"
+        return SimpleSQLiteQuery(
+            "SELECT $columns FROM transactions INDEXED BY index_transactions_tags " +
+                "WHERE ${conditions.joinToString(" AND ")} AND tags > '' AND $hasTag$inWallet$end",
+            (arguments + spellings + List(2) { filter.walletId }.filterNotNull()).toTypedArray()
+        )
     }
 
     /**

@@ -11,6 +11,12 @@ object Limits {
     /** Characters in what the user writes about a transaction or a debt. */
     const val DESCRIPTION_LENGTH = 5_000
 
+    /** Characters in a tag. */
+    const val TAG_LENGTH = 30
+
+    /** Tags that one transaction can have. */
+    const val TAGS = 10
+
     /** Characters in the symbol of a currency, which stands next to every amount. */
     const val SYMBOL_LENGTH = 20
 
