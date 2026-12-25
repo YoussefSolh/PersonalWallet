@@ -26,7 +26,7 @@ data class SentenceContext(
     /** How numbers are written where the user lives. */
     val decimalSeparator: Char = '.',
     val groupingSeparator: Char? = ',',
-    /** Whether 5/12 is the 12th of May where the user lives. Null leaves out a day that could be either. */
+    /** Whether 5/12 is the 12th of May where the user lives. Null: as is usual in the language, and none in English. */
     val monthFirst: Boolean? = null
 )
 

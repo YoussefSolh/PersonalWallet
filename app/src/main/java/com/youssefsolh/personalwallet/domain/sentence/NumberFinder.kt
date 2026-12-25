@@ -165,6 +165,7 @@ internal class NumberFinder(
         var isEmpty = true
             private set
         private var isDigits = false
+        private var hasPlainTen = false
         val hasScale: Boolean get() = smallestScale != null && group.signum() == 0
         val total: BigDecimal get() = done + group
 
@@ -183,13 +184,17 @@ internal class NumberFinder(
         }
 
         fun add(word: NumberWord, afterJoin: Boolean, fraction: BigDecimal?): Boolean {
-            val value = word.value + (fraction ?: BigDecimal.ZERO)
+            // Half more than three hundred is 350
+            val step = if (word.value >= THOUSAND) word.value else if (word.value >= HUNDRED) HUNDRED else BigDecimal.ONE
+            val value = word.value + (fraction ?: BigDecimal.ZERO) * step
             val accepted = when {
+                // The Chinese ten stands for one ten by itself
+                word.kind == NumberWord.Kind.TIMES && group.remainder(HUNDRED).signum() == 0 -> !isDigits && plus(word.value).also { hasPlainTen = true }
                 word.kind == NumberWord.Kind.TIMES -> !isDigits && multiply(word.value, upTo = 9)
                 word.kind == NumberWord.Kind.PLUS -> !isDigits && group.isDigit() && plus(word.value)
-                word.value >= THOUSAND -> scale(word.value)
+                word.value >= THOUSAND -> scale(word.value, more = value - word.value)
                 isDigits && word.value.compareTo(HUNDRED) != 0 -> false
-                word.value.compareTo(HUNDRED) == 0 -> if (group.signum() == 0) plus(value) else multiply(value, upTo = 99)
+                word.value.compareTo(HUNDRED) == 0 -> if (group.signum() == 0) plus(value) else fraction == null && multiply(value, upTo = 99)
                 else -> fits(value, afterJoin) && plus(value)
             }
             if (accepted) isEmpty = false
@@ -209,13 +214,13 @@ internal class NumberFinder(
         }
 
         /** 2000 is two thousands by itself, so nothing is multiplied by it. */
-        private fun scale(value: BigDecimal): Boolean {
+        private fun scale(value: BigDecimal, more: BigDecimal): Boolean {
             val isPlainScale = value.stripTrailingZeros().unscaledValue().toInt() == 1
             val last = smallestScale
             if (!isPlainScale && group.signum() != 0) return false
             // "Two thousand", but not "thousand million"
             if (last != null && value >= last) return false
-            done += if (group.signum() == 0) value else group * value
+            done += (if (group.signum() == 0) value else group * value) + more
             group = BigDecimal.ZERO
             smallestScale = value
             isDigits = false
@@ -230,7 +235,7 @@ internal class NumberFinder(
             return when {
                 next == 0 -> isEmpty
                 last == 0 -> true
-                last in 20..90 && last % 10 == 0 && next < 10 -> true
+                (last in 20..90 && last % 10 == 0 || last == 10 && hasPlainTen) && next < 10 -> true
                 words.sixtyGoesOn && (last == 60 || last == 80) && next in 10..19 -> true
                 words.unitsFirst -> afterJoin && last < 10 && next in 20..90 && next % 10 == 0
                 else -> false

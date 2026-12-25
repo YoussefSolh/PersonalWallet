@@ -10,6 +10,7 @@ internal object CurrencyFamilies {
         "dollar" to "USD CAD AUD NZD SGD HKD TWD JMD TTD BBD BZD BSD NAD FJD LRD GYD SRD XCD BMD BND KYD SBD".split(" "),
         "pound" to "GBP EGP SDG SSP SYP LBP GIP FKP SHP".split(" "),
         "euro" to listOf("EUR"),
+        "crown" to "SEK NOK DKK CZK ISK".split(" "),
         "peso" to "MXN ARS COP CLP PHP UYU DOP CUP".split(" "),
         "rupee" to "INR PKR LKR NPR MUR SCR".split(" "),
         "dinar" to "KWD JOD BHD IQD LYD TND DZD RSD".split(" "),

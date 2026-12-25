@@ -24,24 +24,30 @@ internal class NameFinder(private val vocabulary: Vocabulary, private val contex
     private val walletNames = Phrases(context.wallets.flatMap { wallet -> spellings(cut(wallet.name)).map { it to wallet.id } })
     private val categoryNames = Phrases(context.categories.flatMap { category -> spellings(cut(category.name)).map { it to category.id } })
 
-    /** For each kind of wallet the only one there is of it, by the place of the kind in the list. */
-    private val onlyOfKind: Map<Int, String> = vocabulary.kindsOfWallets.indices.mapNotNull { kind ->
-        val names = Phrases.of(vocabulary.kindsOfWallets[kind])
-        val ofKind = context.wallets.filter { wallet -> cut(wallet.name).let { tokens -> tokens.indices.any { names.at(tokens, it) != null } } }
+    /** For each kind the wallet that is called by it and nothing else, by the place of the kind in the list. */
+    private val onlyOfKind: Map<Int, String> = vocabulary.words.walletKinds.indices.mapNotNull { kind ->
+        val names = Phrases.of(vocabulary.words.walletKinds[kind])
+        val ofKind = context.wallets.filter { wallet ->
+            val name = cut(wallet.name).filter { it.kind != TokenKind.SIGN }
+            names.at(name, 0)?.length == name.size
+        }
         ofKind.singleOrNull()?.let { kind to it.id }
     }.toMap()
 
-    fun wallets(tokens: List<Token>, isFree: (Int) -> Boolean): List<FoundName> = findAll(tokens, isFree) { place ->
+    /** [isWord] says whether a word is one that has no other meaning, such as a day or a number. */
+    fun wallets(tokens: List<Token>, isFree: (Int) -> Boolean, isWord: (Int) -> Boolean): List<FoundName> = findAll(tokens, isFree) { place ->
         val name = walletNames.at(tokens, place)
         val isPaidWith = vocabulary.beforeWallet.before(tokens, place) != null || tokens[place].let { it.forms.size > 1 && walletNames.at(listOf(it.keyOnly()), 0) == null }
+        val kind = vocabulary.walletKinds.at(tokens, place)
+        val end = place + (name?.length ?: kind?.length ?: return@findAll null)
+        val isAlone = isPaidWith || end == tokens.size || !isWord(end) || !isFree(end) || vocabulary.afterWallet.at(tokens, end) != null
+        // "Card" can be the name of a wallet, but not in "a birthday card for mum"
+        if (kind?.length == end - place && !isAlone) return@findAll null
         // A wallet and a category can have the same name
         if (name != null && (isPaidWith || categoryNames.at(tokens, place)?.length != name.length)) {
-            return@findAll FoundName(name.value, place, place + name.length)
+            return@findAll FoundName(name.value, place, end)
         }
-        val kind = vocabulary.walletKinds.at(tokens, place) ?: return@findAll null
-        val end = place + kind.length
-        val isAlone = isPaidWith || end == tokens.size || !tokens[end].isWord || !isFree(end) || vocabulary.afterWallet.at(tokens, end) != null
-        onlyOfKind[kind.value]?.takeIf { isAlone }?.let { FoundName(it, place, end) }
+        if (name != null || kind == null) null else onlyOfKind[kind.value]?.let { FoundName(it, place, end) }
     }
 
     fun categories(tokens: List<Token>, isFree: (Int) -> Boolean): List<FoundName> {

@@ -55,9 +55,13 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     fun read(): ReadSentence {
         val tags = takeTags()
         val otherKind = otherKind()
-        val wallets = names.wallets(tokens, isFree)
+        val days = findDays()
+        val wallets = names.wallets(tokens, isFree) { place ->
+            tokens[place].isWord && days.none { place in it.first until it.end } && vocabulary.numbers.at(tokens, place) == null
+        }
         val wallet = walletOf(wallets)
-        val goesBetweenWallets = wallets.filter(::isPaidWith).map { it.id }.distinct().size > 1
+        val isSent = tokens.indices.any { vocabulary.sending.at(tokens, it) != null } && wallets.any { vocabulary.toWallet.before(tokens, it.first) != null }
+        val goesBetweenWallets = isSent || wallets.filter(::isPaidWith).map { it.id }.distinct().size > 1
         if (wallet != null) takeWallet(wallet)
         val day = takeDay()
 
@@ -83,9 +87,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         )
     }
 
-    /** Where thousands are separated by a space, "1 200" is one number. In "line 42 350" they are two. */
+    /** "1 200" is one number, whatever separates thousands in the region. In "line 42 350" and "at 8 120" they are two. */
     private fun joinThousands(tokens: List<Token>): List<Token> {
-        if (context.groupingSeparator?.isWhitespace() != true) return tokens
         val joined = mutableListOf<Token>()
         for (token in tokens) {
             val last = joined.lastOrNull()
@@ -93,7 +96,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             val belongs = last != null && last.isNumber && token.isNumber && token.start == last.end + 1 &&
                 groups.all { group -> group.all { it.isDigit() } } && groups.first().length <= 3 && groups.drop(1).all { it.length == 3 } &&
                 groups.first().first().digitToInt() != 0 && token.text.takeWhile { it.isDigit() }.length == 3 &&
-                vocabulary.numberedThings.before(joined, joined.lastIndex) == null && vocabulary.sometimesNumbered.before(joined, joined.lastIndex) == null
+                wordsBeforeOtherNumbers.none { it.before(joined, joined.lastIndex) != null }
             if (belongs) {
                 val text = last!!.text + " " + token.text
                 joined[joined.lastIndex] = Token(last.start, token.end, text, TokenKind.NUMBER, last.isGlued, listOf(text))
@@ -103,6 +106,9 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         }
         return joined
     }
+
+    private val wordsBeforeOtherNumbers
+        get() = with(vocabulary) { listOf(numberedThings, sometimesNumbered, beforeTime, unclearBeforeTime, beforeDayNumber, months) }
 
     private fun take(first: Int, end: Int) = (first until end).forEach { taken[it] = true }
 
@@ -127,6 +133,13 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
                 val found = words.at(tokens, place) ?: continue
                 if (vocabulary.payable.at(tokens, place + found.length) == null && vocabulary.payable.before(tokens, place) == null) return kind
             }
+            // "Paid Omar back"
+            val isPair = vocabulary.debtPairs.any { (first, second) ->
+                val found = first.at(tokens, place) ?: return@any false
+                val start = place + found.length
+                (1..MOST_BETWEEN).any { length -> second.at(tokens, start + length) != null && (start until start + length).all { tokens[it].isWord } }
+            }
+            if (isPair) return OtherKind.DEBT
         }
         return null
     }
@@ -145,9 +158,11 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         take(wallet.first - before, wallet.end + after)
     }
 
+    private fun findDays(): List<FoundDay> = DayFinder(vocabulary, context).find(tokens, isFree) { currencies.at(tokens, it) != null }
+
     /** One day at most. Two that differ leave it open, and so does one that can be read in two ways. */
     private fun takeDay(): Long? {
-        val found = DayFinder(vocabulary, context).find(tokens, isFree) { currencies.at(tokens, it) != null }
+        val found = findDays()
         found.forEach { take(it.first, it.end) }
         // "Friday the 5th" says the same day twice, and the number is the more exact one
         return found.map { it.day }.distinct().singleOrNull() ?: found.filter { it.isExact }.map { it.day }.distinct().singleOrNull()
@@ -280,6 +295,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private companion object {
         const val PUNCTUATION = ".,;:!?-–—+=،؛؟。，、；：！？।~_/*"
+        /** The words of a name between "paid" and "back". */
+        const val MOST_BETWEEN = 3
         val UNCLEAR_INCOME = setOf("income_gift", "income_investment")
     }
 }
