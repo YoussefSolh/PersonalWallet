@@ -29,7 +29,7 @@ interface DebitCardDao {
     /** Of every owner: those that were deleted before [deletedBefore] and that no transaction names any more. */
     @Query("""
         DELETE FROM debit_cards WHERE isDeleted = 1 AND updatedAt < :deletedBefore
-        AND id NOT IN (SELECT debitCardId FROM transactions WHERE debitCardId IS NOT NULL)
+        AND NOT EXISTS (SELECT 1 FROM transactions WHERE debitCardId = debit_cards.id)
     """)
     suspend fun deleteForGood(deletedBefore: Long): Int
 

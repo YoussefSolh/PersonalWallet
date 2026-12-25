@@ -1,10 +1,13 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -127,6 +130,33 @@ class ObserveAlertsUseCaseTest {
         assertThat(alerts("2026-03-16T12:00").list).isEmpty()
         budgets = listOf(status("101"))
         assertThat(alerts("2026-03-16T12:00").list).hasSize(1)
+    }
+
+    @Test
+    fun `accounts with too little, interest to enter and debit cards that expire`() = runTest {
+        store.wallets["bank"] = store.wallets.getValue("bank").copy(lowBalance = BigDecimal("100"))
+        store.wallets["savings"] = store.wallets.getValue("bank").copy(
+            id = "savings", lowBalance = null, openingBalance = BigDecimal("1000"), balance = BigDecimal("1000"), createdAt = time.at("2026-01-01"),
+            accountType = AccountType.SAVINGS_ACCOUNT, interestRate = BigDecimal("3"), interestEvery = InterestPeriod.MONTH, interestDay = 1
+        )
+        val card = DebitCard(id = "debit", walletId = "bank", name = "Debit", expiry = 202604)
+        val accounts = ObserveAlertsUseCase(
+            setOf(
+                LowBalanceAlerts(ObserveLowBalancesUseCase(store.walletRepository)),
+                InterestAlerts(ObserveInterestUseCase(store.walletRepository, store.transactionRepository)),
+                CardExpiryAlerts(mockk { coEvery { observe() } returns flowOf(listOf(card, card.copy(id = "blocked", isActive = false))) })
+            ),
+            marks
+        )
+        fun day(text: String) = LocalDays.number(time.at(text))
+        assertThat(alerts("2026-03-30T12:00", accounts).list.map { it.key })
+            .containsExactly("low/bank", "interest/savings/${day("2026-03-01")}").inOrder()
+        assertThat(alerts("2026-03-31T12:00", accounts).list.map { it.key }).contains("expiry/debit/${day("2026-03-31")}")
+        // The last day is still a good one
+        assertThat(alerts("2026-04-30T12:00", accounts).list.map { it.key }).contains("expiry/debit/${day("2026-03-31")}")
+        assertThat(alerts("2026-05-02T12:00", accounts).list.map { it.key }).contains("expiry/debit/${day("2026-05-01")}")
+        store.wallets["bank"] = store.wallets.getValue("bank").copy(balance = BigDecimal("100"))
+        assertThat(alerts("2026-03-30T12:00", accounts).list.map { it.key }).doesNotContain("low/bank")
     }
 
     @Test

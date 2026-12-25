@@ -43,6 +43,9 @@
 
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_6_0">
+        <item>Indiquez ce qu\'est chaque portefeuille : espèces, compte bancaire, compte d\'épargne, portefeuille électronique, etc.</item>
+        <item>Les cartes de débit appartiennent à votre compte bancaire. Ce que vous payez avec l\'une d\'elles sort du compte, et la transaction garde le nom de la carte.</item>
+        <item>Les comptes d\'épargne indiquent à peu près les intérêts à attendre et proposent de les saisir le jour venu.</item>
         <item>Choisissez quand et comment un relevé de carte de crédit vous est rappelé : des jours avant, chaque jour jusqu\'au paiement, sans son ou en urgence. Chaque carte peut être différente.</item>
         <item>Une cloche sur l\'accueil montre tout ce qui demande votre attention : relevés de carte, factures, dettes, budgets et sauvegardes.</item>
     </string-array>

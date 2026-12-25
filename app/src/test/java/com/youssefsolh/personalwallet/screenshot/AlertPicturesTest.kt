@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.usecase.Alert
+import com.youssefsolh.personalwallet.domain.util.ExpectedInterest
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.alerts.AlertsActions
 import com.youssefsolh.personalwallet.presentation.alerts.AlertsContent
@@ -50,6 +52,9 @@ class AlertPicturesTest : ScreenPictures() {
                         SampleData.usd.unit, LocalDays.start(today - 1), daysLeft = -1
                     )
                 ),
+                alert("low", 0, Alert.Subject.LowBalance(visa.copy(name = "Everyday account", balance = BigDecimal("80.00"), lowBalance = BigDecimal("200")))),
+                alert("interest", 2, Alert.Subject.Interest(visa.copy(name = "Savings account"), ExpectedInterest(today - 2, BigDecimal("24.66")))),
+                alert("expiry", 2, Alert.Subject.CardExpiry(DebitCard("debit", "bank", "Visa Debit", expiry = 202604), isOver = false)),
                 alert("backup", 4, Alert.Subject.Backup(BackupWarning.None))
             ),
             cardsWithoutDays = listOf(gold),
@@ -68,15 +73,15 @@ class AlertPicturesTest : ScreenPictures() {
     private fun Alerts(state: AlertsUiState = Samples.alerts) = AlertsContent(state, AlertsActions(), onNavigateBack = {})
 
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1500dp")
     fun alerts() = capture("alerts") { Alerts() }
 
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1500dp")
     fun alertsInArabic() = captureArabic("alerts") { Alerts() }
 
     @Test
-    @Config(qualifiers = "+h2400dp")
+    @Config(qualifiers = "+h3200dp")
     fun alertsInLargeText() = captureLargeText("alerts") { Alerts() }
 
     @Test

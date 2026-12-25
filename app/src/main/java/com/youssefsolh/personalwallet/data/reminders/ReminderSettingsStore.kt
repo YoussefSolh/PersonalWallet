@@ -30,7 +30,6 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
             // The switch of the earlier versions goes along with it
             stored[CARDS] = changed.card.isOn
             stored[CARD_PLAN] = changed.card.toText()
-            stored[ACCOUNTS] = changed.accounts
             stored[DAYS_BEFORE] = changed.daysBefore
             stored[ADDED] = changed.added
             stored[EVENING] = changed.evening
@@ -45,7 +44,6 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
             bills = stored[BILLS] ?: default.bills,
             debts = stored[DEBTS] ?: default.debts,
             card = CardReminderPlan.from(stored[CARD_PLAN]) ?: earlierPlan(stored) ?: default.card,
-            accounts = stored[ACCOUNTS] ?: default.accounts,
             daysBefore = stored[DAYS_BEFORE]?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: default.daysBefore,
             added = stored[ADDED] ?: default.added,
             evening = stored[EVENING] ?: default.evening,
@@ -79,7 +77,6 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         val DEBTS = booleanPreferencesKey("reminders_debts")
         val CARDS = booleanPreferencesKey("reminders_cards")
         val CARD_PLAN = stringPreferencesKey("reminders_card_plan")
-        val ACCOUNTS = booleanPreferencesKey("reminders_accounts")
         val DAYS_BEFORE = intPreferencesKey("reminders_days_before")
         val ADDED = booleanPreferencesKey("reminders_added")
         val EVENING = booleanPreferencesKey("reminders_evening")

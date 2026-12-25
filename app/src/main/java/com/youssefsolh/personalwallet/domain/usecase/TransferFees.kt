@@ -40,7 +40,9 @@ internal class TransferFees(
             createdAt = transfer.createdAt - 1,
             // An import that is undone takes back all its transfers, and then their fees as well
             importId = transfer.importId,
-            isChecked = isChecked
+            isChecked = isChecked,
+            // Money taken out with a card: the bank takes the fee there as well
+            debitCardId = transfer.debitCardId
         )
         val toSave = balanceUpdater.prepare(fee).requireStorable()
         transactionRepository.insertTransaction(toSave)

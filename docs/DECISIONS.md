@@ -108,6 +108,39 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Kinds of accounts
+
+- **The kind of a wallet decides which questions its form asks, and nothing about its money.** Every wallet, whatever its
+  kind, is what it began with and its transactions. A wallet from before has no kind and looks as it did, until the user says
+  what it is. A credit card and a savings goal are something else and stay what they were.
+- **A debit card has no money of its own.** It is no wallet: it belongs to an account, and a transaction of that account can
+  name it. So nothing can be counted twice, and there is no second balance to keep right. A prepaid card has money
+  of its own, so it is a wallet.
+- **The account of a card is fixed after saving**, because its transactions are in that account. A card that pays from two
+  accounts, in dollars and in pounds, is added to each.
+- **A transaction that moves to another account loses its card.** One without a card is right, and one with a card that
+  can't have paid it is not.
+- **Deleting a card changes no transaction**, and they still name it. So there is no question before it, only a way back. A
+  card that is only blocked can be switched off instead.
+- **Taking out cash is a transfer** that names the card, and so does its fee. What was spent with a card this month is
+  its expenses, as in the reports.
+- **A wallet that is a debit card in truth is not converted.** Moving its transactions into the account would change balances
+  that somebody has compared with the bank. Later entries go to the account, and the old wallet stays as history.
+- **The number of a card is never asked for**, not even its last digits.
+- **"Everyday money"** is what "Left until pay day" counts and what is offered first. A savings account begins without it, a
+  bank account with it. The total and the next twelve months count all of it.
+
+## Interest
+
+- **It is an estimate, and says so.** For each day the balance at its end, or zero when it is below, times the rate, divided by
+  365, also in a leap year. It is rounded once, and nothing is earned on interest within one stretch of time. Banks differ in all of this.
+- **The day interest is paid belongs to the next stretch.** Otherwise the interest itself would change what it is worked out from.
+- **Nothing before the day the account was added counts**, because the app does not know it. So the first time is often too little.
+- **Without a rate there is nothing**: no estimate and nothing to enter. How often and on which day is only asked once there is one.
+- **The app never books interest by itself.** It offers the form, filled in, and the bank knows the right amount.
+- **It counts as entered when there is income in the category "Interest"** in this account, from a week before its day until a week
+  before the next one. Only the last time is offered: somebody who was away for months corrects the balance.
+
 ## Credit cards and instalments
 
 - **A credit card is a wallet of its own kind.** What is bought with it is an expense of that day, what is
@@ -120,8 +153,9 @@ fine, but it should be made on purpose.
   a shorter month. A due day after the statement day is in the same month, any other in the next.
 - **Whatever comes in counts against the oldest open bill**: a payment, a refund, a correction. What is paid
   too much is a credit for the next purchases.
-- **What a card starts with** is on the first bill made after the day it was added. Nobody knows on which
-  bills it really is, and it must not look overdue on the first day.
+- **What a card starts with** may be on the bill that was made already, which is due in a few days. Only the user knows, so the
+  form asks: all of it, a part, or nothing. What is not on that bill, and all of it on a card from before this question, is on the
+  first bill made after the day the card was added. A bill made on that very day counts as made already.
 - **The total counts cards**, with what is owed taken off. "Left until pay day" does not count them among the
   money; bills that are due before pay day are planned payments, with what recurring transactions will still
   put on them, less the payments that are planned already. What is due later is named below them.
@@ -166,6 +200,8 @@ fine, but it should be made on purpose.
 - **The list behind the bell is worked out from the data.** Only what was seen, cleared, put off or answered is kept, as ids
   and days. So nothing in it can be out of date, and what is dealt with is gone by itself. Something that was cleared
   comes back for a new reason: the next day of the plan, or a budget that is now over its limit.
+- **A low balance, interest to enter and a debit card that expires are only in the list.** They can wait until the app is
+  opened, and notifications that can wait make people silence those that can't.
 - **An empty list does not say that nothing is due** when a card has no due day. It names the card.
 - **Home still has one notice at a time.** The bill of a card is one from seven days before it is due.
 

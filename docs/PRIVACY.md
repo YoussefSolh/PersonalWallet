@@ -9,9 +9,10 @@ explains what the app does with your data.
 
 ## What the app stores
 
-- **Your financial records**: wallets, savings goals, credit cards with their limit and the days of
-  their bills, balances, transactions, debts, categories, tags, budgets, recurring transactions,
-  currencies and exchange rates you enter. The app never asks for the number of a card. A debt holds the name
+- **Your financial records**: wallets and what kind of account each is, savings goals, credit cards with their
+  limit and the days of their bills, debit cards with the name you give them and the month they expire, interest rates,
+  balances, transactions, debts, categories, tags, budgets, recurring transactions,
+  currencies and exchange rates you enter. The app never asks for the number of a card, not even for a part of it. A debt holds the name
   you type for the other person; the app does not read your contacts. They are stored on your
   device, in an encrypted database. Its key is protected by the Android Keystore.
 - **Photos** you add to transactions and debts. You take them with your phone's own camera app
@@ -199,7 +200,7 @@ Google Drive or in a file.
 ## Deleting your data
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
-  wallets, credit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
+  wallets, credit cards, debit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
   transactions, custom categories, currencies, data replaced by a restore, data of other accounts, exported files and
   pictures of summaries, databases that could not be opened, the key for locked backups, and the
   settings except for theme, language and app lock.

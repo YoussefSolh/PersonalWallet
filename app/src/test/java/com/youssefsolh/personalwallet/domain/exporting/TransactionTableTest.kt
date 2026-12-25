@@ -163,7 +163,8 @@ class TransactionTableTest {
         assertThat(row(transfer, short) { it == "trip" }.keys)
             .containsExactly(ExportColumn.DATE, ExportColumn.TYPE, ExportColumn.WALLET, ExportColumn.AMOUNT, ExportColumn.CURRENCY, ExportColumn.CATEGORY)
         val detailed = table(TransactionTable.EVERYTHING + ExportColumn.ID)
-        assertThat(detailed.columns).isEqualTo(TransactionTable.EVERYTHING + ExportColumn.ID)
+        // Somebody without a debit card needs no column for it
+        assertThat(detailed.columns).isEqualTo(TransactionTable.EVERYTHING - ExportColumn.DEBIT_CARD + ExportColumn.ID)
         assertThat(row(transfer, detailed)[ExportColumn.ID]).isEqualTo("t")
         // Nothing is said about photos where none come along
         assertThat(table().columns).doesNotContain(ExportColumn.PHOTOS)

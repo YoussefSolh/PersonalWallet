@@ -2,11 +2,14 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AlertMarks
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
+import com.youssefsolh.personalwallet.domain.util.ExpectedInterest
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -34,6 +37,9 @@ data class Alert(
         data class Bill(val entry: UpcomingEntry) : Subject
         data class Debt(val debt: PersonDebtWithPayments, val unit: MoneyUnit, val date: Long, val daysLeft: Int) : Subject
         data class Budget(val status: BudgetStatus, val unit: MoneyUnit) : Subject
+        data class LowBalance(val account: Wallet) : Subject
+        data class Interest(val account: Wallet, val toEnter: ExpectedInterest) : Subject
+        data class CardExpiry(val card: DebitCard, val isOver: Boolean) : Subject
         data class Backup(val warning: BackupWarning) : Subject
     }
 }
@@ -102,7 +108,10 @@ class ObserveAlertsUseCase @Inject constructor(
             is Alert.Subject.CardBill -> 0
             is Alert.Subject.Bill -> 1
             is Alert.Subject.Debt -> 2
-            is Alert.Subject.Backup -> 3
-            is Alert.Subject.Budget -> 4
+            is Alert.Subject.LowBalance -> 3
+            is Alert.Subject.Backup -> 4
+            is Alert.Subject.Budget -> 5
+            is Alert.Subject.Interest -> 6
+            is Alert.Subject.CardExpiry -> 7
         }
 }

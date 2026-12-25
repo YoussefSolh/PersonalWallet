@@ -10,8 +10,6 @@ data class ReminderSettings(
     val debts: Boolean = true,
     /** Bills of credit cards, as long as a card has no plan of its own. */
     val card: CardReminderPlan = CardReminderPlan(),
-    /** Accounts that need a look: a low balance, interest to add, a debit card that expires. */
-    val accounts: Boolean = true,
     /** Another reminder of a bill or a debt so many days before. 0 for none. */
     val daysBefore: Int = 0,
     /** Tells quietly what was added by itself while the app was closed. */

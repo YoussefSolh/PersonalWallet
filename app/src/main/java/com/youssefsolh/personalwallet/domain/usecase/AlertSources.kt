@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.lastDay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -78,5 +79,38 @@ class BudgetAlerts @Inject constructor(
                 subject = Alert.Subject.Budget(status, tight.unit)
             )
         }
+    }
+}
+
+/** Accounts with less in them than the user wants to have there. */
+class LowBalanceAlerts @Inject constructor(private val observeLowBalances: ObserveLowBalancesUseCase) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = flow { emitAll(observeLowBalances()) }.map { accounts ->
+        accounts.map { Alert("low/${it.id}", LocalDays.number(now()), Alert.Subject.LowBalance(it)) }
+    }
+}
+
+/** Interest that a savings account should have got, until it is entered. */
+class InterestAlerts @Inject constructor(private val observeInterest: ObserveInterestUseCase) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = flow { emitAll(observeInterest.all(now)) }.map { all ->
+        all.mapNotNull { (account, outlook) ->
+            outlook.toEnter?.let { Alert("interest/${account.id}/${it.day}", it.day, Alert.Subject.Interest(account, it)) }
+        }
+    }
+}
+
+/** Debit cards in their last days, and once more when they can't be used any more. */
+class CardExpiryAlerts @Inject constructor(private val debitCards: DebitCardsUseCase) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = flow { emitAll(debitCards.observe()) }.map { cards ->
+        val today = LocalDays.number(now())
+        cards.filter { it.isActive }.mapNotNull { card ->
+            val lastDay = card.lastDay ?: return@mapNotNull null
+            val day = listOf(lastDay - DAYS_AHEAD, lastDay + 1).lastOrNull { it <= today } ?: return@mapNotNull null
+            Alert("expiry/${card.id}/$day", day, Alert.Subject.CardExpiry(card, isOver = lastDay < today))
+        }
+    }
+
+    private companion object {
+        /** Enough for the bank to send a new one. */
+        const val DAYS_AHEAD = 30
     }
 }

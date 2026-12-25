@@ -3,7 +3,9 @@ package com.youssefsolh.personalwallet.screenshot
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.presentation.accounts.AccountForm
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyList
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyContent
@@ -58,6 +60,7 @@ class CurrencyPicturesTest : ScreenPictures() {
                 balance = "1250.5",
                 currencyCode = "KWD",
                 currencies = inApp,
+                account = AccountForm(AccountType.CASH),
                 newCurrency = NewCurrency(dinar, RateInput("0.3071", fetchedAt = SampleData.NOW))
             ),
             onNavigateBack = {},

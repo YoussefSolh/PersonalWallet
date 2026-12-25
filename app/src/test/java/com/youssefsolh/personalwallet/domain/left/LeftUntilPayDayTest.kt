@@ -70,6 +70,19 @@ class LeftUntilPayDayTest {
         }
     }
 
+    @Test
+    fun `money that is not for every day does not count either, but what goes into it is planned`() = runTest {
+        home.wallet("bank", "1000")
+        home.wallet("savings", "5000")
+        home.change("savings") { it.copy(isEveryday = false) }
+        home.transfer("saving", "200", "2026-03-20", from = "bank", to = "savings")
+        with(home.left("2026-03-15")) {
+            assertAmount(money, "1000")
+            assertAmount(plannedSum, "200")
+            assertThat(notCounted.map { it.id }).containsExactly("savings")
+        }
+    }
+
     // What is planned
 
     @Test

@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
@@ -50,6 +51,8 @@ class RoomWallet(photos: AttachmentRepository = photosOf()) : AutoCloseable {
     val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
     val categories = CategoryRepositoryImpl(database.categoryDao(), owner)
     val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), owner)
+
+    val debitCards = DebitCardRepositoryImpl(database.debitCardDao(), owner)
 
     val balances = WalletBalanceUpdater(wallets, currencies)
     val add = AddTransactionUseCase(transactions, balances, runner)

@@ -7,7 +7,10 @@ import com.youssefsolh.personalwallet.domain.usecase.AlertSource
 import com.youssefsolh.personalwallet.domain.usecase.BillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.BudgetAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
+import com.youssefsolh.personalwallet.domain.usecase.CardExpiryAlerts
 import com.youssefsolh.personalwallet.domain.usecase.DebtAlerts
+import com.youssefsolh.personalwallet.domain.usecase.InterestAlerts
+import com.youssefsolh.personalwallet.domain.usecase.LowBalanceAlerts
 import com.youssefsolh.personalwallet.presentation.alerts.CardBillNotice
 import com.youssefsolh.personalwallet.presentation.home.HomeNoticeSource
 import dagger.Binds
@@ -39,6 +42,18 @@ abstract class AlertsModule {
     @Binds
     @IntoSet
     abstract fun budgets(impl: BudgetAlerts): AlertSource
+
+    @Binds
+    @IntoSet
+    abstract fun lowBalances(impl: LowBalanceAlerts): AlertSource
+
+    @Binds
+    @IntoSet
+    abstract fun interest(impl: InterestAlerts): AlertSource
+
+    @Binds
+    @IntoSet
+    abstract fun cardExpiry(impl: CardExpiryAlerts): AlertSource
 
     @Binds
     @IntoSet

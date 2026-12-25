@@ -9,7 +9,10 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.usecase.Alert
+import com.youssefsolh.personalwallet.domain.util.CardExpiry
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
+import com.youssefsolh.personalwallet.presentation.accounts.enterInterest
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
@@ -63,6 +66,9 @@ val Alert.title: UiText
         is Alert.Subject.Budget -> uiText(
             if (subject.status.isOver) R.string.alerts_budget_over else R.string.alerts_budget_close, budgetName(subject.status)
         )
+        is Alert.Subject.LowBalance -> UiText.Plain(subject.account.name)
+        is Alert.Subject.Interest -> UiText.Plain(subject.account.name)
+        is Alert.Subject.CardExpiry -> UiText.Plain(subject.card.name)
         is Alert.Subject.Backup -> when (val warning = subject.warning) {
             BackupWarning.None, BackupWarning.DamagedFile -> uiText(R.string.notice_backup_none_title)
             is BackupWarning.Old -> uiText(R.string.notice_backup_old_title, formatDate(warning.madeAt))
@@ -84,6 +90,22 @@ fun Alert.lines(today: Long): List<UiText> = when (val subject = subject) {
             uiText(R.string.budget_spent_of, UiText.Money(spent, subject.unit), UiText.Money(limit, subject.unit))
         )
     }
+    is Alert.Subject.LowBalance -> with(subject.account) {
+        listOf(
+            uiText(R.string.wallet_balance_value, UiText.Money(balance, unit)),
+            uiText(R.string.low_balance_note, UiText.Money(lowBalance ?: balance, unit))
+        )
+    }
+    is Alert.Subject.Interest -> listOf(
+        uiText(R.string.interest_due, formatDate(LocalDays.start(subject.toEnter.day))),
+        uiText(R.string.interest_about, UiText.Money(subject.toEnter.amount, subject.account.unit))
+    )
+    is Alert.Subject.CardExpiry -> listOf(
+        uiText(
+            if (subject.isOver) R.string.debit_card_expired else R.string.debit_card_expires,
+            CardExpiry.toText(subject.card.expiry ?: 0)
+        )
+    )
     is Alert.Subject.Backup -> listOf(
         uiText(
             when (subject.warning) {
@@ -102,6 +124,9 @@ val Alert.destination: Any
         is Alert.Subject.Bill -> BillRoute(subject.entry.rule.id)
         is Alert.Subject.Debt -> PersonDebtRoute(subject.debt.debt.id)
         is Alert.Subject.Budget -> transactionsOf(subject.status)
+        is Alert.Subject.LowBalance -> WalletDetailRoute(subject.account.id)
+        is Alert.Subject.Interest -> enterInterest(subject.account.id, subject.toEnter)
+        is Alert.Subject.CardExpiry -> DebitCardRoute(subject.card.id)
         is Alert.Subject.Backup -> BackupRoute
     }
 
@@ -112,5 +137,8 @@ val Alert.icon: Int
         is Alert.Subject.Bill -> R.drawable.symbol_event_repeat
         is Alert.Subject.Debt -> R.drawable.symbol_handshake
         is Alert.Subject.Budget -> R.drawable.symbol_pie_chart
+        is Alert.Subject.LowBalance -> R.drawable.symbol_account_balance
+        is Alert.Subject.Interest -> R.drawable.symbol_trending_up
+        is Alert.Subject.CardExpiry -> R.drawable.symbol_payment_card
         is Alert.Subject.Backup -> R.drawable.symbol_backup
     }

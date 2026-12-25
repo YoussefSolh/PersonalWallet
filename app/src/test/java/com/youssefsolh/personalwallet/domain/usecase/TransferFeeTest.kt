@@ -262,7 +262,7 @@ class TransferFeeTest {
     @Test
     fun `a wallet that is deleted takes its fees along, and leaves the transfer to the other one`() = runBlocking {
         move()
-        DeleteWalletUseCase(room.wallets, room.transactions, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
         assertThat(all().map { it.id }).containsExactly("moved")
         room.assertBalances("cash" to "200.00")
         // It can still be changed
