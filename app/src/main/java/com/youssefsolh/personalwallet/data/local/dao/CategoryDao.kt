@@ -36,6 +36,7 @@ interface CategoryDao {
     @Query("""
         DELETE FROM categories WHERE isDeleted = 1 AND isDefault = 0 AND updatedAt < :deletedBefore
         AND id NOT IN (SELECT categoryId FROM transactions)
+        AND NOT EXISTS (SELECT 1 FROM transactions WHERE parts IS NOT NULL AND instr(parts, '"' || categories.id || '"') > 0)
         AND id NOT IN (SELECT categoryId FROM recurring_transactions)
         AND id NOT IN (SELECT categoryId FROM budgets)
         AND id NOT IN (SELECT parentId FROM categories WHERE parentId IS NOT NULL)

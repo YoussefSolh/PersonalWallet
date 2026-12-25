@@ -24,15 +24,16 @@ class GetReportUseCase @Inject constructor(
     private val reportAmounts: ReportAmounts,
     private val categoryRepository: CategoryRepository
 ) {
-    /** [startDate] and [endDate] are the first and last millisecond of the period. */
+    /** [startDate] and [endDate] are the first and last millisecond of the period, [walletIds] is null for all wallets. */
     suspend operator fun invoke(
         startDate: Long,
         endDate: Long,
         zone: TimeZone = TimeZone.getDefault(),
-        firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+        firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek,
+        walletIds: Set<String>? = null
     ): Result<Report> {
         return try {
-            val period = reportAmounts.load(startDate, endDate)
+            val period = reportAmounts.load(startDate, endDate, walletIds = walletIds)
             val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
             val income = period.rows.filter { it.transaction.type == TransactionType.INCOME }
             val expenses = period.rows.filter { it.transaction.type == TransactionType.EXPENSE }
@@ -56,12 +57,13 @@ class GetReportUseCase @Inject constructor(
                     unit = period.unit,
                     totalIncome = period.sum(income),
                     totalExpense = totalExpense,
-                    categories = spendingByCategory(period, expenses, totalExpense, categories),
+                    categories = byCategory(period, expenses, categories),
+                    incomeCategories = byCategory(period, income, categories),
                     buckets = buckets,
                     granularity = granularity,
                     hasConvertedAmounts = period.hasConvertedAmounts,
                     withoutRate = period.withoutRate,
-                    transactionCount = period.rows.size
+                    transactionCount = period.count(period.rows)
                 )
             )
         } catch (e: CancellationException) {
@@ -72,14 +74,14 @@ class GetReportUseCase @Inject constructor(
     }
 
     /** Every main category with its subcategories added up, and those one by one to open it up. */
-    private fun spendingByCategory(
+    private fun byCategory(
         period: ReportAmounts.Period,
-        expenses: List<ReportAmounts.Row>,
-        totalExpense: BigDecimal,
+        allRows: List<ReportAmounts.Row>,
         categories: List<Category>
     ): List<CategorySpending> {
         val tree = CategoryTree(categories)
         val byId = categories.associateBy { it.id }
+        val total = period.sum(allRows)
 
         fun spending(categoryId: String, rows: List<ReportAmounts.Row>, parts: List<CategorySpending>): CategorySpending {
             val amount = period.sum(rows)
@@ -87,9 +89,9 @@ class GetReportUseCase @Inject constructor(
                 categoryId = categoryId,
                 category = byId[categoryId],
                 totalAmount = amount,
-                transactionCount = rows.size,
-                share = if (totalExpense.signum() > 0) {
-                    amount.divide(totalExpense, 4, RoundingMode.HALF_UP).toDouble()
+                transactionCount = period.count(rows),
+                share = if (total.signum() > 0) {
+                    amount.divide(total, 4, RoundingMode.HALF_UP).toDouble()
                 } else {
                     0.0
                 },
@@ -99,8 +101,8 @@ class GetReportUseCase @Inject constructor(
 
         // The id settles ties, so equal amounts keep one order from load to load
         val largestFirst = compareByDescending<CategorySpending> { it.totalAmount }.thenBy { it.categoryId }
-        return expenses.groupBy { tree.mainIdOf(it.transaction.categoryId) }.map { (mainId, rows) ->
-            val rowsOfParts = rows.groupBy { it.transaction.categoryId }
+        return allRows.groupBy { tree.mainIdOf(it.categoryId) }.map { (mainId, rows) ->
+            val rowsOfParts = rows.groupBy { it.categoryId }
             val parts = if (rowsOfParts.keys == setOf(mainId)) {
                 emptyList()
             } else {

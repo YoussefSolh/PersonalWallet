@@ -18,9 +18,9 @@ class WasAnythingEnteredUseCase @Inject constructor(
     suspend operator fun invoke(now: Long): Result<Boolean> = resultOf {
         val today = LocalDays.number(now)
         val entries = transactionRepository.getEnteredBetween(LocalDays.start(today), LocalDays.end(today))
-        // An entry from a rule has the date of the rule to the millisecond
+        // An entry from a rule has the date of the rule to the millisecond. A purchase in instalments was typed in, though
         val dates = recurringRepository.getAll().first().filterNot { it.asksFirst }.flatMap { rule ->
-            (maxOf(0, rule.nextIndex - MAX_DATES) until rule.nextIndex).map(rule::dateOf)
+            (maxOf(if (rule.instalmentTotal == null) 0 else 1, rule.nextIndex - MAX_DATES) until rule.nextIndex).map(rule::dateOf)
         }.toSet()
         entries.any { it.timestamp !in dates }
     }

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A report on paper: a PDF file with the numbers of a month, a year or free dates. The name of the page, also in the menu of the reports -->
+    <string name="pdf_title">Report as PDF</string>
+    <!-- On the page “Export everything”, leads to the report -->
+    <string name="pdf_instead">For reading or printing: a report as PDF</string>
+    <string name="pdf_intro">A tidy report to read, print or send: for yourself, a partner or the tax office.</string>
+    <string name="pdf_transactions_title">With all transactions</string>
+    <string name="pdf_transactions_message">Each one with its date, category, wallet and amount. Without them the report has only the totals.</string>
+    <!-- What stands at the top of the first page -->
+    <string name="pdf_heading_label">Title (optional)</string>
+    <string name="pdf_heading_hint">For example: Household 2026</string>
+    <!-- When not all wallets are chosen -->
+    <string name="pdf_wallets_chosen_note">The report is then only about the ones you chose.</string>
+    <string name="pdf_readable">Anyone who gets this file can read it. It has no password.</string>
+    <string name="pdf_failed">Couldn\'t create the report.</string>
+    <!-- How long the finished file is -->
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <!-- From here on: on the paper, which somebody else may read. At the top, when the user has written no title -->
+    <string name="pdf_report">Report</string>
+    <!-- %1$s: names of wallets -->
+    <string name="pdf_only_wallets">Only these wallets: %1$s</string>
+    <!-- %1$s: a date, %2$s: the name of the app -->
+    <string name="pdf_made">Made on %1$s with the app %2$s, from entries that the user keeps personally. It is not a bank statement.</string>
+    <!-- Under income and expenses. %1$s: the amount of the period before -->
+    <string name="pdf_before">Before: %1$s</string>
+    <string name="pdf_nothing">No income or expenses in this period.</string>
+    <string name="pdf_total">Total</string>
+    <!-- Above a column with percentages: how much of all spending -->
+    <string name="pdf_share">Share</string>
+    <!-- What each wallet held before and after, and what changed -->
+    <string name="pdf_wallets">Wallets and savings goals</string>
+    <string name="pdf_wallets_note">Transfers between wallets are part of money in and money out.</string>
+    <string name="pdf_wallet_start">At the start</string>
+    <string name="pdf_wallet_in">Money in</string>
+    <string name="pdf_wallet_out">Money out</string>
+    <string name="pdf_wallet_end">At the end</string>
+    <!-- A table like that of the wallets. For a card the numbers are what is owed -->
+    <string name="pdf_cards">Credit cards</string>
+    <string name="pdf_cards_note">What is owed. Purchases are money out. Paying the bill is a transfer, and no expense.</string>
+    <string name="pdf_card_start">Owed at the start</string>
+    <string name="pdf_card_end">Owed at the end</string>
+    <string name="pdf_transactions_note">Transfers, debts and balance adjustments are listed as well, although they are neither income nor spending.</string>
+    <!-- At the foot of each page -->
+    <string name="pdf_page">Page %1$s of %2$s</string>
+    <!-- In the help. %1$s: the page “Reports”, %2$s: “Report as PDF”, %3$s: “With all transactions” -->
+    <string name="help_pdf_question">How do I give someone a report on paper?</string>
+    <string name="help_pdf_answer">Open %1$s, go to the month or year you want and choose “%2$s” in the menu at the top. The report has your income and expenses, the categories and the balances of your wallets. With “%3$s” it lists each one, which is what a tax office usually wants. You can save the file, print it or send it. Whoever has it can read it.</string>
+    <!-- On the reports page and on the paper. %1$s: how much of all income -->
+    <string name="reports_income_categories_title">Income by category</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s of income · %2$d transaction</item>
+        <item quantity="other">%1$s of income · %2$d transactions</item>
+    </plurals>
+    <!-- Only while the user hides the amounts in the app -->
+    <string name="pdf_shows_amounts">The report shows all amounts, although they are hidden in the app.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">Второй курс</string>
+    <string name="second_rate_label">Второй курс за %2$d %1$s</string>
+    <string name="second_rate_hint">Можно оставить пустым. Это для валюты, у которой есть официальный курс и другой, по которому вы меняете на самом деле. Обновление из интернета его не меняет.</string>
+    <string name="second_rate_use">Пересчитывать по второму курсу</string>
+    <string name="second_rate_on">Итоги, отчёты и переводы считаются по второму курсу.</string>
+    <string name="second_rate_off">Итоги, отчёты и переводы считаются по первому курсу.</string>
+    <string name="second_rate_line">Второй курс: %1$s</string>
+    <string name="second_rate_choice_first">По первому курсу: %1$s</string>
+    <string name="second_rate_choice_second">По второму курсу: %1$s</string>
+    <string name="export_column_uses_second_rate">Пересчёт по второму курсу</string>
+    <string name="help_second_rate_question">У моей валюты есть официальный курс, но меняю я по другому. Что делать?</string>
+    <string name="help_second_rate_answer">Откройте валюту в разделе «%2$s» (%1$s) и введите второй курс. Переключатель «%3$s» решает, по какому из двух считаются итоги и отчёты. При переводе между валютами любой из них можно выбрать одним касанием. Второй курс меняете только вы.</string>
+    <string name="second_rate_missing">Курс %2$s из интернета не сочетается со вторым курсом %1$s, по которому считаются остальные ваши валюты. Итоги с %2$s будут неверными. Введите ниже второй курс и пересчитывайте по нему.</string>
+    <string name="second_rate_missing_list">Курс из интернета не сочетается со вторым курсом %1$s, по которому считаются остальные ваши валюты. Итоги с %2$s неверны. Нажмите здесь и введите второй курс.</string>
+    <string name="second_rate_missing_later">Курс %2$s из интернета не сочетается со вторым курсом %1$s, по которому считаются остальные ваши валюты. Итоги с %2$s будут неверными. После сохранения откройте %2$s в настройках, в разделе «%3$s», и введите второй курс.</string>
+    <string name="second_rate_missing_use">Взять как второй курс: %1$s</string>
+    <string name="second_rate_missing_unknown">Приложение не может рассчитать этот курс. Для этого нужны курсы всех этих валют из интернета за один и тот же день.</string>
+</resources>

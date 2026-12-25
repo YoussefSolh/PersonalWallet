@@ -27,6 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.presentation.rates.SecondRateSection
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -57,6 +58,8 @@ class AddCurrencyActions(
     val onRateChanged: (String) -> Unit = {},
     val onFetchRate: () -> Unit = {},
     val onUpdatedOnlineChanged: (Boolean) -> Unit = {},
+    val onSecondRateChanged: (String) -> Unit = {},
+    val onSecondRateUsed: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -106,6 +109,8 @@ fun AddCurrencyScreen(
             onRateChanged = viewModel::onRateChanged,
             onFetchRate = viewModel::fetchRate,
             onUpdatedOnlineChanged = viewModel::onUpdatedOnlineChanged,
+            onSecondRateChanged = viewModel::onSecondRateChanged,
+            onSecondRateUsed = viewModel::onSecondRateUsed,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
@@ -155,9 +160,7 @@ fun AddCurrencyContent(state: AddCurrencyUiState, actions: AddCurrencyActions, o
                     defaultCode = defaultCode,
                     onRateChanged = actions.onRateChanged,
                     onFetch = actions.onFetchRate,
-                    isOptional = !state.needsRate,
-                    // Of a new currency it is the last thing to fill in
-                    onDone = onSave.takeUnless { state.isEditMode }
+                    isOptional = !state.needsRate
                 )
                 if (state.isEditMode) {
                     SwitchRow(
@@ -169,6 +172,17 @@ fun AddCurrencyContent(state: AddCurrencyUiState, actions: AddCurrencyActions, o
                         onCheckedChange = actions.onUpdatedOnlineChanged
                     )
                 }
+                SecondRateSection(
+                    rate = state.secondRate,
+                    isUsed = state.usesSecondRate,
+                    code = state.code,
+                    defaultCode = defaultCode,
+                    onRateChanged = actions.onSecondRateChanged,
+                    onUsedChanged = actions.onSecondRateUsed,
+                    missing = state.missingSecondRate,
+                    // The last thing to fill in
+                    onDone = actions.onSave
+                )
             }
         }
     }

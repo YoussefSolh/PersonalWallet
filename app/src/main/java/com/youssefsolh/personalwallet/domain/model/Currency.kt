@@ -29,6 +29,13 @@ data class Currency(
     val lastRateUpdate: Long? = null,
     /** How many decimals amounts are written with: 2 for most, 0 for the yen, 3 for the Kuwaiti dinar. */
     val decimals: Int = 2,
+    /**
+     * Another rate for the same currency, counted like [exchangeRateToDefault]: some countries have an official rate and
+     * one that people really get. Null when the user has none.
+     */
+    val secondRate: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** Whether amounts are converted with [secondRate]. */
+    val usesSecondRate: Boolean = false,
     /** Set while another currency in the app has the same [symbol]. */
     @Transient
     val clearSymbol: String? = null
@@ -38,8 +45,12 @@ data class Currency(
     /** How amounts in this currency are written. */
     val unit: MoneyUnit get() = MoneyUnit(shownSymbol, decimals)
 
-    /** The default currency is what the others are counted from. */
-    private val rate: BigDecimal get() = if (isDefault) BigDecimal.ONE else exchangeRateToDefault
+    /** [exchangeRateToDefault], except that the default currency is what the others are counted from. */
+    val firstRate: BigDecimal get() = if (isDefault) BigDecimal.ONE else exchangeRateToDefault
+
+    /** The one of the two rates that amounts are converted with. */
+    val rateInUse: BigDecimal
+        get() = if (!isDefault && usesSecondRate && secondRate != null && secondRate.signum() > 0) secondRate else firstRate
 
     /**
      * When the rate was fetched from the internet. Null for one that the user has typed, and for
@@ -47,8 +58,11 @@ data class Currency(
      */
     val onlineSince: Long? get() = lastRateUpdate?.takeIf { !isManualRate && it != createdAt }
 
+    /** Whether the user has given it a second rate, whichever of the two is in use. */
+    val hasSecondRate: Boolean get() = !isDefault && secondRate != null && secondRate.signum() > 0
+
     /** Whether amounts can be converted from and to this currency. */
-    val hasRate: Boolean get() = rate.signum() > 0
+    val hasRate: Boolean get() = rateInUse.signum() > 0
 
     /**
      * What [amount] of this currency is in [target], rounded to the decimals of [target]. Null
@@ -58,7 +72,18 @@ data class Currency(
         code == target.code -> amount
         !hasRate || !target.hasRate -> null
         // Rounded once, at the end
-        else -> (amount * target.rate).divide(rate, target.decimals, RoundingMode.HALF_UP)
+        else -> (amount * target.rateInUse).divide(rateInUse, target.decimals, RoundingMode.HALF_UP)
+    }
+
+    /**
+     * What [amount] of this currency is in [target] at the first rates and at the second ones, for the user to choose from.
+     * Null when it is the same, or when there is only one.
+     */
+    fun convertAtBoth(amount: BigDecimal, target: Currency): Pair<BigDecimal, BigDecimal>? {
+        if (!hasSecondRate && !target.hasSecondRate) return null
+        val first = copy(usesSecondRate = false).convert(amount, target.copy(usesSecondRate = false)) ?: return null
+        val second = copy(usesSecondRate = true).convert(amount, target.copy(usesSecondRate = true)) ?: return null
+        return (first to second).takeIf { first.compareTo(second) != 0 }
     }
 
     companion object {

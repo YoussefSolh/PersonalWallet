@@ -43,6 +43,8 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.presentation.forecast.ForecastLine
+import com.youssefsolh.personalwallet.presentation.forecast.ForecastRoute
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.AddPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
@@ -56,6 +58,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
@@ -135,6 +139,8 @@ fun PlanningContent(
                 ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
 
                 goals()
+
+                ForecastLine(onOpen = { onOpen(ForecastRoute) })
             }
         )
     }
@@ -195,10 +201,11 @@ private fun StartLine(text: String, onClick: () -> Unit) = Line(onClick) {
 }
 
 @Composable
-private fun Line(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) = Row(
+private fun Line(onClick: () -> Unit, key: String? = null, content: @Composable RowScope.() -> Unit) = Row(
     modifier = Modifier
         .fillMaxWidth()
-        .clickable(role = Role.Button, onClick = onClick)
+        .then(if (key == null) Modifier else Modifier.markedWhileOpen(key))
+        .clickable(role = Role.Button, onClick = if (key == null) onClick else opening(key, onClick))
         .heightIn(min = 56.dp)
         .padding(horizontal = 16.dp, vertical = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -207,7 +214,7 @@ private fun Line(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) 
 )
 
 @Composable
-private fun BudgetLine(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit) = Line(onClick) {
+private fun BudgetLine(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Unit) = Line(onClick, key = status.budget.id) {
     BudgetAvatar(status)
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(text = budgetName(status).asString(), style = MaterialTheme.typography.bodyLarge)
@@ -221,7 +228,7 @@ private fun BudgetLine(status: BudgetStatus, unit: MoneyUnit, onClick: () -> Uni
 }
 
 @Composable
-private fun BillLine(row: RecurringRow, onClick: () -> Unit) = Line(onClick) {
+private fun BillLine(row: RecurringRow, onClick: () -> Unit) = Line(onClick, key = row.rule.id) {
     CategoryAvatar(icon = row.category?.icon ?: "💰", colorHex = row.category?.color, size = 40.dp)
     TitleAndAmount(
         title = row.name.asString(),
@@ -237,7 +244,7 @@ private fun BillLine(row: RecurringRow, onClick: () -> Unit) = Line(onClick) {
 }
 
 @Composable
-private fun DebtLine(debt: PlanningDebt, onClick: () -> Unit) = Line(onClick) {
+private fun DebtLine(debt: PlanningDebt, onClick: () -> Unit) = Line(onClick, key = debt.item.debt.id) {
     val direction = stringResource(
         if (debt.item.debt.direction == DebtDirection.LENT) R.string.debt_owes_you else R.string.debt_you_owe
     )

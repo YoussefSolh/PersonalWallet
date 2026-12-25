@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import org.junit.Test
@@ -48,7 +49,7 @@ class TransactionTableTest {
 
     /** What stands in the row, by column and without the empty ones. */
     private fun row(transaction: Transaction, table: TransactionTable = table(), isInFile: (String) -> Boolean = { it == "cash" || it == "trip" }): Map<ExportColumn, String> =
-        table.columns.zip(table.row(transaction, isInFile).plain()).filter { it.second.isNotEmpty() }.toMap()
+        table.columns.zip(table.rows(transaction, isInFile).single().plain()).filter { it.second.isNotEmpty() }.toMap()
 
     @Test
     fun `an expense has a minus, its main category and its subcategory`() {
@@ -178,5 +179,26 @@ class TransactionTableTest {
         assertThat(row(transaction(TransactionType.EXPENSE, "5", from = "cash"), table)[ExportColumn.PHOTOS])
             .isEqualTo("1970-01-01 Fuel.jpg, 1970-01-01 Fuel 2.jpg")
         assertThat(names.named.keys).hasSize(2)
+    }
+
+    @Test
+    fun `a split transaction has a row for each part, and together they are the whole`() {
+        val receipt = transaction(TransactionType.EXPENSE, "3.00", from = "trip", description = "Market", currency = "EUR", inDefault = "1.00").copy(
+            categoryId = "car",
+            parts = listOf(
+                TransactionPart("car", BigDecimal("1.00")), TransactionPart("fuel", BigDecimal("1.00"), "Can"), TransactionPart("car", BigDecimal("1.00"))
+            )
+        )
+        val table = table()
+        val rows = table.rows(receipt) { true }.map { table.columns.zip(it.plain()).toMap() }
+        assertThat(rows.map { it[ExportColumn.AMOUNT] }).containsExactly("-1.00", "-1.00", "-1.00")
+        // A third of a dollar each, without a cent getting lost
+        assertThat(rows.map { it[ExportColumn.AMOUNT_IN_DEFAULT] }).containsExactly("-0.33", "-0.34", "-0.33").inOrder()
+        assertThat(rows.map { it[ExportColumn.CATEGORY] + ">" + it[ExportColumn.SUBCATEGORY] }).containsExactly("Car>", "Car>Fuel", "Car>").inOrder()
+        assertThat(rows.map { it[ExportColumn.DESCRIPTION] + "|" + it[ExportColumn.PART_NOTE] }).containsExactly("Market|", "Market|Can", "Market|").inOrder()
+
+        val short = table(TransactionTable.BASIC)
+        val inShort = short.rows(receipt) { true }.map { short.columns.zip(it.plain()).toMap() }
+        assertThat(inShort.map { it[ExportColumn.DESCRIPTION] }).containsExactly("Market", "Market – Can", "Market").inOrder()
     }
 }

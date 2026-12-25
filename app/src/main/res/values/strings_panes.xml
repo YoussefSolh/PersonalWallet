@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide windows, where a list has its details beside it -->
+<resources>
+    <!-- Title of the page with one transaction -->
+    <string name="panes_details">Details</string>
+    <!-- Beside a list, as long as nothing was opened from it -->
+    <string name="panes_nothing_open">Choose something from the list to see it here.</string>
+</resources>

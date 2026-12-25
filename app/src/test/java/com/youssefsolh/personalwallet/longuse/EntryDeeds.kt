@@ -2,11 +2,13 @@ package com.youssefsolh.personalwallet.longuse
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.data.local.entity.tagsFromText
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
@@ -26,13 +28,51 @@ suspend fun Person.write(type: TransactionType) {
     val entry = Transaction(
         id = newId(), amount = amount, type = type, description = anyText(), categoryId = books.categoriesFor(type).pick()!!,
         fromWalletId = id.takeUnless { isIncome }, toWalletId = id.takeIf { isIncome }, timestamp = anyMoment(),
-        createdAt = clock.now, updatedAt = clock.now
-    )
+        createdAt = clock.now, updatedAt = clock.now, tags = anyTags()
+    ).let { if (oneIn(3)) split(it, books) else it }
     note("$amount $coin, ${wallet["name"]}")
     val changes = mapOf(id to if (isIncome) amount else amount.negate())
     expect(books.refusesAmount(amount, coin, changes), changes) { app.addTransaction(entry) } ?: return
     requireRecordOf(entry.id, books, coin)
     offerUndo(entry.id, books, previous = null)
+}
+
+/** The same once more today, with its parts and tags. */
+suspend fun Person.repeatEntry() {
+    fun Books.repeatable() = entries.filter { it["type"] != "TRANSFER" && !isFee(it) && it.text("categoryId") !in SystemCategories.ids }
+    val row = pickOrMake({ books().repeatable() }) { write(TransactionType.EXPENSE) } ?: return
+    val books = books()
+    val earlier = app.transactions.getTransactionById(row.text("id"))!!
+    val coin = books.coinOf(row)
+    note("${row["type"]} ${row["amount"]} $coin in ${maxOf(earlier.parts.size, 1)} parts")
+    val again = Transaction(
+        id = newId(), amount = earlier.amount, type = earlier.type, description = earlier.description, categoryId = earlier.categoryId,
+        fromWalletId = earlier.fromWalletId, toWalletId = earlier.toWalletId, timestamp = clock.now, createdAt = clock.now, updatedAt = clock.now,
+        parts = earlier.parts, tags = earlier.tags
+    )
+    val changes = books.wallets.associate { it.text("id") to again.effectOn(it.text("id")) }
+    expect(books.refusesAmount(again.amount, coin, changes), changes) { app.addTransaction(again) } ?: return
+    val after = books()
+    assertThat(after.shares(after.entry(again.id))).isEqualTo(books.shares(row))
+    offerUndo(again.id, books, previous = null)
+}
+
+/** One receipt for several categories. Too small an amount stays in one piece. */
+private fun Person.split(entry: Transaction, books: Books): Transaction {
+    val categories = books.categoriesFor(entry.type)
+    val parts = mutableListOf<TransactionPart>()
+    var rest = entry.amount
+    repeat(random.nextInt(1, 4)) {
+        val part = rest.multiply(BigDecimal(random.nextInt(1, 100))).movePointLeft(2).setScale(maxOf(entry.amount.scale(), 0), RoundingMode.DOWN)
+        if (part.signum() > 0 && part < rest) {
+            parts += TransactionPart(categories.pick()!!, part, anyText())
+            rest -= part
+        }
+    }
+    if (parts.isEmpty()) return entry.copy(parts = emptyList())
+    parts += TransactionPart(categories.pick()!!, rest, anyText())
+    note("in ${parts.size} parts, ")
+    return entry.copy(parts = parts, categoryId = parts.first().categoryId)
 }
 
 /** Each entry keeps what it was worth on its day. */
@@ -43,7 +83,7 @@ private suspend fun Person.requireRecordOf(entryId: String, before: Books, coin:
     assertThat(stored["original_currency"]).isEqualTo(coin)
     assertThat(stored["default_currency"]).isEqualTo(default)
     assertWithMessage("Worth on its day").that(stored.number("amount_in_default_currency")).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
-    val rate = if (worth == null) BigDecimal.ZERO else before.coins.getValue(coin).number("exchange_rate_to_default")
+    val rate = if (worth == null) BigDecimal.ZERO else before.rate(coin)!!
     assertWithMessage("Rate of its day").that(stored.number("exchange_rate")).isEquivalentAccordingToCompareTo(rate)
 }
 
@@ -96,14 +136,14 @@ suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
     val typed = if (coin != toCoin && oneIn(2)) anyAmount(books.decimals(toCoin)) else null
     val arrives = typed ?: books.worth(amount, coin, toCoin)
     // A savings goal pays no fee
-    val fee = if (from["kind"] == "NORMAL" && oneIn(3)) anyAmount(books.decimals(coin)) else null
+    val fee = if (!from.isGoal && oneIn(3)) anyAmount(books.decimals(coin)) else null
     note("$amount $coin from ${from["name"]} to ${to["name"]}, ${typed?.toString() ?: "at the rate"} $toCoin")
     if (fee != null) note(", and a fee of $fee")
     val entry = Transaction(
         id = newId(), amount = amount, type = TransactionType.TRANSFER, description = anyText(), categoryId = SystemCategories.TRANSFER,
         fromWalletId = from.text("id"), toWalletId = to.text("id"),
         // Money for a goal is nobody's debt
-        isDebt = isDebt && from["kind"] == "NORMAL" && to["kind"] == "NORMAL", timestamp = anyMoment(),
+        isDebt = isDebt && !from.isGoal && !to.isGoal, timestamp = anyMoment(),
         createdAt = clock.now, updatedAt = clock.now, destinationAmount = typed
     )
     val changes = mapOf(from.text("id") to amount.negate() - (fee ?: BigDecimal.ZERO), to.text("id") to (arrives ?: BigDecimal.ZERO))
@@ -138,9 +178,9 @@ suspend fun Person.changeEntry() {
     val isIncome = stored.type == TransactionType.INCOME
     val isTransfer = stored.type == TransactionType.TRANSFER
     val everyday = books.everyday().map { it.text("id") }
-    val entered = when (random.nextInt(6)) {
+    val changed = when (random.nextInt(6)) {
         0, 1 -> stored.copy(amount = anyAmount(books.coins[coin]?.let { books.decimals(coin) } ?: 2))
-        2 -> stored.copy(timestamp = anyMoment(), description = anyText())
+        2 -> stored.copy(timestamp = anyMoment(), description = anyText(), tags = anyTags())
         3 -> if (isTransfer) stored else stored.copy(categoryId = books.categoriesFor(stored.type).pick()!!)
         4 -> when {
             isTransfer -> stored.copy(fromWalletId = everyday.filterNot { it == stored.toWalletId }.pick() ?: return)
@@ -161,6 +201,12 @@ suspend fun Person.changeEntry() {
             )
         }
     }
+    val keepsParts = changed.type == stored.type && changed.amount == stored.amount && changed.categoryId == stored.categoryId
+    val entered = when {
+        changed.type != TransactionType.TRANSFER && oneIn(4) -> split(changed, books)
+        keepsParts -> changed
+        else -> changed.copy(parts = emptyList())
+    }
     note("${row["type"]} ${stored.amount} $coin -> ${entered.type} ${entered.amount}")
     note(" from ${books.name(entered.fromWalletId)} to ${books.name(entered.toWalletId)}")
 
@@ -172,7 +218,7 @@ suspend fun Person.changeEntry() {
     val staysTransfer = entered.type == TransactionType.TRANSFER
     // The form also says what has really arrived, and what it has cost. Mostly nobody touches that
     val typed = if (staysTransfer && newCoin != arrivesIn && oneIn(3)) anyAmount(books.decimals(arrivesIn)) else null
-    val payer = books.wallet(entered.fromWalletId)?.takeIf { staysTransfer && it["kind"] == "NORMAL" }
+    val payer = books.wallet(entered.fromWalletId)?.takeIf { staysTransfer && !it.isGoal }
     val cost = when {
         payer == null -> BigDecimal.ZERO
         oneIn(3) -> if (oneIn(2)) BigDecimal.ZERO else anyAmount(books.decimals(newCoin))
@@ -208,18 +254,25 @@ suspend fun Person.changeEntry() {
         sameAmount -> stored.amountInDefaultCurrency
         else -> atTheRateOf(stored, stored.amountInDefaultCurrency, entered.amount, books, stored.defaultCurrency)
     }
+    // The fee also keeps the rate of its day, as long as the same wallet pays it
+    val worthOfCost = when {
+        storedFee == null || !sameWallets -> books.worth(cost, newCoin, books.default!!.text("code"))
+        cost.compareTo(storedFee.amount) == 0 -> storedFee.amountInDefaultCurrency
+        else -> atTheRateOf(storedFee, storedFee.amountInDefaultCurrency, cost, books, storedFee.defaultCurrency)
+    }
     val refusal = when {
         !sameLegs && stored.isDebt && stored.debtSettled -> DomainError.DEBT_SETTLED_CANNOT_EDIT
         !sameLegs && isSettlement -> DomainError.SETTLEMENT_CANNOT_EDIT
         arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
         sameLegs && cost.signum() == 0 -> null
         isTooLarge(arrives) -> DomainError.AMOUNT_TOO_LARGE
-        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes)
+        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes, worthOfCost)
     }
     // Zero takes a fee away, and is only said about a transfer that has one
     val fee = cost.takeIf { it.signum() > 0 || storedFee != null }
     expect(refusal, changes) { app.updateTransaction(stored, entered, fee, typed) } ?: return
     val after = books().entry(stored.id)
+    assertThat(app.transactions.getTransactionById(stored.id)!!.parts).isEqualTo(entered.parts)
     assertWithMessage("Worth on its day").that(after.number("amount_in_default_currency")).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
     if (!keepsRate) requireRecordOf(stored.id, books, newCoin)
     requireFeeOf(stored.id, cost.takeIf { it.signum() > 0 })
@@ -244,6 +297,12 @@ private fun Person.atTheRateOf(stored: Transaction, converted: BigDecimal, amoun
         if (ofItsDay(stored.amount)?.compareTo(converted) == 0) return ofItsDay(amount)!!
     }
     if (code != null && books.worth(stored.amount, coin, code)?.compareTo(converted) == 0) return books.worth(amount, coin, code)!!
+    if (code != null && code != coin) {
+        // A tap on the form offers what arrives at either of the two rates
+        for (second in listOf(false, true)) {
+            if (books.worthAt(second, stored.amount, coin, code)?.compareTo(converted) == 0) return books.worthAt(second, amount, coin, code)!!
+        }
+    }
     return (converted * amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
 }
 
@@ -438,4 +497,31 @@ suspend fun Person.deleteDebt() {
     expect(changes = books.withoutEntry(payments.map { it["transactionId"] } + debt["transactionId"])) {
         app.personDebts.delete(debt.text("id"))
     }
+}
+
+private val TAGS = listOf("Holiday 2027", "Café", "العمرة", "=1+1", "Work 🚌")
+
+/** Most entries have none. */
+fun Person.anyTags(): List<String> = if (oneIn(3)) TAGS.shuffled(random).take(random.nextInt(1, 4)) else emptyList()
+
+/** Renames a tag, joins it with another one, or deletes it. Nothing else changes, and all of it can be undone. */
+suspend fun Person.changeTag() {
+    suspend fun inUse() = app.tags.observeTags().first()
+    val tag = pickOrMake(::inUse) { write(TransactionType.EXPENSE) } ?: return
+    val before = books()
+    val other = inUse().filterNot { it.name == tag.name }.pick()
+    val newName = if (other != null && oneIn(3)) other.name.uppercase() else TAGS.pick()!!
+    val isDeleting = oneIn(3)
+    note(if (isDeleting) "without ${tag.name}" else "${tag.name} is $newName")
+    val changes = expect { if (isDeleting) app.changeTag.delete(tag.name) else app.changeTag.rename(tag.name, newName) }!!
+    val withIt = before.entries.count { tag.name in tagsFromText(it["tags"]) }
+    assertThat(withIt).isEqualTo(tag.uses)
+    val after = inUse().associate { it.name to it.uses }
+    if (isDeleting) {
+        assertThat(after).doesNotContainKey(tag.name)
+    } else {
+        assertThat(after.values.max()).isAtLeast(withIt)
+    }
+    assertThat(books().entries.map { it["id"] }).containsExactlyElementsIn(before.entries.map { it["id"] })
+    mayTakeBack(before) { app.changeTag.undo(changes) }
 }

@@ -151,7 +151,8 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
             if (state.isBlocked) BlockedCard(state.wasRefused, actions)
             KindSwitch(ReminderKind.BILLS, R.string.reminders_bills, R.string.reminders_bills_message, state, actions)
             KindSwitch(ReminderKind.DEBTS, R.string.reminders_debts, R.string.reminders_debts_message, state, actions)
-            if (settings.bills || settings.debts) {
+            KindSwitch(ReminderKind.CARDS, R.string.reminders_cards, R.string.reminders_debts_message, state, actions)
+            if (settings.bills || settings.debts || settings.cards) {
                 ChoiceRow(R.string.reminders_time, timeText(settings.morningTime)) { dialog = ReminderDialog.MORNING_TIME }
                 ChoiceRow(R.string.reminders_before, daysBeforeText(settings.daysBefore)) { dialog = ReminderDialog.DAYS_BEFORE }
             }

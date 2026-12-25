@@ -1,41 +1,77 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.app.Application
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.exporting.ExportFolder
+import com.youssefsolh.personalwallet.data.exporting.ExportRepositoryImpl
+import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
+import com.youssefsolh.personalwallet.data.exporting.TablesExporter
+import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
+import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
+import com.youssefsolh.personalwallet.domain.exporting.ExportEverythingUseCase
+import com.youssefsolh.personalwallet.domain.exporting.PlainWords
+import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.Report
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
+import com.youssefsolh.personalwallet.domain.pdf.PdfChoice
+import com.youssefsolh.personalwallet.domain.pdf.PdfReportTarget
+import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
+import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
+import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.cards.offersInstalments
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.arrivesAtBothRates
 import com.youssefsolh.personalwallet.presentation.entry.available
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
+import com.youssefsolh.personalwallet.presentation.entry.canBeSplit
 import com.youssefsolh.personalwallet.presentation.entry.hasRate
 import com.youssefsolh.personalwallet.presentation.entry.isBetweenCurrencies
+import com.youssefsolh.personalwallet.presentation.entry.isKeptWholeByInstalments
+import com.youssefsolh.personalwallet.presentation.entry.isSplit
+import com.youssefsolh.personalwallet.presentation.entry.offersSplit
 import com.youssefsolh.personalwallet.presentation.entry.overdraws
 import com.youssefsolh.personalwallet.presentation.entry.received
+import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import com.youssefsolh.personalwallet.testutil.finish
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
+import java.util.Locale
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
@@ -57,7 +93,7 @@ import org.robolectric.RobolectricTestRunner
 class EntryFormOnRoomTest {
 
     @get:Rule
-    val time = FixedTime()
+    val time = FixedTime(locale = Locale.US)
 
     private val room = RoomWallet()
     private val savedEntries = SavedEntries()
@@ -93,6 +129,7 @@ class EntryFormOnRoomTest {
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         room.currencies,
         savedEntries,
+        room.instalments,
         saved
     ).apply {
         opened += this
@@ -123,7 +160,50 @@ class EntryFormOnRoomTest {
         )
     )
 
+    private fun AddTransactionViewModel.category(id: String): Category =
+        waitFor { state -> state.categories.any { it.id == id } }.categories.first { it.id == id }
+
     private suspend fun undoLast() = room.undoSaved(savedEntries.notice.value!!.entry!!).getOrThrow()
+
+    // Tags
+
+    @Test
+    fun `tags are saved, kept while Android closes the app, and come along when it is repeated`() = runBlocking<Unit> {
+        val saved = SavedStateHandle()
+        form(saved) { start(walletId = "cash") }.apply {
+            onAmountChanged("5")
+            onTagsChanged(listOf("Holiday 2027", "Rome"))
+        }
+        form(saved.afterProcessDeath()) { start(walletId = "cash") }.apply {
+            assertThat(uiState.value.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+            saveIt()
+        }
+        val first = all().single()
+        assertThat(first.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+
+        form { start(repeatId = first.id) }.apply {
+            assertThat(uiState.value.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+            onTagsChanged(listOf("Rome"))
+            saveIt()
+        }
+        assertThat(all().map { it.tags }).containsExactly(listOf("Holiday 2027", "Rome"), listOf("Rome"))
+        undoLast()
+        assertThat(all().single().tags).hasSize(2)
+    }
+
+    @Test
+    fun `the tags of an edited transaction can be taken away, and that can be undone`() = runBlocking<Unit> {
+        room.add(RoomWallet.transfer("t", "10.00").copy(tags = listOf("Trip"))).getOrThrow()
+        form { start(transactionId = "t") }.apply {
+            assertThat(hasChanges.first()).isFalse()
+            onTagsChanged(emptyList())
+            assertThat(hasChanges.first()).isTrue()
+            saveIt()
+        }
+        assertThat(room.stored("t").tags).isEmpty()
+        undoLast()
+        assertThat(room.stored("t").tags).containsExactly("Trip")
+    }
 
     // What the bank has
 
@@ -164,6 +244,198 @@ class EntryFormOnRoomTest {
         val interest = all().single()
         assertThat(interest.isChecked).isTrue()
         assertThat(interest.amount).isEqualTo(BigDecimal("8.00"))
+    }
+
+    // Instalments
+
+    private suspend fun addCard() = room.wallets.insertWallet(
+        Wallet(id = "card", name = "Visa", balance = BigDecimal.ZERO, currency = "USD", kind = WalletKind.CARD, creditLimit = BigDecimal("1000"))
+    )
+
+    @Test
+    fun `a purchase in instalments is written down with its first part, and undone as a whole`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            onAmountChanged("100")
+            onDescriptionChanged("TV")
+            assertThat(uiState.value.offersInstalments).isTrue()
+            onInstalmentsChanged("")
+            save()
+            assertThat(uiState.value.instalmentsError).isNotNull()
+            onInstalmentsChanged("3")
+            saveIt()
+        }
+        assertThat(all().single().amount).isEqualTo(BigDecimal("33.33"))
+        with(room.recurring.getAll().first().single()) {
+            assertThat(instalmentTotal).isEqualTo(BigDecimal("100.00"))
+            assertThat(description).isEqualTo("TV")
+            assertThat(times).isEqualTo(3)
+            assertThat(nextIndex).isEqualTo(1)
+        }
+        room.assertBalances("card" to "-33.33")
+
+        assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
+        assertThat(all()).isEmpty()
+        assertThat(room.recurring.getAll().first()).isEmpty()
+        room.assertBalances("card" to "0.00")
+    }
+
+    @Test
+    fun `a purchase is split or paid in instalments, not both`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            assertThat(uiState.value.canBeSplit).isTrue()
+            assertThat(uiState.value.offersSplit).isFalse()
+            onCategorySelected(category("expense_groceries"))
+            assertThat(uiState.value.offersSplit).isTrue()
+            onInstalmentsChanged("3")
+            assertThat(uiState.value.canBeSplit).isFalse()
+            assertThat(uiState.value.isKeptWholeByInstalments).isTrue()
+            split.onSplit()
+            assertThat(uiState.value.isSplit).isFalse()
+            onInstalmentsChanged(null)
+            split.onSplit()
+            assertThat(uiState.value.isSplit).isTrue()
+            assertThat(uiState.value.offersInstalments).isFalse()
+        }
+        Unit
+    }
+
+    private class Paper : PdfReportTarget {
+        lateinit var summary: PdfSummary
+        val rows = mutableListOf<PdfTransaction>()
+
+        override fun begin(summary: PdfSummary) {
+            this.summary = summary
+        }
+
+        override fun add(transactions: List<PdfTransaction>) {
+            rows += transactions
+        }
+    }
+
+    @Test
+    fun `a purchase with a card, split and with a tag, from the form to the reports, the paper, the tables and back`() = runBlocking<Unit> {
+        val context: Application = ApplicationProvider.getApplicationContext()
+        val folder = ExportFolder(context)
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            onAmountChanged("55")
+            onDescriptionChanged("Market hall")
+            onCategorySelected(category("expense_groceries"))
+            split.onSplit()
+            split.onAmountChanged(0, "40")
+            split.onCategorySelected(1, category("expense_gifts"))
+            split.onNoteChanged(1, "For Sam")
+            onTagsChanged(listOf("Holiday 2027"))
+            saveIt()
+        }
+        val stored = all().single()
+        room.assertBalances("card" to "-55.00")
+        assertThat(room.cards("card").first()!!.standing.owed).isEquivalentAccordingToCompareTo(BigDecimal("55"))
+
+        val tags = TagRepositoryImpl(room.database.tagDao(), room.owner)
+        val byTag = TransactionFilter(tagSpellings = setOf("Holiday 2027"))
+        assertThat(tags.observeTags().first().map { it.name to it.uses }).containsExactly("Holiday 2027" to 1)
+        assertThat(room.transactions.search(byTag).first().map { it.id }).containsExactly(stored.id)
+
+        val exported = ExportRepositoryImpl(room.database.exportDao(), room.database.attachmentDao(), room.owner)
+        val amounts = ReportAmounts(room.transactions, room.wallets, room.currencies)
+        val report = GetReportUseCase(amounts, room.categories)
+        val periods = GetPeriodsUseCase(FakePeriodSettings())
+        val writePdf = WritePdfReportUseCase(
+            report, GetReportComparisonUseCase(amounts, periods), periods, exported, room.transactions, room.categories, room.currencies, room.runner
+        )
+        val day = ReportBuckets.Range(LocalDays.start(LocalDays.number(stored.timestamp)), LocalDays.start(LocalDays.number(stored.timestamp) + 1) - 1)
+        suspend fun paper() = Paper().also { writePdf(PdfChoice(day, withTransactions = true), PlainWords, it) }
+        val exporter = TablesExporter(
+            folder,
+            ExportEverythingUseCase(
+                exported, room.categories, room.currencies, BudgetRepositoryImpl(room.database.budgetDao(), room.owner, room.runner), room.recurring,
+                PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner), photosOf(), room.runner
+            )
+        ) { TranslatedExportWords(context) }
+        suspend fun table(): List<Map<String, String>> {
+            val file = exporter.export(ExportChoice()) {}.getOrThrow().file
+            val text = Spreadsheet.unpack(file.readBytes()).getValue("Transactions.csv").toString(Charsets.UTF_8)
+            return Spreadsheet("Transactions", text, separator = ',', decimalSign = '.').rows
+        }
+
+        fun Report.byCategory() = categories.associate { it.categoryId to it.totalAmount.toPlainString() }
+        val spent = mapOf("expense_groceries" to "40.00", "expense_gifts" to "15.00")
+        assertThat(report(day.start, day.end).getOrThrow().byCategory()).isEqualTo(spent)
+
+        with(paper()) {
+            assertThat(summary.report.byCategory()).isEqualTo(spent)
+            val card = summary.wallets.single { it.isCard }
+            assertThat(card.closing).isEquivalentAccordingToCompareTo(BigDecimal("-55"))
+            val row = rows.single()
+            assertThat(row.description).isEqualTo("Market hall")
+            assertThat(row.categories.map { it.amount!!.toPlainString() to it.description }).containsExactly("40.00" to "", "15.00" to "For Sam").inOrder()
+            assertThat(row.changes.single().amount).isEquivalentAccordingToCompareTo(BigDecimal("-55"))
+        }
+
+        val lines = table()
+        assertThat(lines.map { BigDecimal(it.getValue("Amount")).toPlainString() }).containsExactly("-40.00", "-15.00").inOrder()
+        assertThat(lines.map { it["Wallet"] }.toSet()).containsExactly("Visa")
+        assertThat(lines.map { it["Tags"] }.toSet()).containsExactly("Holiday 2027")
+
+        undoLast()
+        assertThat(all()).isEmpty()
+        room.assertBalances("card" to "0.00")
+        assertThat(room.cards("card").first()!!.standing.owed.signum()).isEqualTo(0)
+        assertThat(tags.observeTags().first()).isEmpty()
+        assertThat(room.transactions.search(byTag).first()).isEmpty()
+        assertThat(report(day.start, day.end).getOrThrow().categories).isEmpty()
+        assertThat(paper().rows).isEmpty()
+        assertThat(table()).isEmpty()
+        folder.deleteAll()
+    }
+
+    @Test
+    fun `what was typed about instalments does not count for another wallet or type`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            onAmountChanged("100")
+            onInstalmentsChanged("3")
+            onWalletSelected(wallets.getValue("bank"))
+            assertThat(uiState.value.offersInstalments).isFalse()
+            saveIt()
+        }
+        assertThat(all().single().amount).isEqualTo(BigDecimal("100.00"))
+        assertThat(room.recurring.getAll().first()).isEmpty()
+    }
+
+    @Test
+    fun `the number of months is still there after Android has closed the app`() = runBlocking {
+        addCard()
+        val saved = SavedStateHandle()
+        val open: AddTransactionViewModel.() -> Unit = { start(walletId = "card", type = TransactionType.EXPENSE) }
+        form(saved, open).apply {
+            onAmountChanged("0.05")
+            onInstalmentsChanged("6")
+        }
+        form(saved.afterProcessDeath(), open).apply {
+            assertThat(uiState.value.instalments).isEqualTo("6")
+            save()
+            // Less than a cent a month
+            assertThat(uiState.value.instalmentsError).isNotNull()
+        }
+        assertThat(all()).isEmpty()
+    }
+
+    @Test
+    fun `paying a card is no debt, and spending more than there is on it needs no warning`() = runBlocking {
+        addCard()
+        form { start(walletId = "bank", type = TransactionType.TRANSFER) }.apply {
+            onAmountChanged("5000")
+            onDestinationSelected(wallets.getValue("card"))
+            assertThat(uiState.value.canBeDebt).isFalse()
+            assertThat(uiState.value.overdraws).isTrue()
+            onWalletSelected(wallets.getValue("card"))
+            assertThat(uiState.value.overdraws).isFalse()
+        }
+        Unit
     }
 
     // What a transfer cost
@@ -286,7 +558,8 @@ class EntryFormOnRoomTest {
 
     private suspend fun addTrip() = room.addWallet("trip", "50.00", currency = "EUR")
 
-    private fun transferForm(from: String = "bank") = form { start(walletId = from, type = TransactionType.TRANSFER) }
+    private fun transferForm(saved: SavedStateHandle = SavedStateHandle(), from: String = "bank") =
+        form(saved) { start(walletId = from, type = TransactionType.TRANSFER) }
 
     @Test
     fun `what arrives follows the saved rate, and is saved as it stands on the form`() = runBlocking {
@@ -306,6 +579,56 @@ class EntryFormOnRoomTest {
         undoLast()
         assertThat(all()).isEmpty()
         room.assertBalances("bank" to "1000.00", "trip" to "50.00")
+    }
+
+    @Test
+    fun `both rates are offered, and a transfer at the one that is not in use keeps it when it is corrected`() = runBlocking {
+        addTrip()
+        room.currencies.updateCurrency(room.currencies.getCurrencyByCode("EUR")!!.copy(secondRate = BigDecimal("0.7777")))
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            assertThat(uiState.value.arrivesAtBothRates).isNull()
+            onAmountChanged("0.50")
+            assertThat(uiState.value.received).isEqualTo("0.45")
+            assertThat(uiState.value.arrivesAtBothRates).isEqualTo(BigDecimal("0.45") to BigDecimal("0.39"))
+            onReceivedChanged("0.39")
+            saveIt()
+        }
+        // 0.39 alone would make it 780.00
+        val id = all().single().id
+        form { start(transactionId = id) }.apply {
+            onAmountChanged("1000")
+            assertThat(uiState.value.received).isEqualTo("777.70")
+        }
+        Unit
+    }
+
+    @Test
+    fun `whoever has tapped a rate keeps it when the amount is typed anew, also after Android has closed the app`() = runBlocking {
+        addTrip()
+        room.currencies.updateCurrency(room.currencies.getCurrencyByCode("EUR")!!.copy(secondRate = BigDecimal("0.7777")))
+        val saved = SavedStateHandle()
+        transferForm(saved).apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            onAmountChanged("10")
+            onReceivedChanged("7.78")
+            onAmountChanged("")
+            assertThat(uiState.value.received).isEmpty()
+            onAmountChanged("100")
+            assertThat(uiState.value.received).isEqualTo("77.77")
+        }
+        transferForm(saved.afterProcessDeath()).apply {
+            assertThat(uiState.value.received).isEqualTo("77.77")
+            onAmountChanged("200")
+            assertThat(uiState.value.received).isEqualTo("155.54")
+            // An amount of their own stays what it is
+            onReceivedChanged("150")
+            onAmountChanged("201")
+            assertThat(uiState.value.received).isEqualTo("150")
+            onReceivedChanged("156.32")
+            saveIt()
+        }
+        assertThat(all().single().destinationAmount).isEqualTo(BigDecimal("156.32"))
     }
 
     @Test

@@ -20,8 +20,14 @@ class GetReportComparisonUseCase @Inject constructor(
     private val getPeriods: GetPeriodsUseCase
 ) {
 
-    /** [unit] is null for a custom range, which is compared with as many days before it. */
-    suspend operator fun invoke(start: Long, end: Long, unit: ReportGranularity?, now: Long): Result<PeriodTotals?> =
+    /** [unit] is null for a custom range, which is compared with as many days before it, [walletIds] is null for all wallets. */
+    suspend operator fun invoke(
+        start: Long,
+        end: Long,
+        unit: ReportGranularity?,
+        now: Long,
+        walletIds: Set<String>? = null
+    ): Result<PeriodTotals?> =
         resultOf {
             val previous = previousRange(start, end, unit)
             val inProgress = now in start until end
@@ -32,11 +38,11 @@ class GetReportComparisonUseCase @Inject constructor(
             } else {
                 previous.end
             }
-            val period = reportAmounts.load(previous.start, previousEnd)
+            val period = reportAmounts.load(previous.start, previousEnd, walletIds = walletIds)
             when {
                 period.rows.isEmpty() -> null
                 inProgress -> {
-                    val soFar = reportAmounts.load(start, LocalDays.end(LocalDays.number(now)))
+                    val soFar = reportAmounts.load(start, LocalDays.end(LocalDays.number(now)), walletIds = walletIds)
                     totalsOf(period, isPartial = true).copy(soFar = totalsOf(soFar, isPartial = true))
                 }
                 else -> totalsOf(period, isPartial = false)

@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.splitIntoTags
+import com.youssefsolh.personalwallet.domain.util.tidyTags
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.TimeZone
@@ -61,7 +63,9 @@ class EntryReader(
         var wallet = ""
         var category: FileCategory? = null
         var description = ""
+        var tags = emptyList<String>()
         var id: String? = null
+        var partNote = ""
         var balance: BigDecimal? = null
 
         /** The word in the type column that nobody knows. */
@@ -154,6 +158,7 @@ class EntryReader(
                 "-" -> {
                     hasParts = true
                     if (row.wallet.isEmpty()) row.wallet = split?.wallet.orEmpty()
+                    if (row.tags.isEmpty()) row.tags = split?.tags.orEmpty()
                     rows.add(row)
                 }
                 else -> {
@@ -224,6 +229,7 @@ class EntryReader(
             wallet = text(cells, ImportField.WALLET).name()
             category = categoryOf(text(cells, ImportField.CATEGORY), text(cells, ImportField.SUBCATEGORY))
             description = joined(text(cells, ImportField.DESCRIPTION), text(cells, ImportField.MORE_DESCRIPTION))
+            tags = tagsIn(text(cells, ImportField.TAGS))
             balance = (amounts.read(cells[ImportField.BALANCE]) as? FileAmount.Number)?.let { round(it.value, currency) }
             if (app != null) {
                 understand(this, cells)
@@ -276,6 +282,15 @@ class EntryReader(
         else -> FileCategory(sub.name(), main.name())
     }
 
+    /** Bluecoins puts a space between labels, and My Expenses quotes a tag with a comma in it. */
+    private fun tagsIn(text: String): List<String> = when {
+        text.isEmpty() -> emptyList()
+        app == SourceApp.BLUECOINS -> text.replace(' ', ',').splitIntoTags()
+        app == SourceApp.MY_EXPENSES -> text.split('\'').withIndex()
+            .joinToString("") { (index, piece) -> if (index % 2 == 0) piece else piece.replace(',', ' ') }.splitIntoTags()
+        else -> text.splitIntoTags()
+    }
+
     private fun joined(first: String, second: String): String = when {
         second.isEmpty() || second.equals(first, ignoreCase = true) -> first
         first.isEmpty() -> second
@@ -288,6 +303,7 @@ class EntryReader(
         when (app) {
             SourceApp.THIS_APP -> {
                 row.id = cells[ImportField.ENTRY_ID].ifEmpty { null }
+                row.partNote = joined(text(cells, ImportField.PART_NOTE), "")
                 val other = text(cells, ImportField.OTHER_WALLET)
                 if (row.role == Role.TRANSFER && other.isNotEmpty()) {
                     completeTransfer(row, other, cells)
@@ -449,8 +465,15 @@ class EntryReader(
         val arrivals = pairs.values.toSet()
 
         val entries = ArrayList<FileEntry>(rows.size)
+        var before: Row? = null
         for (row in rows) {
             if (row in arrivals) continue
+            val first = before
+            before = row
+            if (first != null && row.isSplitWith(first)) {
+                entries[entries.lastIndex] = entries.last().with(row, first)
+                continue
+            }
             val wallet = walletOf(row.wallet, row.currency)
             val arrival = pairs[row]
             val other = when {
@@ -485,12 +508,26 @@ class EntryReader(
                     receivedAmount = arrived?.takeIf { isTransfer && (other.currency != wallet.currency || it.compareTo(sent) != 0) },
                     category = row.category.takeIf { row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null && !isTransfer) },
                     description = if (arrival == null) row.description else descriptionOf(row, arrival),
+                    tags = if (arrival == null) row.tags else (row.tags + arrival.tags).tidyTags(),
                     id = row.id
                 )
             )
         }
         return entries
     }
+
+    /**
+     * This app writes a row for each category of a transaction, one after the other. If somebody has sorted the table, or
+     * put two of them together, they are not next to each other any more: then each row is a transaction by itself.
+     */
+    private fun Row.isSplitWith(before: Row): Boolean = isOwn && id != null && id == before.id &&
+        role == Role.ENTRY && before.role == Role.ENTRY && isIn == before.isIn && wallet == before.wallet && currency == before.currency &&
+        moment.millis == before.moment.millis
+
+    private fun FileEntry.with(row: Row, before: Row): FileEntry = copy(
+        amount = amount + row.amount.abs(),
+        parts = parts.ifEmpty { listOf(FilePart(before.category, amount, before.partNote)) } + FilePart(row.category, row.amount.abs(), row.partNote)
+    )
 
     /** Both rows of a transfer have a note. When an app has written them itself they only repeat the names of the wallets. */
     private fun descriptionOf(out: Row, into: Row): String = when {

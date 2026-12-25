@@ -4,10 +4,13 @@ Anota rápido
 Para anotar un gasto bastan tres toques: abre la app, escribe el importe y elige una categoría. La app te sugiere lo que ya anotaste antes. También puedes agregar una foto del recibo.
 
 Mira tu mes
-Los informes comparan ingresos y gastos por semana, mes o año y muestran en qué categorías se fue el dinero. Con la búsqueda encuentras cualquier transacción.
+Los informes comparan ingresos y gastos por semana, mes o año y muestran en qué categorías se fue el dinero. Con la búsqueda encuentras cualquier transacción. Puedes repartir un recibo en varias categorías, ver con una etiqueta cuánto costaron unas vacaciones y guardar un mes o un año en PDF.
 
 Planifica
-Un presupuesto puede empezar el día en que te pagan, o durar una o dos semanas. El alquiler, el salario y las suscripciones se repiten por sí solos, y un recordatorio te avisa antes de que venza una factura. Las metas de ahorro muestran cuánto falta. La app también muestra cuánto te queda hasta el día de pago, después de facturas y presupuestos.
+Un presupuesto puede empezar el día en que te pagan, o durar una o dos semanas. El alquiler, el salario y las suscripciones se repiten por sí solos, y un recordatorio te avisa antes de que venza una factura. Las metas de ahorro muestran cuánto falta. La app también muestra cuánto te queda hasta el día de pago, después de facturas y presupuestos. Los próximos doce meses muestran cómo podría evolucionar tu saldo.
+
+Tarjetas de crédito
+Mira cuánto debes, cuánto tienes disponible y cuándo vence el próximo pago. Las compras se pueden pagar a plazos. La app nunca te pide el número de tu tarjeta.
 
 Quién le debe a quién
 Anota el dinero que le diste a alguien o que te prestaron, con pagos parciales y una fecha para devolverlo. Cada persona tiene su propia página, y puedes enviarle un resumen.

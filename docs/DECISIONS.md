@@ -38,6 +38,18 @@ fine, but it should be made on purpose.
 - **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
   and the other wallets keep their balances.
 - **Budgets** keep the currency they were set in.
+- **A split transaction is one transaction.** Its parts are in its own row, so nothing can lose them
+  when it is deleted, undone, copied or restored. Whoever adds up by category goes through
+  `Transaction.shares`, whoever adds up wallets does not. A form can't save parts that do not make up
+  the amount, and neither can a use case. A restore leaves such parts out and keeps the transaction.
+- **The parts are converted together.** Each converted and rounded by itself, three thirds of a dollar
+  would be 0.99. So a part is worth what the amount up to and with it is worth, less what the amount
+  before it is worth. The categories of a report add up to its total this way.
+- **A list of one category shows what counts there**: 15.00, and below it "of 55.00". Its sum is the
+  number of the report that leads to it. A search for a word counts the whole transaction, because it
+  is about finding and not about a category.
+- **A suggestion takes over one category.** The last receipt from a shop says little about how the next
+  one is split. Repeating a transaction keeps its parts.
 
 ## Debts
 
@@ -96,9 +108,36 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Credit cards and instalments
+
+- **A credit card is a wallet of its own kind.** What is bought with it is an expense of that day, what is
+  owed is a balance below zero, and paying the bill is a transfer. So nothing is ever spent twice. A
+  wallet can become a card and a wallet again; its transactions are not touched, and the limit and the
+  days are remembered.
+- **Bills are not stored**, they follow from the transactions, the statement day and the due day. When the
+  user corrects the statement day all of them are cut anew, and what is owed stays the same.
+- **A purchase on the statement day belongs to the bill of that day.** The 29th to the 31st are the last day of
+  a shorter month. A due day after the statement day is in the same month, any other in the next.
+- **Whatever comes in counts against the oldest open bill**: a payment, a refund, a correction. What is paid
+  too much is a credit for the next purchases.
+- **What a card starts with** is on the first bill made after the day it was added. Nobody knows on which
+  bills it really is, and it must not look overdue on the first day.
+- **The total counts cards**, with what is owed taken off. "Left until pay day" does not count them among the
+  money; bills that are due before pay day are planned payments, with what recurring transactions will still
+  put on them, less the payments that are planned already. What is due later is named below them.
+  Without a statement day and a due day all that is owed counts, because too little is safer than too much.
+- **Instalments are a recurring expense** that runs a number of times and knows the whole price. The parts are
+  rounded down, and the last one takes the rest, so that they add up to the cent. Each part is an
+  expense of its month, as on the bill, but the whole rest is taken off what is available on the card.
+- **The number of instalments is the same in every time zone.** Around the end of a month a date can be up to three days off
+  elsewhere, so the last one is looked for near its moment and not on its day. The price adds up after any journey.
+- **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
+  It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
+  Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
+
 ## Left until pay day
 
-- **The number** is the money in the wallets that count towards the total, without savings goals, less
+- **The number** is the money in the wallets that count towards the total, without savings goals and cards, less
   everything that is planned before pay day, less what the budgets still have for the days until then.
   `domain/left` has the rule, and the page behind the card shows every line of it.
 - **Money that should come in counts when it is there.** A bill is sure to come. Money may come later
@@ -122,6 +161,34 @@ fine, but it should be made on purpose.
   chosen it. Home asks once. Whoever sends the question away finds the page in the settings.
 - **There is no card** when it would only repeat the balance: nothing is planned before pay day, and
   there are no budgets.
+
+## The next twelve months
+
+- **It starts from the total of Home**, savings goals and credit cards included, and not from the wallets of
+  "Left until pay day". So saving and paying the bill of a card change nothing, and nothing can count twice: what is
+  owed on a card is a balance below zero, and instalments still to come are dates of a recurring expense.
+- **Everyday spending is an average of the last three full months**, without what recurring transactions have booked.
+  Those entries are not marked, so they are told by category and description, or by standing exactly on a date of the
+  rule. In doubt something is left out of the average: the rule counts by itself.
+- **The month somebody began in is not a full one.** Until there is one, there is no estimate, and the page says so.
+- **Overdue money from others is not counted.** Overdue debts of the user are, today.
+- **The lowest point is that of the ends of months.** A low between two of them is what "Left until pay day" is for.
+- **It never sounds certain:** amounts are "about", the line is dashed, and there is no advice.
+
+## Two exchange rates
+
+- **The first rate is the one that updates replace, the second belongs to the user.** Everything converts with the one
+  that is switched on (`Currency.rateInUse`), so there is no choice to make anywhere else but in a transfer.
+- **Changing the default currency keeps what everything is worth.** When the new default uses its second rate, the other
+  currencies get a second one as well, because their first ones have to stay comparable with online rates
+  (`countedFrom`). Those second rates are not updated online. Going back takes them away again.
+- **An online rate next to second ones says so.** When the others are counted with a second rate of the default currency,
+  a currency with only its online rate makes totals wrong. Its form and the list say it, and the form offers the rate that fits,
+  if all come from the internet and from one day. It is nowhere stored which of two currencies a second rate is about, so it is told by
+  the numbers (`missingSecondRate`): at that rate the default currency is worth less. A rate the user has typed is taken at its word.
+- **A tap on a rate in a transfer is about the rate.** When the amount changes afterwards, what arrives follows at that
+  rate. What somebody has typed as arrived stays as it is.
+- **Restoring a backup never changes what counts.** A second rate that is missing here is added, but not switched on.
 
 ## Home and lists
 
@@ -152,6 +219,25 @@ fine, but it should be made on purpose.
 - **The balance check** runs about once a month. It never changes a balance: the user says which of
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.
+
+## Tags
+
+- **A tag exists as long as a transaction has it.** There is no list of tags next to the transactions,
+  so there are none that nobody uses, and backups, undoing and deleting need nothing of their own.
+- **Capitals and accents make no other tag**, as in the search. A tag is written the way it was written
+  before, in the form and in an import. Data from elsewhere can hold several spellings; they count as one.
+- **At most ten for a transaction, thirty characters each**, wherever they come from. A comma ends a tag, in
+  the form as in a file, so no tag has one in it.
+- **Renaming a tag to the name of another one joins the two.** The form says so before, and undoing parts
+  them again, because it goes by the transactions and not by the name.
+- **Deleting a tag never deletes a transaction**, so there is no question before it, only a way back. Deleted
+  transactions change along, and are not kept any longer for it.
+- **A line in a list names a tag only where there is room**: not next to a category and a wallet, or to two wallets. The details
+  have all of them, each as a way to its page.
+- **The page of a tag is the list of all transactions, narrowed to it**, with debts and corrections, which reports
+  leave out: whoever gave them the tag wants to see them.
+- **The fee of a transfer and recurring transactions have none.** A purchase in instalments is one purchase, though:
+  each instalment gets the tags of the one before, so a tag adds up to the whole price in the end.
 
 ## Forms and deleting
 
@@ -297,6 +383,10 @@ fine, but it should be made on purpose.
   before the decimals, or a semicolon and a comma. With the wrong ones a spreadsheet puts the whole
   table into one column, or takes 1.50 for a date. Digits are Western and dates look like 2026-12-24
   in every language.
+- **A split transaction has a row for each part**, so that sums by category are right in a spreadsheet.
+  The rows have the same code and stand together; the import joins those that still do. The short table
+  of a wallet has no code, so there each part comes back as a transaction, and is known when the app
+  has it already.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
@@ -308,6 +398,26 @@ fine, but it should be made on purpose.
   Budgets count for all wallets together and stay out.
 - **A choice of time is only about the transactions.** Everything else goes into the file as it is
   now, and the wallets have their balance before and after that time.
+
+## Reports as PDF
+
+- **Made with Android's own `PdfDocument`**, without a library. It writes text as text, in every script
+  the phone has letters for. How well another app finds Arabic, Hindi or Bengali words in it depends on
+  that app: the file knows the shapes of the letters, and joined ones have no letter of their own.
+- **One piece of code draws the pages** (`ReportPainter`, `Sheet`), into the file and into the pictures of
+  the tests, because the tests on a computer can't write a PDF.
+- **The numbers are those of the reports page**, from `GetReportUseCase`. The balances are counted back
+  from today's, as in the tables of the export. So opening, money in, money out and closing always add up.
+- **Transfers are part of money in and money out** of a wallet, and never of income and expenses. The page says so.
+- **Credit cards have a table of their own**, with what is owed as a number above zero. Paying one is a transfer.
+- **A report about some wallets names no others**, not even as the other side of a transfer.
+- **Amounts are there also while they are hidden in the app**, because somebody else has to read them.
+- **It says what it is**: made from what the user has noted, and not by a bank. It has no name in it that
+  the user has not written.
+- **A page is kept as what is drawn on it**, not as a picture, until all are there. Only then each one can say
+  how many there are, so whoever gets a print sees whether a page is missing.
+- **A4, or Letter in the countries that print on it.** Names wrap and are cut after some lines. Amounts are
+  never cut or broken: they get smaller.
 - **What an amount was worth in the default currency** is what was recorded on its day. Without a rate
   on that day the cell is empty; today's rate would only pretend to know.
 - **The app keeps no copy.** The file waits in its private folder until the page is closed, or for a day
@@ -328,6 +438,7 @@ fine, but it should be made on purpose.
   narrower one, "Taxi" for example, stays a category of its own.
 - **Half a transfer changes the balance** and is neither income nor spending, when the other
   half is not in the file.
+- **Labels and events of other apps become tags.** An event in Money Lover is what a tag is here.
 - **Undoing an import removes its transactions for good**, those the user has changed as well.
   What came with them goes too, unless something else uses it by now. A wallet the user had before
   gets its start back exactly, whatever has become of the transactions in the meantime. For that
@@ -363,6 +474,17 @@ fine, but it should be made on purpose.
   eye is on that page as well.
 - **The widget** shows no amount while app lock is on. Its "+" opens the form for an expense, after
   unlocking. A very narrow widget has no "+".
+- **The widgets for pay day and budgets** read nothing at all while app lock is on or amounts are
+  hidden, not even the names of budgets. The one with budgets shows those that are used up most, so
+  whatever is close to its limit comes first; how many fit depends on its height. Both change at
+  midnight, because their numbers depend on the day. The phone is not woken for it: the change waits
+  until somebody wakes it, and no permission for exact alarms is needed.
+- **Two panes** begin at a width of 840 dp, where both have about as much room as on a phone. The list
+  stands at the side where reading begins. There is still one back stack: the pages above the list are drawn
+  beside it instead of over it. So nothing has to be moved when the window becomes narrower or wider, and
+  Back closes the pages beside the list first and then the list. A form with something in it is asked before
+  another line of the list takes its place. The debts have the window for themselves, also when they were
+  opened from Planning. Home and Reports have no list, so they stay as they are.
 - **No crash-reporting, analytics or advertising library.**
 - **A deleted category** keeps its name in the history. A category's type is fixed.
 - **Subcategories** go one level deep. A category that has some can't belong to another one.

@@ -48,7 +48,7 @@ interface TransactionRepository {
     /** The debt that [settlementTransactionId] settled, if any. */
     suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction?
 
-    /** All non-deleted income and expense rows in the period, for reports, or only those of [categoryIds]. */
+    /** All non-deleted income and expense rows in the period, for reports, or only those with a part in [categoryIds], with all their parts. */
     suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>? = null): List<ReportEntry>
 
     /** Everything that is dated in this time or was typed in during it. */

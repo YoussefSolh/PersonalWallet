@@ -4,11 +4,12 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.model.withNote
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.everyday
 import java.math.BigDecimal
 import java.util.Locale
 import java.util.TimeZone
@@ -37,7 +38,7 @@ class ImportPlanner(
     private val currencies = surroundings.currencies.associateBy { it.code }
 
     /** Savings goals are filled by transfers only, so nothing is imported into them. */
-    private val walletsById = surroundings.wallets.filter { it.kind == WalletKind.NORMAL }.associateBy { it.id }
+    private val walletsById = surroundings.wallets.everyday().associateBy { it.id }
     private val accountName = NameFromFile.of(fileName)
 
     /** The wallets of the file with the number of their entries, in the order they turn up. */
@@ -68,7 +69,7 @@ class ImportPlanner(
 
     /** For telling what a category is mostly used for. */
     private val useCounts: Map<CategoryUse, Int> = HashMap<CategoryUse, Int>().apply {
-        for (entry in content.entries) useOf(entry)?.let { put(it, (get(it) ?: 0) + 1) }
+        for (entry in content.entries) for (use in usesOf(entry)) put(use, (get(use) ?: 0) + 1)
     }
 
     init {
@@ -96,26 +97,25 @@ class ImportPlanner(
         val total = HashMap<FileWallet, BigDecimal>()
 
         content.entries.forEachIndexed { index, original ->
-            val entry = settle(original, walletChoices)
-            if (entry == null) {
+            val settled = settle(original, walletChoices)
+            if (settled == null) {
                 leftOut++
                 return@forEachIndexed
             }
             if (isFuture[index]) {
-                future.add(entry)
+                future.add(settled)
                 if (!choices.withFuture) return@forEachIndexed
             }
-            if (search.has(entry, changesOfExisting(entry, walletChoices))) {
-                duplicates.add(entry)
+            if (search.has(settled, changesOfExisting(settled, walletChoices))) {
+                duplicates.add(settled)
                 if (!choices.withDuplicates) return@forEachIndexed
             }
-            val use = useOf(entry)
-            if (use != null) {
-                counts[use] = (counts[use] ?: 0) + 1
-                if (choiceFor(use, choices) == CategoryChoice.LeaveOut) {
-                    leftOut++
-                    return@forEachIndexed
-                }
+            val uses = usesOf(settled)
+            uses.forEach { counts[it] = (counts[it] ?: 0) + 1 }
+            val entry = settled.without(uses.filter { choiceFor(it, choices) == CategoryChoice.LeaveOut })
+            if (entry == null) {
+                leftOut++
+                return@forEachIndexed
             }
             entries.add(entry)
             entry.forEachChange { wallet, change ->
@@ -240,10 +240,21 @@ class ImportPlanner(
 
     // Categories
 
-    private fun useOf(entry: FileEntry): CategoryUse? = when (entry.kind) {
-        EntryKind.INCOME -> CategoryUse(entry.category, isIncome = true)
-        EntryKind.EXPENSE -> CategoryUse(entry.category, isIncome = false)
-        else -> null
+    /** Each category of an entry once. A transfer has none. */
+    private fun usesOf(entry: FileEntry): List<CategoryUse> {
+        if (entry.kind != EntryKind.INCOME && entry.kind != EntryKind.EXPENSE) return emptyList()
+        val isIncome = entry.kind == EntryKind.INCOME
+        if (entry.parts.isEmpty()) return listOf(CategoryUse(entry.category, isIncome))
+        return entry.parts.map { CategoryUse(it.category, isIncome) }.distinct()
+    }
+
+    /** What remains when some categories are not to be imported: maybe some of its parts, or null. */
+    private fun FileEntry.without(uses: List<CategoryUse>): FileEntry? {
+        if (uses.isEmpty()) return this
+        val rest = parts.filter { part -> uses.none { it.category == part.category } }
+        val first = rest.firstOrNull() ?: return null
+        if (rest.size == 1) return copy(amount = first.amount, category = first.category, description = withNote(description, first.note), parts = rest.drop(1))
+        return copy(amount = rest.fold(BigDecimal.ZERO) { sum, part -> sum + part.amount }, category = first.category, parts = rest)
     }
 
     private fun typeOf(use: CategoryUse) = if (use.isIncome) TransactionType.INCOME else TransactionType.EXPENSE

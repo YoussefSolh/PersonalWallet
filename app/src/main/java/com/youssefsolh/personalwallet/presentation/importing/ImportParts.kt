@@ -31,6 +31,7 @@ import com.youssefsolh.personalwallet.domain.importing.EntryKind
 import com.youssefsolh.personalwallet.domain.importing.FileEntry
 import com.youssefsolh.personalwallet.domain.importing.UnreadableRow
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -120,7 +121,11 @@ internal fun RadioRow(
 @Composable
 internal fun EntryRow(entry: FileEntry, currencies: List<Currency>, modifier: Modifier = Modifier) {
     val kind = when (entry.kind) {
-        EntryKind.INCOME, EntryKind.EXPENSE -> entry.category?.let { category -> listOfNotNull(category.parent, category.name).joinToString(" · ") }
+        EntryKind.INCOME, EntryKind.EXPENSE -> {
+            val categories = if (entry.parts.isEmpty()) listOf(entry.category) else entry.parts.map { it.category }.distinct()
+            categories.filterNotNull().map { category -> listOfNotNull(category.parent, category.name).joinToString(" · ") }
+                .ifEmpty { null }?.joinToString(stringResource(R.string.list_separator))
+        }
         EntryKind.TRANSFER -> entry.toWallet?.name?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.transaction_transfer_to, it) }
             ?: stringResource(R.string.type_transfer)
         EntryKind.BALANCE_UP, EntryKind.BALANCE_DOWN -> stringResource(R.string.category_adjustment)
@@ -141,7 +146,7 @@ internal fun EntryRow(entry: FileEntry, currencies: List<Currency>, modifier: Mo
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                text = listOfNotNull(formatDate(entry.time), entry.wallet.name.ifEmpty { null }, kind.takeIf { entry.description.isNotEmpty() })
+                text = listOfNotNull(formatDate(entry.time), entry.wallet.name.ifEmpty { null }, kind.takeIf { entry.description.isNotEmpty() }, tagsInList(entry.tags))
                     .joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -41,8 +41,8 @@ class AnswerBillUseCase @Inject constructor(
         if (listOfNotNull(rule.fromWalletId, rule.toWalletId).any { walletRepository.getWalletById(it) == null }) {
             throw DomainException(DomainError.WALLET_NOT_FOUND, "A wallet of this bill no longer exists")
         }
-        val transaction = rule.toTransaction(now, amount ?: rule.amount, date ?: minOf(rule.nextDate, now))
-        addTransactionUseCase(transaction).getOrThrow()
+        val transaction =
+            addTransactionUseCase.next(rule, rule.toTransaction(now, amount ?: rule.nextAmount, date ?: minOf(rule.nextDate, now)))
         onAdded(transaction)
     }
 

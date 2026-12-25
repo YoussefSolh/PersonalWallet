@@ -22,10 +22,13 @@ the app behaves the way it does.
   and what you entered last.
 - **Wallets** in any currency, and their total in the currency you choose. One can be compared with
   the balance at the bank or with the cash you counted.
+- **Credit cards** with a limit, a statement day and a due day: what you owe, what is still available, each
+  bill, and a reminder before it is due. A purchase can be paid in instalments.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An
   expense takes an amount, a tap on a category and Save, and what you enter often is suggested.
   A transfer can have a fee. Saving and deleting can be undone, and what was deleted can be put back
-  for 30 days.
+  for 30 days. One receipt can be split into several categories, and tags hold together what belongs
+  to a holiday, for example, with what it cost in all.
 - **Recurring transactions**, such as rent or a salary, are added by themselves when they are due,
   for good, until a day or a number of times. A bill can ask first, and reminders come if you want
   them.
@@ -33,13 +36,16 @@ the app behaves the way it does.
   is left for each day.
 - **Savings goals** with an amount and, if you like, a date. The app says what to put aside each month
   and whether you are on track. The money stays part of your total, apart from your everyday wallets.
+- **The next twelve months**: a line and a table of what your balance may be, from bills, instalments, debts and
+  your average spending. It is an estimate, and says so.
 - **Reports** for a week, a month, a year or any dates, compared with the period before. A category
   opens up into its subcategories, and each number leads to its transactions.
 - **Debts** with other people, with part payments and due dates. Each person has a page. One payment
   can go to several debts, and a summary can be sent to them as text or as a picture.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
   the backups.
-- **Exchange rates** you enter yourself, or updated once a day if you turn that on.
+- **Exchange rates** you enter yourself, or updated once a day if you turn that on. A currency can have a
+  second rate, for countries with an official one and another that people get.
 - **Backups** to a folder of your choice or to your Google Drive, automatically or by hand, or to a
   file. The app says when your data isn't safe, and why. A restore can be undone for 7 days. Google is
   involved only if you use Drive. A password that only you know can lock them;
@@ -47,11 +53,14 @@ the app behaves the way it does.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
 - **Export** of everything into one file, as tables for a spreadsheet, or of the transactions of one
   wallet.
+- **Reports as PDF** of a month, a year or any dates, with every transaction if you want.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, an eye that hides all amounts, and
   a button that deletes all your data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone,
   and when.
-- **Home-screen widget** with the total balance and a button for a new expense. It shows no amount
-  while app lock is on or amounts are hidden. A long press on the app's icon adds an expense or income, too.
+- **Home-screen widgets**: the total balance, what is left until pay day, and budgets. Two of them have
+  a button for a new expense. They show no amount while app lock is on or amounts are hidden. A long
+  press on the app's icon adds an expense or income, too.
+- **Tablets and unfolded phones** show a list and what you open from it beside each other.
 - **Ten languages**: Arabic, Bengali, Chinese, English, French, Hindi, Indonesian, Portuguese,
   Russian and Spanish. Light and dark theme, labels for screen readers, right-to-left layout.
 
@@ -102,7 +111,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   domain/        models, business rules and repository interfaces, without Android classes
   presentation/  screens, view models, navigation, app lock
   ui/            colours, type and the start screen
-  widget/        the home-screen widget
+  widget/        the home-screen widgets
   di/            Hilt modules
 app/src/testShared/  the data of ten years, for tests and for measuring
 app/schemas/     the layout of each database version

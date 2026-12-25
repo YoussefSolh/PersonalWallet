@@ -22,7 +22,7 @@
     <string name="help_phone_question">¿Cómo me cambio a un teléfono nuevo?</string>
     <string name="help_phone_answer">Android no traslada los datos de esta app, así que usa una copia de seguridad. En el teléfono antiguo, abre “%2$s” en %1$s y guarda una copia en tu Google Drive, o en una carpeta o un archivo que lleves al teléfono nuevo. Instala ahí la app y restaura la copia. Compara los saldos en los dos teléfonos antes de eliminar nada en el antiguo.</string>
     <string name="help_lock_question">¿Qué hace el bloqueo de la app y qué no hace?</string>
-    <string name="help_lock_answer">Con “%1$s” activado, la app pide tu huella digital, tu rostro o el PIN del dispositivo al abrirla, y el widget de la pantalla de inicio no muestra ningún importe. Esto ayuda cuando otra persona tiene tu dispositivo desbloqueado. No sirve contra quien conoce tu PIN, y no protege los archivos exportados ni las copias de seguridad. Las copias pueden tener su propia contraseña.</string>
+    <string name="help_lock_answer">Con “%1$s” activado, la app pide tu huella digital, tu rostro o el PIN del dispositivo al abrirla, y los widgets de la pantalla de inicio no muestran ningún importe. Esto ayuda cuando otra persona tiene tu dispositivo desbloqueado. No sirve contra quien conoce tu PIN, y no protege los archivos exportados ni las copias de seguridad. Las copias pueden tener su propia contraseña.</string>
     <string name="help_currency_question">¿Cómo agrego o cambio una moneda, y de dónde vienen los tipos de cambio?</string>
     <string name="help_currency_answer">Abre “%2$s” en %1$s para agregar una moneda o elegir la de tus totales. Los tipos de cambio los escribes tú, o la app los obtiene cada día de exchangerate-api.com si lo activas. Los que escribes tú nunca se modifican. Una billetera que ya tiene transacciones conserva su moneda.</string>
     <string name="help_transfer_question">¿Cómo funcionan las transferencias y las deudas?</string>
@@ -42,6 +42,16 @@
     <string name="contact_no_mail_message">Puedes escribir a esta dirección desde otro dispositivo:</string>
 
     <string name="about_version">Versión %1$s</string>
+    <string-array name="whats_new_0_4_0">
+        <item>Un recibo, varias categorías: reparte una transacción, y los informes y presupuestos cuentan cada parte.</item>
+        <item>Tarjetas de crédito con límite, estado de cuenta mensual y recordatorio antes del vencimiento. Las compras se pueden pagar a plazos.</item>
+        <item>Un informe PDF de un mes o de un año, para guardar, imprimir o enviar.</item>
+        <item>Etiquetas como Vacaciones, para encontrar todo lo que va junto.</item>
+        <item>Una mirada a los próximos doce meses: cómo podría evolucionar tu saldo.</item>
+        <item>Un segundo tipo de cambio para una moneda. Tú eliges cuál cuenta.</item>
+        <item>Nuevos widgets: lo que queda hasta el día de pago y tus presupuestos.</item>
+        <item>En una tableta, la lista y los detalles están uno al lado del otro.</item>
+    </string-array>
     <string-array name="whats_new_0_3_0">
         <item>Un inicio nuevo: lo que gastaste este mes, lo que vence pronto y todas las transacciones en su propia pestaña.</item>
         <item>Cuánto te queda hasta el día de pago, después de facturas y presupuestos. Está en Inicio, y con un toque ves el cálculo.</item>

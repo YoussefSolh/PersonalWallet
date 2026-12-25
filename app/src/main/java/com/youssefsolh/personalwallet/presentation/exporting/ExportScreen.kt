@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -92,13 +93,15 @@ class ExportActions(
     val onStop: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onShare: () -> Unit = {},
+    /** To the report as a PDF, for those who would rather read than count. */
+    val onOpenPdf: () -> Unit = {},
     /** Out of the export. */
     val onClose: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
 @Composable
-fun ExportScreen(onNavigateBack: () -> Unit, viewModel: ExportViewModel = hiltViewModel()) {
+fun ExportScreen(onNavigateBack: () -> Unit, onOpenPdf: () -> Unit, viewModel: ExportViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
@@ -121,17 +124,18 @@ fun ExportScreen(onNavigateBack: () -> Unit, viewModel: ExportViewModel = hiltVi
             onSave = { viewModel.nameForSaving()?.let { name -> leaving { choosePlace.launch(name) } } },
             onShare = {
                 viewModel.send()?.let { address ->
-                    leaving { context.startActivity(Intent.createChooser(sendIntent(address, subject), shareTitle)) }
+                    leaving { context.startActivity(Intent.createChooser(sendIntent(address, TablesExporter.MIME_TYPE, subject), shareTitle)) }
                 }
             },
+            onOpenPdf = onOpenPdf,
             onClose = onNavigateBack,
             onMessageShown = viewModel::clearMessage
         )
     )
 }
 
-private fun sendIntent(address: Uri, subject: String) = Intent(Intent.ACTION_SEND).apply {
-    type = TablesExporter.MIME_TYPE
+internal fun sendIntent(address: Uri, mimeType: String, subject: String) = Intent(Intent.ACTION_SEND).apply {
+    type = mimeType
     putExtra(Intent.EXTRA_STREAM, address)
     putExtra(Intent.EXTRA_SUBJECT, subject)
     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -161,7 +165,19 @@ fun ExportContent(state: ExportUiState, actions: ExportActions) {
         when (state.step) {
             ExportStep.CHOICE -> ChoiceStep(state, actions, modifier)
             ExportStep.WRITING -> WritingStep(state.progress, actions.onStop, modifier)
-            ExportStep.READY -> state.file?.let { ReadyStep(it, state.isSaving, actions, modifier) }
+            ExportStep.READY -> state.file?.let { file ->
+                ReadyStep(
+                    name = file.name,
+                    detail = pluralStringResource(R.plurals.transactions_found, file.transactionCount, file.transactionCount),
+                    size = file.size,
+                    isSaving = state.isSaving,
+                    onSave = actions.onSave,
+                    onShare = actions.onShare,
+                    onClose = actions.onClose,
+                    modifier = modifier,
+                    warning = file.missingPhotoCount.takeIf { it > 0 }?.let { stringResource(R.string.export_photos_missing, formatCount(it)) }
+                )
+            }
         }
     }
 }
@@ -175,9 +191,21 @@ private fun ChoiceStep(state: ExportUiState, actions: ExportActions, modifier: M
         modifier = modifier.verticalScroll(rememberScrollState()).inTheMiddle().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(stringResource(R.string.export_all_intro), style = MaterialTheme.typography.bodyLarge)
+        Column {
+            Text(stringResource(R.string.export_all_intro), style = MaterialTheme.typography.bodyLarge)
+            TextButton(onClick = actions.onOpenPdf, contentPadding = PaddingValues(vertical = 8.dp)) {
+                Text(stringResource(R.string.pdf_instead))
+            }
+        }
         PeriodCard(state, actions, onPickDates = { dialog = ExportDialog.DATES })
-        if (state.wallets.size > 1) WalletCard(state, actions, onPickWallets = { dialog = ExportDialog.WALLETS })
+        if (state.wallets.size > 1) {
+            WalletCard(
+                chosen = state.chosenWallets,
+                note = stringResource(R.string.export_wallets_note),
+                onChooseAll = { actions.onChooseWallets(null) },
+                onPickWallets = { dialog = ExportDialog.WALLETS }
+            )
+        }
         if (state.hasPhotos) {
             ImportCard(title = null) {
                 SwitchRow(
@@ -251,15 +279,15 @@ private fun ExportPeriod.labelRes(): Int = when (this) {
     ExportPeriod.OWN_DATES -> R.string.export_period_own
 }
 
+/** [chosen] is null for all of them. The [note] says what a choice means. */
 @Composable
-private fun WalletCard(state: ExportUiState, actions: ExportActions, onPickWallets: () -> Unit) {
-    val chosen = state.chosenWallets
+internal fun WalletCard(chosen: List<Wallet>?, note: String, onChooseAll: () -> Unit, onPickWallets: () -> Unit) {
     ImportCard(stringResource(R.string.export_wallets_title)) {
         Column(modifier = Modifier.selectableGroup()) {
             RadioRow(
                 label = stringResource(R.string.export_wallets_all),
                 selected = chosen == null,
-                onClick = { actions.onChooseWallets(null) }
+                onClick = onChooseAll
             )
             RadioRow(
                 label = stringResource(R.string.export_wallets_some),
@@ -268,7 +296,7 @@ private fun WalletCard(state: ExportUiState, actions: ExportActions, onPickWalle
                 detail = chosen?.let { wallets -> formatList(wallets.map { ownDirection(it.name) }) }
             )
         }
-        if (chosen != null) Note(stringResource(R.string.export_wallets_note))
+        if (chosen != null) Note(note)
     }
 }
 
@@ -330,7 +358,7 @@ private fun WalletRow(wallet: Wallet, isChosen: Boolean, onChange: (Boolean) -> 
 }
 
 @Composable
-private fun WritingStep(progress: Float, onStop: () -> Unit, modifier: Modifier) {
+internal fun WritingStep(progress: Float, onStop: () -> Unit, modifier: Modifier) {
     CenteredPage(modifier) {
         PageTitle(stringResource(R.string.export_working))
         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
@@ -344,35 +372,46 @@ private fun WritingStep(progress: Float, onStop: () -> Unit, modifier: Modifier)
     }
 }
 
+/** The file is there. The [detail] says how much is in it. */
 @Composable
-private fun ReadyStep(file: ReadyFile, isSaving: Boolean, actions: ExportActions, modifier: Modifier) {
+internal fun ReadyStep(
+    name: String,
+    detail: String,
+    /** In bytes. */
+    size: Long,
+    isSaving: Boolean,
+    onSave: () -> Unit,
+    onShare: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier,
+    warning: String? = null
+) {
     CenteredPage(modifier) {
         Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
         PageTitle(stringResource(R.string.export_ready_title))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = file.name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-            val count = pluralStringResource(R.plurals.transactions_found, file.transactionCount, file.transactionCount)
+            Text(text = name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             // No line ends between the number and its unit
-            val size = Formatter.formatShortFileSize(LocalContext.current, file.size).replace(' ', '\u00A0')
+            val shownSize = Formatter.formatShortFileSize(LocalContext.current, size).replace(' ', '\u00A0')
             Text(
-                text = "$count · $size",
+                text = "$detail · $shownSize",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
-        if (file.missingPhotoCount > 0) {
+        if (warning != null) {
             Text(
-                text = stringResource(R.string.export_photos_missing, formatCount(file.missingPhotoCount)),
+                text = warning,
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center
             )
         }
         Text(stringResource(R.string.export_ready_message), textAlign = TextAlign.Center)
-        SubmitButton(text = stringResource(R.string.action_save), onClick = actions.onSave, busy = isSaving)
-        QuietButton(onClick = actions.onShare, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        SubmitButton(text = stringResource(R.string.action_save), onClick = onSave, busy = isSaving)
+        QuietButton(onClick = onShare, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.export_share))
         }
-        TextButton(onClick = actions.onClose) { Text(stringResource(R.string.action_done)) }
+        TextButton(onClick = onClose) { Text(stringResource(R.string.action_done)) }
     }
 }
 

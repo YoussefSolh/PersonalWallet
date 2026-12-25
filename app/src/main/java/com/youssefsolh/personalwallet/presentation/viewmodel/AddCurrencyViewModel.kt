@@ -15,7 +15,9 @@ import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.CurrencySymbols
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MissingSecondRate
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.missingSecondRate
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.withShownSymbols
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -57,7 +59,9 @@ class AddCurrencyViewModel @Inject constructor(
                 "decimals" to it.decimals.toString(),
                 "rate" to it.rate.text,
                 "fetched" to it.rate.fetchedAt?.toString(),
-                "online" to it.isUpdatedOnline.toString()
+                "online" to it.isUpdatedOnline.toString(),
+                "second" to it.secondRate.text,
+                "usesSecond" to it.usesSecondRate.toString()
             )
         }
     }
@@ -67,6 +71,7 @@ class AddCurrencyViewModel @Inject constructor(
 
     /** The rate as it was put into the form, to tell whether the user changed it. */
     private var loadedRate = RateInput()
+    private var loadedSecondRate = RateInput()
 
     /**
      * Loads the form for the currency [code]. Without one the user chooses a currency from the
@@ -106,7 +111,9 @@ class AddCurrencyViewModel @Inject constructor(
             symbol = kept["symbol"].orEmpty(),
             decimals = kept["decimals"]?.toIntOrNull() ?: it.decimals,
             rate = RateInput(kept["rate"].orEmpty(), fetchedAt = kept["fetched"]?.toLongOrNull()),
-            isUpdatedOnline = kept["online"].toBoolean()
+            isUpdatedOnline = kept["online"].toBoolean(),
+            secondRate = RateInput(kept["second"].orEmpty()),
+            usesSecondRate = kept["usesSecond"].toBoolean()
         )
     }
 
@@ -118,9 +125,12 @@ class AddCurrencyViewModel @Inject constructor(
         val known = CurrencyCatalog.find(code)
         if (stored != null) {
             loadedRate = RateInput(
-                text = stored.exchangeRateToDefault.takeIf { stored.hasRate && !stored.isDefault }
+                text = stored.exchangeRateToDefault.takeIf { it.signum() > 0 && !stored.isDefault }
                     ?.stripTrailingZeros()?.toPlainString().orEmpty(),
                 fetchedAt = stored.onlineSince
+            )
+            loadedSecondRate = RateInput(
+                text = stored.secondRate?.takeIf { stored.hasSecondRate }?.stripTrailingZeros()?.toPlainString().orEmpty()
             )
             _uiState.update {
                 it.copy(
@@ -133,7 +143,9 @@ class AddCurrencyViewModel @Inject constructor(
                     symbol = stored.symbol,
                     decimals = stored.decimals,
                     rate = loadedRate,
-                    isUpdatedOnline = !stored.isManualRate
+                    isUpdatedOnline = !stored.isManualRate,
+                    secondRate = loadedSecondRate,
+                    usesSecondRate = stored.usesSecondRate && stored.hasSecondRate
                 )
             }
         } else if (known != null) {
@@ -185,6 +197,10 @@ class AddCurrencyViewModel @Inject constructor(
     /** Typing a rate makes it the user's own, which the next update must not replace. */
     fun onRateChanged(text: String) = _uiState.update { it.copy(rate = it.rate.typed(text), isUpdatedOnline = false) }
 
+    fun onSecondRateChanged(text: String) = _uiState.update { it.copy(secondRate = it.secondRate.typed(text)) }
+
+    fun onSecondRateUsed(used: Boolean) = _uiState.update { it.copy(usesSecondRate = used) }
+
     fun fetchRate() {
         val state = _uiState.value
         if (state.rate.isFetching) return
@@ -218,7 +234,8 @@ class AddCurrencyViewModel @Inject constructor(
                 state.rate.copy(error = uiText(R.string.error_rate_required))
             } else {
                 state.rate.checked()
-            }
+            },
+            secondRate = state.secondRate.checked()
         )
         if (checked.hasErrors) {
             _uiState.value = checked
@@ -249,7 +266,10 @@ class AddCurrencyViewModel @Inject constructor(
         val symbol = state.symbol.trim().cutTo(Limits.SYMBOL_LENGTH)
         if (!state.isEditMode) {
             val new = NewCurrency(CatalogCurrency(state.code, name, symbol, state.decimals), state.rate)
-            addCurrency(new.toCurrency(now)).getOrThrow()
+            val second = state.secondRate.value.takeUnless { state.defaultCode == null }
+            addCurrency(
+                new.toCurrency(now).copy(secondRate = second, usesSecondRate = second != null && state.usesSecondRate)
+            ).getOrThrow()
             return
         }
         // Read again: the daily update may have brought a newer rate since the form was opened
@@ -257,6 +277,9 @@ class AddCurrencyViewModel @Inject constructor(
             ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND)
         val isNewRate = state.rate.text != loadedRate.text || state.rate.fetchedAt != loadedRate.fetchedAt
         val rate = state.rate.value.takeIf { isNewRate && !currency.isDefault }
+        // A rate the app has worked out has more digits than the field takes, so what was not touched stays
+        val second = (if (state.secondRate.text == loadedSecondRate.text) currency.secondRate else state.secondRate.value)
+            .takeUnless { currency.isDefault }
         currencyRepository.updateCurrency(
             currency.copy(
                 name = if (state.isOwn) name else currency.name,
@@ -265,7 +288,9 @@ class AddCurrencyViewModel @Inject constructor(
                 exchangeRateToDefault = rate ?: currency.exchangeRateToDefault,
                 isManualRate = if (currency.isDefault) currency.isManualRate else !state.isUpdatedOnline,
                 updatedAt = now,
-                lastRateUpdate = if (rate == null) currency.lastRateUpdate else state.rate.fetchedAt
+                lastRateUpdate = if (rate == null) currency.lastRateUpdate else state.rate.fetchedAt,
+                secondRate = second,
+                usesSecondRate = second != null && state.usesSecondRate
             )
         )
     }
@@ -293,6 +318,10 @@ data class AddCurrencyUiState(
     val rate: RateInput = RateInput(),
     /** The rate is replaced whenever rates are updated from the internet; false when it is the user's own. */
     val isUpdatedOnline: Boolean = true,
+    /** Another rate that the user has typed. No update replaces it. */
+    val secondRate: RateInput = RateInput(),
+    /** Amounts are converted with [secondRate]. */
+    val usesSecondRate: Boolean = false,
     val codeError: UiText? = null,
     val nameError: UiText? = null,
     val symbolError: UiText? = null,
@@ -304,13 +333,27 @@ data class AddCurrencyUiState(
     val message: UiText? = null
 ) {
     val hasErrors: Boolean
-        get() = codeError != null || nameError != null || symbolError != null || rate.error != null
+        get() = codeError != null || nameError != null || symbolError != null || rate.error != null ||
+            secondRate.error != null
 
     /** Null while there is no currency at all: then this one becomes the default and needs no rate. */
     val defaultCode: String? get() = inApp.firstOrNull { it.isDefault }?.code
 
-    /** A rate can be left out at first, but not be taken away again: budgets may be counted with it. */
-    val needsRate: Boolean get() = !isDefault && inApp.any { it.code == code && it.hasRate }
+    /** A rate can be left out at first, but not be taken away again: budgets may be counted with it. A second one needs a first. */
+    val needsRate: Boolean
+        get() = !isDefault && (secondRate.text.isNotBlank() || inApp.any { it.code == code && it.hasRate })
+
+    /** Set when the online rate on the form does not go with those that the other currencies are counted with. */
+    val missingSecondRate: MissingSecondRate?
+        get() = rate.value?.let { first ->
+            inApp.missingSecondRate(
+                Currency(
+                    code = code, name = name, symbol = symbol, exchangeRateToDefault = first, isDefault = isDefault,
+                    isManualRate = !isUpdatedOnline, createdAt = 0L, lastRateUpdate = rate.fetchedAt,
+                    secondRate = secondRate.value, usesSecondRate = usesSecondRate
+                )
+            )
+        }
 
     private val others: List<Currency> get() = inApp.filterNot { it.code == code }
 

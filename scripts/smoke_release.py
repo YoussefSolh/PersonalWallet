@@ -54,6 +54,8 @@ def main(apk):
         tap("Settings")
         tap("Backup and restore", scroll=True)
         tap("Lock backups with a password", scroll=True)
+        # So that what was typed can be compared letter by letter
+        tap("Show password")
         for field in (0, 1):
             tap_field(field)
             type_text("my-dog-eats-blue-socks")

@@ -9,8 +9,10 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.atRecordedRate
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.fee.readFee
+import com.youssefsolh.personalwallet.presentation.rates.RateChoice
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import java.math.BigDecimal
@@ -34,7 +36,7 @@ internal fun AddTransactionUiState.readFee(): MoneyParser.Result =
     }
 
 /** The amount of a [transaction] that is stored. Null when the wallet on the form has another currency: there the same number is another amount. */
-private fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
+internal fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
     val storedIn = if (transaction.type == TransactionType.INCOME) transaction.toWalletId else transaction.fromWalletId
     return transaction.amount.takeIf { allWallets.find { it.id == storedIn }?.currency == sourceWallet?.currency }
 }
@@ -74,13 +76,30 @@ private fun AddTransactionUiState.convert(amount: BigDecimal): BigDecimal? {
     return if (from == null || to == null) null else from.convert(amount, to)
 }
 
+/** What arrives at the first rates and at the second ones, when that differs. */
+val AddTransactionUiState.arrivesAtBothRates: Pair<BigDecimal, BigDecimal>?
+    get() {
+        val amount = (readAmount() as? MoneyParser.Result.Ok)?.value?.takeIf { isBetweenCurrencies } ?: return null
+        val to = currencies.find { it.code == destinationWallet?.currency } ?: return null
+        return currencies.find { it.code == sourceWallet?.currency }?.convertAtBoth(amount, to)
+    }
+
 /** The text in the field for what arrived: what the user has typed, otherwise what is expected. */
 val AddTransactionUiState.received: String
-    get() = receivedInput ?: expectedToArrive?.let { MoneyFormatter.plain(it, destinationWallet.decimals) }.orEmpty()
+    get() = receivedInput
+        ?: (arrivesAtBothRates?.let { receivedRate?.of(it) } ?: expectedToArrive)?.let { MoneyFormatter.plain(it, destinationWallet.decimals) }.orEmpty()
+
+/** With what the user has typed as arrived, or has tapped: then it goes on following that rate. */
+internal fun AddTransactionUiState.withReceived(text: String): AddTransactionUiState {
+    val rate = RateChoice.behind(text, arrivesAtBothRates, destinationWallet.decimals)
+    return copy(receivedInput = text.takeIf { rate == null }, receivedRate = rate, receivedError = null)
+}
 
 /** What the user says has arrived, when that is something else than the form would say by itself. */
 internal val AddTransactionUiState.receivedByHand: String?
-    get() = receivedInput?.takeUnless { it.isEmpty() || it == copy(receivedInput = null).received }
+    get() = (receivedRate?.name ?: receivedInput)?.takeUnless {
+        received.isEmpty() || received == copy(receivedInput = null, receivedRate = null).received
+    }
 
 /** Null within one currency: there just the amount arrives. */
 internal fun AddTransactionUiState.readReceived(): MoneyParser.Result? {
@@ -106,8 +125,8 @@ private val AddTransactionUiState.taken: BigDecimal?
 private val AddTransactionUiState.takesTooMuch: Boolean
     get() = taken?.let { taken -> available?.let { taken > it } } == true
 
-/** The balance of the wallet will go below zero. Allowed, but worth pointing out. */
-val AddTransactionUiState.overdraws: Boolean get() = takesTooMuch && sourceWallet?.isGoal == false
+/** The balance of the wallet will go below zero. Allowed, but worth pointing out, unless it is a credit card, which is meant for that. */
+val AddTransactionUiState.overdraws: Boolean get() = takesTooMuch && sourceWallet?.isGoal == false && sourceWallet?.isCard == false
 
 /** Unlike a wallet, a savings goal can't be overdrawn. A transfer that is stored like that can still be edited otherwise. */
 val AddTransactionUiState.takesMoreThanSaved: Boolean
@@ -121,9 +140,10 @@ val AddTransactionUiState.isBetweenEverydayWallets: Boolean
 /**
  * Whether the user can say if this is a debt: not once it has been settled, and not of what has settled
  * one. Money that is put aside for a goal is nobody's debt: when the goal is reached and closed, there
- * would be nothing left to pay it back with.
+ * would be nothing left to pay it back with. Nor is paying a credit card, or cash from one: the card knows what is owed.
  */
 val AddTransactionUiState.canBeDebt: Boolean
     get() = type == TransactionType.TRANSFER && otherWallets.isNotEmpty() &&
         isBetweenEverydayWallets &&
+        (isDebt || sourceWallet?.isCard != true && destinationWallet?.isCard != true) &&
         stored?.debtSettled != true && stored?.categoryId != SystemCategories.SETTLEMENT

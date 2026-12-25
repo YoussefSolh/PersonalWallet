@@ -17,17 +17,21 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.util.CardBills
+import com.youssefsolh.personalwallet.domain.util.CardChange
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.isCard
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapLatest
-import javax.inject.Inject
 
 /** What Home and the page behind it show. */
 data class LeftOverview(
@@ -121,6 +125,7 @@ class ObserveLeftUseCase @Inject constructor(
                 later = records.later,
                 budgets = budgets.budgets,
                 budgetsWithoutRate = budgets.withoutRate,
+                cards = records.wallets.filter { it.isCard }.associate { it.id to changesOf(it) },
                 periods = periods
             )
         )
@@ -147,6 +152,10 @@ class ObserveLeftUseCase @Inject constructor(
             hasPlans = calculator.hasPlans(lastDay = nextPayDay?.let { it.day - 1 } ?: (LocalDays.number(now) + A_MONTH))
         )
     }
+
+    /** Read anew each time, because [records] emits after every change of a transaction. */
+    private suspend fun changesOf(card: Wallet): List<CardChange> =
+        CardBills.changesOf(card.id, transactionRepository.amounts(TransactionFilter(walletId = card.id)).first())
 
     private companion object {
         /** So far ahead most people have to plan. */

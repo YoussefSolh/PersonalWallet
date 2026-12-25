@@ -180,7 +180,8 @@ fun GoalFormContent(
                     stringResource(R.string.goal_currency_no_rate)
                 else -> null
             },
-            enabled = !state.isCurrencyLocked
+            enabled = !state.isCurrencyLocked,
+            currencies = state.currencies
         )
         PickerField(
             label = stringResource(R.string.goal_date_label),

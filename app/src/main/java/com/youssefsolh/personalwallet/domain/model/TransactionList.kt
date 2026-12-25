@@ -12,7 +12,9 @@ data class ListedTransaction(
     val arrivedUnit: MoneyUnit? = null,
     /** False for a transfer in a list of all wallets: the money only moved, so it is neither in nor out. */
     val isInOrOut: Boolean = true,
-    val hasPhoto: Boolean = false
+    val hasPhoto: Boolean = false,
+    /** In a list of some categories: what counts of a transaction that is only partly in them, in the currency of its wallet. */
+    val countedAmount: BigDecimal? = null
 ) {
     val id: String get() = item.transaction.id
 }
@@ -52,7 +54,8 @@ data class TransactionAmount(
     val destinationAmount: BigDecimal?,
     val timestamp: Long,
     /** The user has found it at the bank. */
-    val isChecked: Boolean
+    val isChecked: Boolean,
+    val parts: List<TransactionPart> = emptyList()
 )
 
 /** What a number of transactions add up to. */

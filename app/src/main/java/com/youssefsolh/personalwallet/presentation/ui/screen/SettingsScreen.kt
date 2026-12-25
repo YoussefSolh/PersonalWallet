@@ -65,6 +65,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
@@ -75,6 +77,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 class SettingsActions(
     val onNavigateBack: () -> Unit = {},
     val onOpenCategories: () -> Unit = {},
+    val onOpenTags: () -> Unit = {},
     val onOpenCurrencies: () -> Unit = {},
     val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
@@ -100,6 +103,7 @@ private enum class SettingsDialog { LANGUAGE, THEME, DELETE_DATA }
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToCategories: () -> Unit,
+    onNavigateToTags: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
     onNavigateToLeft: () -> Unit,
     onNavigateToReminders: () -> Unit,
@@ -140,6 +144,7 @@ fun SettingsScreen(
         actions = SettingsActions(
             onNavigateBack = onNavigateBack,
             onOpenCategories = onNavigateToCategories,
+            onOpenTags = onNavigateToTags,
             onOpenCurrencies = onNavigateToCurrencies,
             onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
@@ -220,6 +225,11 @@ fun SettingsContent(
                 title = stringResource(R.string.settings_categories),
                 subtitle = stringResource(R.string.settings_categories_hint),
                 onClick = actions.onOpenCategories
+            )
+            SettingsRow(
+                title = stringResource(R.string.tags_title),
+                subtitle = stringResource(R.string.tags_hint),
+                onClick = actions.onOpenTags
             )
             SettingsRow(
                 title = stringResource(R.string.settings_currencies),
@@ -411,7 +421,7 @@ internal fun SettingsRow(
     onClick: (() -> Unit)? = null
 ) {
     val interaction = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
+        Modifier.markedWhileOpen(title).clickable(role = Role.Button, onClick = opening(title, onClick))
     } else {
         Modifier.semantics(mergeDescendants = true) { }
     }

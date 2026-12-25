@@ -27,3 +27,14 @@ private fun RemoteViews.setColors(fromWallpaper: Boolean) {
     setColorStateList(R.id.widget_add, "setBackgroundTintList", pick(android.R.color.system_accent1_200, R.color.mint))
     setColorStateList(R.id.widget_add, "setImageTintList", pick(android.R.color.system_accent1_900, R.color.on_mint))
 }
+
+/** One line of the widget with the budgets, in the same colours. */
+fun RemoteViews.paintBudget(fromWallpaper: Boolean): RemoteViews {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        fun pick(wallpaper: Int, app: Int) = if (fromWallpaper) wallpaper else app
+        setColor(R.id.widget_budget_name, "setTextColor", pick(android.R.color.system_accent1_100, R.color.on_brand_soft))
+        setColor(R.id.widget_budget_rest, "setTextColor", pick(android.R.color.system_accent1_0, R.color.on_brand))
+        setColorStateList(R.id.widget_budget_bar, "setProgressTintList", pick(android.R.color.system_accent1_200, R.color.mint))
+    }
+    return this
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">Rapport en PDF</string>
+    <string name="pdf_instead">Pour lire ou imprimer : un rapport en PDF</string>
+    <string name="pdf_intro">Un rapport clair à lire, à imprimer ou à envoyer : pour vous, votre partenaire ou les impôts.</string>
+    <string name="pdf_transactions_title">Avec toutes les transactions</string>
+    <string name="pdf_transactions_message">Chacune avec sa date, sa catégorie, son portefeuille et son montant. Sans elles, le rapport ne contient que les totaux.</string>
+    <string name="pdf_heading_label">Titre (facultatif)</string>
+    <string name="pdf_heading_hint">Par exemple : Ménage 2026</string>
+    <string name="pdf_wallets_chosen_note">Le rapport ne concerne alors que ce que vous avez choisi.</string>
+    <string name="pdf_readable">Toute personne qui reçoit ce fichier peut le lire. Il n\'a pas de mot de passe.</string>
+    <string name="pdf_failed">Impossible de créer le rapport.</string>
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="many">%1$d pages</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="pdf_report">Rapport</string>
+    <string name="pdf_only_wallets">Seulement ces portefeuilles : %1$s</string>
+    <string name="pdf_made">Créé le %1$s avec l\'application %2$s, à partir de ce que l\'utilisateur note lui-même. Ce n\'est pas un relevé bancaire.</string>
+    <string name="pdf_before">Avant : %1$s</string>
+    <string name="pdf_nothing">Aucun revenu ni dépense sur cette période.</string>
+    <string name="pdf_total">Total</string>
+    <string name="pdf_share">Part</string>
+    <string name="pdf_wallets">Portefeuilles et objectifs d\'épargne</string>
+    <string name="pdf_wallets_note">Les transferts entre portefeuilles comptent dans les entrées et les sorties.</string>
+    <string name="pdf_wallet_start">Au début</string>
+    <string name="pdf_wallet_in">Entrées</string>
+    <string name="pdf_wallet_out">Sorties</string>
+    <string name="pdf_wallet_end">À la fin</string>
+    <string name="pdf_cards">Cartes de crédit</string>
+    <string name="pdf_cards_note">Ce qui est dû. Les achats sont des sorties. Payer le relevé est un transfert et non une dépense.</string>
+    <string name="pdf_card_start">Dû au début</string>
+    <string name="pdf_card_end">Dû à la fin</string>
+    <string name="pdf_transactions_note">Les transferts, les dettes et les ajustements du solde figurent aussi dans la liste, bien qu\'ils ne soient ni des revenus ni des dépenses.</string>
+    <string name="pdf_page">Page %1$s sur %2$s</string>
+    <string name="help_pdf_question">Comment remettre un rapport sur papier à quelqu\'un ?</string>
+    <string name="help_pdf_answer">Ouvrez « %1$s », allez au mois ou à l\'année voulus et choisissez « %2$s » dans le menu en haut. Le rapport contient vos revenus et vos dépenses, les catégories et les soldes de vos portefeuilles. Avec « %3$s », chacune y figure, ce que les impôts demandent en général. Vous pouvez enregistrer le fichier, l\'imprimer ou l\'envoyer. Quiconque l\'a peut le lire.</string>
+    <string name="reports_income_categories_title">Revenus par catégorie</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s des revenus · %2$d transaction</item>
+        <item quantity="many">%1$s des revenus · %2$d transactions</item>
+        <item quantity="other">%1$s des revenus · %2$d transactions</item>
+    </plurals>
+    <string name="pdf_shows_amounts">Le rapport montre tous les montants, même s\'ils sont masqués dans l\'application.</string>
+</resources>

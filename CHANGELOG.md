@@ -5,6 +5,52 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+### Added
+
+- A report as a PDF, for a month, a year or any dates: income, expenses and what is left, compared with
+  the period before, a chart, income and spending by category, and each wallet with its balance before
+  and after. If you want, it lists every transaction. "Report as PDF" is in the menu of the reports. You
+  can save it, print it, or send it to a partner or the tax office.
+- Reports show income by category as well, below spending.
+- Credit cards. A wallet can be a credit card, with a limit, a statement day and a due day if you like. Its
+  page shows what you owe, what is still available, the last bill with the day it is due and the next
+  one. "Pay the bill" fills in the amount. A wallet you have can become a card, and a wallet again.
+- Reminders of card bills, on the day they are due and, if you like, some days before.
+- "Left until pay day" plans the card bills that are due before that day.
+- An expense with a credit card can be paid in instalments. Each month one part is added, and the parts add
+  up to the price to the last cent. The rest can be paid at once from the page of the card.
+- A currency can have a second exchange rate, for countries with an official rate and another one that
+  people really get. You type it, no update changes it, and a switch decides which of the two counts.
+  A transfer between currencies offers what arrives at either rate.
+- The next twelve months: from Planning, a line and a table show what your balance may be at the end of
+  each month. They count recurring transactions and bills, debts with a due date and, if you like, an
+  average of your everyday spending. What is owed on credit cards and instalments still to come are in it.
+- A transaction can be split into several categories, such as one receipt with groceries and things
+  for the household. You say how much goes where, and the last category gets what is left over.
+  Reports, budgets, the search and "Left until pay day" count each part in its own category, while
+  your wallet and the list have one transaction. Each part can have a note, and the search finds it.
+- Exported tables have one line for each part of a split transaction, with the same code. The import
+  of this app puts them together again.
+- Tags such as "Holiday 2027" hold together transactions of any category and wallet, up to ten for each.
+  A tap on a tag shows everything that has it and what it adds up to. The search and the filters know
+  tags too, and under Settings > Tags they are renamed, joined and deleted. A purchase in instalments passes
+  its tags on to each instalment.
+- Tags are in the exported tables, and come along when transactions are imported: labels, tags or
+  events of Money Lover, Bluecoins, Money Manager, Wallet by BudgetBakers, Spendee, 1Money and My
+  Expenses, or a column with tags in any other file.
+- Two more widgets for the home screen: what is left until pay day, and up to three budgets with what is
+  left of them. They hide their amounts like the one with the balance, and change at midnight too.
+- On tablets and large unfolded phones, transactions, debts, plans and settings stay on the screen
+  while what you open from them is shown beside them. What you are typing stays when you turn, fold or
+  unfold the device.
+
+### Fixed
+
+- A second, very quick tap on "Adjust balance" while comparing with the bank no longer books the
+  difference twice.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -210,6 +256,7 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.4.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.3.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.2]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2

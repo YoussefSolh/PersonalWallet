@@ -1,11 +1,13 @@
 package com.youssefsolh.personalwallet.presentation.entry
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.presentation.rates.RateChoices
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
@@ -25,24 +27,28 @@ internal fun ReceivedField(
     /** An edited transfer goes on with the rate it was recorded at. */
     keepsRecordedRate: Boolean = false,
     error: UiText? = null,
+    /** What arrives at the first and at the second rate, when there are two. */
+    choices: Pair<BigDecimal, BigDecimal>? = null,
     onDone: (() -> Unit)? = null
-) = AmountField(
-    value = text,
-    onValueChange = onChanged,
-    label = stringResource(R.string.transfer_received_label),
-    modifier = modifier,
-    unit = unit,
-    error = error,
-    hint = when {
-        !hasRate -> stringResource(R.string.transfer_received_no_rate)
-        // It comes of the amount on the form, which can be seen as well
-        isTyped && expected != null -> stringResource(
-            if (keepsRecordedRate) R.string.received_recorded_rate else R.string.transfer_received_rate,
-            formatOpenly(expected, unit)
-        )
-        keepsRecordedRate -> stringResource(R.string.received_recorded_hint)
-        else -> stringResource(R.string.transfer_received_hint)
-    },
-    imeAction = ImeAction.Done,
-    onDone = onDone
-)
+) = Column(modifier = modifier) {
+    AmountField(
+        value = text,
+        onValueChange = onChanged,
+        label = stringResource(R.string.transfer_received_label),
+        unit = unit,
+        error = error,
+        hint = when {
+            !hasRate -> stringResource(R.string.transfer_received_no_rate)
+            // It comes of the amount on the form, which can be seen as well
+            isTyped && expected != null -> stringResource(
+                if (keepsRecordedRate) R.string.received_recorded_rate else R.string.transfer_received_rate,
+                formatOpenly(expected, unit)
+            )
+            keepsRecordedRate -> stringResource(R.string.received_recorded_hint)
+            else -> stringResource(R.string.transfer_received_hint)
+        },
+        imeAction = ImeAction.Done,
+        onDone = onDone
+    )
+    choices?.let { RateChoices(it, unit, onChanged) }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">Informe en PDF</string>
+    <string name="pdf_instead">Para leer o imprimir: un informe en PDF</string>
+    <string name="pdf_intro">Un informe ordenado para leer, imprimir o enviar: para ti, para tu pareja o para tus impuestos.</string>
+    <string name="pdf_transactions_title">Con todas las transacciones</string>
+    <string name="pdf_transactions_message">Cada una con su fecha, categoría, billetera e importe. Sin ellas, el informe solo tiene los totales.</string>
+    <string name="pdf_heading_label">Título (opcional)</string>
+    <string name="pdf_heading_hint">Por ejemplo: Casa 2026</string>
+    <string name="pdf_wallets_chosen_note">El informe trata entonces solo de lo que elegiste.</string>
+    <string name="pdf_readable">Quien reciba este archivo puede leerlo. No tiene contraseña.</string>
+    <string name="pdf_failed">No se pudo crear el informe.</string>
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="many">%1$d páginas</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
+    <string name="pdf_report">Informe</string>
+    <string name="pdf_only_wallets">Solo estas billeteras: %1$s</string>
+    <string name="pdf_made">Creado el %1$s con la app %2$s, a partir de anotaciones que lleva el propio usuario. No es un extracto bancario.</string>
+    <string name="pdf_before">Antes: %1$s</string>
+    <string name="pdf_nothing">No hay ingresos ni gastos en este período.</string>
+    <string name="pdf_total">Total</string>
+    <string name="pdf_share">Parte</string>
+    <string name="pdf_wallets">Billeteras y metas de ahorro</string>
+    <string name="pdf_wallets_note">Las transferencias entre billeteras cuentan como entradas y salidas.</string>
+    <string name="pdf_wallet_start">Al inicio</string>
+    <string name="pdf_wallet_in">Entradas</string>
+    <string name="pdf_wallet_out">Salidas</string>
+    <string name="pdf_wallet_end">Al final</string>
+    <string name="pdf_cards">Tarjetas de crédito</string>
+    <string name="pdf_cards_note">Lo que se debe. Las compras son salidas. Pagar la tarjeta es una transferencia y no un gasto.</string>
+    <string name="pdf_card_start">Deuda al inicio</string>
+    <string name="pdf_card_end">Deuda al final</string>
+    <string name="pdf_transactions_note">También figuran las transferencias, las deudas y los ajustes de saldo, aunque no son ingresos ni gastos.</string>
+    <string name="pdf_page">Página %1$s de %2$s</string>
+    <string name="help_pdf_question">¿Cómo le doy a alguien un informe en papel?</string>
+    <string name="help_pdf_answer">Abre %1$s, ve al mes o al año que quieras y elige “%2$s” en el menú de arriba. El informe tiene tus ingresos y gastos, las categorías y los saldos de tus billeteras. Con “%3$s” aparece cada una, que es lo que suele pedir la oficina de impuestos. Puedes guardar el archivo, imprimirlo o enviarlo. Quien lo tenga puede leerlo.</string>
+    <string name="reports_income_categories_title">Ingresos por categoría</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s de los ingresos · %2$d transacción</item>
+        <item quantity="many">%1$s de los ingresos · %2$d transacciones</item>
+        <item quantity="other">%1$s de los ingresos · %2$d transacciones</item>
+    </plurals>
+    <string name="pdf_shows_amounts">El informe muestra todos los importes, aunque estén ocultos en la app.</string>
+</resources>

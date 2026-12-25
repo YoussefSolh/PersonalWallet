@@ -23,9 +23,10 @@ data class BackupData(
     companion object {
         /**
          * Format 2 adds currencies, format 3 debts with people, format 4 starting balances, savings
-         * goals, subcategories, other budget periods and photos. Bump when a change needs newer code to read.
+         * goals, subcategories, other budget periods and photos, format 5 transactions in several categories,
+         * tags, credit cards, instalments and second rates. Bump when a change needs newer code to read.
          */
-        const val CURRENT_VERSION = "4"
+        const val CURRENT_VERSION = "5"
 
         /** From this format on every transaction says which currency it is in. */
         const val VERSION_WITH_CURRENCIES = 2

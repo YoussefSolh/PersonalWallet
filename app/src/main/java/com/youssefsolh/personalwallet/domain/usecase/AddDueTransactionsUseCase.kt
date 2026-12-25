@@ -82,8 +82,7 @@ class AddDueTransactionsUseCase @Inject constructor(
             return@runInTransaction null
         }
         if (rule.lacksMoneyIn(rule.fromWalletId?.let { walletRepository.getWalletById(it) })) return@runInTransaction null
-        val transaction = rule.toTransaction(now)
-        addTransactionUseCase(transaction).getOrThrow()
+        val transaction = addTransactionUseCase.next(rule, rule.toTransaction(now))
         recurringRepository.update(rule.copy(nextIndex = rule.nextIndex + 1, updatedAt = now))
         transaction
     }

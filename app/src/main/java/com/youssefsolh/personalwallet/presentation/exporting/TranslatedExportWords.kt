@@ -62,6 +62,7 @@ class TranslatedExportWords @Inject constructor(@ApplicationContext context: Con
                 ExportTable.TRANSACTIONS -> {
                     line(R.string.export_readme_transactions)
                     line(R.string.export_readme_transfers)
+                    line(R.string.export_readme_parts, of(ExportColumn.ID))
                     line(R.string.export_readme_kinds, of(ExportWord.ADJUSTMENT), of(ExportWord.DEBT))
                     line(R.string.export_readme_worth, of(ExportColumn.AMOUNT_IN_DEFAULT))
                     line(R.string.export_readme_import, text(R.string.settings_import))
@@ -113,6 +114,8 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.OTHER_CURRENCY -> R.string.export_column_other_currency
     ExportColumn.AMOUNT_IN_DEFAULT -> R.string.export_column_in_default
     ExportColumn.DEFAULT_CURRENCY, ExportColumn.IS_DEFAULT -> R.string.export_column_default_currency
+    ExportColumn.TAGS -> R.string.export_column_tags
+    ExportColumn.PART_NOTE -> R.string.export_column_part_note
     ExportColumn.PHOTOS -> R.string.photos_title
     ExportColumn.ID -> R.string.export_column_id
     ExportColumn.GOAL -> R.string.export_column_goal
@@ -121,6 +124,9 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.BALANCE_AFTER -> R.string.export_column_balance_end
     ExportColumn.CURRENT_BALANCE -> R.string.wallet_current_balance_label
     ExportColumn.IS_IN_TOTAL -> R.string.export_column_in_total
+    ExportColumn.CREDIT_LIMIT -> R.string.export_column_credit_limit
+    ExportColumn.STATEMENT_DAY -> R.string.export_column_statement_day
+    ExportColumn.CARD_DUE_DAY -> R.string.export_column_card_due_day
     ExportColumn.TARGET -> R.string.goal_target_label
     ExportColumn.TARGET_DATE -> R.string.export_column_by_when
     ExportColumn.IS_FINISHED -> R.string.goal_finished
@@ -134,6 +140,7 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.LAST_DAY -> R.string.export_column_last_day
     ExportColumn.ASKS_FIRST -> R.string.bill_asks_first
     ExportColumn.IS_PAUSED -> R.string.recurring_paused
+    ExportColumn.PRICE_IN_ALL -> R.string.export_column_price
     ExportColumn.PERSON -> R.string.debt_person_label
     ExportColumn.PAID_BACK -> R.string.export_column_paid_back
     ExportColumn.STILL_OPEN -> R.string.export_column_still_open
@@ -146,6 +153,8 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.DECIMALS -> R.string.currency_decimals_label
     ExportColumn.RATE -> R.string.export_column_rate
     ExportColumn.RATE_DATE -> R.string.export_column_rate_date
+    ExportColumn.SECOND_RATE -> R.string.second_rate
+    ExportColumn.USES_SECOND_RATE -> R.string.export_column_uses_second_rate
 }
 
 @StringRes

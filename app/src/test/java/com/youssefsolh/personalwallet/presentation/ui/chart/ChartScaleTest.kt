@@ -77,6 +77,16 @@ class ChartScaleTest {
     }
 
     @Test
+    fun `an axis can go below zero, with zero as one of its lines`() {
+        fun ticks(min: String, max: String) = ChartScale.ticksBetween(BigDecimal(min), BigDecimal(max)).map { it.toPlainString() }
+        assertThat(ticks("200", "1000")).isEqualTo(ChartScale.ticks(BigDecimal("1000")).map { it.toPlainString() })
+        assertThat(ticks("-300", "1000")).containsExactly("-500", "0", "500", "1000").inOrder()
+        assertThat(ticks("-70", "-10")).containsExactly("-80", "-60", "-40", "-20", "0").inOrder()
+        assertThat(ticks("0", "0")).containsExactly("0", "1").inOrder()
+        assertThat(ChartScale.fractionBetween(BigDecimal("250"), BigDecimal("-500"), BigDecimal("1000"))).isWithin(0.0001f).of(0.5f)
+    }
+
+    @Test
     fun `Chinese counts in ten thousands and hundred millions`() {
         fun magnitude(value: String) = ChartScale.magnitudeFor(BigDecimal(value), inTenThousands = true)
         assertThat(magnitude("9999")).isEqualTo(ChartScale.Magnitude.ONES)

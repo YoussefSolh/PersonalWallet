@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">Relatório em PDF</string>
+    <string name="pdf_instead">Para ler ou imprimir: um relatório em PDF</string>
+    <string name="pdf_intro">Um relatório organizado para ler, imprimir ou enviar: para você, para quem divide as contas com você ou para o imposto de renda.</string>
+    <string name="pdf_transactions_title">Com todas as transações</string>
+    <string name="pdf_transactions_message">Cada uma com data, categoria, carteira e valor. Sem elas, o relatório traz só os totais.</string>
+    <string name="pdf_heading_label">Título (opcional)</string>
+    <string name="pdf_heading_hint">Por exemplo: Casa 2026</string>
+    <string name="pdf_wallets_chosen_note">O relatório trata então só do que você escolheu.</string>
+    <string name="pdf_readable">Quem receber este arquivo pode lê-lo. Ele não tem senha.</string>
+    <string name="pdf_failed">Não foi possível criar o relatório.</string>
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="many">%1$d páginas</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
+    <string name="pdf_report">Relatório</string>
+    <string name="pdf_only_wallets">Só estas carteiras: %1$s</string>
+    <string name="pdf_made">Criado em %1$s com o app %2$s, a partir de anotações do próprio usuário. Não é um extrato bancário.</string>
+    <string name="pdf_before">Antes: %1$s</string>
+    <string name="pdf_nothing">Nenhuma receita ou despesa neste período.</string>
+    <string name="pdf_total">Total</string>
+    <string name="pdf_share">Parte</string>
+    <string name="pdf_wallets">Carteiras e metas de poupança</string>
+    <string name="pdf_wallets_note">As transferências entre carteiras contam nas entradas e nas saídas.</string>
+    <string name="pdf_wallet_start">No início</string>
+    <string name="pdf_wallet_in">Entradas</string>
+    <string name="pdf_wallet_out">Saídas</string>
+    <string name="pdf_wallet_end">No fim</string>
+    <string name="pdf_cards">Cartões de crédito</string>
+    <string name="pdf_cards_note">O que se deve. As compras são saídas. Pagar a fatura é uma transferência, e não uma despesa.</string>
+    <string name="pdf_card_start">Dívida no início</string>
+    <string name="pdf_card_end">Dívida no fim</string>
+    <string name="pdf_transactions_note">Transferências, dívidas e ajustes de saldo também aparecem na lista, embora não sejam receita nem despesa.</string>
+    <string name="pdf_page">Página %1$s de %2$s</string>
+    <string name="help_pdf_question">Como entrego um relatório em papel a alguém?</string>
+    <string name="help_pdf_answer">Abra %1$s, vá ao mês ou ao ano que quiser e escolha “%2$s” no menu no alto da tela. O relatório traz suas receitas e despesas, as categorias e os saldos das suas carteiras. Com “%3$s”, cada uma aparece na lista, e é isso que a Receita costuma pedir. Você pode salvar, imprimir ou enviar o arquivo. Quem tiver o arquivo pode lê-lo.</string>
+    <string name="reports_income_categories_title">Receitas por categoria</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s das receitas · %2$d transação</item>
+        <item quantity="many">%1$s das receitas · %2$d transações</item>
+        <item quantity="other">%1$s das receitas · %2$d transações</item>
+    </plurals>
+    <string name="pdf_shows_amounts">O relatório mostra todos os valores, mesmo que estejam ocultos no app.</string>
+</resources>

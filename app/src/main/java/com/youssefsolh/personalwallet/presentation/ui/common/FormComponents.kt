@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 
@@ -109,6 +110,8 @@ fun FormTextField(
     error: UiText? = null,
     hint: String? = null,
     enabled: Boolean = true,
+    /** What a screen reader says instead of [label], where several fields have the same one. */
+    spokenLabel: String = label,
     imeAction: ImeAction = ImeAction.Next,
     /** With it the keyboard's action key is Done, and calls this. */
     onDone: (() -> Unit)? = null
@@ -120,7 +123,7 @@ fun FormTextField(
             typed = it
             if (it.text != value) onValueChange(it.text)
         },
-        label = { Text(label) },
+        label = { FieldLabel(label, spokenLabel) },
         modifier = modifier
             .fillMaxWidth()
             .showsProblem(error)
@@ -136,6 +139,14 @@ fun FormTextField(
 }
 
 /**
+ * The label is what a screen reader calls the field. The field itself must not have a description: that would be read
+ * instead of what was typed.
+ */
+@Composable
+internal fun FieldLabel(label: String, spokenLabel: String) =
+    Text(label, modifier = if (spokenLabel == label) Modifier else Modifier.semantics { contentDescription = spokenLabel })
+
+/**
  * Looks like a text field, but opens a chooser when tapped (a category, a currency, a date). [value]
  * is null while nothing is chosen, and [placeholder] is shown instead.
  */
@@ -149,6 +160,8 @@ fun PickerField(
     modifier: Modifier = Modifier,
     error: UiText? = null,
     enabled: Boolean = true,
+    /** What a screen reader says instead of [label], where several fields have the same one. */
+    spokenLabel: String = label,
     trailingIcon: ImageVector = Icons.Default.ArrowDropDown,
     leading: (@Composable () -> Unit)? = null
 ) {
@@ -164,7 +177,7 @@ fun PickerField(
             .clickable(interactions, indication = null, enabled = enabled, role = Role.DropdownList, onClick = onClick)
             .semantics {
                 // The label is drawn on top of the frame, but has to be read first
-                contentDescription = "$label, $shown"
+                contentDescription = "$spokenLabel, $shown"
                 if (errorText != null) error(errorText)
             }
             .padding(top = LABEL_ON_FRAME),
@@ -293,7 +306,7 @@ fun WalletDropdown(
             isError = error != null,
             supportingText = supportingLine(
                 error,
-                selected?.let { if (it.isGoal) walletLine(it) else stringResource(R.string.wallet_balance_value, walletLine(it)) }
+                selected?.let { if (it.isGoal || it.isCard) walletLine(it) else stringResource(R.string.wallet_balance_value, walletLine(it)) }
             ),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
@@ -333,11 +346,15 @@ fun WalletDropdown(
     }
 }
 
-/** What is in a wallet, and for a savings goal that it is one. */
+/** What is in a wallet, and for a savings goal or a credit card that it is one. */
 @Composable
 private fun walletLine(wallet: Wallet): String {
     val balance = formatMoney(wallet.balance, wallet.unit)
-    return if (wallet.isGoal) stringResource(R.string.goal_wallet_line, balance) else balance
+    return when {
+        wallet.isGoal -> stringResource(R.string.goal_wallet_line, balance)
+        wallet.isCard -> stringResource(R.string.card_wallet_line, balance)
+        else -> balance
+    }
 }
 
 /** A switch with a title and an explanation. The whole row is the control. */

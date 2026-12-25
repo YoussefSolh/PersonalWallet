@@ -4,16 +4,21 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.CardTerms
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletUse
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.presentation.cards.CardForm
+import com.youssefsolh.personalwallet.presentation.cards.withOtherSign
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
@@ -22,6 +27,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import java.math.BigDecimal
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,7 +40,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddWalletViewModelTest {
@@ -476,5 +481,87 @@ class AddWalletViewModelTest {
         idle()
         coVerify(exactly = 1) { createWalletUseCase("Cash", BigDecimal("0.00"), "EUR") }
         coVerify(exactly = 0) { addCurrency(any()) }
+    }
+
+    // Credit cards
+
+    @Test
+    fun `what is owed on a new card is a balance below zero`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Visa")
+        viewModel.onCardChosen(true)
+        viewModel.onBalanceChanged("250.75")
+        viewModel.onCardChanged(viewModel.uiState.value.card.copy(limit = "1000", statementDay = "5", dueDay = "31"))
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) {
+            createWalletUseCase("Visa", BigDecimal("-250.75"), "USD", true, CardTerms(BigDecimal("1000.00"), 5, 31))
+        }
+    }
+
+    @Test
+    fun `everything about a card may be left out, but not a due day alone or a day that no month has`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onNameChanged("Visa")
+        viewModel.onCardChosen(true)
+        val empty = viewModel.uiState.value.card
+        for ((statement, due) in listOf("" to "20", "32" to "", "0" to "", "5" to "40")) {
+            viewModel.onCardChanged(empty.copy(statementDay = statement, dueDay = due))
+            viewModel.save()
+            idle()
+            assertThat(viewModel.uiState.value.card.hasErrors).isTrue()
+        }
+        viewModel.onCardChanged(empty)
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { createWalletUseCase("Visa", BigDecimal("0.00"), "USD", true, CardTerms()) }
+    }
+
+    @Test
+    fun `turning a wallet into a card and back in the form changes no balance`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet.copy(balance = BigDecimal("-100.50"))
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+        coEvery { editWalletUseCase(any(), any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+        assertThat(viewModel.uiState.value.balance).isEqualTo("-100.50")
+        viewModel.onCardChosen(true)
+        assertThat(viewModel.uiState.value.balance).isEqualTo("100.50")
+        viewModel.onCardChosen(true)
+        viewModel.onCardChosen(false)
+        assertThat(viewModel.uiState.value.balance).isEqualTo("-100.50")
+        viewModel.onCardChosen(true)
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Bank", null, "EUR", true, WalletUse.Card(CardTerms())) }
+    }
+
+    @Test
+    fun `a card shows what is owed, and becomes a wallet again`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet.copy(
+            balance = BigDecimal("-100.50"), kind = WalletKind.CARD, creditLimit = BigDecimal("500"), statementDay = 5, dueDay = 20
+        )
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+        coEvery { editWalletUseCase(any(), any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+        with(viewModel.uiState.value) {
+            assertThat(balance).isEqualTo("100.50")
+            assertThat(card).isEqualTo(CardForm(isCard = true, limit = "500.00", statementDay = "5", dueDay = "20"))
+        }
+        viewModel.onCardChosen(false)
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Bank", null, "EUR", true, WalletUse.Everyday) }
+    }
+
+    @Test
+    fun `a balance takes the other sign, whatever it is`() {
+        assertThat(listOf("", "0.00", "12.5", "-12.5", "-", "99999999999999999999").map(::withOtherSign))
+            .containsExactly("", "0.00", "-12.5", "12.5", "-", "-99999999999999999999").inOrder()
     }
 }

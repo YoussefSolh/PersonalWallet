@@ -25,7 +25,7 @@
     <string name="help_phone_question">How do I move to a new phone?</string>
     <string name="help_phone_answer">Android doesn\'t bring this app\'s data along, so use a backup. On the old phone, open “%2$s” in %1$s and save a backup to your Google Drive, or to a folder or a file that you take along to the new phone. Install the app there and restore the backup. Compare the balances on both phones before you delete anything on the old one.</string>
     <string name="help_lock_question">What does app lock do, and what doesn\'t it do?</string>
-    <string name="help_lock_answer">With “%1$s” on, the app asks for your fingerprint, your face or the PIN of your device when you open it, and the home-screen widget shows no amount. That helps when someone else holds your unlocked device. It doesn\'t help against someone who knows your PIN, and it doesn\'t protect exported files or backups. Backups can have a password of their own.</string>
+    <string name="help_lock_answer">With “%1$s” on, the app asks for your fingerprint, your face or the PIN of your device when you open it, and the home-screen widgets show no amount. That helps when someone else holds your unlocked device. It doesn\'t help against someone who knows your PIN, and it doesn\'t protect exported files or backups. Backups can have a password of their own.</string>
     <string name="help_currency_question">How do I add or change a currency, and where do the rates come from?</string>
     <string name="help_currency_answer">Open “%2$s” in %1$s to add a currency or to choose the one for your totals. You enter exchange rates yourself, or the app gets them from exchangerate-api.com every day once you turn that on. Rates you entered yourself are never changed. A wallet that already has transactions keeps its currency.</string>
     <string name="help_transfer_question">How do transfers and debts work?</string>
@@ -47,6 +47,16 @@
 
     <!-- What's new. One list for each version, the newest first. WhatsNew.kt says which versions there are -->
     <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_4_0">
+        <item>One receipt, several categories: split a transaction, and reports and budgets count each part.</item>
+        <item>Credit cards with a limit, a monthly bill and a reminder before it is due. Purchases can be paid in instalments.</item>
+        <item>A PDF report of a month or a year, to keep, print or send.</item>
+        <item>Tags such as Holiday, to find everything that belongs together.</item>
+        <item>A look at the next twelve months: how your balance could develop.</item>
+        <item>A second exchange rate for a currency. You choose which one counts.</item>
+        <item>New widgets: what is left until pay day, and your budgets.</item>
+        <item>On a tablet, the list and the details are side by side.</item>
+    </string-array>
     <string-array name="whats_new_0_3_0">
         <item>A new Home: what you spent this month, what is due soon, and all transactions in a tab of their own.</item>
         <item>How much is left until pay day, after bills and budgets. Home shows it, and a tap explains it.</item>

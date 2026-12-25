@@ -1,16 +1,18 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.CardTerms
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 class EditWalletUseCaseTest {
 
@@ -51,6 +53,38 @@ class EditWalletUseCaseTest {
         assertEquals(0, BigDecimal("250").compareTo(wallet.balance))
         assertEquals(0, BigDecimal("250").compareTo(wallet.openingBalance))
         assertTrue(store.transactions.isEmpty())
+    }
+
+    @Test
+    fun `a wallet becomes a credit card and a wallet again, and nothing is lost`() = runTest {
+        spendOne()
+        val before = store.wallets.getValue("w")
+        val history = store.transactions.toMap()
+        val terms = CardTerms(BigDecimal("500"), statementDay = 5, dueDay = 20)
+
+        edit("w", "w", null, "USD", use = WalletUse.Card(terms)).getOrThrow()
+        val card = store.wallets.getValue("w")
+        assertEquals(WalletKind.CARD, card.kind)
+        assertEquals(before.balance, card.balance)
+        assertEquals(before.openingBalance, card.openingBalance)
+
+        // Whoever only corrects the name says nothing about it
+        edit("w", "Visa", null, "USD").getOrThrow()
+        assertEquals(WalletKind.CARD, store.wallets.getValue("w").kind)
+
+        edit("w", "w", null, "USD", use = WalletUse.Everyday).getOrThrow()
+        val wallet = store.wallets.getValue("w")
+        assertEquals(before.copy(updatedAt = 0), wallet.copy(updatedAt = 0, creditLimit = null, statementDay = null, dueDay = null))
+        // It is remembered, should it become a card again
+        assertEquals(listOf(BigDecimal("500"), 5, 20), listOf(wallet.creditLimit, wallet.statementDay, wallet.dueDay))
+        assertEquals(history, store.transactions.toMap())
+    }
+
+    @Test
+    fun `a savings goal does not become a card`() = runTest {
+        store.wallets["w"] = store.wallets.getValue("w").copy(kind = WalletKind.SAVINGS)
+        edit("w", "w", null, "USD", use = WalletUse.Card(CardTerms())).getOrThrow()
+        assertEquals(WalletKind.SAVINGS, store.wallets.getValue("w").kind)
     }
 
     @Test

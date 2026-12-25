@@ -39,9 +39,15 @@ data class FileEntry(
     /** Null when the file says nothing about it, and for transfers and balances. */
     val category: FileCategory? = null,
     val description: String = "",
+    val tags: List<String> = emptyList(),
     /** The id of the transaction, in an export of this app. */
-    val id: String? = null
+    val id: String? = null,
+    /** What it is made of when it is in several categories. The first one has the same category as the whole. */
+    val parts: List<FilePart> = emptyList()
 )
+
+/** One row of a transaction in several categories. */
+data class FilePart(val category: FileCategory?, val amount: BigDecimal, val note: String = "")
 
 /** Why a row is not a transaction. */
 enum class RowProblem {

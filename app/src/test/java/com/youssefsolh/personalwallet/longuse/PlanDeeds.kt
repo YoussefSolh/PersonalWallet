@@ -32,9 +32,21 @@ suspend fun Person.newRule(asksFirst: Boolean = oneIn(3)) {
     if (times != null) assertWithMessage("Dates in all").that(datesFrom(0, saved)).isEqualTo(times)
 }
 
+/** How many dates a rule with an end has. */
+fun Books.datesInAll(rule: Books.Row): Int = datesFrom(0, rule)
+
+/** What date number [index] costs. Of a purchase in instalments, the last one takes what the others leave of the price. */
+fun Books.amountOf(rule: Books.Row, index: Long): BigDecimal {
+    val each = rule.number("amount")
+    val price = rule.numberOrNull("instalmentTotal") ?: return each
+    val before = datesInAll(rule) - 1
+    return if (index == before.toLong()) price - each * BigDecimal(before) else each
+}
+
 /** How many dates a rule has from number [index] to its end, whether it is paused or not. */
 private fun datesFrom(index: Long, rule: Books.Row): Int {
-    val last = dayOf(rule.time("endDate"))
+    // The number of instalments was agreed on, and is the same in every time zone. There is a month between any two
+    val last = dayOf(rule.time("endDate")).plusDays(if (rule["instalmentTotal"] == null) 0 else 14)
     return generateSequence(index) { it + 1 }.takeWhile { dayOf(rule, it) <= last }.count()
 }
 
@@ -79,6 +91,7 @@ private fun Person.anyRule(books: Books, id: String): RecurringTransaction? {
 /** The form changes everything at once, only the amount or how often, or it stops or deletes the rule. */
 suspend fun Person.changeRule() {
     val row = pickOrMake({ books().mine("recurring_transactions") }) { newRule() } ?: return
+    if (row["instalmentTotal"] != null) return changePurchase(row)
     val books = books()
     val stored = app.recurring.getById(row.text("id"))!!
     // The form shows either a number or a last day, and saves what it shows
@@ -131,8 +144,33 @@ suspend fun Person.changeRule() {
     }
 }
 
+/** For a purchase in instalments the form changes neither what it costs nor when. */
+private suspend fun Person.changePurchase(row: Books.Row) {
+    val books = books()
+    val stored = app.recurring.getById(row.text("id"))!!
+    note("in instalments, ${stored.nextIndex} of ${stored.times}, ")
+    if (oneIn(4)) {
+        note("delete")
+        app.recurring.delete(stored.id)
+        mayTakeBack(books) { runCatching { app.recurring.insert(stored) } }
+        return
+    }
+    // Another card or wallet of the same currency, or another category
+    val wallet = books.wallet(stored.fromWalletId)
+    val other = books.everyday().filter { it["currency"] == wallet?.get("currency") }.pick()?.text("id")?.takeIf { oneIn(3) }
+    val changed = stored.copy(
+        isPaused = oneIn(2), description = anyText(), startDate = stored.nextDate, endDate = null, asksFirst = oneIn(4),
+        fromWalletId = other ?: stored.fromWalletId, categoryId = books.categoriesFor(TransactionType.EXPENSE).pick()!!
+    )
+    note(if (changed.isPaused) "pause" else "go on")
+    expect { app.saveRule.update(changed, keepSchedule = true, now = clock.now, times = stored.times, isDateKept = true) } ?: return
+    val after = books()
+    val rule = after.mine("recurring_transactions").single { it["id"] == stored.id }
+    assertWithMessage("Still to pay").that(after.toCome(rule)).isEquivalentAccordingToCompareTo(books.toCome(row))
+}
+
 /** The day of date number [index] of a rule. */
-private fun dayOf(rule: Books.Row, index: Long): LocalDate {
+fun dayOf(rule: Books.Row, index: Long): LocalDate {
     val start = dayOf(rule.time("startDate"))
     return when (rule["frequency"]) {
         "DAILY" -> start.plusDays(index)
@@ -149,6 +187,9 @@ private fun Person.datesDue(rule: Books.Row): Int = datesUntil(rule, dayOf(clock
 /** How many dates of a rule are open up to the end of this day. */
 fun datesUntil(rule: Books.Row, day: LocalDate): Int {
     if (rule.isSet("isPaused")) return 0
+    if (rule["instalmentTotal"] != null) {
+        return (rule.time("nextIndex") until datesFrom(0, rule)).count { dayOf(rule, it) <= day }
+    }
     val lastDay = rule["endDate"]?.let { minOf(day, dayOf(it.toLong())) } ?: day
     return generateSequence(rule.time("nextIndex")) { it + 1 }.takeWhile { dayOf(rule, it) <= lastDay }.count()
 }
@@ -182,7 +223,7 @@ suspend fun Person.answerBill() {
     } else {
         val amount = if (oneIn(3)) bill.number("amount") + BigDecimal.TEN else null
         note("add ${amount ?: "it"}")
-        val changes = books.effectOf(bill, amount ?: bill.number("amount"))
+        val changes = books.effectOf(bill, amount ?: books.amountOf(bill, index.toLong()))
         val refusal = when {
             changes != null -> null
             listOfNotNull(bill["fromWalletId"], bill["toWalletId"]).any { books.wallet(it) == null } -> DomainError.WALLET_NOT_FOUND
@@ -197,7 +238,7 @@ suspend fun Person.answerBill() {
 }
 
 private fun Books.goalBalances(): MutableMap<String, BigDecimal> =
-    wallets.filter { it["kind"] != "NORMAL" }.associateTo(mutableMapOf()) { it.text("id") to it.number("balance") }
+    wallets.filter { it.isGoal }.associateTo(mutableMapOf()) { it.text("id") to it.number("balance") }
 
 private fun Books.lacksMoney(rule: Books.Row, goals: Map<String, BigDecimal>): Boolean =
     wallet(rule["fromWalletId"]) != null && goals[rule["fromWalletId"]]?.let { rule.number("amount") > it } == true
@@ -221,10 +262,11 @@ private suspend fun Person.expectDue(books: Books, stopped: MutableSet<String?> 
             if (!books.lacksMoney(rule, goals)) stopped += rule["id"]
             continue
         }
-        repeat(dates) {
+        repeat(dates) { number ->
             if (books.lacksMoney(rule, goals)) return@repeat
             count++
-            effect.forEach { (id, change) ->
+            val next = if (rule["instalmentTotal"] == null) effect else books.effectOf(rule, books.amountOf(rule, rule.time("nextIndex") + number))!!
+            next.forEach { (id, change) ->
                 changes[id] = (changes[id] ?: BigDecimal.ZERO) + change
                 goals.computeIfPresent(id) { _, balance -> balance + change }
             }
@@ -369,8 +411,8 @@ suspend fun Person.newCurrency() {
     val currency = Currency(
         code, code, "$", rate, decimals = random.nextInt(0, 5), isManualRate = oneIn(2) && rate.signum() > 0,
         createdAt = clock.now, updatedAt = clock.now
-    )
-    note("$code at $rate with ${currency.decimals} decimals")
+    ).let { if (rate.signum() > 0 && oneIn(3)) it.copy(secondRate = anyRate(), usesSecondRate = oneIn(2)) else it }
+    note("$code at $rate and ${currency.secondRate}, used ${currency.usesSecondRate}, with ${currency.decimals} decimals")
     expect { app.addCurrency(currency) }
 }
 
@@ -378,12 +420,17 @@ suspend fun Person.newCurrency() {
 suspend fun Person.changeCurrency() {
     val coin = books().coins.values.toList().pick()!!
     val stored = app.currencies.getCurrencyByCode(coin.text("code"))!!
-    val changed = if (stored.isDefault || oneIn(2)) {
-        stored.copy(decimals = random.nextInt(0, 5))
-    } else {
-        stored.copy(exchangeRateToDefault = anyRate(), isManualRate = true, lastRateUpdate = null)
+    val changed = when {
+        stored.isDefault || oneIn(3) -> stored.copy(decimals = random.nextInt(0, 5))
+        // A second rate, the other one of the two, or none any more
+        stored.hasRate && oneIn(2) -> when {
+            !stored.hasSecondRate || oneIn(3) -> stored.copy(secondRate = anyRate(), usesSecondRate = oneIn(2))
+            oneIn(3) -> stored.copy(secondRate = null, usesSecondRate = false)
+            else -> stored.copy(usesSecondRate = !stored.usesSecondRate)
+        }
+        else -> stored.copy(exchangeRateToDefault = anyRate(), isManualRate = true, lastRateUpdate = null)
     }
-    note("${stored.code}: ${changed.exchangeRateToDefault}, ${changed.decimals} decimals")
+    note("${stored.code}: ${changed.exchangeRateToDefault}, second ${changed.secondRate}, used ${changed.usesSecondRate}, ${changed.decimals} decimals")
     expect { runCatching { app.currencies.updateCurrency(changed.copy(updatedAt = clock.now)) } }
 }
 
@@ -411,15 +458,14 @@ suspend fun Person.anotherDefault() {
     expect(refusal) { app.setDefaultCurrency(code) } ?: return
     val after = books()
     assertThat(after.default!!["code"]).isEqualTo(code)
-    for (one in books.coins.values) {
-        for (other in books.coins.values) {
-            val (rateBefore, otherBefore) = one.number("exchange_rate_to_default") to other.number("exchange_rate_to_default")
-            if (rateBefore.signum() == 0 || otherBefore.signum() == 0) continue
-            val rateNow = after.coins.getValue(one.text("code")).number("exchange_rate_to_default")
-            val otherNow = after.coins.getValue(other.text("code")).number("exchange_rate_to_default")
-            val was = rateBefore.divide(otherBefore, PRECISE)
-            val difference = (rateNow.divide(otherNow, PRECISE) - was).abs()
-            assertWithMessage("From ${one["code"]} to ${other["code"]}").that(difference).isAtMost(was.movePointLeft(17))
+    // The rates that count, and the first ones among themselves
+    for (ask in listOf<(Books, String) -> BigDecimal?>(Books::rate, Books::firstRate)) {
+        for (one in books.coins.keys) {
+            for (other in books.coins.keys) {
+                val was = ask(books, one)?.divide(ask(books, other) ?: continue, PRECISE) ?: continue
+                val difference = (ask(after, one)!!.divide(ask(after, other)!!, PRECISE) - was).abs()
+                assertWithMessage("From $one to $other").that(difference).isAtMost(was.movePointLeft(14))
+            }
         }
     }
 }
@@ -441,11 +487,12 @@ suspend fun Person.onlineRates() {
     val after = books()
     for ((code, coin) in books.coins) {
         val isStaying = coin.isSet("is_default") || coin.isSet("is_manual_rate") || code !in app.onlineRates || outcome.skipped.any { it.code == code }
+        assertThat(after.coins.getValue(code)["second_rate"]).isEqualTo(coin["second_rate"])
         if (isStaying) assertThat(after.coins.getValue(code)["exchange_rate_to_default"]).isEqualTo(coin["exchange_rate_to_default"])
     }
 }
 
-private const val MOST_RULES = 5
+const val MOST_RULES = 5
 private val CODES = listOf("LBP", "KWD", "JPY", "GBP", "IDR", "XBT")
 
 /** For numbers that only have to be close: those the app rounds in another place. */

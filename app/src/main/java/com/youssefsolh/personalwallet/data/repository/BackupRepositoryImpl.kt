@@ -26,13 +26,17 @@ import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
-import com.youssefsolh.personalwallet.domain.util.requireStorable
+import com.youssefsolh.personalwallet.domain.util.countedFrom
+import com.youssefsolh.personalwallet.domain.util.isStorable
+import com.youssefsolh.personalwallet.domain.util.requireStorableRates
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
+import com.youssefsolh.personalwallet.domain.util.withSoundCards
+import com.youssefsolh.personalwallet.domain.util.withSoundParts
 import com.youssefsolh.personalwallet.domain.util.withTransactionCurrencies
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -134,10 +138,11 @@ class BackupRepositoryImpl @Inject constructor(
             addMissingCurrencies(backupData)
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
-            val backup = backupData.withFreshIds()
+            val backup = backupData.withSoundParts().withFreshIds()
                 .withTransactionCurrencies()
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
+                .withSoundCards()
 
             // Only the data that is shown; that of another account on this phone is untouched
             if (keptReplacedData) {
@@ -231,7 +236,7 @@ class BackupRepositoryImpl @Inject constructor(
 
     /**
      * Currencies are per device. A restore adds the ones this device lacks, and a rate where it has
-     * none. It never changes a local rate. Rates in the backup are relative to the backup's default
+     * none. It never changes a local rate; a second rate is added where there is none, but not put to use. Rates in the backup are relative to the backup's default
      * currency, so they are re-based on this device's default through a currency that both have:
      * the device's default if possible, any other if not.
      */
@@ -240,32 +245,36 @@ class BackupRepositoryImpl @Inject constructor(
         val localDefaultCode = currencyDao.getDefaultCurrencySync()?.code
             ?: return startWith(backupCurrencies.ifEmpty { listOf(withoutRate(FIRST_CURRENCY)) })
         val shared = backupCurrencies
-            .filter { it.exchangeRateToDefault.signum() > 0 }
+            .filter { it.hasRate }
             .sortedByDescending { it.code == localDefaultCode }
             .firstNotNullOfOrNull { inBackup ->
                 currencyDao.getCurrencyByCode(inBackup.code)?.toDomain()
-                    ?.takeIf { it.exchangeRateToDefault.signum() > 0 }
-                    ?.let { local -> local.exchangeRateToDefault to inBackup.exchangeRateToDefault }
+                    ?.takeIf { it.hasRate }
+                    ?.let { local -> inBackup to local }
             }
 
         backupCurrencies.forEach { currency ->
             val local = currencyDao.getCurrencyByCode(currency.code)?.toDomain()
-            if (local?.hasRate == true) return@forEach
-            val rate = if (shared == null) {
-                // Counted from a currency this app has no rate for, so there is none for this one either
-                BigDecimal.ZERO
-            } else {
-                val (localRate, backupRate) = shared
-                currency.exchangeRateToDefault.multiply(localRate).divide(backupRate, Currency.RATE_PRECISION)
+            // Counted from a currency this app has no rate for, there is none for this one either
+            val counted = shared?.let { (there, here) -> currency.countedFrom(there, here) }
+                ?: currency.copy(exchangeRateToDefault = BigDecimal.ZERO, secondRate = null, usesSecondRate = false)
+            if (local?.hasRate == true) {
+                // What amounts are converted with stays what it is here
+                val second = counted.secondRate?.takeIf { !local.isDefault && !local.hasSecondRate && it.isStorable() }
+                if (second != null) currencyDao.updateCurrency(local.copy(secondRate = second, usesSecondRate = false).toEntity())
+                return@forEach
             }
+            val rate = counted.exchangeRateToDefault
             val restored = (local ?: currency).copy(
-                exchangeRateToDefault = rate.stripTrailingZeros().requireStorable(),
+                exchangeRateToDefault = rate,
+                secondRate = counted.secondRate,
+                usesSecondRate = counted.usesSecondRate,
                 isDefault = false,
                 isSystemCurrency = false,
                 // Without a rate the next update from the internet may bring one
                 isManualRate = currency.isManualRate && rate.signum() > 0,
                 lastRateUpdate = null
-            ).toEntity()
+            ).requireStorableRates().toEntity()
             if (local == null) currencyDao.insertCurrency(restored) else currencyDao.updateCurrency(restored)
         }
     }
@@ -298,7 +307,9 @@ class BackupRepositoryImpl @Inject constructor(
             currencyDao.insertCurrency(
                 currency.copy(
                     exchangeRateToDefault = if (isDefault) BigDecimal.ONE else currency.exchangeRateToDefault,
-                    isDefault = isDefault
+                    isDefault = isDefault,
+                    secondRate = currency.secondRate.takeUnless { isDefault },
+                    usesSecondRate = currency.usesSecondRate && !isDefault
                 ).toEntity()
             )
         }

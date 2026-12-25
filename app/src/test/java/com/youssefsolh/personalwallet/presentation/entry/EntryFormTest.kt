@@ -99,7 +99,8 @@ class EntryFormTest {
         getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits(listOf(coffee), now) },
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } answers { found } },
         currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
-        savedEntries = SavedEntries()
+        savedEntries = SavedEntries(),
+        instalmentsUseCase = mockk()
     )
 
     private var closed = 0
@@ -340,5 +341,35 @@ class EntryFormTest {
         }
         button(R.string.category_expense_groceries)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+    }
+
+    @Test
+    fun `a receipt for two categories, with the page of all categories in between`() {
+        open()
+        amount.performTextInput("55")
+        button(R.string.split_action).assertDoesNotExist()
+        button(R.string.category_expense_groceries).performClick()
+        button(R.string.split_action).performScrollTo().performClick()
+        rule.waitForIdle()
+        // Before a category is chosen, a screen reader hears which part it is
+        for (label in listOf(R.string.split_amount_of, R.string.split_note_of)) {
+            for (part in listOf(text(R.string.category_expense_groceries), context.getString(R.string.split_part, "2"))) {
+                rule.onNode(hasContentDescription(context.getString(label, part)) and hasSetTextAction()).assertExists()
+            }
+        }
+        // The amount of the whole, and of each part
+        val amounts = rule.onAllNodes(hasText(text(R.string.transaction_amount_label)) and hasSetTextAction())
+        amounts[1].performScrollTo().performTextInput("40")
+        rule.onNode(hasContentDescription(text(R.string.split_choose), substring = true) and hasClickAction()).performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasText(text(R.string.category_expense_coffee), substring = true) and hasClickAction())[0].performClick()
+        rule.waitForIdle()
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+
+        val saved = savedOne()
+        assertThat(saved.parts.map { it.categoryId to it.amount.toPlainString() })
+            .containsExactly("expense_groceries" to "40.00", "expense_coffee" to "15.00").inOrder()
+        assertThat(closed).isEqualTo(1)
     }
 }

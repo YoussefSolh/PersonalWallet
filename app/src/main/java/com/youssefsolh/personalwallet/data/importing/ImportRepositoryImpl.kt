@@ -3,6 +3,8 @@ package com.youssefsolh.personalwallet.data.importing
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.ImportDao
 import com.youssefsolh.personalwallet.data.local.dao.SavedEntryRow
+import com.youssefsolh.personalwallet.data.local.entity.partsFromText
+import com.youssefsolh.personalwallet.data.local.entity.tagsFromText
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.domain.importing.ImportRepository
 import com.youssefsolh.personalwallet.domain.importing.ImportState
@@ -39,6 +41,8 @@ class ImportRepositoryImpl @Inject constructor(
         return ids.chunked(MAX_VALUES).sumOf { dao.countWallets(userId, it) } == ids.size
     }
 
+    override suspend fun getTags(): List<String> = dao.getTags(userId()).flatMap { tagsFromText(it) }
+
     override suspend fun deleteEntriesOf(importId: String) = dao.deleteEntriesOf(userId(), importId)
 
     override suspend fun deleteUnusedWallets(ids: Collection<String>) {
@@ -68,7 +72,8 @@ class ImportRepositoryImpl @Inject constructor(
         destinationAmount = destinationAmount?.let { BigDecimal(it) },
         fromWalletId = fromWalletId,
         toWalletId = toWalletId,
-        description = description
+        description = description,
+        parts = partsFromText(parts)
     )
 
     private companion object {

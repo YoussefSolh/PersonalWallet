@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <string name="split_action">Répartir sur plusieurs catégories</string>
+    <string name="split_title">Catégories</string>
+    <string name="split_stop">Utiliser une seule catégorie</string>
+    <string name="split_add">Ajouter une catégorie</string>
+    <string name="split_choose">Choisir la catégorie</string>
+    <string name="split_note_label">Note</string>
+    <string name="split_remove">Retirer %1$s</string>
+    <string name="split_open">Il reste %1$s à répartir</string>
+    <string name="split_too_much">%1$s de trop</string>
+    <string name="split_done">Tout le montant est réparti</string>
+    <string name="split_of">sur %1$s</string>
+    <string name="export_column_part_note">Note sur la part</string>
+    <string name="export_readme_parts">Une transaction répartie sur plusieurs catégories a une ligne pour chacune. Ces lignes ont le même « %1$s » et font ensemble le montant total.</string>
+    <string name="help_split_question">Un reçu contient des achats de plusieurs catégories. Comment le saisir ?</string>
+    <string name="help_split_answer">Saisissez le montant total et appuyez sur « %1$s » sous les catégories. Indiquez ensuite combien va à chacune ; la dernière reçoit ce qui reste. Votre portefeuille et la liste montrent une seule transaction, tandis que les budgets et les rapports comptent chaque part dans sa catégorie.</string>
+    <string name="split_part">part %1$s</string>
+    <string name="split_amount_of">Montant : %1$s</string>
+    <string name="split_note_of">Note : %1$s</string>
+    <string name="split_not_in_instalments">Un achat payé en plusieurs fois ne peut avoir qu\'une catégorie.</string>
+</resources>

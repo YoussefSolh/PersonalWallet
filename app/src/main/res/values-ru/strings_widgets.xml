@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">Сколько ещё можно потратить до зарплаты. Когда включена блокировка приложения, сумма скрыта.</string>
+    <string name="widget_budgets_description">Сколько осталось в бюджетах, не больше трёх. Когда включена блокировка приложения, суммы скрыты.</string>
+    <string name="widget_left_choose">Нажмите, чтобы выбрать день зарплаты</string>
+    <string name="widget_left_without">Осталось без %1$s</string>
+    <string name="widget_missing_without">Не хватает без %1$s</string>
+    <string name="widget_budgets_without">Бюджеты без %1$s</string>
+</resources>

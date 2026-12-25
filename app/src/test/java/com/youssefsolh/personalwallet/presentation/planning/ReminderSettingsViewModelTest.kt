@@ -54,7 +54,7 @@ class ReminderSettingsViewModelTest {
         advanceUntilIdle()
         val settings = viewModel.uiState.value.settings!!
         assertThat(ReminderKind.entries.filter { settings.isOn(it) })
-            .containsExactly(ReminderKind.BILLS, ReminderKind.DEBTS, ReminderKind.ADDED)
+            .containsExactly(ReminderKind.BILLS, ReminderKind.DEBTS, ReminderKind.CARDS, ReminderKind.ADDED)
     }
 
     @Test

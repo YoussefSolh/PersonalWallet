@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.chart
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,16 +56,16 @@ data class ChartGroup(
     val expense: BigDecimal
 )
 
-private val ChartHeight = 200.dp
+internal val ChartHeight = 200.dp
 private val MaxBarWidth = 16.dp
 private val MinBarHeight = 2.dp
 private val BarGap = 2.dp
 private val BarCorner = 4.dp
 private val BarOutline = 1.5.dp
 private const val HOLLOW_ALPHA = 0.3f
-private val AxisGap = 8.dp
-private val LabelGap = 6.dp
-private val LabelSpacing = 6.dp
+internal val AxisGap = 8.dp
+internal val LabelGap = 6.dp
+internal val LabelSpacing = 6.dp
 
 /**
  * Income and spending side by side for each step of a period, on one value axis.
@@ -239,17 +240,21 @@ internal fun groupIndexAt(x: Float, width: Float, gutter: Float, count: Int, rtl
 
 /** A number on the value axis, shortened to thousands, millions or billions on a large axis. */
 @Composable
-private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
+internal fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
     if (value.signum() == 0) return formatNumber(BigDecimal.ZERO)
     val number = formatNumber(ChartScale.inMagnitude(value, magnitude))
-    when (magnitude) {
-        ChartScale.Magnitude.ONES -> number
-        ChartScale.Magnitude.THOUSANDS -> stringResource(R.string.chart_axis_thousands, number)
-        ChartScale.Magnitude.TEN_THOUSANDS -> stringResource(R.string.chart_axis_ten_thousands, number)
-        ChartScale.Magnitude.MILLIONS, ChartScale.Magnitude.LAKHS -> stringResource(R.string.chart_axis_millions, number)
-        ChartScale.Magnitude.HUNDRED_MILLIONS -> stringResource(R.string.chart_axis_hundred_millions, number)
-        ChartScale.Magnitude.BILLIONS, ChartScale.Magnitude.CRORES -> stringResource(R.string.chart_axis_billions, number)
-    }
+    magnitude.labelRes()?.let { stringResource(it, number) } ?: number
+}
+
+/** The text that says what a number on the axis is counted in, or null when it says so itself. */
+@StringRes
+internal fun ChartScale.Magnitude.labelRes(): Int? = when (this) {
+    ChartScale.Magnitude.ONES -> null
+    ChartScale.Magnitude.THOUSANDS -> R.string.chart_axis_thousands
+    ChartScale.Magnitude.TEN_THOUSANDS -> R.string.chart_axis_ten_thousands
+    ChartScale.Magnitude.MILLIONS, ChartScale.Magnitude.LAKHS -> R.string.chart_axis_millions
+    ChartScale.Magnitude.HUNDRED_MILLIONS -> R.string.chart_axis_hundred_millions
+    ChartScale.Magnitude.BILLIONS, ChartScale.Magnitude.CRORES -> R.string.chart_axis_billions
 }
 
 /** The dot that ties a name in a legend to the bars of its colour. [hollow] for the outlined ones. */

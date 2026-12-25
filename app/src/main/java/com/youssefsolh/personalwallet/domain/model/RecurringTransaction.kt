@@ -38,22 +38,50 @@ data class RecurringTransaction(
      */
     val endDate: Long? = null,
     /** True for a bill the user wants to confirm: it is not added by itself, the app asks when it is due. */
-    val asksFirst: Boolean = false
+    val asksFirst: Boolean = false,
+    /** For a purchase that is paid in instalments: what it costs altogether. The last one takes what rounding has left over. */
+    val instalmentTotal: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
 ) {
     /** When the next transaction is due. */
     val nextDate: Long get() = dateOf(nextIndex)
 
     /** True once its last date has been dealt with: nothing comes any more. */
-    val hasEnded: Boolean get() = !isWithinEnd(nextDate)
+    val hasEnded: Boolean get() = !isWithinEnd(nextIndex, nextDate)
+
+    /** What the date with this number costs. Always the usual amount, except for the last one of a purchase in instalments. */
+    fun amountOf(index: Int): BigDecimal =
+        if (instalmentTotal == null || index + 1 != times) amount else instalmentTotal - amount * index.toBigDecimal()
+
+    /** What the next date costs. */
+    val nextAmount: BigDecimal get() = amountOf(nextIndex)
 
     /** How many dates it has in all. Null when it goes on for good. */
-    val times: Int? get() = endDate?.let { Recurrence.count(startDate, frequency, it) }
+    val times: Int?
+        get() = endDate?.let {
+            // Its end is the moment of the last one. In another time zone the two can be on different days, around the end
+            // of a month by up to three, and still nothing of the price may be left out or paid twice
+            Recurrence.count(startDate, frequency, if (isMonthlyPurchase) it + HALF_A_MONTH else it)
+        }
+
+    private val isMonthlyPurchase: Boolean get() = instalmentTotal != null && frequency == RecurrenceFrequency.MONTHLY
 
     /** Whether the user has said how many times it runs, and not until which day. */
-    val runsNumberOfTimes: Boolean get() = times.let { it != null && it > 0 && dateOf(it - 1) == endDate }
+    val runsNumberOfTimes: Boolean get() = times.let { it != null && it > 0 && (isMonthlyPurchase || dateOf(it - 1) == endDate) }
 
     /** What the dates to come add up to with the usual amount. Null when it goes on for good. */
-    val amountToCome: BigDecimal? get() = times?.let { amount * (it - nextIndex).coerceAtLeast(0).toBigDecimal() }
+    val amountToCome: BigDecimal?
+        get() = times?.let { times ->
+            val left = (times - nextIndex).coerceAtLeast(0)
+            if (left == 0) amount * BigDecimal.ZERO else amount * (left - 1).toBigDecimal() + amountOf(times - 1)
+        }
+
+    /** Whether [instalmentTotal] can be what all dates add up to, with something left for the last one. */
+    val hasSoundInstalments: Boolean
+        get() {
+            val total = instalmentTotal ?: return true
+            val times = times ?: return false
+            return type == TransactionType.EXPENSE && times > 0 && amount.signum() > 0 && total > amount * (times - 1).toBigDecimal()
+        }
 
     fun dateOf(index: Int): Long = Recurrence.date(startDate, frequency, index)
 
@@ -83,20 +111,27 @@ data class RecurringTransaction(
         val lastDay = LocalDays.number(until)
         return generateSequence(nextIndex) { it + 1 }
             .map { IndexedValue(it, dateOf(it)) }
-            .takeWhile { (_, date) -> LocalDays.number(date) <= lastDay && isWithinEnd(date) }
+            .takeWhile { (index, date) -> LocalDays.number(date) <= lastDay && isWithinEnd(index, date) }
             .take(limit)
             .toList()
     }
 
-    private fun isWithinEnd(date: Long): Boolean =
-        endDate == null || LocalDays.number(date) <= LocalDays.number(endDate)
+    private fun isWithinEnd(index: Int, date: Long): Boolean = when {
+        endDate == null -> true
+        isMonthlyPurchase -> index < (times ?: 0)
+        else -> LocalDays.number(date) <= LocalDays.number(endDate)
+    }
+
+    private companion object {
+        const val HALF_A_MONTH = 14 * LocalDays.DAY_MILLIS
+    }
 }
 
 /**
  * The transaction for the next date of the rule. A bill may turn out to be more or less than
  * usual, and may have been paid on another day.
  */
-fun RecurringTransaction.toTransaction(now: Long, amount: BigDecimal = this.amount, date: Long = nextDate) = Transaction(
+fun RecurringTransaction.toTransaction(now: Long, amount: BigDecimal = nextAmount, date: Long = nextDate) = Transaction(
     id = UUID.randomUUID().toString(),
     amount = amount,
     type = type,

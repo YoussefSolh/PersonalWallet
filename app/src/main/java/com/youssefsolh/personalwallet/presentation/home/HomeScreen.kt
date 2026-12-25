@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,6 +62,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
@@ -443,9 +445,9 @@ private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
     val day = dayLabel(entry.date, today)
     val unit = (if (rule.type == TransactionType.INCOME) entry.toWallet else entry.fromWallet)?.unit ?: MoneyUnit(symbol = "")
     val amount = if (rule.type == TransactionType.TRANSFER) {
-        formatMoney(rule.amount, unit)
+        formatMoney(rule.nextAmount, unit)
     } else {
-        formatSignedMoney(rule.amount, unit, incoming = rule.type == TransactionType.INCOME)
+        formatSignedMoney(rule.nextAmount, unit, incoming = rule.type == TransactionType.INCOME)
     }
     val subtitle = if (entry.isWaiting) stringResource(R.string.home_upcoming_waiting, day) else day
     MoneyRow(
@@ -463,6 +465,7 @@ private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
 private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
     val balance = formatMoney(wallet.balance, wallet.unit)
     val notes = listOfNotNull(
+        stringResource(R.string.card_title).takeIf { wallet.isCard },
         wallet.currency.takeIf { it != state.currencyCode },
         when {
             !wallet.isInTotal -> stringResource(R.string.wallet_not_in_total)
@@ -484,7 +487,7 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Icon(
-                    imageVector = Icons.Default.AccountBalanceWallet,
+                    imageVector = if (wallet.isCard) Icons.Default.CreditCard else Icons.Default.AccountBalanceWallet,
                     contentDescription = null,
                     modifier = Modifier.padding(8.dp),
                     tint = MaterialTheme.colorScheme.onSecondaryContainer

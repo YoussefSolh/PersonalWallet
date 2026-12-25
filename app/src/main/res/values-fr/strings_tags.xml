@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">Étiquettes</string>
+    <string name="tags_hint">Les renommer ou les supprimer</string>
+    <string name="tags_load_failed">Impossible de charger les étiquettes.</string>
+    <string name="tags_empty_title">Pas encore d\'étiquettes</string>
+    <string name="tags_empty_message">Une étiquette réunit ce qui va ensemble, comme des vacances, à travers les catégories et les portefeuilles. Vous ajoutez les étiquettes dans le formulaire d\'une transaction.</string>
+    <string name="tag_add">Ajouter une étiquette</string>
+    <string name="tag_add_named">Ajouter « %1$s »</string>
+    <string name="tags_choose_title">Étiquettes</string>
+    <string name="tag_type_label">Chercher ou nouvelle étiquette</string>
+    <string name="tags_full">Une transaction peut avoir jusqu\'à %1$d étiquettes.</string>
+    <string name="cd_tag_remove">Retirer l\'étiquette %1$s</string>
+    <string name="cd_tag_open">Voir toutes les transactions qui la portent</string>
+    <string name="cd_tag_rename">Renommer l\'étiquette %1$s</string>
+    <string name="cd_tag_delete">Supprimer l\'étiquette %1$s</string>
+    <string name="tag_rename_title">Renommer l\'étiquette</string>
+    <string name="tag_name_label">Nom de l\'étiquette</string>
+    <string name="tag_will_join">Il existe déjà une étiquette « %1$s ». Les deux n\'en feront plus qu\'une.</string>
+    <string name="tag_renamed">Étiquette renommée</string>
+    <string name="tags_joined">Les deux étiquettes n\'en font plus qu\'une</string>
+    <string name="tag_deleted">Étiquette supprimée. Les transactions restent.</string>
+    <string name="tag_change_failed">Impossible de modifier l\'étiquette.</string>
+    <string name="tag_filter">Étiquette</string>
+    <string name="filter_all_tags">Toutes les étiquettes</string>
+    <string name="export_column_tags">Étiquettes</string>
+    <string name="help_tags_question">Comment voir ce que des vacances ont coûté ?</string>
+    <string name="help_tags_answer">Donnez la même étiquette à tout ce qui en fait partie, avec « %3$s » dans le formulaire d\'une transaction, quels que soient la catégorie et le portefeuille. Appuyez sur l\'étiquette dans une transaction, ou sous « %2$s » dans %1$s, pour tout voir avec le total.</string>
+</resources>

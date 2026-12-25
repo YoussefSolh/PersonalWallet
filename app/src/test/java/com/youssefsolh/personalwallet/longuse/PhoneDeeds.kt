@@ -96,7 +96,9 @@ suspend fun Person.restore() {
     val before = books()
     note((if (others != null) "of somebody else" else "backup ${made.indexOf(backup) + 1} of ${made.size}") + ", after ${restores.size} others")
     expect { app.backups.restoreBackup(BackupFormat.decode(backup.text)) }
-    others?.let { requireRates(it.currencies, before.coins) }
+    others?.let { requireRates(it.currencies, before) }
+    val after = books()
+    for (code in before.coins.keys) before.rate(code)?.let { assertWithMessage("$code counts as before").that(after.rate(code)).isEqualTo(it) }
     assertThat(app.backups.createBackup().getOrThrow().withoutIds()).containsExactlyElementsIn(backup.content).inOrder()
     // Not worth keeping: nothing but categories, for example
     if (before.wallets.isNotEmpty() || before.mine("person_debts").isNotEmpty()) {
@@ -107,16 +109,23 @@ suspend fun Person.restore() {
 }
 
 /** Rates that are here stay, and the ones that come with a backup keep their distance from each other. */
-private suspend fun Person.requireRates(theirs: List<Currency>, before: Map<String, Books.Row>) {
-    val now = books().coins
-    fun rateHere(code: String) = before[code]?.number("exchange_rate_to_default")?.takeIf { it.signum() > 0 }
-    val shared = theirs.filter { it.hasRate && rateHere(it.code) != null }
-    val base = shared.firstOrNull { before.getValue(it.code).isSet("is_default") } ?: shared.firstOrNull()
+private suspend fun Person.requireRates(theirs: List<Currency>, before: Books) {
+    val now = books()
+    val shared = theirs.filter { it.hasRate && before.rate(it.code) != null }
+    val base = shared.firstOrNull { before.coins.getValue(it.code).isSet("is_default") } ?: shared.firstOrNull()
+    fun requireCounted(what: String, coin: Currency, rate: BigDecimal?, theirRate: BigDecimal, here: BigDecimal, there: BigDecimal) {
+        val expected = (theirRate * here).divide(there, PRECISE)
+        assertWithMessage("$what rate of ${coin.code}").that(((rate ?: BigDecimal.ZERO) - expected).abs()).isAtMost(expected.movePointLeft(8))
+    }
     for (coin in theirs) {
-        val rate = now.getValue(coin.code).number("exchange_rate_to_default")
-        val counted = base?.let { (coin.exchangeRateToDefault * rateHere(it.code)!!).divide(it.exchangeRateToDefault, PRECISE) }
-        val expected = rateHere(coin.code) ?: counted ?: BigDecimal.ZERO
-        assertWithMessage("Rate of ${coin.code}").that((rate - expected).abs()).isAtMost(expected.movePointLeft(8))
+        if (before.rate(coin.code) != null) {
+            assertWithMessage("First rate of ${coin.code}").that(now.firstRate(coin.code)).isEqualTo(before.firstRate(coin.code))
+        } else if (base == null) {
+            assertWithMessage("Rate of ${coin.code}").that(now.rate(coin.code)).isNull()
+        } else {
+            requireCounted("Used", coin, now.rate(coin.code), coin.rateInUse, before.rate(base.code)!!, base.rateInUse)
+            requireCounted("First", coin, now.firstRate(coin.code), coin.firstRate, before.firstRate(base.code)!!, base.firstRate)
+        }
     }
 }
 
@@ -137,7 +146,17 @@ suspend fun Person.clockSetBack() {
 suspend fun Person.travel() {
     val zone = ZONES.pick()!!
     note(zone)
+    val books = books()
     TimeZone.setDefault(TimeZone.getTimeZone(zone))
+    // How many instalments there are, and what each of them costs, is the same everywhere
+    for (rule in books.mine("recurring_transactions").filter { it["instalmentTotal"] != null }) {
+        val stored = app.recurring.getById(rule.text("id"))!!
+        val number = books.datesInAll(rule)
+        assertWithMessage("Instalments in $zone").that(stored.times).isEqualTo(number)
+        for (index in 0 until number) {
+            assertWithMessage("Instalment $index in $zone").that(stored.amountOf(index)).isEquivalentAccordingToCompareTo(books.amountOf(rule, index.toLong()))
+        }
+    }
 }
 
 suspend fun Person.monthStartsOn() {

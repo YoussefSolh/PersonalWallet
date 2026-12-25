@@ -76,7 +76,8 @@ class ExportTablesTest {
         recurring: List<RecurringTransaction> = emptyList(),
         debts: List<PersonDebtWithPayments> = emptyList(),
         walletOfTransaction: Map<String, String> = emptyMap(),
-        photos: List<Attachment> = emptyList()
+        photos: List<Attachment> = emptyList(),
+        currencies: List<Currency> = this.currencies
     ) = ExportData(listOf(cash, bank, holiday, bicycle, gone), categories, currencies, budgets, recurring, debts, walletOfTransaction, photos)
 
     private fun tables(data: ExportData, choice: ExportChoice = ExportChoice(), history: List<Transaction> = this.history) =
@@ -101,6 +102,29 @@ class ExportTablesTest {
                 ExportColumn.CURRENCY to "KWD", ExportColumn.IS_IN_TOTAL to "NO"
             )
         ).inOrder()
+    }
+
+    @Test
+    fun `a credit card says its limit and its days, and a purchase in instalments its price`() {
+        val visa = Wallet(
+            id = "visa", name = "Visa", balance = BigDecimal("-50"), openingBalance = BigDecimal("-50"), currency = "USD", kind = WalletKind.CARD,
+            creditLimit = BigDecimal("500"), statementDay = 5, dueDay = 20
+        )
+        // It was a card once
+        val former = cash.copy(creditLimit = BigDecimal("9"), statementDay = 1)
+        val tv = RecurringTransaction(
+            id = "tv", amount = BigDecimal("33.33"), type = TransactionType.EXPENSE, description = "TV", categoryId = "rent", fromWalletId = "visa",
+            toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = time.at("2026-12-01"), endDate = time.at("2027-02-01"),
+            instalmentTotal = BigDecimal("100")
+        )
+        val tables = tables(ExportData(listOf(former, visa), categories, currencies, recurring = listOf(tv, tv.copy(instalmentTotal = null))))
+        val wallets = tables.find(ExportTable.WALLETS)
+        assertThat(wallets.column(ExportColumn.CREDIT_LIMIT)).containsExactly(null, "500.00").inOrder()
+        assertThat(wallets.column(ExportColumn.STATEMENT_DAY)).containsExactly(null, "5").inOrder()
+        assertThat(wallets.column(ExportColumn.CARD_DUE_DAY)).containsExactly(null, "20").inOrder()
+        assertThat(tables.find(ExportTable.RECURRING).column(ExportColumn.PRICE_IN_ALL)).containsExactly("-100.00", null).inOrder()
+        // Who has none of this gets no empty columns
+        assertThat(tables(data()).find(ExportTable.WALLETS).columns).doesNotContain(ExportColumn.CREDIT_LIMIT)
     }
 
     @Test
@@ -236,6 +260,19 @@ class ExportTablesTest {
         assertThat(table.column(ExportColumn.IS_DEFAULT)).containsExactly("YES", "NO", "NO", "NO").inOrder()
         assertThat(table.column(ExportColumn.RATE_DATE)).containsExactly(null, "day ${time.at("2026-12-20T08:00")}", null, null).inOrder()
         assertThat(table.column(ExportColumn.DECIMALS)).containsExactly("2", "2", "3", "0").inOrder()
+    }
+
+    @Test
+    fun `second rates have columns of their own, once there are any`() {
+        val one = tables(data()).find(ExportTable.CURRENCIES)
+        assertThat(one.columns).doesNotContain(ExportColumn.SECOND_RATE)
+
+        val table = tables(
+            data(currencies = currencies.map { if (it.code == "EUR") it.copy(secondRate = BigDecimal("0.85"), usesSecondRate = true) else it })
+        ).find(ExportTable.CURRENCIES)
+        assertThat(table.column(ExportColumn.RATE)).containsExactly("1", "0.92", "0.307", null).inOrder()
+        assertThat(table.column(ExportColumn.SECOND_RATE)).containsExactly(null, "0.85", null, null).inOrder()
+        assertThat(table.column(ExportColumn.USES_SECOND_RATE)).containsExactly(null, "YES", null, null).inOrder()
     }
 
     @Test

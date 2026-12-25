@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <string name="split_action">Bagi ke beberapa kategori</string>
+    <string name="split_title">Kategori</string>
+    <string name="split_stop">Pakai satu kategori</string>
+    <string name="split_add">Tambah kategori</string>
+    <string name="split_choose">Pilih kategori</string>
+    <string name="split_note_label">Catatan</string>
+    <string name="split_remove">Hapus %1$s</string>
+    <string name="split_open">%1$s belum dibagi</string>
+    <string name="split_too_much">Kelebihan %1$s</string>
+    <string name="split_done">Seluruh jumlah sudah dibagi</string>
+    <string name="split_of">dari %1$s</string>
+    <string name="export_column_part_note">Catatan bagian</string>
+    <string name="export_readme_parts">Transaksi dengan beberapa kategori punya satu baris untuk tiap kategori. “%1$s” semuanya sama, dan bersama-sama menjadi jumlah penuh.</string>
+    <string name="help_split_question">Satu struk berisi barang dari beberapa kategori. Bagaimana mencatatnya?</string>
+    <string name="help_split_answer">Isi jumlah penuh, lalu ketuk “%1$s” di bawah kategori. Setelah itu tentukan berapa untuk tiap kategori; yang terakhir mendapat sisanya. Dompet dan daftar menampilkan satu transaksi, sedangkan anggaran dan laporan menghitung tiap bagian di kategorinya sendiri.</string>
+    <string name="split_part">bagian %1$s</string>
+    <string name="split_amount_of">Jumlah: %1$s</string>
+    <string name="split_note_of">Catatan: %1$s</string>
+    <string name="split_not_in_instalments">Pembelian dengan cicilan hanya bisa punya satu kategori.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">टैग</string>
+    <string name="tags_hint">नाम बदलें या डिलीट करें</string>
+    <string name="tags_load_failed">टैग लोड नहीं हो सके।</string>
+    <string name="tags_empty_title">अभी कोई टैग नहीं है</string>
+    <string name="tags_empty_message">टैग उन चीज़ों को साथ रखता है जो एक साथ की हैं, जैसे कोई यात्रा, चाहे कैटेगरी और वॉलेट अलग हों। टैग लेन-देन के फ़ॉर्म में जोड़े जाते हैं।</string>
+    <string name="tag_add">टैग जोड़ें</string>
+    <string name="tag_add_named">“%1$s” जोड़ें</string>
+    <string name="tags_choose_title">टैग</string>
+    <string name="tag_type_label">खोजें या नया टैग लिखें</string>
+    <string name="tags_full">एक लेन-देन में ज़्यादा से ज़्यादा %1$d टैग हो सकते हैं।</string>
+    <string name="cd_tag_remove">टैग %1$s हटाएँ</string>
+    <string name="cd_tag_open">इस टैग के सभी लेन-देन देखें</string>
+    <string name="cd_tag_rename">टैग %1$s का नाम बदलें</string>
+    <string name="cd_tag_delete">टैग %1$s डिलीट करें</string>
+    <string name="tag_rename_title">टैग का नाम बदलें</string>
+    <string name="tag_name_label">टैग का नाम</string>
+    <string name="tag_will_join">“%1$s” नाम का टैग पहले से है। दोनों मिलकर एक हो जाएँगे।</string>
+    <string name="tag_renamed">टैग का नाम बदल गया</string>
+    <string name="tags_joined">दोनों टैग अब एक हैं</string>
+    <string name="tag_deleted">टैग डिलीट हो गया। लेन-देन बने रहेंगे।</string>
+    <string name="tag_change_failed">टैग बदला नहीं जा सका।</string>
+    <string name="tag_filter">टैग</string>
+    <string name="filter_all_tags">सभी टैग</string>
+    <string name="export_column_tags">टैग</string>
+    <string name="help_tags_question">किसी यात्रा पर कुल कितना खर्च हुआ, यह कैसे देखूँ?</string>
+    <string name="help_tags_answer">यात्रा से जुड़े हर लेन-देन को एक ही टैग दें, लेन-देन के फ़ॉर्म में “%3$s” से। कैटेगरी और वॉलेट कोई भी हो सकते हैं। किसी लेन-देन में टैग पर टैप करें, या %1$s में “%2$s” खोलें, तो सब कुछ और उसका जोड़ दिखेगा।</string>
+</resources>

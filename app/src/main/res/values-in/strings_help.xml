@@ -42,6 +42,16 @@
     <string name="contact_no_mail_message">Anda dapat menulis ke alamat ini dari perangkat lain:</string>
 
     <string name="about_version">Versi %1$s</string>
+    <string-array name="whats_new_0_4_0">
+        <item>Satu struk, beberapa kategori: bagi transaksi, dan laporan serta anggaran menghitung tiap bagiannya.</item>
+        <item>Kartu kredit dengan limit, tagihan bulanan, dan pengingat sebelum jatuh tempo. Pembelian bisa dibayar dengan cicilan.</item>
+        <item>Laporan PDF untuk satu bulan atau satu tahun, untuk disimpan, dicetak, atau dikirim.</item>
+        <item>Tag seperti Liburan, untuk menemukan semua yang saling terkait.</item>
+        <item>Gambaran dua belas bulan ke depan: bagaimana saldo Anda bisa berkembang.</item>
+        <item>Kurs kedua untuk sebuah mata uang. Anda memilih mana yang dihitung.</item>
+        <item>Widget baru: sisa sampai hari gajian, dan anggaran Anda.</item>
+        <item>Di tablet, daftar dan detail tampil berdampingan.</item>
+    </string-array>
     <string-array name="whats_new_0_3_0">
         <item>Beranda baru: pengeluaran bulan ini, yang segera jatuh tempo, dan semua transaksi di tab tersendiri.</item>
         <item>Berapa sisa uang Anda sampai gajian, setelah tagihan dan anggaran. Lihat di Beranda, dan ketuk untuk melihat hitungannya.</item>

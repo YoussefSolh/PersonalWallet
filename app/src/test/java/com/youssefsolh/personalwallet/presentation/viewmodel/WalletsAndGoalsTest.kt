@@ -57,7 +57,7 @@ class WalletsAndGoalsTest {
             mockk(), mockk(), getWallets, mockk(), mockk(), mockk(),
             mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
-            store.currencyRepository, SavedEntries()
+            store.currencyRepository, SavedEntries(), mockk()
         )
         viewModel.start("cash", TransactionType.TRANSFER)
         advanceUntilIdle()

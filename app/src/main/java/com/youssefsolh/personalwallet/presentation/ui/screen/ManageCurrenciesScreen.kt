@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
+import com.youssefsolh.personalwallet.domain.util.missingSecondRate
+import com.youssefsolh.personalwallet.presentation.rates.MissingSecondRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -57,6 +59,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.rates.SecondRateLines
 import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -151,6 +154,7 @@ fun ManageCurrenciesContent(
                     CurrencyRow(
                         currency = currency,
                         defaultCode = state.defaultCurrency?.code,
+                        lacksSecondRate = state.currencies.missingSecondRate(currency) != null,
                         onEdit = { onEdit(currency.code) },
                         onMakeDefault = { newDefaultCode = currency.code },
                         onDelete = { onDelete(currency.code) }
@@ -246,6 +250,8 @@ private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (S
 private fun CurrencyRow(
     currency: Currency,
     defaultCode: String?,
+    /** Its online rate does not go with those that the other currencies are counted with. */
+    lacksSecondRate: Boolean,
     onEdit: () -> Unit,
     onMakeDefault: () -> Unit,
     onDelete: () -> Unit
@@ -268,18 +274,24 @@ private fun CurrencyRow(
                 Text(
                     text = when {
                         currency.isDefault -> stringResource(R.string.currency_default)
-                        !currency.hasRate || defaultCode == null -> stringResource(R.string.currency_no_rate)
+                        currency.firstRate.signum() <= 0 || defaultCode == null -> stringResource(R.string.currency_no_rate)
                         else -> formatRate(defaultCode, currency.exchangeRateToDefault, currency.code)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!currency.isDefault && currency.hasRate) {
+                if (!currency.isDefault && currency.firstRate.signum() > 0) {
                     Text(
                         text = rateOrigin(currency),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                if (defaultCode != null) {
+                    SecondRateLines(currency, defaultCode)
+                    if (lacksSecondRate) {
+                        MissingSecondRateNote(stringResource(R.string.second_rate_missing_list, defaultCode, currency.code), Modifier.padding(top = 4.dp))
+                    }
                 }
             }
             if (!currency.isDefault) {

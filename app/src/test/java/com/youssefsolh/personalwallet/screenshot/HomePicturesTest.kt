@@ -1,7 +1,9 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.presentation.home.BalanceCheckActions
 import com.youssefsolh.personalwallet.presentation.home.BalanceCheckContent
 import com.youssefsolh.personalwallet.presentation.home.FilterSheetContent
@@ -11,6 +13,7 @@ import com.youssefsolh.personalwallet.presentation.home.HomeUiState
 import com.youssefsolh.personalwallet.presentation.home.SearchActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsContent
+import com.youssefsolh.personalwallet.presentation.home.TransactionRow
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
 import com.youssefsolh.personalwallet.presentation.home.TransactionsContent
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
@@ -121,6 +124,21 @@ class HomePicturesTest : ScreenPictures() {
     fun transactionDetails() = capture("transaction_details") { Details("shop") }
 
     @Test
+    fun splitDetails() = capture("transaction_details_split") { Details(SplitSamples.listed) }
+
+    @Test
+    fun splitDetailsInArabic() = captureArabic("transaction_details_split") { Details(SplitSamples.listed) }
+
+    @Test
+    fun splitInAList() = capture("transaction_row_split") {
+        Column {
+            TransactionRow(SplitSamples.listed, onClick = {})
+            TransactionRow(SplitSamples.withoutDescription, onClick = {})
+            TransactionRow(SplitSamples.partly, onClick = {})
+        }
+    }
+
+    @Test
     fun transferDetails() = capture("transaction_details_transfer") { Details("rest") }
 
     @Test
@@ -187,8 +205,11 @@ class HomePicturesTest : ScreenPictures() {
     )
 
     @Composable
-    private fun Details(id: String) = TransactionDetailsContent(
-        row = HomeSamples.listed(id),
+    private fun Details(id: String) = Details(HomeSamples.listed(id))
+
+    @Composable
+    private fun Details(row: ListedTransaction) = TransactionDetailsContent(
+        row = row,
         onEdit = {},
         onRepeat = {},
         onDelete = {},

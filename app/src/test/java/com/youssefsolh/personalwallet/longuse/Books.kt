@@ -2,6 +2,10 @@ package com.youssefsolh.personalwallet.longuse
 
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.math.BigDecimal
 import java.math.BigInteger
 
@@ -18,6 +22,9 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         fun numberOrNull(column: String): BigDecimal? = this[column]?.let(::BigDecimal)
         fun time(column: String): Long = text(column).toLong()
         fun isSet(column: String): Boolean = text(column) == "1"
+
+        /** For a wallet. A credit card is none. */
+        val isGoal: Boolean get() = text("kind") in setOf("SAVINGS", "FINISHED_GOAL")
 
         /** Two rows say the same when only the time of their last change differs, or the zeros at the end of a number. */
         val meaning: String = columns.filterKeys { it !in CHANGED }.entries.joinToString { (column, value) ->
@@ -83,9 +90,21 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         return BigDecimal(if (amount.signum() < 0) rounded.negate() else rounded, decimals)
     }
 
-    private fun rate(code: String): BigDecimal? {
+    /** The one that counts: the second one, when that is switched on, otherwise the first. */
+    fun rate(code: String): BigDecimal? {
+        val coin = coins[code] ?: return null
+        return if (coin.isSet("uses_second_rate")) coin.number("second_rate") else firstRate(code)
+    }
+
+    fun firstRate(code: String): BigDecimal? {
         val coin = coins[code] ?: return null
         return if (coin.isSet("is_default")) BigDecimal.ONE else coin.number("exchange_rate_to_default").takeIf { it.signum() > 0 }
+    }
+
+    /** What an amount is at the first rates, or at the second ones of those that have one. */
+    fun worthAt(second: Boolean, amount: BigDecimal, from: String, to: String): BigDecimal? {
+        fun rate(code: String) = coins[code]?.numberOrNull("second_rate")?.takeIf { second } ?: firstRate(code)
+        return converted(amount, rate(from) ?: return null, rate(to) ?: return null, coins.getValue(to).text("decimals").toInt())
     }
 
     private fun whole(number: BigDecimal): Pair<BigInteger, Int> =
@@ -105,6 +124,29 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             sum + (worth(entry.number("amount"), coin, target) ?: BigDecimal.ZERO.also { missing += coin })
         }
         return sum to missing
+    }
+
+    /** What an entry is for: its parts, or all of it for its own category. */
+    fun shares(entry: Row): List<Pair<String, BigDecimal>> = entry["parts"]?.let { text ->
+        Json.parseToJsonElement(text).jsonArray.map { it.jsonObject }.map { part ->
+            part.getValue("categoryId").jsonPrimitive.content to BigDecimal(part.getValue("amount").jsonPrimitive.content)
+        }
+    } ?: listOf(entry.text("categoryId") to entry.number("amount"))
+
+    fun isIn(entry: Row, categoryIds: Set<String>): Boolean = shares(entry).any { it.first in categoryIds }
+
+    /** What the entries add up to in some categories: of each one the worth up to and with a part, less the worth without it. */
+    fun sumIn(categoryIds: Set<String>, entries: List<Row>): BigDecimal {
+        val target = checkNotNull(default) { "There is no default currency" }.text("code")
+        return entries.fold(BigDecimal.ZERO) { sum, entry ->
+            var until = BigDecimal.ZERO
+            shares(entry).fold(sum) { sumSoFar, (categoryId, amount) ->
+                val without = worth(until, coinOf(entry), target) ?: return@fold sumSoFar
+                until += amount
+                val with = checkNotNull(worth(until, coinOf(entry), target))
+                if (categoryId in categoryIds) sumSoFar + with - without else sumSoFar
+            }
+        }
     }
 
     /** A main category with everything below it. */
@@ -160,9 +202,22 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             .isEquivalentAccordingToCompareTo(BigDecimal.ONE)
 
         val categories = this.categories.associateBy { it["id"] }
+        for (coin in coins.values.filter { it.isSet("uses_second_rate") }) {
+            assertWithMessage("Second rate in use").that(coin.number("second_rate").signum()).isEqualTo(1)
+        }
+        assertWithMessage("Second rate of the default currency").that(default["second_rate"]).isNull()
         for (wallet in wallets) requireThere(wallet, wallet["currency"] in coins, "its currency")
         for (entry in entries) {
             requireThere(entry, entry["categoryId"] in categories, "its category")
+            if (entry["parts"] != null) {
+                val shares = shares(entry)
+                requireThere(entry, shares.all { it.first in categories }, "the category of a part")
+                assertWithMessage("Parts of ${entry.meaning}").that(shares.size).isAtLeast(2)
+                assertWithMessage("Category of ${entry.meaning}").that(shares.first().first).isEqualTo(entry["categoryId"])
+                assertWithMessage("Parts of ${entry.meaning}").that(shares.all { it.second.signum() > 0 }).isTrue()
+                assertWithMessage("Parts of ${entry.meaning}").that(shares.map { it.second }.reduce(BigDecimal::add))
+                    .isEquivalentAccordingToCompareTo(entry.number("amount"))
+            }
             if (entry["type"] == "INCOME") requireThere(entry, wallet(entry["toWalletId"]) != null, "its wallet")
             if (entry["type"] == "EXPENSE") requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
             if (entry.isSet("debtSettled")) {
@@ -211,7 +266,7 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         )
         private val CHANGED = setOf("updatedAt", "updated_at")
         private val NUMBERS = setOf(
-            "balance", "openingBalance", "goalAmount", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
+            "balance", "openingBalance", "goalAmount", "creditLimit", "instalmentTotal", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
             "exchange_rate_to_default"
         )
         private val DEBT_CATEGORIES = setOf("debt_lent", "debt_borrowed", "debt_repaid_to_me", "debt_repaid_by_me")

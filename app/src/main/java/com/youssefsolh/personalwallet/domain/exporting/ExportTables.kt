@@ -14,8 +14,10 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.util.CategoryArrangement
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isFinishedGoal
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import java.math.BigDecimal
@@ -60,7 +62,10 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     /** Null when the photos do not come along. */
     val photoNames: PhotoNames? = if (choice.withPhotos) PhotoNames(data.photos) else null
 
-    val transactions = TransactionTable(data.wallets, decimals, walletNames, categoryNames, words, photoNames = photoNames)
+    /** With the id: it tells which rows are parts of one transaction. */
+    val transactions = TransactionTable(
+        data.wallets, decimals, walletNames, categoryNames, words, TransactionTable.EVERYTHING + ExportColumn.ID, photoNames
+    )
 
     /** The names of the wallets the file is about. */
     val chosenNames: List<String> get() = if (choice.isAboutEverything) emptyList() else wallets.map { walletNames.of(it.id) }
@@ -73,10 +78,10 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         val (inPeriod, later) = transactions.partition { choice.period == null || it.timestamp <= choice.period.end }
         changes.addAll(inPeriod)
         laterChanges.addAll(later)
-        return inPeriod.filter(::isInFile).map { transaction ->
-            usedCategories.addAll(categoryNames.withMain(transaction.categoryId))
+        return inPeriod.filter(::isInFile).flatMap { transaction ->
+            transaction.shares.forEach { usedCategories.addAll(categoryNames.withMain(it.categoryId)) }
             usedCurrencies.addAll(listOf(transaction.fromWalletId, transaction.toWalletId).mapNotNull { currencyOf[it] } + transaction.defaultCurrency)
-            this.transactions.row(transaction, walletIds::contains)
+            this.transactions.rows(transaction, walletIds::contains)
         }
     }
 
@@ -128,6 +133,15 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     private val walletLayout = TableLayout.of<Wallet> {
         column(ExportColumn.WALLET) { textCell(walletNames.of(it.id)) }
         balances()
+        // Most people have none, and need no empty columns
+        if (wallets.any { it.isCard }) {
+            fun day(wallet: Wallet, day: Int?) = if (day != null && wallet.isCard) ExportCell.Number(BigDecimal(day)) else ExportCell.Empty
+            column(ExportColumn.CREDIT_LIMIT) { card ->
+                card.creditLimit?.takeIf { card.isCard }?.let { amount(it, card.currency) } ?: ExportCell.Empty
+            }
+            column(ExportColumn.STATEMENT_DAY) { day(it, it.statementDay) }
+            column(ExportColumn.CARD_DUE_DAY) { day(it, it.dueDay) }
+        }
     }
 
     private val goalLayout = TableLayout.of<Wallet> {
@@ -197,6 +211,9 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.LAST_DAY) { dayCell(it.endDate) }
         column(ExportColumn.ASKS_FIRST) { yesOrNo(it.asksFirst) }
         column(ExportColumn.IS_PAUSED) { yesOrNo(it.isPaused) }
+        if (rules.any { it.instalmentTotal != null }) {
+            column(ExportColumn.PRICE_IN_ALL) { rule -> rule.instalmentTotal?.let { amount(it.negate(), currency(rule)) } ?: ExportCell.Empty }
+        }
     }
 
     // Debts with people
@@ -274,8 +291,13 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.DECIMALS) { ExportCell.Number(BigDecimal(it.decimals)) }
         column(ExportColumn.IS_DEFAULT) { yesOrNo(it.isDefault) }
         column(ExportColumn.RATE) {
-            if (it.hasRate) ExportCell.Number(if (it.isDefault) BigDecimal.ONE else it.exchangeRateToDefault) else ExportCell.Empty
+            if (it.firstRate.signum() > 0) ExportCell.Number(it.firstRate) else ExportCell.Empty
         }
         column(ExportColumn.RATE_DATE) { dayCell(it.onlineSince) }
+        // Only in the file of somebody who has one
+        if (data.currencies.any { it.hasSecondRate }) {
+            column(ExportColumn.SECOND_RATE) { if (it.hasSecondRate) ExportCell.Number(it.secondRate!!) else ExportCell.Empty }
+            column(ExportColumn.USES_SECOND_RATE) { if (it.hasSecondRate) yesOrNo(it.usesSecondRate) else ExportCell.Empty }
+        }
     }
 }

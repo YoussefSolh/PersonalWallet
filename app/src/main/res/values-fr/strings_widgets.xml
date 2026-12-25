@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">Ce que vous pouvez encore dépenser jusqu\'au jour de paie. Le montant est masqué quand le verrouillage de l\'application est activé.</string>
+    <string name="widget_budgets_description">Ce qui reste dans trois budgets au plus. Les montants sont masqués quand le verrouillage de l\'application est activé.</string>
+    <string name="widget_left_choose">Appuyez pour choisir votre jour de paie</string>
+    <string name="widget_left_without">Il reste, sans %1$s</string>
+    <string name="widget_missing_without">Il manque, sans %1$s</string>
+    <string name="widget_budgets_without">Budgets sans %1$s</string>
+</resources>

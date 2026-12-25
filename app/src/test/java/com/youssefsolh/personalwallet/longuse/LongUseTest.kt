@@ -79,6 +79,7 @@ class LongUseTest {
                     if (index % STEPS_BETWEEN_PHONES == 0 || index == steps.lastIndex) {
                         moveToAnotherPhone(app)
                         exportEverything(ExportCheck(app, clock), Random(step.seed))
+                        AppWithoutScreens(folder.newFolder(), "year${++lives}").use { ForecastCheck(app, clock).check(it) }
                     }
                 } catch (e: Throwable) {
                     return@runBlocking Failure(index, person.diary.toList(), e)
@@ -102,6 +103,7 @@ class LongUseTest {
 
     private suspend fun exportEverything(export: ExportCheck, random: Random) {
         export.check(random)
+        export.checkPdf(random)
         AppWithoutScreens(folder.newFolder(), "export${++lives}").use { export.importInto(it) }
     }
 

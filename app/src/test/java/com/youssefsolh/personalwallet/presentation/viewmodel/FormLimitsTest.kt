@@ -132,7 +132,7 @@ class FormLimitsTest {
             addTransaction, getCategories, getWallets, mockk(), mockk(), mockk(),
             mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
-            currencies, SavedEntries()
+            currencies, SavedEntries(), mockk()
         )
         viewModel.start("cash", type)
         idle()

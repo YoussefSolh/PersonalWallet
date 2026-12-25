@@ -10,6 +10,9 @@ enum class WalletKind {
     /** Money put aside for a goal. It is filled by transfers, like any other wallet. */
     SAVINGS,
 
+    /** A credit card. What was spent with it makes its balance negative, and a transfer to it pays that back. */
+    CARD,
+
     /** A savings goal the user has finished. It is empty, and stays so that its history can be read. */
     FINISHED_GOAL
 }
@@ -38,7 +41,13 @@ data class Wallet(
     val goalAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
     val goalDate: Long? = null,
     /** False when the user leaves this wallet out of the total, a business account for example. */
-    val isInTotal: Boolean = true
+    val isInTotal: Boolean = true,
+    /** For [WalletKind.CARD]: how much may be owed at most, if the user has said so. */
+    val creditLimit: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** The day of the month on which the bill is made, 1 to 31. In a shorter month it is the last day. */
+    val statementDay: Int? = null,
+    /** The day of the month on which that bill has to be paid. */
+    val dueDay: Int? = null
 ) {
     /** How amounts in the wallet are written. */
     val unit: MoneyUnit get() = MoneyUnit(currencySymbol, currencyDecimals)

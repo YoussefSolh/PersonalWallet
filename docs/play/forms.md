@@ -44,7 +44,8 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >
 > The app does not hold, send, receive, lend or invest money. It is not connected to banks, cards or payment
 > services, it sells no financial products, and it gives no personal advice. People can also write down who owes
-> them money, as in a notebook. The app does not arrange or offer loans.
+> them money, and what they owe on a credit card, as in a notebook. The app never asks for the number of a card, and
+> does not arrange or offer loans.
 >
 > My questions:
 >
@@ -53,7 +54,7 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >    one's own spending. Is that right?
 > 2. In the Financial features declaration, is "My app doesn't provide any financial features" the right answer
 >    for this app? If not, which feature should I select?
-> 3. Would the answers change if I later offered extra functions, for example reports as a PDF, for a one-time
+> 3. Would the answers change if I later offered extra functions, for example extra colour themes, for a one-time
 >    payment?
 >
 > Thank you very much for your help.
@@ -192,7 +193,7 @@ and *share* means to pass it on to somebody else. This is everything that leaves
 | The address of the connected Google account | It comes from Google and stays on the phone |
 | The request for exchange rates | It holds nothing about the user. The service sees the internet address, but nobody uses it to find out where someone is, and only [such a use](https://support.google.com/googleplay/android-developer/answer/10787469) would count |
 | Notes about crashes | The app sends nothing. It hands a text to the user's own mail app, and the user decides. Google exempts what a user starts and expects |
-| Exports and backups in a folder | The same: the user starts it and chooses where |
+| Exports, reports as PDF and backups in a folder | The same: the user starts it and chooses where |
 | Entries, photos, names of people | They stay on the phone |
 
 **The open word is "accesses".** When a user restores a backup, the app reads it. Two readings are possible:
@@ -309,7 +310,7 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | Crash notes are deleted after 30 days | Cleared each time the app starts, not only when somebody opens the note |
 | "Delete all my data" leaves nothing on the phone | `DeviceDataCleaner` also removes photos, crash notes, exports and data that could not be opened |
 | Google may delete the backups when its permission is taken back | The app keeps the permission after "Disconnect", says what may happen when it is taken back, and gives it back itself only after deleting the backups. [The list of tests](google-cloud.md) covers it |
-| The widget shows no amount while the app lock is on | `BalanceWidgetState.Locked` |
+| The widgets show no amount while the app lock is on | `BalanceWidgetState.Locked`, and `WidgetGuard` for the other two |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |
 | No advertising ID | No `com.google.android.gms.permission.AD_ID` in the finished manifest |
 | Data stays out of Android's own backup | `allowBackup="false"` and the rules for the transfer to a new phone |

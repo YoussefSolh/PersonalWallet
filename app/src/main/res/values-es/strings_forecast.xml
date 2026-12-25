@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">Los próximos doce meses</string>
+    <string name="forecast_line">Cómo podría evolucionar tu saldo</string>
+    <string name="forecast_end">Saldo el %1$s</string>
+    <string name="forecast_about">unos %1$s</string>
+    <string name="forecast_today_balance">Hoy: %1$s</string>
+    <string name="forecast_lowest">El más bajo a fin de mes: unos %1$s, el %2$s</string>
+    <string name="forecast_chart_title">Saldo al final de cada mes</string>
+    <string name="forecast_chart_description">Gráfico de líneas de tu saldo durante los próximos doce meses. La vista de tabla muestra los importes.</string>
+    <string name="forecast_chart_hint">Toca el gráfico para ver un importe.</string>
+    <string name="forecast_readout">%1$s: unos %2$s</string>
+    <string name="forecast_today">Hoy</string>
+    <string name="forecast_flows">Entra: %1$s · Sale: %2$s</string>
+    <string name="forecast_estimate_title">Contar los gastos cotidianos</string>
+    <string name="forecast_estimate_message">Una estimación: unos %1$s al mes. Es el promedio del %2$s al %3$s, sin las transacciones recurrentes.</string>
+    <string name="forecast_estimate_missing">Los gastos cotidianos aún no están incluidos. La app necesita los gastos de un mes completo para estimarlos.</string>
+    <string name="forecast_no_income">No se cuenta ningún ingreso, porque no hay ingresos recurrentes en la app.</string>
+    <string name="forecast_explained_title">Qué incluye</string>
+    <string name="forecast_explained">Las billeteras de tu total, con lo que se debe en las tarjetas de crédito. Las transacciones recurrentes y las facturas, las deudas con fecha de vencimiento y las transacciones con fecha posterior. No se cuenta el dinero que alguien ya debería haberte devuelto.</string>
+    <string name="forecast_uncertain">Esto se calcula a partir de lo que has anotado. Nadie sabe lo que pasará en realidad.</string>
+    <string name="forecast_no_wallets">Ninguna billetera cuenta para tu total, así que no hay de dónde partir.</string>
+    <string name="forecast_load_failed">No se pudieron calcular los próximos doce meses.</string>
+</resources>

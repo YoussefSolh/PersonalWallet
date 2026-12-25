@@ -25,11 +25,14 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
@@ -50,7 +53,12 @@ fun LazyListScope.transactionDays(
     days.forEach { day ->
         item(key = day.start, contentType = "day") { DayHeader(day, unit, today) } // not UI text
         items(day.rows, key = { it.id }, contentType = { "transaction" }) { row -> // not UI text
-            TransactionRow(row = row, onClick = { onOpen(row) }, showWallet = showWallet)
+            TransactionRow(
+                row = row,
+                onClick = opening(row.id) { onOpen(row) },
+                modifier = Modifier.markedWhileOpen(row.id),
+                showWallet = showWallet
+            )
         }
     }
 }
@@ -106,14 +114,22 @@ fun TransactionRow(
     // A tick is about the wallet the user has compared with the bank
     val showTick = item.transaction.isChecked && !showWallet && showPicture
     val title = transactionTitle(item)
-    val where = whereItBelongs(row, showWallet)
+    // In a list of one category, only what belongs there counts. Below it stands how much the whole transaction was
+    val whole = row.countedAmount?.let { stringResource(R.string.split_of, unsignedAmountText(row)) }
+    val amount = row.countedAmount?.let { formatSignedMoney(it, item.unit, item.isIncoming) } ?: amountText(row)
+    val spokenAmount = row.countedAmount?.let { formatMoney(it, item.unit) } ?: unsignedAmountText(row)
+    val where = whereItBelongs(row, showWallet).let { where ->
+        // Next to a category and a wallet, or to the two wallets of a transfer, there is no room for a tag
+        if (where.size > 1 || item.transaction.type == TransactionType.TRANSFER) where else where + listOfNotNull(tagsInList(item.transaction.tags))
+    }
     val separator = stringResource(R.string.list_separator)
     MoneyRow(
         title = title,
-        amount = amountText(row),
+        amount = amount,
         description = listOfNotNull(
             title,
-            stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), unsignedAmountText(row)),
+            stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), spokenAmount),
+            whole,
             where.takeIf { it.isNotEmpty() }?.joinToString(separator),
             more,
             date,
@@ -127,7 +143,7 @@ fun TransactionRow(
             { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
         amountColor = amountColor(row),
-        note = date ?: arrivedText(row),
+        note = date ?: whole ?: arrivedText(row),
         marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),
         isChosen = isChosen,
         leading = if (showPicture) {
@@ -146,7 +162,7 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
         when {
             transaction.type == TransactionType.TRANSFER -> transferRoute(row)
             transaction.userDescription.isEmpty() -> null
-            else -> categoryDisplayName(transaction.categoryId, row.item.category?.name)
+            else -> categoryNames(row.item)
         },
         when {
             transaction.type == TransactionType.TRANSFER || !showWallet -> null

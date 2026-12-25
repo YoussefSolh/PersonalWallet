@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
 import com.youssefsolh.personalwallet.data.exporting.ZipExportTarget
+import com.youssefsolh.personalwallet.data.local.entity.tagsFromText
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
@@ -13,9 +14,14 @@ import com.youssefsolh.personalwallet.domain.exporting.ExportColumn
 import com.youssefsolh.personalwallet.domain.exporting.ExportTable
 import com.youssefsolh.personalwallet.domain.exporting.ExportTarget
 import com.youssefsolh.personalwallet.domain.exporting.PlainWords
+import com.youssefsolh.personalwallet.domain.exporting.WalletNames
 import com.youssefsolh.personalwallet.domain.importing.ImportChoices
 import com.youssefsolh.personalwallet.domain.importing.ImportPlanner
 import com.youssefsolh.personalwallet.domain.importing.OpenedFile
+import com.youssefsolh.personalwallet.domain.pdf.PdfChoice
+import com.youssefsolh.personalwallet.domain.pdf.PdfReportTarget
+import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
+import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.isStorable
@@ -72,10 +78,13 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         // A transfer is seen from either of its ends
         assertThat(history.map { row ->
             row.getValue(ExportColumn.DATE.name) to amountsOf(row.number(ExportColumn.AMOUNT), row.number(ExportColumn.OTHER_AMOUNT))
-        }).containsExactlyElementsIn(expected.map { entry ->
-            val left = if (entry["type"] == "INCOME") BigDecimal.ZERO else entry.number("amount").negate()
-            val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else entry.arrived()
-            ExportCell.Day(entry.time("timestamp")) to amountsOf(left, arrived)
+        }).containsExactlyElementsIn(expected.flatMap { entry ->
+            // One row for each part
+            books.shares(entry).map { (_, amount) ->
+                val left = if (entry["type"] == "INCOME") BigDecimal.ZERO else amount.negate()
+                val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else if (entry["type"] == "INCOME") amount else entry.arrived()
+                ExportCell.Day(entry.time("timestamp")) to amountsOf(left, arrived)
+            }
         })
 
         val wallets = tables[ExportTable.WALLETS].map { it to it.text(ExportColumn.WALLET) } +
@@ -111,6 +120,56 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         assertThat(tables[ExportTable.DEBTS]).hasSize(books.mine("person_debts").size)
         assertThat(tables[ExportTable.DEBT_PAYMENTS]).hasSize(books.mine("debt_payments").size)
         assertThat(tables[ExportTable.CURRENCIES]).hasSize(books.coins.size)
+    }
+
+    /** The report on paper says the same, and in it every wallet can be followed from its first balance to its last. */
+    suspend fun checkPdf(random: Random) {
+        val books = Books.of(app)
+        val from = clock.now - random.nextLong(200) * DAY
+        val period = ReportBuckets.Range(from, from + random.nextLong(1, 200) * DAY)
+        val ids = books.wallets.map { it.text("id") }
+        val chosen = if (random.nextBoolean()) null else ids.filter { random.nextBoolean() }.toSet()
+        val paper = object : PdfReportTarget {
+            lateinit var summary: PdfSummary
+            val rows = ArrayList<PdfTransaction>()
+            override fun begin(summary: PdfSummary) { this.summary = summary }
+            override fun add(transactions: List<PdfTransaction>) { rows += transactions }
+        }
+        app.writePdfReport(PdfChoice(period, null, chosen, withTransactions = true), PlainWords, paper, clock.now)
+
+        fun isShown(id: String?) = id != null && (chosen == null || id in chosen)
+        val expected = books.entries.filter {
+            it.time("timestamp") in period.start..period.end && (isShown(it["fromWalletId"]) || isShown(it["toWalletId"]))
+        }
+        assertThat(paper.rows).hasSize(expected.size)
+        assertThat(paper.summary.transactionCount).isEqualTo(expected.size)
+        val names = WalletNames(app.exportRepository.getWalletsEvenIfDeleted(), "")
+        for (id in ids.filter(::isShown)) {
+            val effects = books.entriesOf(id).map { it.time("timestamp") to books.effect(it, id) }
+            val opening = books.wallet(id)!!.number("openingBalance") + effects.filter { it.first < period.start }.map { it.second }.sum()
+            val inside = effects.filter { it.first in period.start..period.end }.map { it.second }
+            val name = names.of(id)
+            val line = paper.summary.wallets.singleOrNull { it.name == name }
+            if (line == null) {
+                assertWithMessage("What $name did").that(inside).isEmpty()
+                continue
+            }
+            val numbers = listOf(line.opening, line.moneyIn, line.moneyOut, line.closing).map { it.plain() }
+            assertWithMessage(name).that(numbers).isEqualTo(
+                listOf(opening, inside.filter { it.signum() > 0 }.sum(), inside.filter { it.signum() < 0 }.sum().negate(), opening + inside.sum())
+                    .map { it.plain() }
+            )
+            val listed = paper.rows.flatMap { it.changes }.filter { it.wallet == name }.map { it.amount }.sum()
+            assertWithMessage("Rows of $name").that(line.opening + listed).isEquivalentAccordingToCompareTo(line.closing)
+        }
+        val report = paper.summary.report
+        for ((type, total) in listOf("INCOME" to report.totalIncome, "EXPENSE" to report.totalExpense)) {
+            val counted = books.reported(type, period.start, period.end)
+                .filter { isShown(it[if (type == "INCOME") "toWalletId" else "fromWalletId"]) }
+            assertWithMessage("$type of $chosen").that(total).isEquivalentAccordingToCompareTo(books.sum(counted).first)
+            val list = if (type == "INCOME") report.incomeCategories else report.categories
+            assertWithMessage("$type by category of $chosen").that(list.map { it.totalAmount }.sum()).isEquivalentAccordingToCompareTo(total)
+        }
     }
 
     /** [other] is empty. It reads the file as somebody would who picks it and changes nothing. */
@@ -167,6 +226,9 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
     private fun Books.describe(entry: Books.Row): String {
         val kind = if (entry["categoryId"] in Books.NOT_REPORTED) "balance" else entry.text("type")
         val arrived = if (entry["type"] == "TRANSFER") entry.arrived().plain() else ""
-        return listOf(entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived).joinToString(" ")
+        return listOf(
+            entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived, shares(entry).map { it.second.plain() },
+            tagsFromText(entry["tags"])
+        ).joinToString(" ")
     }
 }

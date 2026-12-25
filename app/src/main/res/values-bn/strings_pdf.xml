@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">PDF রিপোর্ট</string>
+    <string name="pdf_instead">পড়া বা প্রিন্টের জন্য: PDF রিপোর্ট</string>
+    <string name="pdf_intro">পড়া, প্রিন্ট করা বা পাঠানোর জন্য একটি গোছানো রিপোর্ট: আপনার নিজের, জীবনসঙ্গীর বা কর অফিসের জন্য।</string>
+    <string name="pdf_transactions_title">সব লেনদেনসহ</string>
+    <string name="pdf_transactions_message">প্রতিটির তারিখ, ক্যাটাগরি, ওয়ালেট ও পরিমাণসহ। এগুলো ছাড়া রিপোর্টে শুধু মোট হিসাব থাকে।</string>
+    <string name="pdf_heading_label">শিরোনাম (ঐচ্ছিক)</string>
+    <string name="pdf_heading_hint">যেমন: সংসার ২০২৬</string>
+    <string name="pdf_wallets_chosen_note">তখন রিপোর্টটি শুধু আপনার বেছে নেওয়াগুলো নিয়ে হবে।</string>
+    <string name="pdf_readable">এই ফাইলটি যিনি পাবেন তিনিই পড়তে পারবেন। এতে কোনো পাসওয়ার্ড নেই।</string>
+    <string name="pdf_failed">রিপোর্ট তৈরি করা যায়নি।</string>
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d পৃষ্ঠা</item>
+        <item quantity="other">%1$d পৃষ্ঠা</item>
+    </plurals>
+    <string name="pdf_report">রিপোর্ট</string>
+    <string name="pdf_only_wallets">শুধু এই ওয়ালেটগুলো: %1$s</string>
+    <string name="pdf_made">%1$s তারিখে %2$s অ্যাপে তৈরি, ব্যবহারকারীর নিজের লেখা হিসাব থেকে। এটি ব্যাংক স্টেটমেন্ট নয়।</string>
+    <string name="pdf_before">আগে: %1$s</string>
+    <string name="pdf_nothing">এই সময়কালে কোনো আয় বা খরচ নেই।</string>
+    <string name="pdf_total">মোট</string>
+    <string name="pdf_share">অংশ</string>
+    <string name="pdf_wallets">ওয়ালেট ও সঞ্চয়ের লক্ষ্য</string>
+    <string name="pdf_wallets_note">ওয়ালেটের মধ্যে ট্রান্সফারও জমা ও বের হওয়া টাকার মধ্যে ধরা আছে।</string>
+    <string name="pdf_wallet_start">শুরুতে</string>
+    <string name="pdf_wallet_in">টাকা এসেছে</string>
+    <string name="pdf_wallet_out">টাকা গেছে</string>
+    <string name="pdf_wallet_end">শেষে</string>
+    <string name="pdf_cards">ক্রেডিট কার্ড</string>
+    <string name="pdf_cards_note">কত বাকি আছে তা দেখায়। কেনাকাটা মানে টাকা গেছে। বিল দেওয়া একটি ট্রান্সফার, খরচ নয়।</string>
+    <string name="pdf_card_start">শুরুতে বাকি</string>
+    <string name="pdf_card_end">শেষে বাকি</string>
+    <string name="pdf_transactions_note">ট্রান্সফার, ধার ও ব্যালেন্স সমন্বয়ও তালিকায় আছে, যদিও এগুলো আয়ও নয়, খরচও নয়।</string>
+    <string name="pdf_page">পৃষ্ঠা %1$s / %2$s</string>
+    <string name="help_pdf_question">কাউকে কাগজে রিপোর্ট দেব কীভাবে?</string>
+    <string name="help_pdf_answer">“%1$s” খুলুন, আপনার দরকারি মাস বা বছরে যান এবং উপরের মেনুতে “%2$s” বেছে নিন। রিপোর্টে আপনার আয় ও খরচ, ক্যাটাগরি এবং ওয়ালেটের ব্যালেন্স থাকে। “%3$s” চালু করলে প্রতিটি লেনদেন আলাদা করে থাকে, কর অফিস সাধারণত সেটাই চায়। ফাইলটি সেভ, প্রিন্ট বা পাঠাতে পারেন। যার কাছে ফাইলটি আছে তিনিই পড়তে পারবেন।</string>
+    <string name="reports_income_categories_title">ক্যাটাগরি অনুযায়ী আয়</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">আয়ের %1$s · %2$dটি লেনদেন</item>
+        <item quantity="other">আয়ের %1$s · %2$dটি লেনদেন</item>
+    </plurals>
+    <string name="pdf_shows_amounts">অ্যাপে পরিমাণ লুকানো থাকলেও রিপোর্টে সব পরিমাণ দেখা যায়।</string>
+</resources>

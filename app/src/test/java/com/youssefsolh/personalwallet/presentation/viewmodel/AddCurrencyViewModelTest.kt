@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.domain.util.MissingSecondRate
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.LocaleRule
@@ -198,6 +199,119 @@ class AddCurrencyViewModelTest {
         assertThat(state.symbolError).isEqualTo(UiText.Resource(R.string.error_currency_symbol_required))
         assertThat(state.rate.error).isEqualTo(UiText.Resource(R.string.error_rate_not_positive))
         assertThat(store.currencies.keys).containsExactly("USD", "EUR")
+    }
+
+    @Test
+    fun `a second rate is typed, put to use and taken away, and the first one stays as it is`() = runTest(testDispatcher) {
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        assertThat(state.secondRate.text).isEmpty()
+        viewModel.onSecondRateChanged("0.8")
+        viewModel.onSecondRateUsed(true)
+        viewModel.save()
+        advanceUntilIdle()
+        val changed = stored("EUR")
+        assertThat(changed.secondRate).isEqualTo(BigDecimal("0.8"))
+        assertThat(changed.usesSecondRate).isTrue()
+        // Still an online rate, which updates replace
+        assertThat(changed.exchangeRateToDefault).isEqualTo(eur.exchangeRateToDefault)
+        assertThat(changed.onlineSince).isEqualTo(5L)
+        assertThat(changed.isManualRate).isFalse()
+    }
+
+    @Test
+    fun `without a second rate the switch means nothing`() = runTest(testDispatcher) {
+        store.currencies["EUR"] = eur.copy(secondRate = BigDecimal("0.8"), usesSecondRate = true)
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        assertThat(state.secondRate.text).isEqualTo("0.8")
+        assertThat(state.usesSecondRate).isTrue()
+        viewModel.onSecondRateChanged("")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("EUR").secondRate).isNull()
+        assertThat(stored("EUR").usesSecondRate).isFalse()
+    }
+
+    @Test
+    fun `a second rate the app has worked out keeps all its digits`() = runTest(testDispatcher) {
+        val worked = BigDecimal("0.000011173184357541899441")
+        store.currencies["EUR"] = eur.copy(secondRate = worked)
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        viewModel.onSymbolChanged("E")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("EUR").secondRate).isEqualTo(worked)
+    }
+
+    /** The pound was made the default while its second rate, 90,000 for a dollar, was in use. The first one is 15,000. */
+    private fun poundIsDefault() {
+        store.currencies.clear()
+        store.currencies["LBP"] = Currency(code = "LBP", name = "Pound", symbol = "L", isDefault = true, createdAt = 1L)
+        store.currencies["USD"] = Currency(
+            code = "USD", name = "US Dollar", symbol = "$", exchangeRateToDefault = BigDecimal.ONE.divide(BigDecimal(15_000), Currency.RATE_PRECISION),
+            createdAt = 1L, lastRateUpdate = System.currentTimeMillis(), secondRate = BigDecimal.ONE.divide(BigDecimal(90_000), Currency.RATE_PRECISION),
+            usesSecondRate = true
+        )
+    }
+
+    @Test
+    fun `a new currency whose online rate does not go with the others says so, and one tap puts it right`() = runTest(testDispatcher) {
+        poundIsDefault()
+        answer = CompletableDeferred(Result.success(mapOf("USD" to BigDecimal.ONE, "LBP" to BigDecimal(15_000), "GBP" to BigDecimal("0.75"))))
+        viewModel.start(null)
+        advanceUntilIdle()
+        choose("GBP")
+        assertThat(state.missingSecondRate).isNull()
+        viewModel.fetchRate()
+        advanceUntilIdle()
+        val suggestion = state.missingSecondRate!!.suggestion!!
+
+        viewModel.onSecondRateChanged(suggestion.toPlainString())
+        // It is there, but does not count yet
+        assertThat(state.missingSecondRate).isNotNull()
+        viewModel.onSecondRateUsed(true)
+        assertThat(state.missingSecondRate).isNull()
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("GBP").convert(BigDecimal("75"), stored("USD"))).isEqualTo(BigDecimal("100.00"))
+        assertThat(stored("GBP").convert(BigDecimal("75"), stored("LBP"))).isEqualTo(BigDecimal("9000000.00"))
+    }
+
+    @Test
+    fun `an existing one says so as well, but not about a rate the user types`() = runTest(testDispatcher) {
+        poundIsDefault()
+        store.currencies["EUR"] = eur.copy(exchangeRateToDefault = BigDecimal("0.00006"))
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        // Fetched on another day than that of the dollar
+        assertThat(state.missingSecondRate).isEqualTo(MissingSecondRate(suggestion = null))
+        viewModel.onRateChanged("0.00001")
+        assertThat(state.missingSecondRate).isNull()
+    }
+
+    @Test
+    fun `a second rate needs a first one, and both have to be rates`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        choose("KWD")
+        viewModel.onSecondRateChanged("0.3")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.rate.error).isEqualTo(UiText.Resource(R.string.error_rate_required))
+
+        viewModel.onRateChanged("0.31")
+        viewModel.onSecondRateChanged("0")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.secondRate.error).isEqualTo(UiText.Resource(R.string.error_rate_not_positive))
+
+        viewModel.onSecondRateChanged("0.3")
+        viewModel.onSecondRateUsed(true)
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("KWD").rateInUse).isEqualTo(BigDecimal("0.3"))
     }
 
     @Test

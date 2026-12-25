@@ -1,7 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.exporting
 
 import android.net.Uri
-import android.os.Bundle
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -22,7 +21,6 @@ import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
-import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,7 +33,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.io.File
 import javax.inject.Inject
 
 /**
@@ -46,11 +43,11 @@ import javax.inject.Inject
 @HiltViewModel
 class ExportViewModel @Inject constructor(
     private val exporter: TablesExporter,
-    private val folder: ExportFolder,
+    folder: ExportFolder,
     private val walletRepository: WalletRepository,
     private val attachmentRepository: AttachmentRepository,
     private val getPeriods: GetPeriodsUseCase,
-    private val afterClosing: AfterClosing,
+    afterClosing: AfterClosing,
     private val savedState: SavedStateHandle
 ) : ViewModel() {
 
@@ -74,7 +71,7 @@ class ExportViewModel @Inject constructor(
     }
 
     @Serializable
-    private data class Written(val path: String, val transactionCount: Int, val missingPhotoCount: Int, val wasSent: Boolean = false)
+    private data class Written(val transactionCount: Int, val missingPhotoCount: Int)
 
     private var task = Task()
         set(value) {
@@ -92,24 +89,13 @@ class ExportViewModel @Inject constructor(
         }
 
     private var writing: Job? = null
-    private var saving: Job? = null
-    private var isClosed = false
-
-    /**
-     * Android asks for the state of a screen when the app goes to the background. From then on it can
-     * close the screen and bring it back later, and only [onShown] tells that it did not.
-     */
-    private var mayComeBack = false
+    private val file = FileForUser(folder, afterClosing, savedState)
 
     init {
         savedState.get<String>(TASK)?.let { text ->
             runCatching { Json.decodeFromString(Task.serializer(), text) }.onSuccess { task = it }
         }
         if (task.file != null) showFile()
-        savedState.setSavedStateProvider(BACKGROUND) {
-            mayComeBack = true
-            Bundle.EMPTY
-        }
         viewModelScope.launch {
             walletRepository.getAllWallets().catch { Log.w(TAG, "Reading the wallets failed", it) }.collect { wallets ->
                 val all = wallets.everyday() + wallets.filter { it.isGoal }
@@ -124,7 +110,7 @@ class ExportViewModel @Inject constructor(
 
     /** The screen is in front, perhaps on another day than before. */
     fun onShown() {
-        mayComeBack = false
+        file.onShown()
         viewModelScope.launch {
             val periods = getPeriods()
             val now = System.currentTimeMillis()
@@ -179,9 +165,8 @@ class ExportViewModel @Inject constructor(
 
     private fun keep(exported: ExportedFile) {
         val summary = exported.summary
-        task = task.copy(
-            file = Written(folder.pathOf(exported.file), summary.rows[ExportTable.TRANSACTIONS] ?: 0, summary.missingPhotoCount)
-        )
+        file.keep(exported.file)
+        task = task.copy(file = Written(summary.rows[ExportTable.TRANSACTIONS] ?: 0, summary.missingPhotoCount))
         showFile()
     }
 
@@ -199,14 +184,12 @@ class ExportViewModel @Inject constructor(
         }
     }
 
-    /** Null when it is gone, and then the user is told: it waits for a day, and the phone can clear it away when it needs room. */
-    private fun findFile(): File? {
-        val file = task.file?.let { folder.find(it.path) }
-        if (file == null) {
-            task = task.copy(file = null)
-            _uiState.update { it.copy(step = ExportStep.CHOICE, file = null, message = uiText(R.string.export_gone)) }
-        }
-        return file
+    /** Null when it is gone, and then the user is told. */
+    private fun findFile() = file.find().also { if (it == null) tellGone() }
+
+    private fun tellGone() {
+        task = task.copy(file = null)
+        _uiState.update { it.copy(step = ExportStep.CHOICE, file = null, isSaving = false, message = uiText(R.string.export_gone)) }
     }
 
     /** What to call the copy, or null when there is nothing to save any more. */
@@ -215,49 +198,20 @@ class ExportViewModel @Inject constructor(
     /** Puts a copy in the [place] that the user has chosen. It gets there even if the screen is closed meanwhile. */
     fun save(place: Uri) {
         if (_uiState.value.isSaving) return
-        val file = findFile()
-        if (file == null) {
-            afterClosing.scope.launch { folder.discard(place) }
-            return
-        }
         _uiState.update { it.copy(isSaving = true, message = null) }
-        saving = afterClosing.scope.launch {
-            folder.copyTo(place, file).fold(
-                onSuccess = { finishSaving(uiText(R.string.export_saved)) },
-                onFailure = { e ->
-                    Log.w(TAG, "Saving the file failed", e)
-                    finishSaving(e.toUiText(R.string.export_save_failed))
-                }
-            )
-        }
-    }
-
-    private fun finishSaving(message: UiText) {
-        if (isClosed) afterClosing.tell(message) else _uiState.update { it.copy(isSaving = false, message = message) }
+        val isUnderWay = file.save(place) { message -> _uiState.update { it.copy(isSaving = false, message = message) } }
+        if (!isUnderWay) tellGone()
     }
 
     /** Returns the address under which another app can read the file, or null when it is gone. */
-    fun send(): Uri? {
-        val file = findFile() ?: return null
-        task = task.copy(file = task.file?.copy(wasSent = true))
-        return folder.addressOf(file)
-    }
+    fun send(): Uri? = file.send().also { if (it == null) tellGone() }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
-    override fun onCleared() {
-        isClosed = true
-        val written = task.file ?: return
-        if (written.wasSent || mayComeBack) return
-        afterClosing.scope.launch {
-            saving?.join()
-            folder.find(written.path)?.let { folder.delete(it) }
-        }
-    }
+    override fun onCleared() = file.onCleared()
 
     private companion object {
         const val TAG = "ExportViewModel"
         const val TASK = "export"
-        const val BACKGROUND = "background"
     }
 }

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import com.youssefsolh.personalwallet.data.local.entity.partsFromText
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
@@ -15,7 +16,7 @@ interface EntryHistoryDao {
 
     /** Follows the index on the owner and the time, so it is as quick with a long history as with a short one. */
     @Query("""
-        SELECT type, description, categoryId, fromWalletId, toWalletId, amount, timestamp, createdAt, 1 AS uses
+        SELECT type, description, categoryId, fromWalletId, toWalletId, amount, timestamp, createdAt, 1 AS uses, parts
         FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
@@ -28,7 +29,7 @@ interface EntryHistoryDao {
 
     /** With MAX in the query, SQLite takes the columns that are not grouped from the row with the latest time. */
     @Query("""
-        SELECT type, description, categoryId, fromWalletId, toWalletId, amount, MAX(timestamp) AS timestamp, createdAt, COUNT(*) AS uses
+        SELECT type, description, categoryId, fromWalletId, toWalletId, amount, MAX(timestamp) AS timestamp, createdAt, COUNT(*) AS uses, parts
         FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type = :type
@@ -48,7 +49,8 @@ data class PastEntryRow(
     val amount: String,
     val timestamp: Long,
     val createdAt: Long,
-    val uses: Int
+    val uses: Int,
+    val parts: String?
 )
 
 /** Null for a row without its wallet, which only a damaged file can have. */
@@ -62,6 +64,7 @@ fun PastEntryRow.toDomain(): PastEntry? {
         amount = BigDecimal(amount),
         timestamp = timestamp,
         createdAt = createdAt,
-        uses = uses
+        uses = uses,
+        categoryIds = partsFromText(parts).map { it.categoryId }.toSet().ifEmpty { setOf(categoryId) }
     )
 }
