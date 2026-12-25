@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
@@ -35,6 +36,7 @@ import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
+import com.youssefsolh.personalwallet.domain.util.withSoundAccounts
 import com.youssefsolh.personalwallet.domain.util.withSoundCards
 import com.youssefsolh.personalwallet.domain.util.withSoundParts
 import com.youssefsolh.personalwallet.domain.util.withTransactionCurrencies
@@ -58,6 +60,7 @@ class BackupRepositoryImpl @Inject constructor(
     private val recurringTransactionDao: RecurringTransactionDao,
     private val personDebtDao: PersonDebtDao,
     private val attachmentDao: AttachmentDao,
+    private val debitCardDao: DebitCardDao,
     private val userDataRepository: UserDataRepository,
     private val driveFiles: DriveFiles,
     private val driveConnection: DriveConnection,
@@ -96,7 +99,8 @@ class BackupRepositoryImpl @Inject constructor(
                 recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() },
                 personDebts = personDebtDao.getDebts(userId).first().map { it.toDomain() },
                 debtPayments = personDebtDao.getPayments(userId).first().map { it.toDomain() },
-                attachments = attachmentDao.getAll(userId).first().map { it.toDomain() }
+                attachments = attachmentDao.getAll(userId).first().map { it.toDomain() },
+                debitCards = debitCardDao.getAllIncludingDeleted(userId).first().map { it.toDomain() }
             )
         }
     }
@@ -143,6 +147,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
                 .withSoundCards()
+                .withSoundAccounts()
 
             // Only the data that is shown; that of another account on this phone is untouched
             if (keptReplacedData) {
@@ -156,6 +161,7 @@ class BackupRepositoryImpl @Inject constructor(
             }
 
             backup.wallets.forEach { walletDao.insertWallet(it.toEntity(userId)) }
+            backup.debitCards.forEach { debitCardDao.insert(it.toEntity(userId)) }
             backup.transactions.chunked(CHUNK).forEach { some -> transactionDao.insertTransactions(some.map { it.toEntity(userId) }) }
 
             // Built-in categories belong to nobody (userId = 'default') and already exist
