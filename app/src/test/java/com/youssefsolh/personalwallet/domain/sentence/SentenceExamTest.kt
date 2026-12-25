@@ -38,15 +38,19 @@ class SentenceExamTest {
     @Test fun bengali() = exam("bn")
     @Test fun chinese() = exam("zh")
 
+    /** The goal is for all 200 sentences. The 50 are printed alone too, to show whether they went worse than the others. */
     @Test
-    fun `the sentences kept for the end`() {
+    fun `all sentences, with those kept for the end`() {
         assumeTrue(System.getenv("SENTENCES_LAST") != null)
-        val misses = LANGUAGES
-            // All of them are printed, so the question which are offered comes last
-            .map { language -> language to missed(language, grade(read("last/$language"))) }
-            .filter { (language, _) -> SentenceWords.isOffered(language) }
-            .mapNotNull { (_, missed) -> missed }
-        assertTrue(misses.joinToString("; "), misses.isEmpty())
+        val missed = LANGUAGES.mapNotNull { language ->
+            val last = Score().also { grade(read("last/$language"), it) }
+            println(last.report("$language, kept for the end"))
+            val all = Score().also { grade(read(language), it) }.also { grade(read("last/$language"), it) }
+            println("$language, all: ${all.summary()}")
+            val (right, _, wrong) = all.amounts
+            "$language: ${all.summary()}".takeIf { SentenceWords.isOffered(language) && (right < LEAST_RIGHT || wrong > MOST_WRONG) }
+        }
+        assertTrue(missed.joinToString("; "), missed.isEmpty())
     }
 
     @Test
@@ -60,22 +64,18 @@ class SentenceExamTest {
         }
     }
 
+    /** Fails when the goal is out of reach, even if all the sentences kept for the end were read right. */
     private fun exam(language: String) {
-        val missed = missed(language, grade(read(language)))
-        assertTrue(missed.orEmpty(), missed == null || !SentenceWords.isOffered(language))
-    }
-
-    /** The goal for amounts: 95 percent right, and not more than 1 percent wrong. */
-    private fun missed(language: String, score: Score): String? {
+        val score = Score().also { grade(read(language), it) }
         println(score.report(language))
         val (right, empty, wrong) = score.amounts
-        val all = right + empty + wrong
-        return if (right * 100 >= all * 95 && wrong * 100 <= all) null else "$language: ${score.summary()}"
+        val kept = 200 - (right + empty + wrong)
+        val inReach = right + kept >= LEAST_RIGHT && wrong <= MOST_WRONG
+        assertTrue("$language: ${score.summary()}", inReach || !SentenceWords.isOffered(language))
     }
 
-    private fun grade(exam: Exam): Score {
+    private fun grade(exam: Exam, score: Score) {
         val reader = SentenceReader()
-        val score = Score()
         exam.questions.forEach { question ->
             val answer = reader.read(question.text, exam.language, exam.context)
             question.expected.forEach { (field, accepted) ->
@@ -89,7 +89,6 @@ class SentenceExamTest {
                 score.add(field, result, question.text, accepted.joinToString("/") { it ?: "-" }, given)
             }
         }
-        return score
     }
 
     private fun ReadSentence.field(field: String, context: SentenceContext): String? = when (field) {
@@ -203,6 +202,11 @@ class SentenceExamTest {
         val LANGUAGES = listOf("en", "ar", "es", "fr", "pt", "ru", "id", "hi", "bn", "zh")
         const val AMOUNT = "amount"
         const val DESCRIPTION = "description"
+
+        /** The goal for the amounts of 200 sentences: 95 percent right, and not more than 1 percent wrong. */
+        const val LEAST_RIGHT = 190
+        const val MOST_WRONG = 2
+
         const val RIGHT = 0
         const val EMPTY = 1
         const val WRONG = 2
