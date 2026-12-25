@@ -36,4 +36,10 @@
     <string name="pdf_page">Page %1$s sur %2$s</string>
     <string name="help_pdf_question">Comment remettre un rapport sur papier à quelqu\'un ?</string>
     <string name="help_pdf_answer">Ouvrez « %1$s », allez au mois ou à l\'année voulus et choisissez « %2$s » dans le menu en haut. Le rapport contient vos revenus et vos dépenses, les catégories et les soldes de vos portefeuilles. Avec « %3$s », chacune y figure, ce que les impôts demandent en général. Vous pouvez enregistrer le fichier, l\'imprimer ou l\'envoyer. Quiconque l\'a peut le lire.</string>
+    <string name="reports_income_categories_title">Revenus par catégorie</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s des revenus · %2$d transaction</item>
+        <item quantity="many">%1$s des revenus · %2$d transactions</item>
+        <item quantity="other">%1$s des revenus · %2$d transactions</item>
+    </plurals>
 </resources>

@@ -8,9 +8,10 @@ What each version means for the people who use the app. The form follows
 ### Added
 
 - A report as a PDF, for a month, a year or any dates: income, expenses and what is left, compared with
-  the period before, a chart, spending by category, and each wallet with its balance before and after.
-  If you want, it lists every transaction. "Report as PDF" is in the menu of the reports. You can save
-  it, print it, or send it to a partner or the tax office.
+  the period before, a chart, income and spending by category, and each wallet with its balance before
+  and after. If you want, it lists every transaction. "Report as PDF" is in the menu of the reports. You
+  can save it, print it, or send it to a partner or the tax office.
+- Reports show income by category as well, below spending.
 - Credit cards. A wallet can be a credit card, with a limit, a statement day and a due day if you like. Its
   page shows what you owe, what is still available, the last bill with the day it is due and the next
   one. "Pay the bill" fills in the amount. A wallet you have can become a card, and a wallet again.
@@ -36,6 +37,11 @@ What each version means for the people who use the app. The form follows
 - Tags are in the exported tables, and come along when transactions are imported: labels, tags or
   events of Money Lover, Bluecoins, Money Manager, Wallet by BudgetBakers, Spendee, 1Money and My
   Expenses, or a column with tags in any other file.
+- Two more widgets for the home screen: what is left until pay day, and up to three budgets with what is
+  left of them. They hide their amounts like the one with the balance, and change at midnight too.
+- On tablets and large unfolded phones, transactions, debts, plans and settings stay on the screen
+  while what you open from them is shown beside them. What you are typing stays when you turn, fold or
+  unfold the device.
 
 ### Fixed
 

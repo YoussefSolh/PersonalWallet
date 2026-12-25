@@ -51,8 +51,8 @@ the app behaves the way it does.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, an eye that hides all amounts, and
   a button that deletes all your data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone,
   and when.
-- **Home-screen widget** with the total balance and a button for a new expense. It shows no amount
-  while app lock is on or amounts are hidden. A long press on the app's icon adds an expense or income, too.
+- **Home-screen widgets**: the total balance, what is left until pay day, and budgets. Two of them have
+  a button for a new expense. They show no amount while app lock is on or amounts are hidden. A long press on the app's icon adds an expense or income, too.
 - **Ten languages**: Arabic, Bengali, Chinese, English, French, Hindi, Indonesian, Portuguese,
   Russian and Spanish. Light and dark theme, labels for screen readers, right-to-left layout.
 
@@ -103,7 +103,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
   domain/        models, business rules and repository interfaces, without Android classes
   presentation/  screens, view models, navigation, app lock
   ui/            colours, type and the start screen
-  widget/        the home-screen widget
+  widget/        the home-screen widgets
   di/            Hilt modules
 app/src/testShared/  the data of ten years, for tests and for measuring
 app/schemas/     the layout of each database version

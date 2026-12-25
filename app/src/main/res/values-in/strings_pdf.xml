@@ -34,4 +34,8 @@
     <string name="pdf_page">Halaman %1$s dari %2$s</string>
     <string name="help_pdf_question">Bagaimana cara memberi seseorang laporan di atas kertas?</string>
     <string name="help_pdf_answer">Buka %1$s, pilih bulan atau tahun yang Anda inginkan, lalu pilih “%2$s” di menu di bagian atas. Laporan berisi pemasukan dan pengeluaran Anda, kategori, dan saldo dompet Anda. Dengan “%3$s”, setiap transaksi dicantumkan, dan itulah yang biasanya diminta kantor pajak. Anda bisa menyimpan, mencetak, atau mengirim file ini. Siapa pun yang memilikinya bisa membacanya.</string>
+    <string name="reports_income_categories_title">Pemasukan per kategori</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="other">%1$s dari pemasukan · %2$d transaksi</item>
+    </plurals>
 </resources>

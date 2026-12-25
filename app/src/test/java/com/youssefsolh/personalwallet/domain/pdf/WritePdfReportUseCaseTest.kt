@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.data.exporting.ExportExample
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.domain.exporting.PlainWords
 import com.youssefsolh.personalwallet.domain.exporting.WalletNames
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -213,6 +215,46 @@ class WritePdfReportUseCaseTest {
         assertThat(paper.wallet("Card").isCard).isTrue()
         assertThat(paper.summary.report.totalExpense).isEquivalentAccordingToCompareTo(BigDecimal("80"))
         assertThat(paper.rows.single { it.description == "bill" }.changes.map { it.wallet }).containsExactly("Bank; \"old\", main", "Card").inOrder()
+    }
+
+    @Test
+    fun `income and spending by category add up to the totals`() = runBlocking<Unit> {
+        fun List<CategorySpending>.sum() = fold(BigDecimal.ZERO) { sum, category -> sum + category.totalAmount }
+        val day = time.at("2024-02-02")
+        app.categories.insertCategory(Category("overtime", "Overtime", "", "#000000", TransactionType.INCOME, isCustom = true, parentId = "income_salary"))
+        val cash = app.allWallets().first { it.id == "cash" }
+        val empty = cash.copy(name = "Card", kind = WalletKind.CARD, currency = "EUR", balance = BigDecimal.ZERO, openingBalance = BigDecimal.ZERO)
+        app.wallets.insertWallet(empty.copy(id = "card"))
+        fun income(id: String, to: String, category: String, amount: String, parts: List<TransactionPart> = emptyList()) = Transaction(
+            id = id, amount = BigDecimal(amount), type = TransactionType.INCOME, description = id, categoryId = category, fromWalletId = null,
+            toWalletId = to, timestamp = day, parts = parts
+        )
+        val payslip = listOf(
+            TransactionPart("income_salary", BigDecimal("1700")), TransactionPart("overtime", BigDecimal("250")), TransactionPart("income_gift", BigDecimal("50"))
+        )
+        app.add(income("payslip", "bank", "income_salary", "2000", payslip)).getOrThrow()
+        app.add(income("refund", "card", "income_refund", "15")).getOrThrow()
+
+        val year2024 = ReportBuckets.Range(time.at("2024-01-01"), time.at("2025-01-01") - 1)
+        val all = report(PdfChoice(year2024)).summary.report
+        assertThat(all.incomeCategories.map { it.categoryId to it.totalAmount.toInt() })
+            .containsExactly("income_salary" to 1950, "income_gift" to 50, "income_refund" to 15).inOrder()
+        assertThat(all.incomeCategories.first().parts.map { it.categoryId to it.totalAmount.toInt() })
+            .containsExactly("income_salary" to 1700, "overtime" to 250).inOrder()
+        assertThat(all.incomeCategories.map { it.transactionCount }).containsExactly(1, 1, 1)
+        assertThat(all.categories).isEmpty()
+
+        // What came into the card alone
+        val card = report(PdfChoice(year2024, walletIds = setOf("card"))).summary.report
+        assertThat(card.incomeCategories.map { it.categoryId to it.share }).containsExactly("income_refund" to 1.0)
+
+        for (period in listOf(year2024, year2025, year2026)) {
+            for (wallets in listOf(null, setOf("bank"), setOf("cash", "card"), setOf("osaka"))) {
+                val report = report(PdfChoice(period, walletIds = wallets)).summary.report
+                assertWithMessage("Income of $wallets").that(report.incomeCategories.sum()).isEquivalentAccordingToCompareTo(report.totalIncome)
+                assertWithMessage("Spending of $wallets").that(report.categories.sum()).isEquivalentAccordingToCompareTo(report.totalExpense)
+            }
+        }
     }
 
     @Test

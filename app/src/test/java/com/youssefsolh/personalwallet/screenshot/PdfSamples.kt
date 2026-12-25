@@ -62,8 +62,25 @@ object PdfSamples {
             ),
             spending("expense_transport", expense - food - rent, expense, 73)
         ),
+        incomeCategories = listOf(
+            spending(
+                "income_salary", income - money("900"), income, 13,
+                parts = listOf(
+                    spending("income_salary", income - money("2500"), income, 12), spending("extra", money("1600"), income, 1, name = "Extra month")
+                )
+            ),
+            spending("income_gift", money("900"), income, 3)
+        ),
         buckets = months, granularity = ReportGranularity.MONTH, hasConvertedAmounts = true, transactionCount = 325
     )
+
+    /** A year in which nothing came in. */
+    val withoutIncome: PdfSummary
+        get() = PdfSummary(
+            PdfChoice(year, ReportGranularity.YEAR), NOW,
+            report.copy(totalIncome = money("0"), incomeCategories = emptyList(), buckets = months.map { it.copy(income = money("0")) }),
+            null, wallets, emptyList(), 0
+        )
 
     private val wallets = listOf(
         PdfWallet("Everyday account", dollars, money("1250.40"), money("41100"), money("38912.17"), money("3438.23")),

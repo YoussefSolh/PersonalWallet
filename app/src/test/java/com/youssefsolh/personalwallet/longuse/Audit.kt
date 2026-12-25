@@ -80,10 +80,11 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         assertThat(report.transactionCount).isEqualTo((income + spending).count { books.sum(listOf(it)).second.isEmpty() })
 
         assertSame("Categories of a report", report.categories.map { it.totalAmount }.sum(), spent)
-        for (category in report.categories) {
+        assertSame("Income by category", report.incomeCategories.map { it.totalAmount }.sum(), earned)
+        for ((entries, category) in report.categories.map { spending to it } + report.incomeCategories.map { income to it }) {
             val categoryIds = books.withSubcategories(category.categoryId)
-            assertSame("Spending on ${category.categoryId}", category.totalAmount, books.sumIn(categoryIds, spending))
-            val own = spending.filter { books.isIn(it, categoryIds) && books.sum(listOf(it)).second.isEmpty() }
+            assertSame("Amount of ${category.categoryId}", category.totalAmount, books.sumIn(categoryIds, entries))
+            val own = entries.filter { books.isIn(it, categoryIds) && books.sum(listOf(it)).second.isEmpty() }
             assertWithMessage("Entries for ${category.categoryId}").that(category.transactionCount).isEqualTo(own.size)
             val parts = category.parts.map { it.totalAmount }
             if (parts.isNotEmpty()) assertSame("Parts of ${category.categoryId}", parts.sum(), category.totalAmount)

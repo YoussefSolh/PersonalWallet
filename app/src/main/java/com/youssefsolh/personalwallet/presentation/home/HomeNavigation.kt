@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.home
 
+import androidx.compose.runtime.remember
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -15,7 +16,10 @@ import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
 import com.youssefsolh.personalwallet.presentation.navigation.TransactionsRoute
+import com.youssefsolh.personalwallet.presentation.navigation.Panes
 import com.youssefsolh.personalwallet.presentation.navigation.from
+import com.youssefsolh.personalwallet.presentation.navigation.hasTwoPanes
+import com.youssefsolh.personalwallet.presentation.navigation.listPage
 import com.youssefsolh.personalwallet.presentation.navigation.openTab
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetRoute
 import kotlinx.serialization.Serializable
@@ -57,12 +61,16 @@ fun transactionsOf(status: BudgetStatus) = TransactionListRoute(
     budgetId = status.budget.id
 )
 
+/** One transaction beside its list. In a narrow window its details open over the list, without a page of their own. */
+@Serializable
+data class TransactionDetailsRoute(val id: String)
+
 /** Wallets whose balance is not what their history adds up to. */
 @Serializable
 data object BalanceCheckRoute
 
 /** Home, the list of all transactions, and what opens from them. */
-fun NavGraphBuilder.homeScreens(navController: NavHostController) {
+internal fun NavGraphBuilder.homeScreens(navController: NavHostController, panes: Panes) {
     composable<HomeRoute> { entry ->
         HomeScreen(
             onOpen = navController.opener(entry),
@@ -73,23 +81,38 @@ fun NavGraphBuilder.homeScreens(navController: NavHostController) {
         )
     }
 
-    composable<TransactionsRoute> { entry ->
+    listPage<TransactionsRoute>(panes, navController) { entry ->
         TransactionsScreen(
             onAdd = { navController.from(entry) { navigate(AddTransactionRoute()) } },
             onOpenDeleted = { navController.from(entry) { navigate(DeletedRoute) } },
             onExport = { navController.from(entry) { navigate(ExportRoute) } },
-            onEdit = navController.editor(entry),
+            onEdit = { walletId, id -> navController.from(entry) { navigate(EditTransactionRoute(walletId, id)) } },
+            onOpenDetails = { id: String -> navController.from(entry) { navigate(TransactionDetailsRoute(id)) } }.takeIf { hasTwoPanes() },
             onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
             onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
         )
     }
 
-    composable<TransactionListRoute> { entry ->
+    // What a budget was spent on opens beside the Planning tab, and is a list with details of its own elsewhere
+    listPage<TransactionListRoute>(panes, navController, onlyAlone = true) { entry ->
         val route = entry.toRoute<TransactionListRoute>()
         TransactionsScreen(
             initial = route.toFilters(),
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onEditBudget = route.budgetId?.let { id -> { navController.from(entry) { navigate(EditBudgetRoute(id)) } } },
+            onEdit = { walletId, id -> navController.from(entry) { navigate(EditTransactionRoute(walletId, id)) } },
+            onOpenDetails = { id: String -> navController.from(entry) { navigate(TransactionDetailsRoute(id)) } }.takeIf { hasTwoPanes() },
+            onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+            onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }
+        )
+    }
+
+    composable<TransactionDetailsRoute> { entry ->
+        TransactionDetailsPage(
+            id = entry.toRoute<TransactionDetailsRoute>().id,
+            // The list it was opened from says that something was deleted, and offers to undo it
+            list = remember(entry) { navController.previousBackStackEntry } ?: entry,
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
             onEdit = navController.editor(entry),
             onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
             onOpenDebts = { navController.from(entry) { navigate(DebtsRoute) } }

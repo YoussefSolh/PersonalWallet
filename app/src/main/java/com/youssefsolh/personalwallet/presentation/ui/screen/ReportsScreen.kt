@@ -293,7 +293,8 @@ private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsAc
         TrendCard(report)
     },
     second = {
-        CategoriesCard(report, state.openCategories, actions)
+        CategoriesCard(report, TransactionType.EXPENSE, state.openCategories, actions)
+        if (report.incomeCategories.isNotEmpty()) CategoriesCard(report, TransactionType.INCOME, state.openCategories, actions)
         if (report.hasConvertedAmounts) {
             Text(
                 text = stringResource(R.string.reports_converted_note, report.currencyCode),
@@ -580,14 +581,16 @@ private fun TrendTableRow(name: String, income: String, expense: String, modifie
 }
 
 /**
- * Where the money went: one bar per main category, the largest first. One with subcategories opens
- * up, any other leads to its transactions.
+ * Where the money went, or where it came from: one bar per main category, the largest first. One with
+ * subcategories opens up, any other leads to its transactions.
  */
 @Composable
-private fun CategoriesCard(report: Report, openCategories: Set<String>, actions: ReportsActions) {
+private fun CategoriesCard(report: Report, type: TransactionType, openCategories: Set<String>, actions: ReportsActions) {
+    val isIncome = type == TransactionType.INCOME
+    val categories = if (isIncome) report.incomeCategories else report.categories
     ReportCard {
-        SectionHeading(stringResource(R.string.reports_categories_title))
-        if (report.categories.isEmpty()) {
+        SectionHeading(stringResource(if (isIncome) R.string.reports_income_categories_title else R.string.reports_categories_title))
+        if (categories.isEmpty()) {
             Text(
                 text = stringResource(R.string.reports_categories_empty),
                 style = MaterialTheme.typography.bodyMedium,
@@ -595,10 +598,11 @@ private fun CategoriesCard(report: Report, openCategories: Set<String>, actions:
             )
         } else {
             // Bars are measured against the largest category, which comes first
-            val largest = report.categories.first().totalAmount
-            report.categories.forEach { spending ->
+            val largest = categories.first().totalAmount
+            categories.forEach { spending ->
                 CategoryPart(
                     spending = spending,
+                    type = type,
                     largest = largest,
                     unit = report.unit,
                     isOpen = spending.categoryId in openCategories,
@@ -606,7 +610,7 @@ private fun CategoriesCard(report: Report, openCategories: Set<String>, actions:
                     onOpen = { categoryId, withoutSubcategories ->
                         actions.onOpenTransactions(
                             TransactionListRoute(
-                                type = TransactionType.EXPENSE.name,
+                                type = type.name,
                                 categoryId = categoryId,
                                 withoutSubcategories = withoutSubcategories,
                                 start = report.startDate,
@@ -623,6 +627,7 @@ private fun CategoriesCard(report: Report, openCategories: Set<String>, actions:
 @Composable
 private fun CategoryPart(
     spending: CategorySpending,
+    type: TransactionType,
     largest: BigDecimal,
     unit: MoneyUnit,
     isOpen: Boolean,
@@ -633,6 +638,7 @@ private fun CategoryPart(
     Column {
         CategoryRow(
             spending = spending,
+            type = type,
             largest = largest,
             unit = unit,
             isOpen = isOpen.takeIf { canOpenUp },
@@ -649,6 +655,7 @@ private fun CategoryPart(
                             categoryDisplayName(part.categoryId, part.category?.name)
                         },
                         spending = part,
+                        type = type,
                         unit = unit,
                         onClick = { onOpen(part.categoryId, isRest) }
                     )
@@ -664,6 +671,7 @@ private fun CategoryPart(
 @Composable
 private fun CategoryRow(
     spending: CategorySpending,
+    type: TransactionType,
     largest: BigDecimal,
     unit: MoneyUnit,
     /** Null when there are no subcategories to show. */
@@ -715,11 +723,11 @@ private fun CategoryRow(
                     .fillMaxWidth(ChartScale.fraction(spending.totalAmount, largest))
                     .height(8.dp)
                     .background(
-                        color = MaterialTheme.chartColors.expense,
+                        color = if (type == TransactionType.INCOME) MaterialTheme.chartColors.income else MaterialTheme.chartColors.expense,
                         shape = RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)
                     )
             )
-            SpendingDetail(spending)
+            SpendingDetail(spending, type)
         }
         Icon(
             imageVector = when (isOpen) {
@@ -735,7 +743,7 @@ private fun CategoryRow(
 
 /** A part of a category that is opened up. Leads to its transactions. */
 @Composable
-private fun SubcategoryRow(name: String, spending: CategorySpending, unit: MoneyUnit, onClick: () -> Unit) {
+private fun SubcategoryRow(name: String, spending: CategorySpending, type: TransactionType, unit: MoneyUnit, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -746,16 +754,16 @@ private fun SubcategoryRow(name: String, spending: CategorySpending, unit: Money
         verticalArrangement = Arrangement.Center
     ) {
         NameAndAmount(name = name, amount = formatMoney(spending.totalAmount, unit))
-        SpendingDetail(spending)
+        SpendingDetail(spending, type)
     }
 }
 
-/** "34.5% of spending · 12 transactions" */
+/** "34.5% of spending · 12 transactions", or "of income" */
 @Composable
-private fun SpendingDetail(spending: CategorySpending) {
+private fun SpendingDetail(spending: CategorySpending, type: TransactionType) {
     Text(
         text = pluralStringResource(
-            R.plurals.reports_category_detail,
+            if (type == TransactionType.INCOME) R.plurals.reports_income_category_detail else R.plurals.reports_category_detail,
             spending.transactionCount,
             formatPercent(spending.share),
             spending.transactionCount

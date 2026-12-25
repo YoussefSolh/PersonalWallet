@@ -31,6 +31,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
@@ -51,7 +53,12 @@ fun LazyListScope.transactionDays(
     days.forEach { day ->
         item(key = day.start, contentType = "day") { DayHeader(day, unit, today) } // not UI text
         items(day.rows, key = { it.id }, contentType = { "transaction" }) { row -> // not UI text
-            TransactionRow(row = row, onClick = { onOpen(row) }, showWallet = showWallet)
+            TransactionRow(
+                row = row,
+                onClick = opening(row.id) { onOpen(row) },
+                modifier = Modifier.markedWhileOpen(row.id),
+                showWallet = showWallet
+            )
         }
     }
 }

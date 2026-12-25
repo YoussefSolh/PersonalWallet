@@ -9,6 +9,8 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.testutil.eventually
+import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import com.youssefsolh.personalwallet.widget.WidgetProvider
 import dagger.hilt.internal.GeneratedComponent
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -22,13 +24,17 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Gives the receivers and the worker what Hilt gives them in the app. */
-class ReminderTestApp : Application(), GeneratedComponent, ReminderReceiverDependencies, ReminderWorker.Dependencies {
+class ReminderTestApp : Application(), GeneratedComponent, ReminderReceiverDependencies, ReminderWorker.Dependencies,
+    WidgetProvider.Dependencies {
     val planner: ReminderPlanner = mockk(relaxed = true)
     val answers: ReminderAnswers = mockk(relaxed = true)
     val runs: ReminderRuns = mockk(relaxed = true)
     override fun reminderPlanner() = planner
     override fun reminderAnswers() = answers
     override fun reminderRuns() = runs
+
+    // The widgets hear of the same occasions
+    override fun updater(): BalanceWidgetUpdater = mockk(relaxed = true)
 }
 
 /** Where the system gets hold of the app: broadcasts and the worker. */

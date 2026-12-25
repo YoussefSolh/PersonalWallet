@@ -1,17 +1,15 @@
 package com.youssefsolh.personalwallet.widget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
-import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.LookSettings
@@ -133,21 +131,17 @@ object BalanceWidgetViews {
             setOnClickPendingIntent(R.id.widget_add, OpenScreenActivity.pendingIntent(context, OutsideScreen.ADD_EXPENSE))
         }
     }
-
-    private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
 }
 
-/** Brings every widget on the home screen up to date. */
+/** Brings every widget on the home screen up to date: the balance, what is left until pay day, and the budgets. */
 @Singleton
 class BalanceWidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
     private val loader: BalanceWidgetLoader,
-    private val lookSettings: LookSettings
+    private val leftLoader: LeftWidgetLoader,
+    private val budgetsLoader: BudgetsWidgetLoader,
+    private val lookSettings: LookSettings,
+    private val days: WidgetDays
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -158,31 +152,55 @@ class BalanceWidgetUpdater @Inject constructor(
 
     suspend fun update() {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val ids = manager.getAppWidgetIds(ComponentName(context, BalanceWidgetProvider::class.java))
-        if (ids.isEmpty()) return
-        val state = loader.load()
-        val fromWallpaper = lookSettings.wallpaperColors.first()
-        ids.forEach { id ->
-            // Zero where the home screen does not tell
-            val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            val hasRoom = width == 0 || width >= BalanceWidgetViews.WIDTH_WITH_BUTTON
-            manager.updateAppWidget(id, BalanceWidgetViews.build(context, state, hasRoom).paint(fromWallpaper))
+        manager.draw<BalanceWidgetProvider, _>(loader::load) { state, options, _ ->
+            BalanceWidgetViews.build(context, state, options.hasRoomForButton)
         }
+        val hasLeft = manager.draw<LeftWidgetProvider, _>(leftLoader::load) { state, options, _ ->
+            LeftWidgetViews.build(context, state, options.hasRoomForButton)
+        }
+        val hasBudgets = manager.draw<BudgetsWidgetProvider, _>({ budgetsLoader.load() }) { state, options, fromWallpaper ->
+            options.inBothDirections { size -> BudgetsWidgetViews.build(context, state, size, fromWallpaper).paint(fromWallpaper) }
+        }
+        // The balance does not change with the day
+        if (hasLeft || hasBudgets) days.planNext() else days.cancel()
     }
 
-    fun updateInBackground(onDone: () -> Unit) {
-        scope.launch {
-            try {
-                update()
-            } finally {
-                onDone()
-            }
-        }
+    /** Draws all widgets of one kind. Without one nothing is read. Returns whether there are any. */
+    private suspend inline fun <reified P : WidgetProvider, S> AppWidgetManager.draw(
+        load: suspend () -> S,
+        build: (state: S, options: Bundle, fromWallpaper: Boolean) -> RemoteViews
+    ): Boolean {
+        val ids = getAppWidgetIds(ComponentName(context, P::class.java))
+        if (ids.isEmpty()) return false
+        val state = load()
+        val fromWallpaper = lookSettings.wallpaperColors.first()
+        ids.forEach { id -> updateAppWidget(id, build(state, getAppWidgetOptions(id), fromWallpaper).paint(fromWallpaper)) }
+        return true
     }
 }
 
+/** The width is zero where the home screen does not tell. */
+private val Bundle.hasRoomForButton: Boolean
+    get() = getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).let { it == 0 || it >= BalanceWidgetViews.WIDTH_WITH_BUTTON }
+
+/**
+ * What fits depends on how the phone is held: upright a widget is narrow and high, turned it is wide and
+ * low. The home screen gets both and picks the right one itself.
+ */
+internal fun Bundle.inBothDirections(build: (BudgetsWidgetViews.Size) -> RemoteViews): RemoteViews {
+    val upright = BudgetsWidgetViews.Size(
+        getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    )
+    val turned = BudgetsWidgetViews.Size(
+        getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+    )
+    // Zero where the home screen does not tell. Then it has the size it was made for
+    if (listOf(upright, turned).any { it.width == 0 || it.height == 0 }) return build(BudgetsWidgetViews.USUAL_SIZE)
+    return if (upright == turned) build(upright) else RemoteViews(build(turned), build(upright))
+}
+
 /** Called by the system when a widget is added, after a restart, and now and then in between. */
-class BalanceWidgetProvider : AppWidgetProvider() {
+abstract class WidgetProvider : AppWidgetProvider() {
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -190,15 +208,36 @@ class BalanceWidgetProvider : AppWidgetProvider() {
         fun updater(): BalanceWidgetUpdater
     }
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = update(context)
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = updateWidgets(context)
 
     /** The widget was made wider or narrower. */
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) = update(context)
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) =
+        updateWidgets(context)
 
-    private fun update(context: Context) {
-        val pending = goAsync()
-        EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
-            .updater()
-            .updateInBackground(onDone = pending::finish)
+    /** The last one was removed. */
+    override fun onDisabled(context: Context) = updateWidgets(context)
+}
+
+private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+/** Keeps the app alive until the widgets are up to date. The system allows some seconds. */
+internal fun BroadcastReceiver.updateWidgets(context: Context) {
+    val pending = goAsync()
+    scope.launch {
+        try {
+            EntryPointAccessors.fromApplication(context.applicationContext, WidgetProvider.Dependencies::class.java).updater().update()
+        } catch (e: Exception) {
+            Log.w("Widget", "Updating the widgets failed", e)
+        } finally {
+            pending.finish()
+        }
     }
 }
+
+// Android keeps a widget by the name of its class, so these names stay
+
+class BalanceWidgetProvider : WidgetProvider()
+
+class LeftWidgetProvider : WidgetProvider()
+
+class BudgetsWidgetProvider : WidgetProvider()

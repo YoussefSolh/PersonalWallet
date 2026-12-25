@@ -51,12 +51,14 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.createGraph
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -78,6 +80,7 @@ import com.youssefsolh.personalwallet.presentation.forecast.forecastScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
+import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsRoute
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
@@ -182,7 +185,9 @@ internal fun NavHostController.openRequested(route: Any) {
             if (top?.destination?.hasRoute<BillsLaterRoute>() == true) popUpTo<BillsLaterRoute> { inclusive = true }
         }
 
-        route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
+        // The details of a transaction have nothing in them that could be lost
+        route == TransactionsRoute && (top?.destination?.hasRoute<TransactionDetailsRoute>() == true ||
+            TopLevelTab.entries.any { top?.destination?.isTab(it) == true }) ->
             openTab(TopLevelTab.TRANSACTIONS)
 
         // Home is below everything. From one of the tabs it can be gone to, a form that is open stays
@@ -218,7 +223,12 @@ fun WalletApp(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val currentTab = TopLevelTab.entries.firstOrNull { currentDestination?.isTab(it) == true }
+    val panes = rememberPanes(navController)
+    val isWide = hasTwoPanes()
+    val list = remember(backStackEntry, isWide) { if (isWide) panes.findOpen() else null }
+    // Also while something is open beside a tab, which then is still on the screen
+    val tabDestination = (list ?: backStackEntry)?.destination
+    val currentTab = TopLevelTab.entries.firstOrNull { tabDestination?.isTab(it) == true }
 
     EscapeGoesBack()
 
@@ -227,7 +237,11 @@ fun WalletApp(
     val openTag: (String) -> Unit = { tag ->
         navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
     }
-    CompositionLocalProvider(LocalFrameMessages provides messages, LocalOpenTag provides openTag) {
+    CompositionLocalProvider(
+        LocalFrameMessages provides messages,
+        LocalOpenTag provides openTag,
+        LocalPaneState provides remember(isWide) { PaneState(isWide) }
+    ) {
         WalletAppScaffold(
             currentTab = currentTab,
             onTabSelected = { navController.openTab(it) },
@@ -236,6 +250,9 @@ fun WalletApp(
         ) { contentModifier ->
             WalletNavHost(
                 navController = navController,
+                panes = panes,
+                list = list,
+                top = backStackEntry,
                 needsSetUp = needsSetUp,
                 onDataDeleted = {
                     savedEntry.forget()
@@ -374,20 +391,35 @@ private fun TabRail(currentTab: TopLevelTab?, onTabSelected: (TopLevelTab) -> Un
 @Composable
 private fun WalletNavHost(
     navController: NavHostController,
+    panes: Panes,
+    list: NavBackStackEntry?,
+    top: NavBackStackEntry?,
     needsSetUp: Boolean,
     onDataDeleted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = if (needsSetUp) FirstStartRoute else HomeRoute,
-        modifier = modifier,
-        enterTransition = { fadeIn(tween(SCREEN_CHANGE_MILLIS)) },
-        exitTransition = { fadeOut(tween(SCREEN_CHANGE_MILLIS)) }
-    ) {
+    // Made here and not by NavHost, because the list beside it has to know the pages, too
+    val graph = remember(navController, needsSetUp) {
+        navController.walletGraph(panes, if (needsSetUp) FirstStartRoute else HomeRoute, onDataDeleted)
+    }
+    PanesRow(panes, list, top, modifier) {
+        NavHost(
+            navController = navController,
+            graph = graph,
+            enterTransition = { fadeIn(tween(SCREEN_CHANGE_MILLIS)) },
+            exitTransition = { fadeOut(tween(SCREEN_CHANGE_MILLIS)) }
+        )
+    }
+}
+
+/** Every page of the app. Lists that have their details beside them in a wide window are a listPage. */
+private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, onDataDeleted: () -> Unit): NavGraph {
+    val navController = this
+    panes.clear()
+    return createGraph(startDestination = startDestination) {
         startScreens(navController, onReady = navController::showHome)
 
-        homeScreens(navController)
+        homeScreens(navController, panes)
 
         composable<ReportsRoute> { entry ->
             ReportsScreen(
@@ -396,11 +428,11 @@ private fun WalletNavHost(
             )
         }
 
-        composable<PlanningRoute> { entry ->
+        listPage<PlanningRoute>(panes, navController) { entry ->
             PlanningTab(onOpen = { route -> navController.from(entry) { navigate(route) } })
         }
 
-        composable<SettingsRoute> { entry ->
+        listPage<SettingsRoute>(panes, navController) { entry ->
             SettingsScreen(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onNavigateToTags = { navController.from(entry) { navigate(TagsRoute) } },
@@ -432,7 +464,7 @@ private fun WalletNavHost(
 
         forecastScreens(navController)
 
-        people(navController)
+        people(navController, panes)
 
         composable<PrivacyRoute> { entry ->
             PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })

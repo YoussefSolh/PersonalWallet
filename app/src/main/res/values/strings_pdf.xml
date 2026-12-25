@@ -49,4 +49,10 @@
     <!-- In the help. %1$s: the page “Reports”, %2$s: “Report as PDF”, %3$s: “With all transactions” -->
     <string name="help_pdf_question">How do I give someone a report on paper?</string>
     <string name="help_pdf_answer">Open %1$s, go to the month or year you want and choose “%2$s” in the menu at the top. The report has your income and expenses, the categories and the balances of your wallets. With “%3$s” it lists each one, which is what a tax office usually wants. You can save the file, print it or send it. Whoever has it can read it.</string>
+    <!-- On the reports page and on the paper. %1$s: how much of all income -->
+    <string name="reports_income_categories_title">Income by category</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s of income · %2$d transaction</item>
+        <item quantity="other">%1$s of income · %2$d transactions</item>
+    </plurals>
 </resources>

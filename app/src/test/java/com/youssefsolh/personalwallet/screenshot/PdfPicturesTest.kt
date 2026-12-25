@@ -74,6 +74,9 @@ class PdfPicturesTest : ScreenPictures() {
     }
 
     @Test
+    fun `without income there is no list of it`() = report(PdfSamples.withoutIncome).save("without_income", 0)
+
+    @Test
     fun `an ordinary year in Arabic`() {
         use("ar")
         val rows = PdfSamples.transactions(60, listOf("تسوّق أسبوعي", "", "Bus ticket", "قهوة مع Sam", "كتب المدرسة"), listOf("بقالة", "إيجار", "مواصلات"))

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <!-- Shown where widgets are chosen -->
+    <string name="widget_left_description">What you can still spend until pay day. The amount is hidden while app lock is on.</string>
+    <string name="widget_budgets_description">How much is left in up to three budgets. The amounts are hidden while app lock is on.</string>
+    <!-- In place of the amount, as long as the pay day is not known -->
+    <string name="widget_left_choose">Tap to choose your pay day</string>
+    <!-- Titles in place of “Left until pay day”, “Missing until pay day” and “Budgets”. %1$s: the codes of currencies without an exchange rate -->
+    <string name="widget_left_without">Left without %1$s</string>
+    <string name="widget_missing_without">Missing without %1$s</string>
+    <string name="widget_budgets_without">Budgets without %1$s</string>
+    <!-- Only in the previews where widgets are chosen -->
+    <string name="widget_left_sample" translatable="false">$845.00</string>
+    <string name="widget_budget_sample" translatable="false">$45.50</string>
+</resources>
