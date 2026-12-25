@@ -221,6 +221,8 @@ class ReadingFinder(
 
     private fun fits(field: ImportField, content: Content): Boolean = when (field) {
         ImportField.DATE -> content.areDates
+        // "Tag" is a day in German
+        ImportField.TAGS -> !content.areDates && !content.areNumbers
         ImportField.TIME -> content.mostly(80) { TimeOfDay.parse(it) != null } && !content.areDates
         ImportField.AMOUNT, ImportField.MONEY_IN, ImportField.MONEY_OUT, ImportField.BALANCE -> content.areNumbers
         // The kinds of payment a bank tells apart, "Card", "Standing order", say nothing about in or out

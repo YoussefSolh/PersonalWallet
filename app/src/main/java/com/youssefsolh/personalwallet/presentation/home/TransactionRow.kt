@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -110,7 +111,10 @@ fun TransactionRow(
     val whole = row.countedAmount?.let { stringResource(R.string.split_of, unsignedAmountText(row)) }
     val amount = row.countedAmount?.let { formatSignedMoney(it, item.unit, item.isIncoming) } ?: amountText(row)
     val spokenAmount = row.countedAmount?.let { formatMoney(it, item.unit) } ?: unsignedAmountText(row)
-    val where = whereItBelongs(row, showWallet)
+    val where = whereItBelongs(row, showWallet).let { where ->
+        // Next to a category and a wallet, or to the two wallets of a transfer, there is no room for a tag
+        if (where.size > 1 || item.transaction.type == TransactionType.TRANSFER) where else where + listOfNotNull(tagsInList(item.transaction.tags))
+    }
     val separator = stringResource(R.string.list_separator)
     MoneyRow(
         title = title,

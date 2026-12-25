@@ -124,4 +124,15 @@ class ListFiltersTest {
         assertThat(all.count).isEqualTo(5)
         assertThat(ListFilters().count).isEqualTo(0)
     }
+
+    @Test
+    fun `a tag is looked for in every way it is written, also when it is gone`() {
+        val filters = ListFilters(tag = "Trip")
+        assertThat(filters.count).isEqualTo(1)
+        assertThat(ListFilters.fromForm(filters.toForm())).isEqualTo(filters)
+        fun spellings(known: Set<String>) =
+            filters.toFilter("", emptyList(), { it.name }, "Transfer fee", Periods(1, zone), now, known).tagSpellings
+        assertThat(spellings(setOf("Trip", "trip"))).containsExactly("Trip", "trip")
+        assertThat(spellings(emptySet())).containsExactly("Trip")
+    }
 }

@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.entity.RecurringTransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.BudgetEntity
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.TagDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import androidx.room.Database
 import androidx.room.Room
@@ -62,6 +63,7 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun exportDao(): ExportDao
     abstract fun entryHistoryDao(): EntryHistoryDao
     abstract fun ownerDao(): OwnerDao
+    abstract fun tagDao(): TagDao
 
     companion object {
         private const val TAG = "WalletDatabase"

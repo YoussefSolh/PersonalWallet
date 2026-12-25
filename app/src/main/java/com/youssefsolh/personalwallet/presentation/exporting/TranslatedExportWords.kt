@@ -114,6 +114,7 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.OTHER_CURRENCY -> R.string.export_column_other_currency
     ExportColumn.AMOUNT_IN_DEFAULT -> R.string.export_column_in_default
     ExportColumn.DEFAULT_CURRENCY, ExportColumn.IS_DEFAULT -> R.string.export_column_default_currency
+    ExportColumn.TAGS -> R.string.export_column_tags
     ExportColumn.PART_NOTE -> R.string.export_column_part_note
     ExportColumn.PHOTOS -> R.string.photos_title
     ExportColumn.ID -> R.string.export_column_id

@@ -200,9 +200,12 @@ class CompareBalanceUseCaseTest {
             "87.50" to SystemCategories.ADJUSTMENT_EXPENSE, "91.25" to SystemCategories.ADJUSTMENT_INCOME, "-3.00" to SystemCategories.ADJUSTMENT_EXPENSE
         )) {
             compare.tickAll("cash", now).getOrThrow()
-            val difference = ticked("cash").compareWith(BigDecimal(counted)) as Comparison.Difference
+            val seen = ticked("cash")
+            val difference = seen.compareWith(BigDecimal(counted)) as Comparison.Difference
 
-            val booked = compare.adjust("cash", difference.amount).getOrThrow()
+            val booked = compare.adjust("cash", difference.amount, seen.amount, now).getOrThrow()!!
+            // A second tap, before the screen shows the new balance
+            assertThat(compare.adjust("cash", difference.amount, seen.amount, now).getOrThrow()).isNull()
 
             assertThat(room.stored(booked.id).categoryId).isEqualTo(category)
             assertThat(isTicked(booked.id)).isTrue()

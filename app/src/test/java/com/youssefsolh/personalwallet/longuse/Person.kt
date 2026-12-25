@@ -32,6 +32,7 @@ enum class Deed(val weight: Int, val run: suspend Person.() -> Unit) {
     PUT_BACK(5, { putBack() }),
     DELETE_FOR_GOOD(2, { deleteForGood() }),
     RENAME(1, { rename() }),
+    CHANGE_TAG(4, { changeTag() }),
     CHANGE_DEBT(1, { changeDebt() }),
     DELETE_DEBT(1, { deleteDebt() }),
     NEW_WALLET(4, { newWallet() }),

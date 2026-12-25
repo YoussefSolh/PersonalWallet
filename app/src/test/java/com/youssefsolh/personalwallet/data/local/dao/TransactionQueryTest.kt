@@ -38,6 +38,10 @@ class TransactionQueryTest {
     @After
     fun close() = database.close()
 
+    private val tags = mapOf(
+        "lunch" to listOf("Work", "Crème 2027"), "saved" to listOf("work"), "shop" to listOf("Work 2"), "odd" to listOf("Work"), "pay" to listOf("[x]")
+    )
+
     private val all = listOf(
         transaction("lunch", 10, TransactionType.EXPENSE, "Lunch with Sam", "cafes", from = "cash"),
         transaction("shop", 20, TransactionType.EXPENSE, "", "food", from = "bank"),
@@ -54,7 +58,7 @@ class TransactionQueryTest {
         // What the parts are stored as has words of its own, and somebody can write them, or the id of a category
         split("strange", 95, "", "odd" to "", "gifts" to "\"categoryId\":\"salary\"", "gifts" to "cafes"),
         split("both", 97, "", "home" to "", "cafes" to "sam").copy(type = TransactionType.INCOME, fromWalletId = null, toWalletId = "bank")
-    ).map { it.copy(isChecked = it.id in setOf("lunch", "saved", "odd"), updatedAt = it.timestamp + 1_000) }
+    ).map { it.copy(isChecked = it.id in setOf("lunch", "saved", "odd"), updatedAt = it.timestamp + 1_000, tags = tags[it.id].orEmpty()) }
 
     private fun transaction(
         id: String, time: Long, type: TransactionType, description: String, category: String, from: String? = null, to: String? = null
@@ -115,6 +119,14 @@ class TransactionQueryTest {
             TransactionFilter(text = "a", type = TransactionType.EXPENSE, walletId = "cash", start = 15, onlyInReports = false),
             TransactionFilter(text = "fee", textNamesFees = true),
             TransactionFilter(text = "e", textCategoryIds = setOf("cafes"), textNamesFees = true, walletId = "bank"),
+            TransactionFilter(tagSpellings = setOf("Work")),
+            TransactionFilter(tagSpellings = setOf("Work", "work")),
+            TransactionFilter(tagSpellings = setOf("Work", "work"), walletId = "bank"),
+            TransactionFilter(tagSpellings = setOf("Work", "work"), walletId = "cash", text = "sam", type = TransactionType.EXPENSE),
+            TransactionFilter(tagSpellings = setOf("nobody has it")),
+            TransactionFilter(text = "work"),
+            TransactionFilter(text = "#creme 20"),
+            TransactionFilter(text = "[X]"),
             TransactionFilter(isChecked = true),
             TransactionFilter(isChecked = false, walletId = "cash"),
             // What has been ticked since then, and all that is not

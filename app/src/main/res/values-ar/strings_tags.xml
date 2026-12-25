@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">الوسوم</string>
+    <string name="tags_hint">أعد تسميتها أو احذفها</string>
+    <string name="tags_load_failed">تعذّر تحميل الوسوم.</string>
+    <string name="tags_empty_title">لا توجد وسوم بعد</string>
+    <string name="tags_empty_message">يجمع الوسم ما ينتمي إلى شيء واحد، كرحلة مثلًا، من فئات ومحافظ مختلفة. تُضاف الوسوم في نموذج المعاملة.</string>
+    <string name="tag_add">إضافة وسم</string>
+    <string name="tag_add_named">إضافة «%1$s»</string>
+    <string name="tags_choose_title">الوسوم</string>
+    <string name="tag_type_label">ابحث أو اكتب وسمًا جديدًا</string>
+    <string name="tags_full">يمكن أن يكون للمعاملة %1$d وسوم على الأكثر.</string>
+    <string name="cd_tag_remove">إزالة الوسم %1$s</string>
+    <string name="cd_tag_open">عرض كل المعاملات التي تحمله</string>
+    <string name="cd_tag_rename">إعادة تسمية الوسم %1$s</string>
+    <string name="cd_tag_delete">حذف الوسم %1$s</string>
+    <string name="tag_rename_title">إعادة تسمية الوسم</string>
+    <string name="tag_name_label">اسم الوسم</string>
+    <string name="tag_will_join">يوجد وسم باسم «%1$s». سيصبح الاثنان وسمًا واحدًا.</string>
+    <string name="tag_renamed">أُعيدت تسمية الوسم</string>
+    <string name="tags_joined">أصبح الوسمان وسمًا واحدًا</string>
+    <string name="tag_deleted">حُذف الوسم. المعاملات باقية.</string>
+    <string name="tag_change_failed">تعذّر تغيير الوسم.</string>
+    <string name="tag_filter">الوسم</string>
+    <string name="filter_all_tags">كل الوسوم</string>
+    <string name="export_column_tags">الوسوم</string>
+    <string name="help_tags_question">كيف أعرف كم كلّفتني رحلة؟</string>
+    <string name="help_tags_answer">أعطِ كل ما يخصها الوسم نفسه عبر «%3$s» في نموذج المعاملة، في أي فئة وأي محفظة. اضغط على الوسم في معاملة، أو ضمن «%2$s» في %1$s، لترى كل ما يحمله ومجموعه.</string>
+</resources>

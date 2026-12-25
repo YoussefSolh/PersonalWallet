@@ -205,14 +205,20 @@ class CompareViewModel @Inject constructor(
     fun adjust() {
         val walletId = walletId ?: return
         val state = _uiState.value
-        val wallet = state.wallet ?: return
+        val ticked = state.ticked ?: return
+        val wallet = ticked.wallet
         val difference = state.difference ?: return
         // One at a time: a second tap would book it again before the first has counted
         if (state.isSaving) return
         _uiState.update { it.copy(isSaving = true) }
         act {
-            compareBalance.adjust(walletId, difference)
-                .onSuccess { savedEntries.announce(uiText(R.string.compare_adjusted, UiText.Money(difference, wallet.unit)), SavedEntry(it)) }
+            compareBalance.adjust(walletId, difference, seen = ticked.amount, now())
+                .onSuccess { booked ->
+                    if (booked != null) {
+                        savedEntries.announce(uiText(R.string.compare_adjusted, UiText.Money(difference, wallet.unit)), SavedEntry(booked))
+                    }
+                }
+                .map { }
                 .also { _uiState.update { it.copy(isSaving = false) } }
         }
     }

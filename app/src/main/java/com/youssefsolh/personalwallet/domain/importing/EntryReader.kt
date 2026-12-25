@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.splitIntoTags
+import com.youssefsolh.personalwallet.domain.util.tidyTags
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.TimeZone
@@ -61,6 +63,7 @@ class EntryReader(
         var wallet = ""
         var category: FileCategory? = null
         var description = ""
+        var tags = emptyList<String>()
         var id: String? = null
         var partNote = ""
         var balance: BigDecimal? = null
@@ -155,6 +158,7 @@ class EntryReader(
                 "-" -> {
                     hasParts = true
                     if (row.wallet.isEmpty()) row.wallet = split?.wallet.orEmpty()
+                    if (row.tags.isEmpty()) row.tags = split?.tags.orEmpty()
                     rows.add(row)
                 }
                 else -> {
@@ -225,6 +229,7 @@ class EntryReader(
             wallet = text(cells, ImportField.WALLET).name()
             category = categoryOf(text(cells, ImportField.CATEGORY), text(cells, ImportField.SUBCATEGORY))
             description = joined(text(cells, ImportField.DESCRIPTION), text(cells, ImportField.MORE_DESCRIPTION))
+            tags = tagsIn(text(cells, ImportField.TAGS))
             balance = (amounts.read(cells[ImportField.BALANCE]) as? FileAmount.Number)?.let { round(it.value, currency) }
             if (app != null) {
                 understand(this, cells)
@@ -275,6 +280,15 @@ class EntryReader(
         sub.isEmpty() || (!isOwn && main.fold() == sub.fold()) -> FileCategory(main.name())
         main.isEmpty() -> FileCategory(sub.name())
         else -> FileCategory(sub.name(), main.name())
+    }
+
+    /** Bluecoins puts a space between labels, and My Expenses quotes a tag with a comma in it. */
+    private fun tagsIn(text: String): List<String> = when {
+        text.isEmpty() -> emptyList()
+        app == SourceApp.BLUECOINS -> text.replace(' ', ',').splitIntoTags()
+        app == SourceApp.MY_EXPENSES -> text.split('\'').withIndex()
+            .joinToString("") { (index, piece) -> if (index % 2 == 0) piece else piece.replace(',', ' ') }.splitIntoTags()
+        else -> text.splitIntoTags()
     }
 
     private fun joined(first: String, second: String): String = when {
@@ -494,6 +508,7 @@ class EntryReader(
                     receivedAmount = arrived?.takeIf { isTransfer && (other.currency != wallet.currency || it.compareTo(sent) != 0) },
                     category = row.category.takeIf { row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null && !isTransfer) },
                     description = if (arrival == null) row.description else descriptionOf(row, arrival),
+                    tags = if (arrival == null) row.tags else (row.tags + arrival.tags).tidyTags(),
                     id = row.id
                 )
             )

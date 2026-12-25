@@ -48,7 +48,7 @@ private val USUAL_FIELDS = listOf(ImportField.TYPE, ImportField.CATEGORY, Import
 
 /** Only shown when the app has found them, so that the others are not in the way. */
 private val EXTRA_FIELDS = listOf(
-    ImportField.TIME, ImportField.SUBCATEGORY, ImportField.MORE_DESCRIPTION, ImportField.OTHER_WALLET, ImportField.BALANCE
+    ImportField.TIME, ImportField.SUBCATEGORY, ImportField.MORE_DESCRIPTION, ImportField.OTHER_WALLET, ImportField.TAGS, ImportField.BALANCE
 )
 
 /**

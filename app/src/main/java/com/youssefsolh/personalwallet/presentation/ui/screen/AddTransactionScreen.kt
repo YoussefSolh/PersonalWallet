@@ -74,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
+import com.youssefsolh.personalwallet.presentation.tags.EntryTags
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
@@ -195,6 +196,7 @@ fun AddTransactionScreen(
         onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
+        tags = { onOpen -> EntryTags(shown.tags, viewModel::onTagsChanged, onOpen, Modifier.padding(horizontal = 16.dp)) },
         photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
     )
 }
@@ -207,6 +209,7 @@ fun AddTransactionContent(
     onNavigateBack: () -> Unit,
     onNavigateToAddCategory: (name: String) -> Unit,
     onNavigateToAddWallet: () -> Unit = {},
+    tags: @Composable (onOpen: () -> Unit) -> Unit = {},
     photos: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -248,6 +251,7 @@ fun AddTransactionContent(
                 choosingCategory = true
             },
             onAddWallet = onNavigateToAddWallet,
+            tags = tags,
             photos = photos
         )
     }
@@ -264,6 +268,7 @@ private fun EntryForm(
     onNavigateBack: () -> Unit,
     onChooseCategory: (part: Int?) -> Unit,
     onAddWallet: () -> Unit,
+    tags: @Composable (onOpen: () -> Unit) -> Unit,
     photos: @Composable () -> Unit
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
@@ -345,6 +350,7 @@ private fun EntryForm(
                     verticalArrangement = Arrangement.spacedBy(GAP)
                 ) {
                     EntryFields(state, actions, keyboard, scroll::viewportSize, onChooseCategory, onAddWallet, onSave)
+                    tags(keyboard::stepAside)
                     Box(Modifier.padding(top = 8.dp)) { photos() }
                     if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
                     keyboard.Effect()

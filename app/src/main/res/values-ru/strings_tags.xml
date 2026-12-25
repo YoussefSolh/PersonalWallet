@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">Метки</string>
+    <string name="tags_hint">Переименовать или удалить</string>
+    <string name="tags_load_failed">Не удалось загрузить метки.</string>
+    <string name="tags_empty_title">Меток пока нет</string>
+    <string name="tags_empty_message">Метка объединяет то, что связано между собой, например отпуск, в разных категориях и кошельках. Метки добавляются в форме операции.</string>
+    <string name="tag_add">Добавить метку</string>
+    <string name="tag_add_named">Добавить «%1$s»</string>
+    <string name="tags_choose_title">Метки</string>
+    <string name="tag_type_label">Поиск или новая метка</string>
+    <string name="tags_full">У операции может быть не больше %1$d меток.</string>
+    <string name="cd_tag_remove">Убрать метку %1$s</string>
+    <string name="cd_tag_open">Показать все операции с ней</string>
+    <string name="cd_tag_rename">Переименовать метку %1$s</string>
+    <string name="cd_tag_delete">Удалить метку %1$s</string>
+    <string name="tag_rename_title">Переименовать метку</string>
+    <string name="tag_name_label">Название метки</string>
+    <string name="tag_will_join">Метка «%1$s» уже есть. Две метки станут одной.</string>
+    <string name="tag_renamed">Метка переименована</string>
+    <string name="tags_joined">Теперь это одна метка</string>
+    <string name="tag_deleted">Метка удалена. Операции остались.</string>
+    <string name="tag_change_failed">Не удалось изменить метку.</string>
+    <string name="tag_filter">Метка</string>
+    <string name="filter_all_tags">Все метки</string>
+    <string name="export_column_tags">Метки</string>
+    <string name="help_tags_question">Как узнать, сколько стоил отпуск?</string>
+    <string name="help_tags_answer">Поставьте одну и ту же метку на всё, что к нему относится: в форме операции есть «%3$s». Категории и кошельки могут быть любыми. Нажмите на метку в операции или откройте раздел «%2$s» (%1$s), чтобы увидеть всё это и общую сумму.</string>
+</resources>

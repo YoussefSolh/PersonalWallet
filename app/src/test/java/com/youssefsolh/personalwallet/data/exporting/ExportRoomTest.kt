@@ -164,12 +164,13 @@ class ExportRoomTest {
         val rows = export().unpack().table(ExportTable.TRANSACTIONS).rows
         fun row(description: String) = rows.single { it["Description"] == description }
         assertThat(row("Milk; \"fresh\", and eggs").values).containsExactly(
-            "2025-02-28", "23:59:00", "Expense", "Cash", "-12.50", "USD", "Groceries", "", "Milk; \"fresh\", and eggs", "", "", "", "-12.50", "USD", "", "t01"
+            "2025-02-28", "23:59:00", "Expense", "Cash", "-12.50", "USD", "Groceries", "", "Milk; \"fresh\", and eggs", "", "", "", "-12.50", "USD", "", "", "t01"
         ).inOrder()
         assertThat(row("March\nand a bonus")["Amount"]).isEqualTo("1800.00")
         assertThat(row("'=SUM(A1:A9)")["Category"] to row("'=SUM(A1:A9)")["Subcategory"]).isEqualTo("Bakery" to "Bread, rolls")
         assertThat(row("旅行 🍜").values).containsExactly(
-            "2025-06-30", "17:45:00", "Transfer", "Bank; \"old\", main", "-250.00", "EUR", "Transfer", "", "旅行 🍜", "大阪 Trip", "41230", "JPY", "-312.50", "USD", "", "t06"
+            "2025-06-30", "17:45:00", "Transfer", "Bank; \"old\", main", "-250.00", "EUR", "Transfer", "", "旅行 🍜", "大阪 Trip", "41230", "JPY", "-312.50", "USD", "",
+            "Holiday 2027", "t06"
         ).inOrder()
         assertThat(row("Until Friday")["Category"]).isEqualTo("Debt")
         assertThat(rows.count { it["Category"] == "Debt, settled" } to rows.count { it["Category"] == "Debt settlement" }).isEqualTo(1 to 1)

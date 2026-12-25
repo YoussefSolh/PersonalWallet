@@ -66,6 +66,7 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         R.string.settings_title, R.string.settings_currencies, R.string.second_rate_use
     ),
     TRANSFER(R.string.help_transfer_question, R.string.help_transfer_answer),
+    TAGS(R.string.help_tags_question, R.string.help_tags_answer, R.string.settings_title, R.string.tags_title, R.string.tag_add),
     EXPORT(
         R.string.help_export_question, R.string.help_export_answer,
         R.string.settings_title, R.string.settings_export, R.string.wallet_menu_export

@@ -46,6 +46,7 @@ import com.youssefsolh.personalwallet.domain.model.isSplit
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.presentation.tags.TagsFact
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -235,6 +236,7 @@ private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit
         }
         fee(transaction)
         Fact(stringResource(R.string.transaction_date_label), formatDateTime(transaction.timestamp))
+        TagsFact(transaction)
         if (transaction.isDebt) {
             Fact(
                 stringResource(R.string.transaction_debt_open),

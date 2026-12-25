@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.longuse
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.data.local.entity.tagsFromText
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -27,7 +28,7 @@ suspend fun Person.write(type: TransactionType) {
     val entry = Transaction(
         id = newId(), amount = amount, type = type, description = anyText(), categoryId = books.categoriesFor(type).pick()!!,
         fromWalletId = id.takeUnless { isIncome }, toWalletId = id.takeIf { isIncome }, timestamp = anyMoment(),
-        createdAt = clock.now, updatedAt = clock.now
+        createdAt = clock.now, updatedAt = clock.now, tags = anyTags()
     ).let { if (oneIn(3)) split(it, books) else it }
     note("$amount $coin, ${wallet["name"]}")
     val changes = mapOf(id to if (isIncome) amount else amount.negate())
@@ -159,7 +160,7 @@ suspend fun Person.changeEntry() {
     val everyday = books.everyday().map { it.text("id") }
     val changed = when (random.nextInt(6)) {
         0, 1 -> stored.copy(amount = anyAmount(books.coins[coin]?.let { books.decimals(coin) } ?: 2))
-        2 -> stored.copy(timestamp = anyMoment(), description = anyText())
+        2 -> stored.copy(timestamp = anyMoment(), description = anyText(), tags = anyTags())
         3 -> if (isTransfer) stored else stored.copy(categoryId = books.categoriesFor(stored.type).pick()!!)
         4 -> when {
             isTransfer -> stored.copy(fromWalletId = everyday.filterNot { it == stored.toWalletId }.pick() ?: return)
@@ -476,4 +477,31 @@ suspend fun Person.deleteDebt() {
     expect(changes = books.withoutEntry(payments.map { it["transactionId"] } + debt["transactionId"])) {
         app.personDebts.delete(debt.text("id"))
     }
+}
+
+private val TAGS = listOf("Holiday 2027", "Café", "العمرة", "=1+1", "Work 🚌")
+
+/** Most entries have none. */
+private fun Person.anyTags(): List<String> = if (oneIn(3)) TAGS.shuffled(random).take(random.nextInt(1, 4)) else emptyList()
+
+/** Renames a tag, joins it with another one, or deletes it. Nothing else changes, and all of it can be undone. */
+suspend fun Person.changeTag() {
+    suspend fun inUse() = app.tags.observeTags().first()
+    val tag = pickOrMake(::inUse) { write(TransactionType.EXPENSE) } ?: return
+    val before = books()
+    val other = inUse().filterNot { it.name == tag.name }.pick()
+    val newName = if (other != null && oneIn(3)) other.name.uppercase() else TAGS.pick()!!
+    val isDeleting = oneIn(3)
+    note(if (isDeleting) "without ${tag.name}" else "${tag.name} is $newName")
+    val changes = expect { if (isDeleting) app.changeTag.delete(tag.name) else app.changeTag.rename(tag.name, newName) }!!
+    val withIt = before.entries.count { tag.name in tagsFromText(it["tags"]) }
+    assertThat(withIt).isEqualTo(tag.uses)
+    val after = inUse().associate { it.name to it.uses }
+    if (isDeleting) {
+        assertThat(after).doesNotContainKey(tag.name)
+    } else {
+        assertThat(after.values.max()).isAtLeast(withIt)
+    }
+    assertThat(books().entries.map { it["id"] }).containsExactlyElementsIn(before.entries.map { it["id"] })
+    mayTakeBack(before) { app.changeTag.undo(changes) }
 }

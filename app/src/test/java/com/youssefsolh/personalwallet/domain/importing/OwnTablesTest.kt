@@ -15,7 +15,7 @@ class OwnTablesTest {
     /** Unit tests run in the folder of the app module. */
     private val languages: Map<String, Map<String, String>> =
         File("src/main/res").listFiles { file -> File(file, "strings_export.xml").exists() }.orEmpty().associate { folder ->
-            folder.name to listOf("strings.xml", "strings_export.xml", "strings_split.xml", "strings_photos.xml").flatMap { name ->
+            folder.name to listOf("strings.xml", "strings_export.xml", "strings_split.xml", "strings_photos.xml", "strings_tags.xml").flatMap { name ->
                 Regex("<string name=\"(\\w+)\">(.*?)</string>").findAll(File(folder, name).readText())
                     .map { it.groupValues[1] to it.groupValues[2].replace("\\'", "'") }
             }.toMap()
@@ -26,9 +26,9 @@ class OwnTablesTest {
         "amount" to ImportField.AMOUNT, "currency" to ImportField.CURRENCY, "category" to ImportField.CATEGORY,
         "subcategory" to ImportField.SUBCATEGORY, "description" to ImportField.DESCRIPTION, "other_wallet" to ImportField.OTHER_WALLET,
         "other_amount" to ImportField.OTHER_AMOUNT, "other_currency" to ImportField.OTHER_CURRENCY, "in_default" to null,
-        "default_currency" to null, "part_note" to ImportField.PART_NOTE, "id" to ImportField.ENTRY_ID
+        "default_currency" to null, "part_note" to ImportField.PART_NOTE, "tags" to ImportField.TAGS, "id" to ImportField.ENTRY_ID
     )
-    private val inShortTable = setOf("date", "type", "wallet", "amount", "currency", "category", "subcategory", "description")
+    private val inShortTable = setOf("date", "type", "wallet", "amount", "currency", "category", "subcategory", "description", "tags")
 
     private fun fields(header: List<String>): Pair<SourceApp?, Map<ImportField, Int>?> {
         val folded = header.map { ColumnNames.fold(it) }
@@ -50,6 +50,14 @@ class OwnTablesTest {
             val header = columns.map { texts.getValue("export_column_" + it.first) } + texts.getValue("photos_title")
             assertWithMessage(language).that(fields(header).first).isEqualTo(SourceApp.THIS_APP)
             assertWithMessage(language).that(fields(header.take(11)).first).isEqualTo(SourceApp.THIS_APP)
+        }
+    }
+
+    @Test
+    fun `a short table from before there were tags is known too`() {
+        for ((language, texts) in languages) {
+            val header = columns.filter { it.first in inShortTable - "tags" }.map { texts.getValue("export_column_" + it.first) }
+            assertWithMessage(language).that(fields(header).first).isEqualTo(SourceApp.THIS_APP)
         }
     }
 

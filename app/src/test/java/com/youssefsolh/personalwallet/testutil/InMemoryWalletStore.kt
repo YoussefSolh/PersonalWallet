@@ -6,19 +6,24 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.ReportEntry
+import com.youssefsolh.personalwallet.domain.model.TagChange
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.UsedTag
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.TagRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.TagsInUse
+import com.youssefsolh.personalwallet.domain.util.usedTags
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
@@ -163,6 +168,15 @@ class InMemoryWalletStore {
                 it.type != com.youssefsolh.personalwallet.domain.model.TransactionType.TRANSFER &&
                     (it.fromWalletId == walletId || it.toWalletId == walletId)
             }.forEach { transactions[it.id] = it.copy(isDeleted = true) }
+        }
+    }
+
+    val tagRepository = object : TagRepository {
+        override suspend fun observeTags(): Flow<List<UsedTag>> =
+            flowOf(transactions.values.filter { !it.isDeleted && it.tags.isNotEmpty() }.map { TagsInUse(it.tags, 1, it.timestamp) }.usedTags())
+        override suspend fun getTagsOfTransactions() = transactions.values.filter { it.tags.isNotEmpty() }.associate { it.id to it.tags }
+        override suspend fun change(changes: List<TagChange>) = changes.forEach { change ->
+            transactions[change.transactionId]?.takeIf { it.tags == change.before }?.let { transactions[it.id] = it.copy(tags = change.after) }
         }
     }
 

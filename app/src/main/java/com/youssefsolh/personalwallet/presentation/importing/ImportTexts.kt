@@ -68,6 +68,7 @@ internal fun ImportField.labelRes(): Int = when (this) {
     ImportField.MORE_DESCRIPTION -> R.string.import_field_more_description
     ImportField.CURRENCY -> R.string.wallet_currency_label
     ImportField.TIME -> R.string.import_field_time
+    ImportField.TAGS -> R.string.tags_title
     ImportField.BALANCE -> R.string.import_field_balance
     else -> R.string.transaction_description_label
 }

@@ -10,7 +10,9 @@ import com.youssefsolh.personalwallet.domain.util.forSearch
 /** What a filter means, said another way than in the database's query, which is compared with it. */
 fun TransactionFilter.matches(transaction: Transaction): Boolean =
     (text.isEmpty() || transaction.shares.any { it.categoryId in textCategoryIds } || (textNamesFees && transaction.isTransferFee) ||
-        (transaction.parts.map { it.description } + transaction.description).any { it.forSearch().contains(text.forSearch()) }) &&
+        (transaction.parts.map { it.description } + transaction.description).any { it.forSearch().contains(text.forSearch()) } ||
+        transaction.tags.any { it.forSearch().contains(text.removePrefix("#").forSearch()) }) &&
+        (tagSpellings.isEmpty() || transaction.tags.any { it in tagSpellings }) &&
         (type == null || transaction.type == type) &&
         (walletId == null || transaction.fromWalletId == walletId || transaction.toWalletId == walletId) &&
         (categoryIds.isEmpty() || transaction.shares.any { it.categoryId in categoryIds }) &&

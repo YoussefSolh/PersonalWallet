@@ -211,6 +211,24 @@ fine, but it should be made on purpose.
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.
 
+## Tags
+
+- **A tag exists as long as a transaction has it.** There is no list of tags next to the transactions,
+  so there are none that nobody uses, and backups, undoing and deleting need nothing of their own.
+- **Capitals and accents make no other tag**, as in the search. A tag is written the way it was written
+  before, in the form and in an import. Data from elsewhere can hold several spellings; they count as one.
+- **At most ten for a transaction, thirty characters each**, wherever they come from. A comma ends a tag, in
+  the form as in a file, so no tag has one in it.
+- **Renaming a tag to the name of another one joins the two.** The form says so before, and undoing parts
+  them again, because it goes by the transactions and not by the name.
+- **Deleting a tag never deletes a transaction**, so there is no question before it, only a way back. Deleted
+  transactions change along, and are not kept any longer for it.
+- **A line in a list names a tag only where there is room**: not next to a category and a wallet, or to two wallets. The details
+  have all of them, each as a way to its page.
+- **The page of a tag is the list of all transactions, narrowed to it**, with debts and corrections, which reports
+  leave out: whoever gave them the tag wants to see them.
+- **The fee of a transfer and recurring transactions have none.**
+
 ## Forms and deleting
 
 - **There is one form for income, expenses and transfers**, wherever it is opened from, so that
@@ -390,6 +408,7 @@ fine, but it should be made on purpose.
   narrower one, "Taxi" for example, stays a category of its own.
 - **Half a transfer changes the balance** and is neither income nor spending, when the other
   half is not in the file.
+- **Labels and events of other apps become tags.** An event in Money Lover is what a tag is here.
 - **Undoing an import removes its transactions for good**, those the user has changed as well.
   What came with them goes too, unless something else uses it by now. A wallet the user had before
   gets its start back exactly, whatever has become of the transactions in the meantime. For that
