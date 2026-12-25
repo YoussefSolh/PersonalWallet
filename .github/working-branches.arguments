@@ -1,0 +1,7 @@
+assembleDebugAndroidTest
+testDebugUnitTest
+--tests
+*PanesPicturesTest
+--tests
+*PanesTest
+--continue
