@@ -1,11 +1,11 @@
 package com.youssefsolh.personalwallet.widget
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
-import com.youssefsolh.personalwallet.domain.model.User
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import dagger.Lazy
@@ -21,14 +21,14 @@ import java.math.BigDecimal
 class BalanceWidgetLoaderTest {
 
     private val userPreferences: UserPreferences = mockk()
-    private val authRepository: AuthRepository = mockk()
+    private val hiddenAmounts: HiddenAmountsStore = mockk { every { areHidden } returns flowOf(false) }
     private val getAllWallets: GetAllWalletsUseCase = mockk()
     private val currencyRepository: CurrencyRepository = mockk()
     private var databaseOpened = false
 
     private val loader = BalanceWidgetLoader(
         userPreferences,
-        authRepository,
+        hiddenAmounts,
         Lazy { getAllWallets.also { databaseOpened = true } },
         Lazy { currencyRepository.also { databaseOpened = true } }
     )
@@ -36,8 +36,6 @@ class BalanceWidgetLoaderTest {
     @Before
     fun setup() {
         every { userPreferences.appLockEnabled } returns flowOf(false)
-        coEvery { authRepository.restoreSession() } returns
-            User(id = "u", email = "alex@example.com", displayName = "Alex", isGuest = false)
         every { currencyRepository.getAllCurrencies() } returns flowOf(
             listOf(
                 Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true),
@@ -56,7 +54,8 @@ class BalanceWidgetLoaderTest {
     fun `it shows all wallets together in the default currency`() = runTest {
         val state = loader.load() as BalanceWidgetState.Balance
         assertThat(state.total).isEquivalentAccordingToCompareTo(BigDecimal("50"))
-        assertThat(state.currencySymbol).isEqualTo("$")
+        assertThat(state.unit).isEqualTo(MoneyUnit("$", decimals = 2))
+        assertThat(state.withoutRate).isEmpty()
     }
 
     @Test
@@ -67,10 +66,21 @@ class BalanceWidgetLoaderTest {
     }
 
     @Test
-    fun `after signing out nothing is shown`() = runTest {
-        coEvery { authRepository.restoreSession() } returns null
-        assertThat(loader.load()).isEqualTo(BalanceWidgetState.OpenApp)
+    fun `an amount that the user has hidden is not read either`() = runTest {
+        every { hiddenAmounts.areHidden } returns flowOf(true)
+        assertThat(loader.load()).isEqualTo(BalanceWidgetState.Hidden)
         assertThat(databaseOpened).isFalse()
+
+        // Then the app lock is the reason to name
+        every { userPreferences.appLockEnabled } returns flowOf(true)
+        assertThat(loader.load()).isEqualTo(BalanceWidgetState.Locked)
+    }
+
+    @Test
+    fun `before the app is set up there is no amount, not even a zero`() = runTest {
+        every { currencyRepository.getAllCurrencies() } returns flowOf(emptyList())
+        coEvery { getAllWallets() } returns flowOf(emptyList())
+        assertThat(loader.load()).isEqualTo(BalanceWidgetState.OpenApp)
     }
 
     @Test

@@ -1,35 +1,22 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import android.content.Intent
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -38,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -50,70 +36,52 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.util.CsvFormat
-import com.youssefsolh.personalwallet.domain.model.SystemCategories
-import com.youssefsolh.personalwallet.domain.model.Transaction
-import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.model.userDescription
-import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.presentation.home.FilterSheet
+import com.youssefsolh.personalwallet.presentation.home.FittingText
+import com.youssefsolh.personalwallet.presentation.home.MoneyList
+import com.youssefsolh.personalwallet.presentation.home.SearchActions
+import com.youssefsolh.personalwallet.presentation.home.SearchAndFilterButtons
+import com.youssefsolh.personalwallet.presentation.home.SearchBar
+import com.youssefsolh.personalwallet.presentation.home.TransactionActions
+import com.youssefsolh.personalwallet.presentation.home.TransactionActionsViewModel
+import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsHost
+import com.youssefsolh.personalwallet.presentation.home.foundTransactions
+import com.youssefsolh.personalwallet.presentation.home.rememberListStateFor
+import com.youssefsolh.personalwallet.presentation.home.rememberOpenTransaction
+import com.youssefsolh.personalwallet.presentation.home.rememberSearchControls
+import com.youssefsolh.personalwallet.presentation.home.transactionActions
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
-import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
-import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
-import com.youssefsolh.personalwallet.presentation.ui.common.TransactionRow
-import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
-import com.youssefsolh.personalwallet.presentation.ui.common.displayName
-import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
-import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
-import com.youssefsolh.personalwallet.presentation.ui.common.label
-import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
-import com.youssefsolh.personalwallet.presentation.ui.common.transactionKind
-import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
-import com.youssefsolh.personalwallet.presentation.viewmodel.TransactionPeriod
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailViewModel
 
 /** What the wallet screen can ask for, beyond going to another screen. */
 class WalletDetailActions(
-    val onSearchQueryChanged: (String) -> Unit = {},
-    val onFilterTypeChanged: (TransactionType?) -> Unit = {},
-    val onCategoryFilterChanged: (String?) -> Unit = {},
-    val onPeriodChanged: (TransactionPeriod) -> Unit = {},
-    val onClearFilters: () -> Unit = {},
-    val onClearSearchAndFilters: () -> Unit = {},
-    val onRetry: () -> Unit = {},
     val onDeleteWallet: () -> Unit = {},
-    val onDeleteTransaction: (Transaction) -> Unit = {},
-    val onUndoDelete: (DeletedTransaction) -> Unit = {},
-    val onLoadMore: () -> Unit = {},
     val onExport: (detailed: Boolean) -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -125,17 +93,19 @@ fun WalletDetailScreen(
     onNavigateToAddTransaction: (String) -> Unit,
     onNavigateToTransfer: (String) -> Unit = {},
     onNavigateToEditWallet: (String) -> Unit = {},
+    onNavigateToCompare: (String) -> Unit = {},
     onNavigateToEditTransaction: (String, String) -> Unit = { _, _ -> },
-    viewModel: WalletDetailViewModel = hiltViewModel()
+    onRepeatTransaction: (transactionId: String) -> Unit = {},
+    onNavigateToDebts: () -> Unit = {},
+    viewModel: WalletDetailViewModel = hiltViewModel(),
+    actionsViewModel: TransactionActionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
     LaunchedEffect(walletId) { viewModel.loadWallet(walletId) }
-    LaunchedEffect(state.walletDeleted) {
-        if (state.walletDeleted) currentOnNavigateBack()
-    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+    GoOnWhenSaved(state.walletDeleted, onNavigateBack)
 
     // A finished export is handed to the system's share sheet once
     val shareTitle = stringResource(R.string.export_share_title)
@@ -149,23 +119,12 @@ fun WalletDetailScreen(
             putExtra(Intent.EXTRA_SUBJECT, shareSubject)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        AppLock.expectReturn()
-        context.startActivity(Intent.createChooser(send, shareTitle))
+        leaving { context.startActivity(Intent.createChooser(send, shareTitle)) }
     }
 
     val actions = remember(viewModel) {
         WalletDetailActions(
-            onSearchQueryChanged = viewModel::onSearchQueryChanged,
-            onFilterTypeChanged = viewModel::onFilterTypeChanged,
-            onCategoryFilterChanged = viewModel::onCategoryFilterChanged,
-            onPeriodChanged = viewModel::onPeriodChanged,
-            onClearFilters = viewModel::clearFilters,
-            onClearSearchAndFilters = viewModel::clearSearchAndFilters,
-            onRetry = viewModel::refresh,
             onDeleteWallet = viewModel::deleteWallet,
-            onDeleteTransaction = viewModel::deleteTransaction,
-            onUndoDelete = viewModel::undoDelete,
-            onLoadMore = viewModel::loadMore,
             onExport = viewModel::exportCsv,
             onMessageShown = viewModel::clearMessage
         )
@@ -174,47 +133,42 @@ fun WalletDetailScreen(
     WalletDetailContent(
         state = state,
         actions = actions,
+        searchActions = viewModel.searchActions,
+        transactionActions = transactionActions(
+            actionsViewModel, onNavigateToEditTransaction, onRepeatTransaction, onNavigateToDebts
+        ),
         onNavigateBack = onNavigateBack,
         onAddTransaction = { onNavigateToAddTransaction(walletId) },
         onTransfer = { onNavigateToTransfer(walletId) },
         onEditWallet = { onNavigateToEditWallet(walletId) },
-        onEditTransaction = { transactionId -> onNavigateToEditTransaction(walletId, transactionId) }
+        onCompare = { onNavigateToCompare(walletId) }
     )
 }
 
 private const val LONG_NAME = 12
 
-private enum class WalletDialog { NONE, FILTER, EXPORT, DELETE_WALLET, TRANSACTION, DELETE_TRANSACTION }
+private enum class WalletDialog { NONE, EXPORT, DELETE_WALLET }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletDetailContent(
     state: WalletDetailUiState,
     actions: WalletDetailActions,
+    searchActions: SearchActions,
+    transactionActions: TransactionActions,
     onNavigateBack: () -> Unit,
     onAddTransaction: () -> Unit,
     onTransfer: () -> Unit,
     onEditWallet: () -> Unit,
-    onEditTransaction: (transactionId: String) -> Unit
+    onCompare: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val deletion = state.undoableDeletion
-    SnackbarMessageEffect(
-        message = state.message,
-        snackbarHostState = snackbarHostState,
-        onConsumed = actions.onMessageShown,
-        actionLabel = deletion?.let { stringResource(R.string.action_undo) },
-        actionKey = deletion,
-        onAction = { if (deletion != null) actions.onUndoDelete(deletion) }
-    )
+    SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
 
-    var searchOpen by rememberSaveable { mutableStateOf(state.searchQuery.isNotEmpty()) }
-    // Only when the user has just opened it, not each time the screen comes back
-    var focusSearch by remember { mutableStateOf(false) }
+    val controls = rememberSearchControls(state.list)
+    val openTransaction = rememberOpenTransaction()
     var menuOpen by remember { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf(WalletDialog.NONE) }
-    var selectedTransactionId by rememberSaveable { mutableStateOf<String?>(null) }
-    val selected = state.transactions.firstOrNull { it.transaction.id == selectedTransactionId }
     val wallet = state.wallet
 
     Scaffold(
@@ -237,37 +191,7 @@ fun WalletDetailContent(
                 navigationIcon = { BackButton(onNavigateBack) },
                 actions = {
                     if (wallet != null) {
-                        IconButton(
-                            onClick = {
-                                if (searchOpen) actions.onSearchQueryChanged("")
-                                searchOpen = !searchOpen
-                                focusSearch = searchOpen
-                            }
-                        ) {
-                            Icon(
-                                imageVector = if (searchOpen) Icons.Default.SearchOff else Icons.Default.Search,
-                                contentDescription = stringResource(
-                                    if (searchOpen) R.string.cd_close_search else R.string.action_search
-                                )
-                            )
-                        }
-                        IconButton(onClick = { dialog = WalletDialog.FILTER }) {
-                            val filterCount = state.activeFilterCount
-                            BadgedBox(
-                                badge = {
-                                    if (filterCount > 0) Badge { Text(formatCount(filterCount)) }
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.FilterList,
-                                    contentDescription = if (filterCount > 0) {
-                                        pluralStringResource(R.plurals.wallet_filters_active, filterCount, filterCount)
-                                    } else {
-                                        stringResource(R.string.action_filter)
-                                    }
-                                )
-                            }
-                        }
+                        SearchAndFilterButtons(state.list, controls, searchActions)
                         Box {
                             IconButton(onClick = { menuOpen = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more))
@@ -279,6 +203,14 @@ fun WalletDetailContent(
                                     onClick = {
                                         menuOpen = false
                                         onTransfer()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.compare_title)) },
+                                    leadingIcon = { Icon(Icons.Default.DoneAll, contentDescription = null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        onCompare()
                                     }
                                 )
                                 DropdownMenuItem(
@@ -322,7 +254,7 @@ fun WalletDetailContent(
             state.error != null -> ErrorState(
                 message = state.error.asString(),
                 modifier = Modifier.padding(padding),
-                onRetry = actions.onRetry
+                onRetry = searchActions.onRetry
             )
 
             wallet == null -> LoadingState(Modifier.padding(padding))
@@ -332,79 +264,25 @@ fun WalletDetailContent(
                     .fillMaxSize()
                     .padding(padding)
             ) {
-                if (searchOpen) {
-                    SearchField(
-                        query = state.searchQuery,
-                        onQueryChanged = actions.onSearchQueryChanged,
-                        requestFocus = focusSearch,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                    )
-                }
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    // The bottom padding keeps the last row clear of the button
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                SearchBar(state.list, controls, searchActions)
+                MoneyList(rememberListStateFor(state.list)) {
                     item(key = "balance") { BalanceCard(wallet) }
-                    item(key = "heading") {
-                        SectionHeading(
-                            text = stringResource(R.string.wallet_transactions),
-                            modifier = Modifier.padding(top = 8.dp)
+                    foundTransactions(state.list, searchActions, onOpen = openTransaction::open, showWallet = false) {
+                        EmptyState(
+                            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                            title = stringResource(R.string.wallet_empty_title),
+                            message = stringResource(R.string.wallet_empty_message)
                         )
-                    }
-                    if (state.transactions.isEmpty()) {
-                        item(key = "empty") {
-                            if (state.isNarrowed) {
-                                EmptyState(
-                                    icon = Icons.Default.SearchOff,
-                                    title = stringResource(R.string.wallet_no_results_title),
-                                    message = stringResource(R.string.wallet_no_results_message),
-                                    action = {
-                                        TextButton(onClick = actions.onClearSearchAndFilters) {
-                                            Text(stringResource(R.string.wallet_clear_filters))
-                                        }
-                                    }
-                                )
-                            } else {
-                                EmptyState(
-                                    icon = Icons.AutoMirrored.Filled.ReceiptLong,
-                                    title = stringResource(R.string.wallet_empty_title),
-                                    message = stringResource(R.string.wallet_empty_message)
-                                )
-                            }
-                        }
-                    } else {
-                        items(state.transactions, key = { it.transaction.id }) { row ->
-                            TransactionRow(
-                                row = row,
-                                onClick = {
-                                    selectedTransactionId = row.transaction.id
-                                    dialog = WalletDialog.TRANSACTION
-                                }
-                            )
-                        }
-                        if (state.hasMore) {
-                            item(key = "more") {
-                                // Composed when the end of the list comes near
-                                LaunchedEffect(state.transactions.size) { actions.onLoadMore() }
-                                ProgressRow(stringResource(R.string.state_loading), Modifier.padding(16.dp))
-                            }
-                        }
                     }
                 }
             }
         }
     }
+    FilterSheet(state.list, controls, searchActions, offersWallets = false)
+    TransactionDetailsHost(openTransaction, state.list.rows, transactionActions, snackbarHostState)
 
     when (dialog) {
         WalletDialog.NONE -> Unit
-
-        WalletDialog.FILTER -> FilterDialog(
-            state = state,
-            actions = actions,
-            onDismiss = { dialog = WalletDialog.NONE }
-        )
 
         WalletDialog.EXPORT -> AlertDialog(
             onDismissRequest = { dialog = WalletDialog.NONE },
@@ -447,80 +325,15 @@ fun WalletDetailContent(
                 TextButton(onClick = { dialog = WalletDialog.NONE }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
-
-        WalletDialog.TRANSACTION -> if (selected == null) {
-            // The row went away while the dialog was open (deleted, or filtered out)
-            LaunchedEffect(Unit) { dialog = WalletDialog.NONE }
-        } else {
-            TransactionDialog(
-                row = selected,
-                onEdit = {
-                    dialog = WalletDialog.NONE
-                    onEditTransaction(selected.transaction.id)
-                },
-                onDelete = { dialog = WalletDialog.DELETE_TRANSACTION },
-                onDismiss = { dialog = WalletDialog.NONE }
-            )
-        }
-
-        WalletDialog.DELETE_TRANSACTION -> if (selected == null) {
-            LaunchedEffect(Unit) { dialog = WalletDialog.NONE }
-        } else {
-            AlertDialog(
-                onDismissRequest = { dialog = WalletDialog.NONE },
-                title = { Text(stringResource(R.string.transaction_delete_title)) },
-                text = { Text(stringResource(R.string.transaction_delete_message)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            dialog = WalletDialog.NONE
-                            actions.onDeleteTransaction(selected.transaction)
-                        }
-                    ) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { dialog = WalletDialog.NONE }) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                }
-            )
-        }
     }
-}
-
-@Composable
-private fun SearchField(
-    query: String,
-    onQueryChanged: (String) -> Unit,
-    requestFocus: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (requestFocus) focusRequester.requestFocus() }
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChanged,
-        modifier = modifier
-            .fillMaxWidth()
-            .focusRequester(focusRequester),
-        label = { Text(stringResource(R.string.wallet_search_hint)) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        trailingIcon = query.takeIf { it.isNotEmpty() }?.let {
-            {
-                IconButton(onClick = { onQueryChanged("") }) {
-                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.cd_clear_search))
-                }
-            }
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
-    )
 }
 
 @Composable
 private fun BalanceCard(wallet: Wallet) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -534,146 +347,14 @@ private fun BalanceCard(wallet: Wallet) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(text = stringResource(R.string.wallet_balance), style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = formatMoney(wallet.balance, wallet.currencySymbol),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold
+            FittingText(
+                text = formatMoney(wallet.balance, wallet.unit),
+                style = MaterialTheme.typography.headlineLarge
             )
             Text(text = wallet.currency, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-/** Everything about one transaction, with the ways to change it. */
-@Composable
-private fun TransactionDialog(
-    row: TransactionWithCategory,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val transaction = row.transaction
-    val belongsToDebt = transaction.categoryId in SystemCategories.personDebtIds
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = transactionTitle(row), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = row.displayAmount,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = amountColor(row)
-                )
-                if (transaction.userDescription.isNotEmpty()) {
-                    Text(transactionKind(row))
-                }
-                if (transaction.isDebt) {
-                    Text(
-                        stringResource(
-                            if (transaction.debtSettled) R.string.transaction_debt_settled else R.string.transaction_debt_open
-                        )
-                    )
-                }
-                Text(
-                    text = formatDateTime(transaction.timestamp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (belongsToDebt) Text(stringResource(R.string.error_transaction_belongs_to_debt))
-            }
-        },
-        confirmButton = {
-            if (!belongsToDebt) TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!belongsToDebt) {
-                    TextButton(onClick = onDelete) {
-                        Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            if (!wallet.isInTotal) {
+                Text(text = stringResource(R.string.wallet_not_in_total), style = MaterialTheme.typography.bodyMedium)
             }
         }
-    )
-}
-
-@Composable
-private fun FilterDialog(
-    state: WalletDetailUiState,
-    actions: WalletDetailActions,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.wallet_filter_title)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SectionHeading(stringResource(R.string.wallet_filter_type))
-                ChipRow {
-                    ChoiceChip(
-                        selected = state.filterType == null,
-                        onClick = { actions.onFilterTypeChanged(null) },
-                        label = stringResource(R.string.filter_all)
-                    )
-                    TransactionType.entries.forEach { type ->
-                        ChoiceChip(
-                            selected = state.filterType == type,
-                            onClick = { actions.onFilterTypeChanged(type) },
-                            label = stringResource(type.labelRes())
-                        )
-                    }
-                }
-
-                SectionHeading(stringResource(R.string.wallet_filter_period))
-                ChipRow {
-                    TransactionPeriod.entries.forEach { period ->
-                        ChoiceChip(
-                            selected = state.period == period,
-                            onClick = { actions.onPeriodChanged(period) },
-                            label = period.label()
-                        )
-                    }
-                }
-
-                SectionHeading(stringResource(R.string.wallet_filter_category))
-                ChipRow {
-                    ChoiceChip(
-                        selected = state.categoryFilterId == null,
-                        onClick = { actions.onCategoryFilterChanged(null) },
-                        label = stringResource(R.string.filter_all)
-                    )
-                    state.categories.forEach { category ->
-                        ChoiceChip(
-                            selected = state.categoryFilterId == category.id,
-                            onClick = { actions.onCategoryFilterChanged(category.id) },
-                            label = category.displayName()
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) }
-        },
-        dismissButton = {
-            TextButton(onClick = actions.onClearFilters, enabled = state.activeFilterCount > 0) {
-                Text(stringResource(R.string.action_clear))
-            }
-        }
-    )
-}
-
-/** A row of chips that scrolls sideways when it does not fit. */
-@Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        content()
     }
 }

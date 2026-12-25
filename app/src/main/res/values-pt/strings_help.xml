@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Ajuda</string>
+    <string name="help_hint">Respostas para perguntas comuns</string>
+    <string name="whats_new_title">Novidades</string>
+    <string name="whats_new_hint">O que mudou em cada versão</string>
+    <string name="contact_title">Contato</string>
+    <string name="contact_hint">Faça uma pergunta ou relate um problema por e-mail</string>
+    <string name="open_source_title">Licenças de código aberto</string>
+    <string name="open_source_hint">O software que há neste app</string>
+
+    <string name="help_mistake_question">Digitei algo errado. Como corrijo?</string>
+    <string name="help_mistake_answer">Toque na transação na lista. Ali você pode editá-la ou apagá-la. Logo depois de salvar ou apagar, “%1$s”, na parte de baixo da tela, volta atrás.</string>
+    <string name="help_balance_question">O saldo de uma carteira não está certo. O que faço?</string>
+    <string name="help_balance_answer">Abra a carteira, escolha “%1$s” no menu dela e digite quanto há de verdade. O app anota a diferença como ajuste de saldo. Ela não conta nem como receita nem como despesa.</string>
+    <string name="help_budget_question">Para que serve um orçamento e como começo?</string>
+    <string name="help_budget_answer">Um orçamento é um limite para o que você gasta, em uma categoria ou em todas. Você o adiciona em “%1$s”. O app mostra quanto resta e quanto isso dá por dia. Se você passar do limite, vê em quanto. Nada é bloqueado.</string>
+    <string name="help_bill_question">Qual é a diferença entre uma conta e uma transação recorrente?</string>
+    <string name="help_bill_answer">As duas se repetem, como o aluguel ou o salário, e você as adiciona uma única vez em “%1$s”. Uma transação recorrente é adicionada sozinha na data dela. Se você ativar “%2$s”, ela é uma conta: nesse dia o app pergunta a você, e você pode mudar o valor ou pular.</string>
+    <string name="help_backup_question">Como mantenho meus dados seguros?</string>
+    <string name="help_backup_answer">Seus dados estão só neste dispositivo, por isso faça backups. Em “%2$s”, em %1$s, você pode salvar um em uma pasta, em um arquivo ou no seu próprio Google Drive. O app também faz backups sozinho se você ativar isso ali. Um backup neste mesmo dispositivo não ajuda se ele for perdido, por isso guarde um em outro lugar também.</string>
+    <string name="help_phone_question">Como mudo para um celular novo?</string>
+    <string name="help_phone_answer">O Android não leva os dados deste app, por isso use um backup. No celular antigo, abra “%2$s” em %1$s e salve um backup no seu Google Drive, ou em uma pasta ou um arquivo que você leve para o celular novo. Instale o app nele e restaure o backup. Compare os saldos nos dois celulares antes de apagar qualquer coisa no antigo.</string>
+    <string name="help_lock_question">O que o bloqueio do app faz e o que ele não faz?</string>
+    <string name="help_lock_answer">Com “%1$s” ativado, o app pede sua impressão digital, seu rosto ou o PIN do dispositivo ao ser aberto, e o widget da tela inicial não mostra nenhum valor. Isso ajuda quando outra pessoa está com o seu dispositivo desbloqueado. Não adianta contra quem sabe o seu PIN e não protege arquivos exportados nem backups. Os backups podem ter uma senha própria.</string>
+    <string name="help_currency_question">Como adiciono ou mudo uma moeda, e de onde vêm as taxas?</string>
+    <string name="help_currency_answer">Abra “%2$s” em %1$s para adicionar uma moeda ou escolher a dos seus totais. Você digita as taxas de câmbio, ou o app as busca todos os dias em exchangerate-api.com se você ativar isso. As taxas que você digitou nunca são alteradas. Uma carteira que já tem transações mantém a moeda dela.</string>
+    <string name="help_transfer_question">Como funcionam as transferências e as dívidas?</string>
+    <string name="help_transfer_answer">Uma transferência move dinheiro entre duas carteiras suas, por isso não conta nem como receita nem como despesa. Se as carteiras têm moedas diferentes, você pode digitar o valor que realmente chegou. Uma dívida é dinheiro que você emprestou a alguém ou pegou emprestado de alguém. Você registra cada pagamento, e o app mostra quanto ainda falta.</string>
+    <string name="help_export_question">Como tiro todos os meus dados do app?</string>
+    <string name="help_export_answer">“%2$s”, em %1$s, cria um só arquivo com uma tabela para cada coisa: transações, carteiras, orçamentos, dívidas e mais. Qualquer programa de planilhas pode abri-las. “%3$s”, no menu de uma carteira, faz o mesmo para uma só carteira. Para mudar de celular, use um backup, pois só ele pode ser restaurado. Quem tiver estes arquivos pode lê-los, por isso guarde-os em um lugar seguro. Só os backups podem ser bloqueados com uma senha.</string>
+    <string name="help_delete_question">Como apago tudo?</string>
+    <string name="help_delete_answer">Escolha “%2$s” em %1$s e digite a palavra que o app pedir. Isso remove tudo deste dispositivo e, se você quiser, também seus backups do Google Drive. Desinstalar o app também remove tudo deste dispositivo, mas não os backups e arquivos que você salvou em outro lugar. Só um backup traz de volta os dados apagados.</string>
+    <string name="help_where_question">Onde estão meus dados e quem pode vê-los?</string>
+    <string name="help_where_answer">Seus dados estão neste dispositivo, em um banco de dados criptografado que outros apps não conseguem abrir. Não há cadastro nem servidor, e quem faz o app não consegue ver seus dados. Eles só saem deste dispositivo com os backups que você configurar e com os arquivos e relatórios que você mesmo enviar.</string>
+    <string name="help_more_title">Sua pergunta não está aqui?</string>
+    <string name="help_website">Mais ajuda no site</string>
+
+    <string name="contact_subject">Pergunta sobre %1$s</string>
+    <string name="contact_versions">Versão do app: %1$s\nVersão do Android: %2$s</string>
+    <string name="contact_no_mail_title">Nenhum app de e-mail encontrado</string>
+    <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
+
+    <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>Um novo início: o que você gastou neste mês, o que vence em breve e todas as transações em uma aba própria.</item>
+        <item>Quanto resta até o dia do pagamento, depois das contas e dos orçamentos. O Início mostra, e um toque explica.</item>
+        <item>Anotar ficou mais rápido: um valor, um toque em uma categoria e “Salvar”. O que você digita com frequência é sugerido.</item>
+        <item>Qualquer moeda do mundo. Busque por nome, código ou país.</item>
+        <item>Metas de poupança: guarde dinheiro para algo e veja quanto ainda falta.</item>
+        <item>Orçamentos para uma semana, para duas semanas ou para todos os gastos. Seu mês pode começar no dia do seu pagamento.</item>
+        <item>Lembretes de contas e dívidas. O app também pode perguntar antes de adicionar uma conta.</item>
+        <item>Fotos de recibos, até cinco por transação ou dívida. Elas ficam criptografadas no seu celular.</item>
+        <item>Um toque no olho do Início esconde todos os valores.</item>
+        <item>Compare uma carteira com o banco, adicione uma tarifa a uma transferência e recupere o que você apagou nos últimos 30 dias.</item>
+        <item>Dívidas por pessoa: tudo em uma página, um pagamento para várias dívidas e um resumo para enviar.</item>
+        <item>Traga seu histórico de outro app ou do seu banco. Exportar tudo: todos os seus dados em um arquivo, em tabelas que abrem em qualquer programa de planilhas.</item>
+        <item>Não é mais preciso fazer cadastro. Seus dados pertencem ao seu celular, e o Google Drive serve só para backups, se você quiser.</item>
+        <item>O app pode salvar backups em uma pasta sozinho, com as fotos, e avisa quando não há nenhum. Os backups podem ser bloqueados com uma senha que só você conhece.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>Carteiras em qualquer moeda, com um total único na sua.</item>
+        <item>Receitas, despesas e transferências com categorias, busca e filtros.</item>
+        <item>Orçamentos, transações recorrentes e relatórios.</item>
+        <item>Dívidas com outras pessoas, com pagamentos parciais.</item>
+        <item>Backups em um arquivo ou no seu próprio Google Drive.</item>
+        <item>Bloqueio do app, widget para a tela inicial e dez idiomas.</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">O app foi atualizado</string>
+    <string name="whats_new_notice_text">Veja as novidades desta versão.</string>
+    <string name="whats_new_notice_action">Ver</string>
+
+    <string name="open_source_app_text">Este app é software livre. Você pode usá-lo, estudá-lo, compartilhá-lo e modificá-lo de acordo com a GNU General Public License, versão 3. Não há nenhuma garantia.</string>
+    <string name="open_source_read_license">Ler a licença</string>
+    <string name="open_source_code">Código-fonte</string>
+    <string name="open_source_others">Software de outros autores</string>
+    <string name="open_source_others_text">O app contém o software a seguir. Toque em um item para ler a licença.</string>
+    <string name="open_source_inside">Parte de %1$s</string>
+
+    <string name="privacy_full_policy">Ler a política de privacidade completa</string>
+</resources>

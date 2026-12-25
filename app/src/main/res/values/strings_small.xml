@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hiding amounts, comparing with the bank, fees of transfers, recently deleted transactions, recurring a number of times -->
+<resources>
+    <!-- The eye next to the total on Home. It hides every amount in the app and shows them again -->
+    <string name="amounts_hide">Hide amounts</string>
+    <string name="amounts_show">Show amounts</string>
+    <!-- What a screen reader says for an amount while amounts are hidden: Total balance, hidden -->
+    <string name="amount_hidden">hidden</string>
+
+    <!-- Comparing a wallet with the balance at the bank or with counted cash. What the user finds there gets a mark -->
+    <string name="compare_title">Compare with the bank</string>
+    <string name="compare_message">Enter the balance your bank shows, or count your cash. Then mark every transaction you find there.</string>
+    <string name="compare_bank_label">Bank balance or cash</string>
+    <!-- The transactions without a mark, also as a filter of the list of a wallet -->
+    <string name="compare_open_title">Not compared yet</string>
+    <string name="compare_tick_all">Mark all</string>
+    <string name="compare_all_ticked">All transactions are marked</string>
+    <string name="compare_nothing_open">Everything here is compared.</string>
+    <string name="compare_show_earlier">Show what was compared before</string>
+    <string name="compare_hide_earlier">Hide what was compared before</string>
+    <string name="compare_transfer_note">A transfer has one mark for both of its wallets. Once you have found it on one side, it counts on the other side too.</string>
+    <string name="compare_ticked_sum">Starting balance and marked transactions: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="one">%1$d transaction is not marked</item>
+        <item quantity="other">%1$d transactions are not marked</item>
+    </plurals>
+    <!-- The balance at the bank is just what is marked here -->
+    <string name="compare_match">It matches</string>
+    <string name="compare_same">Both balances are the same. Mark all transactions to finish.</string>
+    <string name="compare_begin">Mark the transactions you find there. Then you see what is missing.</string>
+    <!-- What the bank has, compared with the transactions marked here. %1$s is an amount of money -->
+    <string name="compare_more">%1$s more than what you marked</string>
+    <string name="compare_less">%1$s less than what you marked</string>
+    <!-- %1$s is a transaction, such as Weekly shop, %2$s its date -->
+    <string name="compare_suspect_open">“%1$s” of %2$s is exactly this amount and is not marked.</string>
+    <string name="compare_suspect_ticked">“%1$s” of %2$s is exactly this amount and is marked. Is it really there already?</string>
+    <string name="compare_tick">Mark it</string>
+    <string name="compare_untick">Remove the mark</string>
+    <string name="compare_add_missing">Add what is missing</string>
+    <string name="compare_adjust">Adjust balance</string>
+    <string name="compare_adjusted">Balance adjusted: %1$s</string>
+    <string name="compare_save_failed">Couldn\'t save this. Nothing was changed.</string>
+    <!-- For screen readers: the check box of a transaction and its amount -->
+    <string name="cd_compare_tick">Found there: %1$s, %2$s</string>
+    <!-- In the details of a transaction that has a mark, with the word below it -->
+    <string name="compare_fact">Comparison with bank or cash</string>
+    <string name="compare_found">Found</string>
+    <!-- For screen readers: the sign for a mark in the list of a wallet -->
+    <string name="cd_compare_found">compared</string>
+
+    <!-- What a transfer cost. It is booked as an expense of its own -->
+    <!-- Opens a field in the form for a transfer -->
+    <string name="fee_add">Add a fee</string>
+    <string name="fee_label">Fee</string>
+    <!-- %1$s is the name of a wallet -->
+    <string name="fee_hint">Paid from %1$s on top of the amount. It counts as an expense.</string>
+    <!-- What the expense is called in lists -->
+    <string name="fee_title">Transfer fee</string>
+    <!-- In the details of a fee, which is changed together with its transfer -->
+    <string name="fee_edit">Edit transfer</string>
+
+    <!-- What arrives when an edited transfer goes to a wallet in another currency -->
+    <string name="received_recorded_hint">At the rate of this transfer. Change it if a different amount arrived.</string>
+    <string name="received_recorded_rate">At the rate of this transfer: %1$s</string>
+
+    <!-- Transactions that were deleted in the last days, to put them back or to delete them for good -->
+    <string name="deleted_title">Recently deleted</string>
+    <string name="deleted_settings_hint">Put transactions back, or delete them for good</string>
+    <!-- %1$d is always 30 -->
+    <string name="deleted_intro">Transactions you delete stay here for %1$d days, with their photos. After that they are gone for good.</string>
+    <string name="deleted_empty_title">Nothing here</string>
+    <!-- A heading. The transactions below it are kept for so many days from now on -->
+    <plurals name="deleted_days_left">
+        <item quantity="one">Kept for %1$d more day</item>
+        <item quantity="other">Kept for %1$d more days</item>
+    </plurals>
+    <!-- Below the wallets of a transfer. %1$s is an amount of money -->
+    <string name="deleted_with_fee">With a fee of %1$s</string>
+    <string name="deleted_choose_all">Choose all</string>
+    <string name="deleted_choose_none">Choose none</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$d transaction chosen</item>
+        <item quantity="other">%1$d transactions chosen</item>
+    </plurals>
+    <string name="deleted_put_back_action">Put back</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$d transaction put back</item>
+        <item quantity="other">%1$d transactions put back</item>
+    </plurals>
+    <!-- After putting back several. These settled a debt that was settled again or deleted since -->
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d transaction stays here, because the debt it settled has changed.</item>
+        <item quantity="other">%1$d transactions stay here, because the debts they settled have changed.</item>
+    </plurals>
+    <!-- A wallet that was changed has got another currency -->
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d transaction can\'t be put back, because its wallet was deleted or changed, or because it belongs to a debt.</item>
+        <item quantity="other">%1$d transactions can\'t be put back, because their wallet was deleted or changed, or because they belong to a debt.</item>
+    </plurals>
+    <string name="deleted_for_good">Delete for good</string>
+    <string name="deleted_ask_title">Delete for good?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$d transaction is deleted with its photos. This can\'t be undone.</item>
+        <item quantity="other">%1$d transactions are deleted with their photos. This can\'t be undone.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Deleted for good</string>
+    <string name="deleted_load_failed">Couldn\'t load the deleted transactions.</string>
+    <string name="deleted_change_failed">That didn\'t work. Nothing was changed.</string>
+    <!-- In the privacy page, below how long other data is kept -->
+    <string name="privacy_deleted_text">Transactions you delete stay under “Recently deleted” for 30 days, with their photos, so that you can put them back. There you can also delete them for good.</string>
+
+    <!-- How many times a recurring transaction runs, for instalments for example -->
+    <string name="times_label">Number of times (optional)</string>
+    <!-- What all of them come to. %1$s is an amount of money -->
+    <string name="times_sum">%1$s in all</string>
+    <!-- %1$d is how many of them, %2$s an amount of money -->
+    <string name="times_done_and_to_come">Done so far: %1$d. Still to come: %2$s.</string>
+    <!-- Below the number of times, while a last day is chosen instead -->
+    <plurals name="times_until_then">
+        <item quantity="one">That is %1$d time.</item>
+        <item quantity="other">That is %1$d times.</item>
+    </plurals>
+    <!-- In the list: how many of all the transactions there have been, such as 3 of 12 -->
+    <string name="times_progress">%1$d of %2$d done</string>
+    <!-- Below times_progress, for an expense. %1$s is an amount of money -->
+    <string name="times_to_pay">%1$s left to pay</string>
+    <!-- The same for income and for a transfer -->
+    <string name="times_to_come">%1$s still to come</string>
+    <string name="error_recurring_times">Enter a whole number from %1$d to %2$d.</string>
+</resources>

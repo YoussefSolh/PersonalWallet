@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Hubungkan Google Drive</string>
+    <string name="drive_connect_message">Simpan cadangan di Google Drive Anda sendiri agar tersedia juga di perangkat baru. Aplikasi hanya dapat melihat folder tersembunyinya sendiri di sana.</string>
+    <string name="drive_connecting">Menghubungkan…</string>
+    <string name="drive_connected">Google Drive terhubung</string>
+    <string name="drive_connect_failed">Tidak dapat menghubungkan Google Drive.</string>
+    <string name="drive_permission_message">Aplikasi tidak lagi memiliki izin untuk menggunakan Google Drive Anda. Izinkan akses lagi untuk melanjutkan.</string>
+    <string name="drive_auto_stopped">Pencadangan otomatis berhenti karena Google Drive tidak lagi terhubung. Hubungkan lagi agar pencadangan berlanjut.</string>
+    <string name="drive_disconnect">Putuskan koneksi</string>
+    <string name="drive_disconnect_title">Putuskan koneksi Google Drive?</string>
+    <string name="drive_disconnect_message">Aplikasi melupakan akun ini, dan pencadangan otomatis berhenti. Cadangan Anda tetap ada di Google Drive Anda dan tersedia lagi saat Anda menghubungkannya kembali. Anda dapat mencabut izin aplikasi di myaccount.google.com/permissions. Setelah itu, Google mungkin menghapus cadangan tersebut.</string>
+    <string name="drive_disconnecting">Memutuskan koneksi…</string>
+    <string name="drive_disconnected">Koneksi Google Drive diputuskan</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">Google Drive Anda penuh. Kosongkan sebagian ruang di sana, lalu coba lagi.</string>
+    <string name="error_drive_not_connected">Hubungkan dulu Google Drive.</string>
+    <string name="error_drive_not_set_up">Google Drive belum disiapkan untuk versi aplikasi ini. Sebagai gantinya, Anda dapat menyimpan cadangan ke file.</string>
+    <string name="error_no_google_services">Google Drive tidak dapat digunakan di perangkat ini karena layanan Google Play tidak ada atau terlalu lama. Sebagai gantinya, Anda dapat menyimpan cadangan ke file.</string>
+    <string name="error_backup_gone">Cadangan ini sudah tidak ada di Google Drive Anda.</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">Ada data akun lain di perangkat ini</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">Data ini berasal dari versi aplikasi sebelumnya. Dompet: %1$d. Perubahan terakhir: %2$s. Anda dapat menyimpannya sebagai file cadangan atau menghapusnya.</string>
+    <string name="other_data_save">Simpan sebagai cadangan</string>
+    <string name="other_data_delete">Hapus data ini</string>
+    <string name="other_data_delete_title">Hapus data akun lain?</string>
+    <string name="other_data_delete_message">Dompet, transaksi, utang, anggaran, transaksi berulang, dan kategorinya akan dihapus dari perangkat ini secara permanen. Data Anda sendiri tetap ada.</string>
+    <string name="other_data_deleted">Data akun lain dihapus</string>
+    <string name="other_data_delete_failed">Tidak dapat menghapus data akun lain.</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">Jika Anda menyimpan cadangan Google Drive, izin aplikasi untuk Google Drive juga tetap ada, karena tanpa izin itu Google mungkin menghapusnya.</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">Data dan cadangan Anda sudah dihapus. Izin aplikasi untuk Google Drive mungkin masih tercantum di Akun Google Anda. Anda dapat menghapusnya di myaccount.google.com/permissions.</string>
+</resources>

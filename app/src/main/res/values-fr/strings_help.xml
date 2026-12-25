@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Aide</string>
+    <string name="help_hint">Réponses aux questions courantes</string>
+    <string name="whats_new_title">Nouveautés</string>
+    <string name="whats_new_hint">Ce qui a changé dans chaque version</string>
+    <string name="contact_title">Contact</string>
+    <string name="contact_hint">Posez une question ou signalez un problème par e-mail</string>
+    <string name="open_source_title">Licences open source</string>
+    <string name="open_source_hint">Les logiciels contenus dans cette application</string>
+
+    <string name="help_mistake_question">J\'ai saisi quelque chose de faux. Comment le corriger ?</string>
+    <string name="help_mistake_answer">Appuyez sur la transaction dans la liste. Vous pouvez alors la modifier ou la supprimer. Juste après un enregistrement ou une suppression, « %1$s », en bas de l\'écran, permet de revenir en arrière.</string>
+    <string name="help_balance_question">Le solde d\'un portefeuille n\'est pas juste. Que faire ?</string>
+    <string name="help_balance_answer">Ouvrez le portefeuille, choisissez « %1$s » dans son menu et saisissez combien il contient vraiment. L\'application note la différence comme ajustement du solde. Elle ne compte ni comme revenu ni comme dépense.</string>
+    <string name="help_budget_question">À quoi sert un budget, et comment commencer ?</string>
+    <string name="help_budget_answer">Un budget est une limite pour vos dépenses, dans une catégorie ou dans toutes. Vous l\'ajoutez dans « %1$s ». L\'application montre ce qu\'il reste, et combien cela fait par jour. Si vous le dépassez, vous voyez de combien. Rien n\'est bloqué.</string>
+    <string name="help_bill_question">Quelle est la différence entre une facture et une transaction récurrente ?</string>
+    <string name="help_bill_answer">Les deux reviennent régulièrement, comme un loyer ou un salaire, et vous les ajoutez une seule fois, dans « %1$s ». Une transaction récurrente s\'ajoute toute seule à sa date. Si vous activez « %2$s », c\'est une facture : ce jour-là, l\'application vous demande, et vous pouvez changer le montant ou l\'ignorer.</string>
+    <string name="help_backup_question">Comment protéger mes données ?</string>
+    <string name="help_backup_answer">Vos données se trouvent uniquement sur cet appareil, créez donc des sauvegardes. Dans « %2$s », dans les %1$s, vous pouvez en enregistrer une dans un dossier, dans un fichier ou sur votre propre Google Drive. L\'application crée aussi des sauvegardes toute seule si vous l\'activez à cet endroit. Une sauvegarde sur ce même appareil ne sert à rien si vous le perdez, gardez-en donc aussi une ailleurs.</string>
+    <string name="help_phone_question">Comment passer à un nouveau téléphone ?</string>
+    <string name="help_phone_answer">Android ne transfère pas les données de cette application, utilisez donc une sauvegarde. Sur l\'ancien téléphone, ouvrez « %2$s » dans les %1$s et enregistrez une sauvegarde sur votre Google Drive, ou dans un dossier ou un fichier que vous emportez sur le nouveau téléphone. Installez-y l\'application et restaurez la sauvegarde. Comparez les soldes sur les deux téléphones avant de supprimer quoi que ce soit sur l\'ancien.</string>
+    <string name="help_lock_question">Que fait le verrouillage de l\'application, et que ne fait-il pas ?</string>
+    <string name="help_lock_answer">Quand « %1$s » est activé, l\'application demande votre empreinte, votre visage ou le code PIN de l\'appareil à l\'ouverture, et le widget de l\'écran d\'accueil n\'affiche aucun montant. C\'est utile quand quelqu\'un d\'autre tient votre appareil déverrouillé. Cela ne sert à rien contre une personne qui connaît votre code PIN, et cela ne protège ni les fichiers exportés ni les sauvegardes. Les sauvegardes peuvent avoir leur propre mot de passe.</string>
+    <string name="help_currency_question">Comment ajouter ou changer une devise, et d\'où viennent les taux ?</string>
+    <string name="help_currency_answer">Ouvrez « %2$s » dans les %1$s pour ajouter une devise ou choisir celle de vos totaux. Vous saisissez les taux de change vous-même, ou l\'application les récupère chaque jour sur exchangerate-api.com si vous l\'activez. Les taux que vous avez saisis ne sont jamais modifiés. Un portefeuille qui contient déjà des transactions garde sa devise.</string>
+    <string name="help_transfer_question">Comment fonctionnent les transferts et les dettes ?</string>
+    <string name="help_transfer_answer">Un transfert déplace de l\'argent entre deux de vos portefeuilles, il ne compte donc ni comme revenu ni comme dépense. Si les portefeuilles ont des devises différentes, vous pouvez saisir le montant réellement reçu. Une dette est de l\'argent que vous avez prêté ou emprunté à quelqu\'un. Vous enregistrez chaque paiement, et l\'application indique ce qu\'il reste à rembourser.</string>
+    <string name="help_export_question">Comment sortir toutes mes données de l\'application ?</string>
+    <string name="help_export_answer">« %2$s », dans les %1$s, crée un seul fichier avec un tableau pour chaque type de données : transactions, portefeuilles, budgets, dettes, etc. Tout tableur peut les ouvrir. « %3$s », dans le menu d\'un portefeuille, fait de même pour un seul portefeuille. Pour changer de téléphone, utilisez plutôt une sauvegarde : elle seule peut être restaurée. Toute personne qui a ces fichiers peut les lire, conservez-les donc en lieu sûr. Seules les sauvegardes peuvent être verrouillées par un mot de passe.</string>
+    <string name="help_delete_question">Comment tout supprimer ?</string>
+    <string name="help_delete_answer">Choisissez « %2$s » dans les %1$s et tapez le mot demandé par l\'application. Cela supprime tout de cet appareil et, si vous le souhaitez, vos sauvegardes Google Drive. Désinstaller l\'application supprime aussi tout de cet appareil, mais pas les sauvegardes ni les fichiers que vous avez enregistrés ailleurs. Seule une sauvegarde permet de retrouver des données supprimées.</string>
+    <string name="help_where_question">Où sont mes données, et qui peut les voir ?</string>
+    <string name="help_where_answer">Vos données sont sur cet appareil, dans une base de données chiffrée que les autres applications ne peuvent pas ouvrir. Il n\'y a ni compte ni serveur, et la personne qui crée l\'application ne peut pas voir vos données. Elles ne quittent cet appareil qu\'avec les sauvegardes que vous mettez en place et avec les fichiers et rapports que vous envoyez vous-même.</string>
+    <string name="help_more_title">Votre question n\'est pas ici ?</string>
+    <string name="help_website">Plus d\'aide sur le site web</string>
+
+    <string name="contact_subject">Question sur %1$s</string>
+    <string name="contact_versions">Version de l\'application : %1$s\nVersion d\'Android : %2$s</string>
+    <string name="contact_no_mail_title">Aucune application d\'e-mail trouvée</string>
+    <string name="contact_no_mail_message">Vous pouvez écrire à cette adresse depuis un autre appareil :</string>
+
+    <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
+        <item>Ce qu\'il vous reste jusqu\'au jour de paie, après les factures et les budgets. L\'accueil l\'affiche, et un appui l\'explique.</item>
+        <item>Une saisie plus rapide : un montant, un appui sur une catégorie, puis « Enregistrer ». Ce que vous saisissez souvent vous est proposé.</item>
+        <item>Toutes les devises du monde. Recherchez-les par nom, code ou pays.</item>
+        <item>Objectifs d\'épargne : mettez de l\'argent de côté et voyez combien il manque.</item>
+        <item>Des budgets pour une semaine, pour deux semaines ou pour toutes vos dépenses. Votre mois peut commencer votre jour de paie.</item>
+        <item>Des rappels de factures et de dettes. L\'application peut aussi vous demander avant d\'ajouter une facture.</item>
+        <item>Des photos de vos reçus, jusqu\'à cinq par transaction ou dette. Elles sont conservées chiffrées sur votre téléphone.</item>
+        <item>Un appui sur l\'œil de l\'accueil masque tous les montants.</item>
+        <item>Comparez un portefeuille avec votre banque, ajoutez des frais à un transfert et rétablissez ce que vous avez supprimé ces 30 derniers jours.</item>
+        <item>Dettes par personne : tout sur une seule page, un paiement pour plusieurs dettes et un récapitulatif à envoyer.</item>
+        <item>Reprenez votre historique depuis une autre application ou votre banque. Tout exporter : toutes vos données dans un seul fichier, en tableaux que tout tableur peut ouvrir.</item>
+        <item>Plus besoin de compte. Vos données appartiennent à votre téléphone, et Google Drive ne sert qu\'aux sauvegardes, si vous le souhaitez.</item>
+        <item>L\'application peut enregistrer des sauvegardes toute seule dans un dossier, photos comprises, et vous prévient quand il n\'y en a aucune. Les sauvegardes peuvent être verrouillées par un mot de passe que vous êtes seul à connaître.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>Des portefeuilles dans toutes les devises, avec un seul total dans la vôtre.</item>
+        <item>Revenus, dépenses et transferts avec catégories, recherche et filtres.</item>
+        <item>Budgets, transactions récurrentes et rapports.</item>
+        <item>Dettes avec d\'autres personnes, avec paiements partiels.</item>
+        <item>Sauvegardes dans un fichier ou sur votre propre Google Drive.</item>
+        <item>Verrouillage de l\'application, widget pour l\'écran d\'accueil et dix langues.</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">L\'application a été mise à jour</string>
+    <string name="whats_new_notice_text">Découvrez les nouveautés de cette version.</string>
+    <string name="whats_new_notice_action">Voir</string>
+
+    <string name="open_source_app_text">Cette application est un logiciel libre. Vous pouvez l\'utiliser, l\'étudier, la partager et la modifier selon la GNU General Public License, version 3. Elle est fournie sans aucune garantie.</string>
+    <string name="open_source_read_license">Lire la licence</string>
+    <string name="open_source_code">Code source</string>
+    <string name="open_source_others">Logiciels d\'autres auteurs</string>
+    <string name="open_source_others_text">L\'application contient les logiciels suivants. Appuyez sur une entrée pour lire sa licence.</string>
+    <string name="open_source_inside">Fait partie de %1$s</string>
+
+    <string name="privacy_full_policy">Lire la politique de confidentialité complète</string>
+</resources>

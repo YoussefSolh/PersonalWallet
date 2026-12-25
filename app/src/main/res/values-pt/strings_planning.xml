@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">Meu mês começa em</string>
+    <string name="month_start_day">Dia %1$d do mês</string>
+    <string name="month_start_message">Escolha, por exemplo, o dia do seu pagamento. Os orçamentos, os relatórios e o Início contam a partir desse dia. Suas transações continuam como estão.</string>
+    <string name="month_start_short_months">Em um mês com menos dias, é o último dia.</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">Este mês: %1$s</string>
+    <string name="month_start_failed">Não foi possível salvar o dia.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">Defina um limite para uma categoria ou para tudo o que você gasta e veja quanto ainda resta.</string>
+    <string name="budget_all_spending">Todos os gastos</string>
+    <string name="budget_one_category">Uma categoria</string>
+    <string name="budget_limit_week">Limite por semana</string>
+    <string name="budget_limit_two_weeks">Limite para duas semanas</string>
+    <string name="budget_period_title">Período</string>
+    <string name="budget_period_month">Mês</string>
+    <string name="budget_period_week">Semana</string>
+    <string name="budget_period_two_weeks">Duas semanas</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">Agora: %1$s</string>
+    <string name="budget_period_month_hint">Você pode mudar o dia em que seu mês começa em Ajustes.</string>
+    <string name="budget_start_label">As duas semanas começam em</string>
+    <string name="budget_carry_title">Levar a sobra adiante</string>
+    <string name="budget_carry_message">O que sobra no fim é somado ao próximo período, e o que foi gasto a mais é descontado dele. A conta recomeça quando você altera o orçamento.</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="one">Resta %1$d dia, %2$s por dia</item>
+        <item quantity="many">Restam %1$d dias, %2$s por dia</item>
+        <item quantity="other">Restam %1$d dias, %2$s por dia</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="one">Resta %1$d dia</item>
+        <item quantity="many">Restam %1$d dias</item>
+        <item quantity="other">Restam %1$d dias</item>
+    </plurals>
+    <string name="budget_carried_more">Inclui %1$s que sobraram antes</string>
+    <string name="budget_carried_less">%1$s a menos, porque antes foi gasto demais</string>
+    <string name="budget_load_failed">Não foi possível carregar este orçamento.</string>
+    <string name="budget_not_found">Este orçamento não existe mais.</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">Contas e transações recorrentes</string>
+    <string name="bills_none_message">Adicione o aluguel, um salário ou uma assinatura uma única vez. O app adiciona em cada data ou pergunta antes a você.</string>
+    <string name="bills_due">Pendentes</string>
+    <string name="bills_next">Próximas</string>
+    <string name="bills_paused">Pausadas ou encerradas</string>
+    <string name="bill_due_today">Vence hoje</string>
+    <string name="bill_due_tomorrow">Vence amanhã</string>
+    <string name="bill_due_on">Vence em %1$s</string>
+    <string name="bill_due_since">Pendente desde %1$s</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="one">Mais %1$d data pendente</item>
+        <item quantity="many">Mais %1$d datas pendentes</item>
+        <item quantity="other">Mais %1$d datas pendentes</item>
+    </plurals>
+    <string name="bill_asks_first">Pergunta antes</string>
+    <string name="bill_ended">Encerrada em %1$s</string>
+    <string name="bill_until">Até %1$s</string>
+    <string name="bill_add">Adicionar</string>
+    <string name="bill_skip">Pular</string>
+    <string name="bill_skip_once">Pular desta vez</string>
+    <string name="cd_bill_add">Adicionar: %1$s</string>
+    <string name="cd_bill_skip">Pular: %1$s</string>
+    <string name="bill_skipped">Pulada: %1$s</string>
+    <string name="bills_later">Você será lembrado de novo mais tarde</string>
+    <string name="bill_answered_title">Nada a fazer aqui</string>
+    <string name="bill_answered_already">Isso já foi resolvido.</string>
+    <string name="bill_add_failed">Não foi possível adicionar. Nada foi alterado.</string>
+    <string name="bill_skip_failed">Não foi possível pular. Nada foi alterado.</string>
+    <string name="recurring_asks_title">Perguntar antes</string>
+    <string name="recurring_asks_message">No dia, o app pergunta a você em vez de adicionar sozinho. Bom para contas com um valor diferente a cada vez.</string>
+    <string name="recurring_asks_refused">Sem notificações, você verá no Início quando vence.</string>
+    <string name="recurring_end_label">Último dia (opcional)</string>
+    <string name="recurring_end_none">Sem último dia</string>
+    <string name="recurring_end_remove">Remover último dia</string>
+    <string name="error_recurring_end">O último dia não pode ser antes da próxima data.</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">Planejamento</string>
+    <string name="planning_show_all">Ver tudo</string>
+    <string name="cd_planning_show_all">Ver tudo: %1$s</string>
+    <string name="planning_start_budget">Defina um limite para seus gastos</string>
+    <string name="planning_start_bill">Adicione uma conta, o aluguel ou seu salário</string>
+    <string name="planning_start_debt">Anote o dinheiro que você emprestou ou pegou emprestado</string>
+    <string name="planning_load_failed">Não foi possível carregar esta parte.</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">Lembretes</string>
+    <string name="reminders_hint">Contas, dívidas e uma pergunta à noite</string>
+    <string name="reminders_bills">Contas</string>
+    <string name="reminders_bills_message">No dia em que uma conta vence</string>
+    <string name="reminders_debts">Dívidas</string>
+    <string name="reminders_debts_message">No vencimento e mais uma vez depois que ele passar</string>
+    <string name="reminders_before">Também com antecedência</string>
+    <string name="reminders_before_none">Não</string>
+    <plurals name="reminders_before_days">
+        <item quantity="one">%1$d dia antes</item>
+        <item quantity="many">%1$d dias antes</item>
+        <item quantity="other">%1$d dias antes</item>
+    </plurals>
+    <string name="reminders_time">Horário</string>
+    <string name="reminders_added">Adicionadas pelo app</string>
+    <string name="reminders_added_message">Avisa sem som quando uma transação recorrente foi adicionada</string>
+    <string name="reminders_evening">À noite</string>
+    <string name="reminders_evening_message">Pergunta se há algo para anotar, nos dias sem transações</string>
+    <string name="reminders_lock_note">Com o bloqueio do app ativado, as notificações não mostram nomes nem valores.</string>
+    <string name="reminders_inexact_note">Para economizar bateria, seu celular pode mostrar um lembrete um pouco mais tarde.</string>
+    <string name="reminders_blocked_title">Seu celular não permite que o app envie notificações</string>
+    <string name="reminders_blocked_message">Os lembretes só chegam depois que você permitir as notificações.</string>
+    <string name="reminders_refused_message">Sem a sua permissão, nenhum lembrete pode chegar. Você continua vendo tudo o que vence no Início e em Planejamento. Para mudar isso, permita as notificações nas configurações do seu celular.</string>
+    <string name="reminders_allow">Permitir notificações</string>
+    <string name="reminders_open_settings">Abrir as configurações do celular</string>
+    <string name="reminders_kind_blocked">Desativado nas configurações do seu celular. Toque para mudar isso.</string>
+    <string name="reminders_save_failed">Não foi possível salvar este ajuste.</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">Contas que vencem</string>
+    <string name="notify_group_debts">Dívidas que vencem</string>
+    <string name="notify_group_added">Adicionadas pelo app</string>
+    <string name="notify_group_evening">Pergunta da noite</string>
+    <string name="notify_later">Mais tarde</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s deve %2$s a você</string>
+    <string name="notify_debt_borrowed">Você deve %2$s a %1$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">Adicionada: %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="one">%1$d transação recorrente adicionada</item>
+        <item quantity="many">%1$d transações recorrentes adicionadas</item>
+        <item quantity="other">%1$d transações recorrentes adicionadas</item>
+    </plurals>
+    <string name="notify_evening">Algo para anotar de hoje?</string>
+    <string name="notify_evening_text">Toque para adicionar uma transação.</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">Uma conta vence</string>
+    <string name="notify_locked_debt">Uma dívida vence</string>
+    <string name="notify_locked_added">Transações recorrentes foram adicionadas</string>
+    <string name="notify_locked_text">Abra o app para ver.</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">Não foi possível adicionar: %1$s</string>
+    <string name="notify_add_failed_text">Abra o app para ver o motivo.</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">Pendente: %1$s</string>
+    <string name="notice_bills_title">Contas pendentes: %1$d</string>
+    <string name="notice_bills_text">A mais antiga desde %1$s</string>
+    <string name="notice_bill_action">Adicionar ou pular</string>
+    <string name="notice_bills_action">Ver</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">Notificações</string>
+    <string name="privacy_reminders_text">Os lembretes mostram em notificações os nomes e valores de contas e dívidas, se o seu celular permitir. Com o bloqueio do app ativado, eles só dizem que algo vence. São criados neste dispositivo; nada é enviado.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s transação recorrente pendente</item>
+        <item quantity="many">%1$s transações recorrentes pendentes</item>
+        <item quantity="other">%1$s transações recorrentes pendentes</item>
+    </plurals>
+    <string name="backlog_message">O app foi usado pela última vez por volta de %1$s, e neste celular hoje é %2$s. Se estiver certo, adicione o que venceu ou pule. Se não, corrija a data do celular, e não será preciso fazer mais nada aqui.</string>
+    <string name="backlog_add_all">Adicionar tudo</string>
+    <string name="backlog_skip_all">Pular tudo</string>
+    <string name="backlog_added">O que venceu foi adicionado.</string>
+    <string name="backlog_add_failed">Não foi possível adicionar tudo. O que falta continua pendente.</string>
+    <string name="backlog_skipped">Tudo o que venceu foi pulado.</string>
+    <string name="bill_lacks_money">Não há o suficiente na meta de poupança para isto.</string>
+    <string name="notice_backlog_title">Há transações recorrentes pendentes</string>
+    <string name="notice_backlog_text">O app não é usado há muito tempo, ou a data deste celular está errada.</string>
+</resources>

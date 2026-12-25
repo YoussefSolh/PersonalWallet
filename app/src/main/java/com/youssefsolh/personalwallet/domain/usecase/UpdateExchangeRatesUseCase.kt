@@ -7,12 +7,10 @@ import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
-import com.youssefsolh.personalwallet.domain.util.isStorable
+import com.youssefsolh.personalwallet.domain.util.rateBetween
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
-import java.math.MathContext
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /**
@@ -36,17 +34,14 @@ class UpdateExchangeRatesUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             // Read here, not before the download: the default may have changed meanwhile
             val currencies = currencyRepository.getAllCurrencies().first()
-            val default = currencies.firstOrNull { it.isDefault }
-            val defaultRate = default?.let { rates[it.code] }
+            val default = currencies.firstOrNull { it.isDefault && it.code in rates }
                 ?: throw DomainException(DomainError.DEFAULT_CURRENCY_HAS_NO_ONLINE_RATE)
 
             var updated = 0
             val unknown = mutableListOf<String>()
             val skipped = mutableListOf<SkippedRate>()
             currencies.filter { !it.isDefault && !it.isManualRate }.forEach { currency ->
-                val rate = rates[currency.code]
-                    ?.divide(defaultRate, Currency.RATE_PRECISION)?.round(DIGITS)?.stripTrailingZeros()
-                    ?.takeIf { it.isStorable() }
+                val rate = rates.rateBetween(default.code, currency.code)
                 when {
                     rate == null -> unknown += currency.code
                     RateJumpRule.isJump(saved = currency.exchangeRateToDefault, online = rate) ->
@@ -74,11 +69,6 @@ class UpdateExchangeRatesUseCase @Inject constructor(
     private suspend fun save(currency: Currency, rate: BigDecimal, now: Long) = currencyRepository.updateCurrency(
         currency.copy(exchangeRateToDefault = rate, updatedAt = now, lastRateUpdate = now)
     )
-
-    private companion object {
-        /** More than the service gives; the rest would only be noise from the division. */
-        val DIGITS = MathContext(10, RoundingMode.HALF_UP)
-    }
 }
 
 /** Whether the daily update should run now. */
@@ -100,4 +90,17 @@ object RateJumpRule {
     fun isJump(saved: BigDecimal, online: BigDecimal): Boolean =
         // With no usable rate so far there is nothing to compare with
         saved.signum() > 0 && (online > saved * FACTOR || online * FACTOR < saved)
+
+    /**
+     * The skipped rates the user should still look at, each with its currency. Those are gone
+     * whose currency has been deleted or given another rate since, and all of them when there
+     * is another default currency, because the rates were counted from the old one.
+     */
+    fun stillToCheck(skipped: List<SkippedRate>, currencies: List<Currency>): List<Pair<Currency, SkippedRate>> {
+        val default = currencies.firstOrNull { it.isDefault } ?: return emptyList()
+        return skipped.filter { it.baseCode == default.code }.mapNotNull { rate ->
+            currencies.find { it.code == rate.code && !it.isManualRate && isJump(it.exchangeRateToDefault, rate.rate) }
+                ?.let { it to rate }
+        }
+    }
 }

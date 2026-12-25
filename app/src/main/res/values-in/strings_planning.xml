@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">Bulan saya dimulai pada</string>
+    <string name="month_start_day">Tanggal %1$d setiap bulan</string>
+    <string name="month_start_message">Pilih misalnya tanggal gajian Anda. Anggaran, laporan, dan Beranda dihitung mulai tanggal ini. Transaksi Anda tetap seperti semula.</string>
+    <string name="month_start_short_months">Di bulan yang lebih pendek, ini menjadi hari terakhir.</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">Bulan ini: %1$s</string>
+    <string name="month_start_failed">Tidak dapat menyimpan tanggal.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">Tetapkan batas untuk satu kategori, atau untuk semua pengeluaran, agar Anda tahu berapa sisanya.</string>
+    <string name="budget_all_spending">Semua pengeluaran</string>
+    <string name="budget_one_category">Satu kategori</string>
+    <string name="budget_limit_week">Batas per minggu</string>
+    <string name="budget_limit_two_weeks">Batas untuk dua minggu</string>
+    <string name="budget_period_title">Periode</string>
+    <string name="budget_period_month">Bulan</string>
+    <string name="budget_period_week">Minggu</string>
+    <string name="budget_period_two_weeks">Dua minggu</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">Sekarang: %1$s</string>
+    <string name="budget_period_month_hint">Tanggal mulai bulan Anda dapat diubah di Pengaturan.</string>
+    <string name="budget_start_label">Dua minggu dimulai pada</string>
+    <string name="budget_carry_title">Bawa sisanya ke periode berikutnya</string>
+    <string name="budget_carry_message">Sisa di akhir periode ditambahkan ke periode berikutnya, dan kelebihan pengeluaran dikurangkan darinya. Hitungannya dimulai lagi jika Anda mengubah anggaran.</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="other">Sisa %1$d hari, %2$s per hari</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="other">Sisa %1$d hari</item>
+    </plurals>
+    <string name="budget_carried_more">Termasuk sisa sebelumnya: %1$s</string>
+    <string name="budget_carried_less">Berkurang %1$s karena sebelumnya terlalu banyak terpakai</string>
+    <string name="budget_load_failed">Tidak dapat memuat anggaran ini.</string>
+    <string name="budget_not_found">Anggaran ini sudah tidak ada.</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">Tagihan dan transaksi berulang</string>
+    <string name="bills_none_message">Tambahkan sewa, gaji, atau langganan satu kali saja. Aplikasi menambahkannya pada setiap tanggal, atau bertanya dulu kepada Anda.</string>
+    <string name="bills_due">Jatuh tempo</string>
+    <string name="bills_next">Berikutnya</string>
+    <string name="bills_paused">Dijeda atau berakhir</string>
+    <string name="bill_due_today">Jatuh tempo hari ini</string>
+    <string name="bill_due_tomorrow">Jatuh tempo besok</string>
+    <string name="bill_due_on">Jatuh tempo %1$s</string>
+    <string name="bill_due_since">Menunggu sejak %1$s</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="other">%1$d tanggal lagi menunggu</item>
+    </plurals>
+    <string name="bill_asks_first">Bertanya dulu</string>
+    <string name="bill_ended">Berakhir pada %1$s</string>
+    <string name="bill_until">Sampai %1$s</string>
+    <string name="bill_add">Tambah</string>
+    <string name="bill_skip">Lewati</string>
+    <string name="bill_skip_once">Lewati kali ini</string>
+    <string name="cd_bill_add">Tambah: %1$s</string>
+    <string name="cd_bill_skip">Lewati: %1$s</string>
+    <string name="bill_skipped">Dilewati: %1$s</string>
+    <string name="bills_later">Anda akan diingatkan lagi nanti</string>
+    <string name="bill_answered_title">Tidak ada yang perlu dilakukan di sini</string>
+    <string name="bill_answered_already">Ini sudah diselesaikan.</string>
+    <string name="bill_add_failed">Tidak dapat menambahkan. Tidak ada yang berubah.</string>
+    <string name="bill_skip_failed">Tidak dapat melewati. Tidak ada yang berubah.</string>
+    <string name="recurring_asks_title">Tanya saya dulu</string>
+    <string name="recurring_asks_message">Pada tanggalnya, aplikasi bertanya kepada Anda, bukan langsung menambahkannya. Cocok untuk tagihan yang jumlahnya selalu berbeda.</string>
+    <string name="recurring_asks_refused">Tanpa notifikasi, Anda dapat melihat jatuh temponya di Beranda.</string>
+    <string name="recurring_end_label">Hari terakhir (opsional)</string>
+    <string name="recurring_end_none">Tanpa hari terakhir</string>
+    <string name="recurring_end_remove">Hapus hari terakhir</string>
+    <string name="error_recurring_end">Hari terakhir tidak boleh sebelum tanggal berikutnya.</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">Rencana</string>
+    <string name="planning_show_all">Lihat semua</string>
+    <string name="cd_planning_show_all">Lihat semua: %1$s</string>
+    <string name="planning_start_budget">Tetapkan batas pengeluaran Anda</string>
+    <string name="planning_start_bill">Tambahkan tagihan, sewa, atau gaji Anda</string>
+    <string name="planning_start_debt">Catat uang yang Anda pinjamkan atau pinjam</string>
+    <string name="planning_load_failed">Tidak dapat memuat bagian ini.</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">Pengingat</string>
+    <string name="reminders_hint">Tagihan, utang, dan pertanyaan di malam hari</string>
+    <string name="reminders_bills">Tagihan</string>
+    <string name="reminders_bills_message">Pada hari tagihan jatuh tempo</string>
+    <string name="reminders_debts">Utang</string>
+    <string name="reminders_debts_message">Pada tanggal jatuh tempo, dan sekali lagi setelah lewat</string>
+    <string name="reminders_before">Juga sebelum harinya</string>
+    <string name="reminders_before_none">Tidak</string>
+    <plurals name="reminders_before_days">
+        <item quantity="other">%1$d hari sebelumnya</item>
+    </plurals>
+    <string name="reminders_time">Jam</string>
+    <string name="reminders_added">Ditambahkan oleh aplikasi</string>
+    <string name="reminders_added_message">Memberi tahu tanpa suara saat transaksi berulang ditambahkan</string>
+    <string name="reminders_evening">Di malam hari</string>
+    <string name="reminders_evening_message">Bertanya apakah ada yang perlu dicatat, pada hari tanpa transaksi</string>
+    <string name="reminders_lock_note">Saat kunci aplikasi aktif, notifikasi tidak menampilkan nama dan jumlah.</string>
+    <string name="reminders_inexact_note">Untuk menghemat baterai, ponsel Anda mungkin menampilkan pengingat sedikit terlambat.</string>
+    <string name="reminders_blocked_title">Ponsel Anda tidak mengizinkan aplikasi mengirim notifikasi</string>
+    <string name="reminders_blocked_message">Pengingat baru dapat sampai setelah Anda mengizinkan notifikasi.</string>
+    <string name="reminders_refused_message">Tanpa izin Anda, pengingat tidak dapat sampai. Semua yang jatuh tempo tetap terlihat di Beranda dan di Rencana. Untuk mengubahnya, izinkan notifikasi di pengaturan ponsel Anda.</string>
+    <string name="reminders_allow">Izinkan notifikasi</string>
+    <string name="reminders_open_settings">Buka pengaturan ponsel</string>
+    <string name="reminders_kind_blocked">Dinonaktifkan di pengaturan ponsel Anda. Ketuk untuk mengubahnya.</string>
+    <string name="reminders_save_failed">Tidak dapat menyimpan pengaturan ini.</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">Tagihan jatuh tempo</string>
+    <string name="notify_group_debts">Utang jatuh tempo</string>
+    <string name="notify_group_added">Ditambahkan oleh aplikasi</string>
+    <string name="notify_group_evening">Pertanyaan malam hari</string>
+    <string name="notify_later">Nanti</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s berutang %2$s kepada Anda</string>
+    <string name="notify_debt_borrowed">Anda berutang %2$s kepada %1$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">Ditambahkan: %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="other">%1$d transaksi berulang ditambahkan</item>
+    </plurals>
+    <string name="notify_evening">Ada yang perlu dicatat untuk hari ini?</string>
+    <string name="notify_evening_text">Ketuk untuk menambahkan transaksi.</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">Ada tagihan yang jatuh tempo</string>
+    <string name="notify_locked_debt">Ada utang yang jatuh tempo</string>
+    <string name="notify_locked_added">Transaksi berulang telah ditambahkan</string>
+    <string name="notify_locked_text">Buka aplikasi untuk melihatnya.</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">Tidak dapat menambahkan: %1$s</string>
+    <string name="notify_add_failed_text">Buka aplikasi untuk melihat alasannya.</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">Jatuh tempo: %1$s</string>
+    <string name="notice_bills_title">Tagihan jatuh tempo: %1$d</string>
+    <string name="notice_bills_text">Yang terlama sejak %1$s</string>
+    <string name="notice_bill_action">Tambah atau lewati</string>
+    <string name="notice_bills_action">Lihat</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">Notifikasi</string>
+    <string name="privacy_reminders_text">Jika ponsel Anda mengizinkan, pengingat menampilkan nama dan jumlah tagihan serta utang dalam notifikasi. Saat kunci aplikasi aktif, pengingat hanya memberi tahu bahwa ada yang jatuh tempo. Pengingat dibuat di perangkat ini; tidak ada yang dikirim.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="other">%1$s transaksi berulang menunggu</item>
+    </plurals>
+    <string name="backlog_message">Aplikasi terakhir dipakai sekitar %1$s, dan di ponsel ini hari ini tanggal %2$s. Jika itu benar, tambahkan yang sudah jatuh tempo atau lewati. Jika tidak, perbaiki tanggal di ponsel, lalu tidak ada lagi yang perlu dilakukan di sini.</string>
+    <string name="backlog_add_all">Tambah semua</string>
+    <string name="backlog_skip_all">Lewati semua</string>
+    <string name="backlog_added">Yang sudah jatuh tempo telah ditambahkan.</string>
+    <string name="backlog_add_failed">Tidak semua dapat ditambahkan. Yang belum masih menunggu.</string>
+    <string name="backlog_skipped">Semua yang sudah jatuh tempo telah dilewati.</string>
+    <string name="bill_lacks_money">Isi target tabungan tidak cukup untuk ini.</string>
+    <string name="notice_backlog_title">Transaksi berulang menunggu</string>
+    <string name="notice_backlog_text">Aplikasi sudah lama tidak dipakai, atau tanggal di ponsel ini salah.</string>
+</resources>

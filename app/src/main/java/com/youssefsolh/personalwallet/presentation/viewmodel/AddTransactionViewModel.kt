@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,49 +8,79 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.canBeRepeated
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetEntryHabitsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
+import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.everyday
+import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.decimals
+import com.youssefsolh.personalwallet.presentation.entry.readAmount
+import com.youssefsolh.personalwallet.presentation.entry.readFee
+import com.youssefsolh.personalwallet.presentation.entry.readReceived
+import com.youssefsolh.personalwallet.presentation.entry.receivedByHand
+import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
+import com.youssefsolh.personalwallet.presentation.entry.isBetweenEverydayWallets
+import com.youssefsolh.personalwallet.presentation.entry.takesMoreThanSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
+import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 
 /**
- * Add or edit an income, expense or transfer.
+ * Adds an income, an expense or a transfer, also as a copy of an earlier one, or edits one.
  *
  * The form's contents live here, so they survive the screen being rebuilt. In edit
  * mode the stored row is the starting point and only the fields on the form are
  * replaced, so debt flags, links and currency data survive the edit. For a transfer
  * the source wallet is the row's own `fromWalletId`, whichever wallet the screen was
  * opened from.
+ *
+ * Suggestions fill in only what the user has not set by hand, see [ByHand].
  */
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
@@ -58,74 +89,120 @@ class AddTransactionViewModel @Inject constructor(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
     private val updateTransactionUseCase: UpdateTransactionUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val getCategoryByIdUseCase: GetCategoryByIdUseCase,
+    private val getEntryHabitsUseCase: GetEntryHabitsUseCase,
+    private val findDescriptionsUseCase: FindDescriptionsUseCase,
+    private val currencyRepository: CurrencyRepository,
+    private val savedEntries: SavedEntries,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AddTransactionUiState())
+    private val _uiState = MutableStateFlow(AddTransactionUiState(habits = null))
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
-    private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
-    private var started = false
-
-    /** The row being edited, exactly as it was loaded. */
-    private var stored: Transaction? = null
-
-    /** Starts loading for the wallet the screen was opened from. Safe to call again. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun start(openedFromWalletId: String, transactionId: String?) {
-        if (started) return
-        started = true
-        _uiState.update {
-            it.copy(
-                sourceWalletId = openedFromWalletId,
-                isEditMode = transactionId != null,
-                isLoading = transactionId != null
+    private val form = FormMemory(savedState, _uiState, notes = setOf(ID, BY_HAND)) { state ->
+        state.takeUnless { it.recordId.isEmpty() || it.isLoading || it.isSaved }?.let {
+            mapOf(
+                ID to it.recordId,
+                IS_NEW to (!it.isEditMode).toString(),
+                "type" to it.type.name,
+                "amount" to it.amount,
+                "description" to it.description,
+                "category" to it.categoryId,
+                "wallet" to it.sourceWalletId,
+                // The one that is shown, which is only the user's choice after they have chosen
+                "destination" to (it.destinationWalletId ?: it.destinationWallet?.id).takeIf { _ -> it.type == TransactionType.TRANSFER },
+                "received" to it.receivedByHand,
+                "fee" to it.fee,
+                "debt" to it.isDebt.toString(),
+                "timestamp" to it.timestamp.toString(),
+                "found_in" to it.foundInWalletId,
+                BY_HAND to it.byHand.toText(),
+                // Those of a new transaction go away with the form. The photos themselves are kept elsewhere
+                "photos" to (it.hasPhotos && !it.isEditMode).toString()
             )
         }
+    }
+    val hasChanges: Flow<Boolean> = form.hasChanges
+    val isUntouched: Flow<Boolean> = form.isUntouched
 
+    private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
+
+    /** What is being typed as the description. Empty again once an earlier one has been taken over. */
+    private val typedDescription = MutableStateFlow("")
+    private var started = false
+
+    /**
+     * Starts the form: empty, as a copy of [repeatId], or with [transactionId] to edit it. An
+     * empty one is for [type], and for [walletId] when it was opened from a wallet. With a
+     * [foundAmount] it is about something the bank has and the wallet has not. Safe to call again.
+     */
+    fun start(
+        walletId: String? = null,
+        type: TransactionType? = null,
+        repeatId: String? = null,
+        transactionId: String? = null,
+        foundAmount: String? = null
+    ) {
+        if (started) return
+        started = true
+        val last = form.last
+        // The edited transaction may have become a new one by "Repeat" before Android closed the app
+        val editedId = transactionId.takeUnless { last?.get(IS_NEW).toBoolean() }
+        // Then it comes back as a whole: the transaction it is a copy of may be gone by now
+        val isKeptCopy = last != null && editedId == null && (repeatId != null || transactionId != null)
+        val firstType = type ?: TransactionType.EXPENSE
+        val openedFrom = walletId.takeIf { repeatId == null && transactionId == null }
+        selectedType.value = firstType
+        form.filledIn {
+            _uiState.update {
+                it.copy(
+                    recordId = editedId ?: newId(),
+                    type = firstType,
+                    sourceWalletId = openedFrom,
+                    amount = foundAmount.orEmpty(),
+                    foundInWalletId = openedFrom.takeIf { foundAmount != null },
+                    byHand = ByHand(amount = foundAmount != null, wallet = openedFrom != null),
+                    isEditMode = editedId != null,
+                    isLoading = editedId != null || repeatId != null || isKeptCopy
+                )
+            }
+        }
+
+        watchCategories()
+        watchCurrencies()
+        watchWallets()
+        watchDescription()
+        when {
+            editedId != null -> load(editedId)
+            repeatId != null && !isKeptCopy -> load(repeatId, asCopy = true)
+            else -> putBack()
+        }
+    }
+
+    /** What was on the form when Android closed the app. */
+    private fun putBack() {
+        val kept = form.kept() ?: return
+        _uiState.update { it.restored(kept).withWallet() }
+        onShown()
+    }
+
+    /**
+     * The screen came to the front. A new transaction is about today, also when the form has been
+     * open since yesterday, unless the user has picked a day.
+     */
+    fun onShown() = form.filledIn {
+        _uiState.update { if (it.isEditMode || it.byHand.date) it else it.copy(timestamp = System.currentTimeMillis()) }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun watchCategories() {
         viewModelScope.launch {
             selectedType
                 .flatMapLatest { type -> categoriesFor(type) }
                 .collect { categories -> _uiState.update { it.copy(categories = categories) } }
         }
-        viewModelScope.launch {
-            flow { emitAll(getAllWalletsUseCase()) }
-                .catch { e -> _uiState.update { it.copy(loadError = e.toUiText(R.string.transaction_load_failed)) } }
-                .collect { wallets -> _uiState.update { it.copy(allWallets = wallets) } }
-        }
-        if (transactionId != null) loadTransaction(transactionId) else restoreForm()
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
-                mapOf(
-                    "type" to it.type.name,
-                    "amount" to it.amount,
-                    "description" to it.description,
-                    "category" to it.categoryId,
-                    "destination" to it.destinationWalletId,
-                    "timestamp" to it.timestamp.toString()
-                )
-            }
-        }
     }
-
-    private fun restoreForm() {
-        val form = savedState.keptForm() ?: return
-        val type = form["type"]?.let { TransactionType.valueOf(it) } ?: return
-        selectedType.value = type
-        _uiState.update {
-            it.copy(
-                type = type,
-                amount = form["amount"].orEmpty(),
-                description = form["description"].orEmpty(),
-                categoryId = form["category"],
-                destinationWalletId = form["destination"],
-                timestamp = form["timestamp"]?.toLongOrNull() ?: it.timestamp
-            )
-        }
-    }
-
-    /** A category made from this form, for the type it has. */
-    fun onCategoryCreated(categoryId: String) = _uiState.update { it.copy(categoryId = categoryId, categoryError = null) }
 
     /** The categories the user can pick for [type]. Transfers have none. */
     private fun categoriesFor(type: TransactionType): Flow<List<Category>> =
@@ -135,35 +212,84 @@ class AddTransactionViewModel @Inject constructor(
             flow { emitAll(getCategoriesUseCase(type)) }.catch { emit(emptyList()) }
         }
 
-    private fun loadTransaction(transactionId: String) {
+    /** For what arrives in a wallet with another currency. Without them the user has to say it. */
+    private fun watchCurrencies() {
+        viewModelScope.launch {
+            flow { emitAll(currencyRepository.getAllCurrencies()) }
+                .catch { Log.w(TAG, "Reading the exchange rates failed", it) }
+                .collect { currencies -> _uiState.update { it.copy(currencies = currencies) } }
+        }
+    }
+
+    private fun watchWallets() {
+        val readingHabits = viewModelScope.async {
+            resultOf { getEntryHabitsUseCase(System.currentTimeMillis()) }
+                .onFailure { Log.w(TAG, "Reading earlier entries failed", it) }
+                .getOrDefault(EntryHabits.NONE)
+        }
+        viewModelScope.launch {
+            flow { emitAll(getAllWalletsUseCase()) }
+                .catch { e -> _uiState.update { it.copy(loadError = e.toUiText(R.string.transaction_load_failed)) } }
+                .collect { wallets ->
+                    // Together, so that the form does not begin with one wallet and change to another
+                    val habits = readingHabits.await()
+                    form.filledIn {
+                        _uiState.update { it.copy(habits = habits, allWallets = wallets, areWalletsLoaded = true).withWallet() }
+                    }
+                }
+        }
+    }
+
+    /** Looks for earlier descriptions while one is being typed. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun watchDescription() {
+        viewModelScope.launch {
+            combine(typedDescription, selectedType) { typed, type -> typed to type }
+                .mapLatest { (typed, type) ->
+                    if (typed.isBlank()) {
+                        emptyList()
+                    } else {
+                        resultOf { findDescriptionsUseCase(type, typed, System.currentTimeMillis()) }
+                            .onFailure { Log.w(TAG, "Looking for earlier descriptions failed", it) }
+                            .getOrDefault(emptyList())
+                    }
+                }
+                .collect { found -> _uiState.update { it.copy(matches = found.mapNotNull(it::suggestionFrom)) } }
+        }
+    }
+
+    private fun load(transactionId: String, asCopy: Boolean = false) {
         viewModelScope.launch {
             try {
-                val transaction = getTransactionByIdUseCase(transactionId)
+                val wallets = getAllWalletsUseCase().first()
+                val transaction = getTransactionByIdUseCase(transactionId)?.orItsTransfer()
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 if (transaction.categoryId in SystemCategories.personDebtIds) {
                     throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT)
                 }
-                stored = transaction
-                val source = when (transaction.type) {
-                    TransactionType.INCOME -> transaction.toWalletId
-                    TransactionType.EXPENSE, TransactionType.TRANSFER -> transaction.fromWalletId
-                }
-                val isTransfer = transaction.type == TransactionType.TRANSFER
+                val category = getCategoryByIdUseCase.evenIfDeleted(transaction.categoryId)
+                val fee = findFeeOf(transaction)
                 selectedType.value = transaction.type
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        type = transaction.type,
-                        amount = transaction.amount.setScale(2, RoundingMode.HALF_UP).toPlainString(),
-                        description = transaction.userDescription,
-                        categoryId = if (isTransfer) null else transaction.categoryId,
-                        destinationWalletId = if (isTransfer) transaction.toWalletId else null,
-                        timestamp = transaction.timestamp,
-                        sourceWalletId = source ?: it.sourceWalletId,
-                        isDebt = transaction.isDebt
-                    )
+                form.filledIn {
+                    _uiState.update {
+                        val shown = it.copy(allWallets = wallets).showing(transaction, fee)
+                        if (asCopy) {
+                            // Filed anew, so under a category that can still be chosen
+                            shown.copy(categoryId = shown.categoryId.takeIf { category?.canBeChosen == true }).withWallet()
+                        } else {
+                            shown.copy(
+                                recordId = transaction.id,
+                                stored = transaction,
+                                storedFee = fee,
+                                timestamp = transaction.timestamp,
+                                isDebt = transaction.isDebt,
+                                canBeRepeated = transaction.canBeRepeated,
+                                storedCategory = category
+                            )
+                        }
+                    }
                 }
-                restoreForm()
+                putBack()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -172,37 +298,211 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
-    fun onTypeSelected(type: TransactionType) {
-        if (type == _uiState.value.type) return
-        selectedType.value = type
-        // Categories belong to a type, so the choice does not carry over
-        _uiState.update {
-            it.copy(type = type, categoryId = null, categoryError = null, destinationError = null)
-        }
-    }
+    /** The fee of a transfer is changed where it was entered, in the form of the transfer. */
+    private suspend fun Transaction.orItsTransfer(): Transaction =
+        relatedTransactionId?.takeIf { isTransferFee }?.let { getTransactionByIdUseCase(it) } ?: this
 
-    fun onAmountChanged(amount: String) =
-        _uiState.update { it.copy(amount = MoneyParser.shorten(amount), amountError = null) }
+    private suspend fun findFeeOf(transaction: Transaction): Transaction? =
+        if (transaction.type == TransactionType.TRANSFER) getTransactionByIdUseCase.feeOf(transaction.id) else null
 
-    fun onDescriptionChanged(description: String) = _uiState.update {
-        it.copy(
-            description = description.cutTo(Limits.DESCRIPTION_LENGTH),
-            descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+    private val Category.canBeChosen: Boolean get() = !isDeleted && id !in SystemCategories.ids
+
+    /** The form with the contents of [transaction]. All of it counts as set by hand: a suggestion must not change it. */
+    private fun AddTransactionUiState.showing(transaction: Transaction, fee: Transaction?): AddTransactionUiState {
+        val isTransfer = transaction.type == TransactionType.TRANSFER
+        val source = allWallets.find { it.id == transaction.sourceId }
+        return copy(
+            isLoading = false,
+            type = transaction.type,
+            amount = amountText(transaction.amount, source),
+            fee = fee?.let { amountText(it.amount, source) }.orEmpty(),
+            description = transaction.userDescription,
+            categoryId = transaction.categoryId.takeUnless { isTransfer },
+            sourceWalletId = transaction.sourceId,
+            destinationWalletId = transaction.toWalletId.takeIf { isTransfer },
+            byHand = ByHand(amount = true, description = true, category = true, wallet = true)
         )
     }
 
-    fun onCategorySelected(category: Category) =
-        _uiState.update { it.copy(categoryId = category.id, categoryError = null) }
+    /**
+     * A new transaction always has a wallet: the one it was opened from or that was chosen,
+     * otherwise the one used last. And it does not go to a wallet that is no longer offered: the
+     * transfer it is a copy of may have gone to one that was deleted since. An edited one keeps
+     * its own.
+     */
+    private fun AddTransactionUiState.withWallet(): AddTransactionUiState {
+        if (isEditMode || isLoading || !areWalletsLoaded) return this
+        val form = if (sourceWallet in sourceWallets) this else withLastWallet()
+        return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null, receivedInput = null)
+    }
 
-    fun onDestinationSelected(wallet: Wallet) =
-        _uiState.update { it.copy(destinationWalletId = wallet.id, destinationError = null) }
+    private fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
+        val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
+        return copy(sourceWalletId = wallet?.id, receivedInput = null, byHand = byHand.copy(wallet = false))
+    }
+
+    private fun AddTransactionUiState.restored(kept: Map<String, String?>): AddTransactionUiState {
+        val type = kept["type"]?.let { TransactionType.valueOf(it) } ?: return this
+        selectedType.value = type
+        return copy(
+            recordId = kept[ID] ?: recordId,
+            type = type,
+            amount = kept["amount"].orEmpty(),
+            description = kept["description"].orEmpty(),
+            categoryId = kept["category"],
+            sourceWalletId = kept["wallet"],
+            destinationWalletId = kept["destination"],
+            receivedInput = kept["received"],
+            fee = kept["fee"].orEmpty(),
+            isDebt = kept["debt"].toBoolean(),
+            timestamp = kept["timestamp"]?.toLongOrNull() ?: timestamp,
+            foundInWalletId = kept["found_in"],
+            byHand = ByHand.fromText(kept[BY_HAND].orEmpty()),
+            isLoading = false
+        )
+    }
+
+    fun onTypeSelected(type: TransactionType) {
+        if (type == _uiState.value.type) return
+        selectedType.value = type
+        _uiState.update {
+            // Categories belong to a type, so the choice does not carry over
+            val changed = it.copy(
+                type = type,
+                categoryId = null,
+                byHand = it.byHand.copy(category = false),
+                chosenSuggestion = null,
+                descriptionError = null,
+                destinationError = null,
+                receivedError = null,
+                feeError = null
+            )
+            // Nor does a savings wallet, which only a transfer can take from
+            if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
+        }
+    }
+
+    fun onAmountChanged(amount: String) = _uiState.update {
+        it.copy(
+            amount = MoneyParser.shorten(amount),
+            byHand = it.byHand.copy(amount = amount.isNotEmpty()),
+            amountError = null,
+            receivedError = null
+        )
+    }
+
+    /** What really arrived in another currency. From then on it no longer follows the rate. */
+    fun onReceivedChanged(text: String) =
+        _uiState.update { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
+
+    /** What a transfer cost. */
+    fun onFeeChanged(text: String) = _uiState.update { it.copy(fee = MoneyParser.shorten(text), feeError = null) }
+
+    fun onDebtToggled(isDebt: Boolean) = _uiState.update { it.copy(isDebt = isDebt, descriptionError = null) }
+
+    fun onDescriptionChanged(description: String) {
+        val kept = description.cutTo(Limits.DESCRIPTION_LENGTH)
+        _uiState.update {
+            it.copy(
+                description = kept,
+                byHand = it.byHand.copy(description = kept.isNotEmpty()),
+                descriptionError = lengthError(description, Limits.DESCRIPTION_LENGTH)
+            )
+        }
+        typedDescription.value = kept
+    }
+
+    fun onCategorySelected(category: Category) = chooseCategory(category.id)
+
+    /** A category made from this form, for the type it has. */
+    fun onCategoryCreated(categoryId: String) = chooseCategory(categoryId)
+
+    private fun chooseCategory(categoryId: String) = _uiState.update {
+        it.copy(categoryId = categoryId, byHand = it.byHand.copy(category = true))
+    }
+
+    /** Takes over an earlier entry as a whole. It is offered only while nothing has been typed. */
+    fun onSuggestionChosen(suggestion: EntrySuggestion) = _uiState.update {
+        it.copy(byHand = it.byHand.copy(category = false)).filledWith(suggestion).copy(chosenSuggestion = suggestion.entry)
+    }
+
+    /** Completes the description that is being typed, and fills in what is still open. */
+    fun onMatchChosen(match: EntrySuggestion) {
+        _uiState.update { it.filledWith(match) }
+        typedDescription.value = ""
+    }
+
+    private fun AddTransactionUiState.filledWith(suggestion: EntrySuggestion): AddTransactionUiState = copy(
+        description = suggestion.entry.description,
+        categoryId = if (byHand.category) categoryId else suggestion.category?.id,
+        sourceWalletId = suggestion.wallet?.id?.takeUnless { byHand.wallet } ?: sourceWalletId,
+        amount = when {
+            byHand.amount -> amount
+            takesAmountOf(suggestion) -> amountText(suggestion.entry.amount, suggestion.wallet)
+            else -> ""
+        },
+        amountError = null,
+        descriptionError = null
+    )
+
+    fun onWalletSelected(wallet: Wallet) = _uiState.update {
+        it.copy(
+            sourceWalletId = wallet.id,
+            // Choosing the destination as the source swaps the two
+            destinationWalletId = if (wallet.id == it.destinationWallet?.id) it.sourceWalletId else it.destinationWalletId,
+            byHand = it.byHand.copy(wallet = true),
+            destinationError = null,
+            // It was an amount in another currency, or for another one
+            receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.sourceWalletId },
+            receivedError = null
+        )
+    }
+
+    fun onDestinationSelected(wallet: Wallet) = _uiState.update {
+        it.copy(
+            destinationWalletId = wallet.id,
+            destinationError = null,
+            receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.destinationWallet?.id },
+            receivedError = null
+        )
+    }
 
     /** [pickerMillis] is the value from a date picker: midnight UTC of the chosen day. */
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
-        it.copy(timestamp = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.timestamp))
+        it.copy(
+            timestamp = PickerDates.fromPickerMillis(pickerMillis, timeOfDayFrom = it.timestamp),
+            byHand = it.byHand.copy(date = true)
+        )
     }
 
+    /** The photos are kept elsewhere, under the id of the transaction. */
+    fun onHasPhotosChanged(hasPhotos: Boolean) = _uiState.update { it.copy(hasPhotos = hasPhotos) }
+
     fun clearMessage() = _uiState.update { it.copy(message = null) }
+
+    /**
+     * Turns the edited transaction into a new one, dated today, with everything that is on the
+     * form. What is stored stays as it is.
+     */
+    fun repeat() {
+        // A new transaction is filed under a category that can still be chosen
+        val lostCategoryId = _uiState.value.storedCategory?.takeUnless { it.canBeChosen }?.id
+        _uiState.update {
+            it.copy(
+                recordId = newId(),
+                stored = null,
+                storedFee = null,
+                isEditMode = false,
+                isDebt = false,
+                storedCategory = null,
+                categoryId = it.categoryId.takeUnless { id -> id == lostCategoryId },
+                timestamp = System.currentTimeMillis(),
+                foundInWalletId = null,
+                byHand = it.byHand.copy(date = false),
+                message = uiText(R.string.entry_repeated)
+            ).withWallet()
+        }
+    }
 
     /** Checks the form and saves it. Problems are reported next to the field they belong to. */
     fun save() {
@@ -210,116 +510,205 @@ class AddTransactionViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isSaving || state.isSaved || state.isLoading) return
 
-        val type = state.type
-        val isTransfer = type == TransactionType.TRANSFER
-        val parsedAmount = MoneyParser.parse(state.amount)
-        val amountError = (parsedAmount as? MoneyParser.Result.Error)?.toUiText()
+        val existing = state.stored
+        val isTransfer = state.type == TransactionType.TRANSFER
+        val decimals = state.sourceWallet.decimals
+        val amount = state.readAmount()
+        val received = state.readReceived()
+        val fee = state.readFee()
         val description = state.description.trim().cutTo(Limits.DESCRIPTION_LENGTH)
-        // A debt is found again by its description, so it needs one
-        val keepsDebt = state.isDebt && isTransfer
-        val descriptionError = if (keepsDebt && description.isEmpty()) uiText(R.string.error_description_required) else null
-        val chosenCategoryId = state.categoryId
-        val categoryError = if (!isTransfer && chosenCategoryId == null) uiText(R.string.error_category_required) else null
-        val sourceWalletId = state.sourceWalletId
-        val destinationWalletId = state.destinationWalletId
-        val destinationError = when {
-            !isTransfer -> null
-            destinationWalletId == null -> uiText(R.string.error_destination_required)
-            destinationWalletId == sourceWalletId -> uiText(R.string.error_destination_same)
-            else -> null
-        }
-
-        val hasError = amountError != null || descriptionError != null || categoryError != null || destinationError != null
-        if (hasError || parsedAmount !is MoneyParser.Result.Ok || sourceWalletId == null) {
-            _uiState.update {
-                it.copy(
-                    amountError = amountError,
-                    descriptionError = descriptionError,
-                    categoryError = categoryError,
-                    destinationError = destinationError
-                )
-            }
+        val destinationId = state.destinationWalletId ?: state.destinationWallet?.id
+        val checked = state.copy(
+            amountError = when {
+                amount is MoneyParser.Result.Error -> amount.toUiText(decimals)
+                state.takesMoreThanSaved -> uiText(R.string.error_goal_more_than_in_it)
+                else -> null
+            },
+            // A debt is found again by its description, so it needs one
+            descriptionError = if (state.descriptionRequired && description.isEmpty()) uiText(R.string.error_description_required) else null,
+            destinationError = when {
+                !isTransfer -> null
+                destinationId == null -> uiText(R.string.error_destination_required)
+                destinationId == state.sourceWalletId -> uiText(R.string.error_destination_same)
+                else -> null
+            },
+            // Nothing to convert yet: the amount's own error says what is missing
+            receivedError = (received as? MoneyParser.Result.Error)
+                ?.takeUnless { state.receivedInput == null && amount is MoneyParser.Result.Error }
+                ?.toUiText(state.destinationWallet.decimals),
+            feeError = (fee as? MoneyParser.Result.Error)?.toUiText(decimals)
+        )
+        if (checked.hasErrors || amount !is MoneyParser.Result.Ok || fee !is MoneyParser.Result.Ok || state.sourceWalletId == null) {
+            _uiState.value = checked
             return
         }
 
-        val existing = stored
         val categoryId = if (isTransfer) {
             // A settlement stays a settlement
             existing?.categoryId?.takeIf { it == SystemCategories.SETTLEMENT } ?: SystemCategories.TRANSFER
         } else {
-            chosenCategoryId ?: return
+            state.categoryId ?: DefaultCategories.otherFor(state.type)
         }
-        val fromWalletId = if (type == TransactionType.INCOME) null else sourceWalletId
-        val toWalletId = when (type) {
-            TransactionType.INCOME -> sourceWalletId
-            TransactionType.TRANSFER -> destinationWalletId
-            TransactionType.EXPENSE -> null
-        }
+        // A form that has been open for a while is still about today
+        val timestamp = if (existing == null && !state.byHand.date) System.currentTimeMillis() else state.timestamp
+        val arrived = (received as? MoneyParser.Result.Ok)?.value
+        val isFound = state.foundInWalletId != null && state.foundInWalletId == state.sourceWalletId
+        val entered = (existing ?: emptyTransaction(state.recordId).copy(isChecked = isFound)).copy(
+            amount = amount.value,
+            type = state.type,
+            description = description,
+            categoryId = categoryId,
+            fromWalletId = state.sourceWalletId.takeIf { state.type != TransactionType.INCOME },
+            toWalletId = when (state.type) {
+                TransactionType.INCOME -> state.sourceWalletId
+                TransactionType.TRANSFER -> destinationId
+                TransactionType.EXPENSE -> null
+            },
+            timestamp = timestamp,
+            // A debt is a transfer; it stops being one if the type changes
+            isDebt = state.isDebt && isTransfer && state.isBetweenEverydayWallets,
+            destinationAmount = arrived
+        )
 
-        _uiState.update {
-            it.copy(isSaving = true, amountError = null, descriptionError = null, categoryError = null, destinationError = null)
-        }
+        _uiState.value = checked.copy(isSaving = true, timestamp = timestamp)
         viewModelScope.launch {
+            // For undoing it: what is stored now, not what was there when the form was opened
+            val previous = existing?.let { storedNow(it) }
+            val previousFee = previous?.let { resultOf { findFeeOf(it) }.getOrNull() }
+            // Zero takes one away, and is only said about a transfer that has one
+            val cost = fee.value.takeIf { it.signum() > 0 || previousFee != null }
             val result = if (existing == null) {
-                addTransactionUseCase(
-                    Transaction(
-                        id = UUID.randomUUID().toString(),
-                        amount = parsedAmount.value,
-                        type = type,
-                        description = description,
-                        categoryId = categoryId,
-                        fromWalletId = fromWalletId,
-                        toWalletId = toWalletId,
-                        timestamp = state.timestamp
-                    )
-                )
+                addTransactionUseCase(entered, cost)
             } else {
-                val edited = existing.copy(
-                    amount = parsedAmount.value,
-                    type = type,
-                    description = description,
-                    categoryId = categoryId,
-                    fromWalletId = fromWalletId,
-                    toWalletId = toWalletId,
-                    timestamp = state.timestamp,
-                    // A debt is a transfer; it stops being one if the type changes
-                    isDebt = existing.isDebt && isTransfer,
-                    destinationAmount = if (isTransfer) existing.destinationAmount else null
-                )
-                updateTransactionUseCase(existing, edited)
+                updateTransactionUseCase(existing, entered, cost, arrived)
             }
             result.fold(
-                onSuccess = { _uiState.update { it.copy(isSaving = false, isSaved = true) } },
+                onSuccess = {
+                    savedEntries.announce(
+                        text = savedEntryText(entered, state.selectedCategory, state.sourceWallet, state.allWallets.find { it.id == destinationId }),
+                        entry = SavedEntry(storedNow(entered), previous, previousFee)
+                    )
+                    _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                },
                 onFailure = { e ->
                     _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.transaction_save_failed)) }
                 }
             )
         }
     }
+
+    /** The wallet whose currency the amount is in. */
+    private val Transaction.sourceId: String? get() = if (type == TransactionType.INCOME) toWalletId else fromWalletId
+
+    /** A stored amount the way it stands in the field. */
+    private fun amountText(amount: BigDecimal, wallet: Wallet?): String = MoneyFormatter.plain(amount, wallet.decimals)
+
+    private suspend fun storedNow(transaction: Transaction): Transaction =
+        resultOf { getTransactionByIdUseCase(transaction.id) }.getOrNull() ?: transaction
+
+    private fun emptyTransaction(id: String) = Transaction(
+        id = id,
+        amount = BigDecimal.ZERO,
+        type = TransactionType.EXPENSE,
+        description = "",
+        categoryId = "",
+        fromWalletId = null,
+        toWalletId = null
+    )
+
+    private fun newId() = UUID.randomUUID().toString()
+
+    private companion object {
+        const val TAG = "AddTransactionViewModel"
+
+        // Names of what is kept while the app is closed. The first one is also known to the photos
+        const val ID = "id"
+        const val IS_NEW = "new"
+        const val BY_HAND = "by_hand"
+    }
 }
 
+/**
+ * What the user has set on the form themselves. A suggestion leaves it alone, and may replace
+ * what an earlier suggestion has filled in.
+ */
+data class ByHand(
+    val amount: Boolean = false,
+    val description: Boolean = false,
+    val category: Boolean = false,
+    /** Chosen, or the wallet the form was opened from. */
+    val wallet: Boolean = false,
+    val date: Boolean = false
+) {
+    fun toText(): String = listOf(amount, description, category, wallet, date).joinToString("") { if (it) "1" else "0" }
+
+    companion object {
+        fun fromText(text: String): ByHand {
+            fun at(place: Int) = text.getOrNull(place) == '1'
+            return ByHand(amount = at(0), description = at(1), category = at(2), wallet = at(3), date = at(4))
+        }
+    }
+}
+
+/** An earlier entry the form offers to take over. */
+data class EntrySuggestion(
+    val entry: PastEntry,
+    /** Null when it can no longer be chosen. */
+    val category: Category?,
+    /** Null when it can no longer be used. */
+    val wallet: Wallet?
+)
+
 data class AddTransactionUiState(
+    /** The id of the edited transaction, or the one that the new transaction gets. */
+    val recordId: String = "",
     val isEditMode: Boolean = false,
+    /** The row being edited, exactly as it was loaded. */
+    val stored: Transaction? = null,
+    /** What it cost, if it is a transfer. */
+    val storedFee: Transaction? = null,
     val type: TransactionType = TransactionType.EXPENSE,
-    /** The amount as typed. */
+    /** The amount as plain text, see [MoneyParser.parsePlain]. */
     val amount: String = "",
     val description: String = "",
     val categoryId: String? = null,
     /** Where a transfer goes. */
     val destinationWalletId: String? = null,
+    /** What the user says has arrived in another currency, as plain text. Null while it follows the rate. */
+    val receivedInput: String? = null,
+    /** What it cost, as plain text. Mostly empty. */
+    val fee: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),
     val allWallets: List<Wallet> = emptyList(),
+    /** For the rate between two wallets. */
+    val currencies: List<Currency> = emptyList(),
+    val areWalletsLoaded: Boolean = false,
     /** The wallet money comes from (or goes into, for income). */
     val sourceWalletId: String? = null,
-    /** The transaction being edited is a debt. */
+    /** The wallet at whose bank a new transaction was found: there it is ticked from the start. */
+    val foundInWalletId: String? = null,
+    val byHand: ByHand = ByHand(),
+    /** What the user usually writes down; null until it has been worked out. */
+    val habits: EntryHabits? = EntryHabits.NONE,
+    /** The suggestion that was taken over last. */
+    val chosenSuggestion: PastEntry? = null,
+    /** Earlier descriptions that go with the one being typed. */
+    val matches: List<EntrySuggestion> = emptyList(),
+    /** The category of the edited transaction, which may be one that can't be chosen: deleted, or the app's own. */
+    val storedCategory: Category? = null,
+    /** The transfer is a debt, to be settled later. */
     val isDebt: Boolean = false,
+    /** The transaction being edited can be the start of a new one. */
+    val canBeRepeated: Boolean = false,
+    val hasPhotos: Boolean = false,
     val amountError: UiText? = null,
     val descriptionError: UiText? = null,
-    val categoryError: UiText? = null,
     val destinationError: UiText? = null,
-    /** Loading the transaction to edit. */
+    val receivedError: UiText? = null,
+    val feeError: UiText? = null,
+    /** Loading the transaction to edit or to repeat. */
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
@@ -328,13 +717,68 @@ data class AddTransactionUiState(
     /** One-off message for a snackbar, e.g. a refused save. */
     val message: UiText? = null
 ) {
+    /** Looked up among all wallets: an earlier transaction may have one that is no longer offered. */
     val sourceWallet: Wallet? get() = allWallets.find { it.id == sourceWalletId }
-    val otherWallets: List<Wallet> get() = allWallets.filter { it.id != sourceWalletId }
-    val destinationWallet: Wallet? get() = otherWallets.find { it.id == destinationWalletId }
 
-    /** Null when nothing is chosen, or when the stored category is not one the user can pick. */
-    val selectedCategory: Category? get() = categories.find { it.id == categoryId }
+    /** The wallets to choose from. Money only gets into savings, and out again, by a transfer. */
+    val sourceWallets: List<Wallet>
+        get() = if (type == TransactionType.TRANSFER) allWallets.forTransfers() else allWallets.everyday()
+
+    /** The wallets a transfer can go to. */
+    val otherWallets: List<Wallet> get() = allWallets.forTransfers().filter { it.id != sourceWalletId }
+
+    /** With two wallets there is nothing to choose. */
+    val destinationWallet: Wallet?
+        get() = if (destinationWalletId == null) {
+            otherWallets.singleOrNull()
+        } else {
+            allWallets.find { it.id == destinationWalletId && it.id != sourceWalletId }
+        }
+
+    /** There is nowhere to put a transaction yet. */
+    val needsWallet: Boolean get() = !isEditMode && areWalletsLoaded && sourceWallets.isEmpty()
+
+    /** Null when nothing is chosen. */
+    val selectedCategory: Category?
+        get() = categories.find { it.id == categoryId } ?: storedCategory?.takeIf { it.id == categoryId }
+
+    /** The categories to have as buttons: those that are used most, and always the chosen one. */
+    val quickCategories: List<Category>
+        get() {
+            val favourites = habits?.favourites(categories).orEmpty()
+            val chosen = selectedCategory?.takeIf { it !in favourites } ?: return favourites
+            return favourites.take(EntryHabits.FAVOURITES - 1) + chosen
+        }
+
+    /** What to offer as long as nothing has been typed. */
+    val suggestions: List<EntrySuggestion>
+        get() = if (isEditMode || type == TransactionType.TRANSFER || byHand.amount || byHand.description) {
+            emptyList()
+        } else {
+            habits?.suggestions(type, walletId = sourceWalletId.takeIf { byHand.wallet }).orEmpty()
+                .mapNotNull(::suggestionFrom)
+                .filter { it.wallet != null }
+        }
+
+    /** [entry] with what the form knows about it. Null when there would be nothing to call it by. */
+    fun suggestionFrom(entry: PastEntry): EntrySuggestion? {
+        val category = categories.find { it.id == entry.categoryId }
+        if (entry.description.isBlank() && category == null) return null
+        return EntrySuggestion(entry, category, sourceWallets.find { it.id == entry.walletId })
+    }
+
+    /**
+     * Whether choosing [suggestion] fills in its amount: not over one that was typed, and not in
+     * another currency, where the same number is another amount.
+     */
+    fun takesAmountOf(suggestion: EntrySuggestion): Boolean {
+        val wallet = if (byHand.wallet) sourceWallet else suggestion.wallet
+        return !byHand.amount && wallet != null && wallet.currency == suggestion.wallet?.currency
+    }
 
     /** A debt needs a description; anything else can do without. */
-    val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER
+    val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER && isBetweenEverydayWallets
+
+    val hasErrors: Boolean
+        get() = listOfNotNull(amountError, descriptionError, destinationError, receivedError, feeError).isNotEmpty()
 }

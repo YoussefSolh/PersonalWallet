@@ -2,22 +2,32 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.domain.repository.PeriodSettings
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -25,6 +35,8 @@ import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.Executors
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReportsViewModelTest {
@@ -37,7 +49,7 @@ class ReportsViewModelTest {
     private val previousTimeZone = TimeZone.getDefault()
     private val previousLocale = Locale.getDefault()
 
-    /** Sunday 15 March 2026, 10:30 UTC. In the US the week starts on Sunday. */
+    /** Sunday 15 March 2026, 10:30 UTC. The week starts on Sunday, as in the US. */
     private val now = at(2026, Calendar.MARCH, 15, 10, 30)
 
     @Before
@@ -50,9 +62,12 @@ class ReportsViewModelTest {
         coEvery { getReport(any(), any(), any(), any()) } answers {
             Result.success(report(start = firstArg(), end = secondArg()))
         }
-        viewModel = ReportsViewModel(getReport, getComparison, ChoreSignal())
-        viewModel.now = { now }
+        viewModel = reports()
     }
+
+    private fun reports(settings: PeriodSettings = FakePeriodSettings(firstDay = Calendar.SUNDAY)) =
+        ReportsViewModel(getReport, getComparison, GetPeriodsUseCase(settings), ChoreSignal(), testDispatcher)
+            .apply { now = { this@ReportsViewModelTest.now } }
 
     @After
     fun tearDown() {
@@ -73,7 +88,7 @@ class ReportsViewModelTest {
         startDate = start,
         endDate = end,
         currencyCode = "USD",
-        currencySymbol = "$",
+        unit = MoneyUnit("$"),
         totalIncome = BigDecimal(income),
         totalExpense = BigDecimal.ZERO,
         categories = emptyList(),
@@ -274,6 +289,59 @@ class ReportsViewModelTest {
 
         assertThat(state.canGoForward).isTrue()
         assertThat(state.startDate).isEqualTo(at(2026, Calendar.MARCH, 1))
+    }
+
+    @Test
+    fun `a month runs from the day the user has set, also after stepping`() = runTest(testDispatcher) {
+        val settings = FakePeriodSettings(startDay = 25)
+        viewModel = reports(settings)
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(state.startDate).isEqualTo(at(2026, Calendar.FEBRUARY, 25))
+        assertThat(state.endDate).isEqualTo(endOfDay(2026, Calendar.MARCH, 24))
+
+        viewModel.onPreviousPeriod()
+        advanceUntilIdle()
+        assertThat(state.startDate).isEqualTo(at(2026, Calendar.JANUARY, 25))
+        assertThat(state.endDate).isEqualTo(endOfDay(2026, Calendar.FEBRUARY, 24))
+
+        // Another day was chosen in Settings meanwhile
+        settings.setMonthStartDay(1)
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(state.startDate).isEqualTo(at(2026, Calendar.FEBRUARY, 1))
+    }
+
+    @Test
+    fun `a category that was opened up stays open in the next period`() = runTest(testDispatcher) {
+        viewModel.refresh()
+        viewModel.onCategoryToggled("food")
+        viewModel.onCategoryToggled("home")
+        viewModel.onPreviousPeriod()
+        advanceUntilIdle()
+        assertThat(state.openCategories).containsExactly("food", "home")
+
+        viewModel.onCategoryToggled("home")
+        assertThat(state.openCategories).containsExactly("food")
+    }
+
+    @Test
+    fun `everything is added up away from the main thread`() {
+        // Whatever runs on the main dispatcher stays on the thread of the test
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val threads = CopyOnWriteArraySet<String>()
+        // With coroutine debugging on, the name of the coroutine is added to that of the thread
+        fun note() = threads.add(Thread.currentThread().name.substringBefore(" @"))
+        coEvery { getReport(any(), any(), any(), any()) } answers { note(); Result.success(report(firstArg(), secondArg())) }
+        coEvery { getComparison(any(), any(), any(), any()) } answers { note(); Result.success(null) }
+
+        Executors.newSingleThreadExecutor { Thread(it, "calculator") }.asCoroutineDispatcher().use { calculator ->
+            viewModel = ReportsViewModel(getReport, getComparison, GetPeriodsUseCase(FakePeriodSettings()), ChoreSignal(), calculator)
+            viewModel.refresh()
+            runBlocking { withTimeout(5_000) { viewModel.uiState.first { it.report != null } } }
+            viewModel.finish()
+        }
+        assertThat(threads).containsExactly("calculator")
     }
 
     @Test

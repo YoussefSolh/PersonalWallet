@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of savings goals -->
+    <string name="goals_title">Target tabungan</string>
+    <string name="goals_put_aside">Disisihkan</string>
+    <string name="goals_empty_title">Belum ada target tabungan</string>
+    <string name="goals_empty_message">Sisihkan uang untuk liburan, ponsel baru, atau keperluan mendadak. Uangnya tetap dihitung dalam total saldo, tetapi terpisah dari dompet sehari-hari.</string>
+    <string name="goals_load_failed">Tidak dapat memuat target tabungan Anda.</string>
+    <plurals name="goals_show_finished">
+        <item quantity="other">Tampilkan %1$d target selesai</item>
+    </plurals>
+    <string name="goals_hide_finished">Sembunyikan target selesai</string>
+
+    <!-- For a goal among wallets: that it is one, and what is in it -->
+    <string name="goal_wallet_line">Target tabungan · %1$s</string>
+
+    <!-- How far a goal is. The amounts are written out, such as $340.00 of $1,200.00 -->
+    <string name="goal_saved_of">%1$s dari %2$s</string>
+    <string name="goal_to_go">Kurang %1$s</string>
+
+    <!-- What gets one there in time: an amount and a date -->
+    <string name="goal_month_until">%1$s per bulan sampai %2$s</string>
+    <string name="goal_week_until">%1$s per minggu sampai %2$s</string>
+    <string name="goal_rest_by">%1$s lagi sampai %2$s</string>
+    <string name="goal_on_track">Sesuai rencana</string>
+    <string name="goal_behind">%1$s di bawah rencana</string>
+    <string name="goal_overdue">Tanggalnya sudah lewat: %1$s</string>
+    <string name="goal_reached">Target tercapai</string>
+    <string name="goal_finished">Selesai</string>
+    <string name="goal_month_left">Sisa rencana bulan ini: %1$s</string>
+    <string name="goal_month_done">Bagian bulan ini sudah terpenuhi.</string>
+    <string name="goal_week_left">Sisa rencana minggu ini: %1$s</string>
+    <string name="goal_week_done">Bagian minggu ini sudah terpenuhi.</string>
+
+    <!-- One goal -->
+    <string name="goal_put_aside">Sisihkan uang</string>
+    <string name="goal_take_out">Ambil uang</string>
+    <string name="goal_reached_title">Uangnya sudah terkumpul</string>
+    <string name="goal_reached_message">Simpan uangnya di sini selama yang Anda mau. Saat dibutuhkan, selesaikan target ini dan pindahkan uangnya ke dompet.</string>
+    <string name="goal_regular_goes_on">Transfer berulang terus berjalan sampai Anda menjedanya.</string>
+    <string name="goal_finished_message">Target ini sudah selesai. Riwayatnya tetap bisa dilihat di sini.</string>
+    <string name="goal_history">Riwayat</string>
+    <string name="goal_history_empty">Belum ada yang disisihkan.</string>
+    <string name="goal_start_amount">Sudah ada sejak awal</string>
+    <string name="goal_load_failed">Tidak dapat memuat target ini.</string>
+
+    <!-- A notice on Home, with the name of the goal -->
+    <string name="goal_notice_text">Jumlah untuk “%1$s” sudah terkumpul.</string>
+    <string name="goal_notice_action">Lihat target</string>
+
+    <!-- Moving money into a goal and out of it, once or regularly -->
+    <string name="goal_need_wallet_title">Tambahkan dompet dulu</string>
+    <string name="goal_need_wallet_message">Uang untuk target berasal dari salah satu dompet Anda dan kembali ke salah satunya.</string>
+    <string name="goal_money_failed">Tidak dapat memindahkan uang.</string>
+    <string name="goal_regular_title">Transfer berulang</string>
+    <string name="goal_regular_add">Atur transfer berulang</string>
+    <string name="goal_regular_note">Uangnya otomatis dipindahkan pada setiap tanggal tersebut.</string>
+
+    <!-- How much has to be moved each time for the goal to be reached on its date -->
+    <string name="goal_regular_needed">Dengan %1$s setiap kali, target tercapai paling lambat %2$s.</string>
+    <string name="goal_regular_no_rate">Tidak ada kurs antara kedua mata uang ini. Atur dulu kursnya di Pengaturan, pada “Mata uang”.</string>
+
+    <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
+    <string name="goal_finish">Selesaikan target</string>
+    <string name="goal_finish_title">Selesaikan target ini?</string>
+    <string name="goal_finish_message">Target ditutup, dan riwayatnya tetap tersimpan.</string>
+    <string name="goal_finish_confirm">Selesaikan</string>
+    <string name="goal_finish_failed">Tidak dapat menyelesaikan target.</string>
+    <string name="goal_reopen">Buka lagi</string>
+    <string name="goal_reopen_failed">Tidak dapat membuka target lagi.</string>
+    <string name="goal_delete">Hapus target</string>
+    <string name="goal_delete_title">Hapus target ini?</string>
+    <string name="goal_delete_message">Target ini dihapus. Transfernya tetap ada di riwayat dompet Anda.</string>
+    <string name="goal_delete_failed">Tidak dapat menghapus target.</string>
+    <string name="goal_close_money">Di dalamnya ada %1$s. Pilih ke mana uangnya dipindahkan.</string>
+    <string name="goal_close_lacking">Uang yang diambil %1$s lebih banyak daripada yang disisihkan. Pilih dompet untuk menutup selisihnya.</string>
+    <string name="goal_close_pauses">Transfer berulang dijeda.</string>
+
+    <!-- The form of a goal -->
+    <string name="goal_add">Tambah target</string>
+    <string name="goal_edit">Edit target</string>
+    <string name="goal_submit">Tambah target</string>
+    <string name="goal_name_label">Nama</string>
+    <string name="goal_name_hint">Contoh: Liburan</string>
+    <string name="goal_symbol_choose">Pilih ikon</string>
+    <string name="goal_symbol_own">Atau ketik emoji</string>
+    <string name="goal_target_label">Jumlah yang ingin dicapai</string>
+    <string name="goal_currency_locked">Tidak dapat diubah karena target ini memiliki transfer.</string>
+    <string name="goal_currency_no_rate">Mata uang ini belum memiliki kurs, jadi target ini tidak dihitung dalam total. Anda dapat mengatur kursnya di Pengaturan, pada “Mata uang”.</string>
+    <string name="goal_date_label">Sampai kapan (opsional)</string>
+    <string name="goal_date_none">Tanpa tanggal</string>
+    <string name="goal_date_remove">Hapus tanggal</string>
+    <string name="goal_start_label">Sudah ditabung (opsional)</string>
+    <string name="goal_start_hint">Hanya uang yang belum ada di dompet mana pun. Uang dari dompet bisa Anda pindahkan setelahnya.</string>
+    <string name="goal_save_failed">Tidak dapat menyimpan target.</string>
+
+    <!-- Messages when something can't be done -->
+    <string name="error_goal_name">Masukkan nama.</string>
+    <string name="error_goal_date">Pilih hari setelah hari ini.</string>
+    <string name="error_goal_first_date">Pilih hari ini atau hari setelahnya.</string>
+    <string name="error_goal_not_found">Target ini sudah tidak ada.</string>
+    <string name="error_goal_holds_money">Masih ada uang di target ini. Pilih dulu dompet untuk uangnya.</string>
+    <string name="error_goal_only_transfers">Uang masuk dan keluar dari target tabungan hanya melalui transfer.</string>
+    <string name="error_goal_more_than_in_it">Jumlah ini melebihi isi target.</string>
+</resources>

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The title stands at the bottom of its part of the height and the amount at the top of the rest,
+     so they stay together however large the widget is made. An amount that is too long for the
+     smallest text ends in "…": without it, the digits that fit would look like a smaller amount -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -6,38 +9,66 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:gravity="center_vertical"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="8dp">
+    android:paddingEnd="8dp"
+    tools:targetApi="o">
 
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/dashboard_total_balance"
-        android:textAlignment="viewStart"
-        android:textColor="@color/widget_text"
-        android:textSize="12sp" />
-
-    <TextView
-        android:id="@+id/widget_text"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
         android:layout_weight="1"
-        android:autoSizeMaxTextSize="28sp"
-        android:autoSizeMinTextSize="12sp"
-        android:autoSizeTextType="uniform"
-        android:gravity="start|center_vertical"
-        android:maxLines="1"
-        android:text="@string/widget_sample"
-        android:textSize="20sp"
-        tools:targetApi="o"
-        android:textAlignment="viewStart"
-        android:textColor="@color/widget_text"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp"
+        tools:ignore="RtlSymmetry">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeMinTextSize="9dp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="start|bottom"
+            android:maxLines="1"
+            android:text="@string/dashboard_total_balance"
+            android:textAlignment="viewStart"
+            android:textColor="@color/on_brand_soft"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3"
+            android:autoSizeMaxTextSize="44sp"
+            android:autoSizeMinTextSize="9dp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:gravity="start|top"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_sample"
+            android:textAlignment="viewStart"
+            android:textColor="@color/on_brand"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Whoever fills in the widget shows it when there is room, and gives it a name and something to do -->
+    <ImageView
+        android:id="@+id/widget_add"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/widget_add_background"
+        android:scaleType="center"
+        android:src="@drawable/widget_add"
+        android:visibility="gone"
+        tools:ignore="ContentDescription" />
 
 </LinearLayout>

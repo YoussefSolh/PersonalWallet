@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface WalletDao {
     @Query("""
-        SELECT w.*, c.symbol as currencySymbol
+        SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
         WHERE w.userId = :userId AND w.isDeleted = 0
@@ -17,7 +17,7 @@ interface WalletDao {
     fun getAllWallets(userId: String): Flow<List<WalletWithCurrencySymbol>>
 
     @Query("""
-        SELECT w.*, c.symbol as currencySymbol
+        SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
         WHERE w.userId = :userId AND w.isDeleted = 0
@@ -26,7 +26,7 @@ interface WalletDao {
     suspend fun getAllWalletsSync(userId: String): List<WalletWithCurrencySymbol>
 
     @Query("""
-        SELECT w.*, c.symbol as currencySymbol
+        SELECT w.*, c.symbol as currencySymbol, c.decimals as currencyDecimals
         FROM wallets w
         LEFT JOIN currencies c ON w.currency = c.code
         WHERE w.id = :id AND w.userId = :userId AND w.isDeleted = 0
@@ -42,8 +42,18 @@ interface WalletDao {
     @Query("UPDATE wallets SET isDeleted = 1, updatedAt = :timestamp WHERE id = :id AND userId = :userId")
     suspend fun deleteWallet(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("SELECT COUNT(*) FROM wallets WHERE userId IN (:userIds) AND isDeleted = 0")
-    suspend fun countWalletsForUsers(userIds: List<String>): Int
+    /**
+     * Of every owner: empties what is left of wallets that were deleted before [deletedBefore]. Only
+     * their ids stay, because an import can be undone as long as the wallets it brought are known.
+     */
+    @Query("""
+        UPDATE wallets SET name = '', balance = '0', openingBalance = '0', goalAmount = NULL, goalDate = NULL
+        WHERE isDeleted = 1 AND updatedAt < :deletedBefore AND name <> ''
+    """)
+    suspend fun emptyDeleted(deletedBefore: Long)
+
+    @Query("SELECT COUNT(*) FROM wallets WHERE userId = :userId AND isDeleted = 0")
+    suspend fun countWallets(userId: String): Int
 
     @Query("UPDATE wallets SET userId = :toUserId WHERE userId IN (:fromUserIds)")
     suspend fun reassignUser(fromUserIds: List<String>, toUserId: String): Int

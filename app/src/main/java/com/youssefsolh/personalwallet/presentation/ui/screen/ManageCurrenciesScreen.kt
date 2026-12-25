@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -19,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -35,16 +32,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
@@ -52,17 +47,22 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
+import com.youssefsolh.personalwallet.presentation.ui.common.RatesCredit
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
+import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.formatRate
-import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.CurrencyViewModel
-import java.math.BigDecimal
 
 @Composable
 fun ManageCurrenciesScreen(
@@ -106,7 +106,7 @@ fun ManageCurrenciesContent(
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
     var newDefaultCode by rememberSaveable { mutableStateOf<String?>(null) }
-    var deletingCode by rememberSaveable { mutableStateOf<String?>(null) }
+    TickWhenChanged(if (state.isLoading) null else state.currencies.size)
 
     Scaffold(
         topBar = {
@@ -129,16 +129,17 @@ fun ManageCurrenciesContent(
                 onRetry = onRetry
             )
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+            else -> PageList(
+                modifier = Modifier.padding(padding),
                 // Room at the bottom so the last currency is not hidden behind the button
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                item(key = "rates") {
-                    OnlineRatesCard(state, onAutoRatesChanged, onUpdateRates)
+                // A single currency has nothing to be converted to
+                if (state.currencies.size > 1) {
+                    item(key = "rates") {
+                        OnlineRatesCard(state, onAutoRatesChanged, onUpdateRates)
+                    }
                 }
                 if (state.ratesToCheck.isNotEmpty()) {
                     item(key = "rates_to_check") {
@@ -152,7 +153,7 @@ fun ManageCurrenciesContent(
                         defaultCode = state.defaultCurrency?.code,
                         onEdit = { onEdit(currency.code) },
                         onMakeDefault = { newDefaultCode = currency.code },
-                        onDelete = { deletingCode = currency.code }
+                        onDelete = { onDelete(currency.code) }
                     )
                 }
             }
@@ -171,25 +172,11 @@ fun ManageCurrenciesContent(
             onDismiss = { newDefaultCode = null }
         )
     }
-    deletingCode?.let { code ->
-        ConfirmDialog(
-            title = stringResource(R.string.currency_delete_title, code),
-            message = stringResource(R.string.currency_delete_message),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingCode = null
-                onDelete(code)
-            },
-            onDismiss = { deletingCode = null }
-        )
-    }
 }
 
 /** Updating rates from the internet, with the credit the rates service asks for. */
 @Composable
 private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean) -> Unit, onUpdate: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SwitchRow(
@@ -208,16 +195,9 @@ private fun OnlineRatesCard(state: CurrencyUiState, onAutoRatesChanged: (Boolean
             if (state.isUpdatingRates) {
                 ProgressRow(stringResource(R.string.rates_updating))
             } else {
-                OutlinedButton(onClick = onUpdate) { Text(stringResource(R.string.rates_update_now)) }
+                QuietButton(onClick = onUpdate) { Text(stringResource(R.string.rates_update_now)) }
             }
-            TextButton(
-                onClick = {
-                    AppLock.expectReturn()
-                    uriHandler.openUri(OpenExchangeRateSource.WEBSITE)
-                }
-            ) {
-                Text(stringResource(R.string.rates_credit))
-            }
+            RatesCredit()
         }
     }
 }
@@ -242,14 +222,14 @@ private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (S
                     Text(
                         text = stringResource(
                             R.string.rates_skipped_saved,
-                            rateText(skipped.baseCode, currency.exchangeRateToDefault, currency.code)
+                            formatRate(skipped.baseCode, currency.exchangeRateToDefault, currency.code)
                         ),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
                         text = stringResource(
                             R.string.rates_skipped_online,
-                            rateText(skipped.baseCode, skipped.rate, currency.code)
+                            formatRate(skipped.baseCode, skipped.rate, currency.code)
                         ),
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -262,11 +242,6 @@ private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (S
     }
 }
 
-/** "1 USD = 0.92 EUR". */
-@Composable
-private fun rateText(baseCode: String, rate: BigDecimal, code: String): String =
-    stringResource(R.string.currency_rate_value, baseCode, formatRate(rate), code, 1)
-
 @Composable
 private fun CurrencyRow(
     currency: Currency,
@@ -275,7 +250,7 @@ private fun CurrencyRow(
     onMakeDefault: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth().asButton()) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -287,22 +262,21 @@ private fun CurrencyRow(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.currency_option, currency.code, currency.symbol, currency.name),
+                    text = currencyLabel(currency),
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
                     text = when {
                         currency.isDefault -> stringResource(R.string.currency_default)
-                        currency.exchangeRateToDefault.signum() <= 0 || defaultCode == null ->
-                            stringResource(R.string.currency_no_rate)
-                        else -> rateText(defaultCode, currency.exchangeRateToDefault, currency.code)
+                        !currency.hasRate || defaultCode == null -> stringResource(R.string.currency_no_rate)
+                        else -> formatRate(defaultCode, currency.exchangeRateToDefault, currency.code)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!currency.isDefault && !currency.isManualRate) {
+                if (!currency.isDefault && currency.hasRate) {
                     Text(
-                        text = stringResource(R.string.currency_online_label),
+                        text = rateOrigin(currency),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -312,6 +286,17 @@ private fun CurrencyRow(
                 CurrencyMenu(currency = currency, onMakeDefault = onMakeDefault, onDelete = onDelete)
             }
         }
+    }
+}
+
+/** Where the rate is from: "online" is only said about one that was really fetched, with the date. */
+@Composable
+private fun rateOrigin(currency: Currency): String {
+    val fetched = currency.onlineSince
+    return when {
+        currency.isManualRate -> stringResource(R.string.currency_rate_own)
+        fetched != null -> stringResource(R.string.currency_rate_online, formatDate(fetched))
+        else -> stringResource(R.string.currency_rate_not_updated)
     }
 }
 
@@ -328,16 +313,13 @@ private fun CurrencyMenu(currency: Currency, onMakeDefault: () -> Unit, onDelete
                     onMakeDefault()
                 }
             )
-            // The built-in currencies stay
-            if (!currency.isSystemCurrency) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_delete)) },
-                    onClick = {
-                        open = false
-                        onDelete()
-                    }
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_delete)) },
+                onClick = {
+                    open = false
+                    onDelete()
+                }
+            )
         }
     }
 }

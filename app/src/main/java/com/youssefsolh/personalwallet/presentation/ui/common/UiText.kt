@@ -1,10 +1,13 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import java.math.BigDecimal
 
 /**
  * Text a view model hands to a screen without needing a Context: a string resource
@@ -13,8 +16,14 @@ import androidx.compose.ui.platform.LocalContext
 sealed interface UiText {
     data class Resource(@StringRes val id: Int, val args: List<Any> = emptyList()) : UiText
 
+    /** Says how many, in the form that goes with the number. */
+    data class Counted(@PluralsRes val id: Int, val count: Int) : UiText
+
     /** Only for the user's own data (a wallet name, a description). Never exception text. */
     data class Plain(val text: String) : UiText
+
+    /** Written when it is shown, because the user may have hidden all amounts by then. */
+    data class Money(val amount: BigDecimal, val unit: MoneyUnit) : UiText
 
     fun asString(context: Context): String = when (this) {
         is Resource -> if (args.isEmpty()) {
@@ -22,7 +31,9 @@ sealed interface UiText {
         } else {
             context.getString(id, *args.map { if (it is UiText) it.asString(context) else it }.toTypedArray())
         }
+        is Counted -> context.resources.getQuantityString(id, count, count)
         is Plain -> text
+        is Money -> formatMoney(amount, unit)
     }
 }
 

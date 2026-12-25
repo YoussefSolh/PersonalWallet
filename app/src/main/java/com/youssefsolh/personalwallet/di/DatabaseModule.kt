@@ -2,12 +2,14 @@ package com.youssefsolh.personalwallet.di
 
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import android.content.Context
 import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import dagger.Module
@@ -51,4 +53,10 @@ object DatabaseModule {
 
     @Provides
     fun providePersonDebtDao(database: WalletDatabase): PersonDebtDao = database.personDebtDao()
+
+    @Provides
+    fun provideAttachmentDao(database: WalletDatabase): AttachmentDao = database.attachmentDao()
+
+    @Provides
+    fun provideOwnerDao(database: WalletDatabase): OwnerDao = database.ownerDao()
 }

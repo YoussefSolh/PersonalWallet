@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">Следите за кошельками, расходами и долгами, а все данные останутся на этом устройстве.</string>
+    <string name="first_start_currency_label">Ваша валюта</string>
+    <string name="first_start_begin">Начать</string>
+    <string name="first_start_have_backup">У меня есть копия</string>
+    <string name="first_start_failed">Не удалось подготовить приложение. Попробуйте ещё раз.</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">Наличные</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">Восстановить копию</string>
+    <string name="restore_start_drive_message">Подключите аккаунт Google, в котором хранятся ваши копии. Приложение видит там только свою скрытую папку.</string>
+    <string name="restore_start_drive_empty">На этом Google Диске нет копий этого приложения.</string>
+</resources>

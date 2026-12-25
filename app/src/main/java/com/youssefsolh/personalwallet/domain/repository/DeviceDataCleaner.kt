@@ -1,7 +1,11 @@
 package com.youssefsolh.personalwallet.domain.repository
 
-/** Removes what the app keeps about a user outside the database. */
+/** Removes what the app keeps outside the database. */
 interface DeviceDataCleaner {
-    /** Exported files, files set aside because they could not be read, and what the settings hold about [userId]. */
-    suspend fun forget(userId: String)
+    /**
+     * Exported files, photos, files set aside because they could not be read, schedules, the key for
+     * locked backups, the ids of this installation, and all settings but those for how the app looks
+     * and is locked.
+     */
+    suspend fun forgetEverything()
 }

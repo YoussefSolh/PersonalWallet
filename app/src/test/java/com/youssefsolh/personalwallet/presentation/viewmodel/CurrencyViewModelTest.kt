@@ -8,8 +8,11 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeleteCurrencyUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeletedCurrency
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -27,6 +30,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.math.BigDecimal
 import java.net.UnknownHostException
 
@@ -38,7 +42,11 @@ class CurrencyViewModelTest {
     private val setDefault: SetDefaultCurrencyUseCase = mockk()
     private val updateRates: UpdateExchangeRatesUseCase = mockk()
     private val userPreferences: UserPreferences = mockk(relaxed = true)
-    private val viewModel by lazy { CurrencyViewModel(currencyRepository, setDefault, updateRates, userPreferences) }
+    private val delete: DeleteCurrencyUseCase = mockk()
+    private val savedEntries = SavedEntries()
+    private val viewModel by lazy {
+        CurrencyViewModel(currencyRepository, setDefault, updateRates, delete, userPreferences, savedEntries)
+    }
     private val state get() = viewModel.uiState.value
     private val skippedRates = MutableStateFlow(emptyList<SkippedRate>())
 
@@ -73,6 +81,21 @@ class CurrencyViewModelTest {
         coVerify { userPreferences.setRatesUpdatedAt(any(), emptyList()) }
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.rates_updated))
         assertThat(state.isUpdatingRates).isFalse()
+    }
+
+    @Test
+    fun `on a phone that is full the rates count, and only the switch can not be turned`() = runTest(testDispatcher) {
+        coEvery { updateRates(any()) } returns Result.success(UpdateExchangeRatesUseCase.Outcome(2, emptyList()))
+        coEvery { userPreferences.setRatesUpdatedAt(any(), any()) } throws IOException("No space left on device")
+        coEvery { userPreferences.setAutoRates(any()) } throws IOException("No space left on device")
+        viewModel.updateRates()
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.rates_updated))
+        assertThat(state.isUpdatingRates).isFalse()
+
+        viewModel.setAutoRates(false)
+        advanceUntilIdle()
+        assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_storage_full))
     }
 
     @Test
@@ -131,12 +154,16 @@ class CurrencyViewModelTest {
         advanceUntilIdle()
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.currency_default_changed, listOf("EUR")))
 
-        coEvery { currencyRepository.deleteCurrency("GBP") } returns Result.success(Unit)
+        val pound = DeletedCurrency(Currency(code = "GBP", name = "Pound", symbol = "£"), defaultCode = "EUR")
+        coEvery { delete("GBP") } returns Result.success(pound)
+        coEvery { delete.undo(pound) } returns Result.success(true)
         viewModel.delete("GBP")
         advanceUntilIdle()
-        assertThat(state.message).isEqualTo(UiText.Resource(R.string.currency_deleted, listOf("GBP")))
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(UiText.Resource(R.string.deleted_notice, listOf("GBP")))
+        assertThat(notice.undo!!.act()).isTrue()
 
-        coEvery { currencyRepository.deleteCurrency("EUR") } returns Result.failure(DomainException(DomainError.CURRENCY_IN_USE))
+        coEvery { delete("EUR") } returns Result.failure(DomainException(DomainError.CURRENCY_IN_USE))
         viewModel.delete("EUR")
         advanceUntilIdle()
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_currency_in_use))

@@ -1,0 +1,81 @@
+package com.youssefsolh.personalwallet.data.reminders
+
+import android.app.ActivityManager
+import android.app.ActivityManager.RunningAppProcessInfo
+import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.ReminderTimes
+import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
+import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+
+/**
+ * What happens at the planned times, whether the app is open or not. Each of these can run at any
+ * moment and more than once: what was done for a day is not done again.
+ */
+class ReminderRuns @Inject constructor(
+    private val setUp: SetUpUseCase,
+    private val store: ReminderStore,
+    private val recurringRepository: RecurringTransactionRepository,
+    private val addDueTransactions: AddDueTransactionsUseCase,
+    private val getReminders: GetRemindersUseCase,
+    private val wasAnythingEntered: WasAnythingEnteredUseCase,
+    private val notifier: ReminderNotifier,
+    private val choreSignal: ChoreSignal,
+    private val widgetUpdater: BalanceWidgetUpdater
+) {
+    /** Whether somebody is looking at the app right now. Tests set it. */
+    internal var isAppInFront: () -> Boolean = {
+        RunningAppProcessInfo().also(ActivityManager::getMyMemoryState).importance == RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
+    /** Adds what is due, and mentions bills and debts. */
+    suspend fun daily(now: Long) {
+        if (setUp.isNeeded()) return
+        val settings = store.settings.first()
+        val added = mutableListOf<Transaction>()
+        val adding = addDueTransactions(now) { added += it }
+        if (added.isNotEmpty()) {
+            choreSignal.onFinished()
+            widgetUpdater.update()
+            // Who has the app open sees it there
+            if (settings.added && !isAppInFront()) notifier.showAdded(added)
+        }
+
+        val today = LocalDays.number(now)
+        val lastRun = store.lastDailyRun()
+        if (!ReminderTimes.wasDoneOn(today, lastRun)) {
+            notifier.show(getReminders(now, lastRun, settings).getOrThrow())
+            store.setLastDailyRun(today)
+        }
+        // Only now, so that a rule that can not be added does not keep the reminders away
+        adding.onFailure { throw it }
+    }
+
+    /** Asks whether there is anything to write down, when nothing was. */
+    suspend fun evening(now: Long) {
+        val settings = store.settings.first()
+        val today = LocalDays.number(now)
+        if (!settings.evening || !ReminderTimes.isEveningNow(now, settings.eveningTime)) return
+        if (ReminderTimes.wasDoneOn(today, store.lastEvening()) || setUp.isNeeded()) return
+        if (!isAppInFront() && !wasAnythingEntered(now).getOrThrow()) notifier.showEvening()
+        store.setLastEvening(today)
+    }
+
+    /** Mentions a bill again that was put off, unless it has been answered since. */
+    suspend fun later(ruleId: String, index: Int, now: Long) {
+        if (!store.settings.first().bills || setUp.isNeeded()) return
+        val rule = recurringRepository.getById(ruleId) ?: return
+        if (rule.nextIndex != index || rule.isPaused || rule.hasEnded || !rule.asksFirst) return
+        val daysLeft = LocalDays.number(rule.nextDate) - LocalDays.number(now)
+        notifier.show(listOf(Reminder.Bill(rule, index, rule.nextDate, daysLeft.toInt())))
+    }
+}

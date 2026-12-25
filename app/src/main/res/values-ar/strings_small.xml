@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">إخفاء المبالغ</string>
+    <string name="amounts_show">إظهار المبالغ</string>
+    <string name="amount_hidden">مخفي</string>
+    <string name="compare_title">المقارنة مع البنك</string>
+    <string name="compare_message">أدخل الرصيد الذي يعرضه بنكك، أو عُدّ نقودك. ثم ضع علامة على كل معاملة تجدها هناك.</string>
+    <string name="compare_bank_label">رصيد البنك أو النقد</string>
+    <string name="compare_open_title">لم تُقارَن بعد</string>
+    <string name="compare_tick_all">وضع علامة على الكل</string>
+    <string name="compare_all_ticked">وُضعت علامة على كل المعاملات</string>
+    <string name="compare_nothing_open">قورنت كل المعاملات هنا.</string>
+    <string name="compare_show_earlier">عرض ما قورن سابقًا</string>
+    <string name="compare_hide_earlier">إخفاء ما قورن سابقًا</string>
+    <string name="compare_transfer_note">للتحويل علامة واحدة لمحفظتيه معًا. متى وجدته في أحد الجانبين، احتُسب في الجانب الآخر أيضًا.</string>
+    <string name="compare_ticked_sum">الرصيد الابتدائي والمعاملات ذات العلامة: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="zero">لا معاملات من دون علامة (%1$d)</item>
+        <item quantity="one">معاملة واحدة من دون علامة (%1$d)</item>
+        <item quantity="two">معاملتان من دون علامة (%1$d)</item>
+        <item quantity="few">%1$d معاملات من دون علامة</item>
+        <item quantity="many">%1$d معاملة من دون علامة</item>
+        <item quantity="other">%1$d معاملة من دون علامة</item>
+    </plurals>
+    <string name="compare_match">الرصيدان متطابقان</string>
+    <string name="compare_same">الرصيدان متساويان. ضع علامة على كل المعاملات لإنهاء المقارنة.</string>
+    <string name="compare_begin">ضع علامة على المعاملات التي تجدها هناك، وسترى بعدها ما الناقص.</string>
+    <string name="compare_more">أكثر مما وضعت عليه علامة بمقدار %1$s</string>
+    <string name="compare_less">أقل مما وضعت عليه علامة بمقدار %1$s</string>
+    <string name="compare_suspect_open">«%1$s» بتاريخ %2$s بالمبلغ نفسه تمامًا ومن دون علامة.</string>
+    <string name="compare_suspect_ticked">«%1$s» بتاريخ %2$s بالمبلغ نفسه تمامًا وعليها علامة. هل هي موجودة هناك فعلًا؟</string>
+    <string name="compare_tick">وضع علامة</string>
+    <string name="compare_untick">إزالة العلامة</string>
+    <string name="compare_add_missing">إضافة الناقص</string>
+    <string name="compare_adjust">تعديل الرصيد</string>
+    <string name="compare_adjusted">عُدّل الرصيد: %1$s</string>
+    <string name="compare_save_failed">تعذّر الحفظ. لم يتغيّر شيء.</string>
+    <string name="cd_compare_tick">موجودة هناك: %1$s، %2$s</string>
+    <string name="compare_fact">المقارنة مع البنك أو النقد</string>
+    <string name="compare_found">موجودة</string>
+    <string name="cd_compare_found">تمت مقارنتها</string>
+    <string name="fee_add">إضافة رسوم</string>
+    <string name="fee_label">الرسوم</string>
+    <string name="fee_hint">تُدفع من %1$s إضافةً إلى المبلغ، وتُحتسب مصروفًا.</string>
+    <string name="fee_title">رسوم التحويل</string>
+    <string name="fee_edit">تعديل التحويل</string>
+    <string name="received_recorded_hint">بسعر هذا التحويل. غيّره إذا وصل مبلغ مختلف.</string>
+    <string name="received_recorded_rate">بسعر هذا التحويل: %1$s</string>
+    <string name="deleted_title">المحذوفة مؤخرًا</string>
+    <string name="deleted_settings_hint">أعد المعاملات أو احذفها نهائيًا</string>
+    <string name="deleted_intro">تبقى المعاملات التي تحذفها هنا مع صورها لمدة %1$d يومًا، ثم تُحذف نهائيًا.</string>
+    <string name="deleted_empty_title">لا شيء هنا</string>
+    <plurals name="deleted_days_left">
+        <item quantity="zero">لا أيام متبقية (%1$d)</item>
+        <item quantity="one">تبقى يومًا واحدًا (%1$d)</item>
+        <item quantity="two">تبقى يومين (%1$d)</item>
+        <item quantity="few">تبقى %1$d أيام</item>
+        <item quantity="many">تبقى %1$d يومًا</item>
+        <item quantity="other">تبقى %1$d يوم</item>
+    </plurals>
+    <string name="deleted_with_fee">مع رسوم %1$s</string>
+    <string name="deleted_choose_all">اختيار الكل</string>
+    <string name="deleted_choose_none">إلغاء اختيار الكل</string>
+    <plurals name="deleted_chosen">
+        <item quantity="zero">لم تُختر أي معاملة (%1$d)</item>
+        <item quantity="one">اختيرت معاملة واحدة (%1$d)</item>
+        <item quantity="two">اختيرت معاملتان (%1$d)</item>
+        <item quantity="few">اختيرت %1$d معاملات</item>
+        <item quantity="many">اختيرت %1$d معاملة</item>
+        <item quantity="other">اختيرت %1$d معاملة</item>
+    </plurals>
+    <string name="deleted_put_back_action">إعادة</string>
+    <plurals name="deleted_put_back">
+        <item quantity="zero">لم تُعد أي معاملة (%1$d)</item>
+        <item quantity="one">أُعيدت معاملة واحدة (%1$d)</item>
+        <item quantity="two">أُعيدت معاملتان (%1$d)</item>
+        <item quantity="few">أُعيدت %1$d معاملات</item>
+        <item quantity="many">أُعيدت %1$d معاملة</item>
+        <item quantity="other">أُعيدت %1$d معاملة</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="zero">تبقى هنا %1$d معاملة لأن الديون التي سدّدتها تغيّرت.</item>
+        <item quantity="one">تبقى هنا معاملة واحدة (%1$d) لأن الدين الذي سدّدته تغيّر.</item>
+        <item quantity="two">تبقى هنا معاملتان (%1$d) لأن الديون التي سدّدتاها تغيّرت.</item>
+        <item quantity="few">تبقى هنا %1$d معاملات لأن الديون التي سدّدتها تغيّرت.</item>
+        <item quantity="many">تبقى هنا %1$d معاملة لأن الديون التي سدّدتها تغيّرت.</item>
+        <item quantity="other">تبقى هنا %1$d معاملة لأن الديون التي سدّدتها تغيّرت.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="zero">لا يمكن إعادة %1$d معاملة لأن محفظتها حُذفت أو تغيّرت، أو لأنها تابعة لدين.</item>
+        <item quantity="one">لا يمكن إعادة معاملة واحدة (%1$d) لأن محفظتها حُذفت أو تغيّرت، أو لأنها تابعة لدين.</item>
+        <item quantity="two">لا يمكن إعادة معاملتين (%1$d) لأن محفظتهما حُذفت أو تغيّرت، أو لأنهما تابعتان لدين.</item>
+        <item quantity="few">لا يمكن إعادة %1$d معاملات لأن محفظتها حُذفت أو تغيّرت، أو لأنها تابعة لدين.</item>
+        <item quantity="many">لا يمكن إعادة %1$d معاملة لأن محفظتها حُذفت أو تغيّرت، أو لأنها تابعة لدين.</item>
+        <item quantity="other">لا يمكن إعادة %1$d معاملة لأن محفظتها حُذفت أو تغيّرت، أو لأنها تابعة لدين.</item>
+    </plurals>
+    <string name="deleted_for_good">حذف نهائي</string>
+    <string name="deleted_ask_title">الحذف نهائيًا؟</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="zero">ستُحذف %1$d معاملة مع صورها. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="one">ستُحذف معاملة واحدة (%1$d) مع صورها. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">ستُحذف معاملتان (%1$d) مع صورهما. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">ستُحذف %1$d معاملات مع صورها. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">ستُحذف %1$d معاملة مع صورها. لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">ستُحذف %1$d معاملة مع صورها. لا يمكن التراجع عن ذلك.</item>
+    </plurals>
+    <string name="deleted_for_good_done">حُذفت نهائيًا</string>
+    <string name="deleted_load_failed">تعذّر تحميل المعاملات المحذوفة.</string>
+    <string name="deleted_change_failed">تعذّر تنفيذ ذلك. لم يتغيّر شيء.</string>
+    <string name="privacy_deleted_text">تبقى المعاملات التي تحذفها مع صورها في «المحذوفة مؤخرًا» لمدة ثلاثين يومًا كي تتمكن من إعادتها. ويمكنك هناك أيضًا حذفها نهائيًا.</string>
+    <string name="times_label">عدد المرات (اختياري)</string>
+    <string name="times_sum">المجموع %1$s</string>
+    <string name="times_done_and_to_come">تم حتى الآن: %1$d. المتبقي: %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="zero">هذا يعني %1$d مرة.</item>
+        <item quantity="one">هذا يعني مرة واحدة (%1$d).</item>
+        <item quantity="two">هذا يعني مرتين (%1$d).</item>
+        <item quantity="few">هذا يعني %1$d مرات.</item>
+        <item quantity="many">هذا يعني %1$d مرة.</item>
+        <item quantity="other">هذا يعني %1$d مرة.</item>
+    </plurals>
+    <string name="times_progress">تم %1$d من %2$d</string>
+    <string name="times_to_pay">المتبقي للدفع %1$s</string>
+    <string name="times_to_come">المتبقي %1$s</string>
+    <string name="error_recurring_times">أدخل عددًا صحيحًا من %1$d إلى %2$d.</string>
+</resources>

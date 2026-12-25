@@ -1,0 +1,197 @@
+package com.youssefsolh.personalwallet.presentation.home
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.unit.dp
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.model.TransactionDay
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
+import com.youssefsolh.personalwallet.ui.theme.moneyColors
+import java.math.BigDecimal
+
+/**
+ * The days of a list, each with its date, its total and its transactions. Every list of the app
+ * is made of these.
+ */
+fun LazyListScope.transactionDays(
+    days: List<TransactionDay>,
+    unit: MoneyUnit,
+    today: Long,
+    onOpen: (ListedTransaction) -> Unit,
+    /** Not in the list of one wallet, where it would say the same on every line. */
+    showWallet: Boolean = true
+) {
+    days.forEach { day ->
+        item(key = day.start, contentType = "day") { DayHeader(day, unit, today) } // not UI text
+        items(day.rows, key = { it.id }, contentType = { "transaction" }) { row -> // not UI text
+            TransactionRow(row = row, onClick = { onOpen(row) }, showWallet = showWallet)
+        }
+    }
+}
+
+@Composable
+fun DayHeader(day: TransactionDay, unit: MoneyUnit, today: Long) {
+    val date = dayLabel(day.start, today)
+    val total = day.total?.let { formatChange(it, unit) }
+    val description = if (total == null) date else stringResource(R.string.cd_day_total, date, total)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {
+                heading()
+                contentDescription = description
+            }
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = date,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (total != null) {
+            Text(
+                text = total,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** One transaction, the same in every list: what it was, where it belongs, and how much. */
+@Composable
+fun TransactionRow(
+    row: ListedTransaction,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showWallet: Boolean = true,
+    /** Its date, where it is not below the heading of a day. */
+    date: String? = null,
+    /** Something else about it, below where it belongs. */
+    more: String? = null,
+    /** False where a check box stands in front of the line: then that says whether it is ticked. */
+    showPicture: Boolean = true,
+    /** Whether it is chosen, in a list to choose several from. */
+    isChosen: Boolean? = null
+) {
+    val item = row.item
+    // A tick is about the wallet the user has compared with the bank
+    val showTick = item.transaction.isChecked && !showWallet && showPicture
+    val title = transactionTitle(item)
+    val where = whereItBelongs(row, showWallet)
+    val separator = stringResource(R.string.list_separator)
+    MoneyRow(
+        title = title,
+        amount = amountText(row),
+        description = listOfNotNull(
+            title,
+            stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), unsignedAmountText(row)),
+            where.takeIf { it.isNotEmpty() }?.joinToString(separator),
+            more,
+            date,
+            stringResource(R.string.cd_transaction_with_photo).takeIf { row.hasPhoto },
+            stringResource(R.string.cd_compare_found).takeIf { showTick }
+        ).joinToString(separator),
+        onClick = onClick,
+        modifier = modifier,
+        subtitle = where.joinToString(" · "),
+        details = more?.let {
+            { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        },
+        amountColor = amountColor(row),
+        note = date ?: arrivedText(row),
+        marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),
+        isChosen = isChosen,
+        leading = if (showPicture) {
+            { CategoryAvatar(icon = item.category?.icon ?: "💰", colorHex = item.category?.color, size = 36.dp) }
+        } else {
+            null
+        }
+    )
+}
+
+/** The second line: the category unless the title says it already, the wallet or both of them, and a debt's status. */
+@Composable
+private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<String> {
+    val transaction = row.item.transaction
+    return listOfNotNull(
+        when {
+            transaction.type == TransactionType.TRANSFER -> transferRoute(row)
+            transaction.userDescription.isEmpty() -> null
+            else -> categoryDisplayName(transaction.categoryId, row.item.category?.name)
+        },
+        when {
+            transaction.type == TransactionType.TRANSFER || !showWallet -> null
+            else -> row.fromWalletName ?: row.toWalletName ?: stringResource(R.string.wallet_deleted_name)
+        },
+        when {
+            !transaction.isDebt -> null
+            transaction.debtSettled -> stringResource(R.string.transaction_debt_settled)
+            else -> stringResource(R.string.transaction_debt_open)
+        }
+    )
+}
+
+/** "Everyday account → Savings" */
+@Composable
+fun transferRoute(row: ListedTransaction): String {
+    val deleted = stringResource(R.string.wallet_deleted_name)
+    return stringResource(
+        R.string.transfer_route,
+        ownDirection(row.fromWalletName ?: deleted),
+        ownDirection(row.toWalletName ?: deleted)
+    )
+}
+
+/** With "+" or "-" when money came in or went out, without a sign when it only moved. */
+fun amountText(row: ListedTransaction): String =
+    if (row.isInOrOut) formatSignedMoney(row.item.amountInWallet, row.item.unit, row.item.isIncoming) else unsignedAmountText(row)
+
+private fun unsignedAmountText(row: ListedTransaction): String = formatMoney(row.item.amountInWallet, row.item.unit)
+
+/** What arrived, when it was changed into another currency on the way. */
+fun arrivedText(row: ListedTransaction): String? =
+    row.arrivedUnit?.let { unit -> row.item.transaction.destinationAmount?.let { formatMoney(it, unit) } }
+
+/** One colour for money in, one for money out, one for money that moved. The sign and the words say the same. */
+@Composable
+fun amountColor(row: ListedTransaction): Color = when {
+    row.item.transaction.type == TransactionType.TRANSFER -> MaterialTheme.moneyColors.transfer
+    row.item.isIncoming -> MaterialTheme.moneyColors.income
+    else -> MaterialTheme.moneyColors.expense
+}
+
+/** What came in, less what went out: "+$20.00", "-$84.30", or "$0.00" when both were the same. */
+fun formatChange(amount: BigDecimal, unit: MoneyUnit): String = if (amount.signum() == 0) {
+    formatMoney(amount, unit)
+} else {
+    formatSignedMoney(amount, unit, incoming = amount.signum() > 0)
+}

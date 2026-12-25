@@ -3,11 +3,11 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt.android)
-    alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 // Release signing is read from keystore.properties (not committed) or from environment
@@ -20,24 +20,60 @@ val keystoreProps = Properties().apply {
 fun signingValue(key: String, env: String): String? =
     keystoreProps.getProperty(key) ?: System.getenv(env)
 
+// The open-source software in the app, for the list under Settings > About
+apply(from = "licenses.gradle.kts")
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.named("listOpenSource" + if (variant.debuggable) "Debug" else "Release")
+        variant.sources.res?.addGeneratedSourceDirectory(task) { it.property("output") as DirectoryProperty }
+    }
+}
+
+// The module baselineprofile measures two copies of the release build that its plugin makes, one of them
+// without the shrinker. They can fill themselves with the data of ten years. Neither is ever released
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType != "benchmarkRelease" && variant.buildType != "nonMinifiedRelease") return@onVariants
+        variant.sources.kotlin?.addStaticSourceDirectory("src/measured/java")
+        variant.sources.kotlin?.addStaticSourceDirectory("src/testShared/java")
+        variant.sources.manifests.addStaticManifestFile("src/measured/AndroidManifest.xml")
+    }
+}
+
+baselineProfile {
+    // What the app needs at its start lies together in the first dex file, see startup-prof.txt
+    dexLayoutOptimization = true
+}
+
+// Where users reach the maker of the app. Empty in gradle.properties until it is known
+fun contactValue(name: String): String = "\"" + providers.gradleProperty("app.$name").getOrElse("").trim() + "\""
+
 android {
     namespace = "com.youssefsolh.personalwallet"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.youssefsolh.personalwallet"
         minSdk = 24
+        // The rules of Android 17 come with tests of their own
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "0.1.2"
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "com.youssefsolh.personalwallet.HiltTestRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
 
+        buildConfigField("String", "SUPPORT_EMAIL", contactValue("supportEmail"))
+        buildConfigField("String", "WEBSITE", contactValue("website"))
+        buildConfigField("String", "SOURCE_URL", contactValue("sourceUrl"))
+
         ndk {
-            // Support 16KB page sizes for Android 15+
+            // The processors of phones and of emulators
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
         }
     }
@@ -87,6 +123,12 @@ android {
                 it.systemProperty("roborazzi.test.$screenshotMode", "true")
                 // Draw with the real Android renderer, so shadows look as they do on a device
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+
+                // LongUseTest: through how many lives it goes, each with how many steps, and which is the first
+                //   -PlongUse=300x150 -PlongUse.first=1
+                for (name in listOf("longUse", "longUse.first")) {
+                    providers.gradleProperty(name).orNull?.let { value -> it.systemProperty(name, value) }
+                }
             }
         }
     }
@@ -94,12 +136,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    androidResources {
+        // The languages of the app, as in locales_config.xml. The libraries speak about eighty more, which nobody sees
+        localeFilters += listOf("en", "ar", "zh", "fr", "hi", "in", "bn", "pt", "ru", "es")
     }
     bundle {
         // Play would leave out the languages the phone is not set to, and with them most of
@@ -108,22 +151,26 @@ android {
     }
     sourceSets {
         // Room schema JSON files, used by MigrationTestHelper
-        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+        // Locked backups that have to open on every version of Android
+        getByName("androidTest").assets.directories.add("$projectDir/src/test/resources/locked")
+        // The data of ten years, for all kinds of tests
+        getByName("test").kotlin.directories.add("src/testShared/java")
+        getByName("androidTest").kotlin.directories.add("src/testShared/java")
     }
     lint {
-        baseline = file("lint-baseline.xml")
         abortOnError = true
         checkReleaseBuilds = false
-        xmlReport = true
-        htmlReport = true
-        // Warnings that are not in the baseline also show in the build log
-        textReport = true
+        // Warnings show in the build log, too. lint.xml says which are meant that way, and why
+        printTextReport = true
     }
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            excludes += "META-INF/INDEX.LIST"
-            excludes += "META-INF/DEPENDENCIES"
+            // Licence files of libraries lie where nobody finds them. The app shows their texts
+            // itself, see licenses.gradle.kts, which reads them before they are left out here
+            excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/androidx/**/LICENSE.txt")
+            // Only tools for developers read these, and the reflection library, which the app does without
+            excludes += listOf("/META-INF/*.version", "/kotlin/**/*.kotlin_builtins", "/DebugProbesKt.bin")
         }
         jniLibs {
             // Keep native libraries uncompressed for better compatibility
@@ -132,11 +179,8 @@ android {
     }
 }
 
-kapt {
-    arguments {
-        arg("room.schemaLocation", "$projectDir/schemas")
-        arg("room.incremental", "true")
-    }
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // The Android systems that Robolectric needs: the one it runs the tests on, and the newest one it
@@ -147,7 +191,7 @@ val robolectricAndroids = listOf(libs.robolectric.android.tests, libs.robolectri
     configurations.detachedConfiguration(dependencies.create(it.get())).apply { isTransitive = false }
 }
 
-val prepareRobolectric by tasks.registering(Copy::class) {
+val prepareRobolectric = tasks.register<Copy>("prepareRobolectric") {
     from(robolectricAndroids)
     into(layout.buildDirectory.dir("robolectric"))
 }
@@ -156,36 +200,37 @@ tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectric)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", prepareRobolectric.get().destinationDir.path)
+    // Several at a time, each in a process of its own: one after the other they take a quarter of an hour
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     // Says in the log why a test has failed, for when the report can't be opened
     testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
 
 dependencies {
 
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.core)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
 
     // Hilt
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
+    // Hilt reads the app's compiled Kotlin classes with it, so it may not be older than Kotlin itself
+    ksp(libs.kotlin.metadata.jvm)
 
     // Room
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    kapt(libs.room.compiler)
+    ksp(libs.room.compiler)
 
     // SQLCipher for database encryption
-    // Using sqlcipher-android 4.6.1+ with native 16KB page size support
-    implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
-    implementation("androidx.sqlite:sqlite-ktx:2.4.0")
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.sqlite)
 
     // Lifecycle & ViewModel
     implementation(libs.lifecycle.viewmodel.compose)
@@ -197,21 +242,18 @@ dependencies {
     // Coroutines
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.0")
+    implementation(libs.kotlinx.coroutines.play.services)
 
-    // Google Sign-In
+    // Google Drive: Play services give the permission, the requests are the app's own (DriveClient)
     implementation(libs.playservices.auth)
-
-    // Google Drive
-    implementation(libs.google.drive)
-    implementation(libs.google.api.client)
-    implementation(libs.google.api.client.android)
 
     // Security & Biometric
     implementation(libs.androidx.biometric)
     // The app theme extends Theme.AppCompat and MainActivity is an AppCompatActivity (for BiometricPrompt and the language setting)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.security)
+    // Encrypts backups that are locked with a password
+    implementation(libs.tink.android)
 
     // Serialization
     implementation(libs.kotlinx.serialization.json)
@@ -222,16 +264,17 @@ dependencies {
     // Automatic backups
     implementation(libs.androidx.work.runtime)
 
+    // Lets Android compile what the baseline profile lists, also when the app does not come from a store
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
+
     // Testing
     testImplementation(libs.junit)
-    testImplementation("org.mockito:mockito-core:5.7.0")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.1.0")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
-    testImplementation("app.cash.turbine:turbine:1.0.0")
-    testImplementation("androidx.arch.core:core-testing:2.2.0")
-    testImplementation("com.google.truth:truth:1.1.5")
-    testImplementation("io.mockk:mockk:1.13.8")
-    testImplementation("io.mockk:mockk-android:1.13.8")
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.androidx.arch.core.testing)
+    testImplementation(libs.truth)
+    testImplementation(libs.mockk)
 
     // Screenshot tests: the screens are drawn on the JVM and compared with reference images
     testImplementation(platform(libs.androidx.compose.bom))
@@ -239,21 +282,18 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.androidx.test.core)
-    testImplementation(libs.androidx.espresso.core)
     testImplementation(libs.androidx.ui.test.junit4)
 
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("androidx.test:core-ktx:1.7.0")
-    androidTestImplementation("androidx.room:room-testing:2.6.1")
-    androidTestImplementation("com.google.truth:truth:1.1.5")
-    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
-    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.truth)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
-    androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
-    kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
+    kspAndroidTest(libs.kotlin.metadata.jvm)
 
-    debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }

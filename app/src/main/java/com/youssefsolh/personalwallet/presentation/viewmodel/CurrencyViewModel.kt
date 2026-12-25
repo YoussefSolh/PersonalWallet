@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
@@ -7,9 +8,13 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.DeleteCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RateJumpRule
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -29,7 +34,9 @@ class CurrencyViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase,
     private val updateExchangeRatesUseCase: UpdateExchangeRatesUseCase,
-    private val userPreferences: UserPreferences
+    private val deleteCurrency: DeleteCurrencyUseCase,
+    private val userPreferences: UserPreferences,
+    private val savedEntries: SavedEntries
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CurrencyUiState())
@@ -80,7 +87,12 @@ class CurrencyViewModel @Inject constructor(
 
     /** Turning it on also updates right away, so that the switch visibly does something. */
     fun setAutoRates(enabled: Boolean) {
-        viewModelScope.launch { userPreferences.setAutoRates(enabled) }
+        viewModelScope.launch {
+            resultOf { userPreferences.setAutoRates(enabled) }.onFailure { e ->
+                Log.w(TAG, "Saving a setting failed", e)
+                _uiState.update { it.copy(message = e.toUiText(R.string.reminders_save_failed)) }
+            }
+        }
         if (enabled) updateRates()
     }
 
@@ -91,7 +103,9 @@ class CurrencyViewModel @Inject constructor(
             val now = System.currentTimeMillis()
             val message = updateExchangeRatesUseCase(now).fold(
                 onSuccess = { outcome ->
-                    userPreferences.setRatesUpdatedAt(now, outcome.skipped)
+                    // The rates themselves are saved
+                    resultOf { userPreferences.setRatesUpdatedAt(now, outcome.skipped) }
+                        .onFailure { Log.w(TAG, "Saving when the rates were updated failed", it) }
                     when {
                         // They are listed on the screen as well, with a way to take them over
                         outcome.skipped.isNotEmpty() ->
@@ -121,11 +135,15 @@ class CurrencyViewModel @Inject constructor(
 
     fun delete(code: String) {
         viewModelScope.launch {
-            val message = currencyRepository.deleteCurrency(code).fold(
-                onSuccess = { uiText(R.string.currency_deleted, code) },
-                onFailure = { e -> e.toUiText(R.string.currency_delete_failed) }
+            deleteCurrency(code).fold(
+                onSuccess = { deleted ->
+                    savedEntries.announce(
+                        uiText(R.string.deleted_notice, code),
+                        Undo { deleteCurrency.undo(deleted).getOrDefault(false) }
+                    )
+                },
+                onFailure = { e -> _uiState.update { it.copy(message = e.toUiText(R.string.currency_delete_failed)) } }
             )
-            _uiState.update { it.copy(message = message) }
         }
     }
 
@@ -140,6 +158,10 @@ class CurrencyViewModel @Inject constructor(
     }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
+
+    private companion object {
+        const val TAG = "CurrencyViewModel"
+    }
 }
 
 data class CurrencyUiState(
@@ -156,17 +178,7 @@ data class CurrencyUiState(
 ) {
     val defaultCurrency: Currency? get() = currencies.firstOrNull { it.isDefault }
 
-    /**
-     * The currencies whose online rate the user should look at, with that rate. Those are gone
-     * from the list that have been deleted or given another rate since, and all of them are
-     * when there is another default currency, because the rates were counted from the old one.
-     */
-    val ratesToCheck: List<Pair<Currency, SkippedRate>>
-        get() = skippedRates.filter { it.baseCode == defaultCurrency?.code }.mapNotNull { skipped ->
-            currencies
-                .find { it.code == skipped.code && !it.isManualRate }
-                ?.takeIf { RateJumpRule.isJump(saved = it.exchangeRateToDefault, online = skipped.rate) }
-                ?.let { it to skipped }
-        }
+    /** The currencies whose online rate the user should look at, with that rate. */
+    val ratesToCheck: List<Pair<Currency, SkippedRate>> get() = RateJumpRule.stillToCheck(skippedRates, currencies)
 }
 

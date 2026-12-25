@@ -2,6 +2,8 @@ package com.youssefsolh.personalwallet.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
+import net.zetetic.database.sqlcipher.SQLiteNotADatabaseException
 import java.io.IOException
 
 /** Something about a database that was set aside, for the app to tell the user once. */
@@ -74,15 +76,9 @@ class DatabaseRecovery(private val context: Context, private val files: Database
 
         private fun preferences(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        /** Whether the error says that the key does not fit the database file. */
-        fun isUndecryptable(error: Throwable): Boolean {
-            return generateSequence(error) { it.cause }.any { cause ->
-                val message = cause.message ?: return@any false
-                message.contains("file is not a database", ignoreCase = true) ||
-                    message.contains("file is encrypted", ignoreCase = true) ||
-                    message.contains("hmac", ignoreCase = true)
-            }
-        }
+        /** SQLCipher reports a wrong key with an exception of its own: decrypted with it, the file is no database. */
+        fun isUndecryptable(error: Throwable): Boolean =
+            generateSequence(error) { it.cause }.any { it is SQLiteNotADatabaseException }
 
         /** What the user has not been told about yet, if anything. */
         fun pendingNotice(context: Context): RecoveryNotice? = preferences(context).run {
@@ -95,7 +91,7 @@ class DatabaseRecovery(private val context: Context, private val files: Database
         }
 
         fun acknowledgeNotice(context: Context) {
-            preferences(context).edit().remove(KEY_QUARANTINED_FILE).remove(KEY_BROUGHT_BACK).apply()
+            preferences(context).edit { remove(KEY_QUARANTINED_FILE).remove(KEY_BROUGHT_BACK) }
         }
 
         /**
@@ -106,7 +102,7 @@ class DatabaseRecovery(private val context: Context, private val files: Database
         fun isAutoBackupHeld(context: Context): Boolean = preferences(context).getBoolean(KEY_AUTO_BACKUP_HELD, false)
 
         fun releaseAutoBackup(context: Context) {
-            preferences(context).edit().remove(KEY_AUTO_BACKUP_HELD).apply()
+            preferences(context).edit { remove(KEY_AUTO_BACKUP_HELD) }
         }
 
         /** Deletes the databases that were set aside, when the user wants all data gone. */

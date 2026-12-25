@@ -1,0 +1,26 @@
+{{name}} shows where your money goes, without an account, without ads and without tracking. Your transactions stay on your phone, in an encrypted database. There is no server behind the app, so its maker never receives them.
+
+Write it down quickly
+An expense takes three taps: open the app, type the amount, choose a category. The app suggests what you entered before. You can add a photo of the receipt.
+
+See your month
+Reports compare income and spending by week, month or year and show which categories the money went to. The search finds any transaction again.
+
+Plan ahead
+A budget can start on your pay day, or run for one or two weeks. Rent, salary and subscriptions repeat by themselves, and a reminder comes before a bill is due. Savings goals show how much is still missing. The app also shows how much is left until pay day, after bills and budgets.
+
+Who owes whom
+Write down money you gave to somebody or borrowed, with part payments and a date to pay it back. Each person has a page of their own, and you can send them a summary.
+
+Every currency
+All currencies of the world are there, each with the right number of decimals. For transfers between currencies you type the rate yourself, or let the app fetch it once a day.
+
+Your data belongs to you
+The app saves backups to a folder you choose, to a file or to a hidden folder in your own Google Drive™, with a password if you set one. You can bring your transactions along from another app as a CSV file, and export everything at any time. The app can be locked with your fingerprint, your face or the PIN of your phone. One tap hides all amounts.
+
+Good to know
+The app does not connect to your bank, does not move money and gives no financial advice. Recording, seeing, protecting and exporting your data is free and stays free. The source code is public under the GPL-3.0 licence.
+
+Questions or ideas? Write to {{mail}}.
+
+Google Drive is a trademark of Google LLC.

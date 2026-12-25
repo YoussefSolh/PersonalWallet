@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">Подключить Google Диск</string>
+    <string name="drive_connect_message">Храните копии на своём Google Диске, чтобы они были и на новом устройстве. Приложение видит там только свою скрытую папку.</string>
+    <string name="drive_connecting">Подключение…</string>
+    <string name="drive_connected">Google Диск подключён</string>
+    <string name="drive_connect_failed">Не удалось подключить Google Диск.</string>
+    <string name="drive_permission_message">У приложения больше нет доступа к вашему Google Диску. Разрешите доступ снова, чтобы продолжить.</string>
+    <string name="drive_auto_stopped">Автоматическое копирование остановилось, потому что Google Диск больше не подключён. Подключите его снова, и оно продолжится.</string>
+    <string name="drive_disconnect">Отключить</string>
+    <string name="drive_disconnect_title">Отключить Google Диск?</string>
+    <string name="drive_disconnect_message">Приложение забудет аккаунт, и автоматическое копирование остановится. Копии останутся на вашем Google Диске, и вы найдёте их там, когда подключите его снова. Отозвать разрешение приложения можно на странице myaccount.google.com/permissions. После этого Google может удалить копии.</string>
+    <string name="drive_disconnecting">Отключение…</string>
+    <string name="drive_disconnected">Google Диск отключён</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">На вашем Google Диске закончилось место. Освободите его и попробуйте ещё раз.</string>
+    <string name="error_drive_not_connected">Сначала подключите Google Диск.</string>
+    <string name="error_drive_not_set_up">Google Диск не настроен для этой версии приложения. Вместо этого копии можно сохранять в файл.</string>
+    <string name="error_no_google_services">На этом устройстве нельзя использовать Google Диск, потому что сервисы Google Play отсутствуют или устарели. Вместо этого копии можно сохранять в файл.</string>
+    <string name="error_backup_gone">Этой копии больше нет на вашем Google Диске.</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">На этом устройстве есть данные другого аккаунта</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">Они остались от прежней версии приложения. Кошельков: %1$d. Последнее изменение: %2$s. Их можно сохранить в файл с копией или удалить.</string>
+    <string name="other_data_save">Сохранить как копию</string>
+    <string name="other_data_delete">Удалить эти данные</string>
+    <string name="other_data_delete_title">Удалить данные другого аккаунта?</string>
+    <string name="other_data_delete_message">Его кошельки, операции, долги, бюджеты, регулярные операции и категории будут навсегда удалены с этого устройства. Ваши собственные данные останутся.</string>
+    <string name="other_data_deleted">Данные другого аккаунта удалены</string>
+    <string name="other_data_delete_failed">Не удалось удалить данные другого аккаунта.</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">Если оставить копии на Google Диске, разрешение приложения для Google Диска тоже останется, потому что без него Google может их удалить.</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">Данные и копии удалены. Разрешение приложения для Google Диска может всё ещё быть указано в вашем аккаунте Google. Его можно убрать на странице myaccount.google.com/permissions.</string>
+</resources>

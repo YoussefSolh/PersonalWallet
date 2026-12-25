@@ -1,30 +1,50 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -40,91 +60,146 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryScreen
+import com.youssefsolh.personalwallet.presentation.backup.backupScreens
+import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
+import com.youssefsolh.personalwallet.presentation.compare.compareScreens
+import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
+import com.youssefsolh.personalwallet.presentation.deleted.deletedScreens
+import com.youssefsolh.personalwallet.presentation.entry.AppShortcutsEffect
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryMessage
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntryViewModel
+import com.youssefsolh.personalwallet.presentation.entry.entryScreens
+import com.youssefsolh.personalwallet.presentation.entry.openForm
+import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
+import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
+import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.help.helpScreens
+import com.youssefsolh.personalwallet.presentation.home.PlanningTab
+import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
+import com.youssefsolh.personalwallet.presentation.home.homeScreens
+import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
+import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.left.LeftRoute
+import com.youssefsolh.personalwallet.presentation.left.leftScreens
+import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
+import com.youssefsolh.personalwallet.presentation.people.people
+import com.youssefsolh.personalwallet.presentation.planning.BillRoute
+import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
+import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
+import com.youssefsolh.personalwallet.presentation.planning.planningScreens
+import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
+import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
+import com.youssefsolh.personalwallet.presentation.start.startScreens
+import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
+import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
+import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailScreen
 
-/** The tabs of the bottom bar. Home is the root: Back from any other tab returns to it. */
+/** The tabs. Home is the root: Back from any other tab returns to it. */
 enum class TopLevelTab(@StringRes val labelRes: Int, val icon: ImageVector) {
     HOME(R.string.nav_home, Icons.Default.Home),
+    TRANSACTIONS(R.string.wallet_transactions, Icons.AutoMirrored.Filled.ReceiptLong),
     REPORTS(R.string.nav_reports, Icons.Default.PieChart),
-    DEBTS(R.string.nav_debts, Icons.Default.Handshake),
-    SETTINGS(R.string.nav_settings, Icons.Default.Settings)
+    PLANNING(R.string.planning_title, Icons.Default.EditCalendar)
 }
 
 private fun NavDestination.isTab(tab: TopLevelTab): Boolean = when (tab) {
-    TopLevelTab.HOME -> hasRoute<DashboardRoute>()
+    TopLevelTab.HOME -> hasRoute<HomeRoute>()
+    TopLevelTab.TRANSACTIONS -> hasRoute<TransactionsRoute>()
     TopLevelTab.REPORTS -> hasRoute<ReportsRoute>()
-    TopLevelTab.DEBTS -> hasRoute<DebtsRoute>()
-    TopLevelTab.SETTINGS -> hasRoute<SettingsRoute>()
+    TopLevelTab.PLANNING -> hasRoute<PlanningRoute>()
 }
 
-private fun NavHostController.openTab(tab: TopLevelTab) {
+internal fun NavHostController.openTab(tab: TopLevelTab) {
     // Keep one copy of each tab, and bring its state back when it is opened again
     val options: NavOptionsBuilder.() -> Unit = {
-        popUpTo<DashboardRoute> { saveState = true }
+        popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
     when (tab) {
-        TopLevelTab.HOME -> navigate(DashboardRoute, options)
+        TopLevelTab.HOME -> navigate(HomeRoute, options)
+        TopLevelTab.TRANSACTIONS -> navigate(TransactionsRoute, options)
         TopLevelTab.REPORTS -> navigate(ReportsRoute, options)
-        TopLevelTab.DEBTS -> navigate(DebtsRoute, options)
-        TopLevelTab.SETTINGS -> navigate(SettingsRoute, options)
+        TopLevelTab.PLANNING -> navigate(PlanningRoute, options)
     }
 }
 
-/** Under this name a transaction's form finds the category that was created from it. */
-private const val NEW_CATEGORY = "new_category"
+/** Under this name a form finds the user's own currency that was added from it. */
+internal const val NEW_CURRENCY = "new_currency"
 
 /**
  * Goes on from the screen of [entry], but only while that is the current screen. A screen
  * that is sliding out still takes taps: a second tap on Back would close the screen below
  * it too, and a second tap on a row would open it twice.
  */
-private fun NavHostController.from(entry: NavBackStackEntry, go: NavHostController.() -> Unit) {
+internal fun NavHostController.from(entry: NavBackStackEntry, go: NavHostController.() -> Unit) {
     if (currentBackStackEntry?.id == entry.id) go()
 }
 
 private fun NavHostController.showHome() {
-    navigate(DashboardRoute) {
-        popUpTo<LoginRoute> { inclusive = true }
+    navigate(HomeRoute) {
+        popUpTo<FirstStartRoute> { inclusive = true }
     }
 }
 
-private fun NavHostController.showSignIn() {
-    navigate(LoginRoute) {
-        // Leave nothing of the signed-in session on the back stack
+private fun NavHostController.showFirstStart() {
+    navigate(FirstStartRoute) {
+        // Leave nothing of the deleted data on the back stack
         popUpTo(graph.id) { inclusive = true }
     }
-    // Tabs left earlier were saved for later; the next account must not get them back
+    // Tabs left earlier were saved for later, and would come back with what they showed
+    clearBackStack<TransactionsRoute>()
     clearBackStack<ReportsRoute>()
-    clearBackStack<DebtsRoute>()
-    clearBackStack<SettingsRoute>()
+    clearBackStack<PlanningRoute>()
 }
 
-/** The signed-in app: the navigation graph inside [WalletAppScaffold]. */
+/**
+ * Goes to the screen that a notification, a shortcut or the widget asked for, see [OpenRequests].
+ * What is open stays below it, because it may be a form with something in it.
+ */
+internal fun NavHostController.openRequested(route: Any) {
+    val top = currentBackStackEntry
+    when {
+        route is AddTransactionRoute -> openForm(route)
+
+        // There it is not enough to be on the page: opening it puts the reminders off
+        route == BillsLaterRoute -> navigate(route) {
+            if (top?.destination?.hasRoute<BillsLaterRoute>() == true) popUpTo<BillsLaterRoute> { inclusive = true }
+        }
+
+        route == TransactionsRoute && TopLevelTab.entries.any { top?.destination?.isTab(it) == true } ->
+            openTab(TopLevelTab.TRANSACTIONS)
+
+        else -> {
+            // Going to the tab would close what is open, so there the list comes as a page of its own
+            val page = if (route == TransactionsRoute) TransactionListRoute(onlyInReports = false) else route
+            if (top?.shows(page) != true) navigate(page)
+        }
+    }
+}
+
+/** Whether this is that very page, and not only one of its kind: another bill gets a page of its own. */
+private fun NavBackStackEntry.shows(page: Any): Boolean = when (page) {
+    is BillRoute -> isAt(page)
+    is PersonDebtRoute -> isAt(page)
+    is TransactionListRoute -> isAt(page)
+    else -> destination.hasRoute(page::class)
+}
+
+private inline fun <reified T : Any> NavBackStackEntry.isAt(page: T): Boolean =
+    destination.hasRoute<T>() && toRoute<T>() == page
+
+/** The app: the navigation graph inside [WalletAppScaffold]. With [needsSetUp] it begins on the first screen. */
 @Composable
 fun WalletApp(
-    startSignedIn: Boolean,
+    needsSetUp: Boolean,
     modifier: Modifier = Modifier,
     isFirstShow: () -> Boolean = { false },
     navController: NavHostController = rememberNavController()
@@ -133,25 +208,47 @@ fun WalletApp(
     val currentDestination = backStackEntry?.destination
     val currentTab = TopLevelTab.entries.firstOrNull { currentDestination?.isTab(it) == true }
 
-    WalletAppScaffold(
-        currentTab = currentTab,
-        onTabSelected = { navController.openTab(it) },
-        modifier = modifier
-    ) { contentModifier ->
-        WalletNavHost(
-            navController = navController,
-            startSignedIn = startSignedIn,
-            modifier = contentModifier
-        )
+    EscapeGoesBack()
+
+    val savedEntry: SavedEntryViewModel = hiltViewModel()
+    val messages = remember { SnackbarHostState() }
+    CompositionLocalProvider(LocalFrameMessages provides messages) {
+        WalletAppScaffold(
+            currentTab = currentTab,
+            onTabSelected = { navController.openTab(it) },
+            modifier = modifier,
+            snackbarHost = { SavedEntryMessage(savedEntry, messages, isAboveBar = currentTab != null && !isWindowWide()) }
+        ) { contentModifier ->
+            WalletNavHost(
+                navController = navController,
+                needsSetUp = needsSetUp,
+                onDataDeleted = {
+                    savedEntry.forget()
+                    navController.showFirstStart()
+                },
+                modifier = contentModifier
+            )
+        }
     }
 
     // When Android had closed the app in the background, the screens come back as they were,
-    // though the session may have started or ended since they were saved
+    // though the app may have been set up, or all data deleted, since they were saved
     LaunchedEffect(Unit) {
         if (!isFirstShow()) return@LaunchedEffect
-        val onSignIn = navController.currentDestination?.hasRoute<LoginRoute>() ?: return@LaunchedEffect
-        if (startSignedIn && onSignIn) navController.showHome()
-        if (!startSignedIn && !onSignIn) navController.showSignIn()
+        val isBeforeHome = navController.currentDestination?.isBeforeHome ?: return@LaunchedEffect
+        if (!needsSetUp && isBeforeHome) navController.showHome()
+        if (needsSetUp && !isBeforeHome) navController.showFirstStart()
+    }
+    // While the app is being set up there is nothing to open yet
+    val isSetUp = currentDestination?.isBeforeHome == false
+    if (isSetUp) AppShortcutsEffect()
+    // This runs only while the app is unlocked. The first screen is not there right away
+    val request by OpenRequests.pending.collectAsState()
+    val hasScreen = currentDestination != null
+    LaunchedEffect(request, hasScreen) {
+        if (request == null || !hasScreen) return@LaunchedEffect
+        val route = OpenRequests.take() ?: return@LaunchedEffect
+        if (navController.currentDestination?.isBeforeHome == false) navController.openRequested(route)
     }
     // The app leaves the screen while it is locked and gets a new controller afterwards. The
     // old one would go on listening to the activity
@@ -160,16 +257,36 @@ fun WalletApp(
     }
 }
 
+/** On Home there is nothing to go back to, and no key press closes the app. */
+@Composable
+internal fun EscapeGoesBack() {
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    OnEscape { if (back?.hasEnabledCallbacks() == true) back.onBackPressed() }
+}
+
 private object NoLifecycle : LifecycleOwner {
     override val lifecycle: Lifecycle = LifecycleRegistry(this)
 }
 
+private val WIDE_WINDOW = 600.dp
+
+/** Then the tabs are at the side. A bar below would take the little height a phone has when it is turned. */
+@Composable
+private fun isWindowWide(): Boolean = LocalWindowInfo.current.containerDpSize.width >= WIDE_WINDOW
+
 /**
- * The frame around every screen: the bottom bar, shown when [currentTab] is one of the
- * four tab screens and hidden on the screens opened from them.
+ * How long a screen fades into the next one. The library's default is 0.7 seconds. Android's
+ * setting for removing animations goes for this one too, as for all of Compose.
+ */
+private const val SCREEN_CHANGE_MILLIS = 250
+
+/**
+ * The frame around every screen: the tabs, shown when [currentTab] is one of the four tab
+ * screens and hidden on the screens opened from them. They are below the screen, or beside it
+ * in a wide window.
  *
  * Each screen draws its own top bar and handles the status bar itself. This frame
- * only reserves room for the bottom bar, and tells the screens that room is taken so
+ * only reserves room for the tabs, and tells the screens that room is taken so
  * they do not add the system navigation bar's space a second time.
  */
 @Composable
@@ -177,137 +294,129 @@ fun WalletAppScaffold(
     currentTab: TopLevelTab?,
     onTabSelected: (TopLevelTab) -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHost: @Composable () -> Unit = {},
     content: @Composable (Modifier) -> Unit
 ) {
+    val isWide = isWindowWide()
     Scaffold(
         modifier = modifier,
+        snackbarHost = snackbarHost,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (currentTab != null) {
+            if (currentTab != null && !isWide) {
                 NavigationBar {
                     TopLevelTab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = tab == currentTab,
                             onClick = { onTabSelected(tab) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes)) }
+                            label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
+                            // Material's own choice hardly differs from the other labels
+                            colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
                         )
                     }
                 }
             }
         }
     ) { innerPadding ->
-        content(
-            Modifier
+        val hasRail = currentTab != null && isWide
+        Row(
+            modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-        )
+                // On a phone held sideways the camera is at one side of the screen
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+        ) {
+            if (hasRail) TabRail(currentTab, onTabSelected)
+            val besideRail = if (hasRail) WindowInsets.systemBars.only(WindowInsetsSides.Start) else WindowInsets(0, 0, 0, 0)
+            content(
+                Modifier
+                    .weight(1f)
+                    .consumeWindowInsets(besideRail)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabRail(currentTab: TopLevelTab?, onTabSelected: (TopLevelTab) -> Unit) {
+    NavigationRail {
+        // Large text can make it higher than a phone that is turned
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            TopLevelTab.entries.forEach { tab ->
+                NavigationRailItem(
+                    selected = tab == currentTab,
+                    onClick = { onTabSelected(tab) },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
+                    colors = NavigationRailItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun WalletNavHost(
     navController: NavHostController,
-    startSignedIn: Boolean,
+    needsSetUp: Boolean,
+    onDataDeleted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = if (startSignedIn) DashboardRoute else LoginRoute,
-        modifier = modifier
+        startDestination = if (needsSetUp) FirstStartRoute else HomeRoute,
+        modifier = modifier,
+        enterTransition = { fadeIn(tween(SCREEN_CHANGE_MILLIS)) },
+        exitTransition = { fadeOut(tween(SCREEN_CHANGE_MILLIS)) }
     ) {
-        composable<LoginRoute> { entry ->
-            // The sign-in screen has no top bar, so it keeps clear of the system bars here
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                LoginScreen(
-                    onLoginSuccess = navController::showHome
-                )
-            }
-        }
+        startScreens(navController, onReady = navController::showHome)
 
-        composable<DashboardRoute> { entry ->
-            DashboardScreen(
-                onOpenWallet = { walletId -> navController.from(entry) { navigate(WalletDetailRoute(walletId)) } },
-                onAddWallet = { navController.from(entry) { navigate(AddWalletRoute) } },
-                onOpenTransactions = { navController.from(entry) { navigate(AllTransactionsRoute) } }
-            )
-        }
+        homeScreens(navController)
 
         composable<ReportsRoute> { entry ->
-            ReportsScreen()
+            ReportsScreen(onOpenTransactions = { route -> navController.from(entry) { navigate(route) } })
         }
 
-        composable<DebtsRoute> { entry ->
-            DebtListScreen(
-                onAddDebt = { navController.from(entry) { navigate(AddPersonDebtRoute) } },
-                onOpenDebt = { debtId -> navController.from(entry) { navigate(PersonDebtRoute(debtId)) } }
-            )
+        composable<PlanningRoute> { entry ->
+            PlanningTab(onOpen = { route -> navController.from(entry) { navigate(route) } })
         }
 
         composable<SettingsRoute> { entry ->
             SettingsScreen(
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onNavigateToCategories = { navController.from(entry) { navigate(CategoriesRoute) } },
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
-                onNavigateToBudgets = { navController.from(entry) { navigate(BudgetsRoute) } },
-                onNavigateToRecurring = { navController.from(entry) { navigate(RecurringRoute) } },
+                onNavigateToLeft = { navController.from(entry) { navigate(LeftRoute) } },
+                onNavigateToReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                 onNavigateToPrivacy = { navController.from(entry) { navigate(PrivacyRoute) } },
+                onNavigateToAbout = { route -> navController.from(entry) { navigate(route) } },
                 onNavigateToBackup = { navController.from(entry) { navigate(BackupRoute) } },
-                onSignedOut = navController::showSignIn
+                onNavigateToImport = { navController.from(entry) { navigate(ImportRoute) } },
+                onNavigateToDeleted = { navController.from(entry) { navigate(DeletedRoute) } },
+                onNavigateToExport = { navController.from(entry) { navigate(ExportRoute) } },
+                onDataDeleted = onDataDeleted
             )
         }
 
-        composable<BackupRoute> { entry ->
-            BackupScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        importScreens(navController)
+        exportScreens(navController)
 
-        composable<AllTransactionsRoute> { entry ->
-            AllTransactionsScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onOpenTransaction = { walletId, transactionId ->
-                    navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
-                }
-            )
-        }
+        backupScreens(navController)
 
-        composable<BudgetsRoute> { entry ->
-            BudgetsScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        backupLockScreens(navController)
 
-        composable<RecurringRoute> { entry ->
-            RecurringListScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onAdd = { navController.from(entry) { navigate(AddRecurringRoute) } },
-                onEdit = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
-            )
-        }
+        planningScreens(navController)
 
-        composable<AddRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        leftScreens(navController)
 
-        composable<EditRecurringRoute> { entry ->
-            EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, ruleId = entry.toRoute<EditRecurringRoute>().ruleId)
-        }
-
-        composable<AddPersonDebtRoute> { entry ->
-            EditPersonDebtScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<PersonDebtRoute> { entry ->
-            PersonDebtScreen(
-                debtId = entry.toRoute<PersonDebtRoute>().debtId,
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onEdit = { debtId -> navController.from(entry) { navigate(EditPersonDebtRoute(debtId)) } }
-            )
-        }
-
-        composable<EditPersonDebtRoute> { entry ->
-            EditPersonDebtScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, debtId = entry.toRoute<EditPersonDebtRoute>().debtId)
-        }
+        people(navController)
 
         composable<PrivacyRoute> { entry ->
             PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
+
+        helpScreens(navController)
 
         composable<WalletDetailRoute> { entry ->
             val route: WalletDetailRoute = entry.toRoute()
@@ -315,93 +424,72 @@ private fun WalletNavHost(
                 walletId = route.walletId,
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onNavigateToAddTransaction = { walletId -> navController.from(entry) { navigate(AddTransactionRoute(walletId)) } },
-                onNavigateToTransfer = { walletId -> navController.from(entry) { navigate(TransferRoute(walletId)) } },
+                onNavigateToTransfer = { walletId ->
+                    navController.from(entry) { navigate(AddTransactionRoute(walletId, type = TransactionType.TRANSFER.name)) }
+                },
                 onNavigateToEditWallet = { walletId -> navController.from(entry) { navigate(EditWalletRoute(walletId)) } },
+                onNavigateToCompare = { walletId -> navController.from(entry) { navigate(CompareRoute(walletId)) } },
                 onNavigateToEditTransaction = { walletId, transactionId ->
                     navController.from(entry) { navigate(EditTransactionRoute(walletId, transactionId)) }
-                }
+                },
+                onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
+                onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } }
             )
         }
 
         composable<AddWalletRoute> { entry ->
-            AddWalletScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+            val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
+            AddWalletScreen(
+                onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+                newCurrencyCode = newCurrencyCode,
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+            )
         }
 
         composable<EditWalletRoute> { entry ->
             val route: EditWalletRoute = entry.toRoute()
-            AddWalletScreen(walletId = route.walletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
-
-        composable<AddTransactionRoute> { entry ->
-            val route: AddTransactionRoute = entry.toRoute()
-            val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
-            AddTransactionScreen(
+            val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
+            AddWalletScreen(
                 walletId = route.walletId,
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
-                newCategoryId = newCategoryId,
-                onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },
-                onNavigateToAddCategory = { type -> navController.from(entry) { navigate(AddCategoryRoute(type.name)) } }
+                onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
+                newCurrencyCode = newCurrencyCode,
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
             )
         }
 
-        composable<EditTransactionRoute> { entry ->
-            val route: EditTransactionRoute = entry.toRoute()
-            val newCategoryId by entry.savedStateHandle.getStateFlow<String?>(NEW_CATEGORY, null).collectAsState()
-            AddTransactionScreen(
-                walletId = route.walletId,
-                transactionId = route.transactionId,
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                newCategoryId = newCategoryId,
-                onNewCategoryUsed = { entry.savedStateHandle[NEW_CATEGORY] = null },
-                onNavigateToAddCategory = { type -> navController.from(entry) { navigate(AddCategoryRoute(type.name)) } }
-            )
-        }
+        compareScreens(navController)
 
-        composable<TransferRoute> { entry ->
-            val route: TransferRoute = entry.toRoute()
-            TransferScreen(fromWalletId = route.fromWalletId, onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        deletedScreens(navController)
 
-        composable<CategoriesRoute> { entry ->
-            CategoryListScreen(
-                onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onNavigateToAddCategory = { navController.from(entry) { navigate(AddCategoryRoute()) } },
-                onNavigateToEditCategory = { categoryId -> navController.from(entry) { navigate(EditCategoryRoute(categoryId)) } }
-            )
-        }
-
-        composable<AddCategoryRoute> { entry ->
-            val route: AddCategoryRoute = entry.toRoute()
-            AddCategoryScreen(
-                initialType = route.type?.let { TransactionType.valueOf(it) },
-                onCreated = { id, type ->
-                    // Opened from a transaction: choose the new category there, unless it is of another type
-                    if (type.name == route.type) navController.previousBackStackEntry?.savedStateHandle?.set(NEW_CATEGORY, id)
-                },
-                onNavigateBack = { navController.from(entry) { popBackStack() } }
-            )
-        }
-
-        composable<EditCategoryRoute> { entry ->
-            val route: EditCategoryRoute = entry.toRoute()
-            AddCategoryScreen(categoryId = route.categoryId, onNavigateBack = { navController.from(entry) { popBackStack() } })
-        }
+        entryScreens(navController)
 
         composable<CurrenciesRoute> { entry ->
             ManageCurrenciesScreen(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
-                onNavigateToAddCurrency = { navController.from(entry) { navigate(AddCurrencyRoute) } },
+                onNavigateToAddCurrency = { navController.from(entry) { navigate(AddCurrencyRoute()) } },
                 onNavigateToEditCurrency = { code -> navController.from(entry) { navigate(EditCurrencyRoute(code)) } }
             )
         }
 
         composable<AddCurrencyRoute> { entry ->
-            AddCurrencyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+            val route: AddCurrencyRoute = entry.toRoute()
+            AddCurrencyScreen(
+                isOwn = route.isOwn,
+                // Opened from a form: choose the new currency there
+                onSaved = { code ->
+                    if (route.isOwn) navController.previousBackStackEntry?.savedStateHandle?.set(NEW_CURRENCY, code)
+                },
+                onNavigateBack = { navController.from(entry) { popBackStack() } }
+            )
         }
 
         composable<EditCurrencyRoute> { entry ->
             val route: EditCurrencyRoute = entry.toRoute()
             AddCurrencyScreen(currencyCode = route.currencyCode, onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
+
+        goals(navController)
     }
 }

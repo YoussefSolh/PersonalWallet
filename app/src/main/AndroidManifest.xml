@@ -6,7 +6,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <!-- Reminders. Android 13 and later ask the user, when the first one is switched on -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- enableOnBackInvokedCallback: the back gesture shows where it leads, which is always so from Android 16 on -->
     <application
         android:name=".WalletApplication"
         android:allowBackup="false"
@@ -18,25 +22,37 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.PersonalWallet"
         android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true"
         tools:targetApi="33">
 
-        <!-- Declare support for 16KB page sizes (Android 15+) -->
-        <property
-            android:name="android.force16KbPageSize"
-            android:value="true" />
         <!-- The empty taskAffinity keeps activities of other apps out of this app's task -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:taskAffinity=""
-            android:theme="@style/Theme.PersonalWallet"
+            android:theme="@style/Theme.PersonalWallet.Start"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Opens the app at the screen that a notification, a shortcut or the widget leads to -->
+        <activity
+            android:name=".presentation.navigation.OpenScreenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The report about a crash, for when the app does not get as far as its own screens -->
+        <activity
+            android:name=".presentation.help.CrashReportActivity"
+            android:exported="false"
+            android:label="@string/crash_report_title"
+            android:taskAffinity="" />
 
         <!-- Lets AppCompat remember the chosen language before Android 13, which has its own setting -->
         <service
@@ -60,6 +76,21 @@
                 android:resource="@xml/balance_widget" />
         </receiver>
 
+        <!-- Reminders follow the clock on the wall -->
+        <receiver
+            android:name=".data.reminders.ClockChangeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".data.reminders.ReminderActionReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -69,6 +100,13 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Gives a photo that the user shares to the app they chose, and to nobody else -->
+        <provider
+            android:name=".data.photos.SharedPhotoProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 
 </manifest>

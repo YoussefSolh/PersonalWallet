@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">फ़ोटो</string>
+    <string name="photos_add">फ़ोटो जोड़ें</string>
+    <string name="photos_take">फ़ोटो खींचें</string>
+    <string name="photos_choose">फ़ोटो चुनें</string>
+    <string name="photos_adding">फ़ोटो जोड़ी जा रही है</string>
+    <string name="photos_full">ज़्यादा से ज़्यादा %1$d फ़ोटो जोड़ी जा सकती हैं।</string>
+    <string name="photos_deleted">फ़ोटो डिलीट हो गई</string>
+    <string name="photos_position">%2$d में से फ़ोटो %1$d</string>
+    <string name="photos_position_damaged">%2$d में से फ़ोटो %1$d, मौजूद नहीं है या खराब है</string>
+    <string name="photos_viewer_title">%1$d / %2$d</string>
+    <string name="photos_open">खोलें</string>
+    <string name="photos_share">फ़ोटो शेयर करें</string>
+    <string name="photos_delete">फ़ोटो डिलीट करें</string>
+    <string name="photos_zoom_in">बड़ा करें</string>
+    <string name="photos_zoom_out">छोटा करें</string>
+    <string name="photos_no_camera">इस डिवाइस पर कोई कैमरा ऐप नहीं है।</string>
+    <string name="photos_add_failed">फ़ोटो नहीं जोड़ी जा सकी।</string>
+    <string name="photos_add_failed_closed">आखिरी फ़ोटो नहीं जोड़ी जा सकी। उसे फिर से जोड़ें।</string>
+    <string name="photos_delete_failed">फ़ोटो डिलीट नहीं हो सकी।</string>
+    <string name="photos_undo_failed">फ़ोटो वापस नहीं लाई जा सकी।</string>
+    <string name="error_photo_unreadable">यह तस्वीर खोली नहीं जा सकी। कोई दूसरी तस्वीर चुनें।</string>
+    <string name="error_photo_damaged">यह फ़ोटो मौजूद नहीं है या खराब है, इसलिए दिखाई नहीं जा सकती।</string>
+    <string name="error_too_many_photos">यहाँ एक और फ़ोटो के लिए जगह नहीं है।</string>
+    <string name="error_storage_full">खाली जगह काफ़ी नहीं है। कुछ जगह खाली करें और फिर से कोशिश करें।</string>
+    <string name="backup_file_saved_photos_missing">बैकअप फ़ाइल सेव हो गई। जो फ़ोटो शामिल नहीं हो सकीं: %1$d।</string>
+    <string name="backup_file_with_photos">फ़ाइल में आपकी फ़ोटो भी होती हैं, इसलिए यही बात उन पर भी लागू होती है।</string>
+    <string name="privacy_photos_title">फ़ोटो</string>
+    <string name="privacy_photos_text">लेन-देन और उधार में जोड़ी गई फ़ोटो आप अपने फ़ोन के कैमरा ऐप से खींचते हैं या खुद चुनते हैं। ऐप आपकी दूसरी तस्वीरें नहीं देख सकता। हर फ़ोटो को छोटा किया जाता है, उससे जगह जैसी छिपी जानकारी हटाई जाती है और उसे इसी डिवाइस पर एन्क्रिप्ट करके रखा जाता है। फ़ोटो डिवाइस से बाहर तभी जाती है, जब आप उसे शेयर करें या बैकअप लिया जाए। कुछ कैमरा ऐप गैलरी में भी एक कॉपी रखते हैं, जिसे सिर्फ़ आप डिलीट कर सकते हैं।</string>
+</resources>

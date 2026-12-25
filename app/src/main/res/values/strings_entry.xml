@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_more_categories">More</string>
+    <string name="entry_repeated">This is a copy with today\'s date. The original stays as it is.</string>
+    <string name="entry_no_wallet_title">Add a wallet first</string>
+    <string name="entry_no_wallet_message">Every transaction belongs to a wallet, such as your cash or a bank account.</string>
+    <!-- Read out by a screen reader after "Double-tap to": what a tap on an earlier entry does -->
+    <string name="entry_suggestion_use">fill in the form</string>
+
+    <!-- After the form has been saved -->
+    <!-- What was saved, how much, and in which wallet. Example: Saved: Coffee · $3.50 · Cash -->
+    <string name="entry_saved">Saved: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">Couldn\'t undo this. The transaction may have been changed since.</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">Add expense</string>
+    <string name="shortcut_add_income">Add income</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">Search categories</string>
+    <string name="category_search_nothing">No category has this name.</string>
+    <string name="category_most_used">Most used</string>
+    <string name="category_others">Others</string>
+    <string name="category_all">All categories</string>
+    <!-- A subcategory, read out by a screen reader. Example: Fuel, belongs to Transportation -->
+    <string name="cd_category_below">%1$s, belongs to %2$s</string>
+
+    <!-- Subcategories -->
+    <!-- Label of the field for the main category that a category is a part of -->
+    <string name="category_parent_label">Belongs to</string>
+    <string name="category_parent_none">None, it is a main category</string>
+    <string name="category_parent_locked_hint">This category has subcategories, so it can\'t belong to another one.</string>
+    <string name="error_category_parent">This category can\'t belong to the one you chose. Choose another one.</string>
+</resources>

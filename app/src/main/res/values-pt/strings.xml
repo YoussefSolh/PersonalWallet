@@ -5,7 +5,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Início</string>
     <string name="nav_reports">Relatórios</string>
-    <string name="nav_debts">Dívidas</string>
     <string name="nav_settings">Ajustes</string>
 
     <!-- Actions used on more than one screen -->
@@ -28,7 +27,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Algo deu errado. Tente de novo.</string>
     <string name="error_network">Sem conexão com a internet. Verifique a conexão e tente de novo.</string>
-    <string name="error_drive_permission">O Google Drive precisa da sua permissão. Permita o acesso em Ajustes, Backup e restauração, e tente de novo.</string>
+    <string name="error_drive_permission">O Google Drive precisa da sua permissão. Conecte-o, permita o acesso e tente de novo.</string>
     <string name="error_drive">O Google Drive não respondeu como esperado. Tente de novo daqui a pouco.</string>
     <string name="error_wallet_not_found">Esta carteira não existe mais.</string>
     <string name="error_transaction_not_found">Esta transação não existe mais.</string>
@@ -39,12 +38,9 @@
     <string name="error_debt_settled_delete">Esta dívida já foi quitada. Apague a quitação primeiro.</string>
     <string name="error_debt_settled_edit">Esta dívida já foi quitada. Apague a quitação antes de mudar o valor, o tipo ou as carteiras.</string>
     <string name="error_settlement_edit">Esta transferência quita uma dívida. Em vez de mudar o valor, o tipo ou as carteiras, apague-a e quite a dívida de novo.</string>
-    <string name="error_currency_in_use">Esta moeda ainda é usada por uma carteira, um orçamento ou uma dívida e não pode ser apagada.</string>
-    <string name="error_currency_not_deletable">Esta moeda não pode ser apagada.</string>
-    <string name="error_currency_no_rate">Esta moeda não tem taxa de câmbio.</string>
-    <string name="error_not_signed_in">Você não entrou em uma conta.</string>
-    <string name="error_google_account_required">Entre com uma conta do Google para usar este recurso.</string>
-    <string name="error_sign_in_incomplete">O login com o Google não foi concluído. Tente de novo.</string>
+    <string name="error_currency_in_use">Esta moeda ainda é usada por uma carteira, uma meta de poupança, um orçamento ou uma dívida e não pode ser apagada.</string>
+    <string name="error_currency_not_deletable">Esta é sua moeda padrão. Primeiro torne outra moeda padrão.</string>
+    <string name="error_currency_no_rate">Esta moeda ainda não tem taxa de câmbio. Primeiro digite uma taxa e depois torne a moeda padrão.</string>
     <string name="error_not_a_backup_file">Este arquivo não é um backup do Carteira Pessoal.</string>
     <string name="error_nothing_to_undo">Os dados de antes da restauração não estão mais guardados.</string>
     <string name="error_undo_not_possible">Não é mais possível desfazer porque a dívida mudou.</string>
@@ -57,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">O Carteira Pessoal não conseguiu abrir os dados</string>
-    <string name="recovery_title">Não foi possível desbloquear os dados das carteiras</string>
-    <string name="recovery_message">Não foi possível descriptografar neste dispositivo os dados salvos das suas carteiras, por isso o app começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup no Google Drive, restaure-o em Ajustes.</string>
+    <string name="recovery_title">Não foi possível abrir seus dados</string>
+    <string name="recovery_message">O app não consegue ler os dados salvos neste dispositivo, por isso começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup, pode restaurá-lo na próxima tela.</string>
     <string name="lock_title">O Carteira Pessoal está bloqueado</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_unavailable">O bloqueio do app usa o bloqueio de tela deste dispositivo, que não está mais configurado. Configure um PIN, padrão, senha ou impressão digital para abrir o app.</string>
@@ -66,16 +62,13 @@
     <string name="lock_prompt_title">Desbloquear o Carteira Pessoal</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Boas-vindas, %1$s</string>
-    <string name="dashboard_guest_name">Convidado</string>
     <string name="dashboard_total_balance">Saldo total</string>
-    <string name="dashboard_total_balance_in">Em %1$s, pelas taxas atuais</string>
+    <string name="dashboard_total_balance_in">Em %1$s, pelas taxas de câmbio salvas</string>
     <string name="dashboard_wallets">Carteiras</string>
     <string name="dashboard_add_wallet">Adicionar carteira</string>
     <string name="dashboard_empty_title">Nenhuma carteira ainda</string>
-    <string name="dashboard_empty_message">Crie sua primeira carteira para começar a acompanhar seu dinheiro.</string>
+    <string name="dashboard_empty_message">Adicione sua primeira carteira, como seu dinheiro ou uma conta bancária.</string>
     <string name="dashboard_load_failed">Não foi possível carregar suas carteiras.</string>
-    <string name="wallet_row_description">%1$s, %2$s, saldo %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Empréstimo concedido</string>
@@ -139,18 +132,16 @@
     <string name="action_save_changes">Salvar alterações</string>
     <string name="state_saving">Salvando</string>
     <string name="filter_all">Tudo</string>
-    <string name="wallet_select">Selecionar carteira</string>
+    <string name="wallet_select">Escolha uma carteira</string>
     <string name="wallet_balance_value">Saldo: %1$s</string>
-    <string name="currency_select">Selecionar moeda</string>
+    <string name="currency_select">Escolha uma moeda</string>
     <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
     <string name="currency_option">%1$s (%2$s) – %3$s</string>
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Digite um valor.</string>
-    <string name="error_amount_invalid">Digite um número válido.</string>
     <string name="error_amount_decimals">Use no máximo %1$d casas decimais.</string>
     <string name="cd_amount_change_sign">Alternar entre mais e menos</string>
-    <string name="error_amount_ambiguous">Escreva os milhares sem separador, como %1$d.</string>
     <string name="error_amount_not_positive">Digite um valor maior que zero.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -169,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">Uma alteração é registrada como ajuste de saldo.</string>
     <string name="wallet_currency_label">Moeda</string>
     <string name="wallet_currency_locked_hint">Não pode ser mudada porque esta carteira tem transações.</string>
-    <string name="add_wallet_submit">Criar carteira</string>
+    <string name="add_wallet_submit">Adicionar carteira</string>
     <string name="error_wallet_name_required">Digite um nome para a carteira.</string>
     <string name="error_wallet_name_short">Use pelo menos %1$d caracteres.</string>
     <string name="error_currency_required">Escolha uma moeda.</string>
@@ -185,13 +176,13 @@
     <string name="cd_close_search">Fechar busca</string>
     <string name="cd_clear_search">Limpar busca</string>
     <plurals name="wallet_filters_active">
-        <item quantity="one">Filtrar, %1$d ativo</item>
-        <item quantity="many">Filtrar, %1$d ativos</item>
-        <item quantity="other">Filtrar, %1$d ativos</item>
+        <item quantity="one">Filtrar, %1$d filtro ativo</item>
+        <item quantity="many">Filtrar, %1$d filtros ativos</item>
+        <item quantity="other">Filtrar, %1$d filtros ativos</item>
     </plurals>
     <string name="wallet_menu_transfer">Transferir dinheiro</string>
     <string name="wallet_menu_edit">Editar carteira</string>
-    <string name="wallet_menu_export">Exportar para CSV</string>
+    <string name="wallet_menu_export">Exportar transações</string>
     <string name="wallet_menu_delete">Apagar carteira</string>
     <string name="wallet_empty_title">Nenhuma transação ainda</string>
     <string name="wallet_empty_message">Adicione sua primeira receita ou despesa para começar a acompanhar esta carteira.</string>
@@ -199,7 +190,7 @@
     <string name="wallet_no_results_message">Tente outra busca ou mude os filtros.</string>
     <string name="wallet_clear_filters">Limpar busca e filtros</string>
     <string name="wallet_delete_title">Apagar carteira?</string>
-    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
+    <string name="wallet_delete_message">“%1$s” e suas receitas e despesas serão apagadas para sempre. As transferências de e para outras carteiras são mantidas para que os saldos delas continuem corretos.</string>
     <string name="wallet_delete_failed">Não foi possível apagar a carteira.</string>
     <string name="wallet_deleted_name">Carteira apagada</string>
     <string name="wallet_filter_title">Filtrar transações</string>
@@ -209,19 +200,16 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transferência para %1$s</string>
-    <string name="transaction_transfer_from">Transferência de %1$s</string>
     <string name="transaction_settlement_of">Quitação: %1$s</string>
     <string name="transaction_debt_open">Dívida</string>
     <string name="transaction_debt_settled">Dívida quitada</string>
-    <string name="transaction_delete_title">Apagar transação?</string>
-    <string name="transaction_delete_message">O saldo da carteira será atualizado.</string>
     <string name="transaction_deleted">Transação apagada</string>
     <string name="transaction_undo_failed">Não foi possível recuperar a transação.</string>
     <string name="transaction_delete_failed">Não foi possível apagar a transação.</string>
 
     <!-- Export to CSV -->
     <string name="export_title">Exportar transações</string>
-    <string name="export_message">Cria um arquivo CSV com as transações exibidas, que você pode abrir em uma planilha. A versão detalhada inclui também a hora, a moeda e o ID da transação.</string>
+    <string name="export_message">Cria uma tabela (um arquivo CSV) com as transações exibidas, que você pode abrir em uma planilha. A versão detalhada inclui também a hora, a outra carteira das transferências, o valor na sua moeda padrão e um código para cada transação.</string>
     <string name="export_basic">Básica</string>
     <string name="export_detailed">Detalhada</string>
     <string name="export_nothing">Não há transações para exportar.</string>
@@ -232,11 +220,10 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Adicionar transação</string>
     <string name="edit_transaction_title">Editar transação</string>
-    <string name="transaction_wallet">Carteira: %1$s</string>
     <string name="transaction_type_label">Tipo</string>
     <string name="transaction_amount_label">Valor</string>
     <string name="transaction_category_label">Categoria</string>
-    <string name="transaction_category_select">Selecionar categoria</string>
+    <string name="transaction_category_select">Escolha uma categoria</string>
     <string name="transaction_category_dialog_title">Escolha uma categoria</string>
     <string name="transaction_category_add">Adicionar nova categoria</string>
     <string name="transaction_category_none">Ainda não há categorias deste tipo.</string>
@@ -246,7 +233,6 @@
     <string name="transaction_description_optional_label">Descrição (opcional)</string>
     <string name="transaction_description_hint">Por exemplo: Compras do mercado</string>
     <string name="transaction_date_label">Data</string>
-    <string name="add_transaction_submit">Adicionar transação</string>
     <string name="error_category_required">Escolha uma categoria.</string>
     <string name="error_destination_required">Escolha a carteira de destino.</string>
     <string name="error_destination_same">Escolha uma carteira diferente.</string>
@@ -255,7 +241,6 @@
     <string name="transaction_load_failed">Não foi possível carregar a transação.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Transferir dinheiro</string>
     <string name="transfer_from_label">Da carteira</string>
     <string name="transfer_to_label">Para a carteira</string>
     <string name="transfer_received_label">Valor recebido</string>
@@ -265,12 +250,7 @@
     <string name="transfer_overdraw_warning">O valor é maior que o saldo da carteira (%1$s). O saldo ficará negativo.</string>
     <string name="transfer_description_hint">Por exemplo: Poupança do mês</string>
     <string name="transfer_debt_title">Marcar como dívida</string>
-    <string name="transfer_debt_message">Registre esta transferência como uma dívida para quitar depois.</string>
-    <string name="transfer_submit">Transferir</string>
-    <string name="transfer_need_two_wallets_title">Você precisa de duas carteiras</string>
-    <string name="transfer_need_two_wallets_message">Adicione outra carteira para mover dinheiro entre elas.</string>
-    <string name="error_source_required">Escolha a carteira de origem.</string>
-    <string name="transfer_failed">Não foi possível fazer a transferência.</string>
+    <string name="transfer_debt_message">Para dinheiro que você quer devolver depois. Ele aparece em “Dívidas”.</string>
 
     <!-- Reports -->
     <string name="reports_title">Relatórios</string>
@@ -280,7 +260,7 @@
     <string name="reports_period_custom">Datas</string>
     <string name="cd_reports_previous">Período anterior</string>
     <string name="cd_reports_next">Próximo período</string>
-    <string name="reports_net">Resultado</string>
+    <string name="reports_net">Receitas menos despesas</string>
     <string name="reports_income">Receitas</string>
     <string name="reports_expenses">Despesas</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -309,7 +289,7 @@
     </plurals>
     <string name="reports_empty_title">Nada neste período</string>
     <string name="reports_empty_message">As receitas e despesas com data neste período vão aparecer aqui.</string>
-    <string name="reports_converted_note">Os valores em outras moedas são convertidos para %1$s pelas taxas de câmbio de hoje.</string>
+    <string name="reports_converted_note">Os valores em outras moedas são convertidos para %1$s pelas taxas de câmbio salvas.</string>
     <string name="reports_load_failed">Não foi possível carregar o relatório.</string>
     <string name="chart_axis_thousands">%1$s mil</string>
     <string name="chart_axis_millions">%1$s mi</string>
@@ -317,11 +297,6 @@
 
     <!-- Debts -->
     <string name="debts_title">Dívidas</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d dívida entre suas carteiras</item>
-        <item quantity="many">%1$d dívidas entre suas carteiras</item>
-        <item quantity="other">%1$d dívidas entre suas carteiras</item>
-    </plurals>
     <string name="debts_untitled">Dívida</string>
     <string name="debts_route">De %1$s para %2$s</string>
     <string name="debts_received">%1$s recebidos</string>
@@ -335,63 +310,18 @@
     <string name="debts_empty_title">Nenhuma dívida em aberto</string>
     <string name="debts_empty_message">Adicione dinheiro que você emprestou ou pegou emprestado. Transferências entre suas carteiras marcadas como dívida também aparecem aqui.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">Acompanhe suas carteiras, despesas e dívidas.</string>
-    <string name="login_google">Entrar com o Google</string>
-    <string name="login_guest">Continuar como convidado</string>
-    <string name="login_guest_hint">Seus dados sempre ficam neste dispositivo. Ao entrar na conta, você também pode fazer backups no seu Google Drive.</string>
-    <string name="login_signing_in">Entrando…</string>
-    <string name="login_looking_for_backups">Procurando backups…</string>
-    <string name="login_error_google">Não foi possível entrar com o Google. Tente de novo ou continue como convidado.</string>
-    <string name="login_error_not_configured">O login com o Google não está configurado nesta versão do app. Você pode continuar como convidado.</string>
-    <string name="login_error_no_google">O login com o Google não está disponível neste dispositivo. Você pode continuar como convidado.</string>
-    <string name="login_error_guest">Não foi possível entrar como convidado. Tente de novo.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">Mover as carteiras para sua conta?</string>
-    <plurals name="move_data_message">
-        <item quantity="one">Este dispositivo tem %1$d carteira criada sem entrar em uma conta. Mover a carteira, com as transações e suas próprias categorias, para %2$s? Se preferir manter separada, ela continua disponível no modo convidado.</item>
-        <item quantity="many">Este dispositivo tem %1$d carteiras criadas sem entrar em uma conta. Mover as carteiras, com as transações e suas próprias categorias, para %2$s? Se preferir manter separadas, elas continuam disponíveis no modo convidado.</item>
-        <item quantity="other">Este dispositivo tem %1$d carteiras criadas sem entrar em uma conta. Mover as carteiras, com as transações e suas próprias categorias, para %2$s? Se preferir manter separadas, elas continuam disponíveis no modo convidado.</item>
-    </plurals>
-    <string name="move_data_confirm">Mover</string>
-    <string name="move_data_keep">Manter à parte</string>
-    <string name="move_data_progress">Movendo…</string>
-    <string name="move_data_failed">Não foi possível mover as carteiras. Nada foi alterado.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">Restauração do backup</string>
     <string name="restore_progress">Restaurando seus dados…</string>
-    <string name="restore_done">Backup restaurado</string>
     <string name="restore_failed">Não foi possível restaurar o backup. Seus dados neste dispositivo não foram alterados.</string>
     <string name="restore_confirm">Restaurar</string>
     <string name="restore_confirm_title">Restaurar este backup?</string>
-    <string name="restore_confirm_message">Suas carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo serão substituídas pelo backup de %1$s. Você pode desfazer isso por %2$d dias.</string>
-    <string name="restore_offer_title">Restaurar seu backup?</string>
-    <string name="restore_offer_message">Seu Google Drive tem um backup de %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="one">A restauração substitui a %1$d carteira que você acabou de mover para sua conta.</item>
-        <item quantity="many">A restauração substitui as %1$d carteiras que você acabou de mover para sua conta.</item>
-        <item quantity="other">A restauração substitui as %1$d carteiras que você acabou de mover para sua conta.</item>
-    </plurals>
-    <string name="restore_offer_decline">Agora não</string>
-    <string name="restore_offer_keep">Manter dados atuais</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_section_account">Conta</string>
     <string name="settings_section_money">Dinheiro</string>
-    <string name="settings_budgets_hint">Defina um limite mensal para uma categoria</string>
-    <string name="settings_recurring_hint">Aluguel, salário e outras coisas que se repetem</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Dados</string>
     <string name="settings_section_about">Sobre</string>
-    <string name="settings_guest">Convidado</string>
-    <string name="settings_google_account">Conta do Google</string>
-    <string name="settings_guest_hint">Seus dados ficam neste dispositivo e não têm backup.</string>
-    <string name="settings_sign_out">Sair</string>
-    <string name="settings_sign_out_hint">Seus dados continuam neste dispositivo.</string>
-    <string name="settings_sign_out_guest_hint">Sair do modo convidado. Seus dados continuam neste dispositivo.</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_light">Claro</string>
@@ -406,7 +336,7 @@
     <string name="settings_categories">Categorias</string>
     <string name="settings_categories_hint">Adicione e altere suas próprias categorias</string>
     <string name="settings_currencies">Moedas</string>
-    <string name="settings_currencies_default">Padrão: %1$s. Taxas de câmbio</string>
+    <string name="settings_currencies_default">Padrão: %1$s · Taxas de câmbio</string>
     <string name="settings_currencies_hint">Moeda padrão e taxas de câmbio</string>
     <string name="settings_backup">Backup e restauração</string>
     <string name="settings_backup_auto_failed">O último backup automático não funcionou</string>
@@ -417,19 +347,13 @@
     <string name="settings_privacy">Privacidade</string>
     <string name="settings_privacy_hint">O que o app faz com seus dados</string>
     <string name="settings_version">Versão %1$s (%2$d)</string>
-    <string name="sign_out_title">Sair da conta?</string>
-    <string name="sign_out_message">Seus dados ficam neste dispositivo e voltam quando você entrar de novo.</string>
-    <string name="sign_out_failed">Não foi possível sair. Tente de novo.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Os backups são salvos em uma pasta privada do app no seu Google Drive. Os %1$d mais recentes deste dispositivo são mantidos.</string>
     <string name="backup_now">Fazer backup agora</string>
     <string name="backup_progress">Criando backup…</string>
     <string name="backup_created">Backup criado</string>
     <string name="backup_failed">Não foi possível criar o backup.</string>
-    <string name="backup_list_title">Seus backups</string>
     <string name="cd_backup_restore">Restaurar o backup de %1$s</string>
-    <string name="backup_list_empty">Nenhum backup ainda.</string>
     <string name="backup_list_failed">Não foi possível carregar seus backups.</string>
     <string name="cd_backup_delete">Apagar backup de %1$s</string>
     <string name="backup_delete_title">Apagar este backup?</string>
@@ -439,8 +363,6 @@
     <string name="backup_delete_failed">Não foi possível apagar o backup.</string>
 
     <string name="backup_drive_title">Google Drive</string>
-    <string name="backup_drive_guest">Entre com o Google para fazer backups no seu próprio Google Drive. Como convidado, você pode salvar backups em um arquivo.</string>
-    <string name="backup_permission_message">O Google Drive precisa da sua permissão para que os backups possam ser feitos.</string>
     <string name="backup_permission_action">Permitir acesso</string>
     <string name="backup_auto_title">Backup automático</string>
     <string name="backup_auto_off">Desativado</string>
@@ -456,8 +378,8 @@
     <string name="backup_file_saved">Arquivo de backup salvo</string>
     <string name="backup_file_save_failed">Não foi possível salvar o arquivo de backup.</string>
     <string name="backup_file_read_failed">Não foi possível ler este arquivo.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">O arquivo é de %1$s. Carteiras: %2$d. Transações: %3$d. Ele substitui suas carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo. Você pode desfazer isso por %4$d dias.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">O backup é de %1$s. Carteiras: %2$d. Transações: %3$d. Ele substitui suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes e categorias neste dispositivo. Você pode desfazer isso por %4$d dias.</string>
     <string name="restore_undo_title">Desfazer a última restauração?</string>
     <string name="restore_undo_message">Em %1$s, uma restauração substituiu os dados deste dispositivo. Os dados substituídos são guardados por %2$d dias.</string>
     <string name="restore_undo_action">Desfazer restauração</string>
@@ -467,7 +389,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Apagar todos os meus dados?</string>
-    <string name="delete_data_message">Todas as suas carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias próprias neste dispositivo serão apagadas para sempre, e você sairá da conta.</string>
+    <string name="delete_data_message">Tudo o que o app guarda neste dispositivo será apagado para sempre: suas carteiras, metas de poupança, transações, dívidas, orçamentos, transações recorrentes, categorias próprias e as fotos que você adicionou.</string>
     <string name="delete_data_drive">Apagar também meus backups do Google Drive</string>
     <string name="delete_data_word">APAGAR</string>
     <string name="delete_data_type_word">Digite %1$s para confirmar</string>
@@ -481,9 +403,6 @@
     <string name="categories_load_failed">Não foi possível carregar suas categorias.</string>
     <string name="cd_category_edit">Editar %1$s</string>
     <string name="cd_category_delete">Apagar %1$s</string>
-    <string name="category_delete_title">Apagar categoria?</string>
-    <string name="category_delete_message">“%1$s” não poderá mais ser escolhida. As transações que já usam esta categoria continuam com ela.</string>
-    <string name="category_deleted">Categoria apagada</string>
     <string name="category_delete_failed">Não foi possível apagar a categoria.</string>
     <string name="category_add_title">Adicionar categoria</string>
     <string name="category_edit_title">Editar categoria</string>
@@ -494,7 +413,7 @@
     <string name="category_icon_choose">Escolha um ícone</string>
     <string name="category_color_label">Cor</string>
     <string name="category_color_choose">Escolha uma cor</string>
-    <string name="category_submit">Criar categoria</string>
+    <string name="category_submit">Adicionar categoria</string>
     <string name="error_category_name_required">Digite um nome para a categoria.</string>
     <string name="category_save_failed">Não foi possível salvar a categoria.</string>
     <string name="category_load_failed">Não foi possível carregar esta categoria.</string>
@@ -524,8 +443,6 @@
     <string name="currencies_load_failed">Não foi possível carregar suas moedas.</string>
     <string name="currency_default">Moeda padrão</string>
     <string name="currency_no_rate">Sem taxa de câmbio definida</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">Mais opções para %1$s</string>
@@ -534,9 +451,6 @@
     <string name="currency_make_default_message">Os totais e relatórios serão mostrados em %1$s. As taxas de câmbio são recalculadas de acordo, então os valores continuam sendo convertidos da mesma forma.</string>
     <string name="currency_default_changed">%1$s agora é a moeda padrão</string>
     <string name="currency_default_failed">Não foi possível mudar a moeda padrão.</string>
-    <string name="currency_delete_title">Apagar %1$s?</string>
-    <string name="currency_delete_message">Se uma carteira, um orçamento ou uma dívida usar esta moeda, ela não pode ser apagada.</string>
-    <string name="currency_deleted">Moeda %1$s apagada</string>
     <string name="currency_delete_failed">Não foi possível apagar a moeda.</string>
     <string name="currency_add_title">Adicionar moeda</string>
     <string name="currency_edit_title">Editar moeda</string>
@@ -548,7 +462,7 @@
     <string name="currency_symbol_hint">Por exemplo: £</string>
     <string name="currency_rate_label">Taxa de câmbio para %2$d %1$s</string>
     <string name="currency_rate_hint">Quanto desta moeda você recebe por uma unidade da sua moeda padrão.</string>
-    <string name="currency_default_rate_hint">Esta é sua moeda padrão. As taxas das outras moedas são definidas em relação a ela.</string>
+    <string name="currency_default_rate_hint">Esta é sua moeda padrão. Ela não precisa de taxa de câmbio, porque as outras são comparadas com ela.</string>
     <string name="rates_auto_title">Atualizar taxas todos os dias</string>
     <string name="rates_auto_message">Quando você abre o app. As taxas que você mesmo define nunca são alteradas.</string>
     <string name="rates_last_update">Última atualização: %1$s</string>
@@ -560,7 +474,6 @@
     <string name="rates_nothing_to_update">Nada para atualizar. Todas as taxas foram definidas por você.</string>
     <string name="rates_update_failed">Não foi possível atualizar as taxas de câmbio. As antigas continuam em uso.</string>
     <string name="error_no_online_rate">Não há taxas online para sua moeda padrão.</string>
-    <string name="currency_online_label">Taxa online</string>
     <string name="currency_online_on">Substituída quando as taxas são atualizadas</string>
     <string name="currency_online_off">Taxa definida por você. Nunca é alterada.</string>
     <string name="currency_submit">Adicionar moeda</string>
@@ -580,12 +493,6 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Devem a você</string>
     <string name="debts_total_you_owe">Você deve</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Mostrar %1$d dívida quitada</item>
-        <item quantity="many">Mostrar %1$d dívidas quitadas</item>
-        <item quantity="other">Mostrar %1$d dívidas quitadas</item>
-    </plurals>
-    <string name="debts_hide_settled">Ocultar dívidas quitadas</string>
     <string name="debt_owes_you">Deve a você</string>
     <string name="debt_you_owe">Você deve</string>
     <string name="debt_settled">Quitada</string>
@@ -616,8 +523,6 @@
     <string name="debt_payment_saved">Pagamento registrado</string>
     <string name="debt_payment_failed">Não foi possível registrar o pagamento.</string>
     <string name="cd_debt_payment_delete">Apagar pagamento de %1$s feito em %2$s</string>
-    <string name="debt_payment_delete_title">Apagar este pagamento?</string>
-    <string name="debt_payment_delete_message">O valor da dívida volta a subir, e o saldo da carteira é corrigido.</string>
     <string name="debt_payment_deleted">Pagamento apagado</string>
     <string name="debt_payment_delete_failed">Não foi possível apagar o pagamento.</string>
     <string name="error_person_required">Digite um nome.</string>
@@ -630,7 +535,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Orçamentos</string>
     <string name="budgets_empty_title">Nenhum orçamento ainda</string>
-    <string name="budgets_empty_message">Defina um limite mensal para uma categoria e veja quanto ainda resta.</string>
     <string name="budgets_load_failed">Não foi possível carregar seus orçamentos.</string>
     <string name="budget_add">Adicionar orçamento</string>
     <string name="budget_edit">Editar orçamento</string>
@@ -642,16 +546,18 @@
     <string name="budget_delete_failed">Não foi possível apagar o orçamento.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Transações recorrentes</string>
     <string name="recurring_empty_title">Nada se repete ainda</string>
-    <string name="recurring_empty_message">Adicione o aluguel, um salário ou uma assinatura uma única vez. O app registra a transação em cada data prevista, na próxima vez que você o abrir.</string>
     <string name="recurring_load_failed">Não foi possível carregar suas transações recorrentes.</string>
-    <string name="recurring_add">Adicionar recorrente</string>
+    <string name="recurring_add">Adicionar transação recorrente</string>
     <string name="recurring_backlog_title">Adicionar transações passadas?</string>
-    <string name="recurring_backlog_message">A data escolhida já passou. Transações que serão adicionadas agora pelas datas desde então: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">A data escolhida já passou, por isso %1$d transação é adicionada agora.</item>
+        <item quantity="many">A data escolhida já passou, por isso %1$d de transações são adicionadas agora, uma para cada data desde então.</item>
+        <item quantity="other">A data escolhida já passou, por isso %1$d transações são adicionadas agora, uma para cada data desde então.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Adicionar</string>
-    <string name="recurring_edit">Editar recorrente</string>
-    <string name="recurring_submit">Criar</string>
+    <string name="recurring_edit">Editar transação recorrente</string>
+    <string name="recurring_submit">Adicionar</string>
     <string name="recurring_description_hint">Por exemplo: Aluguel</string>
     <string name="recurring_frequency_label">Repetição</string>
     <string name="recurring_first_label">Primeira data</string>
@@ -659,8 +565,6 @@
     <string name="recurring_next">Próxima: %1$s</string>
     <string name="recurring_paused">Pausada</string>
     <string name="recurring_pause">Pausar</string>
-    <string name="recurring_delete_title">Parar de repetir esta transação?</string>
-    <string name="recurring_delete_message">As transações que já foram adicionadas continuam.</string>
     <string name="recurring_save_failed">Não foi possível salvar a transação recorrente.</string>
     <string name="recurring_delete_failed">Não foi possível apagar a transação recorrente.</string>
     <string name="error_wallet_required">Escolha uma carteira.</string>
@@ -677,15 +581,15 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">No seu dispositivo</string>
-    <string name="privacy_device_text">Suas carteiras, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. Se você entrar com o Google, o app também guarda o ID da sua conta, seu nome e seu endereço de e-mail, para diferenciar as contas e mostrar quem entrou.</string>
+    <string name="privacy_device_text">Suas carteiras, metas de poupança, transações, orçamentos, categorias e dívidas, com os nomes que você informa nelas, ficam neste dispositivo, em um banco de dados criptografado. O widget da tela inicial mostra seu saldo total, a menos que o bloqueio do app esteja ativado. O app funciona sem cadastro e nunca pede seu nome.</string>
     <string name="privacy_drive_title">Backups no Google Drive</string>
-    <string name="privacy_drive_text">Os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. O app não consegue ver seus outros arquivos lá. O Google guarda os backups com a sua conta. O app não os criptografa, por isso qualquer pessoa que consiga usar sua conta do Google pode lê-los.</string>
+    <string name="privacy_drive_text">Só se você conectar o Google Drive: os backups vão para uma pasta oculta do app no seu próprio Google Drive, quando você faz um ou se ativar os backups automáticos. Um backup contém tudo o que você registrou, inclusive as fotos. O Google o guarda na sua conta. Se você criar uma senha para os backups, o app o criptografa antes, e sem a senha ninguém consegue lê-lo, nem o Google. Caso contrário, quem puder usar sua Conta do Google pode lê-lo. O app não consegue ver seus outros arquivos lá. Neste dispositivo, ele guarda o endereço da conta conectada, mas não seu nome nem sua foto. Se você desconectar, ele esquece o endereço. Os backups continuam no seu Google Drive, e a permissão do app também. Você pode retirá-la em myaccount.google.com/permissions; nesse caso, o Google pode apagar os backups.</string>
     <string name="privacy_files_title">Exportações e arquivos de backup</string>
-    <string name="privacy_files_text">Uma exportação CSV ou um arquivo de backup só vai para onde você enviar ou salvar. Estes arquivos não são criptografados, por isso guarde-os em um lugar seguro.</string>
+    <string name="privacy_files_text">Um arquivo exportado ou um arquivo de backup só vai para onde você enviar ou salvar. Um arquivo exportado nunca é criptografado, e um arquivo de backup só se você criar uma senha para os backups, que o próprio app não guarda. Cuide bem desses arquivos.</string>
     <string name="privacy_rates_title">Taxas de câmbio</string>
-    <string name="privacy_rates_text">Se você atualizar as taxas de câmbio online, o app pede a exchangerate-api.com a lista pública de taxas. O pedido é igual para todos e não contém nada sobre você ou suas moedas. Como em qualquer site, o serviço pode ver seu endereço IP.</string>
+    <string name="privacy_rates_text">Se você atualizar as taxas de câmbio online, o app pede a open.er-api.com, um serviço de exchangerate-api.com, a lista pública de taxas. O pedido é igual para todos e não contém nada sobre você ou suas moedas. Como em qualquer site, o serviço pode ver seu endereço IP.</string>
     <string name="privacy_nothing_title">Nada mais</string>
-    <string name="privacy_nothing_text">Não há publicidade, rastreamento nem relatórios de falhas. Seus dados não são vendidos nem compartilhados.</string>
+    <string name="privacy_nothing_text">Não há publicidade, rastreamento nem relatórios automáticos de falhas. Seus dados não são vendidos nem compartilhados.</string>
     <string name="privacy_delete_title">Como apagar seus dados</string>
-    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove seus dados deste dispositivo e, se você quiser, seus backups do Google Drive. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups do Google Drive e os arquivos que você salvou não são apagados.</string>
+    <string name="privacy_delete_text">“Apagar todos os meus dados”, em Ajustes, remove tudo o que o app guarda neste dispositivo. Só ficam os ajustes de tema, idioma e bloqueio do app. Se você quiser, também apaga seus backups do Google Drive e devolve a permissão do app. Desinstalar o app remove tudo o que ele guarda neste dispositivo. Os backups no Google Drive ou em uma pasta e os arquivos que você salvou não são apagados.</string>
 </resources>

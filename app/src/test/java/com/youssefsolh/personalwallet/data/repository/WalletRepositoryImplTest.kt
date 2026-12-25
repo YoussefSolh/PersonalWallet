@@ -2,9 +2,12 @@ package com.youssefsolh.personalwallet.data.repository
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.WalletWithCurrencySymbol
+import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -23,7 +26,8 @@ class WalletRepositoryImplTest {
 
     private lateinit var repository: WalletRepositoryImpl
     private val walletDao: WalletDao = mockk()
-    private val currentUserProvider: CurrentUserProvider = mockk()
+    private val currencyDao: CurrencyDao = mockk()
+    private val owner: DataOwner = mockk()
 
     private fun row(id: String, name: String, balance: String, currency: String, createdAt: Long, updatedAt: Long) =
         WalletWithCurrencySymbol(
@@ -33,9 +37,15 @@ class WalletRepositoryImplTest {
             balance = balance,
             currency = currency,
             currencySymbol = if (currency == "USD") "$" else null,
+            currencyDecimals = if (currency == "USD") 2 else null,
             createdAt = createdAt,
             updatedAt = updatedAt,
-            isDeleted = false
+            isDeleted = false,
+            openingBalance = "0",
+            kind = "NORMAL",
+            goalAmount = null,
+            goalDate = null,
+            isInTotal = true
         )
 
     private val testWalletEntity = row("wallet1", "Test Wallet", "1000.00", "USD", 1234567890L, 1234567890L)
@@ -51,8 +61,11 @@ class WalletRepositoryImplTest {
 
     @Before
     fun setup() {
-        coEvery { currentUserProvider.getCurrentUserId() } returns USER_ID
-        repository = WalletRepositoryImpl(walletDao, currentUserProvider)
+        coEvery { owner.id() } returns USER_ID
+        coEvery { currencyDao.getAllCurrenciesSync() } returns listOf(
+            Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true).toEntity()
+        )
+        repository = WalletRepositoryImpl(walletDao, currencyDao, owner)
     }
 
     companion object {

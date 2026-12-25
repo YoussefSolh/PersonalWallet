@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">Mon mois commence le</string>
+    <string name="month_start_day">Jour %1$d du mois</string>
+    <string name="month_start_message">Choisissez par exemple votre jour de paie. Les budgets, les rapports et l\'accueil comptent à partir de ce jour. Vos transactions ne changent pas.</string>
+    <string name="month_start_short_months">Dans un mois plus court, c\'est le dernier jour.</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">Ce mois-ci : %1$s</string>
+    <string name="month_start_failed">Impossible d\'enregistrer le jour.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">Fixez une limite pour une catégorie, ou pour toutes vos dépenses, afin de voir ce qu\'il en reste.</string>
+    <string name="budget_all_spending">Toutes les dépenses</string>
+    <string name="budget_one_category">Une catégorie</string>
+    <string name="budget_limit_week">Limite par semaine</string>
+    <string name="budget_limit_two_weeks">Limite pour deux semaines</string>
+    <string name="budget_period_title">Période</string>
+    <string name="budget_period_month">Mois</string>
+    <string name="budget_period_week">Semaine</string>
+    <string name="budget_period_two_weeks">Deux semaines</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">Actuellement : %1$s</string>
+    <string name="budget_period_month_hint">Vous pouvez changer le jour où commence votre mois dans les Paramètres.</string>
+    <string name="budget_start_label">Les deux semaines commencent le</string>
+    <string name="budget_carry_title">Reporter le reste</string>
+    <string name="budget_carry_message">Ce qui reste à la fin s\'ajoute à la période suivante, et ce qui est dépensé en trop en est retiré. Le calcul recommence quand vous modifiez le budget.</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="one">%1$d jour restant, %2$s par jour</item>
+        <item quantity="many">%1$d jours restants, %2$s par jour</item>
+        <item quantity="other">%1$d jours restants, %2$s par jour</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="one">%1$d jour restant</item>
+        <item quantity="many">%1$d jours restants</item>
+        <item quantity="other">%1$d jours restants</item>
+    </plurals>
+    <string name="budget_carried_more">Dont %1$s qui restaient d\'avant</string>
+    <string name="budget_carried_less">%1$s de moins, car trop a été dépensé avant</string>
+    <string name="budget_load_failed">Impossible de charger ce budget.</string>
+    <string name="budget_not_found">Ce budget n\'existe plus.</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">Factures et transactions récurrentes</string>
+    <string name="bills_none_message">Ajoutez une seule fois un loyer, un salaire ou un abonnement. L\'application l\'ajoute à chaque échéance, ou vous demande d\'abord.</string>
+    <string name="bills_due">À traiter</string>
+    <string name="bills_next">À venir</string>
+    <string name="bills_paused">En pause ou terminées</string>
+    <string name="bill_due_today">Échéance : aujourd\'hui</string>
+    <string name="bill_due_tomorrow">Échéance : demain</string>
+    <string name="bill_due_on">Échéance : %1$s</string>
+    <string name="bill_due_since">En attente depuis le %1$s</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="one">%1$d autre date en attente</item>
+        <item quantity="many">%1$d autres dates en attente</item>
+        <item quantity="other">%1$d autres dates en attente</item>
+    </plurals>
+    <string name="bill_asks_first">Demande d\'abord</string>
+    <string name="bill_ended">Terminée le %1$s</string>
+    <string name="bill_until">Jusqu\'au %1$s</string>
+    <string name="bill_add">Ajouter</string>
+    <string name="bill_skip">Ignorer</string>
+    <string name="bill_skip_once">Ignorer cette fois</string>
+    <string name="cd_bill_add">Ajouter : %1$s</string>
+    <string name="cd_bill_skip">Ignorer : %1$s</string>
+    <string name="bill_skipped">Ignorée : %1$s</string>
+    <string name="bills_later">Un rappel vous sera envoyé plus tard</string>
+    <string name="bill_answered_title">Rien à faire ici</string>
+    <string name="bill_answered_already">C\'est déjà réglé.</string>
+    <string name="bill_add_failed">Ajout impossible. Rien n\'a été modifié.</string>
+    <string name="bill_skip_failed">Impossible de l\'ignorer. Rien n\'a été modifié.</string>
+    <string name="recurring_asks_title">Me demander d\'abord</string>
+    <string name="recurring_asks_message">Le jour venu, l\'application vous demande au lieu de l\'ajouter elle-même. Pratique pour les factures dont le montant change.</string>
+    <string name="recurring_asks_refused">Sans notifications, vous verrez l\'échéance sur l\'accueil.</string>
+    <string name="recurring_end_label">Dernier jour (facultatif)</string>
+    <string name="recurring_end_none">Pas de dernier jour</string>
+    <string name="recurring_end_remove">Supprimer le dernier jour</string>
+    <string name="error_recurring_end">Le dernier jour ne peut pas être avant la prochaine date.</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">Planification</string>
+    <string name="planning_show_all">Tout afficher</string>
+    <string name="cd_planning_show_all">Tout afficher : %1$s</string>
+    <string name="planning_start_budget">Fixez une limite pour vos dépenses</string>
+    <string name="planning_start_bill">Ajoutez une facture, votre loyer ou votre salaire</string>
+    <string name="planning_start_debt">Notez l\'argent prêté ou emprunté</string>
+    <string name="planning_load_failed">Impossible de charger cette partie.</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">Rappels</string>
+    <string name="reminders_hint">Factures, dettes et une question le soir</string>
+    <string name="reminders_bills">Factures</string>
+    <string name="reminders_bills_message">Le jour de l\'échéance d\'une facture</string>
+    <string name="reminders_debts">Dettes</string>
+    <string name="reminders_debts_message">À l\'échéance, et une fois de plus quand elle est passée</string>
+    <string name="reminders_before">Aussi à l\'avance</string>
+    <string name="reminders_before_none">Non</string>
+    <plurals name="reminders_before_days">
+        <item quantity="one">%1$d jour avant</item>
+        <item quantity="many">%1$d jours avant</item>
+        <item quantity="other">%1$d jours avant</item>
+    </plurals>
+    <string name="reminders_time">Heure</string>
+    <string name="reminders_added">Ajouts de l\'application</string>
+    <string name="reminders_added_message">Vous informe sans bruit quand une transaction récurrente a été ajoutée</string>
+    <string name="reminders_evening">Le soir</string>
+    <string name="reminders_evening_message">Vous demande s\'il y a quelque chose à noter, les jours sans transaction</string>
+    <string name="reminders_lock_note">Quand le verrouillage de l\'application est activé, les notifications n\'affichent ni noms ni montants.</string>
+    <string name="reminders_inexact_note">Pour économiser la batterie, votre téléphone peut afficher un rappel un peu plus tard.</string>
+    <string name="reminders_blocked_title">Votre téléphone n\'autorise pas l\'application à vous envoyer des notifications</string>
+    <string name="reminders_blocked_message">Les rappels ne vous parviendront que si vous autorisez les notifications.</string>
+    <string name="reminders_refused_message">Sans votre autorisation, aucun rappel ne peut vous parvenir. Vous voyez toujours tout ce qui arrive à échéance sur l\'accueil et dans Planification. Pour changer cela, autorisez les notifications dans les paramètres de votre téléphone.</string>
+    <string name="reminders_allow">Autoriser les notifications</string>
+    <string name="reminders_open_settings">Ouvrir les paramètres du téléphone</string>
+    <string name="reminders_kind_blocked">Désactivé dans les paramètres de votre téléphone. Appuyez pour changer cela.</string>
+    <string name="reminders_save_failed">Impossible d\'enregistrer ce paramètre.</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">Factures à échéance</string>
+    <string name="notify_group_debts">Dettes à échéance</string>
+    <string name="notify_group_added">Ajouts de l\'application</string>
+    <string name="notify_group_evening">Question du soir</string>
+    <string name="notify_later">Plus tard</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s vous doit %2$s</string>
+    <string name="notify_debt_borrowed">Vous devez %2$s à %1$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">Ajoutée : %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="one">%1$d transaction récurrente ajoutée</item>
+        <item quantity="many">%1$d transactions récurrentes ajoutées</item>
+        <item quantity="other">%1$d transactions récurrentes ajoutées</item>
+    </plurals>
+    <string name="notify_evening">Quelque chose à noter pour aujourd\'hui ?</string>
+    <string name="notify_evening_text">Appuyez pour ajouter une transaction.</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">Une facture arrive à échéance</string>
+    <string name="notify_locked_debt">Une dette arrive à échéance</string>
+    <string name="notify_locked_added">Des transactions récurrentes ont été ajoutées</string>
+    <string name="notify_locked_text">Ouvrez l\'application pour voir le détail.</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">Ajout impossible : %1$s</string>
+    <string name="notify_add_failed_text">Ouvrez l\'application pour voir pourquoi.</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">À traiter : %1$s</string>
+    <string name="notice_bills_title">Factures à traiter : %1$d</string>
+    <string name="notice_bills_text">La plus ancienne depuis le %1$s</string>
+    <string name="notice_bill_action">Ajouter ou ignorer</string>
+    <string name="notice_bills_action">Voir</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">Notifications</string>
+    <string name="privacy_reminders_text">Les rappels affichent dans des notifications les noms et les montants des factures et des dettes, si votre téléphone l\'autorise. Quand le verrouillage de l\'application est activé, ils disent seulement que quelque chose arrive à échéance. Ils sont créés sur cet appareil ; rien n\'est envoyé.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s transaction récurrente en attente</item>
+        <item quantity="many">%1$s transactions récurrentes en attente</item>
+        <item quantity="other">%1$s transactions récurrentes en attente</item>
+    </plurals>
+    <string name="backlog_message">L\'application a été utilisée pour la dernière fois vers le %1$s, et ce téléphone indique la date du %2$s. Si elle est juste, ajoutez ce qui est arrivé à échéance ou ignorez-le. Sinon, corrigez la date du téléphone : il n\'y aura rien d\'autre à faire ici.</string>
+    <string name="backlog_add_all">Tout ajouter</string>
+    <string name="backlog_skip_all">Tout ignorer</string>
+    <string name="backlog_added">Ce qui était dû a été ajouté.</string>
+    <string name="backlog_add_failed">Impossible de tout ajouter. Ce qui manque est toujours en attente.</string>
+    <string name="backlog_skipped">Tout ce qui était dû a été ignoré.</string>
+    <string name="bill_lacks_money">Il n\'y a pas assez dans l\'objectif d\'épargne pour cela.</string>
+    <string name="notice_backlog_title">Des transactions récurrentes sont en attente</string>
+    <string name="notice_backlog_text">L\'application n\'a pas été utilisée depuis longtemps, ou la date de ce téléphone est fausse.</string>
+</resources>

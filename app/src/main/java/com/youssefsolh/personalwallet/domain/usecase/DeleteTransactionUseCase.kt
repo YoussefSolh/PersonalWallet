@@ -13,7 +13,11 @@ import javax.inject.Inject
 data class DeletedTransaction(
     val transaction: Transaction,
     /** The debt that was opened again because this transaction had settled it. */
-    val reopenedDebtId: String? = null
+    val reopenedDebtId: String? = null,
+    /** False for one from an older version whose wallet was gone already. It comes back all the same. */
+    val hadWallet: Boolean = true,
+    /** The fee of a transfer, which was deleted with it. */
+    val fee: Transaction? = null
 )
 
 class DeleteTransactionUseCase @Inject constructor(
@@ -21,6 +25,8 @@ class DeleteTransactionUseCase @Inject constructor(
     private val balanceUpdater: WalletBalanceUpdater,
     private val transactionRunner: TransactionRunner
 ) {
+    private val fees = TransferFees(transactionRepository, balanceUpdater)
+
     /**
      * Returns what was deleted, or null when it already was. [fromDebt] is for a debt with a
      * person, which deletes its own transactions; nobody else may.
@@ -43,17 +49,17 @@ class DeleteTransactionUseCase @Inject constructor(
                 throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
             }
 
-            balanceUpdater.reverse(stored)
+            balanceUpdater.withoutOverdrawingGoals(stored) { balanceUpdater.reverse(stored) }
 
             // Mark transaction as deleted (soft delete)
-            transactionRepository.updateTransaction(
-                stored.copy(isDeleted = true, updatedAt = System.currentTimeMillis())
-            )
+            val now = System.currentTimeMillis()
+            transactionRepository.updateTransaction(stored.copy(isDeleted = true, updatedAt = now))
 
             // Deleting a settlement reopens the debt it settled
             val debt = transactionRepository.findDebtSettledBy(stored.id)
             if (debt != null) transactionRepository.reopenDebt(debt.id)
-            DeletedTransaction(stored, reopenedDebtId = debt?.id)
+            val fee = fees.of(stored)?.also { fees.delete(it, now) }
+            DeletedTransaction(stored, reopenedDebtId = debt?.id, hadWallet = balanceUpdater.canReturn(stored), fee = fee)
         }
     }
 }

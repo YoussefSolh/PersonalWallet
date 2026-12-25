@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">Photos</string>
+    <string name="photos_add">Ajouter une photo</string>
+    <string name="photos_take">Prendre une photo</string>
+    <string name="photos_choose">Choisir une photo</string>
+    <string name="photos_adding">Ajout de la photo</string>
+    <string name="photos_full">Vous pouvez ajouter jusqu\'à %1$d photos.</string>
+    <string name="photos_deleted">Photo supprimée</string>
+    <string name="photos_position">Photo %1$d sur %2$d</string>
+    <string name="photos_position_damaged">Photo %1$d sur %2$d, manquante ou endommagée</string>
+    <string name="photos_viewer_title">%1$d sur %2$d</string>
+    <string name="photos_open">Ouvrir</string>
+    <string name="photos_share">Partager la photo</string>
+    <string name="photos_delete">Supprimer la photo</string>
+    <string name="photos_zoom_in">Agrandir</string>
+    <string name="photos_zoom_out">Réduire</string>
+    <string name="photos_no_camera">Il n\'y a pas d\'application d\'appareil photo sur cet appareil.</string>
+    <string name="photos_add_failed">Impossible d\'ajouter la photo.</string>
+    <string name="photos_add_failed_closed">La dernière photo n\'a pas pu être ajoutée. Ajoutez-la de nouveau.</string>
+    <string name="photos_delete_failed">Impossible de supprimer la photo.</string>
+    <string name="photos_undo_failed">Impossible de récupérer la photo.</string>
+    <string name="error_photo_unreadable">Impossible d\'ouvrir cette image. Essayez-en une autre.</string>
+    <string name="error_photo_damaged">Cette photo est manquante ou endommagée et ne peut pas être affichée.</string>
+    <string name="error_too_many_photos">Il n\'y a plus de place pour une autre photo ici.</string>
+    <string name="error_storage_full">Il n\'y a pas assez d\'espace libre. Libérez de l\'espace et réessayez.</string>
+    <string name="backup_file_saved_photos_missing">Fichier de sauvegarde enregistré. Photos qui n\'ont pas pu y être incluses : %1$d.</string>
+    <string name="backup_file_with_photos">Le fichier contient aussi vos photos, il en va donc de même pour elles.</string>
+    <string name="privacy_photos_title">Photos</string>
+    <string name="privacy_photos_text">Les photos que vous ajoutez aux transactions et aux dettes sont prises avec l\'application d\'appareil photo de votre téléphone ou choisies par vous. L\'application ne peut pas voir vos autres images. Elle réduit chaque photo, en retire les informations cachées, comme le lieu, et la conserve chiffrée sur cet appareil. Une photo ne quitte l\'appareil que si vous la partagez ou avec une sauvegarde. Certaines applications d\'appareil photo gardent aussi une copie dans votre galerie, que vous seul pouvez supprimer.</string>
+</resources>

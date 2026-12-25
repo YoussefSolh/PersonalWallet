@@ -1,0 +1,14 @@
+﻿"DATE","TYPE","FROM ACCOUNT","TO ACCOUNT / TO CATEGORY","AMOUNT","CURRENCY","AMOUNT 2","CURRENCY 2","TAGS","NOTES"
+"12/29/26","Expense","Card","Transport (Bus)","3.72","PLN","3.72","PLN","",""
+"12/29/26","Expense","Card","Leisure","100","PLN","100","PLN","","Pool "
+"12/28/26","Transfer","Envelope","Card","72.51","PLN","72.51","PLN","",""
+"12/26/26","Transfer","Card","Travel","43","PLN","10","EUR","",""
+"12/25/26","Income","Card","Gifts","600","PLN","600","PLN","","From grandma"
+"12/24/26","Transfer","Card","Card","5","PLN","5","PLN","",""
+,
+,
+"NAME","BALANCE","CURRENCY"
+"Card","1204.30","PLN"
+"Envelope","27.49","PLN"
+"Travel","10","EUR"
+,

@@ -6,16 +6,35 @@ fine, but it should be made on purpose.
 ## Money
 
 - **Amounts are exact.** `BigDecimal` in the code, text in the database, never floating point.
+- **Each currency has its own number of decimals**: none for the yen, three for the Kuwaiti dinar.
+  The user can change it. What the app calculates is rounded to them once, at the end. An amount
+  that has more, from before a change, is shown in full and never rounded silently.
+- **Numbers are written the way the phone's country does**, also when another language is chosen
+  for the app; the digits follow the language. What people type may have the separators of any
+  country. A single one in front of three digits stands for thousands. Only in a currency with
+  three decimals does it mean what it means in the phone's country.
+- **Two currencies with the same symbol** are both shown with a longer one: US$ and CA$.
 - **A balance and its transaction change together** in one database transaction, or not at all.
 - **Editing a balance** writes a "Balance adjustment" transaction. Nothing changes a balance silently.
+  Only a wallet without any transactions simply starts with what is entered.
 - **Currencies and rates belong to the phone.** A backup contains them; restoring adds the
-  missing ones and never overwrites a rate that is already there. A currency without a usable
-  rate is not converted.
+  missing ones and never overwrites a rate that is already there.
+- **A currency can be used without an exchange rate.** Nothing is ever counted one to one: what is
+  in it is left out of totals, reports and budgets, which say so, and a transfer asks for the
+  amount that arrived.
+- **A rate is only called an online rate when it was fetched**, and is shown with its date. One the
+  user typed is never replaced, not even after another currency has become the default.
 - **The default currency can be changed.** All rates move with it in one transaction. Reports
   convert at today's rates; each transaction keeps the rate and the converted amount of its day
   as a record.
 - **Transfers** store what was credited, so that an edit or a deletion takes back exactly that.
-  Changing only the amount keeps the original rate. Overdrawing a wallet is allowed, with a warning.
+  Between two currencies the form suggests what arrives at the saved rate, and the user can say what
+  it really was, also later. Changing only the amount keeps the original rate. Overdrawing a wallet
+  is allowed, with a warning.
+- **The fee of a transfer** is an expense of its own in the wallet that pays, under "Other expense".
+  It goes where its transfer goes: it is changed in the form of the transfer, and is deleted and put
+  back with it. Deleted by itself it leaves the transfer, which is complete without a fee. A savings
+  goal pays none, because nothing is spent from it. A search for "fee" finds all of them.
 - **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
   and the other wallets keep their balances.
 - **Budgets** keep the currency they were set in.
@@ -24,8 +43,146 @@ fine, but it should be made on purpose.
 
 - A debt with a person is a record of its own, with part payments, and is never counted as
   income or spending. Its amount, wallet and date are fixed after saving: delete and add it again.
+- **People are known by their names alone.** There is no list of them, and the app does not read the
+  contacts. Spaces, upper and lower case, and characters nobody can see make no difference. Nothing
+  else is guessed: accents and initials count, because two people must never be thrown together.
+- **A name can be corrected in all debts at once.** That also puts two spellings together. The app
+  asks before it does so with somebody who has debts already, because it can't be taken apart again.
+- **The sum with a person** is the difference of both directions. Debts in one currency are added up
+  as they are. Several are converted at the saved exchange rates, and what has no rate is left out and
+  named.
+- **One payment for several debts** goes to what is due first, then to what has no due date, the
+  oldest first. Each currency and each direction is on its own. What goes to which debt is shown
+  before it is saved, and more than what is open is refused.
+- **Each debt gets a transaction of its own** for its part of such a payment, so the part can still be
+  deleted alone. They are saved together or not at all, and "Undo" takes back all of them.
+- **Settling up** sets off what both owe each other, only when the user asks for it and only within
+  one currency. That part is recorded as paid without a wallet. Only the difference goes through
+  one, because only that money has changed hands.
+- **The summary for the other person** says neither "you" nor "I", so it is right for whoever reads it,
+  and no language has to choose between a polite and a familiar "you". Amounts stay in their own
+  currency: which one the user counts in, and at which rates, is nobody else's business. It is short
+  enough for a messenger: about thirty lines, with what is older summed up at the beginning.
+- **The user sees the summary before it leaves**, and can leave out settled debts and descriptions. The
+  picture of it is drawn the same way on every phone, on white.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
+
+## A clock that may be wrong
+
+- **When the last daily work is more than 92 days ago**, nothing that recurs is added by itself
+  (`DailyWorkTimes`). Either nobody has used the phone or its clock has jumped ahead, and only the user can
+  tell which. All dates wait, with one answer for all of them: "Add all" or "Skip all". Bills that ask each
+  time are not among them. When the clock is put right, the question goes away by itself.
+- **On the day on which that is found out nothing is cleared away**: no deleted transactions, and nothing
+  that a restore has replaced. It happens a day later at the earliest, by the clock of that day.
+- When the app last did its work belongs to the phone and is in no backup.
+
+## Savings goals
+
+- **A goal is a wallet of its own kind** that money reaches and leaves only by transfers. So saving
+  never counts as spending, and currencies, history and backups work as for any wallet. Goals are
+  part of the total, but are not offered where it is about income, spending or debts with people;
+  `domain/util/WalletRoles.kt` has the rule.
+- **The plan** spreads what is missing evenly over the months that are left, and over the weeks in
+  the last eight of them. They are the user's months, as in budgets and reports. A goal is on track
+  when there is at least as much as an even pace would have brought by now. Another amount or date
+  starts a new plan with what is there.
+- **A goal never goes below zero**, unlike a wallet, which can be overdrawn. That holds for every way:
+  taking money out, correcting or deleting an earlier transfer, and putting a deleted one back. A
+  recurring transfer that finds too little waits like a bill, and is added by itself once there is enough.
+- **Money for a goal is no debt** between one's own wallets. When the goal is reached and closed, nothing
+  would be left to pay it back with.
+- **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
+  money goes. A finished goal keeps its history, and its recurring transfers are paused.
+
+## Left until pay day
+
+- **The number** is the money in the wallets that count towards the total, without savings goals, less
+  everything that is planned before pay day, less what the budgets still have for the days until then.
+  `domain/left` has the rule, and the page behind the card shows every line of it.
+- **Money that should come in counts when it is there.** A bill is sure to come. Money may come later
+  or not at all, and then too much would have been spent. The page names what is expected.
+- **What is due on pay day itself** is paid from the new money. If the pay is a recurring income that
+  waits for an answer, the time before it goes on until it is added. When its next date has come as
+  well, nobody waits for it any more.
+- **A planned payment in a category with a budget counts once**, as a payment. It is set aside in the
+  budget first, also when it is due after pay day. What the budget has left after that is spread evenly
+  over its days, as in the budget itself, and the days before pay day count. So do those of the periods
+  that begin before pay day. An overspent budget has nothing left and gives nothing back.
+- **Budgets inside each other**, a subcategory in its main category or all of them in "All spending":
+  the larger one counts, the budget itself or those inside it together.
+- **What is written down for a later day** is in the balance already, but has not happened yet. Here it
+  counts as planned, or as expected.
+- **Debts count with a due date**, and savings goals with a recurring transfer. What a goal's plan
+  suggests is not a promise.
+- **The amount for a day** is rounded down to something that is easy to remember. More digits would
+  promise more than anyone knows.
+- **Pay day is asked for, never guessed.** The day the month starts on is taken only if the user has
+  chosen it. Home asks once. Whoever sends the question away finds the page in the settings.
+- **There is no card** when it would only repeat the balance: nothing is planned before pay day, and
+  there are no budgets.
+
+## Home and lists
+
+- **Home answers questions**, and a part that has nothing to say is not there. There is one notice
+  at a time; one that was closed comes back only for a new reason.
+- **The total** says which wallets are not in it: those the user leaves out, and those in a
+  currency without an exchange rate.
+- **"This month"** runs from the day the user's month starts on. It is compared with the same whole
+  days of the month before, today included, on Home and in Reports alike.
+- **A day's total** is what the lines with a sign in front add up to. A transfer only moves money,
+  so it has no sign and is not in it, except in the list of one wallet. There is no total where it
+  could be wrong: when some of the day is not loaded yet, or an amount has no exchange rate.
+- **The list behind a number** in a report or a budget shows just what the number counts, without
+  balance adjustments and debts. It is a screen of its own, so Back leads to the number.
+- **A tap on a budget** opens what was spent from it, wherever the budget is shown. Its form is one
+  tap further, or behind the pencil in the list of budgets.
+- **Recently deleted** keeps transactions for 30 days, with their photos. Two kinds can't be put
+  back: those whose wallet is gone, because they would count nowhere, and those of a debt with a
+  person, because the debt books them itself. A transfer needs one of its two wallets, and what
+  settled a debt only comes back while the debt is open.
+- **Comparing with the bank** puts a mark on what was found there. A transfer has one mark for both
+  of its wallets: found on one side, it has taken place. The mark goes when the amount, the wallet or
+  the day is changed, because that is what was found. A difference that is left is never booked by
+  itself: the user adds what is missing, or adjusts the balance.
+- **A number of times** for a recurring transaction is kept as its last day. One that is skipped was
+  one of them; the dates of a pause were not, and are made up for at the end. With another next date
+  it goes on counting. A last day that the user has picked stays that day.
+- **The balance check** runs about once a month. It never changes a balance: the user says which of
+  the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
+  app looks again every week.
+
+## Forms and deleting
+
+- **There is one form for income, expenses and transfers**, wherever it is opened from, so that
+  nothing can be entered in one place and not be put right in another. Only putting money into a
+  savings goal and taking it out has a form of its own, because the goal says how much.
+- **A form asks before it is closed** only when something the user has entered would be lost. What
+  the app has filled in is no change, and neither is something that is as it was again. A dialog
+  with something typed in it asks the same after Back, and a tap beside it does nothing; its button
+  "Cancel" is an answer already.
+- **While a form is being saved** Back waits, because the form closes by itself in a moment. A
+  setting is stored even if its page closes right after the tap.
+- **After a break** in which Android closed the app, a form puts back only what the user had
+  changed. For everything else it shows what holds now.
+- **What a notification opens** comes on top of an open form, which is there again after Back.
+- **Where deleting can be undone, nobody is asked first**: transactions, photos, categories,
+  currencies, budgets, recurring transactions and the payments of a debt. The message with "Undo"
+  stays for ten seconds, on whatever screen the user goes to, and for two minutes while a screen
+  reader is on. There is a question before anything that can't be brought back or that takes other
+  things along: wallets, savings goals, debts, backups and all data.
+- **Undo gives way** to what was done since: a budget does not come back when its category has got
+  another one, nor a currency when there is another default currency, because its rate would be wrong.
+- **The button that saves** stands below the last field. Where less than 480 dp of height are there,
+  it is in the top bar, because the keyboard leaves room for one field.
+- **Wide windows**: fields are at most 560 dp wide, lists, cards and texts 640 dp, in the middle.
+  Reports and Planning have two columns from 840 dp on. There is no list with its details beside it:
+  the details of a transaction are a sheet that covers little of a wide window anyway.
+- **Saving and deleting can be felt**, through Android's own feedback, so whoever has switched that
+  off feels nothing.
+- **With a keyboard** Enter goes to the next field and saves in the last one, and Esc goes back. On
+  Home it does nothing: no key press closes the app.
 
 ## Data and copies
 
@@ -35,30 +192,221 @@ fine, but it should be made on purpose.
 - **If the key can't be read or doesn't fit, the app changes nothing and asks.** Only the user
   can start with an empty app. The old data is kept, and it comes back if it can be opened while
   the app is still empty.
-- **Backup files can be read by anyone who has them.** The app says so where they are made.
+- **Backup files can be read by anyone who has them, unless the user sets a password.** The app
+  says so where they are made.
 - **A restore replaces everything, or nothing.** What it replaced is kept for seven days, so
-  that it can be undone.
-- **Automatic copies** are off until switched on, never run for an empty app, and wait after
-  data was lost, so that they can't push out the good copies. Each phone clears away only its own.
-- **Exported tables** have English headers and ISO dates in every language, so that other
-  programs can read them.
+  that it can be undone. Several restores are undone one after the other, the last one first, so
+  the way back to one's own data stays open after trying two wrong backups.
+- **Google Drive is only a place for copies.** The app asks for permission when "Connect Google
+  Drive" is tapped and never before, for its own hidden folder and nothing else, and remembers
+  only the address of the account. Its requests are its own (`DriveClient`), without Google's
+  client libraries.
+- **Disconnecting Google Drive leaves the permission**, because Google may delete the copies of an
+  app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
+- **"Delete all my data"** keeps the look of the app, its language and the app lock, and ends on the
+  first screen, as if the app had just been installed. Backups in a folder stay, and the question before
+  it says so.
+
+## Backups
+
+- **The app says whether the data is safe**, before anything else on the backup screen. Home speaks of
+  it when there is no backup after ten entries or a week, when the newest is older than 30 days and
+  something has changed since, and when automatic ones have been missing for two of their periods. The
+  clock decides, and not whether something has failed: a phone that never lets the app work in the
+  background reports nothing. A notice that was closed comes back after a week, a different one at once.
+- **A backup on the phone itself is not called safe.** Such a folder is allowed, and the app says at the
+  top that the backups would be lost with the phone, unless another app copies them or there are others.
+- **A folder and Google Drive follow the same rules** (`BackupKeeper`), and both can be on. The newest
+  five of each phone stay, and each phone clears away only its own. Automatic backups never run for an
+  empty app, and wait after data was lost, so that they can't push out the good ones.
+- **A backup is only made when something has changed**, also by hand. Rates from the internet don't
+  count, or there would be a new one every day and five days of history.
+- **A folder needs no account and no permission for the storage.** The user picks it, and the app gets
+  that one and nothing else. Choosing it turns on a daily backup and makes the first one at once, so
+  that everybody sees that it works.
+- **A backup in a folder counts when it was read back.** On the phone and on a memory card it is written
+  under another name, and gets its own when it is known to be right. The app of a cloud service may send
+  a file on before that, so there it has its name from the beginning. The length is in the name: a file
+  that is shorter is no backup. If the last one has not arrived as a whole after half a day, the next one
+  doesn't count before it was seen there, and the user hears of it.
+- **The app deletes only what it has named itself** on this phone. The times in the names are UTC, so
+  that they stay in order on a journey.
+- **It looks every day whether a backup is due**, for weekly and monthly ones too. One that did not work,
+  because the memory card was out, is made up for on the next day, and one that the phone did not let run
+  when the app is opened. A month has 28 days here, so that the reminder after 30 days is never a false
+  alarm.
+- **Records come first, their photos after them**, one by one and in the background: there can be hundreds.
+  A photo goes when no backup needs it any more. While another phone has backups in the same place, all
+  photos stay, because only that phone knows what its backups need.
+- **A backup without its photos holds at most 30 MB**, which is a little over 60,000 transactions: 20,000 of
+  them came to 9.7 MB. A phone has to have it in its memory as a whole. Beyond that the app says that the
+  backup is too large.
+- **When the data file is damaged, backups go on**, but they are kept besides the five good ones and never
+  push one out.
+- **"Delete all my data" waits for a backup that is on its way**, and none begins before it is done
+  (`BackupTraffic`). It doesn't break one off, because nobody can say whether a file still arrives that was
+  sent already. Backups in a folder stay, because only the user can see everything in it, and the app says
+  so before.
+- **A restore asks only where there is something to lose**, and after it has read the backup, so that it
+  can say what is in it. The data is back at once, and the photos follow. On a new phone the app asks
+  whether it should go on in the place that the backup came from.
+
+## The password for backups
+
+- **Nobody can reset it**, not even the maker of the app. The app says so in one sentence where the
+  password is set. After 60 days, and then every half year, Home asks whether the user still knows
+  it, and there is a field to try it. So people notice while they can still choose another.
+- **What is refused** is what anyone would try first: fewer than eight characters, rows and
+  repetitions, and a short list of common passwords. There are no rules about capitals or digits. A
+  number alone needs twelve digits, because eight are found within hours, and the app says that words
+  are safer.
+- **Letters count as the user sees them.** The same letters, composed in another way by another
+  keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
+- **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
+  store, and puts it into each backup, locked with the password. When the key store loses it, the
+  app makes no backup at all rather than a readable one. It says so on Home and asks for the password.
+- **The phone is tried first.** Its encryption comes from its maker, and a mistake in it would only
+  show when a backup is needed on another phone. So before a password is accepted, the app opens a
+  small backup that was locked elsewhere, and locks and opens one of its own.
+- **A new password comes with a new key**, so whoever knows the old one can't open what is made
+  later. Older backups keep theirs. The old password is not needed to change it or to turn the lock
+  off: who holds the unlocked app sees everything anyway, and who has forgotten the password needs
+  this way out.
+- **After a change there is a new backup by the next day**, also when backups are weekly or monthly and
+  nothing else has changed: whoever has forgotten the old password has no other that opens.
+- **Restoring a locked backup on another phone** offers to lock new backups there with the same
+  password. Otherwise they would be readable, and nobody would notice.
+- **A wrong password and a damaged beginning of the file look the same**, so the app says both.
+  Damage further on is told apart.
+- **The phone's password manager** may offer to save the password. The app says no more about it
+  than that this is possible. What was only typed or tried is not offered to it.
+- **Files are kept for years.** [BACKUP_FORMAT.md](BACKUP_FORMAT.md) describes them byte by byte, and
+  [a script](../scripts/open_backup.py) opens them without the app. The app goes on reading every
+  version there was. It uses Tink and what comes with Android, and no encryption of its own.
+
+## Exports
+
+- **Tables are for people and their spreadsheets**, backups are for the app. So tables have names
+  instead of ids, words in the user's language and no password. The app says so before it makes them.
+- **One row for each transaction**, also for a transfer, so that nothing is counted twice. It is seen
+  from the wallet the money left, and has the other wallet and what arrived there next to it.
+- **The tables add up.** What a wallet started with, plus its amounts in both columns, is its balance.
+  Corrected balances and money lent to people are kinds of their own, so that a sum over "Expense"
+  is the number the reports have.
+- **The signs in the file follow the region of the phone**: a comma between the columns and a point
+  before the decimals, or a semicolon and a comma. With the wrong ones a spreadsheet puts the whole
+  table into one column, or takes 1.50 for a date. Digits are Western and dates look like 2026-12-24
+  in every language.
+- **The import knows the names of the columns in all ten languages** and reads the transactions back
+  as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
+- **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
+  the history has them. The app forgets the name of a wallet 30 days after it was deleted. Then
+  "Deleted wallet" stands there.
+- **Two wallets with the same name** are told apart by their currency or a number, "Cash (EUR)".
+- **A choice of wallets makes a file about them and nothing else**: their transactions and recurring
+  entries, the debts whose money went through them, and the categories and currencies used there.
+  Budgets count for all wallets together and stay out.
+- **A choice of time is only about the transactions.** Everything else goes into the file as it is
+  now, and the wallets have their balance before and after that time.
+- **What an amount was worth in the default currency** is what was recorded on its day. Without a rate
+  on that day the cell is empty; today's rate would only pretend to know.
+- **The app keeps no copy.** The file waits in its private folder until the page is closed, or for a day
+  if it was sent to another app.
+
+## Imports
+
+- **Nothing is added before the user has seen it**: how many transactions, which wallets and
+  categories are new, and every balance afterwards. Then all of it is added, or nothing.
+- **A wallet the user has keeps its balance.** It is taken to be right, so the wallet must have
+  started with another one. The user can say that the transactions are missing in it. When the
+  file has the bank's balance and the transactions lead there, the app suggests that by itself.
+- **What the app seems to have already is left out**, and so is what is dated after today. A
+  switch adds it anyway.
+- **What the app can't be sure of, it asks**: which wallet a nameless file is about, whether
+  03/04 is in March or in April, whether 1,500 is a lot or a little.
+- **A category of another app becomes a built-in one only if it means the same thing.** A
+  narrower one, "Taxi" for example, stays a category of its own.
+- **Half a transfer changes the balance** and is neither income nor spending, when the other
+  half is not in the file.
+- **Undoing an import removes its transactions for good**, those the user has changed as well.
+  What came with them goes too, unless something else uses it by now. A wallet the user had before
+  gets its start back exactly, whatever has become of the transactions in the meantime. For that
+  the app notes how much the import has changed it, encrypted.
+
+## Photos
+
+- **A photo is made for reading a receipt**: 3000 by 2250 pixels at JPEG quality 70, about half a
+  megabyte. With less, prices on long receipts could no longer be read in our test. The picture is
+  drawn anew, so nothing that a camera hides in the file comes along.
+- **Each photo has a key of its own** in the encrypted database, and its file is never changed. So
+  the files can be copied as they are, each one only once.
+- **Adding and deleting take effect at once**, not when the form is saved. Photos of an entry that
+  is not saved are deleted with the form. If Android closed the app meanwhile, they wait a week.
+- **Photos are part of every backup**: inside a file that was saved by hand, next to the records in a
+  folder and in Google Drive. A photo that is missing after a restore keeps its place and is shown as
+  missing.
+- **Up to five** for each entry or debt, so that all of them fit next to each other.
 
 ## App
 
+- **The first screen** asks one thing, the currency, and suggests that of the country the SIM card
+  or the phone's language is from. "Start" also creates a wallet called "Cash". A new database has
+  no currency, and that is how the app knows that it was not set up yet; a restored backup brings
+  its own. As long as nothing was entered, the first wallet does not count as data.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
-- **The widget** shows no amount while app lock is on.
+- **Hidden amounts** read "•••", also in the widget and in notifications, and without a sign: a
+  minus would tell of a debt. Percentages, bars and exchange rates stay, because they don't say how
+  much there is, and so does what is being typed. It is meant against looks from the side, not as a
+  lock: one tap on the eye shows everything again. Where the user has to compare two amounts, the
+  eye is on that page as well.
+- **The widget** shows no amount while app lock is on. Its "+" opens the form for an expense, after
+  unlocking. A very narrow widget has no "+".
 - **No crash-reporting, analytics or advertising library.**
 - **A deleted category** keeps its name in the history. A category's type is fixed.
+- **Subcategories** go one level deep. A category that has some can't belong to another one.
+  Deleting a main category makes its subcategories main ones.
+- **Without a category** a transaction goes under "Other", and so does a recurring one or a bill.
+  Writing it down matters more.
+- **Suggestions** come from what was written down before, and are worked out on the phone. What a
+  recurring transaction books is left out. It is told by its type, category and description,
+  because it is not marked.
+- **Undo** after saving puts back exactly what was stored before, rather than changing it again.
+  Once the wallet was deleted, or has another currency, it is too late, and the app says so.
 - **Charts** use ranked bars and not a pie: thirty categories can't be told apart by colour.
 - **Reports** compare a period that is still running with the same part of the one before.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered
   in the store. Portuguese is Brazilian, Chinese is simplified.
 
+## Speed
+
+- **The measure is ten years of use**: 20,000 transactions in 8 wallets, 60 categories, budgets, debts
+  and photos (`TenYears`), always the same. Tests fill the app with it and look at how SQLite goes
+  about every query, at how many questions a screen asks the database, and at files that are read on
+  the main thread. None of them uses a stopwatch, because such a test fails at random. The stopwatch
+  is `scripts/measure.py`, for comparing two builds on the same phone.
+- **Queries name the index they need.** All transactions have one owner, but SQLite believes that a
+  condition on the owner leaves only a few. What it learns about the data makes this worse for
+  columns that are mostly empty. `QueryPlansTest` fails for a query that goes through everything
+  without a reason.
+- **What nobody waits for comes after the first screen** (`FirstContent`): clearing away, planning
+  backups and reminders, checking the data. Only what is due is added before, because Home shows it.
+- **The password of an old database is used once.** The first versions encrypted the database with a
+  password, and SQLCipher takes a good part of a second to make the key of it at every start. The
+  app keeps that key after the first one. The password stays in its old file as the second copy, and
+  only as long as it can be read there does the key take its place in the other.
+- **The baseline profile is made by hand** before a release and is part of the source, so that
+  ordinary builds need no emulator. [RELEASING.md](RELEASING.md) says how.
+- **The size of the app has a limit** in the workflow. Whoever has a good reason raises it there.
+
 ## Project
 
 - **Licence:** GPL-3.0 since 24 December 2026; versions before that were published under MIT.
 - **No accounts** (decided 24 December 2026, from version 0.2): there is no server, so the data
-  belongs to the phone. Google Drive is only a place for copies.
-- **One module.** It stays that way until build time or a second developer asks for more.
+  belongs to the phone and has one owner (`DataOwner`). An update goes on with the data that was
+  shown before. Data of another account that was used on the phone is not mixed with it; it can be
+  saved to a file or deleted on the backup screen.
+- **One module for the app.** It stays that way until build time or a second developer asks for more.
+  `baselineprofile` is not part of the app: it uses the app from outside, to measure it and to make
+  its baseline profile.

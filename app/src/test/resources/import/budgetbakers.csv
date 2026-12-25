@@ -1,0 +1,5 @@
+account;category;currency;amount;ref_currency_amount;type;payment_type;payment_type_local;note;date;gps_latitude;gps_longitude;gps_accuracy_in_meters;warranty_in_month;transfer;payee;labels;envelope_id;custom_category
+Checking;Groceries;CZK;-250,00;-250,00;Expenses;CASH;Hotovost;Milk, eggs;2026-01-15 14:30:45;;;;0;false;Corner shop;;1000;false
+Checking;Wage, invoices;CZK;31000,00;31000,00;Income;TRANSFER;Převod;January;2026-01-10 09:00:00;;;;0;false;;;10011;false
+Checking;TRANSFER;CZK;-1000,00;-1000,00;Expenses;TRANSFER;Převod;;2026-01-12 18:20:15;;;;0;true;;;20001;false
+Savings;TRANSFER;CZK;1000,00;1000,00;Income;TRANSFER;Převod;;2026-01-12 18:20:15;;;;0;true;;;20001;false

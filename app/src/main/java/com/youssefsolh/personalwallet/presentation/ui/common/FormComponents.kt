@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,26 +12,28 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +42,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -47,69 +61,44 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import java.math.BigDecimal
+import com.youssefsolh.personalwallet.domain.util.isGoal
+import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 
-/** The line under a field: the error when there is one, otherwise the hint. */
+/** The line under a field: the error when there is one, otherwise the hint. An error is read out when it appears. */
 @Composable
 internal fun supportingLine(error: UiText?, hint: String?): (@Composable () -> Unit)? {
     val text = error?.asString() ?: hint ?: return null
-    return { Text(text) }
+    return { Text(text, modifier = if (error != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier) }
 }
 
-/** A money field: number keyboard, with [allowNegative] a button for the sign, the currency symbol in front, and an error or hint underneath. */
+/**
+ * Enter on a real keyboard goes on to the next part of the form, whether that is a field to type
+ * into or not. The keyboard on the screen has a key of its own, which does something else in the
+ * last field: it closes the keyboard.
+ *
+ * It goes on when the key is let go: a menu that has the focus by then would open at that moment.
+ */
 @Composable
-fun AmountField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    currencySymbol: String = "",
-    error: UiText? = null,
-    hint: String? = null,
-    enabled: Boolean = true,
-    allowNegative: Boolean = false,
-    imeAction: ImeAction = ImeAction.Next
-) {
-    val changeSign = stringResource(R.string.cd_amount_change_sign)
-    val placeholder = remember { formatMoney(BigDecimal.ZERO, "") }
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
-        prefix = currencySymbol.takeIf { it.isNotEmpty() }?.let { symbol -> { Text(symbol) } },
-        placeholder = { Text(placeholder) },
-        // Not every number keyboard has a minus
-        trailingIcon = if (allowNegative) {
-            {
-                IconButton(
-                    onClick = { onValueChange(if (isNegative(value)) value.trim().drop(1) else "-" + value.trim()) },
-                    enabled = enabled,
-                    modifier = Modifier.semantics { contentDescription = changeSign }
-                ) {
-                    Text("±", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
-                }
-            }
-        } else {
-            null
-        },
-        isError = error != null,
-        supportingText = supportingLine(error, hint)
-    )
+internal fun Modifier.goesOnWithEnter(): Modifier {
+    val focus = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
+        if (isEnter && event.type == KeyEventType.KeyUp) focus.moveFocus(FocusDirection.Next)
+        isEnter
+    }
 }
 
-/** With the hyphen from a keyboard or a typographic minus sign. */
-private fun isNegative(amount: String): Boolean = amount.trim().firstOrNull() in setOf('-', '\u2212')
-
-/** A one-line text field with an error or hint underneath. */
+/**
+ * A one-line text field with an error or hint underneath. When [value] is changed from outside,
+ * by a suggestion for example, the cursor goes to its end.
+ */
 @Composable
 fun FormTextField(
     value: String,
@@ -120,16 +109,26 @@ fun FormTextField(
     error: UiText? = null,
     hint: String? = null,
     enabled: Boolean = true,
-    imeAction: ImeAction = ImeAction.Next
+    imeAction: ImeAction = ImeAction.Next,
+    /** With it the keyboard's action key is Done, and calls this. */
+    onDone: (() -> Unit)? = null
 ) {
+    var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length)),
+        onValueChange = {
+            typed = it
+            if (it.text != value) onValueChange(it.text)
+        },
         label = { Text(label) },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .showsProblem(error)
+            .then(if (onDone == null) Modifier.goesOnWithEnter() else Modifier),
         enabled = enabled,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = imeAction),
+        keyboardOptions = KeyboardOptions(imeAction = if (onDone != null) ImeAction.Done else imeAction),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { act -> { act() } }),
         placeholder = placeholder?.let { text -> { Text(text) } },
         isError = error != null,
         supportingText = supportingLine(error, hint)
@@ -137,9 +136,10 @@ fun FormTextField(
 }
 
 /**
- * A row that looks like a field and opens a chooser when tapped (a category, a wallet,
- * a date). [value] is null while nothing is chosen, and [placeholder] is shown instead.
+ * Looks like a text field, but opens a chooser when tapped (a category, a currency, a date). [value]
+ * is null while nothing is chosen, and [placeholder] is shown instead.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerField(
     label: String,
@@ -152,61 +152,63 @@ fun PickerField(
     trailingIcon: ImageVector = Icons.Default.ArrowDropDown,
     leading: (@Composable () -> Unit)? = null
 ) {
+    val shown = value ?: placeholder
     val errorText = error?.asString()
-    Column(modifier = modifier.fillMaxWidth()) {
-        OutlinedCard(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    role = Role.DropdownList
-                    if (errorText != null) error(errorText)
-                },
-            border = if (errorText != null) {
-                BorderStroke(2.dp, MaterialTheme.colorScheme.error)
-            } else {
-                CardDefaults.outlinedCardBorder(enabled)
+    val interactions = remember { MutableInteractionSource() }
+    val colors = OutlinedTextFieldDefaults.colors()
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .showsProblem(error)
+            // The frame shows a tap and the focus, see below
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.DropdownList, onClick = onClick)
+            .semantics {
+                // The label is drawn on top of the frame, but has to be read first
+                contentDescription = "$label, $shown"
+                if (errorText != null) error(errorText)
             }
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                leading?.invoke()
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (errorText != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = value ?: placeholder,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Icon(
-                    imageVector = trailingIcon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            .padding(top = LABEL_ON_FRAME),
+        // The frame is as wide as the form, not only as what is in it
+        propagateMinConstraints = true
+    ) {
+        OutlinedTextFieldDefaults.DecorationBox(
+            value = shown,
+            innerTextField = {
+                Text(
+                    text = shown,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (value == null) colors.unfocusedPlaceholderColor else colors.textColor(enabled)
+                )
+            },
+            enabled = enabled,
+            singleLine = false,
+            visualTransformation = VisualTransformation.None,
+            interactionSource = interactions,
+            isError = error != null,
+            label = { Text(label) },
+            leadingIcon = leading,
+            trailingIcon = { Icon(imageVector = trailingIcon, contentDescription = null) },
+            supportingText = supportingLine(error, hint = null),
+            colors = colors,
+            container = {
+                OutlinedTextFieldDefaults.Container(
+                    enabled = enabled,
+                    isError = error != null,
+                    interactionSource = interactions,
+                    modifier = Modifier
+                        .clip(OutlinedTextFieldDefaults.shape)
+                        .indication(interactions, ripple(enableFocusIndication = false)),
+                    colors = colors
                 )
             }
-        }
-        if (errorText != null) {
-            Text(
-                text = errorText,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-            )
-        }
+        )
     }
 }
+
+private fun TextFieldColors.textColor(enabled: Boolean): Color = if (enabled) unfocusedTextColor else disabledTextColor
+
+/** Half the height of the label, which stands out of the frame. Material's text fields leave as much. */
+private val LABEL_ON_FRAME = 8.dp
 
 /** A form's main button. While [busy] it shows a spinner and ignores taps. */
 @Composable
@@ -217,25 +219,42 @@ fun SubmitButton(
     busy: Boolean = false,
     enabled: Boolean = true
 ) {
-    val busyLabel = stringResource(R.string.state_saving)
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-    ) {
-        if (busy) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(20.dp)
-                    .semantics { contentDescription = busyLabel },
-                strokeWidth = 2.dp,
-                color = LocalContentColor.current
-            )
-        } else {
-            Text(text)
-        }
+            .saysThatItSaves(busy)
+    ) { TextOrSpinner(text, busy) }
+}
+
+/** Saves the form from the top bar, where the keyboard never covers it. */
+@Composable
+fun SaveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier, text: String = stringResource(R.string.action_save)) {
+    Button(onClick = onClick, enabled = !busy, modifier = modifier.saysThatItSaves(busy)) { TextOrSpinner(text, busy) }
+}
+
+/** A spinner is no name for a button. */
+@Composable
+private fun Modifier.saysThatItSaves(busy: Boolean): Modifier {
+    if (!busy) return this
+    val saving = stringResource(R.string.state_saving)
+    return semantics { contentDescription = saving }
+}
+
+@Composable
+private fun TextOrSpinner(text: String, busy: Boolean) {
+    if (busy) {
+        CircularProgressIndicator(
+            modifier = Modifier
+                .size(20.dp)
+                .clearAndSetSemantics { },
+            strokeWidth = 2.dp,
+            color = LocalContentColor.current
+        )
+    } else {
+        Text(text)
     }
 }
 
@@ -257,10 +276,12 @@ fun WalletDropdown(
     onNoneSelected: () -> Unit = {}
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    // The field may be in a dialog. Its menu is another window
+    SpokenAmounts()
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },
-        modifier = modifier
+        modifier = modifier.showsProblem(error)
     ) {
         OutlinedTextField(
             value = selected?.name ?: noneLabel ?: stringResource(R.string.wallet_select),
@@ -270,13 +291,17 @@ fun WalletDropdown(
             singleLine = true,
             label = { Text(label) },
             isError = error != null,
-            supportingText = supportingLine(error, selected?.let { stringResource(R.string.wallet_balance_value, formatMoney(it.balance, it.currencySymbol)) }),
+            supportingText = supportingLine(
+                error,
+                selected?.let { if (it.isGoal) walletLine(it) else stringResource(R.string.wallet_balance_value, walletLine(it)) }
+            ),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
-                .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled)
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            SpokenAmounts()
             if (noneLabel != null) {
                 DropdownMenuItem(
                     text = { Text(noneLabel) },
@@ -292,7 +317,7 @@ fun WalletDropdown(
                         Column {
                             Text(wallet.name)
                             Text(
-                                text = formatMoney(wallet.balance, wallet.currencySymbol),
+                                text = walletLine(wallet),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -306,6 +331,13 @@ fun WalletDropdown(
             }
         }
     }
+}
+
+/** What is in a wallet, and for a savings goal that it is one. */
+@Composable
+private fun walletLine(wallet: Wallet): String {
+    val balance = formatMoney(wallet.balance, wallet.unit)
+    return if (wallet.isGoal) stringResource(R.string.goal_wallet_line, balance) else balance
 }
 
 /** A switch with a title and an explanation. The whole row is the control. */

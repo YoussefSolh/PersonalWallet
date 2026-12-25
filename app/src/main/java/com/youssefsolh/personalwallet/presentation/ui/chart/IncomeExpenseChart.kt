@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.formatNumber
+import com.youssefsolh.personalwallet.presentation.ui.common.unlessHidden
 import com.youssefsolh.personalwallet.ui.theme.chartColors
 import java.math.BigDecimal
 import kotlin.math.ceil
@@ -83,7 +84,7 @@ fun IncomeExpenseChart(
     val barColors = MaterialTheme.chartColors
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val baselineColor = MaterialTheme.colorScheme.outline
-    val highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val highlightColor = MaterialTheme.colorScheme.secondaryContainer
     // Axis text is in the theme's text colour: the bars carry the colour, not the words
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val textMeasurer = rememberTextMeasurer(cacheSize = 64)
@@ -92,7 +93,11 @@ fun IncomeExpenseChart(
     val largest = groups.maxOfOrNull { maxOf(it.income, it.expense) } ?: BigDecimal.ZERO
     val ticks = remember(largest) { ChartScale.ticks(largest) }
     val top = ticks.last()
-    val magnitude = ChartScale.magnitudeFor(top, booleanResource(R.bool.chart_counts_in_ten_thousands))
+    val magnitude = ChartScale.magnitudeFor(
+        largest = top,
+        inTenThousands = booleanResource(R.bool.chart_counts_in_ten_thousands),
+        inLakhs = booleanResource(R.bool.chart_counts_in_lakhs)
+    )
     val tickLabels = ticks.map { axisLabel(it, magnitude) }
     val tickLayouts = remember(tickLabels, labelStyle, textMeasurer) {
         tickLabels.map { textMeasurer.measure(it, labelStyle) }
@@ -234,16 +239,16 @@ internal fun groupIndexAt(x: Float, width: Float, gutter: Float, count: Int, rtl
 
 /** A number on the value axis, shortened to thousands, millions or billions on a large axis. */
 @Composable
-private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String {
+private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
     if (value.signum() == 0) return formatNumber(BigDecimal.ZERO)
     val number = formatNumber(ChartScale.inMagnitude(value, magnitude))
-    return when (magnitude) {
+    when (magnitude) {
         ChartScale.Magnitude.ONES -> number
         ChartScale.Magnitude.THOUSANDS -> stringResource(R.string.chart_axis_thousands, number)
         ChartScale.Magnitude.TEN_THOUSANDS -> stringResource(R.string.chart_axis_ten_thousands, number)
-        ChartScale.Magnitude.MILLIONS -> stringResource(R.string.chart_axis_millions, number)
+        ChartScale.Magnitude.MILLIONS, ChartScale.Magnitude.LAKHS -> stringResource(R.string.chart_axis_millions, number)
         ChartScale.Magnitude.HUNDRED_MILLIONS -> stringResource(R.string.chart_axis_hundred_millions, number)
-        ChartScale.Magnitude.BILLIONS -> stringResource(R.string.chart_axis_billions, number)
+        ChartScale.Magnitude.BILLIONS, ChartScale.Magnitude.CRORES -> stringResource(R.string.chart_axis_billions, number)
     }
 }
 

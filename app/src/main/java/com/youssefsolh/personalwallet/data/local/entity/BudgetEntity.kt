@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.youssefsolh.personalwallet.domain.model.Budget
+import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import java.math.BigDecimal
 
 @Entity(tableName = "budgets", indices = [Index("userId")])
@@ -15,7 +16,10 @@ data class BudgetEntity(
     val amount: String,
     val currency: String,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val period: String = BudgetPeriod.MONTH.name,
+    val startDate: Long? = null,
+    val carriesOver: Boolean = false
 )
 
 fun BudgetEntity.toDomain() = Budget(
@@ -24,7 +28,10 @@ fun BudgetEntity.toDomain() = Budget(
     amount = BigDecimal(amount),
     currency = currency,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    period = BudgetPeriod.valueOf(period),
+    startDate = startDate,
+    carriesOver = carriesOver
 )
 
 fun Budget.toEntity(userId: String) = BudgetEntity(
@@ -34,5 +41,8 @@ fun Budget.toEntity(userId: String) = BudgetEntity(
     amount = amount.toPlainString(),
     currency = currency,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    period = period.name,
+    startDate = startDate,
+    carriesOver = carriesOver
 )

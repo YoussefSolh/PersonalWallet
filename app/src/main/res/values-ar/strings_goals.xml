@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of savings goals -->
+    <string name="goals_title">أهداف الادخار</string>
+    <string name="goals_put_aside">المبلغ المدّخر</string>
+    <string name="goals_empty_title">لا توجد أهداف ادخار بعد</string>
+    <string name="goals_empty_message">ادّخر لعطلة أو لهاتف جديد أو لوقت الحاجة. يبقى المبلغ ضمن إجمالي رصيدك، لكنه منفصل عن محافظك اليومية.</string>
+    <string name="goals_load_failed">تعذّر تحميل أهداف الادخار.</string>
+    <plurals name="goals_show_finished">
+        <item quantity="zero">إظهار الأهداف المنتهية (%1$d)</item>
+        <item quantity="one">إظهار الأهداف المنتهية (%1$d)</item>
+        <item quantity="two">إظهار الأهداف المنتهية (%1$d)</item>
+        <item quantity="few">إظهار الأهداف المنتهية (%1$d)</item>
+        <item quantity="many">إظهار الأهداف المنتهية (%1$d)</item>
+        <item quantity="other">إظهار الأهداف المنتهية (%1$d)</item>
+    </plurals>
+    <string name="goals_hide_finished">إخفاء الأهداف المنتهية</string>
+
+    <!-- For a goal among wallets: that it is one, and what is in it -->
+    <string name="goal_wallet_line">هدف ادخار · %1$s</string>
+
+    <!-- How far a goal is. The amounts are written out, such as $340.00 of $1,200.00 -->
+    <string name="goal_saved_of">%1$s من %2$s</string>
+    <string name="goal_to_go">يتبقى %1$s</string>
+
+    <!-- What gets one there in time: an amount and a date -->
+    <string name="goal_month_until">%1$s شهريًا حتى %2$s</string>
+    <string name="goal_week_until">%1$s أسبوعيًا حتى %2$s</string>
+    <string name="goal_rest_by">%1$s إضافية حتى %2$s</string>
+    <string name="goal_on_track">تسير وفق الخطة</string>
+    <string name="goal_behind">أقل من الخطة بمقدار %1$s</string>
+    <string name="goal_overdue">انقضى الموعد: %1$s</string>
+    <string name="goal_reached">تحقّق الهدف</string>
+    <string name="goal_finished">هدف منتهٍ</string>
+    <string name="goal_month_left">المتبقي لهذا الشهر: %1$s</string>
+    <string name="goal_month_done">اكتمل نصيب هذا الشهر.</string>
+    <string name="goal_week_left">المتبقي لهذا الأسبوع: %1$s</string>
+    <string name="goal_week_done">اكتمل نصيب هذا الأسبوع.</string>
+
+    <!-- One goal -->
+    <string name="goal_put_aside">ادّخار مبلغ</string>
+    <string name="goal_take_out">سحب مبلغ</string>
+    <string name="goal_reached_title">اكتمل المبلغ</string>
+    <string name="goal_reached_message">اترك المبلغ هنا ما شئت. وعندما تحتاج إليه، أنهِ الهدف وانقل المبلغ إلى محفظة.</string>
+    <string name="goal_regular_goes_on">يستمر التحويل المتكرر حتى توقفه مؤقتًا.</string>
+    <string name="goal_finished_message">هذا الهدف منتهٍ. يمكنك الاطلاع على سجله هنا في أي وقت.</string>
+    <string name="goal_history">السجل</string>
+    <string name="goal_history_empty">لم يُدَّخر شيء بعد.</string>
+    <string name="goal_start_amount">كان موجودًا في البداية</string>
+    <string name="goal_load_failed">تعذّر تحميل هذا الهدف.</string>
+
+    <!-- A notice on Home, with the name of the goal -->
+    <string name="goal_notice_text">اكتمل المبلغ المطلوب لهدف «%1$s».</string>
+    <string name="goal_notice_action">عرض الهدف</string>
+
+    <!-- Moving money into a goal and out of it, once or regularly -->
+    <string name="goal_need_wallet_title">أضف محفظة أولًا</string>
+    <string name="goal_need_wallet_message">يأتي مال الهدف من إحدى محافظك ويعود إلى إحداها.</string>
+    <string name="goal_money_failed">تعذّر نقل المبلغ.</string>
+    <string name="goal_regular_title">التحويل المتكرر</string>
+    <string name="goal_regular_add">إعداد تحويل متكرر</string>
+    <string name="goal_regular_note">يُنقل المبلغ تلقائيًا في كل موعد.</string>
+
+    <!-- How much has to be moved each time for the goal to be reached on its date -->
+    <string name="goal_regular_needed">بمبلغ %1$s في كل مرة تصل إلى الهدف حتى %2$s.</string>
+    <string name="goal_regular_no_rate">لا يوجد سعر صرف بين هاتين العملتين. حدّد سعرًا أولًا في الإعدادات ضمن «العملات».</string>
+
+    <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
+    <string name="goal_finish">إنهاء الهدف</string>
+    <string name="goal_finish_title">إنهاء هذا الهدف؟</string>
+    <string name="goal_finish_message">يُغلق الهدف ويبقى سجله.</string>
+    <string name="goal_finish_confirm">إنهاء</string>
+    <string name="goal_finish_failed">تعذّر إنهاء الهدف.</string>
+    <string name="goal_reopen">إعادة فتح الهدف</string>
+    <string name="goal_reopen_failed">تعذّرت إعادة فتح الهدف.</string>
+    <string name="goal_delete">حذف الهدف</string>
+    <string name="goal_delete_title">حذف هذا الهدف؟</string>
+    <string name="goal_delete_message">يُزال الهدف، وتبقى تحويلاته في سجل محافظك.</string>
+    <string name="goal_delete_failed">تعذّر حذف الهدف.</string>
+    <string name="goal_close_money">فيه %1$s. اختر إلى أين يُنقل المبلغ.</string>
+    <string name="goal_close_lacking">سُحب منه أكثر مما أُودع بمقدار %1$s. اختر المحفظة التي تعوّض الفرق.</string>
+    <string name="goal_close_pauses">يتوقف التحويل المتكرر مؤقتًا.</string>
+
+    <!-- The form of a goal -->
+    <string name="goal_add">إضافة هدف</string>
+    <string name="goal_edit">تعديل الهدف</string>
+    <string name="goal_submit">إضافة الهدف</string>
+    <string name="goal_name_label">الاسم</string>
+    <string name="goal_name_hint">مثال: عطلة</string>
+    <string name="goal_symbol_choose">اختر أيقونة</string>
+    <string name="goal_symbol_own">أو اكتب رمزًا تعبيريًا</string>
+    <string name="goal_target_label">المبلغ المطلوب</string>
+    <string name="goal_currency_locked">لا يمكن تغييرها لأن لهذا الهدف تحويلات.</string>
+    <string name="goal_currency_no_rate">لا يوجد سعر صرف لهذه العملة، لذلك لا يُحسب الهدف في الإجمالي. يمكنك تحديد سعر في الإعدادات ضمن «العملات».</string>
+    <string name="goal_date_label">الموعد (اختياري)</string>
+    <string name="goal_date_none">بلا تاريخ</string>
+    <string name="goal_date_remove">إزالة التاريخ</string>
+    <string name="goal_start_label">المدّخر مسبقًا (اختياري)</string>
+    <string name="goal_start_hint">فقط المال غير الموجود في أي من محافظك. يمكنك نقل المال من محفظة لاحقًا.</string>
+    <string name="goal_save_failed">تعذّر حفظ الهدف.</string>
+
+    <!-- Messages when something can't be done -->
+    <string name="error_goal_name">أدخل اسمًا.</string>
+    <string name="error_goal_date">اختر يومًا بعد اليوم.</string>
+    <string name="error_goal_first_date">اختر اليوم أو يومًا لاحقًا.</string>
+    <string name="error_goal_not_found">هذا الهدف لم يعد موجودًا.</string>
+    <string name="error_goal_holds_money">ما زال في هذا الهدف مال. اختر له محفظة أولًا.</string>
+    <string name="error_goal_only_transfers">لا يدخل المال هدف الادخار ولا يخرج منه إلا بالتحويل.</string>
+    <string name="error_goal_more_than_in_it">هذا أكثر مما في الهدف.</string>
+</resources>

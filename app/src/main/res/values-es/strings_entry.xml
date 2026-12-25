@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_more_categories">Más</string>
+    <string name="entry_repeated">Esta es una copia con la fecha de hoy. La original no cambia.</string>
+    <string name="entry_no_wallet_title">Primero agrega una billetera</string>
+    <string name="entry_no_wallet_message">Cada transacción pertenece a una billetera, como tu efectivo o una cuenta bancaria.</string>
+    <string name="entry_suggestion_use">rellenar el formulario</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">Guardado: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">No se pudo deshacer. Es posible que la transacción haya cambiado desde entonces.</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">Agregar gasto</string>
+    <string name="shortcut_add_income">Agregar ingreso</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">Buscar categorías</string>
+    <string name="category_search_nothing">Ninguna categoría tiene este nombre.</string>
+    <string name="category_most_used">Las más usadas</string>
+    <string name="category_others">Otras</string>
+    <string name="category_all">Todas las categorías</string>
+    <string name="cd_category_below">%1$s, pertenece a %2$s</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">Pertenece a</string>
+    <string name="category_parent_none">Ninguna, es una categoría principal</string>
+    <string name="category_parent_locked_hint">Esta categoría tiene subcategorías, así que no puede pertenecer a otra.</string>
+    <string name="error_category_parent">Esta categoría no puede pertenecer a la que elegiste. Elige otra.</string>
+</resources>

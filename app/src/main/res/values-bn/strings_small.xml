@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">টাকার পরিমাণ লুকান</string>
+    <string name="amounts_show">টাকার পরিমাণ দেখান</string>
+    <string name="amount_hidden">লুকানো</string>
+    <string name="compare_title">ব্যাংকের সঙ্গে মেলান</string>
+    <string name="compare_message">আপনার ব্যাংক যে ব্যালেন্স দেখায় তা লিখুন, অথবা হাতের নগদ টাকা গুনুন। তারপর সেখানে যেসব লেনদেন পান, সেগুলোতে টিক দিন।</string>
+    <string name="compare_bank_label">ব্যাংকের ব্যালেন্স বা নগদ</string>
+    <string name="compare_open_title">এখনো মেলানো হয়নি</string>
+    <string name="compare_tick_all">সবগুলোতে টিক দিন</string>
+    <string name="compare_all_ticked">সব লেনদেনে টিক দেওয়া হয়েছে</string>
+    <string name="compare_nothing_open">এখানে সব মেলানো হয়েছে।</string>
+    <string name="compare_show_earlier">আগে মেলানোগুলো দেখান</string>
+    <string name="compare_hide_earlier">আগে মেলানোগুলো লুকান</string>
+    <string name="compare_transfer_note">একটি ট্রান্সফারের দুই ওয়ালেটের জন্য একটিই টিক। এক দিকে পেলে অন্য দিকেও ধরা হয়।</string>
+    <string name="compare_ticked_sum">শুরুর ব্যালেন্স ও টিক দেওয়া লেনদেন: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="one">%1$dটি লেনদেনে টিক নেই</item>
+        <item quantity="other">%1$dটি লেনদেনে টিক নেই</item>
+    </plurals>
+    <string name="compare_match">মিলে গেছে</string>
+    <string name="compare_same">দুটি ব্যালেন্স একই। শেষ করতে সব লেনদেনে টিক দিন।</string>
+    <string name="compare_begin">সেখানে যেসব লেনদেন পান, সেগুলোতে টিক দিন। তারপর দেখবেন কী বাদ পড়েছে।</string>
+    <string name="compare_more">টিক দেওয়া লেনদেনের চেয়ে %1$s বেশি</string>
+    <string name="compare_less">টিক দেওয়া লেনদেনের চেয়ে %1$s কম</string>
+    <string name="compare_suspect_open">%2$s তারিখের “%1$s” ঠিক এই পরিমাণের, আর তাতে টিক নেই।</string>
+    <string name="compare_suspect_ticked">%2$s তারিখের “%1$s” ঠিক এই পরিমাণের, আর তাতে টিক আছে। এটি কি সত্যিই সেখানে আছে?</string>
+    <string name="compare_tick">টিক দিন</string>
+    <string name="compare_untick">টিক সরান</string>
+    <string name="compare_add_missing">বাদ পড়াটি যোগ করুন</string>
+    <string name="compare_adjust">ব্যালেন্স সমন্বয় করুন</string>
+    <string name="compare_adjusted">ব্যালেন্স সমন্বয় করা হয়েছে: %1$s</string>
+    <string name="compare_save_failed">এটি সেভ করা যায়নি। কিছুই বদলায়নি।</string>
+    <string name="cd_compare_tick">সেখানে পাওয়া গেছে: %1$s, %2$s</string>
+    <string name="compare_fact">ব্যাংক বা নগদের সঙ্গে মেলানো</string>
+    <string name="compare_found">পাওয়া গেছে</string>
+    <string name="cd_compare_found">মেলানো হয়েছে</string>
+    <string name="fee_add">ফি যোগ করুন</string>
+    <string name="fee_label">ফি</string>
+    <string name="fee_hint">পরিমাণের বাইরে %1$s থেকে যাবে, আর খরচ হিসেবে ধরা হবে।</string>
+    <string name="fee_title">ট্রান্সফার ফি</string>
+    <string name="fee_edit">ট্রান্সফার এডিট করুন</string>
+    <string name="received_recorded_hint">এই ট্রান্সফারের হারে হিসাব করা হয়েছে। অন্য পরিমাণ জমা হয়ে থাকলে বদলে দিন।</string>
+    <string name="received_recorded_rate">এই ট্রান্সফারের হারে: %1$s</string>
+    <string name="deleted_title">সম্প্রতি মোছা</string>
+    <string name="deleted_settings_hint">লেনদেন ফিরিয়ে আনুন বা স্থায়ীভাবে মুছুন</string>
+    <string name="deleted_intro">আপনি যেসব লেনদেন মোছেন, সেগুলো ছবিসহ এখানে %1$d দিন থাকে। এরপর স্থায়ীভাবে মুছে যায়।</string>
+    <string name="deleted_empty_title">এখানে কিছু নেই</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">আরও %1$d দিন থাকবে</item>
+        <item quantity="other">আরও %1$d দিন থাকবে</item>
+    </plurals>
+    <string name="deleted_with_fee">ফি %1$s সহ</string>
+    <string name="deleted_choose_all">সব বেছে নিন</string>
+    <string name="deleted_choose_none">সব বাছাই বাতিল করুন</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">%1$dটি লেনদেন বেছে নেওয়া হয়েছে</item>
+        <item quantity="other">%1$dটি লেনদেন বেছে নেওয়া হয়েছে</item>
+    </plurals>
+    <string name="deleted_put_back_action">ফিরিয়ে আনুন</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">%1$dটি লেনদেন ফিরিয়ে আনা হয়েছে</item>
+        <item quantity="other">%1$dটি লেনদেন ফিরিয়ে আনা হয়েছে</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$dটি লেনদেন এখানেই থাকছে, কারণ যে ধার এটি মিটিয়েছিল তা বদলে গেছে।</item>
+        <item quantity="other">%1$dটি লেনদেন এখানেই থাকছে, কারণ যেসব ধার এগুলো মিটিয়েছিল তা বদলে গেছে।</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$dটি লেনদেন ফিরিয়ে আনা যাবে না, কারণ এর ওয়ালেট মোছা বা বদলানো হয়েছে, অথবা এটি কোনো ধারের অংশ।</item>
+        <item quantity="other">%1$dটি লেনদেন ফিরিয়ে আনা যাবে না, কারণ এগুলোর ওয়ালেট মোছা বা বদলানো হয়েছে, অথবা এগুলো কোনো ধারের অংশ।</item>
+    </plurals>
+    <string name="deleted_for_good">স্থায়ীভাবে মুছুন</string>
+    <string name="deleted_ask_title">স্থায়ীভাবে মুছবেন?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$dটি লেনদেন ছবিসহ মুছে যাবে। এটি আর ফিরিয়ে আনা যাবে না।</item>
+        <item quantity="other">%1$dটি লেনদেন ছবিসহ মুছে যাবে। এগুলো আর ফিরিয়ে আনা যাবে না।</item>
+    </plurals>
+    <string name="deleted_for_good_done">স্থায়ীভাবে মোছা হয়েছে</string>
+    <string name="deleted_load_failed">মুছে ফেলা লেনদেনগুলো লোড করা যায়নি।</string>
+    <string name="deleted_change_failed">এটি করা যায়নি। কিছুই বদলায়নি।</string>
+    <string name="privacy_deleted_text">মুছে ফেলা লেনদেন ছবিসহ ৩০ দিন “সম্প্রতি মোছা”-তে থাকে, যাতে আপনি সেগুলো ফিরিয়ে আনতে পারেন। সেখান থেকে স্থায়ীভাবেও মুছতে পারবেন।</string>
+    <string name="times_label">কতবার (ঐচ্ছিক)</string>
+    <string name="times_sum">মোট %1$s</string>
+    <string name="times_done_and_to_come">এ পর্যন্ত হয়েছে: %1$dটি। বাকি: %2$s।</string>
+    <plurals name="times_until_then">
+        <item quantity="one">অর্থাৎ %1$d বার।</item>
+        <item quantity="other">অর্থাৎ %1$d বার।</item>
+    </plurals>
+    <string name="times_progress">%2$dটির মধ্যে %1$dটি হয়েছে</string>
+    <string name="times_to_pay">আরও %1$s দিতে বাকি</string>
+    <string name="times_to_come">আরও %1$s বাকি</string>
+    <string name="error_recurring_times">%1$d থেকে %2$d পর্যন্ত একটি পূর্ণ সংখ্যা লিখুন।</string>
+</resources>

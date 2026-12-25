@@ -12,10 +12,14 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeletedCategory
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,16 +56,23 @@ class ListViewModelsTest {
     @Test
     fun `categories are listed by type, and deleting one says how it went`() = runTest(testDispatcher) {
         val delete: DeleteCategoryUseCase = mockk()
-        coEvery { delete("mine") } returns Result.success(Unit)
+        val mine = DeletedCategory(food.copy(id = "mine", name = "Hobbies"), subcategoryIds = listOf("painting"))
+        coEvery { delete("mine") } returns Result.success(mine)
+        coEvery { delete.undo(mine) } returns Result.success(Unit)
         coEvery { delete("food") } returns Result.failure(DomainException(DomainError.CATEGORY_NOT_FOUND))
-        val viewModel = CategoryListViewModel(getCategories, delete)
+        val savedEntries = SavedEntries()
+        val viewModel = CategoryListViewModel(getCategories, delete, savedEntries)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.expense).containsExactly(food)
         assertThat(viewModel.uiState.value.income).containsExactly(pay)
 
         viewModel.delete("mine")
         advanceUntilIdle()
-        assertThat(viewModel.uiState.value.message).isEqualTo(UiText.Resource(R.string.category_deleted))
+        assertThat(viewModel.uiState.value.message).isNull()
+        val notice = savedEntries.notice.value!!
+        assertThat(notice.text).isEqualTo(UiText.Resource(R.string.deleted_notice, listOf("Hobbies")))
+        assertThat(notice.undo!!.act()).isTrue()
+        coVerify { delete.undo(mine) }
 
         viewModel.delete("food")
         advanceUntilIdle()
@@ -71,7 +82,7 @@ class ListViewModelsTest {
     @Test
     fun `categories that could not be loaded can be tried again`() = runTest(testDispatcher) {
         coEvery { getCategories(TransactionType.INCOME) } throws IllegalStateException("disk")
-        val viewModel = CategoryListViewModel(getCategories, mockk())
+        val viewModel = CategoryListViewModel(getCategories, mockk(), SavedEntries())
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.loadError).isEqualTo(UiText.Resource(R.string.categories_load_failed))
 
@@ -95,7 +106,7 @@ class ListViewModelsTest {
         val wallets: GetAllWalletsUseCase = mockk()
         coEvery { wallets() } returns flowOf(listOf(Wallet(id = "cash", name = "Cash", balance = BigDecimal.ZERO)))
 
-        val viewModel = RecurringListViewModel(rules, categories, wallets)
+        val viewModel = RecurringListViewModel(rules, categories, wallets, mockk(), mockk(), mockk(), mockk(), FakeDailyWork(), ChoreSignal())
         advanceUntilIdle()
 
         val rows = viewModel.uiState.value.rows

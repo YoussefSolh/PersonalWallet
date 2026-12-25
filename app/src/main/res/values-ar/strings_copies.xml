@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups that the app makes by itself, in a folder or in Google Drive, how the user is doing with them, and
+     restoring them. See also "Backups on Google Drive" in strings.xml, strings_drive.xml and strings_backup_lock.xml. -->
+<resources>
+    <!-- The first thing on the backup screen: is my data safe? -->
+    <!-- %1$s: today, yesterday or a date. %2$s: one of the places below -->
+    <string name="backup_health_last">آخر نسخة احتياطية: %1$s، %2$s.</string>
+    <string name="backup_day_today">اليوم</string>
+    <string name="backup_day_yesterday">أمس</string>
+    <string name="backup_place_file">في ملف</string>
+    <string name="backup_place_folder">في المجلد «%1$s»</string>
+    <string name="backup_place_some_folder">في مجلد</string>
+    <string name="backup_place_drive">على Google Drive</string>
+    <string name="backup_health_complete">فيها كل ما أدخلته.</string>
+    <string name="backup_health_changed">ما أدخلته بعد ذلك غير موجود فيها.</string>
+    <string name="backup_health_changed_automatic">ما أدخلته بعد ذلك سيكون في النسخة التالية.</string>
+    <string name="backup_health_none">لا توجد نسخة احتياطية بعد.</string>
+    <string name="backup_health_none_text">بياناتك موجودة على هذا الجهاز فقط. إذا تعطّل أو ضاع، ضاع كل شيء.</string>
+    <!-- The app has found out that the file with the user's data is damaged -->
+    <string name="backup_health_file_damaged">الملف الذي تُحفظ فيه بياناتك تالف. قد لا تحتوي نسخة جديدة على كل شيء، لذلك يُحتفظ بالنسخ الأقدم أيضًا.</string>
+    <!-- Follows the sentence about the last backup. The reason comes after it -->
+    <string name="backup_health_not_working_since">ومنذ ذلك الحين لم يتمكن التطبيق من إنشاء نسخة بنفسه.</string>
+    <!-- %1$s: one of the places above. %2$s: a date. A sentence with the reason follows -->
+    <string name="backup_health_not_working">لم يُنشئ التطبيق أي نسخة تلقائية %1$s منذ %2$s.</string>
+
+    <!-- A folder that backups go to -->
+    <string name="backup_folder_title">مجلد</string>
+    <string name="backup_folder_message">يمكن للتطبيق أن يحفظ النسخ الاحتياطية في مجلد بنفسه. أفضل مكان هو بطاقة ذاكرة، أو مجلد ينسخه تطبيق تخزين سحابي.</string>
+    <string name="backup_folder_not_encrypted">النسخ الاحتياطية هناك غير مشفّرة: كل من يستطيع فتح الملفات يمكنه قراءة معاملاتك.</string>
+    <string name="backup_folder_choose">اختيار مجلد</string>
+    <string name="backup_folder_choose_again">اختيار المجلد من جديد</string>
+    <string name="backup_folder_change">اختيار مجلد آخر</string>
+    <string name="backup_folder_on_device">هذا المجلد موجود على هذا الجهاز. إذا ضاع الجهاز ضاعت النسخ الاحتياطية معه، إلا إذا كان تطبيق آخر ينسخ المجلد إلى مكان آخر.</string>
+    <string name="backup_folder_choose_failed">تعذّر استخدام هذا المجلد.</string>
+    <string name="backup_folder_stop">التوقف عن استخدام هذا المجلد</string>
+    <string name="backup_folder_stop_title">هل تريد التوقف عن استخدام هذا المجلد؟</string>
+    <string name="backup_folder_stop_message">لن ينشئ التطبيق نسخًا احتياطية أخرى في «%1$s». وتبقى النسخ الموجودة هناك.</string>
+    <string name="backup_folder_stopped">لن تُحفظ نسخ احتياطية أخرى في هذا المجلد</string>
+    <string name="no_app_for_choosing">لا يوجد على هذا الجهاز تطبيق لاختيار مجلد أو ملف.</string>
+
+    <!-- Backups the app makes by itself -->
+    <string name="backup_auto_monthly">كل شهر</string>
+    <string name="backup_nothing_new">لم يتغيّر شيء منذ آخر نسخة احتياطية</string>
+    <!-- %1$d: number of photos -->
+    <string name="backup_photos_to_come">الصور التي لم تُنسخ بعد: %1$d.</string>
+    <!-- Follows a sentence about photos that are still to be copied, or that are still on their way back -->
+    <string name="photos_wait_for_wifi">يُستأنف ذلك عند توفر Wi-Fi.</string>
+    <string name="backup_file_last">آخر ملف: %1$s</string>
+
+    <!-- Restoring -->
+    <string name="restore_message">تعيد النسخة الاحتياطية كل ما فيها، على هذا الجهاز أو على جهاز جديد.</string>
+    <!-- Follows it. %1$d: how many -->
+    <string name="backup_newest_kept">يُحتفظ في المجلد وعلى Google Drive بأحدث النسخ من هذا الجهاز، وعددها %1$d.</string>
+    <string name="restore_choose">اختيار نسخة احتياطية</string>
+    <string name="restore_folder_message">اختر المجلد الذي توجد فيه نسخك الاحتياطية. تأتي الصور معها.</string>
+    <string name="restore_folder_choose">اختيار المجلد</string>
+    <string name="restore_folder_empty">لا توجد نسخ احتياطية من هذا التطبيق في «%1$s».</string>
+    <string name="restore_folder_incomplete">في هذا المجلد نسخة احتياطية غير مكتملة، لذلك لا تظهر هنا. ربما لا يزال تطبيق التخزين السحابي ينزّلها.</string>
+    <string name="restore_file_message">افتح ملف نسخة احتياطية واحدًا. إذا كان بجانبه مجلد فيه صور، فاختر المجلد في الأعلى بدلًا من ذلك لتأتي الصور أيضًا.</string>
+    <string name="backup_from_this_device">من هذا الجهاز</string>
+    <string name="backup_from_another_device">من جهاز آخر</string>
+    <!-- Before restoring. %1$d: number of photos -->
+    <string name="restore_photos_along">الصور التي تأتي معها: %1$d.</string>
+    <string name="restore_photos_not_in_file">الصور غير الموجودة في هذا الملف: %1$d. لإحضارها أيضًا، اختر المجلد الذي يوجد فيه الملف.</string>
+    <!-- After restoring -->
+    <string name="restore_finished_title">عادت بياناتك</string>
+    <string name="restore_photos_to_come">الصور التي لا تزال في الطريق: %1$d.</string>
+    <string name="restore_photos_missing">الصور المفقودة: %1$d.</string>
+    <!-- %1$s: "in the folder …" or "in Google Drive", see above -->
+    <string name="restore_go_on">هل يستمر التطبيق في إنشاء نسخ احتياطية %1$s، كل يوم إذا تغيّر شيء؟</string>
+    <string name="restore_go_on_yes">كل يوم</string>
+    <string name="restore_go_on_no">ليس الآن</string>
+    <string name="photo_return_title">صورك في طريق العودة</string>
+
+    <!-- On Home -->
+    <string name="notice_backup_none_title">لا توجد نسخة احتياطية بعد</string>
+    <string name="notice_backup_none_action">إنشاء نسخة احتياطية</string>
+    <!-- %1$s: a date -->
+    <string name="notice_backup_old_title">آخر نسخة احتياطية لديك بتاريخ %1$s</string>
+    <string name="notice_backup_old_text">ما أدخلته بعد ذلك موجود على هذا الجهاز فقط.</string>
+    <string name="notice_backup_not_working_title">النسخ الاحتياطي التلقائي لا يعمل</string>
+    <string name="notice_backup_not_working_action">عرض ما يجب فعله</string>
+    <!-- Two whole sentences, one after the other: what does not work, and why -->
+    <string name="two_sentences">%1$s %2$s</string>
+
+    <!-- What can go wrong -->
+    <string name="error_folder_gone">تعذّر العثور على المجلد. ربما حُذف أو نُقل أو تغيّر اسمه، أو أن بطاقة الذاكرة ليست في الجهاز.</string>
+    <string name="error_folder_not_allowed">لم يعد مسموحًا للتطبيق باستخدام المجلد. اختره من جديد للسماح بذلك.</string>
+    <string name="error_folder_full">لا توجد مساحة خالية كافية في المجلد. أفرغ بعض المساحة هناك أو اختر مجلدًا آخر.</string>
+    <string name="error_folder_no_answer">المجلد لا يستجيب. إذا كان تابعًا لتطبيق تخزين سحابي، فتحقق من ذلك التطبيق ومن اتصالك بالإنترنت.</string>
+    <string name="error_folder_not_usable">لا يمكن للتطبيق حفظ أي شيء في هذا المجلد. اختر مجلدًا آخر.</string>
+    <string name="error_backup_differs">لم تصل النسخة الاحتياطية كما أُرسلت، لذلك لا تُحتسب. حاول مرة أخرى أو اختر مكانًا آخر.</string>
+    <string name="error_backup_not_kept">لم تصل النسخة الاحتياطية السابقة كاملة. تحقق من التطبيق الذي يتبع له المجلد: هل سُجّل الدخول فيه، وهل فيه مساحة خالية؟</string>
+    <!-- Why the app has not even tried to make a backup by itself, as far as anyone can tell -->
+    <string name="error_backups_not_run">ربما لا يسمح الجهاز للتطبيق بالعمل في الخلفية. يمكنك السماح بذلك في إعدادات الجهاز، ضمن التطبيقات أو البطارية.</string>
+    <string name="error_backups_without_wifi">ربما لم يتوفر Wi-Fi. وإن كان متوفرًا، فربما لا يسمح الجهاز للتطبيق بالعمل في الخلفية.</string>
+
+    <!-- Part of the question before all data is deleted. %1$s: the name of the folder -->
+    <string name="delete_data_folder">تبقى النسخ الاحتياطية في المجلد «%1$s» هناك. يمكنك حذفها بنفسك.</string>
+
+    <!-- On the privacy screen -->
+    <string name="privacy_folder_title">النسخ الاحتياطية في مجلد</string>
+    <string name="privacy_folder_text">فقط إذا اخترت مجلدًا: يحفظ التطبيق النسخ الاحتياطية هناك بنفسه، وفيها كل ما أدخلته ومعها صورك، ويحذف نسخه الأقدم. ولا يفتح أي ملف آخر في المجلد ولا يغيّره. كل من يستطيع فتح المجلد يمكنه قراءة النسخ الاحتياطية، إلا إذا وضعت لها كلمة مرور. وإذا كان تطبيق آخر ينسخ المجلد إلى خدمة سحابية، فتسري هناك قواعد ذلك التطبيق.</string>
+</resources>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of savings goals -->
+    <string name="goals_title">Objectifs d\'épargne</string>
+    <string name="goals_put_aside">Mis de côté</string>
+    <string name="goals_empty_title">Aucun objectif d\'épargne</string>
+    <string name="goals_empty_message">Mettez de l\'argent de côté pour des vacances, un nouveau téléphone ou un imprévu. Il compte toujours dans votre solde total, mais reste séparé de vos portefeuilles de tous les jours.</string>
+    <string name="goals_load_failed">Impossible de charger vos objectifs d\'épargne.</string>
+    <plurals name="goals_show_finished">
+        <item quantity="one">Afficher %1$d objectif terminé</item>
+        <item quantity="many">Afficher %1$d objectifs terminés</item>
+        <item quantity="other">Afficher %1$d objectifs terminés</item>
+    </plurals>
+    <string name="goals_hide_finished">Masquer les objectifs terminés</string>
+
+    <!-- For a goal among wallets: that it is one, and what is in it -->
+    <string name="goal_wallet_line">Objectif d\'épargne · %1$s</string>
+
+    <!-- How far a goal is. The amounts are written out, such as $340.00 of $1,200.00 -->
+    <string name="goal_saved_of">%1$s sur %2$s</string>
+    <string name="goal_to_go">Il manque %1$s</string>
+
+    <!-- What gets one there in time: an amount and a date -->
+    <string name="goal_month_until">%1$s par mois jusqu\'au %2$s</string>
+    <string name="goal_week_until">%1$s par semaine jusqu\'au %2$s</string>
+    <string name="goal_rest_by">Encore %1$s d\'ici au %2$s</string>
+    <string name="goal_on_track">Dans les temps</string>
+    <string name="goal_behind">%1$s de retard sur le plan</string>
+    <string name="goal_overdue">La date est passée : %1$s</string>
+    <string name="goal_reached">Objectif atteint</string>
+    <string name="goal_finished">Terminé</string>
+    <string name="goal_month_left">Encore prévu ce mois-ci : %1$s</string>
+    <string name="goal_month_done">La part de ce mois-ci est faite.</string>
+    <string name="goal_week_left">Encore prévu cette semaine : %1$s</string>
+    <string name="goal_week_done">La part de cette semaine est faite.</string>
+
+    <!-- One goal -->
+    <string name="goal_put_aside">Mettre de l\'argent de côté</string>
+    <string name="goal_take_out">Retirer de l\'argent</string>
+    <string name="goal_reached_title">Toute la somme est là</string>
+    <string name="goal_reached_message">Laissez l\'argent ici aussi longtemps que vous le souhaitez. Quand vous en aurez besoin, terminez l\'objectif et transférez-le vers un portefeuille.</string>
+    <string name="goal_regular_goes_on">Le transfert récurrent continue jusqu\'à ce que vous le mettiez en pause.</string>
+    <string name="goal_finished_message">Cet objectif est terminé. Son historique reste visible ici.</string>
+    <string name="goal_history">Historique</string>
+    <string name="goal_history_empty">Rien n\'a encore été mis de côté.</string>
+    <string name="goal_start_amount">Déjà là au départ</string>
+    <string name="goal_load_failed">Impossible de charger cet objectif.</string>
+
+    <!-- A notice on Home, with the name of the goal -->
+    <string name="goal_notice_text">Le montant pour « %1$s » est réuni.</string>
+    <string name="goal_notice_action">Voir l\'objectif</string>
+
+    <!-- Moving money into a goal and out of it, once or regularly -->
+    <string name="goal_need_wallet_title">Ajoutez d\'abord un portefeuille</string>
+    <string name="goal_need_wallet_message">L\'argent d\'un objectif vient de l\'un de vos portefeuilles et y retourne.</string>
+    <string name="goal_money_failed">Impossible de transférer l\'argent.</string>
+    <string name="goal_regular_title">Transfert récurrent</string>
+    <string name="goal_regular_add">Programmer un transfert récurrent</string>
+    <string name="goal_regular_note">L\'argent est transféré tout seul à chacune de ces dates.</string>
+
+    <!-- How much has to be moved each time for the goal to be reached on its date -->
+    <string name="goal_regular_needed">Avec %1$s à chaque fois, vous y serez d\'ici au %2$s.</string>
+    <string name="goal_regular_no_rate">Il n\'y a pas de taux de change entre ces devises. Définissez-en d\'abord un dans les Paramètres, sous « Devises ».</string>
+
+    <!-- Finishing and deleting a goal. What is in it goes into a wallet -->
+    <string name="goal_finish">Terminer l\'objectif</string>
+    <string name="goal_finish_title">Terminer cet objectif ?</string>
+    <string name="goal_finish_message">L\'objectif est clos, et son historique est conservé.</string>
+    <string name="goal_finish_confirm">Terminer</string>
+    <string name="goal_finish_failed">Impossible de terminer l\'objectif.</string>
+    <string name="goal_reopen">Rouvrir l\'objectif</string>
+    <string name="goal_reopen_failed">Impossible de rouvrir l\'objectif.</string>
+    <string name="goal_delete">Supprimer l\'objectif</string>
+    <string name="goal_delete_title">Supprimer cet objectif ?</string>
+    <string name="goal_delete_message">L\'objectif est supprimé. Ses transferts restent dans l\'historique de vos portefeuilles.</string>
+    <string name="goal_delete_failed">Impossible de supprimer l\'objectif.</string>
+    <string name="goal_close_money">Il contient %1$s. Choisissez où va l\'argent.</string>
+    <string name="goal_close_lacking">%1$s de plus ont été retirés que mis de côté. Choisissez le portefeuille qui compense.</string>
+    <string name="goal_close_pauses">Le transfert récurrent est mis en pause.</string>
+
+    <!-- The form of a goal -->
+    <string name="goal_add">Ajouter un objectif</string>
+    <string name="goal_edit">Modifier l\'objectif</string>
+    <string name="goal_submit">Ajouter l\'objectif</string>
+    <string name="goal_name_label">Nom</string>
+    <string name="goal_name_hint">Par exemple : Vacances</string>
+    <string name="goal_symbol_choose">Choisir une icône</string>
+    <string name="goal_symbol_own">Ou saisissez un emoji</string>
+    <string name="goal_target_label">Montant à atteindre</string>
+    <string name="goal_currency_locked">Non modifiable, car cet objectif contient des transferts.</string>
+    <string name="goal_currency_no_rate">Cette devise n\'a pas de taux de change, l\'objectif n\'est donc pas inclus dans le total. Vous pouvez en définir un dans les Paramètres, sous « Devises ».</string>
+    <string name="goal_date_label">Pour quand (facultatif)</string>
+    <string name="goal_date_none">Aucune date</string>
+    <string name="goal_date_remove">Supprimer la date</string>
+    <string name="goal_start_label">Déjà épargné (facultatif)</string>
+    <string name="goal_start_hint">Uniquement l\'argent qui n\'est dans aucun de vos portefeuilles. Vous pourrez ensuite en transférer depuis un portefeuille.</string>
+    <string name="goal_save_failed">Impossible d\'enregistrer l\'objectif.</string>
+
+    <!-- Messages when something can't be done -->
+    <string name="error_goal_name">Saisissez un nom.</string>
+    <string name="error_goal_date">Choisissez un jour après aujourd\'hui.</string>
+    <string name="error_goal_first_date">Choisissez aujourd\'hui ou un jour suivant.</string>
+    <string name="error_goal_not_found">Cet objectif n\'existe plus.</string>
+    <string name="error_goal_holds_money">Il reste de l\'argent dans cet objectif. Choisissez d\'abord un portefeuille.</string>
+    <string name="error_goal_only_transfers">L\'argent n\'entre et ne sort d\'un objectif d\'épargne que par des transferts.</string>
+    <string name="error_goal_more_than_in_it">Ce montant dépasse le contenu de l\'objectif.</string>
+</resources>

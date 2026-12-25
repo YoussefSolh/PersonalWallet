@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_covered">Otra app cubre la pantalla, así que los toques no cuentan aquí. Primero ciérrala o desactívala.</string>
+</resources>

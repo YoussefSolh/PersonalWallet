@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Введите только число, например %1$s.</string>
+    <string name="error_amount_too_many_decimals">Слишком много знаков после запятой. Напишите так: %1$s.</string>
+    <string name="error_amount_whole_only">Суммы в этой валюте пишут без дробной части. Напишите так: %1$s.</string>
+    <string name="error_amount_unclear">Это можно прочитать по-разному. Напишите так: %1$s.</string>
+    <string name="without_rate_note">Не учтено, потому что нет курса: %1$s</string>
+    <string name="error_transfer_no_rate">Между этими валютами нет курса. Задайте его в настройках, в разделе «Валюты», или выберите «Перевести деньги» в меню кошелька.</string>
+    <string name="widget_total_without">Всего без %1$s</string>
+    <string name="currency_list_search">Поиск по названию, коду или стране</string>
+    <string name="currency_list_in_use">Ваши валюты</string>
+    <string name="currency_list_nearby">Для вашего региона</string>
+    <string name="currency_list_all">Все валюты</string>
+    <string name="currency_list_empty_title">Валюта не найдена</string>
+    <string name="currency_list_empty_message">Попробуйте ввести её код или страну, где ею платят.</string>
+    <string name="currency_list_add_own">Добавить свою валюту</string>
+    <string name="currency_decimals_label">Знаки после запятой</string>
+    <string name="currency_decimals_hint">Суммы будут выглядеть так: %1$s</string>
+    <string name="currency_symbol_shared">Такой же символ у %1$s, поэтому суммы показаны с %2$s.</string>
+    <string name="currency_rate_optional">Можно оставить пустым. Тогда кошельки в этой валюте не войдут в общий баланс.</string>
+    <string name="currency_rate_missing">У этой валюты нет курса, поэтому кошелёк не войдёт в общий баланс. Курс можно задать в настройках, в разделе «Валюты».</string>
+    <string name="currency_rate_fetch">Получить курс из интернета</string>
+    <string name="currency_rate_fetch_failed">Не удалось получить курс из интернета. Введите его сами или попробуйте позже.</string>
+    <string name="error_currency_no_online_rate">Для этой валюты нет курса в интернете. Введите его сами.</string>
+    <string name="currency_rate_online">Курс из интернета, %1$s</string>
+    <string name="currency_rate_own">Ваш курс</string>
+    <string name="currency_rate_not_updated">Ещё не обновлялся из интернета</string>
+    <string name="currency_update_online">Обновлять из интернета</string>
+</resources>

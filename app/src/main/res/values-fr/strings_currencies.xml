@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">Saisissez uniquement un nombre, par exemple %1$s.</string>
+    <string name="error_amount_too_many_decimals">Il y a trop de décimales. Écrivez-le ainsi : %1$s.</string>
+    <string name="error_amount_whole_only">Les montants dans cette devise n\'ont pas de décimales. Écrivez-le ainsi : %1$s.</string>
+    <string name="error_amount_unclear">Ce nombre peut se lire de deux façons. Écrivez-le ainsi : %1$s.</string>
+    <string name="without_rate_note">Non inclus, faute de taux de change : %1$s</string>
+    <string name="error_transfer_no_rate">Il n\'y a pas de taux de change entre ces devises. Définissez-en un dans les Paramètres, sous « Devises », ou utilisez « Transférer de l\'argent » dans le menu d\'un portefeuille.</string>
+    <string name="widget_total_without">Total sans %1$s</string>
+    <string name="currency_list_search">Rechercher par nom, code ou pays</string>
+    <string name="currency_list_in_use">Vos devises</string>
+    <string name="currency_list_nearby">Pour votre région</string>
+    <string name="currency_list_all">Toutes les devises</string>
+    <string name="currency_list_empty_title">Aucune devise trouvée</string>
+    <string name="currency_list_empty_message">Essayez son code ou le nom d\'un pays où elle est utilisée.</string>
+    <string name="currency_list_add_own">Ajouter votre propre devise</string>
+    <string name="currency_decimals_label">Décimales</string>
+    <string name="currency_decimals_hint">Les montants s\'affichent ainsi : %1$s</string>
+    <string name="currency_symbol_shared">%1$s a le même symbole, les montants s\'affichent donc avec %2$s.</string>
+    <string name="currency_rate_optional">Vous pouvez laisser ce champ vide. Les portefeuilles dans cette devise ne sont alors pas inclus dans le total.</string>
+    <string name="currency_rate_missing">Cette devise n\'a pas de taux de change, le portefeuille n\'est donc pas inclus dans le total. Vous pouvez en définir un dans les Paramètres, sous « Devises ».</string>
+    <string name="currency_rate_fetch">Obtenir le taux en ligne</string>
+    <string name="currency_rate_fetch_failed">Impossible d\'obtenir le taux en ligne. Saisissez-le vous-même ou réessayez plus tard.</string>
+    <string name="error_currency_no_online_rate">Il n\'y a pas de taux en ligne pour cette devise. Saisissez-le vous-même.</string>
+    <string name="currency_rate_online">Taux en ligne, %1$s</string>
+    <string name="currency_rate_own">Votre propre taux</string>
+    <string name="currency_rate_not_updated">Pas encore actualisé en ligne</string>
+    <string name="currency_update_online">Actualiser en ligne</string>
+</resources>

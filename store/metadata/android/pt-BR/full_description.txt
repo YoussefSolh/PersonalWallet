@@ -1,0 +1,26 @@
+{{name}} mostra para onde vai o seu dinheiro, sem cadastro, sem anúncios e sem rastreamento. Suas transações ficam no seu celular, em um banco de dados criptografado. Não há nenhum servidor por trás do app, então quem o faz nunca as recebe.
+
+Anote rápido
+Para anotar uma despesa bastam três toques: abra o app, digite o valor e escolha uma categoria. O app sugere o que você já anotou antes. Você também pode adicionar uma foto do recibo.
+
+Veja o seu mês
+Os relatórios comparam receitas e despesas por semana, mês ou ano e mostram para quais categorias o dinheiro foi. A busca encontra qualquer transação.
+
+Planeje
+Um orçamento pode começar no dia do seu pagamento ou durar uma ou duas semanas. Aluguel, salário e assinaturas se repetem sozinhos, e um lembrete chega antes do vencimento de uma conta. As metas de economia mostram quanto ainda falta. O app também mostra quanto resta até o dia do pagamento, depois das contas e dos orçamentos.
+
+Quem deve a quem
+Anote o dinheiro que você deu a alguém ou pegou emprestado, com pagamentos parciais e uma data para devolver. Cada pessoa tem uma página própria, e você pode enviar um resumo a ela.
+
+Todas as moedas
+Todas as moedas do mundo estão lá, cada uma com o número certo de casas decimais. Nas transferências entre moedas, você digita a taxa de câmbio ou deixa o app buscá-la uma vez por dia.
+
+Seus dados são seus
+O app salva backups em uma pasta que você escolhe, em um arquivo ou em uma pasta oculta do seu próprio Google Drive™, com senha se você quiser. Você pode trazer transações de outro app em um arquivo CSV e exportar tudo a qualquer momento. O app pode ser bloqueado com sua impressão digital, seu rosto ou o PIN do celular. Um toque oculta todos os valores.
+
+Bom saber
+O app não se conecta ao seu banco, não movimenta dinheiro e não dá consultoria financeira. Registrar, ver, proteger e exportar seus dados é grátis e vai continuar grátis. O código-fonte é público, sob a licença GPL-3.0.
+
+Dúvidas ou ideias? Escreva para {{mail}}.
+
+Google Drive é uma marca da Google LLC.

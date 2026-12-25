@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">सिर्फ़ संख्या डालें, जैसे %1$s।</string>
+    <string name="error_amount_too_many_decimals">दशमलव के बाद बहुत ज़्यादा अंक हैं। इसे ऐसे लिखें: %1$s।</string>
+    <string name="error_amount_whole_only">इस करेंसी की रकम में दशमलव नहीं होता। इसे ऐसे लिखें: %1$s।</string>
+    <string name="error_amount_unclear">इसे दो तरह से पढ़ा जा सकता है। इसे ऐसे लिखें: %1$s।</string>
+    <string name="without_rate_note">एक्सचेंज रेट न होने की वजह से शामिल नहीं: %1$s</string>
+    <string name="error_transfer_no_rate">इन करेंसी के बीच कोई एक्सचेंज रेट नहीं है। सेटिंग में “करेंसी” से रेट डालें, या वॉलेट के मेन्यू में “पैसे ट्रांसफ़र करें” चुनें।</string>
+    <string name="widget_total_without">%1$s के बिना कुल</string>
+    <string name="currency_list_search">नाम, कोड या देश से खोजें</string>
+    <string name="currency_list_in_use">आपकी करेंसी</string>
+    <string name="currency_list_nearby">आपके क्षेत्र के लिए</string>
+    <string name="currency_list_all">सभी करेंसी</string>
+    <string name="currency_list_empty_title">कोई करेंसी नहीं मिली</string>
+    <string name="currency_list_empty_message">करेंसी का कोड या उस देश का नाम डालें जहाँ वह चलती है।</string>
+    <string name="currency_list_add_own">अपनी करेंसी जोड़ें</string>
+    <string name="currency_decimals_label">दशमलव के अंक</string>
+    <string name="currency_decimals_hint">रकम ऐसी दिखेगी: %1$s</string>
+    <string name="currency_symbol_shared">%1$s का भी यही चिह्न है, इसलिए रकम %2$s के साथ दिखाई जाती है।</string>
+    <string name="currency_rate_optional">इसे खाली छोड़ सकते हैं। तब इस करेंसी के वॉलेट कुल में शामिल नहीं होंगे।</string>
+    <string name="currency_rate_missing">इस करेंसी का कोई एक्सचेंज रेट नहीं है, इसलिए वॉलेट कुल में शामिल नहीं होगा। आप सेटिंग में “करेंसी” से रेट डाल सकते हैं।</string>
+    <string name="currency_rate_fetch">ऑनलाइन रेट लाएँ</string>
+    <string name="currency_rate_fetch_failed">ऑनलाइन रेट नहीं मिल सका। खुद डालें या बाद में फिर कोशिश करें।</string>
+    <string name="error_currency_no_online_rate">इस करेंसी का ऑनलाइन रेट नहीं है। खुद रेट डालें।</string>
+    <string name="currency_rate_online">ऑनलाइन रेट, %1$s</string>
+    <string name="currency_rate_own">आपका अपना रेट</string>
+    <string name="currency_rate_not_updated">अभी तक ऑनलाइन अपडेट नहीं हुआ</string>
+    <string name="currency_update_online">ऑनलाइन अपडेट करें</string>
+</resources>

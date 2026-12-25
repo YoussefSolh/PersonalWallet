@@ -31,6 +31,9 @@ class DatabaseOpener(
     @Volatile
     private var opened: SupportSQLiteOpenHelper? = null
 
+    /** The key in use is one that SQLCipher works on at every start. */
+    private var isPassword = false
+
     /**
      * Sets the database and its key aside, so that the app can start without them. Only for when the user wants that,
      * because the database can't be opened. Does nothing if it was opened after all, by the widget for example.
@@ -40,19 +43,33 @@ class DatabaseOpener(
         if (opened == null) recovery.setAside()
     }
 
+    /**
+     * Makes the next starts quicker where the database is from an older version of the app, see
+     * [DatabaseKeyStore.replacePassword]. Tried once until the app starts again.
+     */
+    @Synchronized
+    fun replacePassword() {
+        if (opened == null || !isPassword) return
+        isPassword = false
+        keys.replacePassword()
+    }
+
     @Synchronized
     private fun open(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
         opened?.let { return it }
         recovery.finishMoves()
         bringBackWhatCanBeOpened()
         return keys.useKey { secret ->
-            encryptedWith(secret).create(configuration).also { open(it) }
+            encryptedWith(secret).create(configuration).also {
+                open(it)
+                isPassword = PasswordKey.isPassword(secret)
+            }
         }.also { opened = it }
     }
 
     /**
-     * A database without wallets and debts gives way to one that was set aside and can be opened now. All the keys that
-     * were set aside are tried, the one from about the same time first. A key that does not fit opens nothing.
+     * A database that nothing was entered into yet gives way to one that was set aside and can be opened now. All the
+     * keys that were set aside are tried, the one from about the same time first. A key that does not fit opens nothing.
      */
     private fun bringBackWhatCanBeOpened() {
         val databaseTimes = files.databaseTimes()
@@ -115,8 +132,12 @@ class DatabaseOpener(
 
     companion object {
         private const val TAG = "DatabaseOpener"
+
+        /** The empty wallet that every new app begins with does not count. */
         private const val HOLDS_DATA =
-            "SELECT EXISTS (SELECT 1 FROM wallets WHERE isDeleted = 0) OR EXISTS (SELECT 1 FROM person_debts)"
+            "SELECT (SELECT COUNT(*) FROM wallets WHERE isDeleted = 0) > 1 " +
+                "OR EXISTS (SELECT 1 FROM wallets WHERE isDeleted = 0 AND CAST(balance AS REAL) <> 0) " +
+                "OR EXISTS (SELECT 1 FROM transactions) OR EXISTS (SELECT 1 FROM person_debts)"
 
         /** With the phone's Keystore and SQLCipher. */
         fun create(context: Context, files: DatabaseFiles = DatabaseFiles(context)): DatabaseOpener {

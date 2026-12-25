@@ -8,6 +8,8 @@ PACKAGE = "com.youssefsolh.personalwallet"
 APP_NAME = "Personal Wallet"
 TIMEOUT = 60
 TRANSFER_TRIES = 3
+TYPING_TRIES = 3
+TEXT_FIELD = "android.widget.EditText"
 
 
 def adb(*arguments, check=True, timeout=180):
@@ -22,9 +24,19 @@ def nodes():
     adb("shell", "uiautomator", "dump", "/sdcard/window.xml", check=False)
     text = adb("shell", "cat", "/sdcard/window.xml", check=False)
     try:
-        return list(ElementTree.fromstring(text[text.index("<"):]).iter("node"))
+        root = ElementTree.fromstring(text[text.index("<"):])
     except (ValueError, ElementTree.ParseError):
         return []
+    mark_buttons(root)
+    return list(root.iter("node"))
+
+
+def mark_buttons(node, inside=False):
+    """The text of a button is an element of its own, inside of the one that can be tapped."""
+    inside = inside or node.get("clickable") == "true"
+    node.set("button", "yes" if inside else "no")
+    for child in node:
+        mark_buttons(child, inside)
 
 
 def labels():
@@ -66,31 +78,48 @@ def close_system_dialog():
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
 
 
-def look_for(*wanted, anywhere=False):
+def find(*wanted, anywhere=False):
+    """What look_for waits for, if it is on the screen right now."""
+    # A button before a title with the same words, wherever that stands. Otherwise the last one
+    for node in sorted(reversed(nodes()), key=lambda node: node.get("button") != "yes"):
+        if not is_visible(node):
+            continue
+        for label in wanted:
+            for text in (node.get("text") or "", node.get("content-desc") or ""):
+                if text.startswith(label) or (anywhere and label in text):
+                    return label, node
+    return None
+
+
+def look_for(*wanted, anywhere=False, scroll=False):
     """Waits for an element whose text or description begins with one of the labels, or contains it.
 
-    Returns the label and the element.
+    With scroll it goes down a list that can be longer than the screen. Returns the label and the element.
     """
     deadline = time.time() + TIMEOUT
     while time.time() < deadline:
-        # The last one: a button comes after a title with the same words
-        for node in reversed(nodes()):
-            if not is_visible(node):
-                continue
-            for label in wanted:
-                for text in (node.get("text") or "", node.get("content-desc") or ""):
-                    if text.startswith(label) or (anywhere and label in text):
-                        return label, node
+        found = find(*wanted, anywhere=anywhere)
+        if found:
+            return found
         close_system_dialog()
+        if scroll:
+            scroll_down()
         time.sleep(1)
     raise RuntimeError(f"'{' or '.join(wanted)}' did not appear. On screen: {labels()}")
+
+
+def scroll_down():
+    """By a third of the screen, so that nothing is passed over."""
+    width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    middle = str(width // 2)
+    adb("shell", "input", "swipe", middle, str(height * 2 // 3), middle, str(height // 3), "500")
 
 
 def tap_field(index):
     """Text fields have their label in a separate element, so go by what they are and by their order."""
     deadline = time.time() + TIMEOUT
     while time.time() < deadline:
-        fields = [node for node in nodes() if node.get("class") == "android.widget.EditText"]
+        fields = [node for node in nodes() if node.get("class") == TEXT_FIELD]
         if len(fields) > index:
             tap_middle(fields[index])
             return
@@ -99,13 +128,40 @@ def tap_field(index):
     raise RuntimeError(f"Text field {index + 1} did not appear. On screen: {labels()}")
 
 
-def tap(label):
-    tap_middle(look_for(label)[1])
+def tap(label, scroll=False):
+    tap_middle(look_for(label, scroll=scroll)[1])
+
+
+def holds(field, text):
+    """A field for a password shows a dot for each letter. Only the one that is typed into counts: the others may be as long."""
+    shown = field.get("text") or ""
+    if field.get("password") == "true":
+        return field.get("focused") == "true" and len(shown) == len(text)
+    return text in shown
+
+
+def is_typed(text):
+    """Whether one of the text fields has it now or in a moment."""
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        if any(node.get("class") == TEXT_FIELD and holds(node, text) for node in nodes()):
+            return True
+        time.sleep(0.5)
+    return False
 
 
 def type_text(text):
-    """Into the field that was tapped. The keyboard may cover the next button; Back closes only the keyboard."""
-    adb("shell", "input", "text", text)
+    """Into the field that was tapped. An emulator that is busy can swallow the first key, so this looks what arrived.
+
+    The keyboard may cover the next button; Back closes only the keyboard.
+    """
+    for _ in range(TYPING_TRIES):
+        adb("shell", "input", "text", text)
+        if is_typed(text):
+            break
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * len(text))
+    else:
+        raise RuntimeError(f"'{text}' could not be typed. On screen: {labels()}")
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
 
@@ -137,6 +193,36 @@ def install(apk):
 
 def start():
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+
+
+def android_version():
+    return int(adb("shell", "getprop", "ro.build.version.sdk"))
+
+
+def set_language(tag):
+    """As in the system's settings, from Android 13 on. Without a tag the app follows the device again."""
+    adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", tag)
+
+
+def computed():
+    """How long the app has computed so far, in hundredths of a second."""
+    pid = adb("shell", "pidof", PACKAGE).split()[0]
+    # The name of the process stands in brackets and may contain blanks
+    fields = adb("shell", "cat", f"/proc/{pid}/stat").rsplit(")", 1)[1].split()
+    return int(fields[11]) + int(fields[12])
+
+
+def comes_to_rest():
+    """While nothing happens, the app must have nothing to do: drawing the same screen again and again empties the battery."""
+    share = 1.0
+    for _ in range(6):
+        time.sleep(2)
+        before = computed()
+        time.sleep(3)
+        share = (computed() - before) / 300
+        if share < 0.1:
+            return
+    raise RuntimeError(f"Nothing happens, but the app keeps {share:.0%} of a processor busy. On screen: {labels()}")
 
 
 def close_app():

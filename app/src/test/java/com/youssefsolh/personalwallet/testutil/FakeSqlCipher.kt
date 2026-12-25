@@ -1,9 +1,9 @@
 package com.youssefsolh.personalwallet.testutil
 
-import android.database.sqlite.SQLiteException
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import net.zetetic.database.sqlcipher.SQLiteNotADatabaseException
 import java.io.File
 import java.io.RandomAccessFile
 
@@ -14,7 +14,23 @@ import java.io.RandomAccessFile
  */
 fun fakeSqlCipher(secret: ByteArray) = SupportSQLiteOpenHelper.Factory { configuration ->
     val file = configuration.context.getDatabasePath(configuration.name!!)
-    LockedDatabase(FrameworkSQLiteOpenHelperFactory().create(configuration), file, secret.contentHashCode())
+    val gentle = SupportSQLiteOpenHelper.Configuration.builder(configuration.context)
+        .name(configuration.name)
+        .callback(LeavesDamagedFiles(configuration.callback))
+        .build()
+    LockedDatabase(FrameworkSQLiteOpenHelperFactory().create(gentle), file, secret.contentHashCode())
+}
+
+/** Android's own SQLite deletes a database when it finds that its file is damaged. SQLCipher does not. */
+private class LeavesDamagedFiles(
+    private val callback: SupportSQLiteOpenHelper.Callback
+) : SupportSQLiteOpenHelper.Callback(callback.version) {
+    override fun onConfigure(db: SupportSQLiteDatabase) = callback.onConfigure(db)
+    override fun onCreate(db: SupportSQLiteDatabase) = callback.onCreate(db)
+    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = callback.onUpgrade(db, oldVersion, newVersion)
+    override fun onDowngrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = callback.onDowngrade(db, oldVersion, newVersion)
+    override fun onOpen(db: SupportSQLiteDatabase) = callback.onOpen(db)
+    override fun onCorruption(db: SupportSQLiteDatabase) = Unit
 }
 
 private class LockedDatabase(
@@ -26,7 +42,7 @@ private class LockedDatabase(
     override val writableDatabase: SupportSQLiteDatabase
         get() {
             val isNew = file.length() == 0L
-            if (!isNew && secretOf(file) != secret) throw SQLiteException("file is not a database (code 26)")
+            if (!isNew && secretOf(file) != secret) throw SQLiteNotADatabaseException("file is not a database (code 26)")
             return helper.writableDatabase.also { if (isNew) it.execSQL("PRAGMA application_id = $secret") }
         }
 

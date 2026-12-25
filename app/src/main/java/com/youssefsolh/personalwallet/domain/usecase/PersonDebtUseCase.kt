@@ -14,11 +14,22 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.PaymentPart
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.personKey
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.tidyName
+import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+
+/** A payment as it was before it was deleted, so that this can be undone. */
+data class DeletedPayment(
+    val payment: DebtPayment,
+    /** What was taken out of a wallet with it. Null when the payment did not go through one. */
+    val transaction: DeletedTransaction? = null
+)
 
 /**
  * Lending to and borrowing from people.
@@ -34,6 +45,7 @@ class PersonDebtUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val addTransactionUseCase: AddTransactionUseCase,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
+    private val undoDeleteTransactionUseCase: UndoDeleteTransactionUseCase,
     private val transactionRunner: TransactionRunner
 ) {
     /** Records a new debt. With a [walletId] the money leaves or enters that wallet. */
@@ -55,62 +67,116 @@ class PersonDebtUseCase @Inject constructor(
         }
     }
 
-    /** Records that a part, or all, of the debt was paid back. */
-    suspend fun addPayment(debtId: String, amount: BigDecimal, date: Long, walletId: String?): Result<Unit> = resultOf {
-        require(amount.signum() > 0) { "A payment needs an amount" }
+    /** Records that a part, or all, of the debt was paid back. [undoPayments] takes what it returns. */
+    suspend fun addPayment(debtId: String, amount: BigDecimal, date: Long, walletId: String?): Result<DebtPayment> =
+        resultOf { transactionRunner.runInTransaction { pay(debtId, amount, date, walletId) } }
+
+    /**
+     * Records one payment for several debts, all of it or nothing. The [parts] are those the user has
+     * seen, see [com.youssefsolh.personalwallet.domain.util.PaymentPlanner]. Money goes through the
+     * wallet, but not what is only set off. Returns what was recorded, for [undoPayments].
+     */
+    suspend fun addPayments(parts: List<PaymentPart>, date: Long, walletId: String?): Result<List<DebtPayment>> = resultOf {
         transactionRunner.runInTransaction {
-            val current = find(debtId)
-            if (amount > current.remaining) {
-                throw DomainException(DomainError.PAYMENT_TOO_LARGE, "More than what is left of the debt")
-            }
-            val lent = current.debt.direction == DebtDirection.LENT
-            val transactionId = walletId?.let {
-                book(
-                    debt = current.debt,
-                    walletId = it,
-                    amount = amount,
-                    date = date,
-                    comesIn = lent,
-                    category = if (lent) SystemCategories.DEBT_REPAID_TO_ME else SystemCategories.DEBT_REPAID_BY_ME
-                )
-            }
-            debtRepository.insertPayment(
-                DebtPayment(
-                    id = UUID.randomUUID().toString(),
-                    debtId = debtId,
-                    amount = amount,
-                    date = date,
-                    transactionId = transactionId
-                )
+            parts.map { part -> pay(part.debtId, part.amount, date, walletId.takeUnless { part.isSetOff }) }
+        }
+    }
+
+    /** Takes back what [addPayment] or [addPayments] has recorded. What is gone already is no obstacle. */
+    suspend fun undoPayments(payments: List<DebtPayment>): Result<Unit> = resultOf {
+        transactionRunner.runInTransaction {
+            payments.forEach { payment -> debtRepository.getById(payment.debtId)?.takeBack(payment.id) }
+        }
+    }
+
+    private suspend fun pay(debtId: String, amount: BigDecimal, date: Long, walletId: String?): DebtPayment {
+        require(amount.signum() > 0) { "A payment needs an amount" }
+        val current = find(debtId)
+        if (amount > current.remaining) {
+            throw DomainException(DomainError.PAYMENT_TOO_LARGE, "More than what is left of the debt")
+        }
+        val lent = current.debt.direction == DebtDirection.LENT
+        val transactionId = walletId?.let {
+            book(
+                debt = current.debt,
+                walletId = it,
+                amount = amount,
+                date = date,
+                comesIn = lent,
+                category = if (lent) SystemCategories.DEBT_REPAID_TO_ME else SystemCategories.DEBT_REPAID_BY_ME
             )
         }
+        val payment = DebtPayment(
+            id = UUID.randomUUID().toString(),
+            debtId = debtId,
+            amount = amount,
+            date = date,
+            transactionId = transactionId
+        )
+        debtRepository.insertPayment(payment)
+        return payment
     }
 
     /** Changes what the debt is called and when it is due. Its transactions take over the new name. */
     suspend fun edit(debtId: String, person: String, description: String, dueDate: Long?): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val current = find(debtId)
-            val changed = current.debt.copy(
-                person = person,
-                description = description,
-                dueDate = dueDate,
-                updatedAt = System.currentTimeMillis()
-            )
-            debtRepository.updateDebt(changed)
-            current.transactionIds().forEach { id ->
-                transactionRepository.getTransactionById(id)?.let {
-                    transactionRepository.updateTransaction(it.copy(description = label(changed), updatedAt = changed.updatedAt))
-                }
+            current.changeTo(current.debt.copy(person = person, description = description, dueDate = dueDate))
+        }
+    }
+
+    /**
+     * Corrects the name of a person in all debts at once, whatever way it was typed in each of them.
+     * When there are debts with somebody called [newName] already, the two are one person from then on.
+     */
+    suspend fun rename(person: String, newName: String): Result<Unit> = resultOf {
+        val name = tidyName(newName).cutTo(Limits.NAME_LENGTH)
+        require(personKey(name).isNotEmpty()) { "A person needs a name" }
+        val keys = setOf(personKey(person), personKey(name))
+        transactionRunner.runInTransaction {
+            debtRepository.getAll().first()
+                .filter { personKey(it.debt.person) in keys && it.debt.person != name }
+                .forEach { it.changeTo(it.debt.copy(person = name)) }
+        }
+    }
+
+    private suspend fun PersonDebtWithPayments.changeTo(debt: PersonDebt) {
+        val changed = debt.copy(updatedAt = System.currentTimeMillis())
+        debtRepository.updateDebt(changed)
+        transactionIds().forEach { id ->
+            transactionRepository.getTransactionById(id)?.let {
+                transactionRepository.updateTransaction(it.copy(description = label(changed), updatedAt = changed.updatedAt))
             }
         }
     }
 
-    /** Takes a payment back, also from the wallet it went through. */
-    suspend fun deletePayment(debtId: String, paymentId: String): Result<Unit> = resultOf {
+    /**
+     * Takes a payment back, also from the wallet it went through. Returns what [restorePayment] needs
+     * to undo that, or null when the payment was gone already.
+     */
+    suspend fun deletePayment(debtId: String, paymentId: String): Result<DeletedPayment?> = resultOf {
+        transactionRunner.runInTransaction { find(debtId).takeBack(paymentId) }
+    }
+
+    private suspend fun PersonDebtWithPayments.takeBack(paymentId: String): DeletedPayment? {
+        val payment = payments.firstOrNull { it.id == paymentId } ?: return null
+        val transaction = payment.transactionId?.let { unbook(it) }
+        debtRepository.deletePayment(paymentId)
+        return DeletedPayment(payment, transaction)
+    }
+
+    /** Puts a deleted payment back the way it was, with its transaction. */
+    suspend fun restorePayment(deleted: DeletedPayment): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
-            val payment = find(debtId).payments.firstOrNull { it.id == paymentId } ?: return@runInTransaction
-            payment.transactionId?.let { unbook(it) }
-            debtRepository.deletePayment(paymentId)
+            val payment = deleted.payment
+            val current = find(payment.debtId)
+            // Already back: undoing twice must not count it twice
+            if (current.payments.any { it.id == payment.id }) return@runInTransaction
+            if (payment.amount > current.remaining) {
+                throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Something else was paid in the meantime")
+            }
+            deleted.transaction?.let { undoDeleteTransactionUseCase(it).getOrThrow() }
+            debtRepository.insertPayment(payment)
         }
     }
 
@@ -160,9 +226,9 @@ class PersonDebtUseCase @Inject constructor(
         return transaction.id
     }
 
-    private suspend fun unbook(transactionId: String) {
+    private suspend fun unbook(transactionId: String): DeletedTransaction? {
         // Gone when its wallet was deleted; then there is no balance to correct either
-        val transaction = transactionRepository.getTransactionById(transactionId) ?: return
-        deleteTransactionUseCase(transaction, fromDebt = true).getOrThrow()
+        val transaction = transactionRepository.getTransactionById(transactionId) ?: return null
+        return deleteTransactionUseCase(transaction, fromDebt = true).getOrThrow()
     }
 }

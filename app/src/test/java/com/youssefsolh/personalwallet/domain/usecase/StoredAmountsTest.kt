@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,11 +34,11 @@ class StoredAmountsTest {
     private val editWallet = EditWalletUseCase(store.walletRepository, store.transactionRepository, add, store.runner)
     private val setDefault = SetDefaultCurrencyUseCase(store.currencyRepository, store.runner)
     private val debts = PersonDebtUseCase(
-        store.personDebtRepository, store.transactionRepository, store.walletRepository, add, delete, store.runner
+        store.personDebtRepository, store.transactionRepository, store.walletRepository, add, delete, undoDelete, store.runner
     )
 
     /** The largest amount and the lowest and highest rate that can be typed in. */
-    private val most = (MoneyParser.parse("9".repeat(Limits.TYPED_DIGITS) + ".99") as MoneyParser.Result.Ok).value
+    private val most = (MoneyParser.parsePlain("9".repeat(Limits.TYPED_DIGITS) + ".99", decimals = 2) as MoneyParser.Result.Ok).value
     private val lowestRate = "0." + "0".repeat(Limits.STORED_DECIMALS - 1) + "1"
     private val highestRate = "9".repeat(Limits.TYPED_DIGITS)
 
@@ -107,6 +108,21 @@ class StoredAmountsTest {
     }
 
     @Test
+    fun `amounts from before there was a limit can still be deleted and put right`() = runTest {
+        val huge = BigDecimal("1.0E+20")
+        store.wallets["usd"] = store.wallets.getValue("usd").copy(balance = huge * BigDecimal(3))
+        listOf("a", "b", "c").forEach { store.transactions[it] = tx(it, TransactionType.INCOME, huge, to = "usd") }
+
+        delete(store.transactions.getValue("a")).getOrThrow()
+        assertBalance("usd", huge * BigDecimal(2))
+        update(store.transactions.getValue("b"), store.transactions.getValue("b").copy(amount = BigDecimal("7.00"))).getOrThrow()
+        delete(store.transactions.getValue("c")).getOrThrow()
+
+        assertBalance("usd", BigDecimal("7"))
+        store.transactions.keys.removeAll(setOf("a", "c"))
+    }
+
+    @Test
     fun `a converted amount that gets too large is not saved`() = runTest {
         // Sent from a currency with a tiny rate: worth 10^55 dollars
         assertTooLarge(add(tx("a", TransactionType.TRANSFER, most, from = "low", to = "usd")))
@@ -156,7 +172,36 @@ class StoredAmountsTest {
     }
 
     @Test
+    fun `a balance is not corrected to one that is too large`() = runTest {
+        // More than there is room for, which only a file that was changed by hand can hold
+        repeat(11) { store.transactions["t$it"] = tx("t$it", TransactionType.INCOME, most * BigDecimal(100), to = "usd") }
+        val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
+
+        assertTooLarge(check.useHistory("usd"))
+        assertTooLarge(check.keepBalance("usd"))
+
+        assertBalance("usd", BigDecimal.ZERO)
+        assertThat(store.wallets.getValue("usd").openingBalance).isEquivalentAccordingToCompareTo(BigDecimal.ZERO)
+    }
+
+    @Test
+    fun `the starting balance worked out for an old backup is checked, too`() {
+        fun oldBackup(expenses: Int) = BackupData(
+            wallets = listOf(store.wallets.getValue("usd")),
+            transactions = List(expenses) { tx("t$it", TransactionType.EXPENSE, most * BigDecimal(100), from = "usd") },
+            categories = emptyList(),
+            version = "3"
+        )
+        val opening = oldBackup(9).withOpeningBalances().wallets.single().openingBalance
+        assertThat(opening).isEquivalentAccordingToCompareTo(most * BigDecimal(900))
+        assertTooLarge(runCatching { oldBackup(11).withOpeningBalances() })
+    }
+
+    @Test
     fun `from the lowest to the highest balance and back`() = runTest {
+        // Only in a wallet with a history is a new balance a difference
+        add(tx("in", TransactionType.INCOME, BigDecimal.ONE, to = "usd")).getOrThrow()
+        add(tx("out", TransactionType.EXPENSE, BigDecimal.ONE, from = "usd")).getOrThrow()
         editWallet("usd", "Bank", most, "USD").getOrThrow()
         editWallet("usd", "Bank", most.negate(), "USD").getOrThrow()
         editWallet("usd", "Bank", most, "USD").getOrThrow()

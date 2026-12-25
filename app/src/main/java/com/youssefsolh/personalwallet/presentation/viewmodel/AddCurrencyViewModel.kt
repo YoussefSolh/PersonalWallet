@@ -8,101 +8,168 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
+import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
+import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.CurrencySymbols
 import com.youssefsolh.personalwallet.domain.util.Limits
-import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.withShownSymbols
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import java.util.Locale
 import javax.inject.Inject
 
-/** The form for adding a currency, or changing the name, symbol and rate of one. */
+/**
+ * Adds a currency, one of the world's or one of the user's own, and changes how amounts in it are
+ * written and what its rate is.
+ */
 @HiltViewModel
 class AddCurrencyViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val addCurrency: AddCurrencyUseCase,
+    private val getOnlineRate: GetOnlineRateUseCase,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddCurrencyUiState())
     val uiState: StateFlow<AddCurrencyUiState> = _uiState.asStateFlow()
 
-    private var started = false
-    private var existing: Currency? = null
-
-    /** The rate as it was put into the form, to tell whether the user changed it. */
-    private var loadedRate = ""
-
-    /** Loads the form for a new currency, or for [code] when editing. Safe to call again. */
-    fun start(code: String?) {
-        if (started) return
-        started = true
-        _uiState.update { it.copy(isEditMode = code != null, isLoading = true) }
-        savedState.keepForm {
-            _uiState.value.takeUnless { it.isLoading || it.isSaved }?.let {
-                mapOf(
-                    "code" to it.code,
-                    "name" to it.name,
-                    "symbol" to it.symbol,
-                    // Only one the user typed; otherwise the stored rate counts, which may be newer
-                    "rate" to it.rate.takeIf { text -> text != loadedRate },
-                    "online" to it.isOnlineRate.toString()
-                )
-            }
-        }
-
-        viewModelScope.launch {
-            try {
-                val default = currencyRepository.getDefaultCurrencySync()
-                val currency = code?.let {
-                    currencyRepository.getCurrencyByCode(it) ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND)
-                }
-                existing = currency
-                loadedRate = currency?.exchangeRateToDefault?.stripTrailingZeros()?.toPlainString().orEmpty()
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        defaultCode = default?.code.orEmpty(),
-                        code = currency?.code.orEmpty(),
-                        name = currency?.name.orEmpty(),
-                        symbol = currency?.symbol.orEmpty(),
-                        rate = loadedRate,
-                        isDefault = currency?.isDefault == true,
-                        isOnlineRate = currency?.isManualRate == false
-                    )
-                }
-                restoreForm()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.currency_load_failed)) }
-            }
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.takeUnless { it.isLoading || it.isChoosing || it.isSaved }?.let {
+            mapOf(
+                "code" to it.code,
+                "own" to it.isOwn.toString(),
+                "name" to it.name,
+                "symbol" to it.symbol,
+                "decimals" to it.decimals.toString(),
+                "rate" to it.rate.text,
+                "fetched" to it.rate.fetchedAt?.toString(),
+                "online" to it.isUpdatedOnline.toString()
+            )
         }
     }
+    val hasChanges: Flow<Boolean> = form.hasChanges
 
-    private fun restoreForm() {
-        val form = savedState.keptForm() ?: return
-        _uiState.update {
-            it.copy(
-                code = form["code"].orEmpty(),
-                name = form["name"].orEmpty(),
-                symbol = form["symbol"].orEmpty(),
-                rate = form["rate"] ?: it.rate,
-                isOnlineRate = form["online"].toBoolean()
+    private var started = false
+
+    /** The rate as it was put into the form, to tell whether the user changed it. */
+    private var loadedRate = RateInput()
+
+    /**
+     * Loads the form for the currency [code]. Without one the user chooses a currency from the
+     * list first, or starts at once with one of their own. Safe to call again.
+     */
+    fun start(code: String?, isOwn: Boolean = false) {
+        if (started) return
+        started = true
+        _uiState.update { it.copy(isEditMode = code != null) }
+
+        viewModelScope.launch {
+            resultOf { currencyRepository.getAllCurrencies().first() }.fold(
+                onSuccess = { currencies ->
+                    _uiState.update { it.copy(inApp = currencies, isLoading = false) }
+                    val last = form.last
+                    // One of the user's own that was not saved yet cannot be looked up anywhere
+                    val opened = code ?: last?.get("code")?.takeIf { !last["own"].toBoolean() || currencies.any { c -> c.code == it } }
+                    when {
+                        opened != null -> open(opened)
+                        isOwn || last != null -> startOwn()
+                        else -> _uiState.update { it.copy(isChoosing = true) }
+                    }
+                    form.kept()?.let(::restore)
+                },
+                onFailure = { e ->
+                    _uiState.update { it.copy(isLoading = false, loadError = e.toUiText(R.string.currency_load_failed)) }
+                }
             )
         }
     }
 
-    fun onCodeChanged(code: String) = _uiState.update {
-        it.copy(code = code.trim().take(CODE_LENGTH).uppercase(Locale.ROOT), codeError = null)
+    private fun restore(kept: Map<String, String?>) = _uiState.update {
+        it.copy(
+            code = kept["code"].orEmpty(),
+            isOwn = kept["own"].toBoolean(),
+            name = kept["name"].orEmpty(),
+            symbol = kept["symbol"].orEmpty(),
+            decimals = kept["decimals"]?.toIntOrNull() ?: it.decimals,
+            rate = RateInput(kept["rate"].orEmpty(), fetchedAt = kept["fetched"]?.toLongOrNull()),
+            isUpdatedOnline = kept["online"].toBoolean()
+        )
+    }
+
+    /** One of the list was chosen. One that is in the app already is opened to be changed. */
+    fun onCurrencyChosen(chosen: CatalogCurrency) = open(chosen.code)
+
+    private fun open(code: String) = form.filledIn {
+        val stored = _uiState.value.inApp.find { it.code == code }
+        val known = CurrencyCatalog.find(code)
+        if (stored != null) {
+            loadedRate = RateInput(
+                text = stored.exchangeRateToDefault.takeIf { stored.hasRate && !stored.isDefault }
+                    ?.stripTrailingZeros()?.toPlainString().orEmpty(),
+                fetchedAt = stored.onlineSince
+            )
+            _uiState.update {
+                it.copy(
+                    isChoosing = false,
+                    isEditMode = true,
+                    isDefault = stored.isDefault,
+                    isOwn = known == null,
+                    code = code,
+                    name = known?.name ?: stored.name,
+                    symbol = stored.symbol,
+                    decimals = stored.decimals,
+                    rate = loadedRate,
+                    isUpdatedOnline = !stored.isManualRate
+                )
+            }
+        } else if (known != null) {
+            loadedRate = RateInput()
+            _uiState.update {
+                AddCurrencyUiState(inApp = it.inApp, isLoading = false).copy(
+                    code = known.code, name = known.name, symbol = known.symbol, decimals = known.decimals
+                )
+            }
+        } else {
+            _uiState.update { it.copy(loadError = DomainException(DomainError.CURRENCY_NOT_FOUND).toUiText()) }
+        }
+    }
+
+    /** The form for a currency that is not in the list: points, an old currency, or gold. */
+    fun startOwn() {
+        loadedRate = RateInput()
+        form.filledIn { _uiState.update { AddCurrencyUiState(inApp = it.inApp, isLoading = false, isOwn = true) } }
+    }
+
+    /** Back from the form to the list it was opened from. */
+    fun chooseAgain() = _uiState.update {
+        AddCurrencyUiState(inApp = it.inApp, isLoading = false, isChoosing = true)
+    }
+
+    fun onCodeChanged(text: String) = _uiState.update {
+        val code = text.trim().take(CODE_LENGTH).uppercase(Locale.ROOT)
+        // Whoever types the code of a known currency need not look up the rest
+        val known = CurrencyCatalog.find(code).takeIf { _ -> it.name.isBlank() && it.symbol.isBlank() }
+        it.copy(
+            code = code,
+            codeError = null,
+            name = known?.name ?: it.name,
+            symbol = known?.symbol ?: it.symbol,
+            decimals = known?.decimals ?: it.decimals
+        )
     }
 
     fun onNameChanged(name: String) = _uiState.update {
@@ -113,11 +180,27 @@ class AddCurrencyViewModel @Inject constructor(
         it.copy(symbol = symbol.cutTo(Limits.SYMBOL_LENGTH), symbolError = lengthError(symbol, Limits.SYMBOL_LENGTH))
     }
 
-    /** Typing a rate makes it the user's own, which the next update must not replace. */
-    fun onRateChanged(rate: String) =
-        _uiState.update { it.copy(rate = MoneyParser.shorten(rate), rateError = null, isOnlineRate = false) }
+    fun onDecimalsChanged(decimals: Int) = _uiState.update { it.copy(decimals = decimals) }
 
-    fun onOnlineRateChanged(online: Boolean) = _uiState.update { it.copy(isOnlineRate = online) }
+    /** Typing a rate makes it the user's own, which the next update must not replace. */
+    fun onRateChanged(text: String) = _uiState.update { it.copy(rate = it.rate.typed(text), isUpdatedOnline = false) }
+
+    fun fetchRate() {
+        val state = _uiState.value
+        if (state.rate.isFetching) return
+        viewModelScope.launch {
+            getOnlineRate.fetchInto(state.code) { change ->
+                _uiState.update {
+                    // Another currency was chosen while the answer was on its way
+                    if (it.code != state.code) return@update it
+                    val rate = change(it.rate)
+                    it.copy(rate = rate, isUpdatedOnline = it.isUpdatedOnline || rate.fetchedAt != it.rate.fetchedAt)
+                }
+            }
+        }
+    }
+
+    fun onUpdatedOnlineChanged(online: Boolean) = _uiState.update { it.copy(isUpdatedOnline = online) }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
@@ -127,79 +210,64 @@ class AddCurrencyViewModel @Inject constructor(
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isLoading || state.isSaving || state.isSaved) return
 
-        // The default currency's rate is 1 by definition, so its field is not shown
-        val parsedRate = if (state.isDefault) MoneyParser.Result.Ok(BigDecimal.ONE) else MoneyParser.parseRate(state.rate)
         val checked = state.copy(
             codeError = if (CODE_PATTERN.matches(state.code)) null else uiText(R.string.error_currency_code),
             nameError = if (state.name.isBlank()) uiText(R.string.error_currency_name_required) else null,
             symbolError = if (state.symbol.isBlank()) uiText(R.string.error_currency_symbol_required) else null,
-            rateError = (parsedRate as? MoneyParser.Result.Error)?.let { rateError(it) }
+            rate = if (state.needsRate && state.rate.text.isBlank()) {
+                state.rate.copy(error = uiText(R.string.error_rate_required))
+            } else {
+                state.rate.checked()
+            }
         )
-        if (checked.hasErrors || parsedRate !is MoneyParser.Result.Ok) {
+        if (checked.hasErrors) {
             _uiState.value = checked
             return
         }
 
         _uiState.value = checked.copy(isSaving = true)
         viewModelScope.launch {
-            try {
-                write(state, parsedRate.value)
-                _uiState.update { it.copy(isSaving = false, isSaved = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: DomainException) {
-                // The code is taken, or, when editing, the currency was deleted
-                _uiState.update {
-                    if (it.isEditMode) it.copy(isSaving = false, message = e.toUiText()) else it.copy(isSaving = false, codeError = e.toUiText())
+            resultOf { write(checked) }.fold(
+                onSuccess = { _uiState.update { it.copy(isSaving = false, isSaved = true) } },
+                onFailure = { e ->
+                    val isTaken = (e as? DomainException)?.error == DomainError.CURRENCY_ALREADY_EXISTS
+                    _uiState.update {
+                        if (isTaken && it.isOwn) {
+                            it.copy(isSaving = false, codeError = e.toUiText())
+                        } else {
+                            it.copy(isSaving = false, message = e.toUiText(R.string.currency_save_failed))
+                        }
+                    }
                 }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.currency_save_failed)) }
-            }
+            )
         }
     }
 
-    private suspend fun write(state: AddCurrencyUiState, rate: BigDecimal) {
+    private suspend fun write(state: AddCurrencyUiState) {
         val now = System.currentTimeMillis()
-        val loaded = existing
-        if (loaded != null) {
-            // Read again: the daily update may have brought a newer rate since the form was opened
-            val currency = currencyRepository.getCurrencyByCode(loaded.code)
-                ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND)
-            val rateChanged = state.rate != loadedRate
-            currencyRepository.updateCurrency(
-                currency.copy(
-                    name = state.name.trim().cutTo(Limits.NAME_LENGTH),
-                    symbol = state.symbol.trim().cutTo(Limits.SYMBOL_LENGTH),
-                    exchangeRateToDefault = if (rateChanged) rate else currency.exchangeRateToDefault,
-                    isManualRate = if (currency.isDefault) currency.isManualRate else !state.isOnlineRate,
-                    updatedAt = now,
-                    lastRateUpdate = if (rateChanged) now else currency.lastRateUpdate
-                )
-            )
-        } else {
-            if (currencyRepository.getCurrencyByCode(state.code) != null) {
-                throw DomainException(DomainError.CURRENCY_ALREADY_EXISTS)
-            }
-            currencyRepository.insertCurrency(
-                Currency(
-                    code = state.code,
-                    name = state.name.trim().cutTo(Limits.NAME_LENGTH),
-                    symbol = state.symbol.trim().cutTo(Limits.SYMBOL_LENGTH),
-                    exchangeRateToDefault = rate,
-                    isManualRate = !state.isOnlineRate,
-                    createdAt = now,
-                    updatedAt = now,
-                    lastRateUpdate = now
-                )
-            )
+        val name = state.name.trim().cutTo(Limits.NAME_LENGTH)
+        val symbol = state.symbol.trim().cutTo(Limits.SYMBOL_LENGTH)
+        if (!state.isEditMode) {
+            val new = NewCurrency(CatalogCurrency(state.code, name, symbol, state.decimals), state.rate)
+            addCurrency(new.toCurrency(now)).getOrThrow()
+            return
         }
-    }
-
-    private fun rateError(error: MoneyParser.Result.Error): UiText = when (error.reason) {
-        MoneyParser.Reason.REQUIRED -> uiText(R.string.error_rate_required)
-        MoneyParser.Reason.NOT_POSITIVE -> uiText(R.string.error_rate_not_positive)
-        MoneyParser.Reason.TOO_MANY_DECIMALS -> uiText(R.string.error_amount_decimals, Limits.STORED_DECIMALS)
-        else -> error.toUiText()
+        // Read again: the daily update may have brought a newer rate since the form was opened
+        val currency = currencyRepository.getCurrencyByCode(state.code)
+            ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND)
+        val isNewRate = state.rate.text != loadedRate.text || state.rate.fetchedAt != loadedRate.fetchedAt
+        val rate = state.rate.value.takeIf { isNewRate && !currency.isDefault }
+        currencyRepository.updateCurrency(
+            currency.copy(
+                name = if (state.isOwn) name else currency.name,
+                symbol = symbol,
+                decimals = state.decimals,
+                exchangeRateToDefault = rate ?: currency.exchangeRateToDefault,
+                isManualRate = if (currency.isDefault) currency.isManualRate else !state.isUpdatedOnline,
+                updatedAt = now,
+                lastRateUpdate = if (rate == null) currency.lastRateUpdate else state.rate.fetchedAt
+            )
+        )
     }
 
     private companion object {
@@ -209,21 +277,25 @@ class AddCurrencyViewModel @Inject constructor(
 }
 
 data class AddCurrencyUiState(
+    /** The currencies of the app. */
+    val inApp: List<Currency> = emptyList(),
+    /** The list of all currencies is shown, to choose one from. */
+    val isChoosing: Boolean = false,
     val isEditMode: Boolean = false,
     /** True when editing the default currency, whose rate is always 1. */
     val isDefault: Boolean = false,
-    val defaultCode: String = "",
+    /** Not one of the world's currencies. Those have a name in every language, which need not be typed. */
+    val isOwn: Boolean = false,
     val code: String = "",
     val name: String = "",
     val symbol: String = "",
-    /** The rate as typed: how many units of this currency one unit of the default currency buys. */
-    val rate: String = "",
-    /** The rate is updated from the internet; false when it is the user's own. */
-    val isOnlineRate: Boolean = false,
+    val decimals: Int = CurrencyDecimals.DEFAULT,
+    val rate: RateInput = RateInput(),
+    /** The rate is replaced whenever rates are updated from the internet; false when it is the user's own. */
+    val isUpdatedOnline: Boolean = true,
     val codeError: UiText? = null,
     val nameError: UiText? = null,
     val symbolError: UiText? = null,
-    val rateError: UiText? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
@@ -232,8 +304,21 @@ data class AddCurrencyUiState(
     val message: UiText? = null
 ) {
     val hasErrors: Boolean
-        get() = codeError != null || nameError != null || symbolError != null || rateError != null
+        get() = codeError != null || nameError != null || symbolError != null || rate.error != null
 
-    /** The rate as a number, for showing both directions while it is typed. Null until it is valid. */
-    val rateValue: BigDecimal? get() = (MoneyParser.parseRate(rate) as? MoneyParser.Result.Ok)?.value
+    /** Null while there is no currency at all: then this one becomes the default and needs no rate. */
+    val defaultCode: String? get() = inApp.firstOrNull { it.isDefault }?.code
+
+    /** A rate can be left out at first, but not be taken away again: budgets may be counted with it. */
+    val needsRate: Boolean get() = !isDefault && inApp.any { it.code == code && it.hasRate }
+
+    private val others: List<Currency> get() = inApp.filterNot { it.code == code }
+
+    /** The codes of the other currencies that have the same symbol. */
+    val sharingSymbol: List<String>
+        get() = if (symbol.isBlank()) emptyList() else others.filter { CurrencySymbols.looksLike(it.symbol, symbol) }.map { it.code }
+
+    /** The currency the way the form describes it, among the others in the app. */
+    val preview: Currency
+        get() = (others + Currency(code = code, name = name, symbol = symbol, decimals = decimals)).withShownSymbols().last()
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">अपने बदलाव छोड़ दें?</string>
+    <string name="discard_message">आपने यहाँ जो भरा है, वह अभी सेव नहीं हुआ है।</string>
+    <string name="discard_confirm">छोड़ दें</string>
+    <string name="discard_keep">बदलाव जारी रखें</string>
+
+    <string name="deleted_notice">डिलीट हो गया: %1$s</string>
+    <string name="undo_failed">इसे वापस नहीं लिया जा सका। हो सकता है कि इस बीच कुछ बदल गया हो।</string>
+
+    <string name="debt_correct_hint">रकम, वॉलेट या तारीख ठीक करने के लिए उधार डिलीट करें और उसे फिर से जोड़ें।</string>
+</resources>

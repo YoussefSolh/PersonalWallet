@@ -15,8 +15,11 @@ private const val MAX_RECURRENCES = 110_000
 /** Far more than anyone enters by hand. The app reads these lists as a whole, wallets even at every start. */
 private const val MAX_RECORDS = 10_000
 
-/** An id is 36 characters long. */
+/** An id is 36 characters long, the key of a photo 44 and its checksum 64. */
 private const val MAX_ID_LENGTH = 200
+
+/** How many decimals a currency can have. Most have two, a few four, and Bitcoin would have eight. */
+private val DECIMALS = 0..8
 
 /** Enough for any emoji, some of which are put together from many characters. */
 private const val MAX_ICON_LENGTH = 32
@@ -36,27 +39,30 @@ fun BackupData.requireWithinLimits() {
     requireDates(timestamp)
     wallets.forEach {
         requireIds(it.id, it.currency)
-        requireDates(it.createdAt, it.updatedAt)
+        requireDates(it.createdAt, it.updatedAt, it.goalDate)
+        requireDecimals(it.currencyDecimals)
     }
     transactions.forEach {
-        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.originalCurrency, it.defaultCurrency)
+        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.importId)
+        requireIds(it.originalCurrency, it.defaultCurrency)
         requireDates(it.timestamp, it.createdAt, it.updatedAt)
     }
     categories.forEach {
-        requireIds(it.id)
+        requireIds(it.id, it.parentId)
         requireDates(it.createdAt, it.updatedAt)
     }
     currencies.forEach {
         requireIds(it.code)
         requireDates(it.createdAt, it.updatedAt, it.lastRateUpdate)
+        requireDecimals(it.decimals)
     }
     budgets.forEach {
         requireIds(it.id, it.categoryId, it.currency)
-        requireDates(it.createdAt, it.updatedAt)
+        requireDates(it.startDate, it.createdAt, it.updatedAt)
     }
     recurring.forEach {
         requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId)
-        requireDates(it.startDate, it.createdAt, it.updatedAt)
+        requireDates(it.startDate, it.endDate, it.createdAt, it.updatedAt)
         require(it.nextIndex in 0..MAX_RECURRENCES) { "A counter is out of range" }
     }
     personDebts.forEach {
@@ -69,6 +75,10 @@ fun BackupData.requireWithinLimits() {
         requireDates(it.date, it.createdAt)
         requirePositive(it.amount)
     }
+    attachments.forEach {
+        requireIds(it.id, it.recordId, it.fileName, it.fileKey, it.checksum)
+        requireDates(it.createdAt)
+    }
 }
 
 /** Ids and currency codes tie the records together, so they cannot be shortened like other texts. */
@@ -77,6 +87,8 @@ private fun requireIds(vararg ids: String?) =
 
 private fun requireDates(vararg dates: Long?) =
     dates.forEach { require(it == null || it in DATES) { "A date is out of range" } }
+
+private fun requireDecimals(decimals: Int) = require(decimals in DECIMALS) { "A currency has too many decimals" }
 
 private fun requirePositive(amount: BigDecimal) = require(amount.signum() > 0) { "A debt is not above zero" }
 

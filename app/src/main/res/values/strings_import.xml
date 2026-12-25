@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bringing in transactions from files of other apps and of banks. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <!-- The row in Settings, and the title of the screen -->
+    <string name="settings_import">Import transactions</string>
+    <string name="settings_import_hint">From another app or from your bank</string>
+
+    <!-- Choosing a file -->
+    <string name="import_intro">Bring your history along from another app or from your bank. You see everything before it is added.</string>
+    <string name="import_choose_file">Choose a file</string>
+    <string name="import_reading">Reading the file</string>
+    <string name="import_steps_title">How it works</string>
+    <string name="import_step_export">In the other app, look for “Export” in the settings. On the website of your bank, look for “Download” next to your transactions.</string>
+    <string name="import_step_format">If you can choose a format, take “CSV”. That is a simple table that most programs can write.</string>
+    <string name="import_step_choose">Save the file on this phone, then choose it here.</string>
+    <string name="import_apps_title">Files the app knows</string>
+    <!-- %1$s: names of apps -->
+    <string name="import_apps_message">It recognizes files from %1$s. With any other file, you tell it what is in which column.</string>
+    <string name="import_content_title">What comes along</string>
+    <string name="import_content_message">Transactions with their date, amount, wallet, category and description, and transfers between wallets.</string>
+    <string name="import_content_left_out">Photos, labels, budgets and recurring transactions stay in the other app.</string>
+
+    <!-- Undoing the last import -->
+    <string name="import_last_title">Last import</string>
+    <!-- %1$s: how many, %2$s: a date -->
+    <plurals name="import_last_message">
+        <item quantity="one">%1$s transaction, added on %2$s</item>
+        <item quantity="other">%1$s transactions, added on %2$s</item>
+    </plurals>
+    <!-- %1$s: the name of an app or of a file -->
+    <string name="import_from_app">From %1$s</string>
+    <string name="import_undo">Undo import</string>
+    <string name="import_undo_title">Undo this import?</string>
+    <plurals name="import_undo_message">
+        <item quantity="one">%1$s transaction will be removed, and the wallets and categories that came with it if nothing else uses them.</item>
+        <item quantity="other">%1$s transactions will be removed, and the wallets and categories that came with them if nothing else uses them.</item>
+    </plurals>
+    <plurals name="import_undo_changed">
+        <item quantity="one">You have changed %1$s of them since. That change will be lost too.</item>
+        <item quantity="other">You have changed %1$s of them since. These changes will be lost too.</item>
+    </plurals>
+    <string name="import_undoing">Removing the transactions</string>
+    <string name="import_undone">The import was undone.</string>
+    <!-- %1$s: names of wallets -->
+    <string name="import_undone_staying">The import was undone. These wallets stay, because you have used them since: %1$s</string>
+    <string name="import_undo_failed">Couldn\'t undo the import. Nothing was changed.</string>
+
+    <!-- Why something did not work -->
+    <string name="import_read_failed">Couldn\'t read this file.</string>
+    <string name="import_save_failed">Couldn\'t add the transactions. Nothing was changed.</string>
+    <string name="import_error_empty">There is nothing in this file.</string>
+    <string name="import_error_too_large">This file is too large. The app can read up to %1$d MB at a time. Export a shorter period, and then the next one.</string>
+    <string name="import_error_too_many_rows">This file has too many rows. The app can read up to %1$s at a time. Export a shorter period, and then the next one.</string>
+    <string name="import_error_spreadsheet">This is a file for Excel or a similar program. Open it there, save it as “CSV”, and choose the new file here.</string>
+    <string name="import_error_pdf">This is a PDF, which is only good for reading and printing. Export your transactions as “CSV” instead.</string>
+    <string name="import_error_own_backup">This is a backup of this app. You can restore it in Settings under “Backup and restore”.</string>
+    <string name="import_error_no_table">The app can\'t find a table in this file. Export your transactions as “CSV”.</string>
+    <string name="import_error_wallets">There would be more than %1$d new wallets. The column for the wallet probably holds something else.</string>
+    <string name="import_error_categories">There would be more than %1$s new categories. The column for the category probably holds something else.</string>
+    <string name="import_error_outdated">A wallet or a category has changed in the meantime. Please check your choices once more.</string>
+    <string name="import_error_undo">This import can\'t be undone any more.</string>
+    <string name="import_no_entries">No transaction could be read like this. Please check the columns.</string>
+
+    <!-- Telling what is in the columns of a file -->
+    <string name="import_columns_intro">The app doesn\'t know this kind of file. Please check below whether it reads the transactions correctly.</string>
+    <string name="import_columns_intro_app">This file is from %1$s. You only need to change something here if the app reads a transaction wrongly.</string>
+    <string name="import_rows_title">The first rows of the file</string>
+    <string name="import_column_number">Column %1$d</string>
+    <string name="import_letters_wrong">The letters look wrong</string>
+    <string name="import_letters_title">Which letters does the file have?</string>
+    <string name="import_letters_latin">Latin: a, é, ñ</string>
+    <string name="import_letters_arabic">Arabic: ا، ب، ت</string>
+    <string name="import_letters_cyrillic">Cyrillic: а, б, в</string>
+    <string name="import_letters_chinese">Chinese: 中, 文</string>
+    <string name="import_columns_title">What is in which column?</string>
+    <string name="import_field_type">Income or expense</string>
+    <string name="import_field_time">Time of day</string>
+    <string name="import_field_subcategory">Subcategory</string>
+    <string name="import_field_other_wallet">Other wallet of a transfer</string>
+    <string name="import_field_more_description">More description</string>
+    <string name="import_field_balance">Balance afterwards</string>
+    <string name="import_field_money_in">Money in</string>
+    <string name="import_field_money_out">Money out</string>
+    <string name="import_column_choose">Choose a column</string>
+    <string name="import_column_none">Not in the file</string>
+    <string name="import_amounts_title">Where are the amounts?</string>
+    <string name="import_amounts_one">In one column</string>
+    <string name="import_amounts_two">Money in and money out apart</string>
+    <!-- %1$s: a date, an amount or a word that could mean several things, as it is in the file -->
+    <string name="import_meaning_title">What does “%1$s” mean?</string>
+    <string name="import_meaning_choose">Please choose</string>
+    <string name="import_leave_out">Leave out</string>
+    <string name="import_direction_title">What are amounts without a minus?</string>
+    <string name="import_direction_in">Money you received</string>
+    <string name="import_direction_out">Money you spent</string>
+    <string name="import_currency_title">Currency of the amounts</string>
+    <string name="import_result_title">How the app reads it</string>
+    <string name="import_result_none">Choose at least the columns for the date and the amount.</string>
+    <string name="import_continue">Continue</string>
+
+    <!-- The look at everything before it is added -->
+    <plurals name="import_transactions">
+        <item quantity="one">%1$s transaction</item>
+        <item quantity="other">%1$s transactions</item>
+    </plurals>
+    <string name="import_count_income">Income</string>
+    <string name="import_count_expenses">Expenses</string>
+    <string name="import_count_transfers">Transfers</string>
+    <string name="import_count_balances">Balance adjustments</string>
+    <string name="import_wallets_title">Wallets</string>
+    <string name="import_wallet_unnamed">The file doesn\'t name the wallet</string>
+    <string name="import_wallet_choose">Choose which wallet it is</string>
+    <string name="import_wallet_which">Which wallet is it?</string>
+    <string name="import_wallet_new">New wallet “%1$s”</string>
+    <string name="import_wallet_existing">Your wallet “%1$s”</string>
+    <string name="import_wallet_create">Add a new wallet</string>
+    <string name="import_left_out">Left out</string>
+    <string name="import_leave_out_transactions">Leave these transactions out</string>
+    <string name="import_balance_today">Balance today</string>
+    <string name="import_balance_today_hint">Leave it empty if the balance is what the transactions add up to.</string>
+    <string name="import_balance_title">Balance</string>
+    <!-- %1$s: an amount -->
+    <string name="import_balance_stays">Stays at %1$s</string>
+    <string name="import_balance_stays_hint">It is right already.</string>
+    <string name="import_balance_in_file">Newest balance in the file: %1$s</string>
+    <string name="import_balance_becomes">Changes to %1$s</string>
+    <string name="import_balance_becomes_hint">These transactions are not in it yet.</string>
+    <string name="import_categories_summary">Already in the app: %1$s. New: %2$s.</string>
+    <string name="import_categories_show">See all categories</string>
+    <string name="import_categories_message">Here you see where each category of the file goes. Tap one to change that.</string>
+    <string name="import_category_goes">Goes to “%1$s”</string>
+    <string name="import_category_new">New category</string>
+    <string name="import_category_new_in">New, part of “%1$s”</string>
+    <string name="import_category_create">Add a new category</string>
+    <string name="import_currencies_title">New currencies</string>
+    <!-- %1$s: currency codes -->
+    <string name="import_currencies_message">The app adds %1$s without an exchange rate. Until you set one in Settings under “Currencies”, totals leave these amounts out.</string>
+    <plurals name="import_known_title">
+        <item quantity="one">%1$s transaction looks like one you already have</item>
+        <item quantity="other">%1$s transactions look like ones you already have</item>
+    </plurals>
+    <string name="import_known_message">Same day, amount, wallet and description. Left out unless you turn this on.</string>
+    <plurals name="import_future_title">
+        <item quantity="one">%1$s transaction is dated after today</item>
+        <item quantity="other">%1$s transactions are dated after today</item>
+    </plurals>
+    <string name="import_future_message">This would change your balance now. Left out unless you turn this on.</string>
+    <string name="import_add_anyway">Add anyway</string>
+    <plurals name="import_unreadable_title">
+        <item quantity="one">%1$s row can\'t be added</item>
+        <item quantity="other">%1$s rows can\'t be added</item>
+    </plurals>
+    <string name="import_show_rows">Show</string>
+    <string name="import_hide_rows">Hide</string>
+    <string name="import_more_rows">Not shown here: %1$s</string>
+    <string name="import_newest_title">The newest transactions</string>
+    <string name="import_change_reading">Is something wrong? Check the columns</string>
+    <plurals name="import_add">
+        <item quantity="one">Add %1$s transaction</item>
+        <item quantity="other">Add %1$s transactions</item>
+    </plurals>
+    <string name="import_nothing">Nothing to add</string>
+
+    <!-- Why a row can't be added. %1$s: the number of the line, %2$s: one of the sentences below -->
+    <string name="import_problem_line">Line %1$s: %2$s</string>
+    <string name="import_problem_no_date">The date is missing.</string>
+    <string name="import_problem_bad_date">The date can\'t be read.</string>
+    <string name="import_problem_no_amount">The amount is missing.</string>
+    <string name="import_problem_bad_amount">The amount can\'t be read.</string>
+    <string name="import_problem_zero">The amount is zero.</string>
+    <string name="import_problem_too_large">The amount is too large.</string>
+    <string name="import_problem_type">Nothing tells whether it is income or an expense.</string>
+    <string name="import_problem_currency">The currency can\'t be read.</string>
+    <string name="import_problem_same_wallet">This transfer goes from a wallet to itself.</string>
+    <string name="import_problem_cancelled">It was cancelled in the other app.</string>
+    <string name="import_problem_planned">It was only planned in the other app.</string>
+
+    <!-- Adding, and what comes after -->
+    <string name="import_saving">Adding the transactions</string>
+    <string name="import_saving_hint">If you cancel, nothing is added.</string>
+    <plurals name="import_done_title">
+        <item quantity="one">%1$s transaction added</item>
+        <item quantity="other">%1$s transactions added</item>
+    </plurals>
+    <string name="import_done_message">Take a look at your wallets. If something isn\'t right, you can undo this import at any time in Settings under “Import transactions”.</string>
+    <string name="import_another">Import another file</string>
+</resources>

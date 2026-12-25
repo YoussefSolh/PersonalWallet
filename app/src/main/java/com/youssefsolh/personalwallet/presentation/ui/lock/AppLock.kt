@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -13,13 +14,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,15 +40,30 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.common.StateIcon
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
+ * Opens a screen outside the app that leads back here, such as a file picker or a page in the browser. The app does not
+ * ask to be unlocked right after that. Returns false when the phone has nothing to open it with.
+ */
+fun leaving(open: () -> Unit): Boolean = try {
+    open()
+    AppLock.expectReturn()
+    true
+} catch (e: ActivityNotFoundException) {
+    Log.w("AppLock", "No app for this", e)
+    false
+}
+
+/**
  * App lock: fingerprint, face, or the device PIN/pattern/password.
  *
  * Leaving the app locks it again. Only when the app itself opened something else, such as
- * the Google sign-in screen, the share sheet or a file picker, there is time to come back:
+ * Google's question for permission, the share sheet or a file picker, there is time to come back:
  * [RELOCK_AFTER_MS], asked for with [expectReturn]. That is over once the app is in front again.
  */
 object AppLock {
@@ -96,7 +110,7 @@ object AppLock {
         returnExpected = false
     }
 
-    /** Call this right before the app opens a screen of another app that leads back here. */
+    /** The app opens a screen that leads back here. For one of another app there is [leaving]. */
     fun expectReturn() {
         returnExpected = true
     }
@@ -160,10 +174,8 @@ fun LockScreen(activity: FragmentActivity, modifier: Modifier = Modifier) {
         error = error,
         onUnlock = unlock,
         onOpenSecuritySettings = {
-            try {
-                activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-            } catch (e: ActivityNotFoundException) {
-                activity.startActivity(Intent(Settings.ACTION_SETTINGS))
+            if (!leaving { activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }) {
+                leaving { activity.startActivity(Intent(Settings.ACTION_SETTINGS)) }
             }
         },
         modifier = modifier
@@ -186,11 +198,12 @@ fun LockContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .inTheMiddle()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(48.dp))
+        StateIcon(Icons.Default.Lock)
         Text(
             text = stringResource(R.string.lock_title),
             style = MaterialTheme.typography.titleMedium,

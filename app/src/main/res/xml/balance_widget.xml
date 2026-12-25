@@ -8,7 +8,7 @@
     android:minHeight="48dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="48dp"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_preview"
     android:previewLayout="@layout/widget_balance"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"

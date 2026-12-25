@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">আপনার ওয়ালেট, খরচ ও ধার-দেনার হিসাব রাখুন, আর সব ডেটা থাকুক এই ডিভাইসেই।</string>
+    <string name="first_start_currency_label">আপনার মুদ্রা</string>
+    <string name="first_start_begin">শুরু করুন</string>
+    <string name="first_start_have_backup">আমার ব্যাকআপ আছে</string>
+    <string name="first_start_failed">অ্যাপটি প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">নগদ</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">ব্যাকআপ পুনরুদ্ধার করুন</string>
+    <string name="restore_start_drive_message">যে Google অ্যাকাউন্টে আপনার ব্যাকআপ আছে, সেটি সংযুক্ত করুন। অ্যাপটি সেখানে শুধু নিজের লুকানো ফোল্ডারটি দেখতে পারে।</string>
+    <string name="restore_start_drive_empty">এই Google Drive-এ এই অ্যাপের কোনো ব্যাকআপ নেই।</string>
+</resources>

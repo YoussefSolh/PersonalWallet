@@ -4,14 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,25 +27,35 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.RecoveryNotice
+import com.youssefsolh.personalwallet.presentation.help.ReportAndContact
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.StateIcon
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 
 /**
  * Shown when the database could not be opened. Nothing has been changed then, so trying again is the main way out.
- * [onStartEmpty] is called only after the user has read what it means. The technical reason goes to the log.
+ * [onStartEmpty] is called only after the user has read what it means. The technical reason goes to the log, and into a
+ * report that the user can send.
  */
 @Composable
-fun StartupFailedContent(onRetry: () -> Unit, onStartEmpty: () -> Unit, modifier: Modifier = Modifier) {
+fun StartupFailedContent(
+    onRetry: () -> Unit,
+    onStartEmpty: () -> Unit,
+    modifier: Modifier = Modifier,
+    waysToGetHelp: @Composable () -> Unit = { ReportAndContact() }
+) {
     var askStartEmpty by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .inTheMiddle()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.Default.ErrorOutline, contentDescription = null, modifier = Modifier.size(48.dp))
+        StateIcon(Icons.Default.ErrorOutline, isError = true)
         Text(
             text = stringResource(R.string.startup_failed_title),
             style = MaterialTheme.typography.titleMedium,
@@ -66,6 +74,7 @@ fun StartupFailedContent(onRetry: () -> Unit, onStartEmpty: () -> Unit, modifier
             textAlign = TextAlign.Center
         )
         Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+        waysToGetHelp()
         TextButton(onClick = { askStartEmpty = true }) { Text(stringResource(R.string.startup_start_empty)) }
     }
 

@@ -2,7 +2,7 @@ package com.youssefsolh.personalwallet.data.local
 
 import kotlinx.coroutines.flow.Flow
 
-/** Remembers, for each account, when it was last backed up and when a restore replaced its data. */
+/** Remembers, for each owner of data, when it was last backed up and when a restore replaced it. */
 interface BackupTimeStore {
     fun lastBackupTime(userId: String): Flow<Long?>
 
@@ -12,6 +12,9 @@ interface BackupTimeStore {
     /** When a restore replaced data that is still kept, or null. */
     fun restoreTime(userId: String): Flow<Long?>
     suspend fun setRestoreTime(userId: String, time: Long?)
+
+    /** Those of several restores, by the user. They belong together, so none is written without the others. */
+    suspend fun setRestoreTimes(times: Map<String, Long?>) = times.forEach { (userId, time) -> setRestoreTime(userId, time) }
 
     /** Lets automatic backups run again after [DatabaseRecovery] had stopped them. */
     suspend fun releaseAutoBackup()

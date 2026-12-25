@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- CSV exports, written to the app's private cache and shared one file at a time -->
+    <!-- Exported files, written to the app's private cache and shared one at a time -->
     <cache-path name="exports" path="exports/" />
+    <!-- Where the camera app puts a photo. The app deletes it as soon as it is back -->
+    <cache-path name="camera" path="camera/" />
 </paths>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connecting Google Drive -->
+    <string name="drive_connect">连接 Google 云端硬盘</string>
+    <string name="drive_connect_message">将备份保存到你自己的 Google 云端硬盘，换用新设备时也能找到。应用只能看到其中属于自己的隐藏文件夹。</string>
+    <string name="drive_connecting">正在连接…</string>
+    <string name="drive_connected">已连接 Google 云端硬盘</string>
+    <string name="drive_connect_failed">无法连接 Google 云端硬盘。</string>
+    <string name="drive_permission_message">应用不再拥有使用你的 Google 云端硬盘的权限。请重新允许访问以继续。</string>
+    <string name="drive_auto_stopped">由于不再连接 Google 云端硬盘，自动备份已停止。重新连接后会继续。</string>
+    <string name="drive_disconnect">断开连接</string>
+    <string name="drive_disconnect_title">断开与 Google 云端硬盘的连接？</string>
+    <string name="drive_disconnect_message">应用会忘记该账号，自动备份也会停止。你的备份会保留在你的 Google 云端硬盘中，重新连接后仍可使用。你可以在 myaccount.google.com/permissions 收回应用的权限，但 Google 随后可能会删除这些备份。</string>
+    <string name="drive_disconnecting">正在断开连接…</string>
+    <string name="drive_disconnected">已断开与 Google 云端硬盘的连接</string>
+
+    <!-- What can go wrong with Google Drive. See also error_network, error_drive and error_drive_permission. -->
+    <string name="error_drive_full">你的 Google 云端硬盘空间已满。请释放一些空间，然后重试。</string>
+    <string name="error_drive_not_connected">请先连接 Google 云端硬盘。</string>
+    <string name="error_drive_not_set_up">此版本的应用尚未设置 Google 云端硬盘。你可以改为将备份保存到文件。</string>
+    <string name="error_no_google_services">此设备无法使用 Google 云端硬盘，因为缺少 Google Play 服务或其版本过旧。你可以改为将备份保存到文件。</string>
+    <string name="error_backup_gone">此备份已不在你的 Google 云端硬盘中。</string>
+
+    <!-- Data of another account. Earlier versions of the app kept several accounts apart; today it has none. -->
+    <string name="other_data_title">此设备上有另一个账号的数据</string>
+    <!-- Its number of wallets, and when it was last changed -->
+    <string name="other_data_message">这些数据来自旧版本的应用。钱包：%1$d。上次更改：%2$s。你可以将其保存为备份文件，也可以将其删除。</string>
+    <string name="other_data_save">保存为备份文件</string>
+    <string name="other_data_delete">删除这些数据</string>
+    <string name="other_data_delete_title">删除另一个账号的数据？</string>
+    <string name="other_data_delete_message">其钱包、交易、债务、预算、定期交易和分类将从此设备上永久删除。你自己的数据会保留。</string>
+    <string name="other_data_deleted">已删除另一个账号的数据</string>
+    <string name="other_data_delete_failed">无法删除另一个账号的数据。</string>
+
+    <!-- Part of the question before all data is deleted, when Google Drive is connected -->
+    <string name="delete_data_permission">如果保留 Google 云端硬盘中的备份，应用对 Google 云端硬盘的权限也会保留，因为没有该权限，Google 可能会删除这些备份。</string>
+    <!-- Shown at the end when Google could not be told that the app gives its permission back -->
+    <string name="delete_data_permission_left">你的数据和备份已删除。你的 Google 账号中可能仍列有本应用对 Google 云端硬盘的权限。你可以在 myaccount.google.com/permissions 将其移除。</string>
+</resources>

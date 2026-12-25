@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -26,8 +27,10 @@ class BudgetAndComparisonUseCaseTest {
     private val amounts = ReportAmounts(store.transactionRepository, store.walletRepository, store.currencyRepository)
     private val budgetRepository: BudgetRepository = mockk()
     private val categoryRepository: CategoryRepository = mockk()
-    private val getStatus = GetBudgetStatusUseCase(budgetRepository, categoryRepository, store.currencyRepository, amounts)
-    private val compare = GetReportComparisonUseCase(amounts)
+    private val getStatus = GetBudgetStatusUseCase(
+        budgetRepository, categoryRepository, store.currencyRepository, amounts, GetPeriodsUseCase(FakePeriodSettings())
+    )
+    private val compare = GetReportComparisonUseCase(amounts, GetPeriodsUseCase(FakePeriodSettings()))
 
     private val day = 24L * 60 * 60 * 1000
     private val march1 = 1_772_323_200_000L // 2026-03-01 00:00 UTC
@@ -72,7 +75,7 @@ class BudgetAndComparisonUseCaseTest {
 
         val month = getStatus(march15).getOrThrow()
 
-        assertThat(month.start).isEqualTo(march1)
+        assertThat(month.budgets.map { it.start }.distinct()).containsExactly(march1)
         assertThat(month.budgets.map { it.budget.categoryId }).containsExactly("fuel", "food", "pets").inOrder()
         val (fuel, food, pets) = month.budgets
         assertThat(fuel.limit).isEqualTo(BigDecimal("100.00"))
@@ -102,7 +105,42 @@ class BudgetAndComparisonUseCaseTest {
 
         val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march15).getOrThrow()
 
-        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true))
+        val soFar = PeriodTotals(BigDecimal("0.00"), BigDecimal("0.00"), isPartial = true)
+        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true, soFar = soFar))
+    }
+
+    @Test
+    fun `what is dated later than today is not compared with days that have been`() = runTest {
+        spend("before", "10", "food", february1)
+        spend("today", "7", "food", march15 + day - 1)
+        spend("tomorrow", "500", "food", march15 + day)
+
+        val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march15).getOrThrow()
+
+        assertThat(totals?.expense).isEqualTo(BigDecimal("10.00"))
+        assertThat(totals?.soFar?.expense).isEqualTo(BigDecimal("7.00"))
+    }
+
+    @Test
+    fun `whole days are compared, so the time of day makes no difference`() = runTest {
+        spend("late on the 15th", "10", "food", february1 + 15 * day - 1)
+        spend("on the 16th", "30", "food", february1 + 15 * day)
+
+        for (now in listOf(march15, march15 + day - 1)) {
+            val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now).getOrThrow()
+            assertThat(totals?.expense).isEqualTo(BigDecimal("10.00"))
+        }
+    }
+
+    @Test
+    fun `at the end of a long month all of the short one before it counts, and no more`() = runTest {
+        spend("last of February", "10", "food", march1 - 1)
+        spend("this month", "30", "food", march1)
+
+        val totals = compare(march1, march1 + 31 * day - 1, ReportGranularity.MONTH, now = march1 + 30 * day).getOrThrow()
+
+        val soFar = PeriodTotals(BigDecimal("0.00"), BigDecimal("30.00"), isPartial = true)
+        assertThat(totals).isEqualTo(PeriodTotals(BigDecimal("0.00"), BigDecimal("10.00"), isPartial = true, soFar = soFar))
     }
 
     @Test
@@ -129,9 +167,9 @@ class BudgetAndComparisonUseCaseTest {
         // 0.67 XYZ are 0.335 USD
         for (id in listOf("a", "b", "c")) spend(id, "0.67", id, march1, wallet = "xyz")
 
-        val rows = amounts.load(march1, march15).rows
+        val period = amounts.load(march1, march15)
 
-        val perCategory = rows.groupBy { it.transaction.categoryId }.values.map { ReportAmounts.sum(it) }
-        assertThat(perCategory.reduce { a, b -> a + b }).isEqualTo(ReportAmounts.sum(rows))
+        val perCategory = period.rows.groupBy { it.transaction.categoryId }.values.map { period.sum(it) }
+        assertThat(perCategory.reduce { a, b -> a + b }).isEqualTo(period.sum(period.rows))
     }
 }

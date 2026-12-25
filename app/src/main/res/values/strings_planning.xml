@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">My month starts on</string>
+    <string name="month_start_day">Day %1$d of the month</string>
+    <string name="month_start_message">Choose your pay day, for example. Budgets, reports and Home count from this day. Your transactions stay as they are.</string>
+    <string name="month_start_short_months">In a month with fewer days it is the last day.</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">This month: %1$s</string>
+    <string name="month_start_failed">Couldn\'t save the day.</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">Set a limit for a category, or for everything you spend, and see how much is left.</string>
+    <string name="budget_all_spending">All spending</string>
+    <string name="budget_one_category">One category</string>
+    <string name="budget_limit_week">Limit per week</string>
+    <string name="budget_limit_two_weeks">Limit for two weeks</string>
+    <string name="budget_period_title">Period</string>
+    <string name="budget_period_month">Month</string>
+    <string name="budget_period_week">Week</string>
+    <string name="budget_period_two_weeks">Two weeks</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">Now: %1$s</string>
+    <string name="budget_period_month_hint">You can change the day your month starts on in Settings.</string>
+    <string name="budget_start_label">The two weeks start on</string>
+    <string name="budget_carry_title">Carry over what is left</string>
+    <string name="budget_carry_message">What is left at the end is added to the next period, and what you overspend is taken off it. This starts over when you change the budget.</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="one">%1$d day left, %2$s a day</item>
+        <item quantity="other">%1$d days left, %2$s a day</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="budget_carried_more">%1$s of it left over from before</string>
+    <string name="budget_carried_less">%1$s less, because too much was spent before</string>
+    <string name="budget_load_failed">Couldn\'t load this budget.</string>
+    <string name="budget_not_found">This budget no longer exists.</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">Bills and recurring</string>
+    <string name="bills_none_message">Add rent, a salary or a subscription once. The app adds it on every date, or asks you first.</string>
+    <string name="bills_due">Due</string>
+    <string name="bills_next">Coming up</string>
+    <string name="bills_paused">Paused or ended</string>
+    <string name="bill_due_today">Due today</string>
+    <string name="bill_due_tomorrow">Due tomorrow</string>
+    <string name="bill_due_on">Due on %1$s</string>
+    <string name="bill_due_since">Due since %1$s</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="one">%1$d more date is waiting</item>
+        <item quantity="other">%1$d more dates are waiting</item>
+    </plurals>
+    <string name="bill_asks_first">Asks first</string>
+    <string name="bill_ended">Ended on %1$s</string>
+    <string name="bill_until">Until %1$s</string>
+    <string name="bill_add">Add</string>
+    <string name="bill_skip">Skip</string>
+    <string name="bill_skip_once">Skip this time</string>
+    <string name="cd_bill_add">Add: %1$s</string>
+    <string name="cd_bill_skip">Skip: %1$s</string>
+    <string name="bill_skipped">Skipped: %1$s</string>
+    <string name="bills_later">You will be reminded again later</string>
+    <string name="bill_answered_title">Nothing to do here</string>
+    <string name="bill_answered_already">This has been dealt with already.</string>
+    <string name="bill_add_failed">Couldn\'t add this. Nothing was changed.</string>
+    <string name="bill_skip_failed">Couldn\'t skip this. Nothing was changed.</string>
+    <string name="recurring_asks_title">Ask me first</string>
+    <string name="recurring_asks_message">On its day the app asks you instead of adding it by itself. Good for bills with a different amount each time.</string>
+    <string name="recurring_asks_refused">Without notifications you will see on Home when it is due.</string>
+    <string name="recurring_end_label">Last day (optional)</string>
+    <string name="recurring_end_none">No last day</string>
+    <string name="recurring_end_remove">Remove last day</string>
+    <string name="error_recurring_end">The last day can\'t be before the next date.</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">Planning</string>
+    <string name="planning_show_all">Show all</string>
+    <string name="cd_planning_show_all">Show all: %1$s</string>
+    <string name="planning_start_budget">Set a limit for your spending</string>
+    <string name="planning_start_bill">Add a bill, your rent or your salary</string>
+    <string name="planning_start_debt">Write down money you lent or borrowed</string>
+    <string name="planning_load_failed">Couldn\'t load this part.</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_hint">Bills, debts and a question in the evening</string>
+    <string name="reminders_bills">Bills</string>
+    <string name="reminders_bills_message">On the day a bill is due</string>
+    <string name="reminders_debts">Debts</string>
+    <string name="reminders_debts_message">On the due date, and once more when it has passed</string>
+    <string name="reminders_before">Also in advance</string>
+    <string name="reminders_before_none">No</string>
+    <plurals name="reminders_before_days">
+        <item quantity="one">%1$d day before</item>
+        <item quantity="other">%1$d days before</item>
+    </plurals>
+    <string name="reminders_time">Time of day</string>
+    <string name="reminders_added">Added by the app</string>
+    <string name="reminders_added_message">Tells you quietly when a recurring transaction was added</string>
+    <string name="reminders_evening">In the evening</string>
+    <string name="reminders_evening_message">Asks if there is anything to write down, on days without a transaction</string>
+    <string name="reminders_lock_note">While app lock is on, notifications show no names and no amounts.</string>
+    <string name="reminders_inexact_note">Your phone may deliver a reminder a little later to save its battery.</string>
+    <string name="reminders_blocked_title">Your phone doesn\'t let the app notify you</string>
+    <string name="reminders_blocked_message">Reminders can only reach you once you allow notifications.</string>
+    <string name="reminders_refused_message">Without your permission no reminder can reach you. You can still see everything that is due on Home and in Planning. To change this, allow notifications in your phone\'s settings.</string>
+    <string name="reminders_allow">Allow notifications</string>
+    <string name="reminders_open_settings">Open phone settings</string>
+    <string name="reminders_kind_blocked">Turned off in your phone\'s settings. Tap to change that.</string>
+    <string name="reminders_save_failed">Couldn\'t save this setting.</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">Bills that are due</string>
+    <string name="notify_group_debts">Debts that are due</string>
+    <string name="notify_group_added">Added by the app</string>
+    <string name="notify_group_evening">Question in the evening</string>
+    <string name="notify_later">Later</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s owes you %2$s</string>
+    <string name="notify_debt_borrowed">You owe %1$s %2$s</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">Added: %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="one">%1$d recurring transaction added</item>
+        <item quantity="other">%1$d recurring transactions added</item>
+    </plurals>
+    <string name="notify_evening">Anything to write down for today?</string>
+    <string name="notify_evening_text">Tap to add a transaction.</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">A bill is due</string>
+    <string name="notify_locked_debt">A debt is due</string>
+    <string name="notify_locked_added">Recurring transactions were added</string>
+    <string name="notify_locked_text">Open the app to see it.</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">Couldn\'t add: %1$s</string>
+    <string name="notify_add_failed_text">Open the app to see why.</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">Due: %1$s</string>
+    <string name="notice_bills_title">Bills are due: %1$d</string>
+    <string name="notice_bills_text">The oldest since %1$s</string>
+    <string name="notice_bill_action">Add or skip</string>
+    <string name="notice_bills_action">Show</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">Notifications</string>
+    <string name="privacy_reminders_text">Reminders show the names and amounts of bills and debts in notifications, if your phone allows them. While app lock is on, they only say that something is due. They are made on this device; nothing is sent for them.</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s recurring transaction is waiting</item>
+        <item quantity="other">%1$s recurring transactions are waiting</item>
+    </plurals>
+    <string name="backlog_message">The app was last used around %1$s, and today is %2$s on this phone. If that is right, add what has come due, or skip it. If not, correct the date on the phone, and nothing more needs to be done here.</string>
+    <string name="backlog_add_all">Add all</string>
+    <string name="backlog_skip_all">Skip all</string>
+    <string name="backlog_added">What was due has been added.</string>
+    <string name="backlog_add_failed">Couldn\'t add everything. What is missing is still waiting.</string>
+    <string name="backlog_skipped">Everything that was due has been skipped.</string>
+    <string name="bill_lacks_money">There is not enough in the savings goal for this.</string>
+    <string name="notice_backlog_title">Recurring transactions are waiting</string>
+    <string name="notice_backlog_text">The app has not been used for a long time, or the date on this phone is wrong.</string>
+</resources>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">Sembunyikan jumlah</string>
+    <string name="amounts_show">Tampilkan jumlah</string>
+    <string name="amount_hidden">disembunyikan</string>
+    <string name="compare_title">Cocokkan dengan bank</string>
+    <string name="compare_message">Masukkan saldo yang ditampilkan bank Anda, atau hitung uang tunai Anda. Lalu centang setiap transaksi yang Anda temukan di sana.</string>
+    <string name="compare_bank_label">Saldo bank atau uang tunai</string>
+    <string name="compare_open_title">Belum dicocokkan</string>
+    <string name="compare_tick_all">Centang semua</string>
+    <string name="compare_all_ticked">Semua transaksi sudah dicentang</string>
+    <string name="compare_nothing_open">Semua di sini sudah dicocokkan.</string>
+    <string name="compare_show_earlier">Tampilkan yang sudah dicocokkan</string>
+    <string name="compare_hide_earlier">Sembunyikan yang sudah dicocokkan</string>
+    <string name="compare_transfer_note">Transfer punya satu centang untuk kedua dompetnya. Begitu ditemukan di satu sisi, transfer juga dihitung di sisi lainnya.</string>
+    <string name="compare_ticked_sum">Saldo awal dan transaksi yang dicentang: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="other">%1$d transaksi belum dicentang</item>
+    </plurals>
+    <string name="compare_match">Cocok</string>
+    <string name="compare_same">Kedua saldo sama. Centang semua transaksi untuk menyelesaikan.</string>
+    <string name="compare_begin">Centang transaksi yang Anda temukan di sana. Setelah itu terlihat apa yang kurang.</string>
+    <string name="compare_more">%1$s lebih banyak daripada yang dicentang</string>
+    <string name="compare_less">%1$s lebih sedikit daripada yang dicentang</string>
+    <string name="compare_suspect_open">“%1$s” tanggal %2$s jumlahnya persis sama dan belum dicentang.</string>
+    <string name="compare_suspect_ticked">“%1$s” tanggal %2$s jumlahnya persis sama dan sudah dicentang. Apakah memang sudah ada di sana?</string>
+    <string name="compare_tick">Centang</string>
+    <string name="compare_untick">Hapus centang</string>
+    <string name="compare_add_missing">Tambahkan yang kurang</string>
+    <string name="compare_adjust">Sesuaikan saldo</string>
+    <string name="compare_adjusted">Saldo disesuaikan: %1$s</string>
+    <string name="compare_save_failed">Tidak dapat menyimpan. Tidak ada yang berubah.</string>
+    <string name="cd_compare_tick">Ditemukan di sana: %1$s, %2$s</string>
+    <string name="compare_fact">Pencocokan dengan bank atau uang tunai</string>
+    <string name="compare_found">Ditemukan</string>
+    <string name="cd_compare_found">sudah dicocokkan</string>
+    <string name="fee_add">Tambah biaya</string>
+    <string name="fee_label">Biaya</string>
+    <string name="fee_hint">Dibayar dari %1$s di luar jumlah itu, dan dihitung sebagai pengeluaran.</string>
+    <string name="fee_title">Biaya transfer</string>
+    <string name="fee_edit">Edit transfer</string>
+    <string name="received_recorded_hint">Dengan kurs transfer ini. Ubah jika jumlah yang diterima berbeda.</string>
+    <string name="received_recorded_rate">Dengan kurs transfer ini: %1$s</string>
+    <string name="deleted_title">Baru dihapus</string>
+    <string name="deleted_settings_hint">Kembalikan transaksi atau hapus secara permanen</string>
+    <string name="deleted_intro">Transaksi yang Anda hapus tetap ada di sini selama %1$d hari, beserta fotonya. Setelah itu, transaksi terhapus secara permanen.</string>
+    <string name="deleted_empty_title">Tidak ada apa pun di sini</string>
+    <plurals name="deleted_days_left">
+        <item quantity="other">Disimpan %1$d hari lagi</item>
+    </plurals>
+    <string name="deleted_with_fee">Dengan biaya %1$s</string>
+    <string name="deleted_choose_all">Pilih semua</string>
+    <string name="deleted_choose_none">Batalkan pilihan</string>
+    <plurals name="deleted_chosen">
+        <item quantity="other">%1$d transaksi dipilih</item>
+    </plurals>
+    <string name="deleted_put_back_action">Kembalikan</string>
+    <plurals name="deleted_put_back">
+        <item quantity="other">%1$d transaksi dikembalikan</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="other">%1$d transaksi tetap di sini karena utang yang dilunasinya sudah berubah.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="other">%1$d transaksi tidak dapat dikembalikan karena dompetnya sudah dihapus atau diubah, atau karena merupakan bagian dari utang.</item>
+    </plurals>
+    <string name="deleted_for_good">Hapus permanen</string>
+    <string name="deleted_ask_title">Hapus permanen?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="other">%1$d transaksi akan dihapus beserta fotonya. Tindakan ini tidak dapat diurungkan.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Dihapus secara permanen</string>
+    <string name="deleted_load_failed">Tidak dapat memuat transaksi yang dihapus.</string>
+    <string name="deleted_change_failed">Tidak berhasil. Tidak ada yang berubah.</string>
+    <string name="privacy_deleted_text">Transaksi yang Anda hapus tetap ada di “Baru dihapus” selama 30 hari, beserta fotonya, agar Anda dapat mengembalikannya. Di sana Anda juga dapat menghapusnya secara permanen.</string>
+    <string name="times_label">Berapa kali (opsional)</string>
+    <string name="times_sum">Total %1$s</string>
+    <string name="times_done_and_to_come">Sudah: %1$d. Sisanya: %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="other">Itu berarti %1$d kali.</item>
+    </plurals>
+    <string name="times_progress">%1$d dari %2$d selesai</string>
+    <string name="times_to_pay">Sisa %1$s belum dibayar</string>
+    <string name="times_to_come">Sisa %1$s</string>
+    <string name="error_recurring_times">Masukkan bilangan bulat dari %1$d sampai %2$d.</string>
+</resources>

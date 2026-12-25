@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">बैकअप को पासवर्ड से लॉक करें</string>
+    <string name="backup_lock_row_off">बंद। बैकअप जिसके भी हाथ लगे, वह उसे पढ़ सकता है।</string>
+    <string name="backup_lock_row_on">चालू। नए बैकअप सिर्फ़ आपके पासवर्ड से पढ़े जा सकते हैं।</string>
+    <string name="backup_lock_row_needs_password">नए बैकअप नहीं बन रहे हैं। अपना पासवर्ड फिर से डालें।</string>
+    <string name="backup_file_message_locked">बैकअप अपनी पसंद की जगह पर सेव करें। यह आपके पासवर्ड से लॉक रहता है।</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">बैकअप का पासवर्ड</string>
+    <string name="backup_password_intro">बैकअप में वह सब होता है, जो आपने दर्ज किया है। पासवर्ड होने पर न Google इसे पढ़ सकता है, न वह, जिसे फ़ाइल मिल जाए।</string>
+    <string name="backup_password_warning">अगर आप पासवर्ड भूल गए, तो ये बैकअप कोई नहीं खोल सकेगा, इस ऐप को बनाने वाला भी नहीं।</string>
+    <string name="backup_password_new">पासवर्ड</string>
+    <string name="backup_password_again">पासवर्ड फिर से</string>
+    <string name="backup_password_hint">कम से कम %1$d अक्षर। एक के बाद एक कुछ शब्द याद रखना आसान है और उनका अंदाज़ा लगाना मुश्किल।</string>
+    <string name="backup_password_hint_number">सिर्फ़ संख्या हो, तो आज़माकर जल्दी पता चल जाती है। शब्द ज़्यादा सुरक्षित हैं।</string>
+    <string name="backup_password_keep">इसे लिखकर इस डिवाइस के अलावा कहीं और रखें, या अपने पासवर्ड मैनेजर में सेव करें। लेकिन अगर वह Google का है, तो Google आपके Google Drive के बैकअप खोल सकेगा।</string>
+    <string name="backup_password_turn_on">लॉक चालू करें</string>
+    <string name="backup_password_show">पासवर्ड दिखाएँ</string>
+    <string name="backup_password_hide">पासवर्ड छिपाएँ</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">बहुत छोटा: कंप्यूटर आज़माकर इसे जल्दी ढूँढ लेगा। कम से कम %1$d अक्षर रखें।</string>
+    <string name="backup_password_too_common">यह उन पासवर्ड में से है, जिन्हें कोई भी सबसे पहले आज़माएगा। कोई दूसरा चुनें।</string>
+    <string name="backup_password_different">दोनों पासवर्ड एक जैसे नहीं हैं।</string>
+    <string name="backup_password_save_failed">पासवर्ड सेव नहीं हो सका। कुछ नहीं बदला है।</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">नए बैकअप लॉक रहते हैं</string>
+    <string name="backup_password_on_text">ये सिर्फ़ आपके पासवर्ड से खुलते हैं, इस डिवाइस पर भी और किसी दूसरे पर भी। पहले के बैकअप वैसे ही रहते हैं। नया बैकअप बन जाने पर आप उन्हें डिलीट कर सकते हैं।</string>
+    <string name="backup_password_try_title">क्या यह आपको अब भी याद है?</string>
+    <string name="backup_password_try_text">समय-समय पर पासवर्ड डालकर देखें। इससे भूल जाने पर समय रहते पता चल जाएगा।</string>
+    <string name="backup_password_try_action">पासवर्ड जाँचें</string>
+    <string name="backup_password_right">पासवर्ड सही है।</string>
+    <string name="backup_password_wrong">यह पासवर्ड नहीं है। बड़े अक्षर और कीबोर्ड की भाषा जाँचें। अगर अब याद नहीं है, तो नया चुनें, ताकि कम से कम आपके अगले बैकअप खुल सकें।</string>
+    <string name="backup_password_change">नया पासवर्ड चुनें</string>
+    <string name="backup_password_change_text">नए बैकअप नए पासवर्ड से खुलेंगे। जो पहले से हैं, उनमें पुराना ही रहेगा, इसलिए उसे सँभालकर रखें।</string>
+    <string name="backup_password_change_action">नया पासवर्ड इस्तेमाल करें</string>
+    <string name="backup_password_turn_off">लॉक बंद करें</string>
+    <string name="backup_password_turn_off_title">बैकअप का लॉक बंद करें?</string>
+    <string name="backup_password_turn_off_text">इसके बाद नया बैकअप जिसके भी हाथ लगेगा, वह उसे पढ़ सकेगा। लॉक किए हुए बैकअप के लिए पासवर्ड फिर भी चाहिए।</string>
+    <string name="backup_password_turned_on">अब से नए बैकअप लॉक रहेंगे</string>
+    <string name="backup_password_changed">नए बैकअप नए पासवर्ड से खुलेंगे</string>
+    <string name="backup_password_turned_off">नए बैकअप अब लॉक नहीं होंगे</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">अपना पासवर्ड फिर से डालें</string>
+    <string name="backup_password_lost_text">आपके बैकअप लॉक करने वाली कुंजी अब इस डिवाइस पर नहीं है। सिस्टम अपडेट या मरम्मत के बाद ऐसा हो सकता है। जब तक आप पासवर्ड नहीं डालते, नए बैकअप नहीं बनेंगे।</string>
+    <string name="backup_password_lost_action">जारी रखें</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">यह बैकअप लॉक है</string>
+    <string name="backup_unlock_text">वह पासवर्ड डालें, जिससे यह बनाया गया था।</string>
+    <string name="backup_unlock_also_new">इस डिवाइस के नए बैकअप भी इसी पासवर्ड से लॉक करें</string>
+    <string name="backup_unlock_action">खोलें</string>
+    <string name="backup_unlock_checking">पासवर्ड जाँचा जा रहा है…</string>
+    <string name="restore_not_locked">पासवर्ड सेव नहीं हो सका, इसलिए नए बैकअप लॉक नहीं होंगे। आप इसे “%1$s” में सेट कर सकते हैं।</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">क्या बैकअप का पासवर्ड अब भी याद है?</string>
+    <string name="backup_password_notice_text">इसके बिना आपके बैकअप कोई नहीं खोल सकता। अभी आज़माकर देखें, जब तक आप नया चुन सकते हैं।</string>
+    <string name="backup_password_notice_action">आज़माएँ</string>
+    <string name="backup_password_lost_notice_title">नए बैकअप नहीं बन रहे हैं</string>
+    <string name="backup_password_lost_notice_text">उन्हें लॉक करने वाली कुंजी अब इस डिवाइस पर नहीं है। अपने बैकअप का पासवर्ड फिर से डालें।</string>
+    <string name="backup_password_lost_notice_action">पासवर्ड डालें</string>
+
+    <!-- Errors -->
+    <string name="error_backup_password_needed">यह बैकअप लॉक है। यह अपने पासवर्ड से खुलता है।</string>
+    <string name="error_backup_wrong_password">इस पासवर्ड से बैकअप नहीं खुला। बड़े अक्षर और कीबोर्ड की भाषा जाँचें। पुराने बैकअप में वही पासवर्ड रहता है, जिससे वह बना था। अगर आपको यकीन है कि पासवर्ड सही है, तो हो सकता है कि फ़ाइल खराब हो।</string>
+    <string name="error_backup_damaged">यह बैकअप खराब है और खुल नहीं सकता। कोई दूसरा बैकअप आज़माएँ।</string>
+    <string name="error_backup_lock_needs_password">बैकअप नहीं बना, क्योंकि इसे लॉक करने वाली कुंजी अब इस डिवाइस पर नहीं है। पहले अपने बैकअप का पासवर्ड फिर से डालें।</string>
+
+    <!-- Help -->
+    <string name="help_password_question">क्या मैं अपने बैकअप को पासवर्ड से सुरक्षित रख सकता हूँ?</string>
+    <string name="help_password_answer">हाँ। %1$s में “%2$s” खोलें और “%3$s” चुनें। इसके बाद नए बैकअप सिर्फ़ उसी पासवर्ड से खुलेंगे, इस डिवाइस पर भी और किसी दूसरे पर भी। उसके बिना उन्हें कोई नहीं खोल सकता, इसलिए उसे लिख लें। अगर आप उसे भूल गए हैं, तो नया चुनें और तुरंत नया बैकअप लें। ऐप में मौजूद आपके डेटा पर इसका असर नहीं पड़ता।</string>
+</resources>

@@ -10,20 +10,24 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.domain.util.everyday
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import javax.inject.Inject
 
 /** One debt with a person: what is left, the payments, and recording another one. */
@@ -33,18 +37,27 @@ class PersonDebtViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val personDebtUseCase: PersonDebtUseCase,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedEntries: SavedEntries,
+    savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PersonDebtUiState())
     val uiState: StateFlow<PersonDebtUiState> = _uiState.asStateFlow()
+
+    /** Of the payment. Not while it is being saved: it would come back as a second one. */
+    private val form = FormMemory(savedState, _uiState) { state ->
+        state.payment?.takeUnless { state.isBusy }?.let {
+            mapOf("amount" to it.amount, "wallet" to it.walletId, "date" to it.date.toString())
+        }
+    }
+    val hasPaymentChanges: Flow<Boolean> = form.hasChanges
 
     private var debtId: String? = null
 
     fun start(debtId: String) {
         if (this.debtId != null) return
         this.debtId = debtId
-        savedState.keptForm()?.let { kept ->
+        form.kept()?.let { kept ->
             _uiState.update {
                 it.copy(
                     payment = PaymentForm(
@@ -53,12 +66,6 @@ class PersonDebtViewModel @Inject constructor(
                         date = kept["date"]?.toLongOrNull() ?: System.currentTimeMillis()
                     )
                 )
-            }
-        }
-        savedState.keepForm {
-            // Not while it is being saved: it would come back as a second payment
-            _uiState.value.takeUnless { it.isBusy }?.payment?.let {
-                mapOf("amount" to it.amount, "wallet" to it.walletId, "date" to it.date.toString())
             }
         }
         viewModelScope.launch {
@@ -72,12 +79,12 @@ class PersonDebtViewModel @Inject constructor(
                     val row = item?.let {
                         PersonDebtRow(
                             item = it,
-                            currencySymbol = currencies.associateBy { currency -> currency.code }.symbolOf(it.debt.currency),
+                            unit = currencies.associateBy { currency -> currency.code }.unitOf(it.debt.currency),
                             isOverdue = it.isOverdue(System.currentTimeMillis())
                         )
                     }
                     // Payments are in the debt's currency, so only its wallets can take them
-                    row to wallets.filter { it.currency == item?.debt?.currency }
+                    row to wallets.everyday().filter { it.currency == item?.debt?.currency }
                 }.collect { (row, wallets) ->
                     _uiState.update {
                         it.copy(
@@ -102,16 +109,18 @@ class PersonDebtViewModel @Inject constructor(
     }
 
     /** Opens the form for a payment, filled in for paying back everything that is left. */
-    fun startPayment() = _uiState.update { state ->
-        val row = state.row ?: return@update state
-        // A debt that went through a wallet is probably paid back through one as well
-        state.copy(
-            payment = PaymentForm(
-                amount = row.item.remaining.setScale(2, RoundingMode.HALF_UP).toPlainString(),
-                walletId = state.wallets.firstOrNull()?.id.takeIf { row.item.debt.transactionId != null },
-                date = System.currentTimeMillis()
+    fun startPayment() = form.filledIn {
+        _uiState.update { state ->
+            val row = state.row ?: return@update state
+            // A debt that went through a wallet is probably paid back through one as well
+            state.copy(
+                payment = PaymentForm(
+                    amount = MoneyFormatter.plain(row.item.remaining, row.unit.decimals),
+                    walletId = state.wallets.firstOrNull()?.id.takeIf { row.item.debt.transactionId != null },
+                    date = System.currentTimeMillis()
+                )
             )
-        )
+        }
     }
 
     fun closePayment() = _uiState.update { it.copy(payment = null) }
@@ -130,10 +139,11 @@ class PersonDebtViewModel @Inject constructor(
     fun savePayment() {
         val state = _uiState.value
         val form = state.payment ?: return
-        val item = state.row?.item ?: return
-        val amount = MoneyParser.parse(form.amount)
+        val row = state.row ?: return
+        val item = row.item
+        val amount = readAmount(form.amount, row.unit.decimals, stored = item.remaining)
         val error = when {
-            amount is MoneyParser.Result.Error -> amount.toUiText()
+            amount is MoneyParser.Result.Error -> amount.toUiText(row.unit.decimals)
             amount is MoneyParser.Result.Ok && amount.value > item.remaining -> uiText(R.string.error_payment_too_large)
             else -> null
         }
@@ -142,26 +152,40 @@ class PersonDebtViewModel @Inject constructor(
             return
         }
         run(R.string.debt_payment_failed) {
-            personDebtUseCase.addPayment(item.debt.id, amount.value, form.date, form.walletId).map {
+            personDebtUseCase.addPayment(item.debt.id, amount.value, form.date, form.walletId).map { payment ->
                 closePayment()
-                uiText(R.string.debt_payment_saved)
+                savedEntries.announce(
+                    uiText(R.string.debt_payment_saved),
+                    Undo { personDebtUseCase.undoPayments(listOf(payment)).isSuccess }
+                )
             }
         }
     }
 
+    /** Deletes the payment without a question, because the message about it can bring it back. */
     fun deletePayment(paymentId: String) {
         val id = debtId ?: return
         run(R.string.debt_payment_delete_failed) {
-            personDebtUseCase.deletePayment(id, paymentId).map { uiText(R.string.debt_payment_deleted) }
+            personDebtUseCase.deletePayment(id, paymentId).map { deleted ->
+                val text = uiText(R.string.debt_payment_deleted)
+                if (deleted == null) {
+                    // It was gone already
+                    savedEntries.announce(text)
+                } else {
+                    savedEntries.announce(text, Undo { personDebtUseCase.restorePayment(deleted).isSuccess })
+                }
+            }
         }
     }
 
     fun delete() {
         val id = debtId ?: return
+        val debt = _uiState.value.row?.item?.debt
         run(R.string.debt_delete_failed) {
             personDebtUseCase.delete(id).map {
+                val name = listOfNotNull(debt?.person, debt?.description?.ifEmpty { null }).joinToString(" · ")
+                savedEntries.announce(uiText(R.string.deleted_notice, name))
                 _uiState.update { it.copy(isDeleted = true) }
-                null
             }
         }
     }
@@ -169,12 +193,12 @@ class PersonDebtViewModel @Inject constructor(
     fun clearMessage() = _uiState.update { it.copy(message = null) }
 
     /** One change at a time, so that a second tap cannot record a payment twice. */
-    private fun run(@StringRes failure: Int, work: suspend () -> Result<UiText?>) {
+    private fun run(@StringRes failure: Int, work: suspend () -> Result<Unit>) {
         if (_uiState.value.isBusy || _uiState.value.isDeleted) return
         _uiState.update { it.copy(isBusy = true) }
         viewModelScope.launch {
             work().fold(
-                onSuccess = { message -> _uiState.update { it.copy(isBusy = false, message = message) } },
+                onSuccess = { _uiState.update { it.copy(isBusy = false) } },
                 onFailure = { e ->
                     _uiState.update {
                         it.copy(isBusy = false, payment = null, message = e.toUiText(failure))

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="one">%1$d dívida em aberto</item>
+        <item quantity="many">%1$d dívidas em aberto</item>
+        <item quantity="other">%1$d dívidas em aberto</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">Quites</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">sem %1$s</string>
+    <plurals name="people_show_settled">
+        <item quantity="one">Mostrar %1$d pessoa sem nada em aberto</item>
+        <item quantity="many">Mostrar %1$d pessoas sem nada em aberto</item>
+        <item quantity="other">Mostrar %1$d pessoas sem nada em aberto</item>
+    </plurals>
+    <string name="people_hide_settled">Ocultar pessoas sem nada em aberto</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">usar este nome</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">Todas as dívidas com %1$s</string>
+    <string name="person_difference_owes_you">Diferença: deve a você</string>
+    <string name="person_difference_you_owe">Diferença: você deve</string>
+    <string name="person_nothing_open">Nada em aberto</string>
+    <string name="person_open_title">Em aberto</string>
+    <string name="person_settled_title">Quitadas</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="one">%1$d pagamento anterior</item>
+        <item quantity="many">%1$d pagamentos anteriores</item>
+        <item quantity="other">%1$d pagamentos anteriores</item>
+    </plurals>
+    <string name="person_gone_title">Nenhuma dívida com %1$s</string>
+    <string name="person_gone_message">O que você emprestar ou pegar emprestado daqui em diante aparecerá aqui.</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">Corrigir nome</string>
+    <string name="person_rename_message">O nome muda em todas as dívidas com esta pessoa.</string>
+    <string name="person_join_title">Juntar os dois nomes?</string>
+    <string name="person_join_message">Já existem dívidas com %1$s. Se for a mesma pessoa, todas ficarão em uma só página. Depois não será possível separá-las.</string>
+    <string name="person_join">Juntar</string>
+    <string name="person_renamed">Nome corrigido</string>
+    <string name="person_rename_failed">Não foi possível mudar o nome.</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">O que está sendo pago?</string>
+    <string name="person_payment_open">Em aberto: %1$s</string>
+    <string name="error_person_payment_too_large">É mais do que está em aberto: %1$s.</string>
+    <string name="person_payment_preview">O que este pagamento cobre</string>
+    <string name="person_payment_order">Primeiro é pago o que vence antes.</string>
+    <string name="person_payment_left">Fica em aberto: %1$s</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">Acertar as contas</string>
+    <string name="settle_up_message">O que um deve ao outro é descontado. Só a diferença é paga.</string>
+    <string name="settle_up_difference">Diferença</string>
+    <string name="settle_up_person_pays">%1$s paga %2$s a você.</string>
+    <string name="settle_up_you_pay">Você paga %2$s a %1$s.</string>
+    <string name="settle_up_even">Os dois devem o mesmo valor, então ninguém precisa pagar.</string>
+    <string name="settle_up_done">Contas acertadas</string>
+    <string name="settle_up_failed">Não foi possível acertar as contas.</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">Enviar resumo</string>
+    <string name="statement_title">Resumo para %1$s</string>
+    <string name="statement_message">Isto é tudo o que será enviado. Suas carteiras e suas dívidas com outras pessoas não aparecem.</string>
+    <string name="statement_as_text">Texto</string>
+    <string name="statement_as_picture">Imagem</string>
+    <string name="statement_with_settled">Dívidas quitadas</string>
+    <string name="statement_with_settled_hint">Mostrar também o que já foi pago por completo</string>
+    <string name="statement_with_descriptions">Descrições</string>
+    <string name="statement_with_descriptions_hint">O que você escreveu sobre cada dívida</string>
+    <string name="statement_share">Enviar</string>
+    <string name="statement_picture_failed">Não foi possível criar a imagem.</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">Em %1$s</string>
+    <string name="statement_total_lent">%1$s ainda deve</string>
+    <string name="statement_total_borrowed">Ainda se deve a %1$s</string>
+    <string name="statement_difference">Diferença entre %1$s e %2$s</string>
+    <string name="statement_nothing_open">Tudo foi pago</string>
+    <string name="statement_even">Os dois devem o mesmo valor, então ninguém precisa pagar</string>
+    <string name="statement_lent">Emprestado a %1$s</string>
+    <string name="statement_borrowed">Emprestado por %1$s</string>
+    <string name="statement_paid_back">Pago em %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">Em aberto</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="one">%1$d dívida anterior, em aberto</item>
+        <item quantity="many">%1$d dívidas anteriores, em aberto</item>
+        <item quantity="other">%1$d dívidas anteriores, em aberto</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="one">%1$d dívida anterior, quitada</item>
+        <item quantity="many">%1$d dívidas anteriores, quitadas</item>
+        <item quantity="other">%1$d dívidas anteriores, quitadas</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Resumos de dívidas</string>
+    <string name="privacy_statement_text">O resumo que você envia a alguém vai somente para o app que você escolher. Se for uma imagem, este app guarda uma cópia por um dia, fora do alcance de outros apps. Os nomes são os que você digitou: o app não lê seus contatos.</string>
+</resources>

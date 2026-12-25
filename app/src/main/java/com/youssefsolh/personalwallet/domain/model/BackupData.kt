@@ -15,12 +15,29 @@ data class BackupData(
     /** Added in format 3, with the transactions that belong to them. */
     val personDebts: List<PersonDebt> = emptyList(),
     val debtPayments: List<DebtPayment> = emptyList(),
+    /** Added in format 4. The pictures themselves are files next to the backup. */
+    val attachments: List<Attachment> = emptyList(),
     val timestamp: Long = System.currentTimeMillis(),
     val version: String = CURRENT_VERSION
 ) {
     companion object {
-        /** Format 2 adds currencies, format 3 debts with people. Bump when a change needs newer code to read. */
-        const val CURRENT_VERSION = "3"
+        /**
+         * Format 2 adds currencies, format 3 debts with people, format 4 starting balances, savings
+         * goals, subcategories, other budget periods and photos. Bump when a change needs newer code to read.
+         */
+        const val CURRENT_VERSION = "4"
+
+        /** From this format on every transaction says which currency it is in. */
+        const val VERSION_WITH_CURRENCIES = 2
+
+        /** From this format on every wallet comes with its starting balance. */
+        const val VERSION_WITH_OPENING_BALANCES = 4
+
+        /** And every currency with the number of its decimals. */
+        const val VERSION_WITH_CURRENCY_DECIMALS = 4
+
+        /** The first format. It did not say which one it was, so a file that doesn't is of this one. */
+        const val FIRST_VERSION = "1.0"
 
         fun majorVersion(version: String): Int = version.substringBefore('.').toIntOrNull() ?: Int.MAX_VALUE
     }

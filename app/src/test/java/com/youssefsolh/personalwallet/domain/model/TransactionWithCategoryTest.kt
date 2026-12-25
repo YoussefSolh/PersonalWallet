@@ -1,26 +1,10 @@
 package com.youssefsolh.personalwallet.domain.model
 
 import com.google.common.truth.Truth.assertThat
-import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import java.math.BigDecimal
-import java.util.Locale
 
 class TransactionWithCategoryTest {
-
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(savedLocale)
-    }
 
     private fun transaction(
         type: TransactionType,
@@ -41,21 +25,21 @@ class TransactionWithCategoryTest {
         destinationAmount = destinationAmount?.let { BigDecimal(it) }
     )
 
-    private fun row(transaction: Transaction, walletId: String = "wallet1", symbol: String = "$") =
-        TransactionWithCategory(transaction, category = null, currentWalletId = walletId, currencySymbol = symbol)
+    private fun row(transaction: Transaction) =
+        TransactionWithCategory(transaction, category = null, currentWalletId = "wallet1", unit = MoneyUnit("$"))
 
     @Test
     fun `an expense leaves the wallet`() {
         val row = row(transaction(TransactionType.EXPENSE, from = "wallet1", to = null))
         assertThat(row.isIncoming).isFalse()
-        assertThat(row.displayAmount).isEqualTo("-$50.00")
+        assertThat(row.amountInWallet).isEqualTo(BigDecimal("50.00"))
     }
 
     @Test
     fun `income comes into the wallet`() {
         val row = row(transaction(TransactionType.INCOME, from = null, to = "wallet1"))
         assertThat(row.isIncoming).isTrue()
-        assertThat(row.displayAmount).isEqualTo("+$50.00")
+        assertThat(row.amountInWallet).isEqualTo(BigDecimal("50.00"))
     }
 
     @Test
@@ -63,24 +47,22 @@ class TransactionWithCategoryTest {
         val row = row(transaction(TransactionType.TRANSFER, from = "wallet1", to = "wallet2", destinationAmount = "46.00"))
         assertThat(row.isIncoming).isFalse()
         assertThat(row.amountInWallet).isEqualTo(BigDecimal("50.00"))
-        assertThat(row.displayAmount).isEqualTo("-$50.00")
     }
 
     @Test
     fun `a transfer in shows what was credited in this wallet's currency`() {
         val row = row(
-            transaction(TransactionType.TRANSFER, from = "wallet2", to = "wallet1", amount = "100.00", destinationAmount = "92.00"),
-            symbol = "€"
+            transaction(TransactionType.TRANSFER, from = "wallet2", to = "wallet1", amount = "100.00", destinationAmount = "92.00")
         )
         assertThat(row.isIncoming).isTrue()
         assertThat(row.amountInWallet).isEqualTo(BigDecimal("92.00"))
-        assertThat(row.displayAmount).isEqualTo("+€92.00")
     }
 
     @Test
     fun `an old transfer without a credited amount falls back to the amount sent`() {
         val row = row(transaction(TransactionType.TRANSFER, from = "wallet2", to = "wallet1"))
-        assertThat(row.displayAmount).isEqualTo("+$50.00")
+        assertThat(row.isIncoming).isTrue()
+        assertThat(row.amountInWallet).isEqualTo(BigDecimal("50.00"))
     }
 
     @Test

@@ -6,7 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
@@ -19,8 +18,6 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import org.junit.After
 import org.junit.Before
@@ -69,26 +66,11 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
 
     @Test
     fun settings() = capture("settings") {
-        TabScreen(TopLevelTab.SETTINGS) {
-            SettingsContent(
-                state = SampleData.settings,
-                lockAvailable = true,
-                actions = SettingsActions(),
-                language = language
-            )
-        }
-    }
-
-    @Test
-    fun walletDetail() = captureRightToLeft("wallet_detail") {
-        WalletDetailContent(
-            state = SampleData.walletDetail,
-            actions = WalletDetailActions(),
-            onNavigateBack = {},
-            onAddTransaction = {},
-            onTransfer = {},
-            onEditWallet = {},
-            onEditTransaction = {}
+        SettingsContent(
+            state = SampleData.settings,
+            lockAvailable = true,
+            actions = SettingsActions(),
+            language = language
         )
     }
 
@@ -104,15 +86,14 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
 
     @Test
     fun debts() = captureRightToLeft("debts") {
-        TabScreen(TopLevelTab.DEBTS) {
-            DebtListContent(
-                state = SampleData.debts,
-                people = SampleData.personDebts,
-                actions = DebtListActions(),
-                onAddDebt = {},
-                onOpenDebt = {}
-            )
-        }
+        DebtListContent(
+            state = SampleData.debts,
+            people = PeopleSamples.listInArabic,
+            actions = DebtListActions(),
+            onNavigateBack = {},
+            onAddDebt = {},
+            onOpenPerson = {}
+        )
     }
 
     @Composable
@@ -127,7 +108,7 @@ class TranslationScreenshotTest(private val language: AppLanguage) {
     }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
-        captureRoboImage(filePath = "src/test/screenshots/${name}_${language.tag}.png", roborazziOptions = EXACT) {
+        drawAtRest("src/test/screenshots/${name}_${language.tag}.png") {
             PersonalWalletTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     content()

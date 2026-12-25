@@ -1,149 +1,152 @@
 package com.youssefsolh.personalwallet.data.repository
 
-import com.youssefsolh.personalwallet.data.local.CurrentUserProvider
+import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.dao.ReportEntryRow
+import com.youssefsolh.personalwallet.data.local.dao.TransactionAmountRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.TransactionQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionAmount
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import java.math.BigDecimal
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
-    private val currentUserProvider: CurrentUserProvider
+    private val owner: DataOwner
 ) : TransactionRepository {
 
     override suspend fun getAllTransactions(): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getAllTransactions(userId).toDomain()
     }
 
     override suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getTransactionsByWallet(userId, walletId).toDomain()
     }
 
-    override suspend fun getTransactionsByWalletFiltered(
-        walletId: String,
-        type: TransactionType?,
-        categoryId: String?,
-        startDate: Long?,
-        endDate: Long?,
-        searchQuery: String?,
-        limit: Int?
-    ): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
-        return searching(searchQuery, limit) { pattern, rows ->
-            transactionDao.getTransactionsByWalletFiltered(
-                userId = userId,
-                walletId = walletId,
-                type = type?.name,
-                categoryId = categoryId,
-                startDate = startDate,
-                endDate = endDate,
-                searchPattern = pattern,
-                limit = rows
-            )
-        }
+    override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> {
+        val query = TransactionQuery(owner.id(), filter)
+        return transactionDao.search(query.rows(limit)).toDomain()
     }
 
-    override suspend fun search(
-        type: TransactionType?,
-        startDate: Long?,
-        searchQuery: String?,
-        limit: Int?
-    ): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
-        return searching(searchQuery, limit) { pattern, rows ->
-            transactionDao.search(
-                userId = userId,
-                type = type?.name,
-                startDate = startDate,
-                searchPattern = pattern,
-                limit = rows
-            )
-        }
+    override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> {
+        val query = TransactionQuery(owner.id(), filter)
+        return transactionDao.amounts(query.amounts()).map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
     }
-
-    /**
-     * Runs a query that can look for text. The database ignores upper and lower case only
-     * for the letters A to Z, so for text with others ("кофе", "épicerie") it returns
-     * everything and the matching is done here.
-     */
-    private fun searching(
-        text: String?,
-        limit: Int?,
-        query: (pattern: String?, limit: Int) -> Flow<List<TransactionEntity>>
-    ): Flow<List<Transaction>> {
-        val rows = limit ?: TransactionDao.NO_LIMIT
-        if (text == null || text.all { it.code < 128 }) {
-            return query(text?.let { likePattern(it) }, rows).toDomain()
-        }
-        return query(null, TransactionDao.NO_LIMIT).map { all ->
-            all.filter { it.description.contains(text, ignoreCase = true) }.take(limit ?: Int.MAX_VALUE)
-        }.toDomain()
-    }
-
-    /** % and _ stand for other characters in a LIKE pattern; here they are meant as they are. */
-    private fun likePattern(text: String): String = "%" + text.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
 
     override suspend fun hasTransactions(walletId: String): Boolean =
-        transactionDao.hasTransactions(currentUserProvider.getCurrentUserId(), walletId)
+        transactionDao.hasTransactions(owner.id(), walletId)
 
     override suspend fun getTransactionById(id: String): Transaction? {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getTransactionById(userId, id)?.toDomain()
     }
 
+    override suspend fun getDeletedTransactionById(id: String): Transaction? =
+        transactionDao.getDeletedTransactionById(owner.id(), id)?.toDomain()
+
     override suspend fun insertTransaction(transaction: Transaction) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         transactionDao.insertTransaction(transaction.toEntity(userId))
     }
 
     override suspend fun updateTransaction(transaction: Transaction) {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         transactionDao.updateTransaction(transaction.toEntity(userId))
     }
 
-    override suspend fun deleteTransaction(id: String) {
-        transactionDao.deleteTransaction(id, currentUserProvider.getCurrentUserId())
+    override suspend fun setChecked(ids: Collection<String>, isChecked: Boolean) {
+        val userId = owner.id()
+        ids.chunked(MAX_VALUES).forEach { transactionDao.setChecked(it, isChecked, userId) }
+    }
+
+    override suspend fun findFeeOf(transferId: String): Transaction? =
+        transactionDao.findFeeOf(owner.id(), transferId)?.toDomain()
+
+    override suspend fun partDeletedFrom(walletId: String) =
+        // Nobody knows a wallet with this id, as after deleting it
+        transactionDao.sendDeletedElsewhere(walletId, newWalletId = UUID.randomUUID().toString(), userId = owner.id())
+
+    override suspend fun removeDeleted(ids: Collection<String>) {
+        val userId = owner.id()
+        ids.chunked(MAX_VALUES).forEach { transactionDao.removeDeleted(it, userId) }
     }
 
     override suspend fun getDebtTransactions(): Flow<List<Transaction>> {
-        val userId = currentUserProvider.getCurrentUserId()
+        val userId = owner.id()
         return transactionDao.getDebtTransactions(userId).toDomain()
     }
 
     override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {
-        transactionDao.settleDebt(debtTransactionId, settlementTransactionId, currentUserProvider.getCurrentUserId())
+        transactionDao.settleDebt(debtTransactionId, settlementTransactionId, owner.id())
     }
 
     override suspend fun reopenDebt(debtTransactionId: String) {
-        transactionDao.reopenDebt(debtTransactionId, currentUserProvider.getCurrentUserId())
+        transactionDao.reopenDebt(debtTransactionId, owner.id())
     }
 
     override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? {
-        return transactionDao.findDebtSettledBy(currentUserProvider.getCurrentUserId(), settlementTransactionId)?.toDomain()
+        return transactionDao.findDebtSettledBy(owner.id(), settlementTransactionId)?.toDomain()
     }
 
-    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> {
-        return transactionDao.getIncomeAndExpensesBetween(currentUserProvider.getCurrentUserId(), startDate, endDate)
-            .map { it.toDomain() }
+    override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>?): List<ReportEntry> {
+        val rows = if (categoryIds == null) {
+            transactionDao.getIncomeAndExpensesBetween(owner.id(), startDate, endDate)
+        } else {
+            transactionDao.getIncomeAndExpensesOf(categoryIds, owner.id(), startDate, endDate)
+        }
+        return rows.map { it.toDomain() }
     }
+
+    override suspend fun getEnteredBetween(startDate: Long, endDate: Long): List<Transaction> =
+        transactionDao.getEnteredBetween(owner.id(), startDate, endDate).map { it.toDomain() }
 
     override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
-        transactionDao.deleteIncomeAndExpensesForWallet(walletId, currentUserProvider.getCurrentUserId())
+        transactionDao.deleteIncomeAndExpensesForWallet(walletId, owner.id())
     }
 
     /** Off the main thread, where the screens collect: a long history takes a while to convert. */
     private fun Flow<List<TransactionEntity>>.toDomain(): Flow<List<Transaction>> =
         map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
+
+    private fun ReportEntryRow.toDomain() = ReportEntry(
+        type = TransactionType.valueOf(type),
+        amount = BigDecimal(amount),
+        categoryId = categoryId,
+        fromWalletId = fromWalletId,
+        toWalletId = toWalletId,
+        timestamp = timestamp,
+        originalCurrency = originalCurrency
+    )
+
+    private fun TransactionAmountRow.toDomain() = TransactionAmount(
+        type = TransactionType.valueOf(type),
+        amount = BigDecimal(amount),
+        fromWalletId = fromWalletId,
+        toWalletId = toWalletId,
+        currency = originalCurrency,
+        destinationAmount = destinationAmount?.let { BigDecimal(it) },
+        timestamp = timestamp,
+        isChecked = isChecked
+    )
+
+    private companion object {
+        /** Older Androids allow 999 values in one statement. */
+        const val MAX_VALUES = 900
+    }
 }

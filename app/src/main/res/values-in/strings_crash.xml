@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Aplikasi tertutup secara tak terduga</string>
+    <string name="crash_notice_text">Apakah Anda ingin mengirim laporan?</string>
+    <string name="crash_notice_action">Lihat laporan</string>
+
+    <string name="crash_report_title">Laporkan masalah</string>
+    <string name="crash_report_text">Laporan ini membantu menemukan penyebabnya. Isinya versi aplikasi dan versi Android Anda, model ponsel, waktu kejadian, dan letaknya dalam kode aplikasi. Tidak ada apa pun tentang Anda atau data Anda, dan laporan hanya dikirim jika Anda mengirimnya.</string>
+    <string name="crash_report_whole">Laporan lengkap</string>
+    <string name="crash_send_mail">Kirim lewat email</string>
+    <string name="crash_share">Bagikan laporan</string>
+    <string name="crash_none">Tidak ada laporan.</string>
+
+    <string name="crash_subject">%1$s tertutup secara tak terduga</string>
+
+    <string name="crash_first_text">Ini terjadi dua kali tepat setelah aplikasi dibuka. Data Anda masih ada di perangkat ini. Jangan hapus instalan aplikasi, karena itu akan menghapus data Anda.</string>
+    <string name="crash_open_app">Buka aplikasi</string>
+
+    <string name="crash_send_report">Kirim laporan</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">Foto</string>
+    <string name="photos_add">Tambah foto</string>
+    <string name="photos_take">Ambil foto</string>
+    <string name="photos_choose">Pilih foto</string>
+    <string name="photos_adding">Menambahkan foto</string>
+    <string name="photos_full">Anda dapat menambahkan hingga %1$d foto.</string>
+    <string name="photos_deleted">Foto dihapus</string>
+    <string name="photos_position">Foto %1$d dari %2$d</string>
+    <string name="photos_position_damaged">Foto %1$d dari %2$d, hilang atau rusak</string>
+    <string name="photos_viewer_title">%1$d dari %2$d</string>
+    <string name="photos_open">Buka</string>
+    <string name="photos_share">Bagikan foto</string>
+    <string name="photos_delete">Hapus foto</string>
+    <string name="photos_zoom_in">Perbesar</string>
+    <string name="photos_zoom_out">Perkecil</string>
+    <string name="photos_no_camera">Tidak ada aplikasi kamera di perangkat ini.</string>
+    <string name="photos_add_failed">Tidak dapat menambahkan foto.</string>
+    <string name="photos_add_failed_closed">Foto terakhir tidak dapat ditambahkan. Tambahkan lagi.</string>
+    <string name="photos_delete_failed">Tidak dapat menghapus foto.</string>
+    <string name="photos_undo_failed">Tidak dapat mengembalikan foto.</string>
+    <string name="error_photo_unreadable">Gambar ini tidak dapat dibuka. Coba gambar lain.</string>
+    <string name="error_photo_damaged">Foto ini hilang atau rusak, jadi tidak dapat ditampilkan.</string>
+    <string name="error_too_many_photos">Tidak ada tempat untuk foto lain di sini.</string>
+    <string name="error_storage_full">Ruang kosong tidak cukup. Kosongkan sebagian ruang, lalu coba lagi.</string>
+    <string name="backup_file_saved_photos_missing">File cadangan disimpan. Foto yang tidak dapat disertakan: %1$d.</string>
+    <string name="backup_file_with_photos">File ini juga berisi foto Anda, jadi hal yang sama berlaku untuk foto.</string>
+    <string name="privacy_photos_title">Foto</string>
+    <string name="privacy_photos_text">Foto yang Anda tambahkan ke transaksi dan utang diambil dengan aplikasi kamera ponsel Anda atau Anda pilih sendiri. Aplikasi tidak dapat melihat gambar Anda yang lain. Setiap foto diperkecil, detail tersembunyi seperti lokasinya dihapus, lalu foto disimpan terenkripsi di perangkat ini. Foto hanya keluar dari perangkat saat Anda membagikannya, atau bersama cadangan. Beberapa aplikasi kamera juga menyimpan salinan di galeri Anda, yang hanya dapat Anda hapus sendiri.</string>
+</resources>

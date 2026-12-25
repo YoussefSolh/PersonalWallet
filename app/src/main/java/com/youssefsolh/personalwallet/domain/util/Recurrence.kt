@@ -25,6 +25,27 @@ object Recurrence {
         }
     }.timeInMillis
 
+    /** How many dates there are from [start] up to the day of [lastDay]. */
+    fun count(
+        start: Long,
+        frequency: RecurrenceFrequency,
+        lastDay: Long,
+        zone: TimeZone = TimeZone.getDefault()
+    ): Int {
+        val last = LocalDays.number(lastDay, zone)
+        val days = last - LocalDays.number(start, zone)
+        if (days < 0) return 0
+        // At least so many, so that a daily one is not counted day by day
+        val longest = when (frequency) {
+            RecurrenceFrequency.DAILY -> 1
+            RecurrenceFrequency.WEEKLY -> 7
+            RecurrenceFrequency.EVERY_TWO_WEEKS -> 14
+            RecurrenceFrequency.MONTHLY -> 31
+            RecurrenceFrequency.YEARLY -> 366
+        }
+        return firstIndexAfter(LocalDays.end(last, zone), start, frequency, from = (days / longest).toInt(), zone)
+    }
+
     /** The number of the first date after [moment], never lower than [from]. */
     fun firstIndexAfter(
         moment: Long,

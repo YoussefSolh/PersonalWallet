@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discard_title">আপনার পরিবর্তনগুলো বাদ দেবেন?</string>
+    <string name="discard_message">এখানে যা লিখেছেন, তা এখনও সেভ হয়নি।</string>
+    <string name="discard_confirm">বাদ দিন</string>
+    <string name="discard_keep">এডিট চালিয়ে যান</string>
+
+    <string name="deleted_notice">মোছা হয়েছে: %1$s</string>
+    <string name="undo_failed">আগের অবস্থায় ফেরানো যায়নি। হয়তো এর মধ্যে কিছু বদলে গেছে।</string>
+
+    <string name="debt_correct_hint">পরিমাণ, ওয়ালেট বা তারিখ ঠিক করতে ধারটি মুছে আবার যোগ করুন।</string>
+</resources>

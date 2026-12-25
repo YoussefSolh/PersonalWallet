@@ -6,17 +6,25 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
-import com.youssefsolh.personalwallet.domain.repository.AuthRepository
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
-import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
+import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
+import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
+import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
+import com.youssefsolh.personalwallet.presentation.ui.common.formatList
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import dagger.Lazy
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -35,35 +43,36 @@ import javax.inject.Singleton
 
 /** What the widget shows. */
 sealed interface BalanceWidgetState {
-    data class Balance(val total: BigDecimal, val currencySymbol: String) : BalanceWidgetState
+    data class Balance(
+        val total: BigDecimal,
+        val unit: MoneyUnit,
+        /** The codes of currencies that are not in [total], because they have no exchange rate. */
+        val withoutRate: List<String> = emptyList()
+    ) : BalanceWidgetState
 
     /** App lock is on. The home screen is open to anyone who holds the phone, so there is no amount. */
     data object Locked : BalanceWidgetState
 
-    /** Nobody is signed in, or the data could not be read. */
+    /** The user has hidden all amounts in the app. */
+    data object Hidden : BalanceWidgetState
+
+    /** The app was not set up yet, or the data could not be read. */
     data object OpenApp : BalanceWidgetState
 }
 
 /** Reads what the widget may show. Anything that goes wrong shows no amount. */
 class BalanceWidgetLoader @Inject constructor(
     private val userPreferences: UserPreferences,
-    private val authRepository: AuthRepository,
-    // Lazy, so that the database is not touched at all while app lock is on
+    private val hiddenAmounts: HiddenAmountsStore,
+    // Lazy, so that the database is not touched at all while there is no amount to show
     private val getAllWallets: Lazy<GetAllWalletsUseCase>,
     private val currencyRepository: Lazy<CurrencyRepository>
 ) {
     suspend fun load(): BalanceWidgetState = try {
         when {
             userPreferences.appLockEnabled.first() -> BalanceWidgetState.Locked
-            authRepository.restoreSession() == null -> BalanceWidgetState.OpenApp
-            else -> {
-                val currencies = currencyRepository.get().getAllCurrencies().first()
-                val default = currencies.firstOrNull { it.isDefault }
-                BalanceWidgetState.Balance(
-                    total = TotalBalance.of(getAllWallets.get()().first(), currencies, default),
-                    currencySymbol = default?.symbol.orEmpty()
-                )
-            }
+            hiddenAmounts.areHidden.first() -> BalanceWidgetState.Hidden
+            else -> balance()
         }
     } catch (e: CancellationException) {
         throw e
@@ -71,23 +80,57 @@ class BalanceWidgetLoader @Inject constructor(
         Log.w("BalanceWidget", "Reading the balance failed", e)
         BalanceWidgetState.OpenApp
     }
+
+    private suspend fun balance(): BalanceWidgetState {
+        val currencies = currencyRepository.get().getAllCurrencies().first()
+        val default = currencies.firstOrNull { it.isDefault } ?: return BalanceWidgetState.OpenApp
+        val total = TotalBalance.of(getAllWallets.get()().first(), currencies, default)
+        return BalanceWidgetState.Balance(
+            total = total.amount,
+            unit = default.unit,
+            withoutRate = total.leftOut.map { it.currency }.distinct().sorted()
+        )
+    }
 }
 
 object BalanceWidgetViews {
-    fun build(context: Context, state: BalanceWidgetState): RemoteViews {
+    /**
+     * In dp. In a narrower widget the button for a new expense would leave the amount so little
+     * room that it had to be written very small.
+     */
+    const val WIDTH_WITH_BUTTON = 180
+
+    /** [hasRoomForButton]: whether the widget is wide enough for the button that adds an expense. */
+    fun build(context: Context, state: BalanceWidgetState, hasRoomForButton: Boolean = true): RemoteViews {
         // Outside an activity the language chosen in the app has to be asked for
         val localized = ContextCompat.getContextForLanguage(context)
         val locale = localized.resources.configuration.locales[0]
         val text = when (state) {
-            is BalanceWidgetState.Balance -> MoneyFormatter.format(state.total, state.currencySymbol, locale)
+            // Whether amounts are hidden was asked before
+            is BalanceWidgetState.Balance -> formatMoney(state.total, state.unit, locale, hidden = false)
+            BalanceWidgetState.Hidden -> HIDDEN_AMOUNT
             BalanceWidgetState.Locked -> localized.getString(R.string.widget_locked)
             BalanceWidgetState.OpenApp -> localized.getString(R.string.widget_open_app)
         }
-        val layout = if (state is BalanceWidgetState.Balance) R.layout.widget_balance else R.layout.widget_balance_message
+        val missing = (state as? BalanceWidgetState.Balance)?.withoutRate.orEmpty()
+        val title = if (missing.isEmpty()) {
+            localized.getString(R.string.dashboard_total_balance)
+        } else {
+            localized.getString(R.string.widget_total_without, formatList(missing, locale))
+        }
+        val hasAmount = state is BalanceWidgetState.Balance || state is BalanceWidgetState.Hidden
+        val layout = if (hasAmount) R.layout.widget_balance else R.layout.widget_balance_message
         return RemoteViews(context.packageName, layout).apply {
-            setTextViewText(R.id.widget_title, localized.getString(R.string.dashboard_total_balance))
+            setTextViewText(R.id.widget_title, title)
             setTextViewText(R.id.widget_text, text)
+            // Set in every case: the home screen keeps what the last update has set
+            setContentDescription(R.id.widget_text, localized.getString(R.string.amount_hidden).takeIf { state is BalanceWidgetState.Hidden })
             setOnClickPendingIntent(android.R.id.background, openApp(context))
+            // It says nothing about the balance, and the form asks to unlock first, so app lock does not hide it
+            val showsButton = hasRoomForButton && state !is BalanceWidgetState.OpenApp
+            setViewVisibility(R.id.widget_add, if (showsButton) View.VISIBLE else View.GONE)
+            setContentDescription(R.id.widget_add, localized.getString(R.string.shortcut_add_expense))
+            setOnClickPendingIntent(R.id.widget_add, OpenScreenActivity.pendingIntent(context, OutsideScreen.ADD_EXPENSE))
         }
     }
 
@@ -103,7 +146,8 @@ object BalanceWidgetViews {
 @Singleton
 class BalanceWidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val loader: BalanceWidgetLoader
+    private val loader: BalanceWidgetLoader,
+    private val lookSettings: LookSettings
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -114,9 +158,16 @@ class BalanceWidgetUpdater @Inject constructor(
 
     suspend fun update() {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val widget = ComponentName(context, BalanceWidgetProvider::class.java)
-        if (manager.getAppWidgetIds(widget).isEmpty()) return
-        manager.updateAppWidget(widget, BalanceWidgetViews.build(context, loader.load()))
+        val ids = manager.getAppWidgetIds(ComponentName(context, BalanceWidgetProvider::class.java))
+        if (ids.isEmpty()) return
+        val state = loader.load()
+        val fromWallpaper = lookSettings.wallpaperColors.first()
+        ids.forEach { id ->
+            // Zero where the home screen does not tell
+            val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val hasRoom = width == 0 || width >= BalanceWidgetViews.WIDTH_WITH_BUTTON
+            manager.updateAppWidget(id, BalanceWidgetViews.build(context, state, hasRoom).paint(fromWallpaper))
+        }
     }
 
     fun updateInBackground(onDone: () -> Unit) {
@@ -139,7 +190,12 @@ class BalanceWidgetProvider : AppWidgetProvider() {
         fun updater(): BalanceWidgetUpdater
     }
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = update(context)
+
+    /** The widget was made wider or narrower. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) = update(context)
+
+    private fun update(context: Context) {
         val pending = goAsync()
         EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
             .updater()

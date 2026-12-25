@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_amount_not_a_number">শুধু সংখ্যা লিখুন, যেমন %1$s।</string>
+    <string name="error_amount_too_many_decimals">দশমিকের পরে অঙ্ক বেশি হয়ে গেছে। এভাবে লিখুন: %1$s।</string>
+    <string name="error_amount_whole_only">এই মুদ্রার পরিমাণে দশমিক থাকে না। এভাবে লিখুন: %1$s।</string>
+    <string name="error_amount_unclear">এটি দুইভাবে পড়া যায়। এভাবে লিখুন: %1$s।</string>
+    <string name="without_rate_note">বিনিময় হার না থাকায় বাদ দেওয়া হয়েছে: %1$s</string>
+    <string name="error_transfer_no_rate">এই দুই মুদ্রার মধ্যে কোনো বিনিময় হার নেই। সেটিংসে “মুদ্রা” থেকে একটি হার লিখুন, অথবা ওয়ালেটের মেনুতে “টাকা ট্রান্সফার করুন” ব্যবহার করুন।</string>
+    <string name="widget_total_without">%1$s ছাড়া মোট</string>
+    <string name="currency_list_search">নাম, কোড বা দেশ দিয়ে খুঁজুন</string>
+    <string name="currency_list_in_use">আপনার মুদ্রা</string>
+    <string name="currency_list_nearby">আপনার অঞ্চলের জন্য</string>
+    <string name="currency_list_all">সব মুদ্রা</string>
+    <string name="currency_list_empty_title">কোনো মুদ্রা পাওয়া যায়নি</string>
+    <string name="currency_list_empty_message">মুদ্রার কোড বা যে দেশে এটি চলে তার নাম লিখে দেখুন।</string>
+    <string name="currency_list_add_own">নিজের মুদ্রা যোগ করুন</string>
+    <string name="currency_decimals_label">দশমিকের ঘর</string>
+    <string name="currency_decimals_hint">পরিমাণ এভাবে দেখাবে: %1$s</string>
+    <string name="currency_symbol_shared">%1$s-এরও একই প্রতীক, তাই পরিমাণ %2$s দিয়ে দেখানো হয়।</string>
+    <string name="currency_rate_optional">এটি খালি রাখতে পারেন। তখন এই মুদ্রার ওয়ালেট মোট হিসাবে ধরা হবে না।</string>
+    <string name="currency_rate_missing">এই মুদ্রার কোনো বিনিময় হার নেই, তাই ওয়ালেটটি মোট হিসাবে ধরা হবে না। সেটিংসে “মুদ্রা” থেকে হার লিখতে পারেন।</string>
+    <string name="currency_rate_fetch">অনলাইন হার আনুন</string>
+    <string name="currency_rate_fetch_failed">অনলাইন হার আনা যায়নি। নিজে লিখুন বা পরে আবার চেষ্টা করুন।</string>
+    <string name="error_currency_no_online_rate">এই মুদ্রার কোনো অনলাইন হার নেই। নিজে একটি হার লিখুন।</string>
+    <string name="currency_rate_online">অনলাইন হার, %1$s</string>
+    <string name="currency_rate_own">আপনার নিজের হার</string>
+    <string name="currency_rate_not_updated">এখনও অনলাইনে আপডেট হয়নি</string>
+    <string name="currency_update_online">অনলাইনে আপডেট করুন</string>
+</resources>

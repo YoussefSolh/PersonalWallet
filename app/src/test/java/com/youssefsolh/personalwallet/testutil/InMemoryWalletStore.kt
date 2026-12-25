@@ -5,9 +5,13 @@ import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.ReportEntry
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionAmount
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
@@ -34,16 +38,24 @@ class InMemoryWalletStore {
     var failWalletUpdateAfter = 0
 
     fun addWallet(id: String, balance: String, currency: String = "USD") {
-        wallets[id] = Wallet(id = id, name = id, balance = BigDecimal(balance), currency = currency)
+        wallets[id] = Wallet(
+            id = id,
+            name = id,
+            balance = BigDecimal(balance),
+            currency = currency,
+            currencySymbol = currency,
+            currencyDecimals = currencies[currency]?.decimals ?: 2
+        )
     }
 
-    fun addCurrency(code: String, rateToDefault: String, isDefault: Boolean = false) {
+    fun addCurrency(code: String, rateToDefault: String, isDefault: Boolean = false, decimals: Int = 2) {
         currencies[code] = Currency(
             code = code,
             name = code,
             symbol = code,
             exchangeRateToDefault = BigDecimal(rateToDefault),
-            isDefault = isDefault
+            isDefault = isDefault,
+            decimals = decimals
         )
     }
 
@@ -54,12 +66,16 @@ class InMemoryWalletStore {
             val walletSnapshot = LinkedHashMap(wallets)
             val transactionSnapshot = LinkedHashMap(transactions)
             val recurringSnapshot = LinkedHashMap(recurring)
+            val debtSnapshot = LinkedHashMap(personDebts)
+            val paymentSnapshot = LinkedHashMap(debtPayments)
             try {
                 return block()
             } catch (e: Throwable) {
                 wallets.clear(); wallets.putAll(walletSnapshot)
                 transactions.clear(); transactions.putAll(transactionSnapshot)
                 recurring.clear(); recurring.putAll(recurringSnapshot)
+                personDebts.clear(); personDebts.putAll(debtSnapshot)
+                debtPayments.clear(); debtPayments.putAll(paymentSnapshot)
                 throw e
             }
         }
@@ -89,29 +105,38 @@ class InMemoryWalletStore {
         override suspend fun getAllTransactions(): Flow<List<Transaction>> = flowOf(active())
         override suspend fun getTransactionsByWallet(walletId: String): Flow<List<Transaction>> =
             flowOf(active().filter { it.fromWalletId == walletId || it.toWalletId == walletId })
-        override suspend fun getTransactionsByWalletFiltered(
-            walletId: String,
-            type: TransactionType?,
-            categoryId: String?,
-            startDate: Long?,
-            endDate: Long?,
-            searchQuery: String?,
-            limit: Int?
-        ): Flow<List<Transaction>> = getTransactionsByWallet(walletId)
-        override suspend fun search(
-            type: TransactionType?,
-            startDate: Long?,
-            searchQuery: String?,
-            limit: Int?
-        ): Flow<List<Transaction>> = getAllTransactions()
+        override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> =
+            flowOf(
+                (if (filter.deletedSince == null) active() else transactions.values.filter { it.isDeleted })
+                    .filter(filter::matches).sortedByDescending { it.timestamp }.take(limit ?: Int.MAX_VALUE)
+            )
+        override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> =
+            flowOf(
+                active().filter(filter::matches).map {
+                    TransactionAmount(
+                        it.type, it.amount, it.fromWalletId, it.toWalletId, it.originalCurrency, it.destinationAmount, it.timestamp, it.isChecked
+                    )
+                }
+            )
         override suspend fun hasTransactions(walletId: String): Boolean =
             active().any { it.fromWalletId == walletId || it.toWalletId == walletId }
         override suspend fun getTransactionById(id: String): Transaction? = transactions[id]?.takeIf { !it.isDeleted }
+        override suspend fun getDeletedTransactionById(id: String): Transaction? = transactions[id]?.takeIf { it.isDeleted }
         override suspend fun insertTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun updateTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
-        override suspend fun deleteTransaction(id: String) {
-            transactions[id]?.let { transactions[id] = it.copy(isDeleted = true) }
+        override suspend fun partDeletedFrom(walletId: String) {
+            transactions.values.filter { it.isDeleted && it.type == TransactionType.TRANSFER && it.toWalletId == walletId }.forEach {
+                transactions[it.id] = it.copy(toWalletId = "gone")
+            }
         }
+        override suspend fun removeDeleted(ids: Collection<String>) {
+            transactions.values.removeAll { it.isDeleted && it.id in ids }
+        }
+        override suspend fun setChecked(ids: Collection<String>, isChecked: Boolean) = ids.forEach { id ->
+            transactions[id]?.let { transactions[id] = it.copy(isChecked = isChecked) }
+        }
+        override suspend fun findFeeOf(transferId: String): Transaction? =
+            active().firstOrNull { it.isTransferFee && it.relatedTransactionId == transferId }
         override suspend fun getDebtTransactions(): Flow<List<Transaction>> =
             flowOf(active().filter { it.isDebt && !it.debtSettled })
         override suspend fun settleDebt(debtTransactionId: String, settlementTransactionId: String) {
@@ -126,12 +151,12 @@ class InMemoryWalletStore {
         }
         override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? =
             active().firstOrNull { it.isDebt && it.relatedTransactionId == settlementTransactionId }
-        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long): List<Transaction> =
-            active().filter {
+        override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>?): List<ReportEntry> =
+            active().filter { categoryIds == null || it.categoryId in categoryIds }.filter {
                 (it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME ||
                     it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE) &&
                     it.timestamp in startDate..endDate
-            }
+            }.map { ReportEntry(it.type, it.amount, it.categoryId, it.fromWalletId, it.toWalletId, it.timestamp, it.originalCurrency) }
         override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
             active().filter {
                 it.type != com.youssefsolh.personalwallet.domain.model.TransactionType.TRANSFER &&

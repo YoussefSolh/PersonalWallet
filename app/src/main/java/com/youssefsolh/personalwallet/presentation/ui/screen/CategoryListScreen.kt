@@ -2,11 +2,9 @@ package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -23,26 +21,28 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.util.CategoryGroup
+import com.youssefsolh.personalwallet.presentation.entry.rememberArrangement
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
+import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.viewmodel.CategoryListUiState
@@ -81,7 +81,7 @@ fun CategoryListContent(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
-    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
+    TickWhenChanged(if (state.isLoading) null else state.expense.size + state.income.size)
 
     Scaffold(
         topBar = {
@@ -104,66 +104,66 @@ fun CategoryListContent(
                 onRetry = onRetry
             )
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                // Room at the bottom so the last category is not hidden behind the button
-                contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
-            ) {
-                categorySection(R.string.categories_expense, state.expense, onEdit) { deletingId = it }
-                categorySection(R.string.categories_income, state.income, onEdit) { deletingId = it }
+            else -> {
+                val expense = rememberArrangement(state.expense).ownFirst
+                val income = rememberArrangement(state.income).ownFirst
+                PageList(
+                    modifier = Modifier.padding(padding),
+                    // Room at the bottom so the last category is not hidden behind the button
+                    contentPadding = PaddingValues(start = 16.dp, end = 4.dp, bottom = 96.dp)
+                ) {
+                    categorySection(R.string.categories_expense, expense, onEdit, onDelete)
+                    categorySection(R.string.categories_income, income, onEdit, onDelete)
+                }
             }
         }
     }
-
-    (state.expense + state.income).firstOrNull { it.id == deletingId }?.let { category ->
-        ConfirmDialog(
-            title = stringResource(R.string.category_delete_title),
-            message = stringResource(R.string.category_delete_message, category.displayName()),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = {
-                deletingId = null
-                onDelete(category.id)
-            },
-            onDismiss = { deletingId = null }
-        )
-    }
 }
 
-/** The user's own categories come first, because those are the ones that can be changed. */
+/** Every main category is followed by its subcategories. */
 private fun LazyListScope.categorySection(
     titleRes: Int,
-    categories: List<Category>,
+    groups: List<CategoryGroup>,
     onEdit: (String) -> Unit,
     onDelete: (String) -> Unit
 ) {
-    if (categories.isEmpty()) return
+    if (groups.isEmpty()) return
     item(key = "title_$titleRes") {
         SectionHeading(text = stringResource(titleRes), modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
     }
-    items(categories.sortedBy { it.isDefault }, key = { it.id }) { category ->
-        CategoryRow(category = category, onEdit = { onEdit(category.id) }, onDelete = { onDelete(category.id) })
+    groups.forEach { group ->
+        items(group.all, key = { it.id }) { category ->
+            CategoryRow(
+                category = category,
+                parentName = group.main.takeIf { it.id != category.id }?.displayName(),
+                onEdit = { onEdit(category.id) },
+                onDelete = { onDelete(category.id) }
+            )
+        }
     }
 }
 
+/** A subcategory, which has a [parentName], stands further in. */
 @Composable
-private fun CategoryRow(category: Category, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun CategoryRow(category: Category, parentName: String?, onEdit: () -> Unit, onDelete: () -> Unit) {
     val name = category.displayName()
+    // Standing further in says nothing to someone who can't see it
+    val spokenName = parentName?.let { stringResource(R.string.cd_category_below, name, it) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
+            .heightIn(min = 56.dp)
+            .padding(start = if (parentName != null) 24.dp else 0.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CategoryAvatar(icon = category.icon, colorHex = category.color, size = 40.dp)
+        CategoryAvatar(icon = category.icon, colorHex = category.color, size = if (parentName != null) 32.dp else 40.dp)
         Text(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 16.dp)
+                .semantics { if (spokenName != null) contentDescription = spokenName }
         )
         if (!category.isDefault) {
             IconButton(onClick = onEdit) {

@@ -1,0 +1,26 @@
+{{name}} menunjukkan ke mana uang Anda pergi, tanpa akun, tanpa iklan, dan tanpa pelacakan. Transaksi Anda tetap berada di ponsel, dalam database terenkripsi. Tidak ada server di balik aplikasi ini, jadi pembuatnya tidak pernah menerima data Anda.
+
+Catat dengan cepat
+Satu pengeluaran cukup tiga ketukan: buka aplikasi, ketik jumlahnya, pilih kategori. Aplikasi menyarankan apa yang pernah Anda catat. Foto struk juga bisa ditambahkan.
+
+Lihat bulan Anda
+Laporan membandingkan pemasukan dan pengeluaran per minggu, bulan, atau tahun, dan menunjukkan ke kategori mana uang Anda pergi. Pencarian menemukan kembali transaksi mana pun.
+
+Rencanakan
+Anggaran bisa dimulai pada hari gajian, atau berlaku satu atau dua minggu. Sewa, gaji, dan langganan berulang dengan sendirinya, dan pengingat muncul sebelum tagihan jatuh tempo. Target tabungan menunjukkan berapa yang masih kurang. Aplikasi juga menunjukkan sisa uang sampai hari gajian, setelah tagihan dan anggaran.
+
+Siapa berutang kepada siapa
+Catat uang yang Anda berikan kepada seseorang atau yang Anda pinjam, lengkap dengan pembayaran sebagian dan tanggal pengembaliannya. Setiap orang punya halaman sendiri, dan Anda bisa mengiriminya ringkasan.
+
+Semua mata uang
+Semua mata uang dunia tersedia, masing-masing dengan jumlah desimal yang benar. Untuk transfer antarmata uang, ketik kursnya sendiri atau biarkan aplikasi mengambilnya sekali sehari.
+
+Data Anda milik Anda
+Aplikasi menyimpan cadangan ke folder pilihan Anda, ke sebuah file, atau ke folder tersembunyi di Google Drive™ Anda sendiri, dengan kata sandi jika Anda mau. Anda bisa membawa transaksi dari aplikasi lain dalam file CSV dan mengekspor semuanya kapan saja. Aplikasi bisa dikunci dengan sidik jari, wajah, atau PIN ponsel Anda. Satu ketukan menyembunyikan semua jumlah.
+
+Perlu diketahui
+Aplikasi ini tidak terhubung ke bank Anda, tidak memindahkan uang, dan tidak memberi nasihat keuangan. Mencatat, melihat, melindungi, dan mengekspor data Anda gratis dan akan tetap gratis. Kode sumbernya terbuka dengan lisensi GPL-3.0.
+
+Ada pertanyaan atau ide? Tulis ke {{mail}}.
+
+Google Drive adalah merek dagang Google LLC.

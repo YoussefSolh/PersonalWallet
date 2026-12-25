@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amounts_hide">Скрыть суммы</string>
+    <string name="amounts_show">Показать суммы</string>
+    <string name="amount_hidden">скрыто</string>
+    <string name="compare_title">Сверить с банком</string>
+    <string name="compare_message">Введите баланс, который показывает банк, или пересчитайте наличные. Затем отметьте каждую операцию, которую там найдёте.</string>
+    <string name="compare_bank_label">Баланс в банке или наличные</string>
+    <string name="compare_open_title">Ещё не сверено</string>
+    <string name="compare_tick_all">Отметить все</string>
+    <string name="compare_all_ticked">Все операции отмечены</string>
+    <string name="compare_nothing_open">Здесь всё сверено.</string>
+    <string name="compare_show_earlier">Показать сверенное раньше</string>
+    <string name="compare_hide_earlier">Скрыть сверенное раньше</string>
+    <string name="compare_transfer_note">У перевода одна отметка на оба кошелька. Если он найден с одной стороны, он считается и с другой.</string>
+    <string name="compare_ticked_sum">Начальный баланс и отмеченные операции: %1$s</string>
+    <plurals name="compare_open_count">
+        <item quantity="one">%1$d операция не отмечена</item>
+        <item quantity="few">%1$d операции не отмечены</item>
+        <item quantity="many">%1$d операций не отмечено</item>
+        <item quantity="other">%1$d операции не отмечено</item>
+    </plurals>
+    <string name="compare_match">Всё сходится</string>
+    <string name="compare_same">Оба баланса одинаковы. Отметьте все операции, чтобы закончить.</string>
+    <string name="compare_begin">Отметьте операции, которые там нашли. Тогда будет видно, чего не хватает.</string>
+    <string name="compare_more">На %1$s больше, чем отмечено</string>
+    <string name="compare_less">На %1$s меньше, чем отмечено</string>
+    <string name="compare_suspect_open">«%1$s» от %2$s — ровно эта сумма, и отметки нет.</string>
+    <string name="compare_suspect_ticked">«%1$s» от %2$s — ровно эта сумма, и отметка стоит. Операция там действительно уже есть?</string>
+    <string name="compare_tick">Отметить</string>
+    <string name="compare_untick">Снять отметку</string>
+    <string name="compare_add_missing">Добавить недостающее</string>
+    <string name="compare_adjust">Скорректировать баланс</string>
+    <string name="compare_adjusted">Баланс скорректирован: %1$s</string>
+    <string name="compare_save_failed">Не удалось сохранить. Ничего не изменилось.</string>
+    <string name="cd_compare_tick">Найдено там: %1$s, %2$s</string>
+    <string name="compare_fact">Сверка с банком или наличными</string>
+    <string name="compare_found">Найдено</string>
+    <string name="cd_compare_found">сверено</string>
+    <string name="fee_add">Добавить комиссию</string>
+    <string name="fee_label">Комиссия</string>
+    <string name="fee_hint">Платится из «%1$s» сверх суммы и считается расходом.</string>
+    <string name="fee_title">Комиссия за перевод</string>
+    <string name="fee_edit">Изменить перевод</string>
+    <string name="received_recorded_hint">По курсу этого перевода. Измените, если пришла другая сумма.</string>
+    <string name="received_recorded_rate">По курсу этого перевода: %1$s</string>
+    <string name="deleted_title">Недавно удалённые</string>
+    <string name="deleted_settings_hint">Вернуть операции или удалить их навсегда</string>
+    <string name="deleted_intro">Удалённые операции вместе с фото хранятся здесь %1$d дней. Потом они удаляются навсегда.</string>
+    <string name="deleted_empty_title">Здесь пусто</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">Ещё %1$d день</item>
+        <item quantity="few">Ещё %1$d дня</item>
+        <item quantity="many">Ещё %1$d дней</item>
+        <item quantity="other">Ещё %1$d дня</item>
+    </plurals>
+    <string name="deleted_with_fee">С комиссией %1$s</string>
+    <string name="deleted_choose_all">Выбрать все</string>
+    <string name="deleted_choose_none">Снять выбор</string>
+    <plurals name="deleted_chosen">
+        <item quantity="one">Выбрана %1$d операция</item>
+        <item quantity="few">Выбраны %1$d операции</item>
+        <item quantity="many">Выбрано %1$d операций</item>
+        <item quantity="other">Выбрано %1$d операции</item>
+    </plurals>
+    <string name="deleted_put_back_action">Вернуть</string>
+    <plurals name="deleted_put_back">
+        <item quantity="one">Возвращена %1$d операция</item>
+        <item quantity="few">Возвращены %1$d операции</item>
+        <item quantity="many">Возвращено %1$d операций</item>
+        <item quantity="other">Возвращено %1$d операции</item>
+    </plurals>
+    <plurals name="deleted_stay">
+        <item quantity="one">%1$d операция остаётся здесь: долг, который она погасила, изменился.</item>
+        <item quantity="few">%1$d операции остаются здесь: долги, которые они погасили, изменились.</item>
+        <item quantity="many">%1$d операций остаются здесь: долги, которые они погасили, изменились.</item>
+        <item quantity="other">%1$d операции остаётся здесь: долги, которые они погасили, изменились.</item>
+    </plurals>
+    <plurals name="deleted_lost">
+        <item quantity="one">%1$d операцию вернуть нельзя: её кошелёк удалён или изменён, или она относится к долгу.</item>
+        <item quantity="few">%1$d операции вернуть нельзя: их кошелёк удалён или изменён, или они относятся к долгу.</item>
+        <item quantity="many">%1$d операций вернуть нельзя: их кошелёк удалён или изменён, или они относятся к долгу.</item>
+        <item quantity="other">%1$d операции вернуть нельзя: их кошелёк удалён или изменён, или они относятся к долгу.</item>
+    </plurals>
+    <string name="deleted_for_good">Удалить навсегда</string>
+    <string name="deleted_ask_title">Удалить навсегда?</string>
+    <plurals name="deleted_ask_message">
+        <item quantity="one">%1$d операция будет удалена вместе с фото. Отменить это нельзя.</item>
+        <item quantity="few">%1$d операции будут удалены вместе с фото. Отменить это нельзя.</item>
+        <item quantity="many">%1$d операций будут удалены вместе с фото. Отменить это нельзя.</item>
+        <item quantity="other">%1$d операции будут удалены вместе с фото. Отменить это нельзя.</item>
+    </plurals>
+    <string name="deleted_for_good_done">Удалено навсегда</string>
+    <string name="deleted_load_failed">Не удалось загрузить удалённые операции.</string>
+    <string name="deleted_change_failed">Не получилось. Ничего не изменилось.</string>
+    <string name="privacy_deleted_text">Удалённые операции вместе с фото 30 дней хранятся в разделе «Недавно удалённые», чтобы их можно было вернуть. Там же их можно удалить навсегда.</string>
+    <string name="times_label">Сколько раз (необязательно)</string>
+    <string name="times_sum">Всего %1$s</string>
+    <string name="times_done_and_to_come">Уже было: %1$d. Осталось: %2$s.</string>
+    <plurals name="times_until_then">
+        <item quantity="one">Это %1$d раз.</item>
+        <item quantity="few">Это %1$d раза.</item>
+        <item quantity="many">Это %1$d раз.</item>
+        <item quantity="other">Это %1$d раза.</item>
+    </plurals>
+    <string name="times_progress">Выполнено %1$d из %2$d</string>
+    <string name="times_to_pay">Осталось заплатить %1$s</string>
+    <string name="times_to_come">Осталось %1$s</string>
+    <string name="error_recurring_times">Введите целое число от %1$d до %2$d.</string>
+</resources>

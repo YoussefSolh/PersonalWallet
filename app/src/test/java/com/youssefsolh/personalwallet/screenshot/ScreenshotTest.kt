@@ -16,52 +16,38 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.takahirom.roborazzi.RoborazziOptions
-import com.github.takahirom.roborazzi.captureRoboImage
-import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
-import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.AllTransactionsContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.BackupContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.DashboardContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.LoginContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ManageCurrenciesContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.PrivacyScreen
-import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.TransferContent
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
-import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.WallpaperColorsRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
-import com.youssefsolh.personalwallet.presentation.viewmodel.AuthUiState
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
+import java.math.BigDecimal
+import java.util.Locale
+import java.util.TimeZone
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -70,9 +56,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.math.BigDecimal
-import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Draws the main screens with fixed sample data, in the light and in the dark theme,
@@ -110,58 +93,12 @@ class ScreenshotTest {
     }
 
     @Test
-    fun dashboard() = capture("dashboard") {
-        TabScreen(TopLevelTab.HOME) {
-            DashboardContent(
-                state = SampleData.dashboard,
-                onOpenWallet = {},
-                onAddWallet = {},
-                onRetry = {}
-            )
-        }
-    }
-
-    @Test
-    fun dashboardEmpty() = capture("dashboard_empty") {
-        TabScreen(TopLevelTab.HOME) {
-            DashboardContent(
-                state = SampleData.dashboardEmpty,
-                onOpenWallet = {},
-                onAddWallet = {},
-                onRetry = {}
-            )
-        }
-    }
-
-    @Test
-    fun walletDetail() = capture("wallet_detail") {
-        WalletDetailContent(
-            state = SampleData.walletDetail,
-            actions = WalletDetailActions(),
-            onNavigateBack = {},
-            onAddTransaction = {},
-            onTransfer = {},
-            onEditWallet = {},
-            onEditTransaction = {}
-        )
-    }
-
-    @Test
     fun addTransaction() = capture("add_transaction") {
         AddTransactionContent(
             state = SampleData.addTransaction,
             actions = AddTransactionActions(),
             onNavigateBack = {},
             onNavigateToAddCategory = {}
-        )
-    }
-
-    @Test
-    fun transfer() = capture("transfer") {
-        TransferContent(
-            state = SampleData.transfer,
-            actions = TransferActions(),
-            onNavigateBack = {}
         )
     }
 
@@ -185,15 +122,14 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+h1300dp")
     fun debts() = capture("debts") {
-        TabScreen(TopLevelTab.DEBTS) {
-            DebtListContent(
-                state = SampleData.debts,
-                people = SampleData.personDebts,
-                actions = DebtListActions(),
-                onAddDebt = {},
-                onOpenDebt = {}
-            )
-        }
+        DebtListContent(
+            state = SampleData.debts,
+            people = PeopleSamples.list,
+            actions = DebtListActions(),
+            onNavigateBack = {},
+            onAddDebt = {},
+            onOpenPerson = {}
+        )
     }
 
     @Test
@@ -203,14 +139,11 @@ class ScreenshotTest {
 
     @Test
     fun editPersonDebt() = capture("edit_person_debt") {
-        EditPersonDebtContent(state = SampleData.editPersonDebt, actions = EditPersonDebtActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun login() = capture("login") {
-        LoginContent(
-            state = AuthUiState(error = UiText.Resource(R.string.error_network)),
-            actions = LoginActions()
+        EditPersonDebtContent(
+            state = SampleData.editPersonDebt,
+            actions = EditPersonDebtActions(),
+            onNavigateBack = {},
+            onChooseCurrency = {}
         )
     }
 
@@ -223,49 +156,17 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+h1400dp")
     fun settings() = capture("settings") {
-        TabScreen(TopLevelTab.SETTINGS) {
-            SettingsContent(state = SampleData.settings, lockAvailable = true, actions = SettingsActions())
-        }
-    }
-
-    /** Tall enough to show every card. */
-    @Test
-    @Config(qualifiers = "+h1700dp")
-    fun backup() = capture("backup") {
-        BackupContent(state = SampleData.backup, actions = BackupActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun budgets() = capture("budgets") {
-        BudgetsContent(state = SampleData.budgets, actions = BudgetsActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun recurring() = capture("recurring") {
-        RecurringListContent(state = SampleData.recurring, onNavigateBack = {}, onAdd = {}, onEdit = {}, onRetry = {})
-    }
-
-    @Test
-    fun editRecurring() = capture("edit_recurring") {
-        EditRecurringContent(state = SampleData.editRecurring, actions = EditRecurringActions(), onNavigateBack = {})
-    }
-
-    @Test
-    fun allTransactions() = capture("all_transactions") {
-        AllTransactionsContent(
-            state = SampleData.allTransactions,
-            onNavigateBack = {},
-            onOpenTransaction = { _, _ -> },
-            onQueryChanged = {},
-            onTypeSelected = {},
-            onLoadMore = {},
-            onRetry = {}
+        SettingsContent(
+            state = SampleData.settings,
+            lockAvailable = true,
+            actions = SettingsActions(),
+            wallpaperColorsRow = { WallpaperColorsRow(enabled = false, onEnabledChange = {}) }
         )
     }
 
     /** Tall enough to show every section. */
     @Test
-    @Config(qualifiers = "+h1300dp")
+    @Config(qualifiers = "+h2200dp")
     fun privacy() = capture("privacy") {
         PrivacyScreen(onNavigateBack = {})
     }
@@ -342,14 +243,14 @@ class ScreenshotTest {
     @Test
     fun widget() {
         val states = listOf(
-            BalanceWidgetState.Balance(BigDecimal("16031.62"), "$"),
-            BalanceWidgetState.Balance(BigDecimal("1234567890.12"), "LBP "),
+            BalanceWidgetState.Balance(BigDecimal("16031.62"), MoneyUnit("$")),
+            BalanceWidgetState.Balance(BigDecimal("1234567890"), MoneyUnit("L£", decimals = 0), withoutRate = listOf("KWD")),
             BalanceWidgetState.Locked,
             BalanceWidgetState.OpenApp
         )
         for ((suffix, night) in listOf("light" to "notnight", "dark" to "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            captureRoboImage(filePath = "$SCREENSHOT_DIR/widget_$suffix.png", roborazziOptions = EXACT) {
+            drawAtRest("$SCREENSHOT_DIR/widget_$suffix.png") {
                 Column(
                     modifier = Modifier
                         .background(Color(0xFF7A8FA6))
@@ -372,7 +273,7 @@ class ScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         val themes = listOf("light" to ThemeMode.LIGHT, "dark" to ThemeMode.DARK)
         for ((suffix, themeMode) in themes) {
-            captureRoboImage(filePath = "$SCREENSHOT_DIR/${name}_$suffix.png", roborazziOptions = EXACT) {
+            drawAtRest("$SCREENSHOT_DIR/${name}_$suffix.png") {
                 PersonalWalletTheme(themeMode = themeMode, dynamicColor = false) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),

@@ -1,0 +1,239 @@
+package com.youssefsolh.personalwallet.data.reminders
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
+import com.youssefsolh.personalwallet.testutil.FixedTime
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import java.math.BigDecimal
+
+/** What happens at the planned times, and that nothing happens twice. */
+class ReminderRunsTest {
+
+    @get:Rule
+    val time = FixedTime("Europe/Berlin")
+
+    private val store = InMemoryWalletStore()
+    private val settings = FakeReminderStore()
+    private val setUp: SetUpUseCase = mockk { coEvery { isNeeded() } returns false }
+    private val chores = ChoreSignal()
+
+    /** What was shown, in order. */
+    private val shown = mutableListOf<String>()
+    private val notifier: ReminderNotifier = mockk {
+        coEvery { show(any()) } answers { firstArg<List<Reminder>>().mapTo(shown, ::describe) }
+        coEvery { showAdded(any()) } answers { shown += "added " + firstArg<List<Transaction>>().joinToString { it.description } }
+        every { showEvening() } answers { shown += "evening" }
+    }
+
+    private fun describe(reminder: Reminder): String = when (reminder) {
+        is Reminder.Bill -> "${reminder.rule.id} ${reminder.daysLeft}"
+        is Reminder.Debt -> "${reminder.debt.debt.id} ${reminder.daysLeft}"
+    }
+
+    private val runs = ReminderRuns(
+        setUp,
+        settings,
+        store.recurringRepository,
+        AddDueTransactionsUseCase(
+            store.recurringRepository,
+            store.walletRepository,
+            AddTransactionUseCase(
+                store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
+            ),
+            store.runner,
+            FakeDailyWork()
+        ),
+        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository),
+        WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),
+        notifier,
+        chores,
+        mockk<BalanceWidgetUpdater>(relaxed = true)
+    ).apply { isAppInFront = { false } }
+
+    @Before
+    fun setup() {
+        store.addCurrency("USD", "1", isDefault = true)
+        store.addWallet("bank", "1000")
+    }
+
+    private fun rule(id: String, start: String, asksFirst: Boolean) {
+        store.recurring[id] = RecurringTransaction(
+            id = id, amount = BigDecimal.TEN, type = TransactionType.EXPENSE, description = id, categoryId = "home",
+            fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = time.at(start),
+            asksFirst = asksFirst
+        )
+    }
+
+    private fun spend(at: String, typedInAt: String = at) {
+        val id = "t${store.transactions.size}"
+        store.transactions[id] = Transaction(
+            id = id, amount = BigDecimal.ONE, type = TransactionType.EXPENSE, description = "", categoryId = "home",
+            fromWalletId = "bank", toWalletId = null, timestamp = time.at(at), createdAt = time.at(typedInAt)
+        )
+    }
+
+    @Test
+    fun `the daily run adds what is due and mentions bills and debts`() = runTest {
+        rule("rent", "2026-03-15T18:00", asksFirst = false)
+        rule("power", "2026-03-15", asksFirst = true)
+        store.personDebts["ana"] = PersonDebt(
+            id = "ana", person = "Ana", direction = DebtDirection.LENT, amount = BigDecimal.TEN, currency = "USD",
+            date = time.at("2026-01-01"), dueDate = time.at("2026-03-15")
+        )
+        runs.daily(time.at("2026-03-15T09:00"))
+
+        assertThat(shown).containsExactly("added rent", "power 0", "ana 0").inOrder()
+        assertThat(store.transactions.values.single().description).isEqualTo("rent")
+        assertThat(chores.finished.value).isEqualTo(1)
+    }
+
+    @Test
+    fun `running it again on the same day does nothing`() = runTest {
+        rule("rent", "2026-03-15T18:00", asksFirst = false)
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        shown.clear()
+        runs.daily(time.at("2026-03-15T09:01"))
+        runs.daily(time.at("2026-03-15T23:59"))
+        assertThat(shown).isEmpty()
+        assertThat(store.transactions).hasSize(1)
+        assertThat(chores.finished.value).isEqualTo(1)
+    }
+
+    @Test
+    fun `days on which the phone was off are made up for once`() = runTest {
+        rule("power", "2026-03-12", asksFirst = true)
+        settings.dailyRun = LocalDays.number(time.at("2026-03-11"))
+        runs.daily(time.at("2026-03-15T14:20"))
+        assertThat(shown).containsExactly("power -3")
+        runs.daily(time.at("2026-03-16T09:00"))
+        assertThat(shown).hasSize(1)
+    }
+
+    @Test
+    fun `who has the app open is not told what was added`() = runTest {
+        rule("rent", "2026-03-15", asksFirst = false)
+        runs.isAppInFront = { true }
+        runs.daily(time.at("2026-03-15T09:00"))
+        assertThat(shown).isEmpty()
+        assertThat(store.transactions).hasSize(1)
+    }
+
+    @Test
+    fun `what was added is only told when that is switched on, but it is added all the same`() = runTest {
+        settings.update { it.copy(added = false, bills = false, debts = false) }
+        rule("rent", "2026-03-15", asksFirst = false)
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        assertThat(shown).isEmpty()
+        assertThat(store.transactions).hasSize(1)
+    }
+
+    @Test
+    fun `a rule that can not be added does not keep the reminders away`() = runTest {
+        rule("rent", "2026-03-15", asksFirst = false)
+        rule("power", "2026-03-15", asksFirst = true)
+        store.failNextWalletUpdate = true
+        val failed = runCatching { runs.daily(time.at("2026-03-15T09:00")) }
+        assertThat(failed.isFailure).isTrue()
+        assertThat(shown).containsExactly("power 0")
+
+        // The system tries again: now it is added, and nothing is mentioned twice
+        runs.daily(time.at("2026-03-15T09:10"))
+        assertThat(shown).containsExactly("power 0", "added rent").inOrder()
+    }
+
+    @Test
+    fun `nothing happens before the app has been set up`() = runTest {
+        coEvery { setUp.isNeeded() } returns true
+        settings.update { it.copy(evening = true) }
+        rule("rent", "2026-03-15", asksFirst = false)
+        runs.daily(time.at("2026-03-15T09:00"))
+        runs.evening(time.at("2026-03-15T20:00"))
+        runs.later("rent", 0, time.at("2026-03-15T20:00"))
+        assertThat(shown).isEmpty()
+        assertThat(store.transactions).isEmpty()
+        assertThat(settings.dailyRun).isNull()
+    }
+
+    @Test
+    fun `the evening asks when nothing was written down that day`() = runTest {
+        settings.update { it.copy(evening = true) }
+        spend("2026-03-14T12:00")
+        runs.evening(time.at("2026-03-15T20:05"))
+        assertThat(shown).containsExactly("evening")
+        // Once an evening
+        runs.evening(time.at("2026-03-15T20:30"))
+        assertThat(shown).hasSize(1)
+    }
+
+    @Test
+    fun `the evening does not ask when something was written down`() = runTest {
+        settings.update { it.copy(evening = true) }
+        spend("2026-03-15T12:00")
+        runs.evening(time.at("2026-03-15T20:05"))
+        // Typed in today for the day before
+        spend("2026-03-15T12:00", typedInAt = "2026-03-16T08:00")
+        runs.evening(time.at("2026-03-16T20:05"))
+        assertThat(shown).isEmpty()
+    }
+
+    @Test
+    fun `what the app added by itself is not something the user has written down`() = runTest {
+        settings.update { it.copy(evening = true, added = false) }
+        rule("rent", "2026-03-15T18:00", asksFirst = false)
+        runs.daily(time.at("2026-03-15T09:00"))
+        runs.evening(time.at("2026-03-15T20:00"))
+        assertThat(shown).containsExactly("evening")
+    }
+
+    @Test
+    fun `the evening keeps quiet when it is switched off, late at night and while the app is open`() = runTest {
+        runs.evening(time.at("2026-03-15T20:00"))
+        settings.update { it.copy(evening = true) }
+        // The phone was off in the evening
+        runs.evening(time.at("2026-03-15T23:30"))
+        runs.evening(time.at("2026-03-16T07:00"))
+        runs.isAppInFront = { true }
+        runs.evening(time.at("2026-03-16T20:00"))
+        assertThat(shown).isEmpty()
+    }
+
+    @Test
+    fun `a bill that was put off comes back unless it was answered`() = runTest {
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.later("power", 0, time.at("2026-03-16T12:00"))
+        assertThat(shown).containsExactly("power -1")
+
+        store.recurring["power"] = store.recurring.getValue("power").copy(nextIndex = 1)
+        runs.later("power", 0, time.at("2026-03-16T12:00"))
+        store.recurring["power"] = store.recurring.getValue("power").copy(isPaused = true)
+        runs.later("power", 1, time.at("2026-04-15T12:00"))
+        runs.later("deleted", 0, time.at("2026-04-15T12:00"))
+        assertThat(shown).hasSize(1)
+    }
+}

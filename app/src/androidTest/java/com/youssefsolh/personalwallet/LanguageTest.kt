@@ -31,23 +31,28 @@ class LanguageTest {
     @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private fun choose(language: AppLanguage?) =
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { AppLanguage.choose(language) }
+    private fun choose(language: AppLanguage?) = rebuildScreen(TIMEOUT_MS) {
+        AppLanguage.choose(InstrumentationRegistry.getInstrumentation().targetContext, language)
+    }
 
     @After
-    fun followDeviceAgain() = choose(null)
+    fun followDeviceAgain() {
+        if (AppLanguage.current() != null) choose(null)
+    }
 
     @Test
     fun choosingALanguageChangesTheAppAndCanBeTakenBack() {
-        // The sign-in screen, or Home when another test has signed in before
+        // On the first screen, or on Home when another test has set the app up before
         val english = hasText("Personal Wallet")
         rule.waitFor(english, TIMEOUT_MS)
+        val country = Locale.getDefault().country
 
         choose(AppLanguage.ARABIC)
         rule.waitFor(hasText("المحفظة الشخصية"), TIMEOUT_MS)
         assertThat(AppLanguage.current()).isEqualTo(AppLanguage.ARABIC)
         // Amounts and dates go by the default locale, and the widget finds the language by itself
         assertThat(Locale.getDefault().language).isEqualTo("ar")
+        assertThat(Locale.getDefault().country).isEqualTo(country)
         rule.waitUntil(TIMEOUT_MS) { widgetTitle() == "إجمالي الرصيد" }
 
         choose(AppLanguage.INDONESIAN)

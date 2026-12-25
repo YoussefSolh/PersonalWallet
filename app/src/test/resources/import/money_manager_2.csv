@@ -1,0 +1,4 @@
+Date,Account,Category,Subcategory,Note,VND,Income/Expense,Tag,Description,Amount,Currency,Account
+12/06/2026 07:10:00,Wallet,Food,,Pho,45000,Expense,,,45000,VND,45000
+12/05/2026 21:00:00,Travel,Taxi,,,2630000,Expense,,,100.0,USD,100
+11/30/2026 09:00:00,Bank,Wallet,,,500000,Transfer-Out,,,500000,VND,500000

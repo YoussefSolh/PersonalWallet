@@ -2,12 +2,9 @@
 <resources>
     <string name="app_name">Personal Wallet</string>
 
-    <!-- Google Sign-In: OAuth web client id from the Google Cloud project -->
-
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_reports">Reports</string>
-    <string name="nav_debts">Debts</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Actions used on more than one screen -->
@@ -30,7 +27,7 @@
     <!-- Error messages. Exception text is never shown; every failure maps to one of these. -->
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_network">No internet connection. Check your connection and try again.</string>
-    <string name="error_drive_permission">Google Drive needs your permission. Allow access in Settings, Backup and restore, and try again.</string>
+    <string name="error_drive_permission">Google Drive needs your permission. Connect it, allow access, and try again.</string>
     <string name="error_drive">Google Drive didn\'t respond as expected. Try again in a moment.</string>
     <string name="error_wallet_not_found">This wallet no longer exists.</string>
     <string name="error_transaction_not_found">This transaction no longer exists.</string>
@@ -41,12 +38,9 @@
     <string name="error_debt_settled_delete">This debt has been settled. Delete its settlement first.</string>
     <string name="error_debt_settled_edit">This debt has been settled. Delete its settlement before changing the amount, type or wallets.</string>
     <string name="error_settlement_edit">This transfer settles a debt. Delete it and settle the debt again instead of changing the amount, type or wallets.</string>
-    <string name="error_currency_in_use">This currency is still used by a wallet, a budget or a debt, so it can\'t be deleted.</string>
-    <string name="error_currency_not_deletable">This currency can\'t be deleted.</string>
-    <string name="error_currency_no_rate">This currency has no exchange rate.</string>
-    <string name="error_not_signed_in">You\'re not signed in.</string>
-    <string name="error_google_account_required">Sign in with a Google account to use this.</string>
-    <string name="error_sign_in_incomplete">Google sign-in didn\'t finish. Please try again.</string>
+    <string name="error_currency_in_use">This currency is still used by a wallet, a savings goal, a budget or a debt, so it can\'t be deleted.</string>
+    <string name="error_currency_not_deletable">This is your default currency. Make another one the default first.</string>
+    <string name="error_currency_no_rate">This currency has no exchange rate yet. Enter one first, then make it the default.</string>
     <string name="error_not_a_backup_file">This file isn\'t a Personal Wallet backup.</string>
     <string name="error_nothing_to_undo">The data from before the restore is no longer kept.</string>
     <string name="error_undo_not_possible">This can\'t be undone any more because the debt has changed.</string>
@@ -59,8 +53,8 @@
 
     <!-- Startup and app lock -->
     <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
-    <string name="recovery_title">Wallet data couldn\'t be unlocked</string>
-    <string name="recovery_message">Your saved wallet data could not be decrypted on this device, so the app started with an empty wallet. The old data was kept, not deleted. If you have a Google Drive backup, restore it from Settings.</string>
+    <string name="recovery_title">Your data couldn\'t be opened</string>
+    <string name="recovery_message">The app can\'t read the data that is saved on this device, so it has started empty. The old data is kept, not deleted. If you have a backup, you can restore it on the next screen.</string>
     <string name="lock_title">Personal Wallet is locked</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_unavailable">App lock uses this device\'s screen lock, and none is set up any more. Set up a PIN, pattern, password or fingerprint to open the app.</string>
@@ -68,16 +62,13 @@
     <string name="lock_prompt_title">Unlock Personal Wallet</string>
 
     <!-- Home -->
-    <string name="dashboard_welcome">Welcome, %1$s</string>
-    <string name="dashboard_guest_name">Guest</string>
     <string name="dashboard_total_balance">Total balance</string>
-    <string name="dashboard_total_balance_in">In %1$s at current rates</string>
+    <string name="dashboard_total_balance_in">In %1$s, at the saved exchange rates</string>
     <string name="dashboard_wallets">Wallets</string>
     <string name="dashboard_add_wallet">Add wallet</string>
     <string name="dashboard_empty_title">No wallets yet</string>
-    <string name="dashboard_empty_message">Create your first wallet to start tracking your money.</string>
+    <string name="dashboard_empty_message">Add your first wallet, such as your cash or a bank account.</string>
     <string name="dashboard_load_failed">Your wallets couldn\'t be loaded.</string>
-    <string name="wallet_row_description">%1$s, %2$s, balance %3$s</string>
 
     <!-- Categories of transactions that belong to a debt with a person -->
     <string name="category_debt_lent">Money lent</string>
@@ -141,18 +132,16 @@
     <string name="action_save_changes">Save changes</string>
     <string name="state_saving">Saving</string>
     <string name="filter_all">All</string>
-    <string name="wallet_select">Select wallet</string>
+    <string name="wallet_select">Choose a wallet</string>
     <string name="wallet_balance_value">Balance: %1$s</string>
-    <string name="currency_select">Select currency</string>
+    <string name="currency_select">Choose a currency</string>
     <!-- A currency in a list: code, symbol, name. Example: USD ($) – US Dollar -->
     <string name="currency_option">%1$s (%2$s) – %3$s</string>
 
     <!-- Messages under an amount field -->
     <string name="error_amount_required">Enter an amount.</string>
-    <string name="error_amount_invalid">Enter a valid number.</string>
-    <string name="error_amount_decimals">Use at most %1$d decimal places.</string>
+    <string name="error_amount_decimals">Use at most %1$d decimals.</string>
     <string name="cd_amount_change_sign">Switch between plus and minus</string>
-    <string name="error_amount_ambiguous">Write thousands without a separator, like %1$d.</string>
     <string name="error_amount_not_positive">Enter an amount greater than zero.</string>
 
     <!-- Periods for filtering a list of transactions -->
@@ -171,7 +160,7 @@
     <string name="wallet_balance_adjust_hint">A change is recorded as a balance adjustment.</string>
     <string name="wallet_currency_label">Currency</string>
     <string name="wallet_currency_locked_hint">Can\'t be changed because this wallet has transactions.</string>
-    <string name="add_wallet_submit">Create wallet</string>
+    <string name="add_wallet_submit">Add wallet</string>
     <string name="error_wallet_name_required">Enter a wallet name.</string>
     <string name="error_wallet_name_short">Use at least %1$d characters.</string>
     <string name="error_currency_required">Choose a currency.</string>
@@ -192,7 +181,7 @@
     </plurals>
     <string name="wallet_menu_transfer">Transfer money</string>
     <string name="wallet_menu_edit">Edit wallet</string>
-    <string name="wallet_menu_export">Export to CSV</string>
+    <string name="wallet_menu_export">Export transactions</string>
     <string name="wallet_menu_delete">Delete wallet</string>
     <string name="wallet_empty_title">No transactions yet</string>
     <string name="wallet_empty_message">Add your first income or expense to start tracking this wallet.</string>
@@ -200,7 +189,7 @@
     <string name="wallet_no_results_message">Try a different search or change the filters.</string>
     <string name="wallet_clear_filters">Clear search and filters</string>
     <string name="wallet_delete_title">Delete wallet?</string>
-    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted. Transfers to and from other wallets are kept so their balances stay correct.</string>
+    <string name="wallet_delete_message">“%1$s” and its income and expenses will be deleted for good. Transfers to and from other wallets are kept so their balances stay correct.</string>
     <string name="wallet_delete_failed">Couldn\'t delete the wallet.</string>
     <string name="wallet_deleted_name">Deleted wallet</string>
     <string name="wallet_filter_title">Filter transactions</string>
@@ -210,19 +199,16 @@
 
     <!-- A transaction in a list, and the dialog that opens when it is tapped -->
     <string name="transaction_transfer_to">Transfer to %1$s</string>
-    <string name="transaction_transfer_from">Transfer from %1$s</string>
     <string name="transaction_settlement_of">Settlement: %1$s</string>
     <string name="transaction_debt_open">Debt</string>
     <string name="transaction_debt_settled">Debt, settled</string>
-    <string name="transaction_delete_title">Delete transaction?</string>
-    <string name="transaction_delete_message">The wallet balance will be updated.</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="transaction_undo_failed">Couldn\'t bring the transaction back.</string>
     <string name="transaction_delete_failed">Couldn\'t delete the transaction.</string>
 
     <!-- Export to CSV -->
     <string name="export_title">Export transactions</string>
-    <string name="export_message">Creates a CSV file of the transactions shown, which you can open in a spreadsheet. The detailed version adds the time, currency and transaction ID.</string>
+    <string name="export_message">Makes a table (a CSV file) of the transactions shown, which you can open in a spreadsheet app. The detailed version also has the time, the other wallet of a transfer, the amount in your default currency and a code for each transaction.</string>
     <string name="export_basic">Basic</string>
     <string name="export_detailed">Detailed</string>
     <string name="export_nothing">There are no transactions to export.</string>
@@ -233,11 +219,10 @@
     <!-- Add or edit a transaction -->
     <string name="add_transaction_title">Add transaction</string>
     <string name="edit_transaction_title">Edit transaction</string>
-    <string name="transaction_wallet">Wallet: %1$s</string>
     <string name="transaction_type_label">Type</string>
     <string name="transaction_amount_label">Amount</string>
     <string name="transaction_category_label">Category</string>
-    <string name="transaction_category_select">Select category</string>
+    <string name="transaction_category_select">Choose a category</string>
     <string name="transaction_category_dialog_title">Choose a category</string>
     <string name="transaction_category_add">Add new category</string>
     <string name="transaction_category_none">There are no categories of this type yet.</string>
@@ -247,7 +232,6 @@
     <string name="transaction_description_optional_label">Description (optional)</string>
     <string name="transaction_description_hint">For example: Grocery shopping</string>
     <string name="transaction_date_label">Date</string>
-    <string name="add_transaction_submit">Add transaction</string>
     <string name="error_category_required">Choose a category.</string>
     <string name="error_destination_required">Choose the wallet to transfer to.</string>
     <string name="error_destination_same">Choose a different wallet.</string>
@@ -256,7 +240,6 @@
     <string name="transaction_load_failed">Couldn\'t load the transaction.</string>
 
     <!-- Transfer between wallets -->
-    <string name="transfer_title">Transfer money</string>
     <string name="transfer_from_label">From wallet</string>
     <string name="transfer_to_label">To wallet</string>
     <string name="transfer_received_label">Amount received</string>
@@ -266,23 +249,17 @@
     <string name="transfer_overdraw_warning">This is more than the wallet holds (%1$s). Its balance will go below zero.</string>
     <string name="transfer_description_hint">For example: Monthly savings</string>
     <string name="transfer_debt_title">Mark as debt</string>
-    <string name="transfer_debt_message">Track this transfer as a debt to be settled later.</string>
-    <string name="transfer_submit">Transfer</string>
-    <string name="transfer_need_two_wallets_title">You need two wallets</string>
-    <string name="transfer_need_two_wallets_message">Add another wallet to move money between them.</string>
-    <string name="error_source_required">Choose the wallet to transfer from.</string>
-    <string name="transfer_failed">Couldn\'t make the transfer.</string>
-
+    <string name="transfer_debt_message">For money you want to move back later. You find it under “Debts”.</string>
 
     <!-- Reports -->
     <string name="reports_title">Reports</string>
     <string name="reports_period_week">Week</string>
     <string name="reports_period_month">Month</string>
     <string name="reports_period_year">Year</string>
-    <string name="reports_period_custom">Custom</string>
+    <string name="reports_period_custom">Dates</string>
     <string name="cd_reports_previous">Previous period</string>
     <string name="cd_reports_next">Next period</string>
-    <string name="reports_net">Net</string>
+    <string name="reports_net">Income minus expenses</string>
     <string name="reports_income">Income</string>
     <string name="reports_expenses">Expenses</string>
     <!-- How income or spending changed since the period before. %1$s is a percentage. -->
@@ -310,22 +287,18 @@
     </plurals>
     <string name="reports_empty_title">Nothing in this period</string>
     <string name="reports_empty_message">Income and expenses dated in this period will show up here.</string>
-    <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at today\'s exchange rates.</string>
+    <string name="reports_converted_note">Amounts in other currencies are converted to %1$s at the saved exchange rates.</string>
     <string name="reports_load_failed">Couldn\'t load the report.</string>
     <string name="chart_axis_thousands">%1$sK</string>
+    <!-- Hindi and Bengali have no such words. There these two say lakh and crore, see chart_counts_in_lakhs -->
     <string name="chart_axis_millions">%1$sM</string>
     <string name="chart_axis_billions">%1$sB</string>
     <!-- Chinese counts in ten thousands. Only used where chart_counts_in_ten_thousands is true -->
     <string name="chart_axis_ten_thousands" translatable="false">%1$s万</string>
     <string name="chart_axis_hundred_millions" translatable="false">%1$s亿</string>
 
-
     <!-- Debts -->
     <string name="debts_title">Debts</string>
-    <plurals name="debts_open_count">
-        <item quantity="one">%1$d debt between your wallets</item>
-        <item quantity="other">%1$d debts between your wallets</item>
-    </plurals>
     <string name="debts_untitled">Debt</string>
     <string name="debts_route">From %1$s to %2$s</string>
     <string name="debts_received">%1$s received</string>
@@ -339,45 +312,11 @@
     <string name="debts_empty_title">No open debts</string>
     <string name="debts_empty_message">Add money you lent or borrowed. A transfer you mark as a debt between your own wallets shows up here too.</string>
 
-    <!-- Sign in -->
-    <string name="login_message">Keep track of your wallets, spending and debts.</string>
-    <string name="login_google">Sign in with Google</string>
-    <string name="login_guest">Continue as guest</string>
-    <string name="login_guest_hint">Your data always stays on this device. Signing in adds backups to your own Google Drive.</string>
-    <string name="login_signing_in">Signing in…</string>
-    <string name="login_looking_for_backups">Looking for backups…</string>
-    <string name="login_error_google">Couldn\'t sign in with Google. Try again, or continue as guest.</string>
-    <string name="login_error_not_configured">Google sign-in isn\'t set up for this version of the app. You can continue as guest.</string>
-    <string name="login_error_no_google">Google sign-in isn\'t available on this device. You can continue as guest.</string>
-    <string name="login_error_guest">Couldn\'t start as guest. Please try again.</string>
-
-    <!-- Moving wallets made without an account to the signed-in account -->
-    <string name="move_data_title">Move wallets to your account?</string>
-    <plurals name="move_data_message">
-        <item quantity="one">This device has %1$d wallet created without signing in. Move it, with its transactions and your own categories, to %2$s? If you keep it separate, it stays available in guest mode.</item>
-        <item quantity="other">This device has %1$d wallets created without signing in. Move them, with their transactions and your own categories, to %2$s? If you keep them separate, they stay available in guest mode.</item>
-    </plurals>
-    <string name="move_data_confirm">Move</string>
-    <string name="move_data_keep">Keep separate</string>
-    <string name="move_data_progress">Moving…</string>
-    <string name="move_data_failed">Couldn\'t move the wallets. Nothing was changed.</string>
-
     <!-- Restoring a backup -->
-    <string name="restore_title">Restoring backup</string>
     <string name="restore_progress">Restoring your data…</string>
-    <string name="restore_done">Backup restored</string>
     <string name="restore_failed">Couldn\'t restore the backup. Your data on this device was not changed.</string>
     <string name="restore_confirm">Restore</string>
     <string name="restore_confirm_title">Restore this backup?</string>
-    <string name="restore_confirm_message">Your wallets, transactions, debts, budgets, recurring transactions and categories on this device will be replaced with the backup from %1$s. You can undo this for %2$d days.</string>
-    <string name="restore_offer_title">Restore your backup?</string>
-    <string name="restore_offer_message">Your Google Drive has a backup from %1$s.</string>
-    <plurals name="restore_offer_replaces">
-        <item quantity="one">Restoring it replaces the %1$d wallet you just moved to your account.</item>
-        <item quantity="other">Restoring it replaces the %1$d wallets you just moved to your account.</item>
-    </plurals>
-    <string name="restore_offer_decline">Not now</string>
-    <string name="restore_offer_keep">Keep current data</string>
 
     <!-- Every language is listed by its own name, so that people find theirs whatever the app is set to -->
     <string name="language_en" translatable="false">English</string>
@@ -393,19 +332,10 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_section_account">Account</string>
     <string name="settings_section_money">Money</string>
-    <string name="settings_budgets_hint">Set a monthly limit for a category</string>
-    <string name="settings_recurring_hint">Rent, salary and other things that repeat</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_guest">Guest</string>
-    <string name="settings_google_account">Google account</string>
-    <string name="settings_guest_hint">Your data stays on this device and is not backed up.</string>
-    <string name="settings_sign_out">Sign out</string>
-    <string name="settings_sign_out_hint">Your data stays on this device.</string>
-    <string name="settings_sign_out_guest_hint">Leave guest mode. Your data stays on this device.</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_light">Light</string>
@@ -420,7 +350,7 @@
     <string name="settings_categories">Categories</string>
     <string name="settings_categories_hint">Add and change your own categories</string>
     <string name="settings_currencies">Currencies</string>
-    <string name="settings_currencies_default">Default: %1$s. Exchange rates</string>
+    <string name="settings_currencies_default">Default: %1$s · Exchange rates</string>
     <string name="settings_currencies_hint">Default currency and exchange rates</string>
     <string name="settings_backup">Backup and restore</string>
     <string name="settings_backup_auto_failed">The last automatic backup didn\'t work</string>
@@ -431,19 +361,13 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_hint">What the app does with your data</string>
     <string name="settings_version">Version %1$s (%2$d)</string>
-    <string name="sign_out_title">Sign out?</string>
-    <string name="sign_out_message">Your data stays on this device and comes back when you sign in again.</string>
-    <string name="sign_out_failed">Couldn\'t sign out. Please try again.</string>
 
     <!-- Backups on Google Drive -->
-    <string name="backup_message">Backups are saved to a private app folder in your Google Drive. The newest %1$d from this device are kept.</string>
     <string name="backup_now">Back up now</string>
     <string name="backup_progress">Creating backup…</string>
     <string name="backup_created">Backup created</string>
     <string name="backup_failed">Couldn\'t create the backup.</string>
-    <string name="backup_list_title">Your backups</string>
     <string name="cd_backup_restore">Restore backup from %1$s</string>
-    <string name="backup_list_empty">No backups yet.</string>
     <string name="backup_list_failed">Couldn\'t load your backups.</string>
     <string name="cd_backup_delete">Delete backup from %1$s</string>
     <string name="backup_delete_title">Delete this backup?</string>
@@ -453,8 +377,6 @@
     <string name="backup_delete_failed">Couldn\'t delete the backup.</string>
 
     <string name="backup_drive_title">Google Drive</string>
-    <string name="backup_drive_guest">Sign in with Google to back up to your own Google Drive. As a guest you can save backups to a file.</string>
-    <string name="backup_permission_message">Google Drive needs your permission before backups can be made.</string>
     <string name="backup_permission_action">Allow access</string>
     <string name="backup_auto_title">Automatic backup</string>
     <string name="backup_auto_off">Off</string>
@@ -470,8 +392,8 @@
     <string name="backup_file_saved">Backup file saved</string>
     <string name="backup_file_save_failed">Couldn\'t save the backup file.</string>
     <string name="backup_file_read_failed">Couldn\'t read this file.</string>
-    <!-- Shown before restoring a file: its date, its number of wallets and of transactions -->
-    <string name="restore_file_confirm_message">The file is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
+    <!-- Shown before restoring a backup: its date, its number of wallets and of transactions -->
+    <string name="restore_file_confirm_message">The backup is from %1$s. Wallets: %2$d. Transactions: %3$d. It replaces your wallets, savings goals, transactions, debts, budgets, recurring transactions and categories on this device. You can undo this for %4$d days.</string>
     <string name="restore_undo_title">Undo the last restore?</string>
     <string name="restore_undo_message">On %1$s a restore replaced the data on this device. The replaced data is kept for %2$d days.</string>
     <string name="restore_undo_action">Undo restore</string>
@@ -481,7 +403,7 @@
 
     <!-- Deleting all data. The word is typed by the user to confirm. -->
     <string name="delete_data_title">Delete all my data?</string>
-    <string name="delete_data_message">All your wallets, transactions, debts, budgets, recurring transactions and own categories on this device are deleted for good, and you are signed out.</string>
+    <string name="delete_data_message">Everything the app keeps on this device is deleted for good: your wallets, savings goals, transactions, debts, budgets, recurring transactions, own categories and the photos you added.</string>
     <string name="delete_data_drive">Also delete my Google Drive backups</string>
     <string name="delete_data_word">DELETE</string>
     <string name="delete_data_type_word">Type %1$s to confirm</string>
@@ -495,9 +417,6 @@
     <string name="categories_load_failed">Couldn\'t load your categories.</string>
     <string name="cd_category_edit">Edit %1$s</string>
     <string name="cd_category_delete">Delete %1$s</string>
-    <string name="category_delete_title">Delete category?</string>
-    <string name="category_delete_message">“%1$s” can no longer be chosen. Transactions that use it keep it.</string>
-    <string name="category_deleted">Category deleted</string>
     <string name="category_delete_failed">Couldn\'t delete the category.</string>
     <string name="category_add_title">Add category</string>
     <string name="category_edit_title">Edit category</string>
@@ -508,7 +427,7 @@
     <string name="category_icon_choose">Choose an icon</string>
     <string name="category_color_label">Color</string>
     <string name="category_color_choose">Choose a color</string>
-    <string name="category_submit">Create category</string>
+    <string name="category_submit">Add category</string>
     <string name="error_category_name_required">Enter a category name.</string>
     <string name="category_save_failed">Couldn\'t save the category.</string>
     <string name="category_load_failed">Couldn\'t load this category.</string>
@@ -538,8 +457,6 @@
     <string name="currencies_load_failed">Couldn\'t load your currencies.</string>
     <string name="currency_default">Default currency</string>
     <string name="currency_no_rate">No exchange rate set</string>
-    <!-- An exchange rate. Example: 1 USD = 0.92 EUR -->
-    <string name="currency_rate_value">%4$d %1$s = %2$s %3$s</string>
     <!-- The same rate in both directions. Example: 1 USD = 0.92 EUR, 1 EUR = 1.08696 USD -->
     <string name="currency_rate_preview">%1$s, %2$s</string>
     <string name="cd_currency_more">More options for %1$s</string>
@@ -548,9 +465,6 @@
     <string name="currency_make_default_message">Totals and reports will be shown in %1$s. Exchange rates are recalculated to match, so amounts still convert the same way.</string>
     <string name="currency_default_changed">%1$s is now the default currency</string>
     <string name="currency_default_failed">Couldn\'t change the default currency.</string>
-    <string name="currency_delete_title">Delete %1$s?</string>
-    <string name="currency_delete_message">If a wallet, a budget or a debt uses this currency, it can\'t be deleted.</string>
-    <string name="currency_deleted">%1$s deleted</string>
     <string name="currency_delete_failed">Couldn\'t delete the currency.</string>
     <string name="currency_add_title">Add currency</string>
     <string name="currency_edit_title">Edit currency</string>
@@ -562,7 +476,7 @@
     <string name="currency_symbol_hint">For example: £</string>
     <string name="currency_rate_label">Exchange rate for %2$d %1$s</string>
     <string name="currency_rate_hint">How much of this currency you get for one unit of your default currency.</string>
-    <string name="currency_default_rate_hint">This is your default currency. Other currencies\' rates are set against it.</string>
+    <string name="currency_default_rate_hint">This is your default currency. It needs no exchange rate, because the others are compared with it.</string>
     <string name="rates_auto_title">Update rates every day</string>
     <string name="rates_auto_message">When you open the app. Rates you set yourself are never changed.</string>
     <string name="rates_last_update">Last update: %1$s</string>
@@ -575,7 +489,6 @@
     <string name="rates_nothing_to_update">Nothing to update. You set all the rates yourself.</string>
     <string name="rates_update_failed">Couldn\'t update the exchange rates. The old ones are still used.</string>
     <string name="error_no_online_rate">There are no online rates for your default currency.</string>
-    <string name="currency_online_label">Online rate</string>
     <string name="currency_online_on">Replaced when rates are updated</string>
     <string name="currency_online_off">Your own rate. It is never changed.</string>
     <string name="currency_submit">Add currency</string>
@@ -595,15 +508,10 @@
     <!-- Debts with people -->
     <string name="debts_total_owed_to_you">Owed to you</string>
     <string name="debts_total_you_owe">You owe</string>
-    <plurals name="debts_show_settled">
-        <item quantity="one">Show %1$d settled debt</item>
-        <item quantity="other">Show %1$d settled debts</item>
-    </plurals>
-    <string name="debts_hide_settled">Hide settled debts</string>
     <string name="debt_owes_you">Owes you</string>
     <string name="debt_you_owe">You owe</string>
     <string name="debt_settled">Settled</string>
-    <string name="debt_due_on">Due %1$s</string>
+    <string name="debt_due_on">Due on %1$s</string>
     <string name="debt_overdue">Overdue since %1$s</string>
     <string name="debt_lent_on">Lent on %1$s</string>
     <string name="debt_borrowed_on">Borrowed on %1$s</string>
@@ -630,8 +538,6 @@
     <string name="debt_payment_saved">Payment recorded</string>
     <string name="debt_payment_failed">Couldn\'t record the payment.</string>
     <string name="cd_debt_payment_delete">Delete payment of %1$s made on %2$s</string>
-    <string name="debt_payment_delete_title">Delete this payment?</string>
-    <string name="debt_payment_delete_message">The debt goes up again, and the wallet balance is corrected.</string>
     <string name="debt_payment_deleted">Payment deleted</string>
     <string name="debt_payment_delete_failed">Couldn\'t delete the payment.</string>
     <string name="error_person_required">Enter a name.</string>
@@ -644,7 +550,6 @@
     <!-- Budgets -->
     <string name="budgets_title">Budgets</string>
     <string name="budgets_empty_title">No budgets yet</string>
-    <string name="budgets_empty_message">Set a monthly limit for a category to see how much of it is left.</string>
     <string name="budgets_load_failed">Couldn\'t load your budgets.</string>
     <string name="budget_add">Add budget</string>
     <string name="budget_edit">Edit budget</string>
@@ -656,16 +561,17 @@
     <string name="budget_delete_failed">Couldn\'t delete the budget.</string>
 
     <!-- Recurring transactions -->
-    <string name="recurring_title">Recurring transactions</string>
     <string name="recurring_empty_title">Nothing repeats yet</string>
-    <string name="recurring_empty_message">Add rent, a salary or a subscription once. The app records it on every due date, the next time you open it.</string>
     <string name="recurring_load_failed">Couldn\'t load your recurring transactions.</string>
-    <string name="recurring_add">Add recurring</string>
+    <string name="recurring_add">Add recurring transaction</string>
     <string name="recurring_backlog_title">Add past transactions?</string>
-    <string name="recurring_backlog_message">The date you chose is in the past. Transactions that are added right away for the dates since then: %1$d.</string>
+    <plurals name="recurring_backlog_message">
+        <item quantity="one">The date you chose has passed, so %1$d transaction is added right away.</item>
+        <item quantity="other">The date you chose has passed, so %1$d transactions are added right away, one for each date since then.</item>
+    </plurals>
     <string name="recurring_backlog_confirm">Add them</string>
-    <string name="recurring_edit">Edit recurring</string>
-    <string name="recurring_submit">Create</string>
+    <string name="recurring_edit">Edit recurring transaction</string>
+    <string name="recurring_submit">Add</string>
     <string name="recurring_description_hint">For example: Rent</string>
     <string name="recurring_frequency_label">Repeats</string>
     <string name="recurring_first_label">First date</string>
@@ -673,8 +579,6 @@
     <string name="recurring_next">Next: %1$s</string>
     <string name="recurring_paused">Paused</string>
     <string name="recurring_pause">Pause</string>
-    <string name="recurring_delete_title">Stop repeating this?</string>
-    <string name="recurring_delete_message">Transactions that were already added stay.</string>
     <string name="recurring_save_failed">Couldn\'t save the recurring transaction.</string>
     <string name="recurring_delete_failed">Couldn\'t delete the recurring transaction.</string>
     <string name="error_wallet_required">Choose a wallet.</string>
@@ -693,15 +597,15 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">On your device</string>
-    <string name="privacy_device_text">Your wallets, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. If you sign in with Google, the app also keeps your account id, name and email address, to tell accounts apart and to show who is signed in.</string>
+    <string name="privacy_device_text">Your wallets, savings goals, transactions, budgets, categories and debts, with the names you enter for them, are kept on this device, in an encrypted database. The home-screen widget shows your total balance unless app lock is on. The app has no accounts and never asks for your name.</string>
     <string name="privacy_drive_title">Google Drive backups</string>
-    <string name="privacy_drive_text">Backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. The app can\'t see your other files there. Google stores the backups with your account. The app does not encrypt them, so anyone who can use your Google account can read them.</string>
+    <string name="privacy_drive_text">Only if you connect Google Drive: backups go to a hidden app folder in your own Google Drive, when you make one or if you turn on automatic backups. A backup holds everything you have entered, photos included. Google stores it with your account. If you set a password for backups, the app encrypts it first, and nobody can read it without the password, not even Google. Otherwise anyone who can use your Google account can read it. The app can\'t see your other files there. On this device it remembers the address of the connected account, but not your name or photo. If you disconnect, it forgets the address. The backups stay in your Google Drive, and so does the app\'s permission. You can take it back at myaccount.google.com/permissions; Google may then delete the backups.</string>
     <string name="privacy_files_title">Exports and backup files</string>
-    <string name="privacy_files_text">A CSV export or a backup file goes only where you send or save it. These files are not encrypted, so keep them somewhere safe.</string>
+    <string name="privacy_files_text">An exported file or a backup file goes only where you send or save it. An exported file is never encrypted, and a backup file only if you set a password for backups, which the app itself does not keep. Take good care of these files.</string>
     <string name="privacy_rates_title">Exchange rates</string>
-    <string name="privacy_rates_text">If you update exchange rates online, the app asks exchangerate-api.com for its public list of rates. The request is the same for everyone and holds nothing about you or your currencies. As with any website, the service can see your internet address.</string>
+    <string name="privacy_rates_text">If you update exchange rates online, the app asks open.er-api.com, a service of exchangerate-api.com, for its public list of rates. The request is the same for everyone and holds nothing about you or your currencies. As with any website, the service can see your internet address.</string>
     <string name="privacy_nothing_title">Nothing else</string>
-    <string name="privacy_nothing_text">There is no advertising, no tracking and no crash reporting. Your data is not sold or shared.</string>
+    <string name="privacy_nothing_text">There is no advertising, no tracking and no automatic crash reporting. Your data is not sold or shared.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_text">“Delete all my data” in Settings removes your data from this device and, if you choose, your Google Drive backups. Uninstalling the app removes everything it keeps on this device. Google Drive backups and files you saved are not deleted.</string>
+    <string name="privacy_delete_text">“Delete all my data” in Settings removes everything the app has on this device. Only your settings for theme, language and app lock stay. If you choose, it also deletes your backups in Google Drive and gives back the app\'s permission there. Uninstalling the app removes everything it keeps on this device. Backups in Google Drive or in a folder and files you saved are not deleted.</string>
 </resources>

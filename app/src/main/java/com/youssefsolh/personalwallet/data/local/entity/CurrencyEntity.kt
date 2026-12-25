@@ -28,9 +28,11 @@ data class CurrencyEntity(
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long = System.currentTimeMillis(),
     @ColumnInfo(name = "last_rate_update")
-    val lastRateUpdate: Long? = null
+    val lastRateUpdate: Long? = null,
+    val decimals: Int = 2
 )
 
+/** Without a look at the other currencies, so [Currency.shownSymbol] is the currency's own symbol. */
 fun CurrencyEntity.toDomain(): Currency {
     return Currency(
         code = code,
@@ -42,7 +44,8 @@ fun CurrencyEntity.toDomain(): Currency {
         isManualRate = isManualRate,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        lastRateUpdate = lastRateUpdate
+        lastRateUpdate = lastRateUpdate,
+        decimals = decimals
     )
 }
 
@@ -57,6 +60,7 @@ fun Currency.toEntity(): CurrencyEntity {
         isManualRate = isManualRate,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        lastRateUpdate = lastRateUpdate
+        lastRateUpdate = lastRateUpdate,
+        decimals = decimals
     )
 }

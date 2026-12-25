@@ -7,21 +7,24 @@ import kotlinx.serialization.Serializable
  * can't be opened without them and nothing is passed around as a formatted string.
  */
 
+// The four tabs
 @Serializable
-data object LoginRoute
+data object HomeRoute
 
-// The four tabs of the bottom bar
 @Serializable
-data object DashboardRoute
+data object TransactionsRoute
 
 @Serializable
 data object ReportsRoute
 
 @Serializable
-data object DebtsRoute
+data object PlanningRoute
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data object DebtsRoute
 
 @Serializable
 data class WalletDetailRoute(val walletId: String)
@@ -33,13 +36,22 @@ data object AddWalletRoute
 data class EditWalletRoute(val walletId: String)
 
 @Serializable
-data class AddTransactionRoute(val walletId: String)
+data class AddTransactionRoute(
+    /** The wallet to start with; null for the one used last. */
+    val walletId: String? = null,
+    /** Name of the type to start with. */
+    val type: String? = null,
+    /** An entry to repeat: the form starts as a copy of it, dated today. */
+    val repeatId: String? = null,
+    /**
+     * What the bank has and the wallet has not, as plain text such as "12.50". The form starts with
+     * this amount, and what is saved is ticked as found at the bank.
+     */
+    val foundAmount: String? = null
+)
 
 @Serializable
 data class EditTransactionRoute(val walletId: String, val transactionId: String)
-
-@Serializable
-data class TransferRoute(val fromWalletId: String? = null)
 
 @Serializable
 data object CategoriesRoute
@@ -47,7 +59,9 @@ data object CategoriesRoute
 @Serializable
 data class AddCategoryRoute(
     /** Name of the type to start with, when the category is for a transaction. */
-    val type: String? = null
+    val type: String? = null,
+    /** The name to start with: what was searched for and not found. */
+    val name: String? = null
 )
 
 @Serializable
@@ -57,7 +71,10 @@ data class EditCategoryRoute(val categoryId: String)
 data object BackupRoute
 
 @Serializable
-data object AddPersonDebtRoute
+data class AddPersonDebtRoute(
+    /** The name to start with, when it is another debt with somebody. */
+    val person: String? = null
+)
 
 @Serializable
 data class PersonDebtRoute(val debtId: String)
@@ -67,9 +84,6 @@ data class EditPersonDebtRoute(val debtId: String)
 
 @Serializable
 data object PrivacyRoute
-
-@Serializable
-data object AllTransactionsRoute
 
 @Serializable
 data object BudgetsRoute
@@ -86,8 +100,9 @@ data class EditRecurringRoute(val ruleId: String)
 @Serializable
 data object CurrenciesRoute
 
+/** With [isOwn] it is for a currency that is not in the list of all: points, or an old currency. */
 @Serializable
-data object AddCurrencyRoute
+data class AddCurrencyRoute(val isOwn: Boolean = false)
 
 @Serializable
 data class EditCurrencyRoute(val currencyCode: String)

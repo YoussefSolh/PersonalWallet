@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Ayuda</string>
+    <string name="help_hint">Respuestas a preguntas frecuentes</string>
+    <string name="whats_new_title">Novedades</string>
+    <string name="whats_new_hint">Qué cambió en cada versión</string>
+    <string name="contact_title">Contacto</string>
+    <string name="contact_hint">Haz una pregunta o informa de un problema por correo</string>
+    <string name="open_source_title">Licencias de código abierto</string>
+    <string name="open_source_hint">El software que contiene esta app</string>
+
+    <string name="help_mistake_question">Ingresé algo mal. ¿Cómo lo corrijo?</string>
+    <string name="help_mistake_answer">Toca la transacción en la lista. Allí puedes editarla o eliminarla. Justo después de guardar o eliminar, “%1$s”, en la parte inferior de la pantalla, lo revierte.</string>
+    <string name="help_balance_question">El saldo de una billetera no es correcto. ¿Qué hago?</string>
+    <string name="help_balance_answer">Abre la billetera, elige “%1$s” en su menú e ingresa cuánto hay de verdad. La app anota la diferencia como ajuste de saldo. No cuenta como ingreso ni como gasto.</string>
+    <string name="help_budget_question">¿Para qué sirve un presupuesto y cómo empiezo?</string>
+    <string name="help_budget_answer">Un presupuesto es un límite para lo que gastas, en una categoría o en todas. Lo agregas en “%1$s”. La app muestra cuánto te queda y cuánto es por día. Si lo superas, ves por cuánto. No se bloquea nada.</string>
+    <string name="help_bill_question">¿Qué diferencia hay entre una factura y una transacción recurrente?</string>
+    <string name="help_bill_answer">Las dos se repiten, como el alquiler o el sueldo, y las agregas una sola vez en “%1$s”. Una transacción recurrente se agrega sola en su fecha. Si activas “%2$s”, es una factura: ese día la app te pregunta, y puedes cambiar el importe u omitirla.</string>
+    <string name="help_backup_question">¿Cómo mantengo mis datos a salvo?</string>
+    <string name="help_backup_answer">Tus datos solo están en este dispositivo, así que crea copias de seguridad. En “%2$s”, en %1$s, puedes guardar una en una carpeta, en un archivo o en tu propio Google Drive. La app también crea copias por sí sola si lo activas ahí. Una copia en este mismo dispositivo no sirve si lo pierdes, así que guarda también una en otro lugar.</string>
+    <string name="help_phone_question">¿Cómo me cambio a un teléfono nuevo?</string>
+    <string name="help_phone_answer">Android no traslada los datos de esta app, así que usa una copia de seguridad. En el teléfono antiguo, abre “%2$s” en %1$s y guarda una copia en tu Google Drive, o en una carpeta o un archivo que lleves al teléfono nuevo. Instala ahí la app y restaura la copia. Compara los saldos en los dos teléfonos antes de eliminar nada en el antiguo.</string>
+    <string name="help_lock_question">¿Qué hace el bloqueo de la app y qué no hace?</string>
+    <string name="help_lock_answer">Con “%1$s” activado, la app pide tu huella digital, tu rostro o el PIN del dispositivo al abrirla, y el widget de la pantalla de inicio no muestra ningún importe. Esto ayuda cuando otra persona tiene tu dispositivo desbloqueado. No sirve contra quien conoce tu PIN, y no protege los archivos exportados ni las copias de seguridad. Las copias pueden tener su propia contraseña.</string>
+    <string name="help_currency_question">¿Cómo agrego o cambio una moneda, y de dónde vienen los tipos de cambio?</string>
+    <string name="help_currency_answer">Abre “%2$s” en %1$s para agregar una moneda o elegir la de tus totales. Los tipos de cambio los escribes tú, o la app los obtiene cada día de exchangerate-api.com si lo activas. Los que escribes tú nunca se modifican. Una billetera que ya tiene transacciones conserva su moneda.</string>
+    <string name="help_transfer_question">¿Cómo funcionan las transferencias y las deudas?</string>
+    <string name="help_transfer_answer">Una transferencia mueve dinero entre dos de tus billeteras, así que no cuenta ni como ingreso ni como gasto. Si las billeteras tienen monedas distintas, puedes escribir el importe que llegó de verdad. Una deuda es dinero que prestaste a alguien o que alguien te prestó. Registras cada pago, y la app muestra cuánto queda pendiente.</string>
+    <string name="help_export_question">¿Cómo saco todos mis datos de la app?</string>
+    <string name="help_export_answer">“%2$s”, en %1$s, crea un archivo con una tabla para cada cosa: transacciones, billeteras, presupuestos, deudas y más. Cualquier hoja de cálculo puede abrirlas. “%3$s”, en el menú de una billetera, hace lo mismo con una sola billetera. Para pasar a un teléfono nuevo, usa una copia de seguridad, porque solo esa se puede restaurar. Quien tenga estos archivos puede leerlos, así que guárdalos en un lugar seguro. Solo las copias se pueden bloquear con una contraseña.</string>
+    <string name="help_delete_question">¿Cómo elimino todo?</string>
+    <string name="help_delete_answer">Elige “%2$s” en %1$s y escribe la palabra que pide la app. Esto elimina todo de este dispositivo y, si quieres, también tus copias de seguridad de Google Drive. Desinstalar la app también elimina todo de este dispositivo, pero no las copias ni los archivos que guardaste en otro lugar. Los datos eliminados solo se recuperan con una copia de seguridad.</string>
+    <string name="help_where_question">¿Dónde están mis datos y quién puede verlos?</string>
+    <string name="help_where_answer">Tus datos están en este dispositivo, en una base de datos cifrada que otras apps no pueden abrir. No hay cuenta ni servidor, y quien hace la app no puede ver tus datos. Solo salen de este dispositivo con las copias de seguridad que configures y con los archivos e informes que envíes tú.</string>
+    <string name="help_more_title">¿No está aquí tu pregunta?</string>
+    <string name="help_website">Más ayuda en el sitio web</string>
+
+    <string name="contact_subject">Pregunta sobre %1$s</string>
+    <string name="contact_versions">Versión de la app: %1$s\nVersión de Android: %2$s</string>
+    <string name="contact_no_mail_title">No se encontró ninguna app de correo</string>
+    <string name="contact_no_mail_message">Puedes escribir a esta dirección desde otro dispositivo:</string>
+
+    <string name="about_version">Versión %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>Un inicio nuevo: lo que gastaste este mes, lo que vence pronto y todas las transacciones en su propia pestaña.</item>
+        <item>Cuánto te queda hasta el día de pago, después de facturas y presupuestos. Está en Inicio, y con un toque ves el cálculo.</item>
+        <item>Anotar es más rápido: un importe, un toque en una categoría y “Guardar”. Lo que ingresas a menudo se te sugiere.</item>
+        <item>Cualquier moneda del mundo. Búscala por nombre, código o país.</item>
+        <item>Metas de ahorro: aparta dinero para algo y mira cuánto falta.</item>
+        <item>Presupuestos para una semana, para dos semanas o para todos tus gastos. Tu mes puede empezar en tu día de pago.</item>
+        <item>Recordatorios de facturas y deudas. La app también puede preguntarte antes de agregar una factura.</item>
+        <item>Fotos de los recibos, hasta cinco por transacción o deuda. Se guardan cifradas en tu teléfono.</item>
+        <item>Un toque en el ojo de Inicio oculta todos los importes.</item>
+        <item>Compara una billetera con tu banco, agrega la comisión a una transferencia y recupera lo que eliminaste en los últimos 30 días.</item>
+        <item>Deudas por persona: todo en una sola página, un pago para varias deudas y un resumen para enviar.</item>
+        <item>Trae tu historial desde otra app o desde tu banco. Exportar todo: todos tus datos en un archivo, en tablas que abre cualquier hoja de cálculo.</item>
+        <item>Ya no hace falta una cuenta. Tus datos pertenecen a tu teléfono, y Google Drive es solo para copias de seguridad, si quieres.</item>
+        <item>La app puede guardar copias de seguridad en una carpeta por sí sola, también con las fotos, y te avisa cuando no hay ninguna. Las copias de seguridad se pueden bloquear con una contraseña que solo conoces tú.</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>Billeteras en cualquier moneda, con un solo total en la tuya.</item>
+        <item>Ingresos, gastos y transferencias con categorías, búsqueda y filtros.</item>
+        <item>Presupuestos, transacciones recurrentes e informes.</item>
+        <item>Deudas con otras personas, con pagos parciales.</item>
+        <item>Copias de seguridad en un archivo o en tu propio Google Drive.</item>
+        <item>Bloqueo de la app, widget para la pantalla de inicio y diez idiomas.</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">La app se actualizó</string>
+    <string name="whats_new_notice_text">Mira las novedades de esta versión.</string>
+    <string name="whats_new_notice_action">Ver</string>
+
+    <string name="open_source_app_text">Esta app es software libre. Puedes usarla, estudiarla, compartirla y modificarla según la GNU General Public License, versión 3. No hay ninguna garantía.</string>
+    <string name="open_source_read_license">Leer la licencia</string>
+    <string name="open_source_code">Código fuente</string>
+    <string name="open_source_others">Software de otros autores</string>
+    <string name="open_source_others_text">La app contiene el siguiente software. Toca una entrada para leer su licencia.</string>
+    <string name="open_source_inside">Parte de %1$s</string>
+
+    <string name="privacy_full_policy">Leer la política de privacidad completa</string>
+</resources>

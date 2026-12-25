@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first screen of an app that has no data yet -->
+    <string name="first_start_message">记录你的钱包、支出和债务，所有数据都保存在此设备上。</string>
+    <string name="first_start_currency_label">你的货币</string>
+    <string name="first_start_begin">开始使用</string>
+    <string name="first_start_have_backup">我有备份</string>
+    <string name="first_start_failed">无法完成应用的初始设置，请重试。</string>
+    <!-- The name of the wallet that every new app begins with -->
+    <string name="first_wallet_name">现金</string>
+
+    <!-- Restoring a backup into an app that has no data yet -->
+    <string name="restore_start_title">恢复备份</string>
+    <string name="restore_start_drive_message">连接存有备份的 Google 账号。应用只能看到其中属于自己的隐藏文件夹。</string>
+    <string name="restore_start_drive_empty">此 Google 云端硬盘中没有本应用的备份。</string>
+</resources>

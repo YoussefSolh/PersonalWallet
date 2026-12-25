@@ -9,8 +9,8 @@ interface CurrencyDao {
     @Query("SELECT * FROM currencies ORDER BY is_default DESC, code ASC")
     fun getAllCurrencies(): Flow<List<CurrencyEntity>>
 
-    @Query("SELECT * FROM currencies WHERE is_default = 1 LIMIT 1")
-    fun getDefaultCurrency(): Flow<CurrencyEntity?>
+    @Query("SELECT * FROM currencies ORDER BY is_default DESC, code ASC")
+    suspend fun getAllCurrenciesSync(): List<CurrencyEntity>
 
     @Query("SELECT * FROM currencies WHERE is_default = 1 LIMIT 1")
     suspend fun getDefaultCurrencySync(): CurrencyEntity?
@@ -24,8 +24,12 @@ interface CurrencyDao {
     @Update
     suspend fun updateCurrency(currency: CurrencyEntity)
 
-    @Query("DELETE FROM currencies WHERE code = :code AND is_system_currency = 0 AND is_default = 0")
+    /** The default currency stays: every total needs one. */
+    @Query("DELETE FROM currencies WHERE code = :code AND is_default = 0")
     suspend fun deleteCurrency(code: String): Int
+
+    @Query("DELETE FROM currencies")
+    suspend fun deleteAll()
 
     /** Wallets, budgets and debts with people that are in this currency. */
     @Query("""

@@ -1,13 +1,16 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportBucket
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.util.CategoryTree
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Calendar
 import java.util.TimeZone
@@ -30,36 +33,18 @@ class GetReportUseCase @Inject constructor(
     ): Result<Report> {
         return try {
             val period = reportAmounts.load(startDate, endDate)
-            val categories = categoryRepository.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
+            val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
             val income = period.rows.filter { it.transaction.type == TransactionType.INCOME }
             val expenses = period.rows.filter { it.transaction.type == TransactionType.EXPENSE }
-            val totalExpense = ReportAmounts.sum(expenses)
-
-            val spending = expenses.groupBy { it.transaction.categoryId }
-                .map { (categoryId, rows) ->
-                    val amount = ReportAmounts.sum(rows)
-                    CategorySpending(
-                        categoryId = categoryId,
-                        category = categories[categoryId],
-                        totalAmount = amount,
-                        transactionCount = rows.size,
-                        share = if (totalExpense.signum() > 0) {
-                            amount.divide(totalExpense, 4, RoundingMode.HALF_UP).toDouble()
-                        } else {
-                            0.0
-                        }
-                    )
-                }
-                // The id settles ties, so equal amounts keep one order from load to load
-                .sortedWith(compareByDescending<CategorySpending> { it.totalAmount }.thenBy { it.categoryId })
+            val totalExpense = period.sum(expenses)
 
             val granularity = ReportBuckets.granularityFor(startDate, endDate, zone, firstDayOfWeek)
             val buckets = ReportBuckets.split(startDate, endDate, granularity, zone, firstDayOfWeek).map { range ->
                 ReportBucket(
                     start = range.start,
                     end = range.end,
-                    income = ReportAmounts.sum(income.filter { it.transaction.timestamp in range.start..range.end }),
-                    expense = ReportAmounts.sum(expenses.filter { it.transaction.timestamp in range.start..range.end })
+                    income = period.sum(income.filter { it.transaction.timestamp in range.start..range.end }),
+                    expense = period.sum(expenses.filter { it.transaction.timestamp in range.start..range.end })
                 )
             }
 
@@ -68,13 +53,14 @@ class GetReportUseCase @Inject constructor(
                     startDate = startDate,
                     endDate = endDate,
                     currencyCode = period.defaultCurrencyCode,
-                    currencySymbol = period.defaultCurrencySymbol,
-                    totalIncome = ReportAmounts.sum(income),
+                    unit = period.unit,
+                    totalIncome = period.sum(income),
                     totalExpense = totalExpense,
-                    categories = spending,
+                    categories = spendingByCategory(period, expenses, totalExpense, categories),
                     buckets = buckets,
                     granularity = granularity,
                     hasConvertedAmounts = period.hasConvertedAmounts,
+                    withoutRate = period.withoutRate,
                     transactionCount = period.rows.size
                 )
             )
@@ -83,5 +69,44 @@ class GetReportUseCase @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    /** Every main category with its subcategories added up, and those one by one to open it up. */
+    private fun spendingByCategory(
+        period: ReportAmounts.Period,
+        expenses: List<ReportAmounts.Row>,
+        totalExpense: BigDecimal,
+        categories: List<Category>
+    ): List<CategorySpending> {
+        val tree = CategoryTree(categories)
+        val byId = categories.associateBy { it.id }
+
+        fun spending(categoryId: String, rows: List<ReportAmounts.Row>, parts: List<CategorySpending>): CategorySpending {
+            val amount = period.sum(rows)
+            return CategorySpending(
+                categoryId = categoryId,
+                category = byId[categoryId],
+                totalAmount = amount,
+                transactionCount = rows.size,
+                share = if (totalExpense.signum() > 0) {
+                    amount.divide(totalExpense, 4, RoundingMode.HALF_UP).toDouble()
+                } else {
+                    0.0
+                },
+                parts = parts
+            )
+        }
+
+        // The id settles ties, so equal amounts keep one order from load to load
+        val largestFirst = compareByDescending<CategorySpending> { it.totalAmount }.thenBy { it.categoryId }
+        return expenses.groupBy { tree.mainIdOf(it.transaction.categoryId) }.map { (mainId, rows) ->
+            val rowsOfParts = rows.groupBy { it.transaction.categoryId }
+            val parts = if (rowsOfParts.keys == setOf(mainId)) {
+                emptyList()
+            } else {
+                rowsOfParts.map { (id, partRows) -> spending(id, partRows, parts = emptyList()) }.sortedWith(largestFirst)
+            }
+            spending(mainId, rows, parts)
+        }.sortedWith(largestFirst)
     }
 }

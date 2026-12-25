@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">Защищать копии паролем</string>
+    <string name="backup_lock_row_off">Выключено. Копию может прочитать любой, к кому она попадёт.</string>
+    <string name="backup_lock_row_on">Включено. Новые копии можно прочитать только с вашим паролем.</string>
+    <string name="backup_lock_row_needs_password">Новые копии не создаются. Введите пароль ещё раз.</string>
+    <string name="backup_file_message_locked">Сохраните копию где угодно. Она защищена вашим паролем.</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">Пароль для копий</string>
+    <string name="backup_password_intro">В копии есть всё, что вы ввели. С паролем её не прочитает ни Google, ни тот, кто найдёт файл.</string>
+    <string name="backup_password_warning">Если вы забудете пароль, эти копии не сможет открыть никто, даже автор приложения.</string>
+    <string name="backup_password_new">Пароль</string>
+    <string name="backup_password_again">Пароль ещё раз</string>
+    <string name="backup_password_hint">Не меньше %1$d символов. Несколько слов подряд легко запомнить и трудно угадать.</string>
+    <string name="backup_password_hint_number">Одно лишь число быстро находят перебором. Слова надёжнее.</string>
+    <string name="backup_password_keep">Запишите его и храните не на этом устройстве или сохраните в менеджере паролей. Но если это менеджер Google, то Google сможет открыть ваши копии на Google Диске.</string>
+    <string name="backup_password_turn_on">Включить защиту</string>
+    <string name="backup_password_show">Показать пароль</string>
+    <string name="backup_password_hide">Скрыть пароль</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">Слишком короткий: компьютер быстро найдёт его перебором. Нужно не меньше %1$d символов.</string>
+    <string name="backup_password_too_common">Это один из первых паролей, которые попробует любой. Выберите другой.</string>
+    <string name="backup_password_different">Пароли не совпадают.</string>
+    <string name="backup_password_save_failed">Не удалось сохранить пароль. Ничего не изменилось.</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">Новые копии защищены</string>
+    <string name="backup_password_on_text">Они открываются только вашим паролем, на этом устройстве и на любом другом. Прежние копии остались такими, как были. Когда появится новая, их можно удалить.</string>
+    <string name="backup_password_try_title">Вы его ещё помните?</string>
+    <string name="backup_password_try_text">Время от времени проверяйте пароль. Так вы вовремя заметите, если забыли его.</string>
+    <string name="backup_password_try_action">Проверить пароль</string>
+    <string name="backup_password_right">Пароль верный.</string>
+    <string name="backup_password_wrong">Это не тот пароль. Проверьте заглавные буквы и язык клавиатуры. Если вы его больше не помните, выберите новый, чтобы открывались хотя бы следующие копии.</string>
+    <string name="backup_password_change">Выбрать новый пароль</string>
+    <string name="backup_password_change_text">Новые копии будут открываться новым паролем. У тех, что уже есть, остаётся старый, поэтому сохраните и его.</string>
+    <string name="backup_password_change_action">Использовать новый пароль</string>
+    <string name="backup_password_turn_off">Выключить защиту</string>
+    <string name="backup_password_turn_off_title">Выключить защиту копий?</string>
+    <string name="backup_password_turn_off_text">Тогда новую копию сможет прочитать любой, к кому она попадёт. Для защищённых копий пароль по-прежнему нужен.</string>
+    <string name="backup_password_turned_on">Теперь новые копии защищены</string>
+    <string name="backup_password_changed">Новые копии открываются новым паролем</string>
+    <string name="backup_password_turned_off">Новые копии больше не защищены</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">Введите пароль ещё раз</string>
+    <string name="backup_password_lost_text">На этом устройстве пропал ключ, которым защищаются ваши копии. Так бывает после обновления системы или ремонта. Новые копии не создаются, пока вы не введёте пароль.</string>
+    <string name="backup_password_lost_action">Продолжить</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">Эта копия защищена</string>
+    <string name="backup_unlock_text">Введите пароль, с которым она была создана.</string>
+    <string name="backup_unlock_also_new">Защищать этим паролем и новые копии на этом устройстве</string>
+    <string name="backup_unlock_action">Открыть</string>
+    <string name="backup_unlock_checking">Проверка пароля…</string>
+    <string name="restore_not_locked">Пароль не удалось сохранить, поэтому новые копии не защищены. Его можно задать в разделе «%1$s».</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">Вы ещё помните пароль для копий?</string>
+    <string name="backup_password_notice_text">Без него ваши копии никто не откроет. Проверьте его сейчас, пока ещё можно выбрать новый.</string>
+    <string name="backup_password_notice_action">Проверить</string>
+    <string name="backup_password_lost_notice_title">Новые копии не создаются</string>
+    <string name="backup_password_lost_notice_text">На этом устройстве пропал ключ, которым они защищаются. Введите пароль для копий ещё раз.</string>
+    <string name="backup_password_lost_notice_action">Ввести пароль</string>
+
+    <!-- Errors -->
+    <string name="error_backup_password_needed">Эта копия защищена. Она открывается своим паролем.</string>
+    <string name="error_backup_wrong_password">Этот пароль не открывает копию. Проверьте заглавные буквы и язык клавиатуры. У более старой копии остаётся пароль, с которым она была создана. Если вы уверены в пароле, возможно, файл повреждён.</string>
+    <string name="error_backup_damaged">Эта копия повреждена, и открыть её нельзя. Попробуйте другую.</string>
+    <string name="error_backup_lock_needs_password">Копия не создана: на этом устройстве пропал ключ, которым она защищается. Сначала введите пароль для копий ещё раз.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">Можно ли защитить копии паролем?</string>
+    <string name="help_password_answer">Да. Откройте «%2$s» в разделе «%1$s» и выберите «%3$s». После этого новые копии открываются только этим паролем, на этом устройстве и на любом другом. Без него их не откроет никто, поэтому запишите его. Если вы его забыли, выберите новый и сразу создайте новую копию. Данные в приложении при этом не пострадают.</string>
+</resources>

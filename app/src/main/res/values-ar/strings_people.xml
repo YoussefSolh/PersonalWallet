@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="zero">%1$d دين مفتوح</item>
+        <item quantity="one">دين مفتوح واحد</item>
+        <item quantity="two">دينان مفتوحان</item>
+        <item quantity="few">%1$d ديون مفتوحة</item>
+        <item quantity="many">%1$d دينًا مفتوحًا</item>
+        <item quantity="other">%1$d دين مفتوح</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">متعادلان</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">من دون %1$s</string>
+    <plurals name="people_show_settled">
+        <item quantity="zero">إظهار من لا ديون مفتوحة معهم (%1$d)</item>
+        <item quantity="one">إظهار من لا ديون مفتوحة معهم (%1$d)</item>
+        <item quantity="two">إظهار من لا ديون مفتوحة معهم (%1$d)</item>
+        <item quantity="few">إظهار من لا ديون مفتوحة معهم (%1$d)</item>
+        <item quantity="many">إظهار من لا ديون مفتوحة معهم (%1$d)</item>
+        <item quantity="other">إظهار من لا ديون مفتوحة معهم (%1$d)</item>
+    </plurals>
+    <string name="people_hide_settled">إخفاء من لا ديون مفتوحة معهم</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">استخدام هذا الاسم</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">كل الديون مع %1$s</string>
+    <string name="person_difference_owes_you">الفرق: مدين لك</string>
+    <string name="person_difference_you_owe">الفرق: عليك</string>
+    <string name="person_nothing_open">لا ديون مفتوحة</string>
+    <string name="person_open_title">الديون المفتوحة</string>
+    <string name="person_settled_title">الديون المسوّاة</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="zero">%1$d دفعة سابقة</item>
+        <item quantity="one">دفعة سابقة واحدة</item>
+        <item quantity="two">دفعتان سابقتان</item>
+        <item quantity="few">%1$d دفعات سابقة</item>
+        <item quantity="many">%1$d دفعة سابقة</item>
+        <item quantity="other">%1$d دفعة سابقة</item>
+    </plurals>
+    <string name="person_gone_title">لا ديون مع %1$s</string>
+    <string name="person_gone_message">ما تقرضه أو تقترضه من الآن فصاعدًا سيظهر هنا.</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">تصحيح الاسم</string>
+    <string name="person_rename_message">يتغيّر الاسم في كل الديون مع هذا الشخص.</string>
+    <string name="person_join_title">دمج الاثنين؟</string>
+    <string name="person_join_message">توجد ديون مع %1$s من قبل. إذا كان الشخص نفسه، فستصبح كل الديون في صفحة واحدة. ولا يمكن فصلها بعد ذلك.</string>
+    <string name="person_join">دمج</string>
+    <string name="person_renamed">صُحّح الاسم</string>
+    <string name="person_rename_failed">تعذّر تغيير الاسم.</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">ما الذي يُسدَّد؟</string>
+    <string name="person_payment_open">المتبقي: %1$s</string>
+    <string name="error_person_payment_too_large">هذا أكثر من المبلغ المتبقي، وهو %1$s.</string>
+    <string name="person_payment_preview">ما تسدّده هذه الدفعة</string>
+    <string name="person_payment_order">تُسدَّد أولًا الديون التي تستحق قبل غيرها.</string>
+    <string name="person_payment_left">يبقى %1$s</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">تسوية الحساب</string>
+    <string name="settle_up_message">يُخصم ما عليك مما لك، ولا يُدفع إلا الفرق.</string>
+    <string name="settle_up_difference">الفرق</string>
+    <string name="settle_up_person_pays">تستلم من %1$s مبلغ %2$s.</string>
+    <string name="settle_up_you_pay">تدفع إلى %1$s مبلغ %2$s.</string>
+    <string name="settle_up_even">ما على كل منكما يساوي ما له، فلا يدفع أحد شيئًا.</string>
+    <string name="settle_up_done">تمت تسوية الحساب</string>
+    <string name="settle_up_failed">تعذّرت تسوية الحساب.</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">إرسال ملخص</string>
+    <string name="statement_title">ملخص لـ %1$s</string>
+    <string name="statement_message">هذا كل ما يُرسَل. لا تظهر فيه محافظك ولا ديونك مع أشخاص آخرين.</string>
+    <string name="statement_as_text">نص</string>
+    <string name="statement_as_picture">صورة</string>
+    <string name="statement_with_settled">الديون المسوّاة</string>
+    <string name="statement_with_settled_hint">إظهار ما سُدّد بالكامل أيضًا</string>
+    <string name="statement_with_descriptions">الوصف</string>
+    <string name="statement_with_descriptions_hint">ما كتبته عن كل دين</string>
+    <string name="statement_share">إرسال</string>
+    <string name="statement_picture_failed">تعذّر إنشاء الصورة.</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">بتاريخ %1$s</string>
+    <string name="statement_total_lent">المتبقي على %1$s</string>
+    <string name="statement_total_borrowed">المتبقي لـ %1$s</string>
+    <string name="statement_difference">الفرق بين %1$s و%2$s</string>
+    <string name="statement_nothing_open">سُدّد كل شيء</string>
+    <string name="statement_even">ما على كل طرف يساوي ما له، فلا يدفع أحد شيئًا</string>
+    <string name="statement_lent">ديون على %1$s</string>
+    <string name="statement_borrowed">ديون لـ %1$s</string>
+    <string name="statement_paid_back">سُدّد في %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s – %2$s</string>
+    <string name="statement_open">المتبقي</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="zero">%1$d دين سابق، المتبقي منها</item>
+        <item quantity="one">دين سابق واحد، المتبقي منه</item>
+        <item quantity="two">دينان سابقان، المتبقي منهما</item>
+        <item quantity="few">%1$d ديون سابقة، المتبقي منها</item>
+        <item quantity="many">%1$d دينًا سابقًا، المتبقي منها</item>
+        <item quantity="other">%1$d دين سابق، المتبقي منها</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="zero">%1$d دين سابق، تمت التسوية</item>
+        <item quantity="one">دين سابق واحد، تمت التسوية</item>
+        <item quantity="two">دينان سابقان، تمت التسوية</item>
+        <item quantity="few">%1$d ديون سابقة، تمت التسوية</item>
+        <item quantity="many">%1$d دينًا سابقًا، تمت التسوية</item>
+        <item quantity="other">%1$d دين سابق، تمت التسوية</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">ملخصات الديون</string>
+    <string name="privacy_statement_text">الملخص الذي ترسله إلى شخص لا يذهب إلا إلى التطبيق الذي تختاره. وإذا كان صورة، يحتفظ هذا التطبيق بنسخة منها ليوم واحد حيث لا تصل إليها التطبيقات الأخرى. الأسماء هي التي كتبتها أنت، فالتطبيق لا يقرأ جهات اتصالك.</string>
+</resources>

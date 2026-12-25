@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import javax.inject.Inject
@@ -10,40 +11,50 @@ import javax.inject.Inject
 /**
  * The totals of the period before a report's period, to compare with.
  *
- * A period that is still going on is compared with the same stretch of the one before:
- * ten days of this month against ten days of last month, not against all of it.
+ * A period that is still going on is compared with the same days of the one before: the first
+ * ten days of this month with the first ten of last month, not with all of it. They are whole
+ * days, today included, so that the numbers don't change by the minute.
  */
-class GetReportComparisonUseCase @Inject constructor(private val reportAmounts: ReportAmounts) {
+class GetReportComparisonUseCase @Inject constructor(
+    private val reportAmounts: ReportAmounts,
+    private val getPeriods: GetPeriodsUseCase
+) {
 
     /** [unit] is null for a custom range, which is compared with as many days before it. */
     suspend operator fun invoke(start: Long, end: Long, unit: ReportGranularity?, now: Long): Result<PeriodTotals?> =
         resultOf {
             val previous = previousRange(start, end, unit)
             val inProgress = now in start until end
-            val previousEnd = if (inProgress) minOf(previous.start + (now - start), previous.end) else previous.end
-            val rows = reportAmounts.load(previous.start, previousEnd).rows
-            if (rows.isEmpty()) {
-                null
+            val previousEnd = if (inProgress) {
+                val daysSoFar = LocalDays.number(now) - LocalDays.number(start)
+                // A shorter month ends before its same day has come
+                minOf(LocalDays.end(LocalDays.number(previous.start) + daysSoFar), previous.end)
             } else {
-                PeriodTotals(
-                    income = ReportAmounts.sum(rows.filter { it.transaction.type == TransactionType.INCOME }),
-                    expense = ReportAmounts.sum(rows.filter { it.transaction.type == TransactionType.EXPENSE }),
-                    isPartial = inProgress
-                )
+                previous.end
+            }
+            val period = reportAmounts.load(previous.start, previousEnd)
+            when {
+                period.rows.isEmpty() -> null
+                inProgress -> {
+                    val soFar = reportAmounts.load(start, LocalDays.end(LocalDays.number(now)))
+                    totalsOf(period, isPartial = true).copy(soFar = totalsOf(soFar, isPartial = true))
+                }
+                else -> totalsOf(period, isPartial = false)
             }
         }
 
-    private fun previousRange(start: Long, end: Long, unit: ReportGranularity?): ReportBuckets.Range =
-        if (unit != null) {
-            ReportBuckets.unitContaining(start - 1, unit)
-        } else {
-            // Whole days, so that a change of the clocks in between does not shift the range
-            val days = ((end - start + DAY_MILLIS / 2) / DAY_MILLIS).coerceAtLeast(1)
-            val firstDay = ReportBuckets.unitContaining(start - days * DAY_MILLIS + DAY_MILLIS / 2, ReportGranularity.DAY)
-            ReportBuckets.Range(firstDay.start, start - 1)
-        }
+    private fun totalsOf(period: ReportAmounts.Period, isPartial: Boolean) = PeriodTotals(
+        income = period.sum(period.rows.filter { it.transaction.type == TransactionType.INCOME }),
+        expense = period.sum(period.rows.filter { it.transaction.type == TransactionType.EXPENSE }),
+        isPartial = isPartial
+    )
 
-    private companion object {
-        const val DAY_MILLIS = 24L * 60 * 60 * 1000
-    }
+    private suspend fun previousRange(start: Long, end: Long, unit: ReportGranularity?): ReportBuckets.Range =
+        if (unit != null) {
+            getPeriods().containing(start - 1, unit)
+        } else {
+            val firstDay = LocalDays.number(start)
+            val days = LocalDays.number(end) - firstDay + 1
+            ReportBuckets.Range(LocalDays.start(firstDay - days), start - 1)
+        }
 }

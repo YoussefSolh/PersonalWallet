@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">Фото</string>
+    <string name="photos_add">Добавить фото</string>
+    <string name="photos_take">Сделать фото</string>
+    <string name="photos_choose">Выбрать фото</string>
+    <string name="photos_adding">Фото добавляется</string>
+    <string name="photos_full">Можно добавить не больше %1$d фото.</string>
+    <string name="photos_deleted">Фото удалено</string>
+    <string name="photos_position">Фото %1$d из %2$d</string>
+    <string name="photos_position_damaged">Фото %1$d из %2$d, отсутствует или повреждено</string>
+    <string name="photos_viewer_title">%1$d из %2$d</string>
+    <string name="photos_open">Открыть</string>
+    <string name="photos_share">Отправить фото</string>
+    <string name="photos_delete">Удалить фото</string>
+    <string name="photos_zoom_in">Увеличить</string>
+    <string name="photos_zoom_out">Уменьшить</string>
+    <string name="photos_no_camera">На этом устройстве нет приложения камеры.</string>
+    <string name="photos_add_failed">Не удалось добавить фото.</string>
+    <string name="photos_add_failed_closed">Последнее фото добавить не удалось. Добавьте его ещё раз.</string>
+    <string name="photos_delete_failed">Не удалось удалить фото.</string>
+    <string name="photos_undo_failed">Не удалось вернуть фото.</string>
+    <string name="error_photo_unreadable">Не удаётся открыть это изображение. Попробуйте другое.</string>
+    <string name="error_photo_damaged">Фото отсутствует или повреждено, поэтому показать его нельзя.</string>
+    <string name="error_too_many_photos">Здесь нет места для ещё одного фото.</string>
+    <string name="error_storage_full">Недостаточно свободного места. Освободите место и попробуйте ещё раз.</string>
+    <string name="backup_file_saved_photos_missing">Файл с копией сохранён. Не удалось включить фото: %1$d.</string>
+    <string name="backup_file_with_photos">В файле есть и ваши фото: их тоже увидит любой, кто его откроет.</string>
+    <string name="privacy_photos_title">Фото</string>
+    <string name="privacy_photos_text">Фото к операциям и долгам вы делаете в приложении камеры на телефоне или выбираете сами. Других ваших изображений приложение не видит. Каждое фото уменьшается, из него удаляются скрытые данные, например место съёмки, и оно хранится на этом устройстве в зашифрованном виде. Фото покидает устройство, только если вы отправляете его, или вместе с резервной копией. Некоторые приложения камеры сохраняют ещё и свою копию в галерее, удалить её можете только вы.</string>
+</resources>

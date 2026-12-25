@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row on the backup screen -->
+    <string name="backup_lock_row">Kunci cadangan dengan sandi</string>
+    <string name="backup_lock_row_off">Nonaktif. Siapa pun yang mendapatkan cadangan bisa membacanya.</string>
+    <string name="backup_lock_row_on">Aktif. Cadangan baru hanya bisa dibaca dengan sandi Anda.</string>
+    <string name="backup_lock_row_needs_password">Cadangan baru tidak dibuat. Masukkan lagi sandi Anda.</string>
+    <string name="backup_file_message_locked">Simpan cadangan di mana pun Anda mau. Cadangan ini dikunci dengan sandi Anda.</string>
+
+    <!-- The screen behind it, while there is no password -->
+    <string name="backup_password_title">Sandi cadangan</string>
+    <string name="backup_password_intro">Cadangan berisi semua yang Anda masukkan. Dengan sandi, Google maupun orang yang menemukan file itu tidak bisa membacanya.</string>
+    <string name="backup_password_warning">Jika Anda lupa sandinya, tidak ada yang bisa membuka cadangan ini, bahkan pembuat aplikasi ini.</string>
+    <string name="backup_password_new">Sandi</string>
+    <string name="backup_password_again">Sandi sekali lagi</string>
+    <string name="backup_password_hint">Minimal %1$d karakter. Beberapa kata berurutan mudah diingat dan sulit ditebak.</string>
+    <string name="backup_password_hint_number">Angka saja cepat ditemukan dengan mencoba-coba. Kata-kata lebih aman.</string>
+    <string name="backup_password_keep">Tulis dan simpan di tempat selain perangkat ini, atau simpan di pengelola sandi Anda. Namun, jika itu milik Google, Google bisa membuka cadangan Anda di Google Drive.</string>
+    <string name="backup_password_turn_on">Aktifkan kunci</string>
+    <string name="backup_password_show">Tampilkan sandi</string>
+    <string name="backup_password_hide">Sembunyikan sandi</string>
+
+    <!-- What is wrong with a new password -->
+    <string name="backup_password_too_short">Terlalu pendek: komputer akan segera menemukannya dengan mencoba-coba. Gunakan minimal %1$d karakter.</string>
+    <string name="backup_password_too_common">Ini salah satu sandi yang pertama kali akan dicoba orang. Pilih yang lain.</string>
+    <string name="backup_password_different">Kedua sandi tidak sama.</string>
+    <string name="backup_password_save_failed">Tidak dapat menyimpan sandi. Tidak ada yang berubah.</string>
+
+    <!-- The same screen, while there is a password -->
+    <string name="backup_password_on_title">Cadangan baru terkunci</string>
+    <string name="backup_password_on_text">Cadangan ini hanya terbuka dengan sandi Anda, di perangkat ini maupun perangkat lain. Cadangan sebelumnya tetap seperti semula. Setelah ada yang baru, Anda bisa menghapusnya.</string>
+    <string name="backup_password_try_title">Masih ingat?</string>
+    <string name="backup_password_try_text">Coba sandinya sesekali. Dengan begitu, Anda tahu tepat waktu jika sudah lupa.</string>
+    <string name="backup_password_try_action">Periksa sandi</string>
+    <string name="backup_password_right">Sandinya benar.</string>
+    <string name="backup_password_wrong">Itu bukan sandinya. Periksa huruf besar dan bahasa keyboard. Jika sudah lupa, pilih sandi baru, agar setidaknya cadangan berikutnya bisa dibuka.</string>
+    <string name="backup_password_change">Pilih sandi baru</string>
+    <string name="backup_password_change_text">Cadangan baru akan terbuka dengan sandi baru. Cadangan yang sudah ada tetap memakai sandi lama, jadi jangan dibuang.</string>
+    <string name="backup_password_change_action">Gunakan sandi baru</string>
+    <string name="backup_password_turn_off">Nonaktifkan kunci</string>
+    <string name="backup_password_turn_off_title">Nonaktifkan kunci cadangan?</string>
+    <string name="backup_password_turn_off_text">Setelah itu, siapa pun yang mendapatkan cadangan baru bisa membacanya. Cadangan yang terkunci tetap memerlukan sandi.</string>
+    <string name="backup_password_turned_on">Mulai sekarang cadangan baru terkunci</string>
+    <string name="backup_password_changed">Cadangan baru terbuka dengan sandi baru</string>
+    <string name="backup_password_turned_off">Cadangan baru tidak lagi terkunci</string>
+
+    <!-- The same screen, when the phone has lost the key -->
+    <string name="backup_password_lost_title">Masukkan lagi sandi Anda</string>
+    <string name="backup_password_lost_text">Perangkat ini kehilangan kunci untuk mengunci cadangan Anda. Ini bisa terjadi setelah pembaruan sistem atau perbaikan. Cadangan baru tidak dibuat sampai Anda memasukkan sandinya.</string>
+    <string name="backup_password_lost_action">Lanjutkan</string>
+
+    <!-- When a locked backup is to be restored -->
+    <string name="backup_unlock_title">Cadangan ini terkunci</string>
+    <string name="backup_unlock_text">Masukkan sandi yang dipakai saat membuatnya.</string>
+    <string name="backup_unlock_also_new">Kunci juga cadangan baru di perangkat ini dengan sandi ini</string>
+    <string name="backup_unlock_action">Buka</string>
+    <string name="backup_unlock_checking">Memeriksa sandi…</string>
+    <string name="restore_not_locked">Sandi tidak dapat disimpan, jadi cadangan baru tidak terkunci. Anda dapat mengaturnya di “%1$s”.</string>
+
+    <!-- On Home -->
+    <string name="backup_password_notice_title">Masih ingat sandi cadangan Anda?</string>
+    <string name="backup_password_notice_text">Tanpa sandi itu, tidak ada yang bisa membuka cadangan Anda. Coba sekarang, selagi Anda masih bisa memilih yang baru.</string>
+    <string name="backup_password_notice_action">Coba</string>
+    <string name="backup_password_lost_notice_title">Cadangan baru tidak dibuat</string>
+    <string name="backup_password_lost_notice_text">Perangkat ini kehilangan kunci untuk menguncinya. Masukkan lagi sandi cadangan Anda.</string>
+    <string name="backup_password_lost_notice_action">Masukkan sandi</string>
+
+    <!-- Errors -->
+    <string name="error_backup_password_needed">Cadangan ini terkunci dan hanya terbuka dengan sandinya.</string>
+    <string name="error_backup_wrong_password">Sandi ini tidak membuka cadangan. Periksa huruf besar dan bahasa keyboard. Cadangan yang lebih lama tetap memakai sandi saat dibuat. Jika Anda yakin sandinya benar, file mungkin rusak.</string>
+    <string name="error_backup_damaged">Cadangan ini rusak dan tidak dapat dibuka. Coba cadangan lain.</string>
+    <string name="error_backup_lock_needs_password">Cadangan tidak dibuat, karena perangkat ini kehilangan kunci untuk menguncinya. Masukkan lagi sandi cadangan Anda terlebih dahulu.</string>
+
+    <!-- Help -->
+    <string name="help_password_question">Bisakah saya melindungi cadangan dengan sandi?</string>
+    <string name="help_password_answer">Bisa. Buka “%2$s” di %1$s, lalu pilih “%3$s”. Setelah itu, cadangan baru hanya terbuka dengan sandi tersebut, di perangkat ini maupun perangkat lain. Tanpa sandi itu tidak ada yang bisa membukanya, jadi tulislah. Jika Anda lupa, pilih sandi baru dan segera buat cadangan baru. Data Anda di aplikasi tidak terpengaruh.</string>
+</resources>

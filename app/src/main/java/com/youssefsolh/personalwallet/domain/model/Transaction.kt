@@ -20,7 +20,8 @@ data class Transaction(
     val updatedAt: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,
 
-    // Multi-currency fields
+    // Multi-currency fields. The defaults are only for backups of the first versions, which knew
+    // no currency. A new transaction gets them from its wallet, see WalletBalanceUpdater
     val originalCurrency: String = "USD", // ISO code of the wallet's currency
     val defaultCurrency: String = "USD", // ISO code of default currency at time of transaction
     val amountInDefaultCurrency: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ZERO, // Converted amount
@@ -28,7 +29,11 @@ data class Transaction(
 
     // Amount credited to toWalletId for transfers, in the destination wallet's currency.
     // Stored so edits and deletes reverse exactly what was credited.
-    val destinationAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
+    val destinationAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** The import it came with, so that an import can be undone as a whole. */
+    val importId: String? = null,
+    /** Ticked by the user after comparing it with a bank statement. */
+    val isChecked: Boolean = false
 )
 
 /**
@@ -46,3 +51,18 @@ val Transaction.userDescription: String
             if (description == "Balance adjustment") "" else description
         else -> description
     }.trim()
+
+/**
+ * The fee of a transfer: an expense that names the transfer in [Transaction.relatedTransactionId].
+ * A debt between two wallets and what settles it name each other there as well, but both of those
+ * are transfers themselves.
+ */
+val Transaction.isTransferFee: Boolean get() = type == TransactionType.EXPENSE && relatedTransactionId != null
+
+/**
+ * Whether the form can start as a copy of this transaction. Not when it belongs to a debt or to a
+ * transfer, or the app booked it itself to correct a balance: those are made in other places.
+ */
+val Transaction.canBeRepeated: Boolean
+    get() = !isDebt && !isTransferFee &&
+        (categoryId !in SystemCategories.ids || categoryId in SystemCategories.plainTransferIds)

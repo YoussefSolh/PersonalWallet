@@ -11,13 +11,13 @@ there. The owner's own data runs in this version and lies in a backup file as we
 
 **0.2: what is stored is final.** How the app stores and protects data changes for the last
 time while nobody else has data in it: no accounts, every currency with its own number of
-decimals, a database key without detours, Google Drive only as a place for copies, a monthly
+decimals, a database key without detours, Google Drive only as a place for backups, a monthly
 check that every balance matches its history, current libraries.
 
 **0.3: ready for strangers.** Someone who has never seen the app understands it in the first
 minute and can reach us: an expense in three taps, a Home screen that answers questions,
 reminders, budgets from pay day, subcategories, savings goals, import from other apps, photos
-of receipts, copies to a folder, a reminder to make copies, help, a contact, crash notes that
+of receipts, backups to a folder, a reminder to make backups, help, a contact, crash notes that
 the user sends, and one look everywhere. Around it: tests on current Android versions,
 website, store page, release plan.
 
@@ -31,9 +31,8 @@ keeps all data.
 
 ## After 1.0
 
-A second exchange rate for countries that have two, splitting an entry, what is left until
-pay day, a page per person for debts, credit cards with instalments, PDF reports, layouts for
-tablets.
+A second exchange rate for countries that have two, splitting a transaction, credit cards with
+instalments, PDF reports, layouts for tablets.
 
 ## Not planned
 

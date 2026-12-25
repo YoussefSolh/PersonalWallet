@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budgets and their periods, bills and recurring transactions, reminders, the Planning tab -->
+<resources>
+    <!-- The day the user's month starts on -->
+    <string name="month_start_title">मेरा महीना शुरू होता है</string>
+    <string name="month_start_day">महीने की %1$d तारीख</string>
+    <string name="month_start_message">जैसे, अपने वेतन का दिन चुनें। बजट, रिपोर्ट और होम इसी दिन से गिनते हैं। आपके लेन-देन वैसे ही रहते हैं।</string>
+    <string name="month_start_short_months">जिस महीने में दिन कम हों, उसमें यह आखिरी दिन होता है।</string>
+    <!-- %1$s is a stretch of days, such as Mar 25 – Apr 24, 2026 -->
+    <string name="month_start_now">यह महीना: %1$s</string>
+    <string name="month_start_failed">दिन सेव नहीं हो सका।</string>
+
+    <!-- Budgets -->
+    <string name="budgets_none_message">किसी कैटेगरी के लिए या पूरे खर्च के लिए सीमा तय करें और देखें कि कितना बाकी है।</string>
+    <string name="budget_all_spending">पूरा खर्च</string>
+    <string name="budget_one_category">एक कैटेगरी</string>
+    <string name="budget_limit_week">हर हफ़्ते की सीमा</string>
+    <string name="budget_limit_two_weeks">दो हफ़्ते की सीमा</string>
+    <string name="budget_period_title">अवधि</string>
+    <string name="budget_period_month">महीना</string>
+    <string name="budget_period_week">हफ़्ता</string>
+    <string name="budget_period_two_weeks">दो हफ़्ते</string>
+    <!-- The period that is going on. %1$s is a stretch of days -->
+    <string name="budget_period_now">अभी: %1$s</string>
+    <string name="budget_period_month_hint">आपका महीना किस दिन शुरू होता है, यह सेटिंग में बदला जा सकता है।</string>
+    <string name="budget_start_label">दो हफ़्ते शुरू होते हैं</string>
+    <string name="budget_carry_title">बची रकम आगे ले जाएँ</string>
+    <string name="budget_carry_message">अंत में जो बचता है, वह अगली अवधि में जुड़ जाता है, और जो ज़्यादा खर्च होता है, वह उसमें से घट जाता है। बजट बदलने पर यह हिसाब नए सिरे से शुरू होता है।</string>
+    <!-- %2$s is an amount of money -->
+    <plurals name="budget_days_per_day">
+        <item quantity="one">%1$d दिन बाकी, हर दिन %2$s</item>
+        <item quantity="other">%1$d दिन बाकी, हर दिन %2$s</item>
+    </plurals>
+    <plurals name="budget_days">
+        <item quantity="one">%1$d दिन बाकी</item>
+        <item quantity="other">%1$d दिन बाकी</item>
+    </plurals>
+    <string name="budget_carried_more">इसमें पहले के बचे %1$s शामिल हैं</string>
+    <string name="budget_carried_less">पहले ज़्यादा खर्च होने से %1$s कम</string>
+    <string name="budget_load_failed">यह बजट लोड नहीं हो सका।</string>
+    <string name="budget_not_found">यह बजट अब मौजूद नहीं है।</string>
+
+    <!-- Bills and recurring transactions. A bill is one the app asks about before it adds it. -->
+    <string name="bills_title">बिल और नियमित लेन-देन</string>
+    <string name="bills_none_message">किराया, वेतन या सब्सक्रिप्शन एक बार जोड़ें। ऐप उसे हर तारीख पर जोड़ देगा या पहले आपसे पूछेगा।</string>
+    <string name="bills_due">देय</string>
+    <string name="bills_next">आने वाले</string>
+    <string name="bills_paused">रोके गए या खत्म</string>
+    <string name="bill_due_today">आज देय</string>
+    <string name="bill_due_tomorrow">कल देय</string>
+    <string name="bill_due_on">%1$s को देय</string>
+    <string name="bill_due_since">%1$s से बाकी</string>
+    <!-- After a bill that has not been answered for several dates -->
+    <plurals name="bill_more_dates">
+        <item quantity="one">%1$d और तारीख बाकी है</item>
+        <item quantity="other">%1$d और तारीखें बाकी हैं</item>
+    </plurals>
+    <string name="bill_asks_first">पहले पूछता है</string>
+    <string name="bill_ended">%1$s को खत्म हुआ</string>
+    <string name="bill_until">%1$s तक</string>
+    <string name="bill_add">जोड़ें</string>
+    <string name="bill_skip">छोड़ें</string>
+    <string name="bill_skip_once">इस बार छोड़ें</string>
+    <string name="cd_bill_add">जोड़ें: %1$s</string>
+    <string name="cd_bill_skip">छोड़ें: %1$s</string>
+    <string name="bill_skipped">छोड़ा गया: %1$s</string>
+    <string name="bills_later">आपको बाद में फिर याद दिलाया जाएगा</string>
+    <string name="bill_answered_title">यहाँ कुछ करना बाकी नहीं है</string>
+    <string name="bill_answered_already">यह काम पहले ही हो चुका है।</string>
+    <string name="bill_add_failed">जोड़ा नहीं जा सका। कुछ भी नहीं बदला।</string>
+    <string name="bill_skip_failed">छोड़ा नहीं जा सका। कुछ भी नहीं बदला।</string>
+    <string name="recurring_asks_title">पहले मुझसे पूछें</string>
+    <string name="recurring_asks_message">तय दिन पर ऐप खुद जोड़ने के बजाय आपसे पूछेगा। उन बिलों के लिए अच्छा है जिनकी रकम हर बार बदलती है।</string>
+    <string name="recurring_asks_refused">सूचनाओं के बिना आपको होम पर दिखेगा कि यह कब देय है।</string>
+    <string name="recurring_end_label">आखिरी दिन (वैकल्पिक)</string>
+    <string name="recurring_end_none">कोई आखिरी दिन नहीं</string>
+    <string name="recurring_end_remove">आखिरी दिन हटाएँ</string>
+    <string name="error_recurring_end">आखिरी दिन अगली तारीख से पहले नहीं हो सकता।</string>
+
+    <!-- The Planning tab -->
+    <string name="planning_title">प्लानिंग</string>
+    <string name="planning_show_all">सभी देखें</string>
+    <string name="cd_planning_show_all">सभी देखें: %1$s</string>
+    <string name="planning_start_budget">अपने खर्च की सीमा तय करें</string>
+    <string name="planning_start_bill">कोई बिल, अपना किराया या वेतन जोड़ें</string>
+    <string name="planning_start_debt">उधार दिए या लिए पैसे लिख लें</string>
+    <string name="planning_load_failed">यह हिस्सा लोड नहीं हो सका।</string>
+
+    <!-- Settings of the reminders -->
+    <string name="reminders_title">रिमाइंडर</string>
+    <string name="reminders_hint">बिल, उधार और शाम को एक सवाल</string>
+    <string name="reminders_bills">बिल</string>
+    <string name="reminders_bills_message">जिस दिन बिल देय हो</string>
+    <string name="reminders_debts">उधार</string>
+    <string name="reminders_debts_message">चुकाने की तारीख पर, और उसके बीतने पर एक बार फिर</string>
+    <string name="reminders_before">पहले से भी</string>
+    <string name="reminders_before_none">नहीं</string>
+    <plurals name="reminders_before_days">
+        <item quantity="one">%1$d दिन पहले</item>
+        <item quantity="other">%1$d दिन पहले</item>
+    </plurals>
+    <string name="reminders_time">समय</string>
+    <string name="reminders_added">ऐप ने जो जोड़ा</string>
+    <string name="reminders_added_message">नियमित लेन-देन जुड़ने पर बिना आवाज़ के बताता है</string>
+    <string name="reminders_evening">शाम को</string>
+    <string name="reminders_evening_message">जिस दिन कोई लेन-देन न हो, पूछता है कि क्या कुछ लिखना है</string>
+    <string name="reminders_lock_note">ऐप लॉक चालू होने पर सूचनाओं में न नाम दिखते हैं, न रकम।</string>
+    <string name="reminders_inexact_note">बैटरी बचाने के लिए आपका फ़ोन रिमाइंडर थोड़ी देर से दिखा सकता है।</string>
+    <string name="reminders_blocked_title">आपका फ़ोन ऐप को सूचनाएँ भेजने नहीं दे रहा है</string>
+    <string name="reminders_blocked_message">सूचनाओं की अनुमति देने पर ही रिमाइंडर आप तक पहुँचेंगे।</string>
+    <string name="reminders_refused_message">आपकी अनुमति के बिना कोई रिमाइंडर आप तक नहीं पहुँच सकता। जो भी देय है, वह आपको होम और प्लानिंग में दिखता रहेगा। इसे बदलने के लिए अपने फ़ोन की सेटिंग में सूचनाओं की अनुमति दें।</string>
+    <string name="reminders_allow">सूचनाओं की अनुमति दें</string>
+    <string name="reminders_open_settings">फ़ोन की सेटिंग खोलें</string>
+    <string name="reminders_kind_blocked">आपके फ़ोन की सेटिंग में बंद है। बदलने के लिए टैप करें।</string>
+    <string name="reminders_save_failed">यह सेटिंग सेव नहीं हो सकी।</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings. -->
+    <string name="notify_group_bills">देय बिल</string>
+    <string name="notify_group_debts">देय उधार</string>
+    <string name="notify_group_added">ऐप ने जो जोड़ा</string>
+    <string name="notify_group_evening">शाम का सवाल</string>
+    <string name="notify_later">बाद में</string>
+    <!-- %1$s is a person, %2$s an amount of money -->
+    <string name="notify_debt_lent">%1$s से आपको %2$s मिलने हैं</string>
+    <string name="notify_debt_borrowed">आपको %1$s को %2$s देने हैं</string>
+    <!-- %1$s is what was added, such as Rent -->
+    <string name="notify_added_one">जोड़ा गया: %1$s</string>
+    <plurals name="notify_added_more">
+        <item quantity="one">%1$d नियमित लेन-देन जोड़ा गया</item>
+        <item quantity="other">%1$d नियमित लेन-देन जोड़े गए</item>
+    </plurals>
+    <string name="notify_evening">आज के लिए कुछ लिखना है?</string>
+    <string name="notify_evening_text">लेन-देन जोड़ने के लिए टैप करें।</string>
+    <!-- While app lock is on -->
+    <string name="notify_locked_bill">एक बिल देय है</string>
+    <string name="notify_locked_debt">एक उधार देय है</string>
+    <string name="notify_locked_added">नियमित लेन-देन जोड़े गए</string>
+    <string name="notify_locked_text">देखने के लिए ऐप खोलें।</string>
+    <!-- %1$s is a bill, such as Rent -->
+    <string name="notify_add_failed">जोड़ा नहीं जा सका: %1$s</string>
+    <string name="notify_add_failed_text">कारण जानने के लिए ऐप खोलें।</string>
+
+    <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
+    <string name="notice_bill_title">देय: %1$s</string>
+    <string name="notice_bills_title">देय बिल: %1$d</string>
+    <string name="notice_bills_text">सबसे पुराना %1$s से</string>
+    <string name="notice_bill_action">जोड़ें या छोड़ें</string>
+    <string name="notice_bills_action">देखें</string>
+
+    <!-- On the page about privacy -->
+    <string name="privacy_reminders_title">सूचनाएँ</string>
+    <string name="privacy_reminders_text">अगर आपका फ़ोन अनुमति देता है, तो रिमाइंडर सूचनाओं में बिल और उधार के नाम और रकम दिखाते हैं। ऐप लॉक चालू होने पर वे सिर्फ़ इतना बताते हैं कि कुछ देय है। ये इसी डिवाइस पर बनते हैं; कुछ भी कहीं नहीं भेजा जाता।</string>
+
+    <!-- What waits because the app has not been used for months, or the clock is wrong -->
+    <plurals name="backlog_title">
+        <item quantity="one">%1$s नियमित लेन-देन बाकी है</item>
+        <item quantity="other">%1$s नियमित लेन-देन बाकी हैं</item>
+    </plurals>
+    <string name="backlog_message">ऐप पिछली बार %1$s के आसपास इस्तेमाल हुआ था, और इस फ़ोन पर आज की तारीख %2$s है। अगर यह सही है, तो जो बाकी है उसे जोड़ें या छोड़ें। अगर नहीं, तो फ़ोन की तारीख ठीक करें, फिर यहां और कुछ नहीं करना होगा।</string>
+    <string name="backlog_add_all">सभी जोड़ें</string>
+    <string name="backlog_skip_all">सभी छोड़ें</string>
+    <string name="backlog_added">जो बाकी था उसे जोड़ दिया गया।</string>
+    <string name="backlog_add_failed">सब कुछ नहीं जोड़ा जा सका। जो रह गया है वह अब भी बाकी है।</string>
+    <string name="backlog_skipped">जो बाकी था वह सब छोड़ दिया गया।</string>
+    <string name="bill_lacks_money">इसके लिए बचत लक्ष्य में काफी पैसे नहीं हैं।</string>
+    <string name="notice_backlog_title">नियमित लेन-देन बाकी हैं</string>
+    <string name="notice_backlog_text">ऐप लंबे समय से इस्तेमाल नहीं हुआ, या इस फ़ोन की तारीख गलत है।</string>
+</resources>

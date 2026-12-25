@@ -3,14 +3,38 @@ package com.youssefsolh.personalwallet.domain.util
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import java.math.RoundingMode
+import java.math.BigDecimal
 import java.util.UUID
+
+/**
+ * Fills in which currency each transaction is in, for backups of the first format: it has the US
+ * dollar for all of them. That was the default currency then, and what other currencies were worth
+ * in it, nobody knows.
+ */
+fun BackupData.withTransactionCurrencies(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_CURRENCIES) return this
+    val currencyOf = wallets.associate { it.id to it.currency }
+    return copy(
+        transactions = transactions.map { transaction ->
+            val walletId = if (transaction.type == TransactionType.INCOME) transaction.toWalletId else transaction.fromWalletId
+            val code = currencyOf[walletId] ?: return@map transaction
+            val isInDefault = code == transaction.defaultCurrency
+            transaction.copy(
+                originalCurrency = code,
+                exchangeRate = if (isInDefault) BigDecimal.ONE else BigDecimal.ZERO,
+                amountInDefaultCurrency = if (isInDefault) transaction.amount else BigDecimal.ZERO
+            )
+        }
+    )
+}
 
 /**
  * Fills in what a transfer credited, for backups made before that was stored. Without it
  * a transfer between currencies would later be reversed by the wrong amount.
  *
- * The rates are the backup's own. The oldest backups have none and use [deviceCurrencies].
+ * The rates are the backup's own. The oldest backups have none and use [deviceCurrencies]. Where
+ * those don't help either it is zero, which nobody takes for the amount that arrived. The balance
+ * was right without it.
  */
 fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupData {
     val walletsById = wallets.associateBy { it.id }
@@ -22,25 +46,39 @@ fun BackupData.withDestinationAmounts(deviceCurrencies: List<Currency>): BackupD
             }
             val from = walletsById[transaction.fromWalletId]?.currency
             val to = walletsById[transaction.toWalletId]?.currency
-            val fromCurrency = currenciesByCode[from]
-            val toCurrency = currenciesByCode[to]
-            val credited = if (from == to || toCurrency == null ||
-                fromCurrency == null || fromCurrency.exchangeRateToDefault.signum() <= 0 ||
-                toCurrency.exchangeRateToDefault.signum() <= 0
-            ) {
+            val credited = if (from == to || from == null || to == null) {
                 transaction.amount
             } else {
-                toCurrency.fromDefault(fromCurrency.toDefault(transaction.amount)).setScale(2, RoundingMode.HALF_UP)
-                    .requireStorable()
+                currenciesByCode[to]?.let { currenciesByCode[from]?.convert(transaction.amount, it) } ?: BigDecimal.ZERO
             }
-            transaction.copy(destinationAmount = credited)
+            transaction.copy(destinationAmount = credited.requireStorable())
+        }
+    )
+}
+
+/** Fills in how many decimals each currency has, for backups made before that was stored. */
+fun BackupData.withCurrencyDecimals(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_CURRENCY_DECIMALS) return this
+    return copy(currencies = currencies.map { it.copy(decimals = CurrencyDecimals.of(it.code)) })
+}
+
+/**
+ * Fills in the starting balances for backups made before they were stored: whatever the
+ * transactions leave unexplained was there at the start.
+ */
+fun BackupData.withOpeningBalances(): BackupData {
+    if (BackupData.majorVersion(version) >= BackupData.VERSION_WITH_OPENING_BALANCES) return this
+    val changes = transactions.filterNot { it.isDeleted }.changesByWallet()
+    return copy(
+        wallets = wallets.map {
+            it.copy(openingBalance = (it.balance - (changes[it.id] ?: BigDecimal.ZERO)).requireStorable())
         }
     )
 }
 
 /**
- * The same data under new ids, for when another account on the device already holds rows
- * with the old ones. Built-in categories are shared by every account and keep theirs.
+ * The same data under new ids, for when that of another owner on the device already holds rows
+ * with the old ones. Built-in categories belong to nobody and keep theirs.
  */
 fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString() }): BackupData {
     val walletIds = wallets.associate { it.id to newId() }
@@ -49,7 +87,12 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
     val debtIds = personDebts.associate { it.id to newId() }
     return copy(
         wallets = wallets.map { it.copy(id = walletIds.getValue(it.id)) },
-        categories = categories.map { it.copy(id = categoryIds[it.id] ?: it.id) },
+        categories = categories.map { category ->
+            category.copy(
+                id = categoryIds[category.id] ?: category.id,
+                parentId = category.parentId?.let { categoryIds[it] ?: it }
+            )
+        },
         transactions = transactions.map { transaction ->
             transaction.copy(
                 id = transactionIds.getValue(transaction.id),
@@ -70,6 +113,13 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
                 id = newId(),
                 debtId = debtIds[payment.debtId] ?: payment.debtId,
                 transactionId = payment.transactionId?.let { transactionIds[it] ?: it }
+            )
+        },
+        attachments = attachments.map { photo ->
+            // The file keeps its name: the replaced data may still refer to the same one
+            photo.copy(
+                id = newId(),
+                recordId = transactionIds[photo.recordId] ?: debtIds[photo.recordId] ?: photo.recordId
             )
         },
         budgets = budgets.map { it.copy(id = newId(), categoryId = categoryIds[it.categoryId] ?: it.categoryId) },

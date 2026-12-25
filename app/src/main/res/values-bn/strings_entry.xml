@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The form of a transaction -->
+    <string name="entry_more_categories">আরও</string>
+    <string name="entry_repeated">এটি আজকের তারিখের একটি কপি। আসল লেনদেনটি আগের মতোই থাকবে।</string>
+    <string name="entry_no_wallet_title">আগে একটি ওয়ালেট যোগ করুন</string>
+    <string name="entry_no_wallet_message">প্রতিটি লেনদেন কোনো একটি ওয়ালেটের হয়, যেমন আপনার নগদ টাকা বা ব্যাংক অ্যাকাউন্ট।</string>
+    <string name="entry_suggestion_use">ফর্ম পূরণ</string>
+
+    <!-- After the form has been saved -->
+    <string name="entry_saved">সেভ হয়েছে: %1$s · %2$s · %3$s</string>
+    <string name="entry_undo_failed">আগের অবস্থায় ফেরানো যায়নি। হয়তো এর মধ্যে লেনদেনটি বদলে গেছে।</string>
+
+    <!-- Shortcuts: a long press on the app's icon, and the button on the widget -->
+    <string name="shortcut_add_expense">খরচ যোগ করুন</string>
+    <string name="shortcut_add_income">আয় যোগ করুন</string>
+
+    <!-- Choosing a category -->
+    <string name="category_search">ক্যাটাগরি খুঁজুন</string>
+    <string name="category_search_nothing">এই নামে কোনো ক্যাটাগরি নেই।</string>
+    <string name="category_most_used">সবচেয়ে বেশি ব্যবহৃত</string>
+    <string name="category_others">অন্যান্য</string>
+    <string name="category_all">সব ক্যাটাগরি</string>
+    <string name="cd_category_below">%1$s, %2$s-এর অধীনে</string>
+
+    <!-- Subcategories -->
+    <string name="category_parent_label">যে ক্যাটাগরির অধীনে</string>
+    <string name="category_parent_none">কোনোটি নয়, এটি মূল ক্যাটাগরি</string>
+    <string name="category_parent_locked_hint">এই ক্যাটাগরির নিজের সাব-ক্যাটাগরি আছে, তাই এটি অন্য কোনোটির অধীনে যেতে পারে না।</string>
+    <string name="error_category_parent">আপনার বেছে নেওয়া ক্যাটাগরির অধীনে এটি রাখা যাবে না। অন্য একটি বেছে নিন।</string>
+</resources>

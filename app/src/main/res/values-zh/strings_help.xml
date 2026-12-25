@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">帮助</string>
+    <string name="help_hint">常见问题解答</string>
+    <string name="whats_new_title">新功能</string>
+    <string name="whats_new_hint">每个版本的变化</string>
+    <string name="contact_title">联系我们</string>
+    <string name="contact_hint">通过电子邮件提问或反馈问题</string>
+    <string name="open_source_title">开源许可</string>
+    <string name="open_source_hint">此应用包含的软件</string>
+
+    <string name="help_mistake_question">记错了怎么改？</string>
+    <string name="help_mistake_answer">在列表中点按那笔交易，就可以编辑或删除。刚保存或删除之后，也可以点按屏幕底部的“%1$s”。</string>
+    <string name="help_balance_question">钱包的余额不对，怎么办？</string>
+    <string name="help_balance_answer">打开该钱包，在菜单中选择“%1$s”，然后输入实际有多少钱。应用会把差额记为余额调整，既不算收入，也不算支出。</string>
+    <string name="help_budget_question">预算有什么用，怎么开始？</string>
+    <string name="help_budget_answer">预算是支出的限额，可以针对某个分类，也可以针对全部支出。在“%1$s”中添加即可。应用会显示还剩多少，以及平均每天可用多少。超出限额时，你会看到超出了多少，但不会有任何限制。</string>
+    <string name="help_bill_question">账单和定期交易有什么区别？</string>
+    <string name="help_bill_answer">两者都会重复出现，例如房租或工资，只需在“%1$s”中添加一次。定期交易会在当天自动添加。开启“%2$s”后就是账单：当天应用会先询问你，你可以修改金额或跳过。</string>
+    <string name="help_backup_question">怎样确保数据安全？</string>
+    <string name="help_backup_answer">你的数据只保存在此设备上，所以请创建备份。在“%1$s”的“%2$s”中，可以把备份保存到文件夹、文件或你自己的 Google 云端硬盘。在那里开启后，应用也会自动备份。如果设备丢失，只存放在此设备上的备份就没有用了，所以请在别处也保存一份。</string>
+    <string name="help_phone_question">怎样换到新手机？</string>
+    <string name="help_phone_answer">Android 不会把此应用的数据转移到新手机，所以请使用备份。在旧手机上打开“%1$s”中的“%2$s”，把备份保存到你的 Google 云端硬盘，或保存到会转移到新手机的文件夹或文件中。在新手机上安装应用，然后恢复该备份。删除旧手机上的任何内容之前，请先核对两部手机上的余额。</string>
+    <string name="help_lock_question">应用锁能做什么，不能做什么？</string>
+    <string name="help_lock_answer">开启“%1$s”后，打开应用时需要验证指纹、面孔或设备 PIN 码，主屏幕小部件也不显示金额。当别人拿着你已解锁的设备时，它能起到保护作用。它防不住知道你 PIN 码的人，也不保护导出的文件和备份。备份可以单独设置密码。</string>
+    <string name="help_currency_question">怎样添加或更换货币，汇率从哪里来？</string>
+    <string name="help_currency_answer">打开“%1$s”中的“%2$s”，可以添加货币，或选择用来显示总额的货币。汇率由你自己填写；开启后，应用也可以每天从 exchangerate-api.com 获取。你自己填写的汇率不会被更改。已有交易的钱包会保留原来的货币。</string>
+    <string name="help_transfer_question">转账和债务是怎么回事？</string>
+    <string name="help_transfer_answer">转账是在你自己的两个钱包之间移动资金，所以既不算收入，也不算支出。如果两个钱包的货币不同，可以填写实际到账的金额。债务是你借给别人或向别人借的钱。你记录每一笔还款，应用会显示还剩多少。</string>
+    <string name="help_export_question">怎样把所有数据从应用中导出？</string>
+    <string name="help_export_answer">“%1$s”中的“%2$s”会生成一个文件，其中交易、钱包、预算、债务等各有一张表格，任何电子表格应用都能打开。钱包菜单中的“%3$s”则只导出这一个钱包。换新手机时请使用备份，因为只有备份才能恢复。拥有这些文件的人都能看到内容，所以请妥善保管。只有备份可以用密码锁定。</string>
+    <string name="help_delete_question">怎样删除所有内容？</string>
+    <string name="help_delete_answer">在“%1$s”中选择“%2$s”，然后输入应用要求的文字。这会删除此设备上的所有内容；如果你愿意，也会删除你的 Google 云端硬盘备份。卸载应用同样会删除此设备上的所有内容，但不会删除你保存在别处的备份和文件。已删除的数据只能通过备份找回。</string>
+    <string name="help_where_question">我的数据在哪里，谁能看到？</string>
+    <string name="help_where_answer">你的数据保存在此设备上的加密数据库中，其他应用无法打开。没有账号，也没有服务器，应用的制作者看不到你的数据。只有你设置的备份，以及你自己发送的文件和报告，才会离开此设备。</string>
+    <string name="help_more_title">没有找到你的问题？</string>
+    <string name="help_website">在网站上查看更多帮助</string>
+
+    <string name="contact_subject">关于%1$s的问题</string>
+    <string name="contact_versions">应用版本：%1$s\nAndroid 版本：%2$s</string>
+    <string name="contact_no_mail_title">未找到电子邮件应用</string>
+    <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
+
+    <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_3_0">
+        <item>全新首页：本月花了多少、近期有哪些到期，所有交易也有了单独的标签页。</item>
+        <item>扣除账单和预算后，发薪日前还有多少可用。首页会显示，点按即可查看计算过程。</item>
+        <item>记账更快：输入金额，点按分类，再点按“保存”。经常输入的内容会自动给出建议。</item>
+        <item>世界上的任何货币。可按名称、代码或国家查找。</item>
+        <item>储蓄目标：为想要的东西存钱，并查看还差多少。</item>
+        <item>可以为一周、两周或全部支出设置预算。每月可以从发薪日开始。</item>
+        <item>账单和债务提醒。添加账单之前，应用也可以先询问你。</item>
+        <item>收据照片，每笔交易或债务最多五张，加密保存在你的手机上。</item>
+        <item>点按首页上的眼睛，即可隐藏所有金额。</item>
+        <item>将钱包与银行核对，为转账添加手续费，并找回最近 30 天内删除的交易。</item>
+        <item>按人查看债务：全部内容都在一个页面上，一笔还款可还多笔债务，还能发送明细。</item>
+        <item>把其他应用或银行里的记录带过来。导出全部数据：所有数据放进一个文件，其中的表格可以用任何电子表格应用打开。</item>
+        <item>不再需要账号。你的数据只属于你的手机，Google 云端硬盘仅用于备份，由你决定是否使用。</item>
+        <item>应用可以自动将备份保存到文件夹，照片也包括在内；没有备份时会提醒你。可以用只有你知道的密码锁定备份。</item>
+    </string-array>
+    <string-array name="whats_new_0_1_0">
+        <item>支持任意货币的钱包，并用你的货币显示总额。</item>
+        <item>收入、支出和转账，支持分类、搜索和筛选。</item>
+        <item>预算、定期交易和报表。</item>
+        <item>与他人的债务，可以分次还款。</item>
+        <item>备份到文件或你自己的 Google 云端硬盘。</item>
+        <item>应用锁、主屏幕小部件和十种语言。</item>
+    </string-array>
+
+    <string name="whats_new_notice_title">应用已更新</string>
+    <string name="whats_new_notice_text">看看此版本有哪些新内容。</string>
+    <string name="whats_new_notice_action">查看</string>
+
+    <string name="open_source_app_text">此应用是自由软件。你可以根据 GNU 通用公共许可证（GNU General Public License）第 3 版使用、研究、分享和修改它。不提供任何担保。</string>
+    <string name="open_source_read_license">阅读许可证</string>
+    <string name="open_source_code">源代码</string>
+    <string name="open_source_others">其他作者的软件</string>
+    <string name="open_source_others_text">此应用包含以下软件。点按任意一项可阅读其许可证。</string>
+    <string name="open_source_inside">%1$s 的一部分</string>
+
+    <string name="privacy_full_policy">阅读完整的隐私政策</string>
+</resources>

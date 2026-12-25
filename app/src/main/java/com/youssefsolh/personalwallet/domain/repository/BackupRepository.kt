@@ -1,14 +1,12 @@
 package com.youssefsolh.personalwallet.domain.repository
 
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import kotlinx.coroutines.flow.Flow
 
 interface BackupRepository {
     suspend fun createBackup(): Result<BackupData>
 
-    /** Uploads to Drive and then keeps only the newest [KEEP_BACKUPS] backups. */
-    suspend fun uploadBackupToDrive(backupData: BackupData): Result<String>
-    suspend fun downloadBackupFromDrive(fileId: String): Result<BackupData>
     suspend fun restoreBackup(backupData: BackupData): Result<Unit>
 
     /**
@@ -20,20 +18,23 @@ interface BackupRepository {
     /** Puts back what the last restore replaced. Everything added since that restore is lost. */
     suspend fun undoRestore(): Result<Unit>
 
-    /** Deletes the data replaced by the last restore, so it can no longer be put back. */
-    suspend fun discardReplacedData()
-
-    /** Deletes data that restores replaced, of any account, once it is too old to be brought back. */
+    /** Deletes data that restores replaced once it is too old to be brought back. */
     suspend fun deleteExpiredReplacedData(now: Long)
-    suspend fun getLastBackupTimestamp(): Long?
-    fun observeLastBackupTimestamp(): Flow<Long?>
-    suspend fun listDriveBackups(): Result<List<DriveBackupInfo>>
-    suspend fun deleteDriveBackup(fileId: String): Result<Unit>
 
-    /** Deletes every backup in the app's Drive folder (used by account deletion). */
+    /** Deletes every backup in the app's Drive folder, also those that other phones made, and the photos there. */
     suspend fun deleteAllDriveBackups(): Result<Unit>
 
+    /** Accounts that an earlier version left data of on this phone, usually none. */
+    suspend fun otherAccounts(): List<OtherAccount>
+
+    /** Like [createBackup], with the data of the other account whose owner is [otherOwner]. */
+    suspend fun createBackupOf(otherOwner: String): Result<BackupData>
+
+    /** Deletes the data of another account from this phone for good. */
+    suspend fun deleteDataOf(otherOwner: String): Result<Unit>
+
     companion object {
+        /** How many backups of its own a phone keeps in a folder and in Google Drive. */
         const val KEEP_BACKUPS = 5
         const val KEEP_REPLACED_DATA_DAYS = 7
     }

@@ -1,0 +1,26 @@
+{{name}} muestra a dónde va tu dinero, sin crear una cuenta, sin anuncios y sin rastreo. Tus transacciones se quedan en tu teléfono, en una base de datos cifrada. No hay ningún servidor detrás de la app, así que quien la hace nunca las recibe.
+
+Anota rápido
+Para anotar un gasto bastan tres toques: abre la app, escribe el importe y elige una categoría. La app te sugiere lo que ya anotaste antes. También puedes agregar una foto del recibo.
+
+Mira tu mes
+Los informes comparan ingresos y gastos por semana, mes o año y muestran en qué categorías se fue el dinero. Con la búsqueda encuentras cualquier transacción.
+
+Planifica
+Un presupuesto puede empezar el día en que te pagan, o durar una o dos semanas. El alquiler, el salario y las suscripciones se repiten por sí solos, y un recordatorio te avisa antes de que venza una factura. Las metas de ahorro muestran cuánto falta. La app también muestra cuánto te queda hasta el día de pago, después de facturas y presupuestos.
+
+Quién le debe a quién
+Anota el dinero que le diste a alguien o que te prestaron, con pagos parciales y una fecha para devolverlo. Cada persona tiene su propia página, y puedes enviarle un resumen.
+
+Todas las monedas
+Están todas las monedas del mundo, cada una con el número correcto de decimales. Para las transferencias entre monedas escribes tú el tipo de cambio, o dejas que la app lo consulte una vez al día.
+
+Tus datos son tuyos
+La app guarda copias de seguridad en una carpeta que elijas, en un archivo o en una carpeta oculta de tu propio Google Drive™, con contraseña si quieres. Puedes traer tus transacciones de otra app en un archivo CSV y exportarlo todo en cualquier momento. La app se puede bloquear con tu huella, tu rostro o el PIN del teléfono. Con un toque se ocultan todos los importes.
+
+Es bueno saberlo
+La app no se conecta a tu banco, no mueve dinero y no da asesoría financiera. Registrar, ver, proteger y exportar tus datos es gratis y seguirá siéndolo. El código fuente es público, con la licencia GPL-3.0.
+
+¿Preguntas o ideas? Escribe a {{mail}}.
+
+Google Drive es una marca comercial de Google LLC.

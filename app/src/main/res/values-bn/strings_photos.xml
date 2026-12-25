@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos_title">ছবি</string>
+    <string name="photos_add">ছবি যোগ করুন</string>
+    <string name="photos_take">ছবি তুলুন</string>
+    <string name="photos_choose">ছবি বেছে নিন</string>
+    <string name="photos_adding">ছবি যোগ হচ্ছে</string>
+    <string name="photos_full">সর্বোচ্চ %1$dটি ছবি যোগ করা যায়।</string>
+    <string name="photos_deleted">ছবি মোছা হয়েছে</string>
+    <string name="photos_position">%2$dটির মধ্যে %1$d নম্বর ছবি</string>
+    <string name="photos_position_damaged">%2$dটির মধ্যে %1$d নম্বর ছবি, পাওয়া যাচ্ছে না বা নষ্ট হয়েছে</string>
+    <string name="photos_viewer_title">%1$d / %2$d</string>
+    <string name="photos_open">খুলুন</string>
+    <string name="photos_share">ছবি শেয়ার করুন</string>
+    <string name="photos_delete">ছবি মুছুন</string>
+    <string name="photos_zoom_in">বড় করুন</string>
+    <string name="photos_zoom_out">ছোট করুন</string>
+    <string name="photos_no_camera">এই ডিভাইসে কোনো ক্যামেরা অ্যাপ নেই।</string>
+    <string name="photos_add_failed">ছবিটি যোগ করা যায়নি।</string>
+    <string name="photos_add_failed_closed">শেষ ছবিটি যোগ করা যায়নি। আবার যোগ করুন।</string>
+    <string name="photos_delete_failed">ছবিটি মোছা যায়নি।</string>
+    <string name="photos_undo_failed">ছবিটি ফিরিয়ে আনা যায়নি।</string>
+    <string name="error_photo_unreadable">এই ছবিটি খোলা যাচ্ছে না। অন্য একটি বেছে নিন।</string>
+    <string name="error_photo_damaged">ছবিটি পাওয়া যাচ্ছে না বা নষ্ট হয়েছে, তাই দেখানো যাচ্ছে না।</string>
+    <string name="error_too_many_photos">এখানে আর কোনো ছবি রাখার জায়গা নেই।</string>
+    <string name="error_storage_full">যথেষ্ট খালি জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
+    <string name="backup_file_saved_photos_missing">ব্যাকআপ ফাইল সেভ হয়েছে। যেসব ছবি রাখা যায়নি: %1$d।</string>
+    <string name="backup_file_with_photos">ফাইলটিতে আপনার ছবিও থাকে, তাই ছবির ক্ষেত্রেও একই কথা।</string>
+    <string name="privacy_photos_title">ছবি</string>
+    <string name="privacy_photos_text">লেনদেন ও ধার-দেনায় যোগ করা ছবি আপনি ফোনের ক্যামেরা অ্যাপ দিয়ে তোলেন বা নিজে বেছে নেন। অ্যাপটি আপনার অন্য ছবি দেখতে পারে না। প্রতিটি ছবি ছোট করা হয়, তোলার জায়গার মতো লুকানো তথ্য সরিয়ে দেওয়া হয় এবং ছবিটি এই ডিভাইসে এনক্রিপ্ট করে রাখা হয়। আপনি শেয়ার করলে বা ব্যাকআপ নেওয়া হলেই শুধু ছবি ডিভাইসের বাইরে যায়। কিছু ক্যামেরা অ্যাপ গ্যালারিতেও একটি কপি রাখে, যা শুধু আপনিই মুছতে পারেন।</string>
+</resources>

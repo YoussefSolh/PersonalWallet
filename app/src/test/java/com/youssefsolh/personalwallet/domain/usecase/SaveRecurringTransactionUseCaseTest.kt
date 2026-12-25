@@ -1,10 +1,13 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -19,9 +22,10 @@ class SaveRecurringTransactionUseCaseTest {
         store.recurringRepository,
         store.walletRepository,
         AddTransactionUseCase(store.transactionRepository, updater, store.runner),
-        store.runner
+        store.runner,
+        FakeDailyWork()
     )
-    private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner)
+    private val save = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
 
     private val start = 1_773_570_600_000L
     private val rule = RecurringTransaction(
@@ -53,6 +57,20 @@ class SaveRecurringTransactionUseCaseTest {
     }
 
     @Test
+    fun `another frequency goes on after what was added while the form was open`() = runTest {
+        val seenByTheForm = store.recurring.getValue("r")
+        addDue(day(2)).getOrThrow()
+        assertThat(store.transactions).hasSize(3)
+
+        val weekly = seenByTheForm.copy(frequency = RecurrenceFrequency.WEEKLY, startDate = seenByTheForm.nextDate)
+        save.update(weekly, keepSchedule = false, now = day(2), isDateKept = true).getOrThrow()
+        addDue(day(2)).getOrThrow()
+
+        assertThat(store.transactions).hasSize(3)
+        assertThat(store.recurring.getValue("r").nextDate).isEqualTo(day(7))
+    }
+
+    @Test
     fun `another date or frequency starts the schedule anew`() = runTest {
         addDue(start).getOrThrow()
         save.update(rule.copy(startDate = day(5), nextIndex = 7), keepSchedule = false, now = start).getOrThrow()
@@ -67,9 +85,45 @@ class SaveRecurringTransactionUseCaseTest {
     }
 
     @Test
+    fun `dates after the end of a rule are not caught up on when it goes on`() = runTest {
+        store.recurring["r"] = rule.copy(nextIndex = 3, endDate = day(2))
+        save.update(rule.copy(endDate = day(30)), keepSchedule = true, now = day(10)).getOrThrow()
+        assertThat(store.recurring.getValue("r").nextDate).isEqualTo(day(11))
+    }
+
+    @Test
+    fun `a bill with a first date long ago starts with the last one that has come`() = runTest {
+        val bill = rule.copy(id = "bill", asksFirst = true)
+        save.create(bill, now = day(40)).getOrThrow()
+        assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(40))
+
+        save.update(bill.copy(startDate = day(3)), keepSchedule = false, now = day(20)).getOrThrow()
+        assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(20))
+        // One that is still to come is not touched
+        save.update(bill.copy(startDate = day(25)), keepSchedule = false, now = day(20)).getOrThrow()
+        assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(25))
+    }
+
+    @Test
     fun `a rule that is gone is not brought back`() = runTest {
         store.recurring.clear()
         assertThat(save.update(rule, keepSchedule = true, now = start).isFailure).isTrue()
         assertThat(store.recurring).isEmpty()
+    }
+
+    @Test
+    fun `a transfer between currencies needs a rate, because nobody is asked later what arrived`() = runTest {
+        store.addCurrency("XYZ", "0")
+        store.addWallet("xyz", "0.00", "XYZ")
+        val transfer = rule.copy(id = "t", type = TransactionType.TRANSFER, toWalletId = "xyz")
+
+        val error = save.create(transfer).exceptionOrNull() as DomainException
+        assertThat(error.error).isEqualTo(DomainError.NO_RATE_FOR_TRANSFER)
+        assertThat(save.update(rule.copy(type = TransactionType.TRANSFER, toWalletId = "xyz"), keepSchedule = true, now = start).isFailure)
+            .isTrue()
+        assertThat(store.recurring).containsExactly("r", rule)
+
+        store.addCurrency("XYZ", "4")
+        assertThat(save.create(transfer).isSuccess).isTrue()
     }
 }

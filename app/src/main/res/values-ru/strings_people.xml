@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debts: the list has one line for each person. %1$s is a name or an amount -->
+    <plurals name="people_open_debts">
+        <item quantity="one">%1$d открытый долг</item>
+        <item quantity="few">%1$d открытых долга</item>
+        <item quantity="many">%1$d открытых долгов</item>
+        <item quantity="other">%1$d открытого долга</item>
+    </plurals>
+
+    <!-- Below an amount of zero: both owe each other the same -->
+    <string name="people_even">Квиты</string>
+
+    <!-- Next to a sum: the currencies that are not in it, because they have no exchange rate -->
+    <string name="people_without">без %1$s</string>
+    <plurals name="people_show_settled">
+        <item quantity="one">Показать %1$d человека без открытых долгов</item>
+        <item quantity="few">Показать %1$d человек без открытых долгов</item>
+        <item quantity="many">Показать %1$d человек без открытых долгов</item>
+        <item quantity="other">Показать %1$d человека без открытых долгов</item>
+    </plurals>
+    <string name="people_hide_settled">Скрыть людей без открытых долгов</string>
+
+    <!-- A few words and an amount: "Owes you: $50.00". Also in the summary for the other person -->
+    <string name="people_label_and_amount">%1$s: %2$s</string>
+
+    <!-- For screen readers: what a tap on a suggested name does -->
+    <string name="people_use_name">использовать это имя</string>
+
+    <!-- The page of one person -->
+    <string name="person_all_debts">Все долги: %1$s</string>
+    <string name="person_difference_owes_you">Разница: вам должны</string>
+    <string name="person_difference_you_owe">Разница: вы должны</string>
+    <string name="person_nothing_open">Открытых долгов нет</string>
+    <string name="person_open_title">Открытые</string>
+    <string name="person_settled_title">Погашенные</string>
+    <plurals name="person_earlier_payments">
+        <item quantity="one">%1$d более ранний платёж</item>
+        <item quantity="few">%1$d более ранних платежа</item>
+        <item quantity="many">%1$d более ранних платежей</item>
+        <item quantity="other">%1$d более раннего платежа</item>
+    </plurals>
+    <string name="person_gone_title">%1$s: долгов нет</string>
+    <string name="person_gone_message">Здесь появится то, что вы дадите или возьмёте в долг.</string>
+
+    <!-- Correcting the name of a person, which can put two names together -->
+    <string name="person_rename">Исправить имя</string>
+    <string name="person_rename_message">Имя изменится во всех долгах с этим человеком.</string>
+    <string name="person_join_title">Объединить?</string>
+    <string name="person_join_message">Уже есть долги с именем «%1$s». Если это один и тот же человек, все они будут на одной странице. Потом разделить их не получится.</string>
+    <string name="person_join">Объединить</string>
+    <string name="person_renamed">Имя исправлено</string>
+    <string name="person_rename_failed">Не удалось изменить имя.</string>
+
+    <!-- One payment for several debts with a person -->
+    <string name="person_payment_for">Что возвращают?</string>
+    <string name="person_payment_open">Осталось: %1$s</string>
+    <string name="error_person_payment_too_large">Это больше, чем осталось вернуть: %1$s.</string>
+    <string name="person_payment_preview">Что погасит этот платёж</string>
+    <string name="person_payment_order">Сначала погашается то, что нужно вернуть раньше.</string>
+    <string name="person_payment_left">Останется %1$s</string>
+
+    <!-- After "Undo" for a payment that was deleted -->
+
+    <!-- Both owe each other something: it is set off, and only the difference is paid. %1$s is a name, %2$s an amount -->
+    <string name="settle_up">Рассчитаться</string>
+    <string name="settle_up_message">Взаимные долги вычитаются. Платить нужно только разницу.</string>
+    <string name="settle_up_difference">Разница</string>
+    <string name="settle_up_person_pays">%1$s платит вам %2$s.</string>
+    <string name="settle_up_you_pay">Вы платите %2$s, получает %1$s.</string>
+    <string name="settle_up_even">Вы должны друг другу поровну, платить никому не нужно.</string>
+    <string name="settle_up_done">Расчёт завершён</string>
+    <string name="settle_up_failed">Не удалось рассчитаться.</string>
+
+    <!-- The summary of all debts that the user sends to the person: how it is made -->
+    <string name="statement_send">Отправить сводку</string>
+    <string name="statement_title">Сводка: %1$s</string>
+    <string name="statement_message">Отправляется только это. Ваших кошельков и долгов с другими людьми здесь нет.</string>
+    <string name="statement_as_text">Текст</string>
+    <string name="statement_as_picture">Картинка</string>
+    <string name="statement_with_settled">Погашенные долги</string>
+    <string name="statement_with_settled_hint">Показать и то, что уже полностью возвращено</string>
+    <string name="statement_with_descriptions">Описания</string>
+    <string name="statement_with_descriptions_hint">Что вы написали о каждом долге</string>
+    <string name="statement_share">Отправить</string>
+    <string name="statement_picture_failed">Не удалось создать картинку.</string>
+
+    <!-- The summary itself. The person reads it, so it says neither "you" nor "I". %1$s is a name, or a date -->
+    <string name="statement_as_of">На %1$s</string>
+    <string name="statement_total_lent">%1$s, осталось вернуть</string>
+    <string name="statement_total_borrowed">%1$s, осталось получить</string>
+    <string name="statement_difference">Разница между %1$s и %2$s</string>
+    <string name="statement_nothing_open">Всё возвращено</string>
+    <string name="statement_even">Долги равны, платить никому не нужно</string>
+    <string name="statement_lent">Кому дано в долг: %1$s</string>
+    <string name="statement_borrowed">У кого взято в долг: %1$s</string>
+    <string name="statement_paid_back">Возвращено %1$s</string>
+
+    <!-- %1$s is a date, %2$s what the debt is about. Not with a dot in a script where a dot is a digit -->
+    <string name="statement_day_and_description">%1$s · %2$s</string>
+    <string name="statement_open">Осталось</string>
+
+    <!-- Followed by an amount: "12 earlier debts, open: $350.00" -->
+    <plurals name="statement_earlier_open">
+        <item quantity="one">%1$d более ранний долг, осталось</item>
+        <item quantity="few">%1$d более ранних долга, осталось</item>
+        <item quantity="many">%1$d более ранних долгов, осталось</item>
+        <item quantity="other">%1$d более раннего долга, осталось</item>
+    </plurals>
+    <plurals name="statement_earlier_settled">
+        <item quantity="one">%1$d более ранний долг, погашен</item>
+        <item quantity="few">%1$d более ранних долга, погашены</item>
+        <item quantity="many">%1$d более ранних долгов, погашены</item>
+        <item quantity="other">%1$d более раннего долга, погашены</item>
+    </plurals>
+
+    <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
+    <string name="privacy_statement_title">Сводки по долгам</string>
+    <string name="privacy_statement_text">Сводка, которую вы кому-то отправляете, попадает только в выбранное вами приложение. Если это картинка, её копия хранится один день там, куда у других приложений нет доступа. Имена — те, что ввели вы сами: приложение не читает ваши контакты.</string>
+</resources>
