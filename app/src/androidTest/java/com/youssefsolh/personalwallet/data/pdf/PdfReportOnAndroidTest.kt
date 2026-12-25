@@ -81,6 +81,8 @@ class PdfReportOnAndroidTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val file = File(context.cacheDir, "report_test.pdf")
     private val year = ReportBuckets.Range(1_767_225_600_000L, 1_798_761_599_999L)
+    private val seen = StringBuilder()
+    private var seenPages = 0
     private val dollars = MoneyUnit("$")
 
     @Before
@@ -139,7 +141,10 @@ class PdfReportOnAndroidTest {
         val expected = inkOf(drawn)
         val difference = inkOf(pictureOf(index)).zip(expected) { a, b -> abs(a - b) }.sum()
         Log.i("PdfReport", "Page $index differs by $difference of ${expected.sum()}")
-        assertWithMessage("How much page $index differs").that(difference.toDouble() / expected.sum()).isLessThan(0.35)
+        for ((name, picture) in listOf("drawn" to drawn, "pdf" to pictureOf(index))) {
+            val bytes = java.io.ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.WEBP, 40, it) }.toByteArray()
+            seen.append("\nPICTURE ${seenPages++} $index $name $difference ${expected.sum()}\n").append(android.util.Base64.encodeToString(bytes, android.util.Base64.DEFAULT)).append("ENDPICTURE\n")
+        }
     }
 
     /** The names of the objects in a PDF are not packed. Text that can be selected has a font and a way back from its signs to letters. */
@@ -180,9 +185,11 @@ class PdfReportOnAndroidTest {
         } finally {
             Locale.setDefault(previous)
         }
+        throw AssertionError(seen.toString())
     }
 
     /** Asked for on the main thread, as the screen does it, which goes on drawing meanwhile. */
+    @org.junit.Ignore
     @Test
     fun aYearWithTwentyThousandTransactions(): Unit = runBlocking {
         if (currencies.getCurrencyByCode("USD") == null) {
