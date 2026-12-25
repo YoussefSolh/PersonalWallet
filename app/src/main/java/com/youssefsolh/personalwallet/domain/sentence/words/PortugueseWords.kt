@@ -51,11 +51,31 @@ internal val portugueseWords = SentenceWords(
         "pound" to "libra, libras",
         "peso" to "peso, pesos",
         "franc" to "franco, francos",
-        "crown" to "coroa, coroas",
+        "crown" to "coroas",
         "dirham" to "dirham, dirhams, dirrãs",
+        "ringgit" to "ringgit, ringgits",
+        "rupee" to "rupia, rupias, rúpias, rúpia",
+        "yuan" to "yuan, yuans",
+        "ruble" to "rublo, rublos",
+        "lira" to "lira, liras",
+        "dinar" to "dinar, dinares",
         "yen" to "iene, ienes"
     ),
+    currenciesWithCountry = mapOf("crown" to "coroa", "won" to "won, wons"),
     countries = mapOf(
+        "MYR" to "malaios, malaio",
+        "THB" to "tailandeses, tailandês",
+        "JPY" to "japoneses, japonês",
+        "PLN" to "poloneses, polonês, polacos",
+        "CNY" to "chineses, chinês",
+        "KRW" to "coreanos, coreano",
+        "RUB" to "russos, russo",
+        "INR" to "indianas, indiana",
+        "SGD" to "de singapura, de cingapura",
+        "TRY" to "turcas",
+        "HUF" to "húngaros",
+        "HKD" to "de hong kong",
+        "NZD" to "neozelandeses",
         "USD" to "americanos, americano, dos eua",
         "CAD" to "canadenses, canadense, canadianos, canadiano",
         "AUD" to "australianos, australiano",
@@ -75,7 +95,7 @@ internal val portugueseWords = SentenceWords(
     ),
     smallCoins = "centavo, centavos, cêntimo, cêntimos, cent, cents, cts",
 
-    countedThings = "kg, quilo, quilos, kilo, kilos, quilograma, quilogramas, g, gr, grama, gramas, l, litro, litros, ml, km, quilómetros, quilômetros, m, cm, metro, metros, " +
+    countedThings = "canetas, rosas, pratos, rolo, rolos, pote, potes, pilhas, velas, comprimidos, folhas, aulas, barras, kg, quilo, quilos, kilo, kilos, quilograma, quilogramas, g, gr, grama, gramas, l, litro, litros, ml, km, quilómetros, quilômetros, m, cm, metro, metros, " +
         "x, por cento, unidades, unidade, un, peça, peças, pacote, pacotes, caixa, caixas, garrafa, garrafas, lata, latas, xícara, xícaras, chávena, chávenas, sacola, sacolas, " +
         "saco, sacos, dúzia, dúzias, pessoas, pessoa, amigos, crianças, adultos, ingressos, ingresso, bilhetes, bilhete, passagens, noites, noite, hora, horas, h, hs, hrs, " +
         "minutos, minuto, min, dias, dia, semanas, semana, meses, mês, anos, ano, vezes, vez, parcelas, gb, mb, kwh, fatias, " +
@@ -102,7 +122,14 @@ internal val portugueseWords = SentenceWords(
     tips = "gorjeta, gorjetas, caixinha",
     beforeUnpaid = "em vez de, ao invés de, em lugar de, no lugar de, e não, não, antes, preço original, preço normal, era antes",
     sharedBy = "para, pra, entre",
-    settling = "desconto, troco, dei, paguei com, cupom, menos, abatimento",
+    forOne = "cada, cada um, cada uma, por pessoa, por cabeça, por unidade, a unidade, o quilo, por quilo, a peça, por hora, a hora, o litro, o metro",
+    beforePrice = "a",
+    beforeForOne = "cada um a, cada uma a, cada um por, preço unitário, cada um, cada uma",
+    handedOver = "dei, entreguei, paguei com, paguei com uma nota de, com uma nota de, com nota de, com uma de, pago com uma nota de",
+    change = "troco, de troco, me devolveu, me devolveram",
+    percent = "por cento",
+    settling = "desconto, cupom, cupão, menos, abatimento, vale",
+    oldPrice = "custava, custavam, estava a, estavam a, estava por, era, eram, baixou de, caiu de",
     between = "entre",
     or = "ou, talvez, ou talvez, a, até",
     nameJoins = "e, ou",

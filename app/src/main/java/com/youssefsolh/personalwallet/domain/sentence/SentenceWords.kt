@@ -132,8 +132,22 @@ class SentenceWords(
     val betweenUnpaid: String = "",
     /** Between a price and how many shared it: "45 for 4". */
     val sharedBy: String = "",
-    /** Change, discounts and what was handed over: beside them a second number may be any of these. */
+    /** Behind or before the price of one piece, one kilo or one person. What was paid is not said then. */
+    val forOne: String,
+    val beforeForOne: String = "",
+    /** The same, but only behind something that was counted: "2 nights at 95". */
+    val beforePrice: String = "",
+    /** Before what was handed over: "gave 20". It is not the price when a smaller amount is there. */
+    val handedOver: String = "",
+    /** Behind the value of a banknote. */
+    val notes: String = "",
+    /** Money that came back from it. */
+    val change: String,
+    val percent: String = "",
+    /** Discounts and coupons: beside them a second number may be any of these. */
     val settling: String,
+    /** Before the price that something had once: "was 80". */
+    val oldPrice: String,
     /** Before two amounts that are the ends of a range. */
     val between: String,
     /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */
@@ -174,6 +188,11 @@ class SentenceWords(
     val article: String = ""
 ) {
     companion object {
+        /** Products whose number is part of the name, everywhere. */
+        internal const val MODELS =
+            "iphone, ipad, galaxy, pixel, airpods, macbook, playstation, ps, xbox, gta, fifa, windows, rtx, gtx, ryzen, levis, levi's, boeing, airbus, " +
+                "redmi, redmi note, poco, xiaomi, huawei, oppo, realme, kindle, air max, office"
+
         /** The languages in which the app offers to read a sentence, by their two-letter codes. */
         val offered: Set<String> = setOf("en", "ar", "es", "fr", "pt", "ru", "id", "hi", "bn", "zh")
 

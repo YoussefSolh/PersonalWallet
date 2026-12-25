@@ -44,11 +44,31 @@ internal val frenchWords = SentenceWords(
         "dirham" to "dirham, dirhams, dh, dhs",
         "dinar" to "dinar, dinars, dt, da",
         "pound" to "livre sterling, livres sterling",
-        "crown" to "couronne, couronnes",
+        "crown" to "couronnes",
+        "ringgit" to "ringgit, ringgits",
+        "rupee" to "roupie, roupies",
+        "yuan" to "yuan, yuans",
+        "ruble" to "rouble, roubles",
+        "lira" to "lires",
+        "real" to "réals, réaux",
+        "won" to "won, wons",
         "yen" to "yen, yens"
     ),
-    currenciesWithCountry = mapOf("pound" to "livre, livres"),
+    currenciesWithCountry = mapOf("crown" to "couronne", "pound" to "livre, livres"),
     countries = mapOf(
+        "MYR" to "malaisiens, malaisien",
+        "THB" to "thaïlandais, thaï, thaïs",
+        "JPY" to "japonais",
+        "PLN" to "polonais",
+        "CNY" to "chinois",
+        "KRW" to "coréens, coréen, sud-coréens",
+        "RUB" to "russes, russe",
+        "INR" to "indiennes, indienne",
+        "SGD" to "de singapour, singapouriens, singapour",
+        "HUF" to "hongrois",
+        "HKD" to "de hong kong",
+        "NZD" to "néo-zélandais",
+        "TRY" to "turques",
         "USD" to "américains, américain",
         "CAD" to "canadiens, canadien",
         "AUD" to "australiens, australien",
@@ -72,7 +92,7 @@ internal val frenchWords = SentenceWords(
     ),
     smallCoins = "centime, centimes, cts, ct, cent, cents, millimes, millime, sous",
 
-    countedThings = "kg, kilo, kilos, kilogramme, kilogrammes, g, gr, gramme, grammes, l, litre, litres, ml, cl, km, kilomètre, kilomètres, m, cm, mètre, mètres, " +
+    countedThings = "stylos, roses, assiettes, rouleau, rouleaux, pot, pots, piles, bougies, comprimés, feuilles, cours, barres, dl, kg, kilo, kilos, kilogramme, kilogrammes, g, gr, gramme, grammes, l, litre, litres, ml, cl, km, kilomètre, kilomètres, m, cm, mètre, mètres, " +
         "x, pour cent, pièces, pièce, paquet, paquets, boîte, boîtes, bouteille, bouteilles, canette, canettes, tasse, tasses, sac, sacs, douzaine, douzaines, " +
         "personnes, personne, amis, enfants, adultes, places, place, billets de, billets, tickets, ticket, nuits, nuit, heure, heures, h, minutes, minute, min, " +
         "jours, jour, semaines, semaine, mois, ans, an, années, année, fois, go, mo, kwh, tranches, " +
@@ -101,7 +121,14 @@ internal val frenchWords = SentenceWords(
     tips = "pourboire, pourboires",
     beforeUnpaid = "au lieu de, au lieu des, à la place de, et non, et pas, pas, avant, prix normal, prix initial, normalement",
     sharedBy = "pour",
-    settling = "remise, réduction, monnaie, rendu, donné, rabais, bon, moins, payé avec",
+    forOne = "chacun, chacune, pièce, la pièce, l'unité, par personne, par tête, le kilo, au kilo, par kilo, l'heure, de l'heure, le litre, le mètre, l'un, unité",
+    beforePrice = "à",
+    beforeForOne = "chacun à, chacune à, prix unitaire, chaque",
+    handedOver = "donné, j'ai donné, payé avec, payé avec un billet de, avec un billet de, j'ai payé avec, réglé avec un billet de, billet de",
+    change = "monnaie, rendu, m'a rendu, on m'a rendu, de monnaie",
+    percent = "pour cent",
+    settling = "remise, réduction, rabais, bon, moins, coupon, bon d'achat",
+    oldPrice = "était à, étaient à, soldé de, coûtait, coûtaient, passé de, passées de",
     between = "entre",
     or = "ou, peut-être, ou peut-être, à, a, jusqu'à",
     nameJoins = "et, ou",

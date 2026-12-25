@@ -14,7 +14,7 @@ internal val englishWords = SentenceWords(
     unclearWeekdays = listOf("", "", "wed", "", "", "sat", "sun"),
     beforeDay = "on, last, this last, this past, past, this, on last, from last, from",
     afterDay = "morning, afternoon, evening, night",
-    tomorrow = "tomorrow, tmrw, tomorrow morning, day after tomorrow",
+    tomorrow = "the day after tomorrow, tomorrow, tmrw, tomorrow morning, day after tomorrow",
     beforeNext = "next, coming, this coming",
     months = listOf(
         "january, jan", "february, feb", "march, mar", "april, apr", "may", "june, jun", "july, jul", "august, aug",
@@ -60,11 +60,27 @@ internal val englishWords = SentenceWords(
         "yen" to "yen",
         "real" to "reais",
         "franc" to "franc, francs",
-        "crown" to "crown, crowns, krona, kronor, kroner, krone, koruna, kr",
+        "crown" to "crowns, krona, kronor, kroner, krone, koruna, kr",
         "lira" to "lira, liras",
         "ringgit" to "ringgit"
     ),
+    currenciesWithCountry = mapOf("crown" to "crown"),
     countries = mapOf(
+        "MYR" to "malaysian",
+        "THB" to "thai",
+        "JPY" to "japanese",
+        "PLN" to "polish",
+        "CNY" to "chinese",
+        "KRW" to "korean",
+        "RUB" to "russian",
+        "BRL" to "brazilian",
+        "ILS" to "israeli",
+        "HUF" to "hungarian",
+        "IDR" to "indonesian",
+        "BDT" to "bangladeshi",
+        "NGN" to "nigerian",
+        "TWD" to "taiwan, new taiwan",
+        "JMD" to "jamaican",
         "USD" to "us, american",
         "CAD" to "canadian",
         "AUD" to "australian, aussie",
@@ -110,7 +126,7 @@ internal val englishWords = SentenceWords(
     ),
     smallCoins = "cent, cents, penny, pence, pennies, p, ¢, c, piaster, piasters, piastre, piastres, fils, paise, paisa",
 
-    countedThings = "kg, kgs, kilo, kilos, kilogram, kilograms, g, gram, grams, gr, mg, lb, lbs, oz, ounce, ounces, l, litre, litres, liter, liters, " +
+    countedThings = "jar, jars, roll, rolls, tin, tins, bunch, bar, bars, tablets, capsules, pills, sheets, pint, pints, tube, tubes, crate, crates, tray, trays, batteries, bulbs, pens, candles, plates, roses, dl, watt, watts, inches, stops, laps, lessons, kg, kgs, kilo, kilos, kilogram, kilograms, g, gram, grams, gr, mg, lb, lbs, oz, ounce, ounces, l, litre, litres, liter, liters, " +
         "ml, cl, gallon, gallons, km, kms, m, cm, mm, inch, inches, mile, miles, meter, meters, metre, metres, w, kwh, gb, mb, tb, " +
         "x, pcs, pc, piece, pieces, pack, packs, packet, packets, box, boxes, bottle, bottles, can, cans, cup, cups, bag, bags, dozen, " +
         "people, persons, person, guests, friends, kids, adults, children, ticket, tickets, nights, night, hour, hours, hr, hrs, h, " +
@@ -140,7 +156,15 @@ internal val englishWords = SentenceWords(
     tips = "tip, tips, gratuity",
     beforeUnpaid = "instead of, instead of the, instead of the usual, rather than, not, down from, reduced from, normally, usually, originally, regular price, old price, used to be",
     sharedBy = "for",
-    settling = "change, discount, gave, paid with, got back, back, less, minus, rebate, coupon, voucher, tendered, handed over, off, saved",
+    forOne = "a night, a person, a head, a ticket, an hour, a day, each, apiece, a piece, a pop, per, pp, a kilo, the kilo, a pound weight, every one",
+    beforePrice = "at, @",
+    beforeForOne = "each, each for, each cost, unit price",
+    handedOver = "gave, i gave, gave a, gave the cashier, paid with, paid with a, paid with the, handed over, handed over a, handed, tendered, out of, out of a",
+    notes = "note, banknote, dollar bill, dollar note, pound note, euro note",
+    change = "change, got back, back, in change",
+    percent = "percent, per cent, pct",
+    settling = "discount, less, minus, rebate, coupon, voucher, off, saved, deduction, cashback",
+    oldPrice = "was, were, reduced from, down from, marked down from, before, used to cost, original price",
     between = "between",
     or = "or, maybe, to, till, or maybe, or so",
     nameJoins = "and, or",

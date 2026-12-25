@@ -37,10 +37,26 @@ internal val indonesianWords = SentenceWords(
         "ringgit" to "ringgit, rm",
         "euro" to "euro",
         "riyal" to "riyal, real",
+        "rupee" to "rupee",
+        "yuan" to "yuan",
+        "won" to "won",
+        "dirham" to "dirham",
+        "lira" to "lira",
         "yen" to "yen",
         "pound" to "pound, poundsterling"
     ),
     countries = mapOf(
+        "MYR" to "malaysia",
+        "THB" to "thailand",
+        "CNY" to "cina, tiongkok, china",
+        "KRW" to "korea",
+        "PLN" to "polandia",
+        "INR" to "india",
+        "CHF" to "swiss",
+        "NZD" to "selandia baru",
+        "TWD" to "taiwan",
+        "TRY" to "turki",
+        "AED" to "uea",
         "USD" to "as, amerika, us",
         "SGD" to "singapura, singapur",
         "AUD" to "australia",
@@ -53,10 +69,10 @@ internal val indonesianWords = SentenceWords(
     ),
     smallCoins = "sen",
 
-    countedThings = "kg, kilo, kilogram, g, gr, gram, ons, l, liter, ml, km, kilometer, m, cm, meter, x, persen, buah, biji, butir, bungkus, bks, kotak, botol, kaleng, gelas, cangkir, " +
+    countedThings = "strip, renceng, pulpen, mawar, gulung, rol, baterai, lilin, tablet, kapsul, pil, bolpen, buku, pasang sepatu, kg, kilo, kilogram, g, gr, gram, ons, l, liter, ml, km, kilometer, m, cm, meter, x, persen, buah, biji, butir, bungkus, bks, kotak, botol, kaleng, gelas, cangkir, " +
         "porsi, pcs, lembar, lusin, pasang, potong, ekor, ikat, sachet, dus, karton, galon, tabung, sak, orang, org, teman, anak, tiket, malam, jam, menit, mnt, hari, minggu, bulan, bln, " +
         "tahun, thn, kali, gb, mb, kwh, tusuk, slice, cup, box, pack, mangkok, piring, helai, unit, set",
-    numberedThings = "nomor, no, no., bab, musim, episode, eps, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, ukuran, size, level, versi, " +
+    numberedThings = "ke, nomor, no, no., bab, musim, episode, eps, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, ukuran, size, level, versi, " +
         "volume, halaman, seri, umur",
     sometimesNumbered = "pesanan, faktur, invoice, pintu, lantai, peron, kelas, gerbang, terminal, bagian, bus, bis, jalur, rute, busway, transjakarta, kereta, krl, mrt, angkot, kamar, kursi, penerbangan, meja, apartemen, gedung, rumah, zona, top, blok, km",
     beforeTime = "jam, pukul, pkl, sampai jam, sampai",
@@ -75,7 +91,13 @@ internal val indonesianWords = SentenceWords(
     tips = "tip, tips, uang tip",
     beforeUnpaid = "bukan, bukannya, daripada, alih-alih, ganti dari, sebagai ganti, instead of, harga asli, harga normal, biasanya, seharusnya, harusnya, harga awal, turun dari, diskon dari, dari harga",
     sharedBy = "untuk, buat, berdua",
-    settling = "diskon, potongan, kembalian, kembali, kembaliannya, kasih, kupon, voucher, bayar pakai uang, uangnya",
+    forOne = "per, masing-masing, satunya, sebiji, sebuah, sekilo, per orang, per biji, satuan, seorang, perbiji, perorang, /pcs",
+    beforeForOne = "masing-masing, harga satuan, satunya, @, per orang, per biji",
+    handedOver = "kasih, kasih uang, bayar pakai uang, bayar pake uang, pakai uang, pake uang, uangnya, uang pas, serahkan, dikasih uang, bayar dengan uang",
+    change = "kembalian, kembali, kembaliannya, susuk, kembalinya",
+    percent = "persen",
+    settling = "diskon, potongan, potong, dipotong, potong kupon, kupon, pakai kupon, voucher, pakai voucher, dikurangi, minus, promo, hemat",
+    oldPrice = "dari, tadinya, dulunya, sebelumnya, dari harga, turun dari, awalnya, semula",
     between = "antara",
     or = "atau, mungkin, sampai, sampe, hingga, s/d, sd, ke",
     nameJoins = "dan, atau",
@@ -83,7 +105,7 @@ internal val indonesianWords = SentenceWords(
     income = "pemasukan, pendapatan, penghasilan, pengembalian dana, refund, dikembalikan, jual, menjual, terjual, hasil jual, penjualan, " +
         "dikasih, cashback, komisi dari, untung, dividen, uang masuk",
     wages = "kerja lepas, gaji, gajian, upah, bonus, thr, honor, pensiun",
-    received = "terima, menerima, diterima, dapat, dapet, dpt",
+    received = "masuk, terima, menerima, diterima, dapat, dapet, dpt",
     from = "dari",
     transfer = "transfer, tf, pindah, pindahkan, memindahkan, tarik tunai, tarik, setor, setor tunai, nabung, menabung, top up, topup, isi saldo",
     sending = "kirim, ngirim, mengirim, masukin, masukkan, memasukkan, taruh",

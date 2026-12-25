@@ -45,7 +45,7 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val smallCoins = Phrases.of(words.smallCoins)
     val tenthCoins = Phrases.of(words.tenthCoins)
     val countedThings = Phrases.of(words.countedThings)
-    val numberedThings = Phrases.of(words.numberedThings)
+    val numberedThings = Phrases.of(words.numberedThings + ", " + SentenceWords.MODELS)
     val sometimesNumbered = Phrases.of(words.sometimesNumbered)
     val beforeTime = Phrases.of(words.beforeTime)
     val unclearBeforeTime = Phrases.of(words.unclearBeforeTime)
@@ -62,6 +62,14 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val beforeNext = Phrases.of(words.beforeNext)
     val afterNext = Phrases.of(words.afterNext)
     val sharedBy = Phrases.of(words.sharedBy)
+    val forOne = Phrases.of(words.forOne)
+    val beforeForOne = Phrases.of(words.beforeForOne)
+    val beforePrice = Phrases.of(words.beforePrice)
+    val handedOver = Phrases.of(words.handedOver)
+    val notes = Phrases.of(words.notes)
+    val change = Phrases.of(words.change)
+    val oldPrice = Phrases.of(words.oldPrice)
+    val percent = Phrases.of(words.percent)
     val settling = Phrases.of(words.settling)
     val wages = Phrases.of(words.wages)
     val received = Phrases.of(words.received)
@@ -89,7 +97,8 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     /** "Canadian dollars" and "dollars canadiens", from the words for the country and those for its currency. */
     private fun currenciesOfCountries(): List<Pair<String, String>> = words.countries.flatMap { (code, countries) ->
         val nouns = (words.currencies.toList() + words.currenciesWithCountry.toList())
-            .filter { (name, _) -> name != code && code in CurrencyFamilies.codesOf(name) }.flatMap { (_, list) -> list.pieces() }
+            .filter { (name, _) -> code in CurrencyFamilies.codesOf(name) }.flatMap { (_, list) -> list.pieces() } +
+            CurrencyFamilies.signs.filter { (sign, name) -> name == code && sign.all { it.isLetter() } }.map { (sign, _) -> sign }
         countries.pieces().flatMap { country -> nouns.flatMap { listOf("$country $it" to code, "$it $country" to code) } }
     }
 
