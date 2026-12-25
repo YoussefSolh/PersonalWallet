@@ -43,7 +43,14 @@ internal enum class Look(val size: Float, val color: Int, val isBold: Boolean = 
 /** [share] is how much of the width it gets, compared with the others. Amounts stand at the far end, one below the other. */
 internal class Column(val heading: String, val share: Float = 1f, val isAmount: Boolean = false)
 
-internal class Cell(val text: String, val look: Look = Look.TEXT, val mostLines: Int = 2, val indent: Int = 0)
+internal class Cell(
+    val text: String,
+    val look: Look = Look.TEXT,
+    val mostLines: Int = 2,
+    val indent: Int = 0,
+    /** Smaller rather than broken or cut, as all amounts are. */
+    val isWhole: Boolean = false
+)
 
 /** One of the numbers that matter most. */
 internal class Figure(val label: String, val amount: String, val notes: List<String>)
@@ -89,6 +96,7 @@ internal class Sheet(private val paper: Paper, private val isRightToLeft: Boolea
     val pageCount: Int get() = pages.size
 
     fun draw(canvas: Canvas, index: Int) {
+        if (hasHeadings) endTable()
         finishPage()
         canvas.drawPicture(pages[index])
     }
@@ -219,7 +227,8 @@ internal class Sheet(private val paper: Paper, private val isRightToLeft: Boolea
         val shares = columns.sumOf { it.share.toDouble() }
         var start = 0
         table = columns.map { column ->
-            val width = (room * column.share / shares).toInt()
+            // The last one reaches to the margin
+            val width = if (column === columns.last()) inside - start else (room * column.share / shares).toInt()
             Place(column, start, width).also { start += width + GAP }
         }
         hasHeadings = false
@@ -229,23 +238,20 @@ internal class Sheet(private val paper: Paper, private val isRightToLeft: Boolea
     /**
      * A row that is never broken in two. [more] are further lines of it that begin below the first one,
      * with null for the columns that have nothing there. One that is [isPart] belongs to the row above.
+     * With [hasTotalNext] it stays together with the sum below it.
      */
-    fun row(cells: List<Cell>, more: List<List<Cell?>> = emptyList(), isPart: Boolean = false) {
-        val lines = (listOf(cells) + more).map { line ->
-            line.mapIndexed { index, cell -> cell?.let { layOut(it, table[index]) } }
-        }
-        val heights = lines.map { line -> line.maxOf { it?.height ?: 0 } }
+    fun row(cells: List<Cell?>, more: List<List<Cell?>> = emptyList(), isPart: Boolean = false, hasTotalNext: Boolean = false) {
+        val lines = (listOf(cells) + more).map { Line(it) }
         // Below the first line of only those columns that go on: a long description may stand next to all of them
-        val steps = heights.mapIndexed { number, height ->
-            if (number > 0 || more.isEmpty()) height else lines[1].indices.filter { lines[1][it] != null }.maxOf { lines[0][it]?.height ?: 0 }
+        val steps = lines.mapIndexed { number, line ->
+            if (number > 0 || more.isEmpty()) line.height else line.heightOf(lines[1].columns)
         }
-        val height = maxOf(heights.first(), steps.sum() + LINE_GAP * (steps.size - 1))
-        val padding = if (isPart) 1 else ROW_PADDING
-        val whole = height + 2 * padding
-        val headings = table.map { layOut(it.column.heading, Look.COLUMN, it.width, it.column.isAmount, mostLines = 2) }
-        val headingHeight = headings.maxOf { it.height } + 4
-        val needed = if (hasHeadings) whole else spaceAbove + headingHeight + whole
-        if (canvas == null || y + needed > bottom) {
+        val height = maxOf(lines.first().height, steps.sum() + LINE_GAP * (steps.size - 1))
+        val above = if (isPart) LINE_GAP else 2 * ROW_PADDING
+        val headings = Line(table.map { Cell(it.column.heading, Look.COLUMN) }, isHeading = true)
+        val needed = (if (hasHeadings) above else spaceAbove + headings.height + HEADING_GAP) + height + ROW_PADDING
+        val below = if (hasTotalNext) height + 2 * ROW_PADDING else 0
+        if (canvas == null || y + needed + below > bottom) {
             startPage()
             hasHeadings = false
             spaceAbove = 0
@@ -253,36 +259,65 @@ internal class Sheet(private val paper: Paper, private val isRightToLeft: Boolea
         val page = checkNotNull(canvas)
         if (!hasHeadings) {
             y += spaceAbove
-            headings.forEachIndexed { index, layout -> page.place(layout, table[index].start, table[index].width, y + headingHeight - 4 - layout.height) }
-            y += headingHeight
+            headings.draw(page, y)
+            y += headings.height + HEADING_GAP
             page.drawAcross(strongLine)
+            y += ROW_PADDING
             hasHeadings = true
-        } else if (!isPart) {
+        } else if (isPart) {
+            y += LINE_GAP
+        } else {
+            y += ROW_PADDING
             page.drawAcross(line)
+            y += ROW_PADDING
         }
-        y += padding
         var top = y
         lines.forEachIndexed { number, line ->
-            line.forEachIndexed { index, layout ->
-                val indent = if (number == 0) cells[index].indent else 0
-                if (layout != null) page.place(layout, table[index].start + indent, table[index].width - indent, top)
-            }
+            line.draw(page, top)
             top += steps[number] + LINE_GAP
         }
-        y += height + padding
+        y += height
     }
 
-    private fun layOut(cell: Cell, place: Place): StaticLayout = layOut(
-        cell.text, cell.look, place.width - cell.indent,
-        isAtEnd = place.column.isAmount, mostLines = if (place.column.isAmount) 1 else cell.mostLines, fits = place.column.isAmount
-    )
+    /** Texts next to each other, all standing on the same line, although the letters of some scripts are higher than others. */
+    private inner class Line(private val cells: List<Cell?>, isHeading: Boolean = false) {
+        private val layouts = cells.mapIndexed { index, cell -> cell?.let { layOut(it, table[index], isHeading) } }
+        private val baseline = layouts.maxOf { it?.getLineBaseline(0) ?: 0 }
+
+        val columns: List<Int> get() = layouts.indices.filter { layouts[it] != null }
+        val height: Int = heightOf(columns)
+
+        fun heightOf(columns: List<Int>): Int =
+            columns.maxOfOrNull { index -> layouts[index]?.let { baseline - it.getLineBaseline(0) + it.height } ?: 0 } ?: 0
+
+        fun draw(page: Canvas, top: Int) = layouts.forEachIndexed { index, layout ->
+            val indent = cells[index]?.indent ?: 0
+            if (layout != null) {
+                page.place(layout, table[index].start + indent, table[index].width - indent, top + baseline - layout.getLineBaseline(0))
+            }
+        }
+    }
+
+    private fun layOut(cell: Cell, place: Place, isHeading: Boolean): StaticLayout {
+        val isWhole = !isHeading && (place.column.isAmount || cell.isWhole)
+        return layOut(
+            cell.text, cell.look, place.width - cell.indent,
+            isAtEnd = place.column.isAmount, mostLines = if (isWhole) 1 else cell.mostLines, fits = isWhole
+        )
+    }
+
+    /** Whether the text needs no second line in this column. */
+    fun isShort(text: String, column: Int): Boolean =
+        Layout.getDesiredWidth(text, paints.getValue(Look.TEXT)) <= table[column].width
 
     private fun Canvas.drawAcross(paint: Paint) =
         drawLine(MARGIN.toFloat(), y.toFloat(), (paper.width - MARGIN).toFloat(), y.toFloat(), paint)
 
     fun endTable() {
+        y += ROW_PADDING
         canvas?.drawAcross(line)
         y += 2
+        hasHeadings = false
     }
 
     // The chart
@@ -377,6 +412,7 @@ internal class Sheet(private val paper: Paper, private val isRightToLeft: Boolea
         private const val PADDING = 8
         private const val ROW_PADDING = 3
         private const val LINE_GAP = 2
+        private const val HEADING_GAP = 4
         private const val ABOVE_HEADING = 22
         private const val ROOM_BELOW_HEADING = 110
         private const val AXIS_WIDTH = 36

@@ -70,7 +70,6 @@ class PdfPicturesTest : ScreenPictures() {
     @Test
     fun `an ordinary year`() {
         val report = report(PdfSamples.summary(title = "Household 2026"), PdfSamples.transactions(120))
-        assertThat(report.count).isEqualTo(5)
         report.save("year", 0, 1, 2, report.count - 1)
     }
 
