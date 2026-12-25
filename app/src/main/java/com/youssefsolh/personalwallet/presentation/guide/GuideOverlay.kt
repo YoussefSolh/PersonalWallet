@@ -124,8 +124,7 @@ fun GuideOverlay(bubble: GuideBubble, target: Rect?, actions: GuideBubbleActions
                     bubble = bubble,
                     actions = if (isFirst) GuideBubbleActions({ hasRead = true }, actions.onNotNow, actions.onEnd) else actions,
                     goOn = if (isFirst) R.string.guide_show_place else bubble.goOn,
-                    modifier = Modifier.width(widthOf(sizes.wide)),
-                    inside = Modifier.verticalScroll(rememberScrollState())
+                    modifier = Modifier.width(widthOf(sizes.wide))
                 )
             }
 
@@ -175,7 +174,7 @@ fun GuideSheet(
         Box(Modifier.placedIn(area), contentAlignment = Alignment.BottomCenter) {
             BubbleSurface(Modifier.width(minOf(with(LocalDensity.current) { area.width.toDp() }, WIDEST))) {
                 Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+                    modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (title != null) {
@@ -184,7 +183,10 @@ fun GuideSheet(
                     Text(
                         text = text,
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
+                            .semantics { liveRegion = LiveRegionMode.Polite }
                     )
                     Buttons(Modifier.fillMaxWidth()) {
                         TextButton(onClick = onNo) { Text(stringResource(no)) }
@@ -322,12 +324,10 @@ private fun Bubble(
     bubble: GuideBubble,
     actions: GuideBubbleActions,
     @StringRes goOn: Int?,
-    modifier: Modifier = Modifier,
-    /** For what is in it, to scroll it where it may be higher than the window. */
-    inside: Modifier = Modifier
+    modifier: Modifier = Modifier
 ) {
     BubbleSurface(modifier) {
-        Column(modifier = inside.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(modifier = Modifier.padding(start = SIDE), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = bubble.step.orEmpty(),
@@ -340,7 +340,12 @@ private fun Bubble(
             Text(
                 text = bubble.text,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(horizontal = SIDE).semantics { liveRegion = LiveRegionMode.Polite }
+                modifier = Modifier
+                    // In a low window the words scroll, and the buttons stay in reach
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = SIDE)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
             )
             Buttons(Modifier.fillMaxWidth().padding(horizontal = BUTTONS_SIDE, vertical = BUTTONS_ABOVE)) { WaysOn(bubble, actions, goOn) }
         }
