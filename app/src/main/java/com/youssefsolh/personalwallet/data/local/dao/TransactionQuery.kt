@@ -29,7 +29,7 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         }
 
         filter.type?.let { add("type = ?", it.name) }
-        if (filter.categoryIds.isNotEmpty()) add(isOneOf(filter.categoryIds), *filter.categoryIds.toTypedArray())
+        if (filter.categoryIds.isNotEmpty()) add("(${belongsTo(filter.categoryIds)})", *twice(filter.categoryIds))
         if (filter.onlyInReports) {
             add("NOT " + isOneOf(SystemCategories.notInReports), *SystemCategories.notInReports.toTypedArray())
         }
@@ -41,9 +41,10 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         filter.uncheckedSince?.let { add("(isChecked = 0 OR updatedAt >= ?)", it) }
         if (filter.text.isNotEmpty()) {
             val names = filter.textCategoryIds
-            val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)
+            val orCategory = if (names.isEmpty()) "" else " OR " + belongsTo(names)
             val orFee = if (filter.textNamesFees) " OR $IS_FEE" else ""
-            add("(description GLOB ?$orCategory$orFee)", patternFor(filter.text), *names.toTypedArray())
+            val pattern = patternFor(filter.text)
+            add("(description GLOB ? OR $IS_NOTE_OF_PART$orCategory$orFee)", pattern, pattern, *twice(names))
         }
         val where = conditions.joinToString(" AND ")
         val walletId = filter.walletId
@@ -69,6 +70,16 @@ internal class TransactionQuery(private val userId: String, private val filter: 
     private fun isOneOf(ids: Set<String>): String = "categoryId IN (${ids.joinToString(",") { "?" }})"
 
     /**
+     * The transaction or a part of it. What is split stands under the category of its first part, and has all of them as
+     * JSON. An id is looked for there with its name and its quotes, which nothing the user has written can look like.
+     */
+    private fun belongsTo(ids: Set<String>): String =
+        isOneOf(ids) + " OR (parts IS NOT NULL AND (" + ids.joinToString(" OR ") { IS_CATEGORY_OF_PART } + "))"
+
+    /** For the two places that [belongsTo] has for each of them. */
+    private fun twice(ids: Set<String>): Array<String> = (ids.toList() + ids).toTypedArray()
+
+    /**
      * Upper and lower case, accents and the ways to write some Arabic letters are the same to someone
      * who searches, as everywhere in the app, see forSearch. The database knows nothing of that, so each
      * letter is written with its other forms: "*[cC...][aAàÀ...]*". In brackets, the signs that stand
@@ -83,11 +94,18 @@ internal class TransactionQuery(private val userId: String, private val filter: 
     private companion object {
         /** The same as [com.youssefsolh.personalwallet.domain.model.isTransferFee]. */
         const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
+
+        const val IS_CATEGORY_OF_PART = """instr(parts, '"categoryId":"' || ? || '"') > 0"""
+
+        /** Hardly any transaction has parts, so this looks into very few of them. */
+        const val IS_NOTE_OF_PART =
+            "(parts IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(parts) WHERE json_extract(value, '$.description') GLOB ?))"
+
         /** The rest of a longer text makes no difference, and SQLite refuses patterns that are very long. */
         const val MAX_SEARCH_LENGTH = 100
 
         const val AMOUNT_COLUMNS =
-            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, timestamp, isChecked"
+            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, timestamp, isChecked, parts"
     }
 }
 
@@ -102,5 +120,6 @@ data class TransactionAmountRow(
     @ColumnInfo(name = "destination_amount")
     val destinationAmount: String?,
     val timestamp: Long,
-    val isChecked: Boolean
+    val isChecked: Boolean,
+    val parts: String?
 )

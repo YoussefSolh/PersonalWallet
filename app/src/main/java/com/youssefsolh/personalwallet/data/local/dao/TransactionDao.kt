@@ -83,20 +83,20 @@ interface TransactionDao {
 
     /** Only what a report needs: with all their columns, the transactions of some years take several times as long. */
     @Query("""
-        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency, parts FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
     """)
     suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
-    /** The same for some categories. */
+    /** The same for some categories, and everything that is split: only its parts tell which categories it is in. */
     @Query("""
-        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency, parts FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
-        AND categoryId IN (:categoryIds)
+        AND (categoryId IN (:categoryIds) OR parts IS NOT NULL)
     """)
     suspend fun getIncomeAndExpensesOf(categoryIds: Collection<String>, userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
@@ -145,5 +145,6 @@ data class ReportEntryRow(
     val toWalletId: String?,
     val timestamp: Long,
     @ColumnInfo(name = "original_currency")
-    val originalCurrency: String
+    val originalCurrency: String,
+    val parts: String?
 )

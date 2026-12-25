@@ -29,3 +29,34 @@ val Transaction.isSplit: Boolean get() = parts.isNotEmpty()
 val Transaction.hasSoundParts: Boolean
     get() = parts.isEmpty() || type != TransactionType.TRANSFER && parts.size >= 2 && parts.all { it.amount.signum() > 0 } &&
         parts.first().categoryId == categoryId && parts.fold(BigDecimal.ZERO) { sum, part -> sum + part.amount }.compareTo(amount) == 0
+
+/** So many a receipt can be split into by hand. A backup may bring a few more. */
+const val MAX_PARTS = 20
+
+/**
+ * What the parts are worth after [convert], together exactly what it makes of the whole amount. If each was rounded by
+ * itself, a cent could be missing in a report. Null when there is no rate.
+ */
+inline fun List<TransactionPart>.converted(convert: (BigDecimal) -> BigDecimal?): List<BigDecimal>? {
+    var sum = BigDecimal.ZERO
+    var worth = BigDecimal.ZERO
+    return map { part ->
+        sum += part.amount
+        val worthSoFar = convert(sum) ?: return null
+        (worthSoFar - worth).also { worth = worthSoFar }
+    }
+}
+
+/**
+ * What counts of an [amount] with these parts in a list that was narrowed to [categoryIds]: only the parts in one of them,
+ * or everything when it is not split or the list is about all categories. Null when there is no rate.
+ */
+inline fun List<TransactionPart>.countedIn(
+    categoryIds: Set<String>,
+    amount: BigDecimal,
+    convert: (BigDecimal) -> BigDecimal?
+): BigDecimal? {
+    if (isEmpty() || categoryIds.isEmpty() || all { it.categoryId in categoryIds }) return convert(amount)
+    val worth = converted(convert) ?: return null
+    return worth.filterIndexed { index, _ -> this[index].categoryId in categoryIds }.fold(BigDecimal.ZERO, BigDecimal::add)
+}

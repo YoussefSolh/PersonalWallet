@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.data.local.dao.TransactionAmountRow
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionQuery
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
+import com.youssefsolh.personalwallet.data.local.entity.partsFromText
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.domain.model.ReportEntry
@@ -110,7 +111,8 @@ class TransactionRepositoryImpl @Inject constructor(
         } else {
             transactionDao.getIncomeAndExpensesOf(categoryIds, owner.id(), startDate, endDate)
         }
-        return rows.map { it.toDomain() }
+        val entries = rows.map { it.toDomain() }
+        return if (categoryIds == null) entries else entries.filter { it.parts.isEmpty() || it.parts.any { part -> part.categoryId in categoryIds } }
     }
 
     override suspend fun getEnteredBetween(startDate: Long, endDate: Long): List<Transaction> =
@@ -131,7 +133,8 @@ class TransactionRepositoryImpl @Inject constructor(
         fromWalletId = fromWalletId,
         toWalletId = toWalletId,
         timestamp = timestamp,
-        originalCurrency = originalCurrency
+        originalCurrency = originalCurrency,
+        parts = partsFromText(parts)
     )
 
     private fun TransactionAmountRow.toDomain() = TransactionAmount(
@@ -142,7 +145,8 @@ class TransactionRepositoryImpl @Inject constructor(
         currency = originalCurrency,
         destinationAmount = destinationAmount?.let { BigDecimal(it) },
         timestamp = timestamp,
-        isChecked = isChecked
+        isChecked = isChecked,
+        parts = partsFromText(parts)
     )
 
     private companion object {
