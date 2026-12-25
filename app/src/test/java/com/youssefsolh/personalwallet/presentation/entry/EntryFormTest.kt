@@ -47,6 +47,7 @@ import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -101,7 +102,8 @@ class EntryFormTest {
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } answers { found } },
         currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
         savedEntries = SavedEntries(),
-        instalmentsUseCase = mockk()
+        instalmentsUseCase = mockk(),
+        debitCardRepository = FakeDebitCards()
     )
 
     private var closed = 0

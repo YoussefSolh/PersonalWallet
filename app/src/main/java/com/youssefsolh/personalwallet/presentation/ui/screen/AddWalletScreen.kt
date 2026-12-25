@@ -1,29 +1,42 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.presentation.cards.CardChoice
+import com.youssefsolh.personalwallet.presentation.accounts.AccountFields
+import com.youssefsolh.personalwallet.presentation.accounts.AccountForm
+import com.youssefsolh.personalwallet.presentation.accounts.AccountKind
+import com.youssefsolh.personalwallet.presentation.accounts.EverydaySwitch
+import com.youssefsolh.personalwallet.presentation.accounts.KindChoice
 import com.youssefsolh.personalwallet.presentation.cards.CardFields
 import com.youssefsolh.personalwallet.presentation.cards.CardForm
+import com.youssefsolh.personalwallet.presentation.cards.OnBillQuestion
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
+import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
+import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletViewModel
 
@@ -36,6 +49,8 @@ fun AddWalletScreen(
     /** A currency that was added on the way, to be chosen now. */
     newCurrencyCode: String? = null,
     onNewCurrencyUsed: () -> Unit = {},
+    /** A debit card is no wallet, so it has a form of its own. With the wallet that was one until now. */
+    onAddDebitCard: (insteadOf: String?) -> Unit = {},
     viewModel: AddWalletViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,8 +83,10 @@ fun AddWalletScreen(
             onRateChanged = viewModel::onRateChanged,
             onFetchRate = viewModel::fetchRate,
             onInTotalChanged = viewModel::onInTotalChanged,
-            onCardChosen = viewModel::onCardChosen,
             onCardChanged = viewModel::onCardChanged,
+            onAccountChanged = viewModel::onAccountChanged,
+            onChooseKind = viewModel::onChooseKind,
+            onKindChosen = { if (it == AccountKind.DEBIT_CARD) onAddDebitCard(walletId) else viewModel.onKindChosen(it) },
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
@@ -88,15 +105,27 @@ fun AddWalletContent(
     onInTotalChanged: (Boolean) -> Unit,
     onSave: () -> Unit,
     onMessageShown: () -> Unit,
-    onCardChosen: (isCard: Boolean) -> Unit = {},
-    onCardChanged: (CardForm) -> Unit = {}
+    onCardChanged: (CardForm) -> Unit = {},
+    onAccountChanged: (AccountForm) -> Unit = {},
+    onChooseKind: (isChoosing: Boolean) -> Unit = {},
+    onKindChosen: (AccountKind) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
 
+    // A new wallet has no form before its kind is known, so from there it goes back to where it came from
+    val hasForm = state.isEditMode || state.kind != null
+    val closesKinds = state.isChoosingKind && hasForm
+    BackHandler(enabled = closesKinds) { onChooseKind(false) }
     FormPage(
-        title = stringResource(if (state.isEditMode) R.string.edit_wallet_title else R.string.add_wallet_title),
-        onNavigateBack = onNavigateBack,
+        title = stringResource(
+            when {
+                state.isChoosingKind -> R.string.account_kind_title
+                state.isEditMode -> R.string.edit_wallet_title
+                else -> R.string.add_wallet_title
+            }
+        ),
+        onNavigateBack = { if (closesKinds) onChooseKind(false) else onNavigateBack() },
         button = FormButton(
             text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.add_wallet_submit),
             onClick = onSave,
@@ -104,8 +133,21 @@ fun AddWalletContent(
         ),
         messages = snackbarHostState,
         isLoading = state.isLoading,
-        loadError = state.loadError
+        loadError = state.loadError,
+        insteadOfForm = if (!state.isChoosingKind || state.isLoading) null else { modifier ->
+            Box(
+                modifier
+                    .inTheMiddle(FORM_WIDTH)
+                    .padding(16.dp)
+            ) { KindChoice(state.kind, onKindChosen) }
+        }
     ) {
+        PickerField(
+            label = stringResource(R.string.account_kind_label),
+            value = state.kind?.let { stringResource(it.title) },
+            placeholder = stringResource(R.string.account_kind_unknown),
+            onClick = { onChooseKind(true) }
+        )
         FormTextField(
             value = state.name,
             onValueChange = onNameChanged,
@@ -113,7 +155,6 @@ fun AddWalletContent(
             placeholder = stringResource(R.string.wallet_name_hint),
             error = state.nameError
         )
-        CardChoice(state.card.isCard, onCardChosen)
         AmountField(
             value = state.balance,
             onValueChange = onBalanceChanged,
@@ -129,9 +170,14 @@ fun AddWalletContent(
             allowNegative = true,
             // Locked is what has transactions. Without them this is simply what the wallet starts with
             hint = if (state.currencyLocked) stringResource(R.string.wallet_balance_adjust_hint) else null,
-            imeAction = if (state.card.isCard) ImeAction.Next else ImeAction.Done
+            imeAction = if (state.card.isCard || state.account.asksForLowBalance) ImeAction.Next else ImeAction.Done
         )
-        if (state.card.isCard) CardFields(state.card, state.selectedCurrency?.unit, onCardChanged)
+        if (state.card.isCard) {
+            CardFields(state.card, state.selectedCurrency?.unit, onCardChanged)
+            state.billBefore?.let { OnBillQuestion(state.card, it, state.selectedCurrency?.unit, onCardChanged) }
+        } else {
+            AccountFields(state.account, state.selectedCurrency?.unit, onAccountChanged)
+        }
         CurrencySection(
             selected = state.selectedCurrency,
             onChoose = onChooseCurrency,
@@ -155,5 +201,6 @@ fun AddWalletContent(
             checked = state.isInTotal,
             onCheckedChange = onInTotalChanged
         )
+        if (!state.card.isCard) EverydaySwitch(state.account, onAccountChanged)
     }
 }

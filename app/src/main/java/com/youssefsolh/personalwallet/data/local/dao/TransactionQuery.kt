@@ -59,6 +59,7 @@ internal class TransactionQuery(
                 patternFor(filter.text), tag, *twice(names), *idsByNote.toTypedArray()
             )
         }
+        filter.debitCardId?.let { add("debitCardId = ?", it) }
         if (filter.tagSpellings.isNotEmpty()) return withTag(columns, conditions, arguments, end)
         val where = conditions.joinToString(" AND ")
         val walletId = filter.walletId

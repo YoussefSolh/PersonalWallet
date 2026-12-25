@@ -48,6 +48,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
@@ -176,7 +177,7 @@ private fun valueOf(part: SentencePart, state: AddTransactionUiState): String = 
     SentencePart.TYPE -> stringResource(state.type.labelRes())
     SentencePart.AMOUNT -> state.sourceWallet?.unit?.let { unit -> MoneyParser.parsePlainOrNull(state.amount, unit.decimals)?.let { formatOpenly(it, unit) } }.orEmpty()
     SentencePart.DAY -> dayLabel(state.timestamp)
-    SentencePart.WALLET -> state.sourceWallet?.name.orEmpty()
+    SentencePart.WALLET -> walletAndCard(state.sourceWallet?.name.orEmpty(), state.debitCard?.name)
     SentencePart.CATEGORY -> state.selectedCategory?.displayName().orEmpty()
     SentencePart.DESCRIPTION -> state.description
     SentencePart.TAGS -> if (state.tags.isEmpty()) "" else formatList(state.tags)

@@ -45,6 +45,8 @@ data class ListFilters(
     val categoryId: String? = null,
     val withoutSubcategories: Boolean = false,
     val tag: String? = null,
+    /** What was paid with this debit card. */
+    val debitCardId: String? = null,
     /** Set when the list explains a number in a report: it then shows just what the report counts. */
     val onlyInReports: Boolean = false,
     /** Only what the user has not found at the bank yet. */
@@ -52,7 +54,8 @@ data class ListFilters(
 ) {
     /** How many of them the user sees and can take away. */
     val count: Int
-        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, tag != null, onlyUnchecked).count { it }
+        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, tag != null, debitCardId != null, onlyUnchecked)
+            .count { it }
 
     fun toFilter(
         text: String,
@@ -85,6 +88,7 @@ data class ListFilters(
             },
             // Also itself, or a tag that is gone would find everything
             tagSpellings = if (tag == null) emptySet() else tagSpellings + tag,
+            debitCardId = debitCardId,
             start = range?.start,
             end = range?.end,
             onlyInReports = onlyInReports,
@@ -102,6 +106,7 @@ data class ListFilters(
         "category" to categoryId,
         "categoryOnly" to withoutSubcategories.toString(),
         "tag" to tag,
+        "debitCard" to debitCardId,
         "inReports" to onlyInReports.toString(),
         "unchecked" to onlyUnchecked.toString()
     )
@@ -118,6 +123,7 @@ data class ListFilters(
                 categoryId = form["category"],
                 withoutSubcategories = form["categoryOnly"].toBoolean(),
                 tag = form["tag"],
+                debitCardId = form["debitCard"],
                 onlyInReports = form["inReports"].toBoolean(),
                 onlyUnchecked = form["unchecked"].toBoolean()
             )

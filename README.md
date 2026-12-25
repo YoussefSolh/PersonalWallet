@@ -22,6 +22,8 @@ the app behaves the way it does.
   and what you entered last.
 - **Wallets** in any currency, and their total in the currency you choose. One can be compared with
   the balance at the bank or with the cash you counted.
+- **Kinds of accounts**: cash, bank and savings accounts, prepaid cards, e-wallets. Debit cards belong to their account, and
+  a savings account shows about how much interest to expect.
 - **Credit cards** with a limit, a statement day and a due day: what you owe, what is still available, each
   bill, and a reminder before it is due. A purchase can be paid in instalments.
 - **Income, expenses and transfers** with categories and subcategories, search and filters. An

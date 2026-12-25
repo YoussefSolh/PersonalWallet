@@ -4,8 +4,12 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.AccountTerms
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.CardTerms
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.InterestPeriod
+import com.youssefsolh.personalwallet.domain.model.InterestTerms
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -17,9 +21,13 @@ import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetWalletByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletUse
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.presentation.accounts.AccountKind
+import com.youssefsolh.personalwallet.presentation.cards.BillBefore
 import com.youssefsolh.personalwallet.presentation.cards.CardForm
+import com.youssefsolh.personalwallet.presentation.cards.OnBill
 import com.youssefsolh.personalwallet.presentation.cards.withOtherSign
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -28,9 +36,11 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -494,10 +504,17 @@ class AddWalletViewModelTest {
         viewModel.onCardChosen(true)
         viewModel.onBalanceChanged("250.75")
         viewModel.onCardChanged(viewModel.uiState.value.card.copy(limit = "1000", statementDay = "5", dueDay = "31"))
+        // Some of it may be due in a few days, and only the user knows how much
+        viewModel.save()
+        assertThat(viewModel.uiState.value.card.onBillError).isEqualTo(uiText(R.string.error_card_on_bill))
+        viewModel.onCardChanged(viewModel.uiState.value.card.copy(onBill = OnBill.PART, billPart = "300"))
+        viewModel.save()
+        assertThat(viewModel.uiState.value.card.onBillError).isEqualTo(uiText(R.string.error_card_on_bill_too_much))
+        viewModel.onCardChanged(viewModel.uiState.value.card.copy(billPart = "200"))
         viewModel.save()
         idle()
         coVerify(exactly = 1) {
-            createWalletUseCase("Visa", BigDecimal("-250.75"), "USD", true, CardTerms(BigDecimal("1000.00"), 5, 31))
+            createWalletUseCase("Visa", BigDecimal("-250.75"), "USD", true, CardTerms(BigDecimal("1000.00"), 5, 31, BigDecimal("200.00")))
         }
     }
 
@@ -563,5 +580,83 @@ class AddWalletViewModelTest {
     fun `a balance takes the other sign, whatever it is`() {
         assertThat(listOf("", "0.00", "12.5", "-12.5", "-", "99999999999999999999").map(::withOtherSign))
             .containsExactly("", "0.00", "-12.5", "12.5", "-", "-99999999999999999999").inOrder()
+    }
+
+    @Test
+    fun `the bill is only asked about while something is owed and both days are known`() {
+        val card = CardForm(isCard = true, statementDay = "5", dueDay = "20")
+        fun ask(form: CardForm = card, balance: String = "10", isLocked: Boolean = false) =
+            AddWalletUiState(card = form, balance = balance, currencyLocked = isLocked, today = LocalDate.parse("2026-03-10").toEpochDay()).billBefore
+        val bill = BillBefore(LocalDate.parse("2026-03-05").toEpochDay(), LocalDate.parse("2026-03-20").toEpochDay())
+        assertThat(ask()).isEqualTo(bill)
+        assertThat(ask(card.copy(dueDay = ""))).isNull()
+        assertThat(ask(card.copy(isCard = false))).isNull()
+        for (balance in listOf("", "0.00", "-5")) assertThat(ask(balance = balance)).isNull()
+        assertThat(ask(isLocked = true)).isNull()
+    }
+
+    // Kinds of accounts
+
+    @Test
+    fun `a new wallet begins with its kind, which is nothing that could be lost`() = runTest {
+        viewModel.start(null)
+        idle()
+        assertThat(viewModel.uiState.value.isChoosingKind).isTrue()
+        viewModel.onKindChosen(AccountKind.SAVINGS_ACCOUNT)
+        with(viewModel.uiState.value) {
+            assertThat(isChoosingKind).isFalse()
+            assertThat(kind).isEqualTo(AccountKind.SAVINGS_ACCOUNT)
+            assertThat(account.isEveryday).isFalse()
+        }
+        assertThat(viewModel.hasChanges.first()).isFalse()
+        // For a bank account the switch is on again
+        viewModel.onKindChosen(AccountKind.BANK)
+        assertThat(viewModel.uiState.value.account.isEveryday).isTrue()
+        viewModel.onNameChanged("Bank")
+        assertThat(viewModel.hasChanges.first()).isTrue()
+    }
+
+    @Test
+    fun `a savings account is saved with its interest`() = runTest {
+        coEvery { createWalletUseCase(any(), any(), any(), any(), any(), any()) } returns Unit
+        viewModel.start(null)
+        idle()
+        viewModel.onKindChosen(AccountKind.SAVINGS_ACCOUNT)
+        viewModel.onNameChanged("Savings")
+        assertThat(viewModel.uiState.value.account.asksForDays).isFalse()
+        viewModel.onAccountChanged(viewModel.uiState.value.account.copy(rate = "120"))
+        assertThat(viewModel.uiState.value.account.asksForDays).isTrue()
+        viewModel.save()
+        assertThat(viewModel.uiState.value.account.rateError).isEqualTo(uiText(R.string.error_interest_rate))
+        viewModel.onAccountChanged(viewModel.uiState.value.account.copy(rate = "3.125", every = InterestPeriod.YEAR, day = "32", lowBalance = "50"))
+        viewModel.save()
+        assertThat(viewModel.uiState.value.account.rateError).isNull()
+        assertThat(viewModel.uiState.value.account.dayError).isEqualTo(uiText(R.string.error_card_day))
+        viewModel.onAccountChanged(viewModel.uiState.value.account.copy(day = "31"))
+        viewModel.save()
+        idle()
+        val terms = AccountTerms(
+            AccountType.SAVINGS_ACCOUNT, InterestTerms(BigDecimal("3.125"), InterestPeriod.YEAR, 31, 12), isEveryday = false, BigDecimal("50.00")
+        )
+        coVerify(exactly = 1) { createWalletUseCase("Savings", BigDecimal("0.00"), "USD", true, null, terms) }
+    }
+
+    @Test
+    fun `an old wallet looks as it did, and can get a kind later`() = runTest {
+        coEvery { getWalletByIdUseCase("w1") } returns wallet
+        coEvery { editWalletUseCase.hasTransactions("w1") } returns true
+        coEvery { editWalletUseCase(any(), any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        viewModel.start("w1")
+        idle()
+        with(viewModel.uiState.value) {
+            assertThat(isChoosingKind).isFalse()
+            assertThat(kind).isNull()
+            assertThat(account.asksForEveryday || account.asksForLowBalance || account.asksForRate).isFalse()
+        }
+        viewModel.onKindChosen(AccountKind.E_WALLET)
+        assertThat(viewModel.hasChanges.first()).isTrue()
+        viewModel.save()
+        idle()
+        coVerify(exactly = 1) { editWalletUseCase("w1", "Bank", null, "EUR", true, WalletUse.Account(AccountTerms(AccountType.E_WALLET))) }
     }
 }

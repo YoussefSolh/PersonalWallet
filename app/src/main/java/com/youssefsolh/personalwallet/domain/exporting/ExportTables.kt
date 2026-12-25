@@ -1,10 +1,12 @@
 package com.youssefsolh.personalwallet.domain.exporting
 
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -17,6 +19,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.util.CategoryArrangement
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.earnsInterest
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isFinishedGoal
 import com.youssefsolh.personalwallet.domain.util.isGoal
@@ -35,7 +38,9 @@ class ExportData(
     /** Which wallet the money of a debt or a payment went through, by the id of the transaction. */
     val walletOfTransaction: Map<String, String> = emptyMap(),
     /** Empty when they are not to come along. */
-    val photos: List<Attachment> = emptyList()
+    val photos: List<Attachment> = emptyList(),
+    /** With deleted ones, too. */
+    val debitCards: List<DebitCard> = emptyList()
 )
 
 /** A table with all its rows. */
@@ -64,7 +69,8 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
 
     /** With the id: it tells which rows are parts of one transaction. */
     val transactions = TransactionTable(
-        data.wallets, decimals, walletNames, categoryNames, words, TransactionTable.EVERYTHING + ExportColumn.ID, photoNames
+        data.wallets, decimals, walletNames, categoryNames, words, TransactionTable.EVERYTHING + ExportColumn.ID, photoNames,
+        data.debitCards
     )
 
     /** The names of the wallets the file is about. */
@@ -133,7 +139,19 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     private val walletLayout = TableLayout.of<Wallet> {
         column(ExportColumn.WALLET) { textCell(walletNames.of(it.id)) }
         balances()
-        // Most people have none, and need no empty columns
+        // What nobody has said needs no empty column
+        if (wallets.any { it.typeOfAccount != null }) {
+            column(ExportColumn.ACCOUNT_TYPE) { wallet -> textCell(wallet.typeOfAccount?.let(words::of).orEmpty()) }
+        }
+        if (wallets.any { !it.isEveryday }) column(ExportColumn.IS_EVERYDAY) { yesOrNo(it.isEveryday) }
+        if (wallets.any { it.lowBalance != null }) {
+            column(ExportColumn.LOW_BALANCE) { wallet -> wallet.lowBalance?.let { amount(it, wallet.currency) } ?: ExportCell.Empty }
+        }
+        if (wallets.any { it.earnsInterest }) {
+            column(ExportColumn.INTEREST_RATE) { wallet ->
+                wallet.interestRate?.takeIf { wallet.earnsInterest }?.let { ExportCell.Number(it) } ?: ExportCell.Empty
+            }
+        }
         if (wallets.any { it.isCard }) {
             fun day(wallet: Wallet, day: Int?) = if (day != null && wallet.isCard) ExportCell.Number(BigDecimal(day)) else ExportCell.Empty
             column(ExportColumn.CREDIT_LIMIT) { card ->
@@ -143,6 +161,17 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
             column(ExportColumn.CARD_DUE_DAY) { day(it, it.dueDay) }
         }
     }
+
+    private val Wallet.typeOfAccount: ExportWord?
+        get() = if (isCard) ExportWord.CREDIT_CARD else when (accountType) {
+            AccountType.CASH -> ExportWord.CASH
+            AccountType.BANK -> ExportWord.BANK_ACCOUNT
+            AccountType.SAVINGS_ACCOUNT -> ExportWord.SAVINGS_ACCOUNT
+            AccountType.PREPAID_CARD -> ExportWord.PREPAID_CARD
+            AccountType.E_WALLET -> ExportWord.E_WALLET
+            AccountType.OTHER -> ExportWord.OTHER_ACCOUNT
+            null -> null
+        }
 
     private val goalLayout = TableLayout.of<Wallet> {
         column(ExportColumn.GOAL) { textCell(walletNames.of(it.id)) }

@@ -17,8 +17,13 @@ import kotlin.math.pow
  */
 class EntryHabits(private val entries: List<PastEntry>, private val now: Long) {
 
+    private val last: PastEntry? = entries.maxByOrNull { it.createdAt }
+
     /** The wallet of the entry that was written down last, whatever its date is. */
-    val lastWalletId: String? = entries.maxByOrNull { it.createdAt }?.walletId
+    val lastWalletId: String? = last?.walletId
+
+    /** The debit card it was paid with. */
+    val lastDebitCardId: String? = last?.debitCardId
 
     /** How much each category is used these days, by its id. Those that are not used are missing. */
     val categoryUse: Map<String, Double> = entries.flatMap { entry -> entry.categoryIds.map { it to entry } }.groupingBy { it.first }

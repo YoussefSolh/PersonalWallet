@@ -2,9 +2,11 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.AccountTerms
 import com.youssefsolh.personalwallet.domain.model.CardTerms
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.model.asAccount
 import com.youssefsolh.personalwallet.domain.model.asCard
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -15,9 +17,11 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import javax.inject.Inject
 
-/** What an everyday wallet is used as. */
+/** What a wallet is used as. */
 sealed interface WalletUse {
+    /** An ordinary wallet, with all that was known about it before it was a card. */
     data object Everyday : WalletUse
+    data class Account(val terms: AccountTerms) : WalletUse
     data class Card(val terms: CardTerms) : WalletUse
 }
 
@@ -84,6 +88,7 @@ class EditWalletUseCase @Inject constructor(
     private fun Wallet.usedAs(use: WalletUse?): Wallet = when {
         use == null || isGoal -> this
         use is WalletUse.Card -> asCard(use.terms)
+        use is WalletUse.Account -> asAccount(use.terms)
         else -> copy(kind = WalletKind.NORMAL)
     }
 
