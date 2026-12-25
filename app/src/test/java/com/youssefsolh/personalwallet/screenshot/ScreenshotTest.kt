@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
 import com.youssefsolh.personalwallet.presentation.navigation.WalletAppScaffold
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconStyleRow
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCategoryContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
@@ -160,7 +161,10 @@ class ScreenshotTest {
             state = SampleData.settings,
             lockAvailable = true,
             actions = SettingsActions(),
-            wallpaperColorsRow = { WallpaperColorsRow(enabled = false, onEnabledChange = {}) }
+            lookRows = {
+                WallpaperColorsRow(enabled = false, onEnabledChange = {})
+                IconStyleRow(isDrawn = true, onChange = {})
+            }
         )
     }
 

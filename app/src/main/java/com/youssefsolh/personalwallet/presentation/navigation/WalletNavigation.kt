@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -17,11 +18,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.EditCalendar
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -40,8 +36,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -119,11 +115,16 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailScreen
 
 /** The tabs. Home is the root: Back from any other tab returns to it. */
-enum class TopLevelTab(@StringRes val labelRes: Int, val icon: ImageVector) {
-    HOME(R.string.nav_home, Icons.Default.Home),
-    TRANSACTIONS(R.string.wallet_transactions, Icons.AutoMirrored.Filled.ReceiptLong),
-    REPORTS(R.string.nav_reports, Icons.Default.PieChart),
-    PLANNING(R.string.planning_title, Icons.Default.EditCalendar)
+/** The [chosenIcon] is the filled one: a filled icon says that something is chosen. */
+enum class TopLevelTab(
+    @param:StringRes val labelRes: Int,
+    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val chosenIcon: Int
+) {
+    HOME(R.string.nav_home, R.drawable.symbol_home, R.drawable.symbol_home_filled),
+    TRANSACTIONS(R.string.wallet_transactions, R.drawable.symbol_receipt_long, R.drawable.symbol_receipt_long_filled),
+    REPORTS(R.string.nav_reports, R.drawable.symbol_pie_chart, R.drawable.symbol_pie_chart_filled),
+    PLANNING(R.string.planning_title, R.drawable.symbol_edit_calendar, R.drawable.symbol_edit_calendar_filled)
 }
 
 private fun NavDestination.isTab(tab: TopLevelTab): Boolean = when (tab) {
@@ -353,7 +354,7 @@ fun WalletAppScaffold(
                         NavigationBarItem(
                             selected = tab == currentTab,
                             onClick = { onTabSelected(tab) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = { Icon(painterResource(if (tab == currentTab) tab.chosenIcon else tab.icon), contentDescription = null) },
                             label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
                             // Material's own choice hardly differs from the other labels
                             colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
@@ -391,7 +392,7 @@ private fun TabRail(currentTab: TopLevelTab?, onTabSelected: (TopLevelTab) -> Un
                 NavigationRailItem(
                     selected = tab == currentTab,
                     onClick = { onTabSelected(tab) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
+                    icon = { Icon(painterResource(if (tab == currentTab) tab.chosenIcon else tab.icon), contentDescription = null) },
                     label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
                     colors = NavigationRailItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
                 )

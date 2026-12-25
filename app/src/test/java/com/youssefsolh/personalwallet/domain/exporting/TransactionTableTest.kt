@@ -9,8 +9,8 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import org.junit.Test
 import java.math.BigDecimal
+import org.junit.Test
 
 class TransactionTableTest {
 

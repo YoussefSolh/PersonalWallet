@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -36,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,6 +48,7 @@ import com.youssefsolh.personalwallet.domain.left.LeftUntilPayDay
 import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.left.PlannedMoney
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.presentation.accounts.accountIcon
 import com.youssefsolh.personalwallet.presentation.home.MoneyList
 import com.youssefsolh.personalwallet.presentation.home.MoneyRow
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
@@ -64,7 +62,6 @@ import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -73,6 +70,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountAvatar
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import java.math.BigDecimal
 
 /** What the page can ask for. */
@@ -195,7 +194,7 @@ private fun PayDayRow(overview: LeftOverview, onChosen: (PayDay) -> Unit) {
             )
         }
         Icon(
-            imageVector = Icons.Default.Edit,
+            painter = painterResource(R.drawable.symbol_edit),
             contentDescription = stringResource(R.string.left_pay_day_choose),
             tint = MaterialTheme.colorScheme.primary
         )
@@ -213,7 +212,7 @@ private fun LazyListScope.wallets(left: LeftUntilPayDay, onOpen: (route: Any) ->
             notes = walletNotes(counted, left.currency),
             amount = formatMoney(counted.amount, left.unit),
             onClick = { onOpen(WalletDetailRoute(counted.wallet.id)) },
-            leading = { WalletIcon() }
+            leading = { AccountAvatar(counted.wallet.accountIcon, size = 36.dp) }
         )
     }
     val notCounted = left.notCounted
@@ -391,17 +390,3 @@ private fun Line(title: String, notes: List<String>, amount: String, onClick: ()
     subtitleLines = Int.MAX_VALUE,
     leading = leading
 )
-
-@Composable
-private fun WalletIcon() = Surface(
-    modifier = Modifier.size(36.dp),
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.secondaryContainer
-) {
-    Icon(
-        imageVector = Icons.Default.AccountBalanceWallet,
-        contentDescription = null,
-        modifier = Modifier.padding(8.dp),
-        tint = MaterialTheme.colorScheme.onSecondaryContainer
-    )
-}

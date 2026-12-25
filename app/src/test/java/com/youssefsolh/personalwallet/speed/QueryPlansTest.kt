@@ -12,13 +12,13 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.testdata.TenYears
 import com.youssefsolh.personalwallet.testdata.insertInto
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
 
 /**
  * How SQLite goes about every query in the code, with twenty thousand transactions in the database. One that looks at

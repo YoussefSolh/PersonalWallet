@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.screenshot
 
 import androidx.compose.runtime.Composable
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
@@ -9,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.Alert
 import com.youssefsolh.personalwallet.domain.util.ExpectedInterest
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -28,6 +30,7 @@ class AlertPicturesTest : ScreenPictures() {
     private object Samples {
         val today = LocalDays.number(SampleData.NOW)
         val visa = CardSamples.open.card
+        private val bank = visa.copy(kind = WalletKind.NORMAL, accountType = AccountType.BANK)
         val gold = visa.copy(id = "gold", name = "Gold", dueDay = null)
 
         private fun alert(key: String, daysAgo: Int, subject: Alert.Subject, isNew: Boolean = false) = Alert(key, today - daysAgo, subject, isNew)
@@ -52,8 +55,8 @@ class AlertPicturesTest : ScreenPictures() {
                         SampleData.usd.unit, LocalDays.start(today - 1), daysLeft = -1
                     )
                 ),
-                alert("low", 0, Alert.Subject.LowBalance(visa.copy(name = "Everyday account", balance = BigDecimal("80.00"), lowBalance = BigDecimal("200")))),
-                alert("interest", 2, Alert.Subject.Interest(visa.copy(name = "Savings account"), ExpectedInterest(today - 2, BigDecimal("24.66")))),
+                alert("low", 0, Alert.Subject.LowBalance(bank.copy(name = "Everyday account", balance = BigDecimal("80.00"), lowBalance = BigDecimal("200")))),
+                alert("interest", 2, Alert.Subject.Interest(bank.copy(name = "Savings account", accountType = AccountType.SAVINGS_ACCOUNT), ExpectedInterest(today - 2, BigDecimal("24.66")))),
                 alert("expiry", 2, Alert.Subject.CardExpiry(DebitCard("debit", "bank", "Visa Debit", expiry = 202604), isOver = false)),
                 alert("backup", 4, Alert.Subject.Backup(BackupWarning.None))
             ),

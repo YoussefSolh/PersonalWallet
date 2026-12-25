@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -100,7 +98,7 @@ fun BalanceCheckContent(state: BalanceCheckUiState, actions: BalanceCheckActions
             )
 
             state.wallets.isEmpty() -> EmptyState(
-                icon = Icons.Default.CheckCircle,
+                icon = R.drawable.symbol_check_circle,
                 title = stringResource(R.string.balance_check_done_title),
                 message = stringResource(R.string.balance_check_done_message),
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())

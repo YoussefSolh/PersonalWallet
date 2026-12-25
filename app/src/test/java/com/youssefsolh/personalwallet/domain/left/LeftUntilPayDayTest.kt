@@ -5,10 +5,10 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 /** How much can still be spent until pay day. What the budgets still have is in [BudgetReservesTest]. */
 class LeftUntilPayDayTest {

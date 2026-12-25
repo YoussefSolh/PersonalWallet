@@ -21,9 +21,9 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import java.math.BigDecimal
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 class ExportTablesTest {
 

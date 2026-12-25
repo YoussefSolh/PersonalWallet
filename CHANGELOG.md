@@ -39,6 +39,15 @@ What each version means for the people who use the app. The form follows
 
 - If you have never changed the reminders, card bills are now announced three days before as well.
 
+### Changed
+
+- New icons. Categories and savings goals have drawn icons in quiet colors instead of emoji, which looked
+  different on every phone, and the icons of the whole app have one style. Nothing in your data changes. If
+  you prefer emoji, choose them in the settings under "Icons of categories".
+- Choosing an icon has a page of its own with about 100 icons in groups and a search. An emoji of your own
+  works as before.
+- A category has one of nine colors. One with another color from before is shown in the nearest of them.
+
 ### Fixed
 
 - When you add a credit card on which you already owe something, the app asks how much of it is on the bill that has been

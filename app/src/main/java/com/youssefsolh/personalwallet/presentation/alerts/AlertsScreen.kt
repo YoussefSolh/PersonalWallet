@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -21,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -30,13 +28,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -48,6 +44,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.usecase.Alert
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.presentation.accounts.accountIcon
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.home.dayLabel
 import com.youssefsolh.personalwallet.presentation.navigation.EditWalletRoute
@@ -58,11 +55,14 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
-import com.youssefsolh.personalwallet.presentation.ui.icons.PictureShape
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountAvatar
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountIcon
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconInShape
+import com.youssefsolh.personalwallet.presentation.ui.icons.quietColors
 
 /** What the page can ask for. */
 class AlertsActions(
@@ -141,7 +141,7 @@ fun AlertsContent(state: AlertsUiState, actions: AlertsActions, onNavigateBack: 
             if (state.alerts.isEmpty() && !state.hasFailed) {
                 item(key = "none") {
                     EmptyState(
-                        icon = ImageVector.vectorResource(R.drawable.symbol_notifications),
+                        icon = R.drawable.symbol_notifications,
                         title = stringResource(R.string.alerts_none_title),
                         message = stringResource(R.string.alerts_none_message)
                     )
@@ -167,14 +167,7 @@ private fun AlertCard(alert: Alert, isNew: Boolean, today: Long, actions: Alerts
                     .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(modifier = Modifier.size(36.dp), shape = PictureShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Icon(
-                        painter = painterResource(alert.icon),
-                        contentDescription = null,
-                        modifier = Modifier.padding(8.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
+                AlertPicture(alert)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (isNew) {
                         Text(
@@ -203,6 +196,19 @@ private fun AlertCard(alert: Alert, isNew: Boolean, today: Long, actions: Alerts
             }
         }
     }
+}
+
+/** An account looks as it does everywhere, and the rest is quiet. */
+@Composable
+private fun AlertPicture(alert: Alert) = when (val subject = alert.subject) {
+    is Alert.Subject.CardBill -> AccountAvatar(AccountIcon.CREDIT_CARD, size = 36.dp)
+    is Alert.Subject.CardExpiry -> AccountAvatar(AccountIcon.DEBIT_CARD, size = 36.dp)
+    is Alert.Subject.Interest -> AccountAvatar(subject.account.accountIcon, size = 36.dp)
+    is Alert.Subject.LowBalance -> AccountAvatar(subject.account.accountIcon, size = 36.dp)
+    is Alert.Subject.Bill -> IconInShape(R.drawable.symbol_event_repeat, quietColors, size = 36.dp)
+    is Alert.Subject.Debt -> IconInShape(R.drawable.symbol_handshake, quietColors, size = 36.dp)
+    is Alert.Subject.Budget -> IconInShape(R.drawable.symbol_pie_chart, quietColors, size = 36.dp)
+    is Alert.Subject.Backup -> IconInShape(R.drawable.symbol_backup, quietColors, size = 36.dp)
 }
 
 private fun paymentOf(bill: Reminder.CardBill) = PayCardRoute(bill.card.id, bill.closingDay)

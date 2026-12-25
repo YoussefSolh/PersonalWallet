@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.presentation.alerts
 
 import android.icu.util.Calendar
 import android.icu.util.TimeZone
-import androidx.annotation.DrawableRes
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -129,17 +128,4 @@ val Alert.destination: Any
         is Alert.Subject.Interest -> enterInterest(subject.account.id, subject.toEnter)
         is Alert.Subject.CardExpiry -> DebitCardRoute(subject.card.id)
         is Alert.Subject.Backup -> BackupRoute
-    }
-
-@get:DrawableRes
-val Alert.icon: Int
-    get() = when (subject) {
-        is Alert.Subject.CardBill -> R.drawable.symbol_credit_card
-        is Alert.Subject.Bill -> R.drawable.symbol_event_repeat
-        is Alert.Subject.Debt -> R.drawable.symbol_handshake
-        is Alert.Subject.Budget -> R.drawable.symbol_pie_chart
-        is Alert.Subject.LowBalance -> R.drawable.symbol_account_balance
-        is Alert.Subject.Interest -> R.drawable.symbol_trending_up
-        is Alert.Subject.CardExpiry -> R.drawable.symbol_payment_card
-        is Alert.Subject.Backup -> R.drawable.symbol_backup
     }

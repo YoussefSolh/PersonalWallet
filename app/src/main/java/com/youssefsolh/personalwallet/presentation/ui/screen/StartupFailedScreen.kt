@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +53,7 @@ fun StartupFailedContent(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        StateIcon(Icons.Default.ErrorOutline, isError = true)
+        StateIcon(R.drawable.symbol_error, isError = true)
         Text(
             text = stringResource(R.string.startup_failed_title, stringResource(R.string.app_name)),
             style = MaterialTheme.typography.titleMedium,

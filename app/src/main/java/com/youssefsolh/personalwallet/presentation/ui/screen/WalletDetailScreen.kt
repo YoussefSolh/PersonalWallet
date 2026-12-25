@@ -8,14 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -249,12 +241,12 @@ fun WalletDetailContent(
                         SearchAndFilterButtons(state.list, controls, searchActions)
                         Box {
                             IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more))
+                                Icon(painterResource(R.drawable.symbol_more_vert), contentDescription = stringResource(R.string.action_more))
                             }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_transfer)) },
-                                    leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_swap_horiz), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         onTransfer()
@@ -262,7 +254,7 @@ fun WalletDetailContent(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.compare_title)) },
-                                    leadingIcon = { Icon(Icons.Default.DoneAll, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_done_all), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         onCompare()
@@ -270,7 +262,7 @@ fun WalletDetailContent(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_edit)) },
-                                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_edit), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         onEditWallet()
@@ -298,7 +290,7 @@ fun WalletDetailContent(
                                 }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_export)) },
-                                    leadingIcon = { Icon(Icons.Default.FileDownload, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_download), contentDescription = null) },
                                     enabled = !state.isExporting,
                                     onClick = {
                                         menuOpen = false
@@ -307,7 +299,7 @@ fun WalletDetailContent(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_delete)) },
-                                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_delete), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         dialog = WalletDialog.DELETE_WALLET
@@ -346,7 +338,7 @@ fun WalletDetailContent(
                     if (!wallet.isCard) item(key = "account") { AccountPart(account, wallet.unit, accountActions) }
                     foundTransactions(state.list, searchActions, onOpen = openTransaction::open, showWallet = false) {
                         EmptyState(
-                            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                            icon = R.drawable.symbol_receipt_long,
                             title = stringResource(R.string.wallet_empty_title),
                             message = stringResource(R.string.wallet_empty_message)
                         )

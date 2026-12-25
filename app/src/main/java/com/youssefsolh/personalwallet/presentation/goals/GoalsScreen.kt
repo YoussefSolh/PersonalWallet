@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -103,7 +101,7 @@ fun GoalsContent(
                 if (overview.open.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(
-                            icon = Icons.Default.Savings,
+                            icon = R.drawable.symbol_savings,
                             title = stringResource(R.string.goals_empty_title),
                             message = stringResource(R.string.goals_empty_message)
                         )
