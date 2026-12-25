@@ -46,7 +46,7 @@ data class RecurringTransaction(
     val nextDate: Long get() = dateOf(nextIndex)
 
     /** True once its last date has been dealt with: nothing comes any more. */
-    val hasEnded: Boolean get() = !isWithinEnd(nextDate)
+    val hasEnded: Boolean get() = !isWithinEnd(nextIndex, nextDate)
 
     /** What the date with this number costs. Always the usual amount, except for the last one of a purchase in instalments. */
     fun amountOf(index: Int): BigDecimal =
@@ -56,10 +56,17 @@ data class RecurringTransaction(
     val nextAmount: BigDecimal get() = amountOf(nextIndex)
 
     /** How many dates it has in all. Null when it goes on for good. */
-    val times: Int? get() = endDate?.let { Recurrence.count(startDate, frequency, it) }
+    val times: Int?
+        get() = endDate?.let {
+            // Its end is the moment of the last one. In another time zone the two can be on different days, around the end
+            // of a month by up to three, and still nothing of the price may be left out or paid twice
+            Recurrence.count(startDate, frequency, if (isMonthlyPurchase) it + HALF_A_MONTH else it)
+        }
+
+    private val isMonthlyPurchase: Boolean get() = instalmentTotal != null && frequency == RecurrenceFrequency.MONTHLY
 
     /** Whether the user has said how many times it runs, and not until which day. */
-    val runsNumberOfTimes: Boolean get() = times.let { it != null && it > 0 && dateOf(it - 1) == endDate }
+    val runsNumberOfTimes: Boolean get() = times.let { it != null && it > 0 && (isMonthlyPurchase || dateOf(it - 1) == endDate) }
 
     /** What the dates to come add up to with the usual amount. Null when it goes on for good. */
     val amountToCome: BigDecimal?
@@ -104,13 +111,20 @@ data class RecurringTransaction(
         val lastDay = LocalDays.number(until)
         return generateSequence(nextIndex) { it + 1 }
             .map { IndexedValue(it, dateOf(it)) }
-            .takeWhile { (_, date) -> LocalDays.number(date) <= lastDay && isWithinEnd(date) }
+            .takeWhile { (index, date) -> LocalDays.number(date) <= lastDay && isWithinEnd(index, date) }
             .take(limit)
             .toList()
     }
 
-    private fun isWithinEnd(date: Long): Boolean =
-        endDate == null || LocalDays.number(date) <= LocalDays.number(endDate)
+    private fun isWithinEnd(index: Int, date: Long): Boolean = when {
+        endDate == null -> true
+        isMonthlyPurchase -> index < (times ?: 0)
+        else -> LocalDays.number(date) <= LocalDays.number(endDate)
+    }
+
+    private companion object {
+        const val HALF_A_MONTH = 14 * LocalDays.DAY_MILLIS
+    }
 }
 
 /**
