@@ -37,6 +37,26 @@ suspend fun Person.write(type: TransactionType) {
     offerUndo(entry.id, books, previous = null)
 }
 
+/** The same once more today, with its parts and tags. */
+suspend fun Person.repeatEntry() {
+    fun Books.repeatable() = entries.filter { it["type"] != "TRANSFER" && !isFee(it) && it.text("categoryId") !in SystemCategories.ids }
+    val row = pickOrMake({ books().repeatable() }) { write(TransactionType.EXPENSE) } ?: return
+    val books = books()
+    val earlier = app.transactions.getTransactionById(row.text("id"))!!
+    val coin = books.coinOf(row)
+    note("${row["type"]} ${row["amount"]} $coin in ${maxOf(earlier.parts.size, 1)} parts")
+    val again = Transaction(
+        id = newId(), amount = earlier.amount, type = earlier.type, description = earlier.description, categoryId = earlier.categoryId,
+        fromWalletId = earlier.fromWalletId, toWalletId = earlier.toWalletId, timestamp = clock.now, createdAt = clock.now, updatedAt = clock.now,
+        parts = earlier.parts, tags = earlier.tags
+    )
+    val changes = books.wallets.associate { it.text("id") to again.effectOn(it.text("id")) }
+    expect(books.refusesAmount(again.amount, coin, changes), changes) { app.addTransaction(again) } ?: return
+    val after = books()
+    assertThat(after.shares(after.entry(again.id))).isEqualTo(books.shares(row))
+    offerUndo(again.id, books, previous = null)
+}
+
 /** One receipt for several categories. Too small an amount stays in one piece. */
 private fun Person.split(entry: Transaction, books: Books): Transaction {
     val categories = books.categoriesFor(entry.type)
