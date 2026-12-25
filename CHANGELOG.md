@@ -5,6 +5,8 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 ### Added
 
 - A report as a PDF, for a month, a year or any dates: income, expenses and what is left, compared with
@@ -254,6 +256,7 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.4.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.3.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.2]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.1]: https://github.com/YoussefSolh/PersonalWallet/pull/2
