@@ -73,6 +73,9 @@ interface ImportDao {
     /** Categories of transactions, of recurring ones and of budgets, and those with others below them. */
     @Query("""
         SELECT categoryId FROM transactions WHERE userId = :userId AND isDeleted = 0
+        UNION SELECT categories.id FROM categories JOIN transactions
+            ON transactions.parts IS NOT NULL AND instr(transactions.parts, '"' || categories.id || '"') > 0
+            WHERE transactions.userId = :userId AND transactions.isDeleted = 0
         UNION SELECT categoryId FROM recurring_transactions WHERE userId = :userId
         UNION SELECT categoryId FROM budgets WHERE userId = :userId
         UNION SELECT parentId FROM categories WHERE userId = :userId AND isDeleted = 0 AND parentId IS NOT NULL

@@ -160,4 +160,6 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
 - Records refer to each other by `id`. A transaction has its category in `categoryId` and its wallets in `fromWalletId`
   and `toWalletId`.
 - With `isDeleted`, a record has been deleted and is only kept for a while.
+- A transaction with `parts` belongs to several categories. The parts make up its `amount`, and its own `categoryId` is that
+  of the first one. Add up categories by the parts, and wallets by the transaction.
 - A program should skip what it does not know. Newer versions of the app add to the records.

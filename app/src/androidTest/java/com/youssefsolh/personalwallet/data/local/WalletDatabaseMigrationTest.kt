@@ -482,13 +482,36 @@ class WalletDatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
+    fun testMigration11To12_changesNothingThatIsThere() {
+        helper.createDatabase(TEST_DB, 11).apply {
+            execSQL(
+                "INSERT INTO transactions (id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, isDebt, debtSettled, " +
+                    "relatedTransactionId, timestamp, createdAt, updatedAt, isDeleted, original_currency, default_currency, " +
+                    "amount_in_default_currency, exchange_rate, destination_amount, importId, isChecked) " +
+                    "VALUES ('t', 'u', '12.50', 'EXPENSE', 'Tea', 'c', 'w', NULL, 0, 0, NULL, 1, 1, 1, 0, 'USD', 'USD', '12.50', '1', NULL, NULL, 1)"
+            )
+            execSQL(
+                "INSERT INTO currencies (code, name, symbol, exchange_rate_to_default, is_default, is_system_currency, is_manual_rate, " +
+                    "created_at, updated_at, last_rate_update, decimals) VALUES ('EUR', 'Euro', '€', '0.92', 0, 0, 0, 1, 1, NULL, 2)"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(TEST_DB, 12, true, WalletDatabase.MIGRATION_11_12)
+        assertEquals("12.50", queryString(db, "SELECT amount FROM transactions WHERE id = 't' AND parts IS NULL AND tags IS NULL"))
+        assertEquals("0.92", queryString(db, "SELECT exchange_rate_to_default FROM currencies WHERE second_rate IS NULL AND uses_second_rate = 0"))
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
     fun testMigratedDatabaseOpensWithRoom() {
         helper.createDatabase(TEST_DB, 6).close()
         val migrations = arrayOf(
             WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8,
-            WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10, WalletDatabase.MIGRATION_10_11
+            WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10, WalletDatabase.MIGRATION_10_11,
+            WalletDatabase.MIGRATION_11_12
         )
-        helper.runMigrationsAndValidate(TEST_DB, 11, true, *migrations).close()
+        helper.runMigrationsAndValidate(TEST_DB, 12, true, *migrations).close()
 
         // Room validates the final schema against the entities when it opens the file
         val database = Room.databaseBuilder(context, WalletDatabase::class.java, TEST_DB)

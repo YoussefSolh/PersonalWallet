@@ -21,6 +21,11 @@ of receipts, backups to a folder, a reminder to make backups, help, a contact, c
 the user sends, and one look everywhere. Around it: tests on current Android versions,
 website, store page, release plan.
 
+**0.4: more exact, and further ahead.** A receipt can be split between categories, credit cards
+have their bills and instalments, a month or a year can be printed as a PDF, a currency can have
+two rates, tags hold together what belongs to a journey, and there are a look at the next twelve
+months, more widgets and a layout for tablets. The database gets new columns, and nothing in it changes.
+
 **0.9: closed test.** At least twelve people use the app for fourteen days. Large text, a
 screen reader and every language are checked by people, not only by tests.
 
@@ -31,8 +36,13 @@ keeps all data.
 
 ## After 1.0
 
-A second exchange rate for countries that have two, splitting a transaction, credit cards with
-instalments, PDF reports, layouts for tablets.
+First an expense as a sentence, "coffee 3.50 yesterday": understood on the phone, and only filled
+into the form. Then by voice, with the phone's own speech keyboard.
+
+After that, sharing wallets with a partner or the family, without a server: each phone puts its
+changes, encrypted, into a folder that both can open. It starts only when people ask for it, and
+when simulated phones have changed the same things at the same time for thousands of rounds
+without a wrong balance.
 
 ## Not planned
 

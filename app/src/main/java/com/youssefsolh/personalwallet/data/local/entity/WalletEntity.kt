@@ -24,7 +24,10 @@ data class WalletEntity(
     val kind: String = WalletKind.NORMAL.name,
     val goalAmount: String? = null,
     val goalDate: Long? = null,
-    val isInTotal: Boolean = true
+    val isInTotal: Boolean = true,
+    val creditLimit: String? = null,
+    val statementDay: Int? = null,
+    val dueDay: Int? = null
 )
 
 /**
@@ -47,7 +50,10 @@ data class WalletWithCurrencySymbol(
     val kind: String,
     val goalAmount: String?,
     val goalDate: Long?,
-    val isInTotal: Boolean
+    val isInTotal: Boolean,
+    val creditLimit: String? = null,
+    val statementDay: Int? = null,
+    val dueDay: Int? = null
 )
 
 fun WalletWithCurrencySymbol.toDomain(): Wallet {
@@ -66,7 +72,10 @@ fun WalletWithCurrencySymbol.toDomain(): Wallet {
         kind = WalletKind.valueOf(kind),
         goalAmount = goalAmount?.let { BigDecimal(it) },
         goalDate = goalDate,
-        isInTotal = isInTotal
+        isInTotal = isInTotal,
+        creditLimit = creditLimit?.let { BigDecimal(it) },
+        statementDay = statementDay,
+        dueDay = dueDay
     )
 }
 
@@ -84,6 +93,9 @@ fun Wallet.toEntity(userId: String): WalletEntity {
         kind = kind.name,
         goalAmount = goalAmount?.toPlainString(),
         goalDate = goalDate,
-        isInTotal = isInTotal
+        isInTotal = isInTotal,
+        creditLimit = creditLimit?.toPlainString(),
+        statementDay = statementDay,
+        dueDay = dueDay
     )
 }

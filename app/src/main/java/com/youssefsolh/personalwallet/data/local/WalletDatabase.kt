@@ -66,7 +66,7 @@ abstract class WalletDatabase : RoomDatabase() {
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
-        const val VERSION = 11
+        const val VERSION = 12
 
         /**
          * What was read stays in memory up to this size. SQLite's own 2 MB are less than some years of transactions, so
@@ -134,9 +134,11 @@ abstract class WalletDatabase : RoomDatabase() {
                         db.query("PRAGMA cache_size = -$CACHE_KILOBYTES").use { it.moveToFirst() }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                 .build()
         }
+
+        val MIGRATION_11_12: Migration = Migration11To12
 
         val MIGRATION_10_11: Migration = Migration10To11
 

@@ -33,7 +33,11 @@ data class Transaction(
     /** The import it came with, so that an import can be undone as a whole. */
     val importId: String? = null,
     /** Ticked by the user after comparing it with a bank statement. */
-    val isChecked: Boolean = false
+    val isChecked: Boolean = false,
+    /** Empty for a transaction in one category, see [shares]. */
+    val parts: List<TransactionPart> = emptyList(),
+    /** Names the user has given to transactions of several categories that belong together, a journey for example. */
+    val tags: List<String> = emptyList()
 )
 
 /**

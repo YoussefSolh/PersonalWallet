@@ -5,7 +5,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import kotlinx.serialization.json.Json
 import java.math.BigDecimal
 
 @Entity(
@@ -15,6 +17,7 @@ import java.math.BigDecimal
         Index("userId", "timestamp"), Index("fromWalletId", "timestamp"), Index("toWalletId", "timestamp"),
         // For what belongs together. Most rows have nothing here, which takes hardly any room
         Index("relatedTransactionId"), Index("importId"), Index("isDebt"),
+        Index("tags"), Index("parts"),
         // For what has changed since some time, a copy for example
         Index("updatedAt")
     ]
@@ -53,8 +56,27 @@ data class TransactionEntity(
     @ColumnInfo(name = "destination_amount")
     val destinationAmount: String? = null,  // Amount credited to toWalletId for transfers
     val importId: String? = null,
-    val isChecked: Boolean = false
+    val isChecked: Boolean = false,
+    /** As JSON. In the row itself, so that they can neither get lost nor stay behind when it is deleted, copied or put back. */
+    val parts: String? = null,
+    /** Each between two line feeds, so that one can be looked for as a whole: see [tagsToText]. */
+    val tags: String? = null
 )
+
+private val json = Json { ignoreUnknownKeys = true }
+
+/** Null for none, as in nearly every row. */
+fun partsToText(parts: List<TransactionPart>): String? = parts.ifEmpty { null }?.let { json.encodeToString(it) }
+
+private fun partsFromText(text: String?): List<TransactionPart> = text?.let { json.decodeFromString(it) } ?: emptyList()
+
+const val TAG_BOUNDARY = "\n"
+
+fun tagsToText(tags: List<String>): String? =
+    tags.map { it.replace(TAG_BOUNDARY, " ").trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { null }
+        ?.joinToString(TAG_BOUNDARY, prefix = TAG_BOUNDARY, postfix = TAG_BOUNDARY)
+
+fun tagsFromText(text: String?): List<String> = text?.split(TAG_BOUNDARY)?.filter { it.isNotEmpty() } ?: emptyList()
 
 fun TransactionEntity.toDomain(): Transaction {
     return Transaction(
@@ -78,7 +100,9 @@ fun TransactionEntity.toDomain(): Transaction {
         exchangeRate = BigDecimal(exchangeRate),
         destinationAmount = destinationAmount?.let { BigDecimal(it) },
         importId = importId,
-        isChecked = isChecked
+        isChecked = isChecked,
+        parts = partsFromText(parts),
+        tags = tagsFromText(tags)
     )
 }
 
@@ -105,6 +129,8 @@ fun Transaction.toEntity(userId: String): TransactionEntity {
         exchangeRate = exchangeRate.toString(),
         destinationAmount = destinationAmount?.toPlainString(),
         importId = importId,
-        isChecked = isChecked
+        isChecked = isChecked,
+        parts = partsToText(parts),
+        tags = tagsToText(tags)
     )
 }

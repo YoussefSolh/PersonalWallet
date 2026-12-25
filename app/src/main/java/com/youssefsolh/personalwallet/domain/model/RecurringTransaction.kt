@@ -38,7 +38,9 @@ data class RecurringTransaction(
      */
     val endDate: Long? = null,
     /** True for a bill the user wants to confirm: it is not added by itself, the app asks when it is due. */
-    val asksFirst: Boolean = false
+    val asksFirst: Boolean = false,
+    /** For a purchase that is paid in instalments: what it costs altogether. The last one takes what rounding has left over. */
+    val instalmentTotal: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
 ) {
     /** When the next transaction is due. */
     val nextDate: Long get() = dateOf(nextIndex)
