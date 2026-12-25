@@ -338,8 +338,8 @@ class ImportRoomTest {
     @Test
     fun `tags are written as they were before, and go with the import`() = runBlocking<Unit> {
         val tags = TagRepositoryImpl(database.tagDao(), owner)
-        import("Date,Description,Amount,Tags\n2026-01-15,Tea,-3,Trip\n".toByteArray())
-        val second = import("Date,Description,Amount,Tags\n2026-01-16,Bus,-4,\"TRIP, café\"\n2026-01-17,Bus,-5,Cafe\n".toByteArray())
+        import("Date,Description,Amount,Wallet,Tags\n2026-01-15,Tea,-3,Cash,Trip\n".toByteArray())
+        val second = import("Date,Description,Amount,Wallet,Tags\n2026-01-16,Bus,-4,Cash,\"TRIP, café\"\n2026-01-17,Bus,-5,Cash,Cafe\n".toByteArray())
         suspend fun inUse() = tags.observeTags().first().associate { it.name to it.uses }
         assertThat(inUse()).containsExactly("Trip", 2, "café", 2)
         undo(second.id).getOrThrow()
