@@ -60,7 +60,7 @@ class InstalmentsUseCase @Inject constructor(
             var next = rule
             do {
                 // A recurring transaction is in one category, so its first part is as well
-                val part = if (booked.isEmpty()) purchase.copy(amount = parts.each, parts = emptyList()) else next.toTransaction(now)
+                val part = if (booked.isEmpty()) purchase.copy(amount = parts.each, parts = emptyList()) else next.toTransaction(now).copy(tags = purchase.tags)
                 addTransactionUseCase(part).getOrThrow()
                 booked += part
                 next = next.copy(nextIndex = next.nextIndex + 1)
@@ -85,8 +85,7 @@ class InstalmentsUseCase @Inject constructor(
             val rule = recurringRepository.getById(ruleId)
             val rest = rule?.takeIf { it.instalmentTotal != null }?.amountToCome?.takeIf { it.signum() > 0 }
             if (rule == null || rest == null) return@runInTransaction null
-            val transaction = rule.toTransaction(now, amount = rest, date = now)
-            addTransactionUseCase(transaction).getOrThrow()
+            val transaction = addTransactionUseCase.next(rule, rule.toTransaction(now, amount = rest, date = now))
             recurringRepository.update(rule.copy(nextIndex = checkNotNull(rule.times), updatedAt = now))
             PaidOff(rule, transaction)
         }

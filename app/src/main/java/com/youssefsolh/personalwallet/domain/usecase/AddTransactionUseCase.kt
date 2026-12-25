@@ -2,9 +2,12 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -24,5 +27,22 @@ class AddTransactionUseCase @Inject constructor(
             // Found at the bank together with its transfer
             if (fee != null && fee.signum() > 0) fees.add(toSave, fee, isChecked = toSave.isChecked)
         }
+    }
+
+    /**
+     * Adds [transaction], the next one of [rule], and returns it. An instalment gets the tags of the one before, so that a
+     * tag finds the whole price of a purchase. A recurring transaction has none of its own.
+     */
+    suspend fun next(rule: RecurringTransaction, transaction: Transaction): Transaction = transactionRunner.runInTransaction {
+        transaction.copy(tags = tagsOfInstalmentBefore(rule)).also { invoke(it).getOrThrow() }
+    }
+
+    private suspend fun tagsOfInstalmentBefore(rule: RecurringTransaction): List<String> {
+        if (rule.instalmentTotal == null || rule.nextIndex == 0) return emptyList()
+        // It keeps no link to its rule, but it is on the very moment of its date
+        val date = rule.dateOf(rule.nextIndex - 1)
+        return transactionRepository.search(TransactionFilter(type = rule.type, start = date, end = date)).first()
+            .firstOrNull { it.fromWalletId == rule.fromWalletId && it.categoryId == rule.categoryId && it.description == rule.description }
+            ?.tags.orEmpty()
     }
 }
