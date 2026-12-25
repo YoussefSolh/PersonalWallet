@@ -71,6 +71,7 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val change = Phrases.of(words.change)
     val percent = Phrases.of(words.percent)
     val settling = Phrases.of(words.settling)
+    val severalWages = Phrases.of(words.severalWages)
     val besideWages = Phrases.of(words.besideWages)
     val wages = Phrases.of(words.wages)
     val received = Phrases.of(words.received)

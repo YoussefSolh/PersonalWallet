@@ -258,3 +258,5 @@ usb线2m 29.9 | 29.90 |  | usb线2m
 利息4.12 | 4.12 | income/- | 利息
 苹果13.2和梨14.1 | 14.10/- |  | ~
 明天看牙180 | 180 |  | (明天)看牙
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+午饭12咖啡3.2 | - | ~ | ~

@@ -258,3 +258,5 @@
 سلفت كريم 500 | 500/- | ~ other=DEBT | ~
 ادفع لي المربية 800 | 800 |  | ~
 الاطفال لعب 199 الحد | 199 | day=2026-03-15/- category=children/- | (الاطفال) لعب (الحد)
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+غداء 12 قهوة 3.20 | - | ~ | ~

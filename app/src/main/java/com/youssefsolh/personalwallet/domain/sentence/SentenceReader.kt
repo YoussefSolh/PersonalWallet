@@ -90,7 +90,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             tags = tags,
             otherKind = otherKind ?: if (goesBetweenWallets) OtherKind.TRANSFER else null,
             isInFuture = day == null && future.isNotEmpty(),
-            isTypeUnsure = type == null && rangeOf(vocabulary.wages) != null
+            isTypeUnsure = type == null && (rangeOf(vocabulary.wages) != null || rangeOf(vocabulary.severalWages) != null)
         )
     }
 

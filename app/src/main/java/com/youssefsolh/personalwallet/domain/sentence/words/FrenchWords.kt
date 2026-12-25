@@ -133,6 +133,7 @@ internal val frenchWords = SentenceWords(
     spending = "payé, dépensé, acheté, j'ai payé, j'ai acheté, j'ai dépensé, payer, acheter, dépense, achat, commandé, réglé, coûté, coûte, on a payé",
     income = "gagné, j'ai gagné, touché, j'ai touché, encaissé, revenu, revenus, remboursement, remboursé, on m'a payé, m'a payé, m'a donné, " +
         "on m'a donné, vendu, j'ai vendu, vente de, allocation, allocations, allocs, m'a envoyé, m'a offert, cashback, dividendes",
+    severalWages = "salaires, primes, pensions, bourses",
     besideWages = "mensuel, mensuelle, annuel, annuelle, hebdomadaire, entreprise, société, travail, bureau, premier, première, nouveau, mois, année, noël, projet, avance, acompte, net, brut, banque, fin, ce, arrivé, treizième",
     wages = "salaire, travail indépendant, prime, pension, retraite, bourse",
     received = "reçu, j'ai reçu, on a reçu",

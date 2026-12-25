@@ -258,3 +258,5 @@
 путешествия 24000 билеты в сочи | 24000 | category=travel | (путешествия) билеты в сочи
 автомат 75 ₽ наличные сегодня | 75 | currency=RUB wallet=cash day=2026-03-18 | автомат
 шиномонтаж 3 200 р. суббота | 3200 | currency=RUB day=2026-03-14 | шиномонтаж
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+обед 12 кофе 3,20 | - | ~ | ~

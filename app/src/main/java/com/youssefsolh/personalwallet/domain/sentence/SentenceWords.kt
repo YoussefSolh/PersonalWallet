@@ -160,6 +160,8 @@ class SentenceWords(
     val income: String,
     /** Pay for work. It is income only when the sentence is about nothing else: "maid salary 200" was paid by the user. */
     val wages: String,
+    /** [wages] in the plural. Whoever speaks of several mostly pays them, so the type is never sure. */
+    val severalWages: String = "",
     /** Usual words around it that say nothing about who was paid: "monthly", "Christmas". */
     val besideWages: String,
     /** Says that something came in, which is money only beside an amount or [wages]: not in "received parcel 5". */

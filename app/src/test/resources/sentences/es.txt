@@ -257,3 +257,5 @@ devolución de hacienda 640 cuenta bancaria | 640 | income/- wallet=bank categor
 viajes 540 vuelos a roma | 540 | category=travel | (viajes) vuelos a roma
 sofa cama 459 euros cuenta bancaria 28 de febrero | 459 | currency=EUR day=2026-02-28 wallet=bank | sofa cama
 pilas aa 4 uds 5,99 | 5.99 |  | pilas aa 4 uds
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+almuerzo 12 café 3,20 | - | ~ | ~
