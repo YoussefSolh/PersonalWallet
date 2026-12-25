@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -244,7 +245,7 @@ data class AlertCount(val all: Int = 0, val new: Int = 0)
 @Composable
 fun rememberAlertCount(viewModel: AlertsViewModel = hiltViewModel()): AlertCount {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown(isUrgent = false) }
     return AlertCount(state.alerts.size, state.newCount)
 }
 
@@ -259,7 +260,12 @@ fun AlertBell(newCount: Int, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         BadgedBox(
             badge = {
-                if (newCount > 0) Badge(modifier = Modifier.clearAndSetSemantics { }) { Text(formatCount(newCount)) }
+                if (newCount > 0) {
+                    Badge(modifier = Modifier.clearAndSetSemantics { }) {
+                        // As large as the icon it stands on: larger text would be cut off. The number is in the label as well
+                        Text(formatCount(newCount), fontSize = with(LocalDensity.current) { 11.dp.toSp() })
+                    }
+                }
             }
         ) {
             Icon(painterResource(R.drawable.symbol_notifications), contentDescription = label)

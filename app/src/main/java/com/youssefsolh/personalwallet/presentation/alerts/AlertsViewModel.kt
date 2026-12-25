@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.repository.AlertStore
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.Alert
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -45,6 +46,7 @@ class AlertsViewModel @Inject constructor(
     private val notifier: ReminderNotifier,
     private val savedEntries: SavedEntries,
     @Background private val background: CoroutineDispatcher,
+    private val firstContent: FirstContent,
     private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -57,13 +59,10 @@ class AlertsViewModel @Inject constructor(
     private val asked = MutableStateFlow(0)
     private var wasShown = false
 
-    init {
-        observe()
-    }
-
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observe() {
+    private fun observe(isUrgent: Boolean) {
         viewModelScope.launch {
+            if (!isUrgent) firstContent.await()
             asked.flatMapLatest { loaded() }.flowOn(background).collect { (loaded, isComplete) ->
                 // While it looks again, what is on the screen stays there
                 if (loaded.isLoading && !_uiState.value.isLoading) return@collect
@@ -92,9 +91,12 @@ class AlertsViewModel @Inject constructor(
         emit(AlertsUiState(today = now(), isLoading = false, hasFailed = true) to false)
     }
 
-    /** Looks again when the screen comes to the front: a new day may have begun, or the phone's settings were changed. */
-    fun onShown() {
-        if (wasShown) asked.update { it + 1 }
+    /**
+     * Looks, and looks again each time the screen comes to the front: a new day may have begun, or the phone's settings
+     * were changed. The bell on Home is not urgent: it can wait until Home itself has everything.
+     */
+    fun onShown(isUrgent: Boolean = true) {
+        if (wasShown) asked.update { it + 1 } else observe(isUrgent)
         wasShown = true
         _uiState.update { it.copy(isAllowed = notifier.isAllowed()) }
     }
