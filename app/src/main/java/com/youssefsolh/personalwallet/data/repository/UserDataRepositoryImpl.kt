@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -26,6 +27,7 @@ class UserDataRepositoryImpl @Inject constructor(
     private val recurringTransactionDao: RecurringTransactionDao,
     private val personDebtDao: PersonDebtDao,
     private val attachmentDao: AttachmentDao,
+    private val debitCardDao: DebitCardDao,
     private val ownerDao: OwnerDao
 ) : UserDataRepository {
 
@@ -53,6 +55,7 @@ class UserDataRepositoryImpl @Inject constructor(
         personDebtDao.reassignDebts(fromOwners, toOwner)
         personDebtDao.reassignPayments(fromOwners, toOwner)
         attachmentDao.reassignUser(fromOwners, toOwner)
+        debitCardDao.reassignUser(fromOwners, toOwner)
     }
 
     override suspend fun deleteAllData(owner: String) {
@@ -64,6 +67,7 @@ class UserDataRepositoryImpl @Inject constructor(
         personDebtDao.deleteAllDebtsForUser(owner)
         personDebtDao.deleteAllPaymentsForUser(owner)
         attachmentDao.deleteAllForUser(owner)
+        debitCardDao.deleteAllForUser(owner)
     }
 
     override suspend fun deleteEverything() {

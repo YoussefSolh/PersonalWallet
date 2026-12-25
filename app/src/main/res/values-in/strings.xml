@@ -83,6 +83,7 @@
     <string name="category_income_salary">Gaji</string>
     <string name="category_income_freelance">Kerja lepas</string>
     <string name="category_income_investment">Investasi</string>
+    <string name="category_income_interest">Bunga</string>
     <string name="category_income_gift">Hadiah</string>
     <string name="category_income_bonus">Bonus</string>
     <string name="category_income_rental">Pendapatan sewa</string>

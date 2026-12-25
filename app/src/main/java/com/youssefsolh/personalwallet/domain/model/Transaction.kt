@@ -37,7 +37,9 @@ data class Transaction(
     /** Empty for a transaction in one category, see [shares]. */
     val parts: List<TransactionPart> = emptyList(),
     /** Names the user has given to transactions of several categories that belong together, a journey for example. */
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    /** The [DebitCard] it was paid with, if the user has said so. The money is in the wallet all the same. */
+    val debitCardId: String? = null
 )
 
 /**

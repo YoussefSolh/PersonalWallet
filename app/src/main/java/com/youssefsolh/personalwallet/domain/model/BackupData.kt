@@ -17,6 +17,8 @@ data class BackupData(
     val debtPayments: List<DebtPayment> = emptyList(),
     /** Added in format 4. The pictures themselves are files next to the backup. */
     val attachments: List<Attachment> = emptyList(),
+    /** Added in format 6, with the deleted ones that transactions still name. */
+    val debitCards: List<DebitCard> = emptyList(),
     val timestamp: Long = System.currentTimeMillis(),
     val version: String = CURRENT_VERSION
 ) {
@@ -24,9 +26,9 @@ data class BackupData(
         /**
          * Format 2 adds currencies, format 3 debts with people, format 4 starting balances, savings
          * goals, subcategories, other budget periods and photos, format 5 transactions in several categories,
-         * tags, credit cards, instalments and second rates. Bump when a change needs newer code to read.
+         * tags, credit cards, instalments and second rates, format 6 kinds of accounts, interest and debit cards. Bump when a change needs newer code to read.
          */
-        const val CURRENT_VERSION = "5"
+        const val CURRENT_VERSION = "6"
 
         /** From this format on every transaction says which currency it is in. */
         const val VERSION_WITH_CURRENCIES = 2

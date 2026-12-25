@@ -83,6 +83,7 @@
     <string name="category_income_salary">वेतन</string>
     <string name="category_income_freelance">फ़्रीलांस</string>
     <string name="category_income_investment">निवेश</string>
+    <string name="category_income_interest">ब्याज</string>
     <string name="category_income_gift">उपहार</string>
     <string name="category_income_bonus">बोनस</string>
     <string name="category_income_rental">किराए से आय</string>

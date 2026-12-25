@@ -107,7 +107,7 @@ class UnfinishedDeletionTest {
 
         private val userData = UserDataRepositoryImpl(
             database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-            database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
+            database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
         )
         private val owner = DataOwner(settings, context, FormerAccounts(context, settings, userData, database))
         private val runner = RoomTransactionRunner(database, owner)

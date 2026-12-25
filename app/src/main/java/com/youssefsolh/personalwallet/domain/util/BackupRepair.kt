@@ -103,6 +103,7 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
     val walletIds = wallets.associate { it.id to newId() }
     val transactionIds = transactions.associate { it.id to newId() }
     val categoryIds = categories.filterNot { it.isDefault }.associate { it.id to newId() }
+    val debitCardIds = debitCards.associate { it.id to newId() }
     val debtIds = personDebts.associate { it.id to newId() }
     return copy(
         wallets = wallets.map { it.copy(id = walletIds.getValue(it.id)) },
@@ -119,9 +120,11 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
                 parts = transaction.parts.map { it.copy(categoryId = categoryIds[it.categoryId] ?: it.categoryId) },
                 fromWalletId = transaction.fromWalletId?.let { walletIds[it] ?: it },
                 toWalletId = transaction.toWalletId?.let { walletIds[it] ?: it },
-                relatedTransactionId = transaction.relatedTransactionId?.let { transactionIds[it] ?: it }
+                relatedTransactionId = transaction.relatedTransactionId?.let { transactionIds[it] ?: it },
+                debitCardId = transaction.debitCardId?.let { debitCardIds[it] ?: it }
             )
         },
+        debitCards = debitCards.map { it.copy(id = debitCardIds.getValue(it.id), walletId = walletIds[it.walletId] ?: it.walletId) },
         personDebts = personDebts.map { debt ->
             debt.copy(
                 id = debtIds.getValue(debt.id),

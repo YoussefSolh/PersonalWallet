@@ -18,7 +18,7 @@ import java.math.BigDecimal
         Index("userId", "timestamp"), Index("fromWalletId", "timestamp"), Index("toWalletId", "timestamp"),
         // For what belongs together. Most rows have nothing here, which takes hardly any room
         Index("relatedTransactionId"), Index("importId"), Index("isDebt"),
-        Index("tags"), Index("parts"),
+        Index("tags"), Index("parts"), Index("debitCardId"),
         // For what has changed since some time, a copy for example
         Index("updatedAt")
     ]
@@ -61,7 +61,8 @@ data class TransactionEntity(
     /** As JSON. In the row itself, so that they can neither get lost nor stay behind when it is deleted, copied or put back. */
     val parts: String? = null,
     /** Each between two line feeds, so that one can be looked for as a whole: see [tagsToText]. */
-    val tags: String? = null
+    val tags: String? = null,
+    val debitCardId: String? = null
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -104,7 +105,8 @@ fun TransactionEntity.toDomain(): Transaction {
         importId = importId,
         isChecked = isChecked,
         parts = partsFromText(parts),
-        tags = tagsFromText(tags)
+        tags = tagsFromText(tags),
+        debitCardId = debitCardId
     )
 }
 
@@ -133,6 +135,7 @@ fun Transaction.toEntity(userId: String): TransactionEntity {
         importId = importId,
         isChecked = isChecked,
         parts = partsToText(parts),
-        tags = tagsToText(tags)
+        tags = tagsToText(tags),
+        debitCardId = debitCardId
     )
 }
