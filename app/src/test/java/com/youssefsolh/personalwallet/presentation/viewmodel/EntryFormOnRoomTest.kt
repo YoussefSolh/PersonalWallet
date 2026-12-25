@@ -17,10 +17,13 @@ import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.cards.offersInstalments
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.arrivesAtBothRates
 import com.youssefsolh.personalwallet.presentation.entry.available
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
+import com.youssefsolh.personalwallet.presentation.entry.canBeSplit
 import com.youssefsolh.personalwallet.presentation.entry.hasRate
 import com.youssefsolh.personalwallet.presentation.entry.isBetweenCurrencies
+import com.youssefsolh.personalwallet.presentation.entry.isSplit
 import com.youssefsolh.personalwallet.presentation.entry.overdraws
 import com.youssefsolh.personalwallet.presentation.entry.received
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -200,6 +203,23 @@ class EntryFormOnRoomTest {
         assertThat(all()).isEmpty()
         assertThat(room.recurring.getAll().first()).isEmpty()
         room.assertBalances("card" to "0.00")
+    }
+
+    @Test
+    fun `a purchase is split or paid in instalments, not both`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            assertThat(uiState.value.canBeSplit).isTrue()
+            onInstalmentsChanged("3")
+            assertThat(uiState.value.canBeSplit).isFalse()
+            split.onSplit()
+            assertThat(uiState.value.isSplit).isFalse()
+            onInstalmentsChanged(null)
+            split.onSplit()
+            assertThat(uiState.value.isSplit).isTrue()
+            assertThat(uiState.value.offersInstalments).isFalse()
+        }
+        Unit
     }
 
     @Test
@@ -388,6 +408,28 @@ class EntryFormOnRoomTest {
         undoLast()
         assertThat(all()).isEmpty()
         room.assertBalances("bank" to "1000.00", "trip" to "50.00")
+    }
+
+    @Test
+    fun `both rates are offered, and a transfer at the one that is not in use keeps it when it is corrected`() = runBlocking {
+        addTrip()
+        room.currencies.updateCurrency(room.currencies.getCurrencyByCode("EUR")!!.copy(secondRate = BigDecimal("0.7777")))
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            assertThat(uiState.value.arrivesAtBothRates).isNull()
+            onAmountChanged("0.50")
+            assertThat(uiState.value.received).isEqualTo("0.45")
+            assertThat(uiState.value.arrivesAtBothRates).isEqualTo(BigDecimal("0.45") to BigDecimal("0.39"))
+            onReceivedChanged("0.39")
+            saveIt()
+        }
+        // 0.39 alone would make it 780.00
+        val id = all().single().id
+        form { start(transactionId = id) }.apply {
+            onAmountChanged("1000")
+            assertThat(uiState.value.received).isEqualTo("777.70")
+        }
+        Unit
     }
 
     @Test

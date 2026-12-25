@@ -58,7 +58,9 @@ class UpdateTransactionUseCase @Inject constructor(
             amount.signum() <= 0 || transfer.type != TransactionType.TRANSFER -> stored?.let { fees.delete(it) }
             stored == null -> fees.add(transfer, amount)
             else -> {
-                val changed = stored.copy(amount = amount, fromWalletId = transfer.fromWalletId, timestamp = transfer.timestamp)
+                val changed = stored.copy(
+                    amount = amount, fromWalletId = transfer.fromWalletId, timestamp = transfer.timestamp, parts = emptyList()
+                )
                 if (changed != stored) change(stored, changed)
             }
         }

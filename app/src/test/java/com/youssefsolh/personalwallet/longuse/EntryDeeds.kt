@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
@@ -27,12 +28,30 @@ suspend fun Person.write(type: TransactionType) {
         id = newId(), amount = amount, type = type, description = anyText(), categoryId = books.categoriesFor(type).pick()!!,
         fromWalletId = id.takeUnless { isIncome }, toWalletId = id.takeIf { isIncome }, timestamp = anyMoment(),
         createdAt = clock.now, updatedAt = clock.now
-    )
+    ).let { if (oneIn(3)) split(it, books) else it }
     note("$amount $coin, ${wallet["name"]}")
     val changes = mapOf(id to if (isIncome) amount else amount.negate())
     expect(books.refusesAmount(amount, coin, changes), changes) { app.addTransaction(entry) } ?: return
     requireRecordOf(entry.id, books, coin)
     offerUndo(entry.id, books, previous = null)
+}
+
+/** One receipt for several categories. Too small an amount stays in one piece. */
+private fun Person.split(entry: Transaction, books: Books): Transaction {
+    val categories = books.categoriesFor(entry.type)
+    val parts = mutableListOf<TransactionPart>()
+    var rest = entry.amount
+    repeat(random.nextInt(1, 4)) {
+        val part = rest.multiply(BigDecimal(random.nextInt(1, 100))).movePointLeft(2).setScale(maxOf(entry.amount.scale(), 0), RoundingMode.DOWN)
+        if (part.signum() > 0 && part < rest) {
+            parts += TransactionPart(categories.pick()!!, part, anyText())
+            rest -= part
+        }
+    }
+    if (parts.isEmpty()) return entry.copy(parts = emptyList())
+    parts += TransactionPart(categories.pick()!!, rest, anyText())
+    note("in ${parts.size} parts, ")
+    return entry.copy(parts = parts, categoryId = parts.first().categoryId)
 }
 
 /** Each entry keeps what it was worth on its day. */
@@ -43,7 +62,7 @@ private suspend fun Person.requireRecordOf(entryId: String, before: Books, coin:
     assertThat(stored["original_currency"]).isEqualTo(coin)
     assertThat(stored["default_currency"]).isEqualTo(default)
     assertWithMessage("Worth on its day").that(stored.number("amount_in_default_currency")).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
-    val rate = if (worth == null) BigDecimal.ZERO else before.coins.getValue(coin).number("exchange_rate_to_default")
+    val rate = if (worth == null) BigDecimal.ZERO else before.rate(coin)!!
     assertWithMessage("Rate of its day").that(stored.number("exchange_rate")).isEquivalentAccordingToCompareTo(rate)
 }
 
@@ -138,7 +157,7 @@ suspend fun Person.changeEntry() {
     val isIncome = stored.type == TransactionType.INCOME
     val isTransfer = stored.type == TransactionType.TRANSFER
     val everyday = books.everyday().map { it.text("id") }
-    val entered = when (random.nextInt(6)) {
+    val changed = when (random.nextInt(6)) {
         0, 1 -> stored.copy(amount = anyAmount(books.coins[coin]?.let { books.decimals(coin) } ?: 2))
         2 -> stored.copy(timestamp = anyMoment(), description = anyText())
         3 -> if (isTransfer) stored else stored.copy(categoryId = books.categoriesFor(stored.type).pick()!!)
@@ -160,6 +179,12 @@ suspend fun Person.changeEntry() {
                 categoryId = books.categoriesFor(if (isIncome) TransactionType.EXPENSE else TransactionType.INCOME).pick()!!
             )
         }
+    }
+    val keepsParts = changed.type == stored.type && changed.amount == stored.amount && changed.categoryId == stored.categoryId
+    val entered = when {
+        changed.type != TransactionType.TRANSFER && oneIn(4) -> split(changed, books)
+        keepsParts -> changed
+        else -> changed.copy(parts = emptyList())
     }
     note("${row["type"]} ${stored.amount} $coin -> ${entered.type} ${entered.amount}")
     note(" from ${books.name(entered.fromWalletId)} to ${books.name(entered.toWalletId)}")
@@ -208,18 +233,25 @@ suspend fun Person.changeEntry() {
         sameAmount -> stored.amountInDefaultCurrency
         else -> atTheRateOf(stored, stored.amountInDefaultCurrency, entered.amount, books, stored.defaultCurrency)
     }
+    // The fee also keeps the rate of its day, as long as the same wallet pays it
+    val worthOfCost = when {
+        storedFee == null || !sameWallets -> books.worth(cost, newCoin, books.default!!.text("code"))
+        cost.compareTo(storedFee.amount) == 0 -> storedFee.amountInDefaultCurrency
+        else -> atTheRateOf(storedFee, storedFee.amountInDefaultCurrency, cost, books, storedFee.defaultCurrency)
+    }
     val refusal = when {
         !sameLegs && stored.isDebt && stored.debtSettled -> DomainError.DEBT_SETTLED_CANNOT_EDIT
         !sameLegs && isSettlement -> DomainError.SETTLEMENT_CANNOT_EDIT
         arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
         sameLegs && cost.signum() == 0 -> null
         isTooLarge(arrives) -> DomainError.AMOUNT_TOO_LARGE
-        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes)
+        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes, worthOfCost)
     }
     // Zero takes a fee away, and is only said about a transfer that has one
     val fee = cost.takeIf { it.signum() > 0 || storedFee != null }
     expect(refusal, changes) { app.updateTransaction(stored, entered, fee, typed) } ?: return
     val after = books().entry(stored.id)
+    assertThat(app.transactions.getTransactionById(stored.id)!!.parts).isEqualTo(entered.parts)
     assertWithMessage("Worth on its day").that(after.number("amount_in_default_currency")).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
     if (!keepsRate) requireRecordOf(stored.id, books, newCoin)
     requireFeeOf(stored.id, cost.takeIf { it.signum() > 0 })
@@ -244,6 +276,12 @@ private fun Person.atTheRateOf(stored: Transaction, converted: BigDecimal, amoun
         if (ofItsDay(stored.amount)?.compareTo(converted) == 0) return ofItsDay(amount)!!
     }
     if (code != null && books.worth(stored.amount, coin, code)?.compareTo(converted) == 0) return books.worth(amount, coin, code)!!
+    if (code != null && code != coin) {
+        // A tap on the form offers what arrives at either of the two rates
+        for (second in listOf(false, true)) {
+            if (books.worthAt(second, stored.amount, coin, code)?.compareTo(converted) == 0) return books.worthAt(second, amount, coin, code)!!
+        }
+    }
     return (converted * amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
 }
 

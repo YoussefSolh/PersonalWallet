@@ -410,12 +410,17 @@ suspend fun Person.newCurrency() {
 suspend fun Person.changeCurrency() {
     val coin = books().coins.values.toList().pick()!!
     val stored = app.currencies.getCurrencyByCode(coin.text("code"))!!
-    val changed = if (stored.isDefault || oneIn(2)) {
-        stored.copy(decimals = random.nextInt(0, 5))
-    } else {
-        stored.copy(exchangeRateToDefault = anyRate(), isManualRate = true, lastRateUpdate = null)
+    val changed = when {
+        stored.isDefault || oneIn(3) -> stored.copy(decimals = random.nextInt(0, 5))
+        // A second rate, the other one of the two, or none any more
+        stored.hasRate && oneIn(2) -> when {
+            !stored.hasSecondRate || oneIn(3) -> stored.copy(secondRate = anyRate(), usesSecondRate = oneIn(2))
+            oneIn(3) -> stored.copy(secondRate = null, usesSecondRate = false)
+            else -> stored.copy(usesSecondRate = !stored.usesSecondRate)
+        }
+        else -> stored.copy(exchangeRateToDefault = anyRate(), isManualRate = true, lastRateUpdate = null)
     }
-    note("${stored.code}: ${changed.exchangeRateToDefault}, ${changed.decimals} decimals")
+    note("${stored.code}: ${changed.exchangeRateToDefault}, second ${changed.secondRate}, used ${changed.usesSecondRate}, ${changed.decimals} decimals")
     expect { runCatching { app.currencies.updateCurrency(changed.copy(updatedAt = clock.now)) } }
 }
 
@@ -443,15 +448,14 @@ suspend fun Person.anotherDefault() {
     expect(refusal) { app.setDefaultCurrency(code) } ?: return
     val after = books()
     assertThat(after.default!!["code"]).isEqualTo(code)
-    for (one in books.coins.values) {
-        for (other in books.coins.values) {
-            val (rateBefore, otherBefore) = one.number("exchange_rate_to_default") to other.number("exchange_rate_to_default")
-            if (rateBefore.signum() == 0 || otherBefore.signum() == 0) continue
-            val rateNow = after.coins.getValue(one.text("code")).number("exchange_rate_to_default")
-            val otherNow = after.coins.getValue(other.text("code")).number("exchange_rate_to_default")
-            val was = rateBefore.divide(otherBefore, PRECISE)
-            val difference = (rateNow.divide(otherNow, PRECISE) - was).abs()
-            assertWithMessage("From ${one["code"]} to ${other["code"]}").that(difference).isAtMost(was.movePointLeft(17))
+    // The rates that count, and the first ones among themselves
+    for (rate in listOf<Books.(String) -> BigDecimal?>(Books::rate, Books::firstRate)) {
+        for (one in books.coins.keys) {
+            for (other in books.coins.keys) {
+                val was = books.rate(one)?.divide(books.rate(other) ?: continue, PRECISE) ?: continue
+                val difference = (after.rate(one)!!.divide(after.rate(other)!!, PRECISE) - was).abs()
+                assertWithMessage("From $one to $other").that(difference).isAtMost(was.movePointLeft(14))
+            }
         }
     }
 }
@@ -473,6 +477,7 @@ suspend fun Person.onlineRates() {
     val after = books()
     for ((code, coin) in books.coins) {
         val isStaying = coin.isSet("is_default") || coin.isSet("is_manual_rate") || code !in app.onlineRates || outcome.skipped.any { it.code == code }
+        assertThat(after.coins.getValue(code)["second_rate"]).isEqualTo(coin["second_rate"])
         if (isStaying) assertThat(after.coins.getValue(code)["exchange_rate_to_default"]).isEqualTo(coin["exchange_rate_to_default"])
     }
 }

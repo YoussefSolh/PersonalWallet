@@ -72,10 +72,13 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         // A transfer is seen from either of its ends
         assertThat(history.map { row ->
             row.getValue(ExportColumn.DATE.name) to amountsOf(row.number(ExportColumn.AMOUNT), row.number(ExportColumn.OTHER_AMOUNT))
-        }).containsExactlyElementsIn(expected.map { entry ->
-            val left = if (entry["type"] == "INCOME") BigDecimal.ZERO else entry.number("amount").negate()
-            val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else entry.arrived()
-            ExportCell.Day(entry.time("timestamp")) to amountsOf(left, arrived)
+        }).containsExactlyElementsIn(expected.flatMap { entry ->
+            // One row for each part
+            books.shares(entry).map { (_, amount) ->
+                val left = if (entry["type"] == "INCOME") BigDecimal.ZERO else amount.negate()
+                val arrived = if (entry["type"] == "EXPENSE") BigDecimal.ZERO else if (entry["type"] == "INCOME") amount else entry.arrived()
+                ExportCell.Day(entry.time("timestamp")) to amountsOf(left, arrived)
+            }
         })
 
         val wallets = tables[ExportTable.WALLETS].map { it to it.text(ExportColumn.WALLET) } +
@@ -167,6 +170,6 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
     private fun Books.describe(entry: Books.Row): String {
         val kind = if (entry["categoryId"] in Books.NOT_REPORTED) "balance" else entry.text("type")
         val arrived = if (entry["type"] == "TRANSFER") entry.arrived().plain() else ""
-        return listOf(entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived).joinToString(" ")
+        return listOf(entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived, shares(entry).map { it.second.plain() }).joinToString(" ")
     }
 }

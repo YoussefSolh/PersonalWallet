@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <!-- A button below the categories on the form of a transaction -->
+    <string name="split_action">Split into several categories</string>
+    <!-- Heading above the parts of a transaction -->
+    <string name="split_title">Categories</string>
+    <!-- A button that puts everything into one category again -->
+    <string name="split_stop">Use one category</string>
+    <!-- A button that adds one more part -->
+    <string name="split_add">Add category</string>
+    <!-- In place of the category of a part as long as none is chosen -->
+    <string name="split_choose">Choose category</string>
+    <!-- A field for a few words about one part -->
+    <string name="split_note_label">Note</string>
+    <!-- Read out by a screen reader. %1$s is the category of the part -->
+    <string name="split_remove">Remove %1$s</string>
+    <!-- %1$s is an amount: the parts do not make up the whole yet -->
+    <string name="split_open">%1$s still to assign</string>
+    <!-- %1$s is an amount: the parts are more than the whole -->
+    <string name="split_too_much">%1$s too much</string>
+    <!-- The parts make up the whole amount -->
+    <string name="split_done">The full amount is assigned</string>
+    <!-- Below an amount in a list of one category: what the whole transaction was. Example: of $55.00 -->
+    <string name="split_of">of %1$s</string>
+    <!-- A column of the exported table. A new name also has to go into OwnTables.kt, next to the old ones -->
+    <string name="export_column_part_note">Note on the part</string>
+    <!-- In the text that explains the exported tables. %1$s is the name of a column -->
+    <string name="export_readme_parts">A transaction in several categories has one line for each of them. They have the same “%1$s”, and together they are the full amount.</string>
+    <string name="help_split_question">One receipt has things from several categories. How do I enter it?</string>
+    <!-- %1$s is the button with the text of split_action -->
+    <string name="help_split_answer">Enter the full amount and tap “%1$s” below the categories. Then say how much goes into each one; the last one gets what is left over. Your wallet and the list show one transaction, while budgets and reports count each part in its own category.</string>
+</resources>

@@ -37,6 +37,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         checkBudgets(books)
         checkLeft(books)
         checkCards(books)
+        checkForecast(books)
         checkTicks(books, random)
         checkDeleted(books)
     }
@@ -80,8 +81,10 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
 
         assertSame("Categories of a report", report.categories.map { it.totalAmount }.sum(), spent)
         for (category in report.categories) {
-            val own = spending.filter { it["categoryId"] in books.withSubcategories(category.categoryId) }
-            assertSame("Spending on ${category.categoryId}", category.totalAmount, books.sum(own).first)
+            val categoryIds = books.withSubcategories(category.categoryId)
+            assertSame("Spending on ${category.categoryId}", category.totalAmount, books.sumIn(categoryIds, spending))
+            val own = spending.filter { books.isIn(it, categoryIds) && books.sum(listOf(it)).second.isEmpty() }
+            assertWithMessage("Entries for ${category.categoryId}").that(category.transactionCount).isEqualTo(own.size)
             val parts = category.parts.map { it.totalAmount }
             if (parts.isNotEmpty()) assertSame("Parts of ${category.categoryId}", parts.sum(), category.totalAmount)
         }
@@ -113,6 +116,16 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val sums = app.sumTransactions(TransactionFilter()).first()
         assertSame("Everything that came in", sums.moneyIn, books.sum(books.entries.filter { it["type"] == "INCOME" }).first)
         assertSame("Everything that went out", sums.moneyOut, books.sum(books.entries.filter { it["type"] == "EXPENSE" }).first)
+
+        val wanted = books.categories.map { it.text("id") }.shuffled(random).take(random.nextInt(1, 30)).toSet()
+        val inCategories = TransactionFilter(type = TransactionType.EXPENSE, categoryIds = wanted)
+        val found = app.listTransactions(inCategories).first()
+        val spent = books.entries.filter { it["type"] == "EXPENSE" && books.isIn(it, wanted) }
+        assertThat(found.rows.map { it.id }).containsExactlyElementsIn(spent.map { it["id"] })
+        assertSame("Spent in some categories", app.sumTransactions(inCategories).first().moneyOut, books.sumIn(wanted, spent))
+        if (books.sum(spent).second.isEmpty()) {
+            assertSame("Days of some categories", found.days.map { it.total!! }.sum(), books.sumIn(wanted, spent).negate())
+        }
 
         val wallet = if (books.wallets.isEmpty()) return else books.wallets[random.nextInt(books.wallets.size)]
         val filter = TransactionFilter(walletId = wallet["id"])
@@ -169,7 +182,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
             fun spent(from: LocalDate, to: LocalDate): BigDecimal {
                 val counted = if (budget["categoryId"] == "all_spending") null else books.withSubcategories(budget.text("categoryId"))
                 val entries = books.reported("EXPENSE", from.start(), to.plusDays(1).start() - 1)
-                return books.sum(entries.filter { counted == null || it["categoryId"] in counted }).first
+                return if (counted == null) books.sum(entries).first else books.sumIn(counted, entries)
             }
             assertSame("Spent of a budget", status.spent, spent(first, last))
             val amount = books.worth(budget.number("amount"), budget.text("currency"), books.defaultCode())!!
@@ -272,6 +285,47 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
                 openBills(statementDay, changes).filterKeys { dueDayOf(it, statementDay, dueDay) <= lastDay }.values.map { it to coin }
             }
         }
+
+    /** Where the next twelve months lead, less what is only estimated. */
+    private suspend fun checkForecast(books: Books) {
+        val forecast = app.observeForecast { clock.now }.first()
+        val today = dayOf(clock.now)
+        val lastDay = dayOf(forecast.months.last().end)
+        assertThat(forecast.months).hasSize(13)
+        assertThat(lastDay).isAtLeast(today.plusYears(1))
+        fun counts(id: String?) = books.wallet(id)?.isSet("isInTotal") == true
+        fun worth(amount: BigDecimal, coin: String) = books.worth(amount, coin, books.defaultCode()) ?: BigDecimal.ZERO
+
+        val later = books.entries.filter { dayOf(it.time("timestamp")) > today }
+        val counted = books.wallets.filter { counts(it["id"]) }
+        val now = counted.map { wallet ->
+            worth(wallet.number("balance") - later.map { books.effect(it, wallet.text("id")) }.sum(), wallet.text("currency"))
+        }.sum()
+        assertSame("Money that is there today", forecast.balance, now)
+
+        val entries = later.filter { dayOf(it.time("timestamp")) <= lastDay }
+            .flatMap { entry -> counted.map { worth(books.effect(entry, it.text("id")), it.text("currency")) } }.sum()
+        val rules = books.mine("recurring_transactions")
+            .filter { rule -> listOfNotNull(rule["fromWalletId"], rule["toWalletId"]).all { books.wallet(it) != null } }
+            .map { rule ->
+                val leaves = rule["type"] != "INCOME" && counts(rule["fromWalletId"])
+                val arrives = rule["type"] != "EXPENSE" && counts(rule["toWalletId"])
+                val all = List(datesUntil(rule, lastDay)) { worth(books.amountOf(rule, rule.time("nextIndex") + it), books.coinOf(rule)) }.sum()
+                if (leaves == arrives) BigDecimal.ZERO else if (arrives) all else all.negate()
+            }.sum()
+        val debts = books.mine("person_debts").filter { debt -> debt["dueDate"]?.let { dayOf(it.toLong()) <= lastDay } == true }.map { debt ->
+            val paid = books.mine("debt_payments").filter { it["debtId"] == debt["id"] }.map { it.number("amount") }
+            val open = worth(debt.number("amount") - paid.sum(), debt.text("currency"))
+            when {
+                debt["direction"] == "BORROWED" -> open.negate()
+                dayOf(debt.time("dueDate")) < today -> BigDecimal.ZERO
+                else -> open
+            }
+        }.sum()
+        val estimated = forecast.months.map { it.estimated }.sum()
+        assertThat(estimated.signum()).isAtLeast(0)
+        assertSame("What there is on $lastDay", forecast.months.last().balance, now + entries + rules + debts - estimated)
+    }
 
     /** Null when it follows an income. */
     private suspend fun payDayAfter(today: LocalDate): LocalDate? = when (val payDay = app.payDaySettings.payDay.first()) {

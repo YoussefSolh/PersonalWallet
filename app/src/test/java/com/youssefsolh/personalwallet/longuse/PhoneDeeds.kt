@@ -97,6 +97,8 @@ suspend fun Person.restore() {
     note((if (others != null) "of somebody else" else "backup ${made.indexOf(backup) + 1} of ${made.size}") + ", after ${restores.size} others")
     expect { app.backups.restoreBackup(BackupFormat.decode(backup.text)) }
     others?.let { requireRates(it.currencies, before.coins) }
+    val after = books()
+    for (code in before.coins.keys) before.rate(code)?.let { assertWithMessage("$code counts as before").that(after.rate(code)).isEqualTo(it) }
     assertThat(app.backups.createBackup().getOrThrow().withoutIds()).containsExactlyElementsIn(backup.content).inOrder()
     // Not worth keeping: nothing but categories, for example
     if (before.wallets.isNotEmpty() || before.mine("person_debts").isNotEmpty()) {

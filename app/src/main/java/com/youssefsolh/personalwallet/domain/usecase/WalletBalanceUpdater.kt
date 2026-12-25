@@ -122,7 +122,7 @@ class WalletBalanceUpdater @Inject constructor(
             originalCurrency = code,
             defaultCurrency = defaultCurrency?.code ?: code,
             // Zero when there was no rate, so that nobody takes the amount for one in the default currency
-            exchangeRate = if (inDefault == null || walletCurrency == null) BigDecimal.ZERO else walletCurrency.exchangeRateToDefault,
+            exchangeRate = if (inDefault == null || walletCurrency == null) BigDecimal.ZERO else walletCurrency.rateInUse,
             amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO
         )
     }

@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.Forecast
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -16,8 +17,10 @@ import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.testutil.FakeForecastSettings
 import com.youssefsolh.personalwallet.testutil.FakePayDaySettings
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -72,6 +75,14 @@ class Household(private val time: FixedTime, monthStart: Int = 25) {
         ),
         getPeriods, periodSettings, payDaySettings
     )
+
+    val forecastSettings = FakeForecastSettings()
+    val observeForecast = ObserveForecastUseCase(
+        store.walletRepository, store.currencyRepository, store.recurringRepository, store.personDebtRepository,
+        store.transactionRepository, getPeriods, forecastSettings
+    )
+
+    suspend fun forecast(now: String): Forecast = observeForecast { time.at(now) }.first()
 
     suspend fun overview(now: String): LeftOverview = observe { time.at(now) }.first()
 

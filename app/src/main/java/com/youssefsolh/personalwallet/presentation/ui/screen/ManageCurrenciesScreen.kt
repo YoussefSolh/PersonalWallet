@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.rates.SecondRateLines
 import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -268,19 +269,20 @@ private fun CurrencyRow(
                 Text(
                     text = when {
                         currency.isDefault -> stringResource(R.string.currency_default)
-                        !currency.hasRate || defaultCode == null -> stringResource(R.string.currency_no_rate)
+                        currency.firstRate.signum() <= 0 || defaultCode == null -> stringResource(R.string.currency_no_rate)
                         else -> formatRate(defaultCode, currency.exchangeRateToDefault, currency.code)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!currency.isDefault && currency.hasRate) {
+                if (!currency.isDefault && currency.firstRate.signum() > 0) {
                     Text(
                         text = rateOrigin(currency),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                if (defaultCode != null) SecondRateLines(currency, defaultCode)
             }
             if (!currency.isDefault) {
                 CurrencyMenu(currency = currency, onMakeDefault = onMakeDefault, onDelete = onDelete)

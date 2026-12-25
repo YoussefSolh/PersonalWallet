@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">Segunda taxa</string>
+    <string name="second_rate_label">Segunda taxa para %2$d %1$s</string>
+    <string name="second_rate_hint">Você pode deixar em branco. Serve para uma moeda com uma taxa oficial e outra que você consegue de verdade. As atualizações online nunca a alteram.</string>
+    <string name="second_rate_use">Converter pela segunda taxa</string>
+    <string name="second_rate_on">Totais, relatórios e transferências usam a segunda taxa.</string>
+    <string name="second_rate_off">Totais, relatórios e transferências usam a primeira taxa.</string>
+    <string name="second_rate_line">Segunda taxa: %1$s</string>
+    <string name="second_rate_choice_first">Pela primeira taxa: %1$s</string>
+    <string name="second_rate_choice_second">Pela segunda taxa: %1$s</string>
+    <string name="export_column_uses_second_rate">Convertida pela segunda taxa</string>
+    <string name="help_second_rate_question">Minha moeda tem uma taxa oficial, mas consigo outra. O que posso fazer?</string>
+    <string name="help_second_rate_answer">Abra a moeda em “%2$s”, em %1$s, e informe uma segunda taxa. A opção “%3$s” decide qual das duas vale para totais e relatórios. Em uma transferência entre moedas, você pode escolher qualquer uma com um toque. A segunda taxa só é alterada por você.</string>
+</resources>

@@ -66,6 +66,7 @@ internal fun TransferFields(
                 modifier = modifier,
                 keepsRecordedRate = state.keepsRecordedRate,
                 error = state.receivedError,
+                choices = state.arrivesAtBothRates,
                 onDone = onSave
             )
         }

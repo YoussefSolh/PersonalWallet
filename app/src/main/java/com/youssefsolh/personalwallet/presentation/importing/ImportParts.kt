@@ -120,7 +120,11 @@ internal fun RadioRow(
 @Composable
 internal fun EntryRow(entry: FileEntry, currencies: List<Currency>, modifier: Modifier = Modifier) {
     val kind = when (entry.kind) {
-        EntryKind.INCOME, EntryKind.EXPENSE -> entry.category?.let { category -> listOfNotNull(category.parent, category.name).joinToString(" · ") }
+        EntryKind.INCOME, EntryKind.EXPENSE -> {
+            val categories = if (entry.parts.isEmpty()) listOf(entry.category) else entry.parts.map { it.category }.distinct()
+            categories.filterNotNull().map { category -> listOfNotNull(category.parent, category.name).joinToString(" · ") }
+                .ifEmpty { null }?.joinToString(stringResource(R.string.list_separator))
+        }
         EntryKind.TRANSFER -> entry.toWallet?.name?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.transaction_transfer_to, it) }
             ?: stringResource(R.string.type_transfer)
         EntryKind.BALANCE_UP, EntryKind.BALANCE_DOWN -> stringResource(R.string.category_adjustment)

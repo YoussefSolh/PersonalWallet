@@ -11,8 +11,8 @@ import java.math.RoundingMode
  * bank's rather than the app's.
  *
  * An amount that was rounded only tells roughly at which rate. A small one tells next to nothing:
- * 1,000 Lebanese pounds are 0.01 dollars, but 1,000,000 are not 10.00. So when the app's own rate, that
- * of the day or today's, leads to [converted], then it is the one, with all its digits. Otherwise
+ * 1,000 Lebanese pounds are 0.01 dollars, but 1,000,000 are not 10.00. So when one of the app's own rates, that
+ * of the day or one of today's, leads to [converted], then it is the one, with all its digits. Otherwise
  * somebody has typed what arrived, and the two amounts are all there is to go by.
  *
  * [from] is the currency of the transaction and [to] the other one, null when the app does not have it
@@ -21,9 +21,11 @@ import java.math.RoundingMode
 fun Transaction.atRecordedRate(amount: BigDecimal, converted: BigDecimal, from: Currency?, to: Currency?, decimals: Int): BigDecimal {
     if (amount.compareTo(this.amount) == 0) return converted
     if (from != null && to != null) {
-        val ofItsDay = from.copy(exchangeRateToDefault = exchangeRate, isDefault = false) to to.copy(isDefault = true)
-        listOfNotNull(ofItsDay.takeIf { to.code == defaultCurrency }, from to to)
-            .firstOrNull { (one, other) -> one.convert(this.amount, other)?.compareTo(converted) == 0 }
+        val ofItsDay = from.copy(exchangeRateToDefault = exchangeRate, isDefault = false, secondRate = null) to to.copy(isDefault = true)
+        val known = listOfNotNull(ofItsDay.takeIf { to.code == defaultCurrency }, from to to) + listOf(false, true).map { second ->
+            from.copy(usesSecondRate = second) to to.copy(usesSecondRate = second)
+        }
+        known.firstOrNull { (one, other) -> one.convert(this.amount, other)?.compareTo(converted) == 0 }
             ?.let { (one, other) -> one.convert(amount, other) }
             ?.let { return it }
     }

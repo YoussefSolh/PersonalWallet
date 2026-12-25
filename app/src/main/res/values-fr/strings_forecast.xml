@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">Les douze prochains mois</string>
+    <string name="forecast_line">Comment votre solde pourrait évoluer</string>
+    <string name="forecast_end">Solde au %1$s</string>
+    <string name="forecast_about">environ %1$s</string>
+    <string name="forecast_today_balance">Aujourd\'hui\u00A0: %1$s</string>
+    <string name="forecast_lowest">Le plus bas en fin de mois\u00A0: environ %1$s, le %2$s</string>
+    <string name="forecast_chart_title">Solde à la fin de chaque mois</string>
+    <string name="forecast_chart_description">Graphique en courbe de votre solde sur les douze prochains mois. Le tableau indique les montants.</string>
+    <string name="forecast_chart_hint">Appuyez sur le graphique pour voir un montant.</string>
+    <string name="forecast_readout">%1$s\u00A0: environ %2$s</string>
+    <string name="forecast_today">Auj.</string>
+    <string name="forecast_flows">Entrées\u00A0: %1$s · Sorties\u00A0: %2$s</string>
+    <string name="forecast_estimate_title">Compter les dépenses courantes</string>
+    <string name="forecast_estimate_message">Une estimation\u00A0: environ %1$s par mois. C\'est la moyenne du %2$s au %3$s, sans les transactions récurrentes.</string>
+    <string name="forecast_estimate_missing">Les dépenses courantes n\'y sont pas encore. Pour les estimer, l\'application a besoin des dépenses d\'un mois complet.</string>
+    <string name="forecast_no_income">Aucun revenu n\'est compté, car il n\'y a pas de revenu récurrent dans l\'application.</string>
+    <string name="forecast_explained_title">Ce qui est compté</string>
+    <string name="forecast_explained">Les portefeuilles de votre total, avec ce qui est dû sur les cartes de crédit. Les transactions récurrentes et les factures, les dettes avec une échéance et les transactions à une date ultérieure. L\'argent qu\'on aurait déjà dû vous rendre n\'est pas compté.</string>
+    <string name="forecast_uncertain">Ce calcul repose sur ce que vous avez saisi. Personne ne sait ce qui se passera vraiment.</string>
+    <string name="forecast_no_wallets">Aucun portefeuille ne compte dans votre total, il n\'y a donc pas de point de départ.</string>
+    <string name="forecast_load_failed">Impossible de calculer les douze prochains mois.</string>
+</resources>

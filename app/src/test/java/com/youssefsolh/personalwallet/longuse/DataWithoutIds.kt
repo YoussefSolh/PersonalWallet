@@ -24,7 +24,10 @@ fun BackupData.withoutIds(): List<String> {
         wallets.map { it.copy(id = "", currencySymbol = "", currencyDecimals = 0).toString() } +
             categories.filterNot { it.isDefault }.map { it.copy(id = "", parentId = null).toString() + main(it) } +
             transactions.map {
-                it.copy(id = "", categoryId = "", fromWalletId = null, toWalletId = null, relatedTransactionId = null).toString() +
+                it.copy(
+                    id = "", categoryId = "", fromWalletId = null, toWalletId = null, relatedTransactionId = null,
+                    parts = it.parts.map { part -> part.copy(categoryId = name(part.categoryId)) }
+                ).toString() +
                     listOf(it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId).map(::name)
             } +
             budgets.map { it.copy(id = "", categoryId = "").toString() + name(it.categoryId) } +
@@ -40,4 +43,6 @@ fun BackupData.withoutIds(): List<String> {
 
 /** The currencies as well, for comparing with an app that had none before. */
 fun BackupData.currenciesAsText(): List<String> =
-    currencies.map { it.copy(exchangeRateToDefault = it.exchangeRateToDefault.stripTrailingZeros()).toString() }.sorted()
+    currencies.map {
+        it.copy(exchangeRateToDefault = it.exchangeRateToDefault.stripTrailingZeros(), secondRate = it.secondRate?.stripTrailingZeros()).toString()
+    }.sorted()

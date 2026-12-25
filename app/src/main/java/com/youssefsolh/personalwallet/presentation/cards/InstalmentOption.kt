@@ -19,6 +19,7 @@ import com.youssefsolh.personalwallet.domain.util.Instalments
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.presentation.entry.decimals
+import com.youssefsolh.personalwallet.presentation.entry.isSplit
 import com.youssefsolh.personalwallet.presentation.entry.readAmount
 import com.youssefsolh.personalwallet.presentation.times.timesLines
 import com.youssefsolh.personalwallet.presentation.ui.common.NumberField
@@ -29,9 +30,9 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 
-/** Whether a new expense can be paid in instalments: that is something credit cards do. */
+/** Whether a new expense can be paid in instalments: that is something credit cards do, and each part is in one category. */
 val AddTransactionUiState.offersInstalments: Boolean
-    get() = !isEditMode && type == TransactionType.EXPENSE && sourceWallet?.isCard == true
+    get() = !isEditMode && !isSplit && type == TransactionType.EXPENSE && sourceWallet?.isCard == true
 
 /** The number of months, when the user wants instalments and has typed a number that is possible. */
 val AddTransactionUiState.instalmentMonths: Int?

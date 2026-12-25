@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
-import com.youssefsolh.personalwallet.domain.util.isStorable
+import com.youssefsolh.personalwallet.domain.util.countedFrom
+import com.youssefsolh.personalwallet.domain.util.requireStorableRates
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -18,6 +19,9 @@ import javax.inject.Inject
  * is worth r units of the old one, every rate is divided by r, so conversions between any
  * two currencies give the same result as before. Stored transactions keep the default
  * currency they were recorded with; reports convert at current rates.
+ *
+ * With a second rate there are two between the old and the new default, and the old one gets both. If
+ * the second one is in use, every other currency gets a second rate too, see [countedFrom].
  *
  * Where a rate is from goes with it. The rate between the old and the new default is the same one
  * seen from the other side, so if the user has typed it, no update from the internet replaces it
@@ -37,32 +41,28 @@ class SetDefaultCurrencyUseCase @Inject constructor(
             val newDefault = currencyRepository.getCurrencyByCode(code)
                 ?: throw DomainException(DomainError.CURRENCY_NOT_FOUND, "Unknown currency $code")
             if (newDefault.isDefault) return@runInTransaction
-            val factor = newDefault.exchangeRateToDefault
-            if (factor <= BigDecimal.ZERO) {
+            if (!newDefault.hasRate) {
                 throw DomainException(DomainError.CURRENCY_HAS_NO_RATE, "$code has no exchange rate")
             }
 
             val now = System.currentTimeMillis()
             val fetched = newDefault.onlineSince
+            val asDefault = newDefault.copy(
+                exchangeRateToDefault = BigDecimal.ONE, isDefault = true, isManualRate = false, lastRateUpdate = null,
+                secondRate = null, usesSecondRate = false
+            )
             currencyRepository.getAllCurrencies().first()
                 .map { currency ->
                     when {
-                        currency.code == code -> currency.copy(
-                            exchangeRateToDefault = BigDecimal.ONE,
-                            isDefault = true,
-                            isManualRate = false,
-                            lastRateUpdate = null
-                        )
+                        currency.code == code -> asDefault
 
-                        currency.isDefault -> currency.copy(
-                            exchangeRateToDefault = rebase(currency, factor),
+                        currency.isDefault -> rebase(currency, newDefault, asDefault).copy(
                             isDefault = false,
                             isManualRate = newDefault.isManualRate,
                             lastRateUpdate = fetched
                         )
 
-                        else -> currency.copy(
-                            exchangeRateToDefault = rebase(currency, factor),
+                        else -> rebase(currency, newDefault, asDefault).copy(
                             lastRateUpdate = currency.onlineSince?.let { own -> fetched?.let { minOf(own, it) } }
                         )
                     }
@@ -71,11 +71,9 @@ class SetDefaultCurrencyUseCase @Inject constructor(
         }
     }
 
-    private fun rebase(currency: Currency, factor: BigDecimal): BigDecimal {
-        val rate = currency.exchangeRateToDefault.divide(factor, Currency.RATE_PRECISION).stripTrailingZeros()
-        if (!rate.isStorable()) {
-            throw DomainException(DomainError.RATES_OUT_OF_RANGE, "The rate of ${currency.code} would be out of range")
-        }
-        return rate
+    private fun rebase(currency: Currency, newDefault: Currency, asDefault: Currency): Currency = try {
+        currency.countedFrom(there = newDefault, here = asDefault).requireStorableRates()
+    } catch (e: DomainException) {
+        throw DomainException(DomainError.RATES_OUT_OF_RANGE, "The rate of ${currency.code} would be out of range", e)
     }
 }

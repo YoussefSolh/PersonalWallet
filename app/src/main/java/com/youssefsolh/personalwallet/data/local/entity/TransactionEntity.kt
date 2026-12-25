@@ -68,7 +68,7 @@ private val json = Json { ignoreUnknownKeys = true }
 /** Null for none, as in nearly every row. */
 fun partsToText(parts: List<TransactionPart>): String? = parts.ifEmpty { null }?.let { json.encodeToString(it) }
 
-private fun partsFromText(text: String?): List<TransactionPart> = text?.let { json.decodeFromString(it) } ?: emptyList()
+internal fun partsFromText(text: String?): List<TransactionPart> = text?.let { json.decodeFromString(it) } ?: emptyList()
 
 const val TAG_BOUNDARY = "\n"
 

@@ -11,6 +11,8 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.converted
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.usecase.BacklogRule
 import com.youssefsolh.personalwallet.domain.util.CardBill
 import com.youssefsolh.personalwallet.domain.util.CardBills
@@ -257,9 +259,11 @@ class LeftCalculator(private val finances: Finances) {
 
     private fun laterSpending(): List<Spending> = finances.later
         .filter { it.type == TransactionType.EXPENSE && it.categoryId !in SystemCategories.notInReports }
-        .mapNotNull { entry ->
-            inDefault(entry.amount, wallets[entry.fromWalletId]?.currency ?: entry.originalCurrency)
-                ?.let { Spending(LocalDays.number(entry.timestamp), entry.categoryId, it) }
+        .flatMap { entry ->
+            val currency = wallets[entry.fromWalletId]?.currency ?: entry.originalCurrency
+            val shares = entry.shares
+            shares.converted { inDefault(it, currency) }.orEmpty()
+                .mapIndexed { index, amount -> Spending(LocalDays.number(entry.timestamp), shares[index].categoryId, amount) }
         }
 
     private fun inDefault(amount: BigDecimal, currency: String): BigDecimal? =
