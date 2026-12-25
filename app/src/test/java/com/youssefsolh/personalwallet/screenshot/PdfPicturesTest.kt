@@ -74,7 +74,7 @@ class PdfPicturesTest : ScreenPictures() {
     }
 
     @Test
-    fun `without income there is no list of it`() = report(PdfSamples.withoutIncome).save("without_income", 1)
+    fun `without income there is no list of it`() = report(PdfSamples.withoutIncome).save("without_income", 0)
 
     @Test
     fun `an ordinary year in Arabic`() {
