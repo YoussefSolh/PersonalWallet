@@ -38,8 +38,8 @@ class ForecastPicturesTest : ScreenPictures() {
     }
 
     @Composable
-    private fun Page(forecast: Forecast = forecast()) =
-        ForecastContent(state = ForecastUiState(forecast), actions = ForecastActions(), onNavigateBack = {})
+    private fun Page(forecast: Forecast = forecast(), asTable: Boolean = false) =
+        ForecastContent(state = ForecastUiState(forecast), actions = ForecastActions(), onNavigateBack = {}, startsWithTable = asTable)
 
     @Test
     fun page() = capture("forecast") { Page() }
@@ -51,6 +51,18 @@ class ForecastPicturesTest : ScreenPictures() {
     @Test
     @Config(qualifiers = "+h1700dp")
     fun pageInLargeText() = captureLargeText("forecast") { Page() }
+
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun table() = capture("forecast_table") { Page(asTable = true) }
+
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun tableInArabic() = captureArabic("forecast_table") { Page(asTable = true) }
+
+    @Test
+    @Config(qualifiers = "+h1700dp")
+    fun tableInLargeText() = captureLargeText("forecast_table") { Page(asTable = true) }
 
     /** Without income and without a full month behind it. */
     @Test

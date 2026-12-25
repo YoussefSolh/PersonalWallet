@@ -83,7 +83,7 @@ fun ForecastScreen(onNavigateBack: () -> Unit, viewModel: ForecastViewModel = hi
 /** The page, drawn from state alone, so that it can be previewed and screenshot-tested. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigateBack: () -> Unit) {
+fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigateBack: () -> Unit, startsWithTable: Boolean = false) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     Scaffold(
@@ -110,7 +110,7 @@ fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigate
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item(key = "end") { EndCard(forecast) }
-                    item(key = "months") { MonthsCard(forecast) }
+                    item(key = "months") { MonthsCard(forecast, startsWithTable) }
                     item(key = "estimate") { Estimate(forecast, actions.onEstimateCounted) }
                     item(key = "explained") { Explained(forecast) }
                 }
@@ -152,10 +152,10 @@ private fun EndCard(forecast: Forecast) {
 
 /** The balances as a line or, for exact amounts and screen readers, as a table. */
 @Composable
-private fun MonthsCard(forecast: Forecast) {
+private fun MonthsCard(forecast: Forecast, startsWithTable: Boolean) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    var showTable by rememberSaveable { mutableStateOf(false) }
+    var showTable by rememberSaveable { mutableStateOf(startsWithTable) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val today = stringResource(R.string.forecast_today)
     val points = remember(forecast, configuration, today) {
