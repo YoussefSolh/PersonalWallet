@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*presentation.guide.*
+--tests
+*GuidePicturesTest
+--tests
+*FirstTourTest
+--continue
