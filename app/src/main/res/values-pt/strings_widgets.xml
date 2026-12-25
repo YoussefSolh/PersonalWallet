@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">O que você ainda pode gastar até o dia do pagamento. O valor fica oculto quando o bloqueio do app está ativado.</string>
+    <string name="widget_budgets_description">Quanto resta em até três orçamentos. Os valores ficam ocultos quando o bloqueio do app está ativado.</string>
+    <string name="widget_left_choose">Toque para escolher o dia do pagamento</string>
+    <string name="widget_left_without">Resta sem %1$s</string>
+    <string name="widget_missing_without">Falta sem %1$s</string>
+    <string name="widget_budgets_without">Orçamentos sem %1$s</string>
+</resources>

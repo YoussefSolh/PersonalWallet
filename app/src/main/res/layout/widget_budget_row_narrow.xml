@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One budget where its name and what is left of it have no room beside each other -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    tools:targetApi="o">
+
+    <TextView
+        android:id="@+id/widget_budget_name"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:autoSizeMaxTextSize="13sp"
+        android:autoSizeMinTextSize="8dp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/category_expense_groceries"
+        android:textAlignment="viewStart"
+        android:textColor="@color/on_brand_soft"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/widget_budget_rest"
+        android:layout_width="match_parent"
+        android:layout_height="18dp"
+        android:fontFeatureSettings="tnum"
+        android:textStyle="bold"
+        android:autoSizeMaxTextSize="15sp"
+        android:autoSizeMinTextSize="8dp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/widget_budget_sample"
+        android:textAlignment="viewStart"
+        android:textColor="@color/on_brand"
+        android:textSize="14sp" />
+
+    <!-- The words above say the same -->
+    <ProgressBar
+        android:id="@+id/widget_budget_bar"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="2dp"
+        android:importantForAccessibility="no"
+        android:max="1000"
+        android:mirrorForRtl="true"
+        android:progress="780"
+        android:progressDrawable="@drawable/widget_bar" />
+</LinearLayout>

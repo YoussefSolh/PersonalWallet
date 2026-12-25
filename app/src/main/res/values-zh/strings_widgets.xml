@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">发薪日前还可以花多少。开启应用锁后，金额会隐藏。</string>
+    <string name="widget_budgets_description">最多三个预算的剩余金额。开启应用锁后，金额会隐藏。</string>
+    <string name="widget_left_choose">点按以选择发薪日</string>
+    <string name="widget_left_without">可用（不含 %1$s）</string>
+    <string name="widget_missing_without">还缺（不含 %1$s）</string>
+    <string name="widget_budgets_without">预算（不含 %1$s）</string>
+</resources>
