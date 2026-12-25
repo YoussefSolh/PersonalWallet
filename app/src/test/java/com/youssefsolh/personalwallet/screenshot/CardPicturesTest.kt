@@ -8,6 +8,9 @@ import com.youssefsolh.personalwallet.presentation.cards.PayCardUiState
 import com.youssefsolh.personalwallet.presentation.home.SearchActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearchState
+import com.youssefsolh.personalwallet.presentation.left.LeftActions
+import com.youssefsolh.personalwallet.presentation.left.LeftContent
+import com.youssefsolh.personalwallet.presentation.left.LeftUiState
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddWalletContent
@@ -107,6 +110,10 @@ class CardPicturesTest : ScreenPictures() {
     @Test
     @Config(qualifiers = "+h1500dp")
     fun instalmentsWithLargeText() = captureLargeText("card_instalments") { Entry() }
+
+    @Test
+    @Config(qualifiers = "+h2000dp")
+    fun left() = capture("card_left") { LeftContent(LeftUiState(LeftSamples.withCards), LeftActions(), onNavigateBack = {}) }
 
     @Test
     fun purchase() = capture("card_purchase") {

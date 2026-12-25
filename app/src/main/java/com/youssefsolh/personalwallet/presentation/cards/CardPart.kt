@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.cards
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.usecase.CardOverview
@@ -90,7 +92,7 @@ private fun OwedCard(overview: CardOverview) {
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(text = card.currency, style = MaterialTheme.typography.bodyMedium)
-            availableText(overview)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+            availableText(overview)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
             if (!card.isInTotal) {
                 Text(text = stringResource(R.string.wallet_not_in_total), style = MaterialTheme.typography.bodyMedium)
             }
@@ -124,7 +126,7 @@ private fun Bills(overview: CardOverview, actions: CardActions) {
             }
             if (overview.card.statementDay == null || overview.card.dueDay == null) {
                 QuietText(stringResource(R.string.card_no_days))
-                TextButton(onClick = actions.onEdit) { Text(stringResource(R.string.card_add_days)) }
+                TextButton(onClick = actions.onEdit, contentPadding = PaddingValues(vertical = 8.dp)) { Text(stringResource(R.string.card_add_days)) }
             }
             if (standing.toPay.signum() > 0) {
                 Button(

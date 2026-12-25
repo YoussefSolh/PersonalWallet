@@ -59,7 +59,8 @@ class InstalmentsUseCase @Inject constructor(
             val booked = mutableListOf<Transaction>()
             var next = rule
             do {
-                val part = if (booked.isEmpty()) purchase.copy(amount = parts.each) else next.toTransaction(now)
+                // A recurring transaction is in one category, so its first part is as well
+                val part = if (booked.isEmpty()) purchase.copy(amount = parts.each, parts = emptyList()) else next.toTransaction(now)
                 addTransactionUseCase(part).getOrThrow()
                 booked += part
                 next = next.copy(nextIndex = next.nextIndex + 1)

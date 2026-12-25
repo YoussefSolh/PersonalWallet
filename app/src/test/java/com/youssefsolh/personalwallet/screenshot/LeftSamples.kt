@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.util.CardChange
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Periods
 import java.math.BigDecimal
@@ -112,6 +113,13 @@ object LeftSamples {
     )
 
     val left by lazy { overview(finances) }
+
+    /** With a card whose bill is due before pay day, and one that nobody has given any days. */
+    val withCards by lazy {
+        val store = CardSamples.withoutDays.card.copy(id = "store", name = "Store card")
+        val changes = mapOf("card" to CardSamples.openChanges, "store" to listOf(CardChange(today, BigDecimal("-35.00"))))
+        overview(finances.copy(wallets = finances.wallets + CardSamples.open.card + store, cards = changes))
+    }
 
     /** The money is not enough, and something is not known. */
     val missing by lazy {

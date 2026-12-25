@@ -41,9 +41,12 @@ object CardSamples {
     )
     private val shopping = Category("expense_shopping", "Shopping", "🛍️", "#8E24AA", TransactionType.EXPENSE)
 
+    private val spentAndPaid = arrayOf("2026-02-20" to "-446.50", "2026-03-10" to "-165.80", "2026-03-12" to "200.00")
+    val openChanges = spentAndPaid.map { (date, amount) -> CardChange(day(date), BigDecimal(amount)) }
+
     /** A bill that has been paid in part, a running one, and a laptop that is being paid off. */
     val open = overview(
-        card("-412.30"), "2026-02-20" to "-446.50", "2026-03-10" to "-165.80", "2026-03-12" to "200.00",
+        card("-412.30"), *spentAndPaid,
         purchases = listOf(CardPurchase(laptop, shopping))
     )
 

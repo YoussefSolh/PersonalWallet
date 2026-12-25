@@ -199,7 +199,7 @@ class EntryFormOnRoomTest {
         assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
         assertThat(all()).isEmpty()
         assertThat(room.recurring.getAll().first()).isEmpty()
-        room.assertBalances("card" to "0")
+        room.assertBalances("card" to "0.00")
     }
 
     @Test
