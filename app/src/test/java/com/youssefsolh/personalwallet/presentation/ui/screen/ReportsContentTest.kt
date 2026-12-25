@@ -87,4 +87,16 @@ class ReportsContentTest {
             transactions(null)
         ).inOrder()
     }
+
+    @Test
+    fun `income has its categories too, and they are left out when nothing came in`() {
+        rule.onNodeWithText("Income by category").assertExists()
+        row("Salary").performClick()
+        assertThat(opened).containsExactly(transactions("income_salary", type = "INCOME"))
+
+        state = state.copy(report = state.report?.copy(incomeCategories = emptyList()))
+        rule.waitForIdle()
+        rule.onNodeWithText("Income by category").assertDoesNotExist()
+        rule.onNodeWithText("Spending by category").assertExists()
+    }
 }

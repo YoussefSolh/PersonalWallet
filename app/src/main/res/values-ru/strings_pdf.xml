@@ -37,4 +37,11 @@
     <string name="pdf_page">Страница %1$s из %2$s</string>
     <string name="help_pdf_question">Как передать кому-то отчёт на бумаге?</string>
     <string name="help_pdf_answer">Откройте «%1$s», перейдите к нужному месяцу или году и выберите «%2$s» в меню вверху. В отчёте есть ваши доходы и расходы, категории и балансы кошельков. Если включить «%3$s», в нём будет каждая операция: обычно это и нужно налоговой. Файл можно сохранить, напечатать или отправить. Прочитать его сможет каждый, у кого он есть.</string>
+    <string name="reports_income_categories_title">Доходы по категориям</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s доходов · %2$d операция</item>
+        <item quantity="few">%1$s доходов · %2$d операции</item>
+        <item quantity="many">%1$s доходов · %2$d операций</item>
+        <item quantity="other">%1$s доходов · %2$d операции</item>
+    </plurals>
 </resources>

@@ -19,6 +19,8 @@ data class Report(
     val totalExpense: BigDecimal,
     /** Spending per main category, with its subcategories, largest first. */
     val categories: List<CategorySpending>,
+    /** The same for income. */
+    val incomeCategories: List<CategorySpending> = emptyList(),
     /** The period cut into equal steps of [granularity], oldest first, including empty ones. */
     val buckets: List<ReportBucket>,
     val granularity: ReportGranularity,
@@ -64,14 +66,14 @@ data class PeriodTotals(
     val soFar: PeriodTotals? = null
 )
 
-/** What was spent in one category during a report's period. */
+/** What was spent, or earned, in one category during a report's period. */
 data class CategorySpending(
     val categoryId: String,
     /** Null when the category no longer exists. */
     val category: Category?,
     val totalAmount: BigDecimal,
     val transactionCount: Int,
-    /** This category's part of all spending in the period, from 0 to 1. */
+    /** This category's part of all spending, or of all income, in the period, from 0 to 1. */
     val share: Double,
     /**
      * What a main category is made of, largest first: its subcategories, and under its own id what
