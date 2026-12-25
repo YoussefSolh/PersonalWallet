@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.longuse.Books
 import com.youssefsolh.personalwallet.longuse.currenciesAsText
 import com.youssefsolh.personalwallet.longuse.withoutIds
@@ -50,6 +51,7 @@ class OldVersionsTest {
                 database.beginTransaction()
                 makeTables()
                 fill()
+                if (number >= 11) countOpeningBalances()
                 database.version = number
                 database.setTransactionSuccessful()
                 database.endTransaction()
@@ -68,6 +70,22 @@ class OldVersionsTest {
             }
         }
 
+        /** From the eleventh version on it is written down what a wallet began with: what its entries leave unexplained. */
+        private fun countOpeningBalances() {
+            fun rows(query: String) = opened.rawQuery(query, null).use { row ->
+                buildList { while (row.moveToNext()) add(List(row.columnCount) { row.getString(it) }) }
+            }
+            val entries = rows("SELECT type, amount, fromWalletId, toWalletId, destination_amount FROM transactions WHERE isDeleted = 0")
+            for ((id, balance) in rows("SELECT id, balance FROM wallets")) {
+                val opening = entries.fold(BigDecimal(balance)) { rest, (type, amount, from, to, arrived) ->
+                    val leaves = if (type != "INCOME" && from == id) BigDecimal(amount) else BigDecimal.ZERO
+                    val arrives = if (type != "EXPENSE" && to == id) BigDecimal(arrived ?: amount) else BigDecimal.ZERO
+                    rest + leaves - arrives
+                }
+                opened.execSQL("UPDATE wallets SET openingBalance = ? WHERE id = ?", arrayOf(opening.toPlainString(), id))
+            }
+        }
+
         /** Leaves out what this version had no place for yet. */
         fun insert(table: String, vararg values: Pair<String, Any?>) {
             val known = columns[table] ?: return
@@ -78,7 +96,8 @@ class OldVersionsTest {
 
         fun wallet(id: String, balance: String, currency: String = "USD", name: String = id, owner: String = ME, isDeleted: Boolean = false) = insert(
             "wallets", "id" to id, "userId" to owner, "name" to name, "balance" to balance, "currency" to currency,
-            "createdAt" to 1_700_000_000_000L, "updatedAt" to 1_750_000_000_000L, "isDeleted" to if (isDeleted) 1 else 0
+            "createdAt" to 1_700_000_000_000L, "updatedAt" to 1_750_000_000_000L, "isDeleted" to if (isDeleted) 1 else 0,
+            "openingBalance" to "0", "kind" to "NORMAL", "isInTotal" to 1
         )
 
         fun entry(
@@ -90,7 +109,7 @@ class OldVersionsTest {
             "fromWalletId" to from, "toWalletId" to to, "isDebt" to if (isDebt) 1 else 0, "debtSettled" to if (settledBy != null) 1 else 0,
             "relatedTransactionId" to settledBy, "timestamp" to time, "createdAt" to time, "updatedAt" to time, "isDeleted" to if (isDeleted) 1 else 0,
             "original_currency" to currency, "default_currency" to "USD", "amount_in_default_currency" to amount, "exchange_rate" to "1.0",
-            "destination_amount" to if (type == "TRANSFER") arrived ?: amount else null
+            "destination_amount" to if (type == "TRANSFER") arrived ?: amount else null, "isChecked" to 0
         )
 
         fun category(id: String, name: String = id, owner: String = ME, isBuiltIn: Boolean = false, type: String = "EXPENSE", isDeleted: Boolean = false) = insert(
@@ -101,7 +120,8 @@ class OldVersionsTest {
 
         fun currency(code: String, rate: String, isDefault: Boolean = false) = insert(
             "currencies", "code" to code, "name" to code, "symbol" to code, "exchange_rate_to_default" to rate, "is_default" to if (isDefault) 1 else 0,
-            "is_system_currency" to if (isDefault) 1 else 0, "is_manual_rate" to 0, "created_at" to 1L, "updated_at" to 1L, "last_rate_update" to 1L
+            "is_system_currency" to if (isDefault) 1 else 0, "is_manual_rate" to 0, "created_at" to 1L, "updated_at" to 1L, "last_rate_update" to 1L,
+            "decimals" to CurrencyDecimals.of(code)
         )
 
         /** What the version itself put into a new database, for [owner] when a restore had been there. */
@@ -163,12 +183,13 @@ class OldVersionsTest {
         entry("long ago", "INCOME", "1.0", null, "bank", category = "income_other", time = 0L)
 
         insert(
-            "budgets", "id" to "b", "userId" to ME, "categoryId" to "food", "amount" to "300.00", "currency" to "USD", "createdAt" to 1L, "updatedAt" to 1L
+            "budgets", "id" to "b", "userId" to ME, "categoryId" to "food", "amount" to "300.00", "currency" to "USD", "createdAt" to 1L, "updatedAt" to 1L,
+            "period" to "MONTH", "carriesOver" to 0
         )
         insert(
             "recurring_transactions", "id" to "r", "userId" to ME, "amount" to "15.00", "type" to "EXPENSE", "description" to "Internet",
             "categoryId" to "expense_internet", "fromWalletId" to "bank", "toWalletId" to null, "frequency" to "MONTHLY", "startDate" to 1_735_600_000_000L,
-            "nextIndex" to 3, "isPaused" to 1, "createdAt" to 1L, "updatedAt" to 1L
+            "nextIndex" to 3, "isPaused" to 1, "createdAt" to 1L, "updatedAt" to 1L, "asksFirst" to 0
         )
         if (number >= 10) entry("debt", "EXPENSE", "40.00", "bank", null, category = "debt_lent", description = "Sam")
         for ((id, transaction) in listOf("d" to "debt", "a debt whose wallet is gone" to "an entry that is gone")) insert(
@@ -190,7 +211,7 @@ class OldVersionsTest {
 
     @Test
     fun `whatever was there arrives, and every balance follows from its history`() {
-        for (version in 1..10) {
+        for (version in 1..11) {
             val old = OldDatabase(version).apply { make { aYear() } }
             val before = old.rows()
             update(old).use { app ->
@@ -228,7 +249,7 @@ class OldVersionsTest {
 
     @Test
     fun `every entry can be changed and deleted afterwards, and every balance is right`() = runBlocking {
-        for (version in 1..10) {
+        for (version in 1..11) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 app.owner.id()
@@ -256,7 +277,7 @@ class OldVersionsTest {
                 }
                 assertWithMessage("Version $version, after deleting all").that(app.checkBalances().getOrThrow()).isEmpty()
                 // Nothing but what the debt with Sam has taken
-                val left = app.wallets.getAllWallets().first().filterNot { it.id == "bank" && version == 10 }
+                val left = app.wallets.getAllWallets().first().filterNot { it.id == "bank" && version >= 10 }
                 assertWithMessage("Version $version").that(left.map { it.balance.plain() }).isEqualTo(left.map { it.openingBalance.plain() })
             }
         }
@@ -264,7 +285,7 @@ class OldVersionsTest {
 
     @Test
     fun `a backup of it brings the same into another phone and back`() = runBlocking {
-        for (version in 1..10) {
+        for (version in 1..11) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 val backup = BackupFormat.encode(app.backups.createBackup().getOrThrow())
@@ -316,16 +337,20 @@ class OldVersionsTest {
             "transactions" to listOf("importId", "isChecked"), "categories" to listOf("parentId"), "currencies" to listOf("decimals"),
             "budgets" to listOf("period", "startDate", "carriesOver"), "recurring" to listOf("endDate", "asksFirst")
         )
+        val newest = mapOf(
+            "wallets" to listOf("creditLimit", "statementDay", "dueDay"), "transactions" to listOf("parts", "tags"),
+            "currencies" to listOf("secondRate", "usesSecondRate"), "recurring" to listOf("instalmentTotal")
+        )
         val lists = listOf("budgets", "recurring", "personDebts", "debtPayments")
-        // The app of the eighth database wrote the second format, that of the tenth the third
-        for ((version, format) in listOf(8 to "2", 10 to "3")) {
+        // The app of the eighth database wrote the second format, that of the tenth the third, and that of the eleventh the fourth
+        for ((version, format) in listOf(8 to "2", 10 to "3", 11 to "4")) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 val backup = app.backups.createBackup().getOrThrow()
                 val file = JSONObject(BackupFormat.encode(backup)).put("version", format).apply {
-                    remove("attachments")
+                    if (format != "4") remove("attachments")
                     if (format == "2") lists.forEach(::remove)
-                    for ((list, fields) in later) {
+                    for ((list, fields) in newest.entries + if (format == "4") emptySet() else later.entries) {
                         val rows = optJSONArray(list) ?: continue
                         for (i in 0 until rows.length()) fields.forEach(rows.getJSONObject(i)::remove)
                     }
