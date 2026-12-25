@@ -56,6 +56,27 @@ def main(apk):
         tap("Lock backups with a password", scroll=True)
         # So that what was typed can be compared letter by letter
         tap("Show password")
+        import emulator, time
+        PW = "my-dog-eats-blue-socks"
+        wrong = 0
+        for n in range(60):
+            dots = n % 2 == 1
+            tap_field(0)
+            if dots:
+                tap("Hide password")
+                tap_field(0)
+            emulator.adb("shell", "input", "text", PW)
+            time.sleep(0.7)
+            if dots:
+                tap("Show password")
+                time.sleep(0.5)
+            got = [x.get("text") for x in emulator.nodes() if x.get("class") == emulator.TEXT_FIELD][0]
+            if got != PW:
+                wrong += 1
+                print(f"STRESS round {n} dots={dots}: {got!r}")
+            tap_field(0)
+            emulator.adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * (len(PW) + 6))
+        print(f"STRESS {wrong} of 60 wrong", flush=True)
         for field in (0, 1):
             tap_field(field)
             type_text("my-dog-eats-blue-socks")
