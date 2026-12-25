@@ -1,0 +1,5 @@
+assembleDebugAndroidTest
+testDebugUnitTest
+-Pparts=3
+-Ppart=0
+--continue
