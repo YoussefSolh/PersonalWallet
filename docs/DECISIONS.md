@@ -108,9 +108,33 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Credit cards and instalments
+
+- **A credit card is a wallet of its own kind.** What is bought with it is an expense of that day, what is
+  owed is a balance below zero, and paying the bill is a transfer. So nothing is ever spent twice. A
+  wallet can become a card and a wallet again; its transactions are not touched, and the limit and the
+  days are remembered.
+- **Bills are not stored**, they follow from the transactions, the statement day and the due day. When the
+  user corrects the statement day all of them are cut anew, and what is owed stays the same.
+- **A purchase on the statement day belongs to the bill of that day.** The 29th to the 31st are the last day of
+  a shorter month. A due day after the statement day is in the same month, any other in the next.
+- **Whatever comes in counts against the oldest open bill**: a payment, a refund, a correction. What is paid
+  too much is a credit for the next purchases.
+- **What a card starts with** is on the first bill made after the day it was added. Nobody knows on which
+  bills it really is, and it must not look overdue on the first day.
+- **The total counts cards**, with what is owed taken off. "Left until pay day" does not count them among the
+  money; bills that are due before pay day are planned payments, with what recurring transactions will still
+  put on them, less the payments that are planned already. What is due later is named below them.
+  Without a statement day and a due day all that is owed counts, because too little is safer than too much.
+- **Instalments are a recurring expense** that runs a number of times and knows the whole price. The parts are
+  rounded down, and the last one takes the rest, so that they add up to the cent. Each part is an
+  expense of its month, as on the bill, but the whole rest is taken off what is available on the card.
+- **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
+  Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
+
 ## Left until pay day
 
-- **The number** is the money in the wallets that count towards the total, without savings goals, less
+- **The number** is the money in the wallets that count towards the total, without savings goals and cards, less
   everything that is planned before pay day, less what the budgets still have for the days until then.
   `domain/left` has the rule, and the page behind the card shows every line of it.
 - **Money that should come in counts when it is there.** A bill is sure to come. Money may come later

@@ -246,6 +246,9 @@ private fun LazyListScope.planned(left: LeftUntilPayDay, onOpen: (route: Any) ->
     items(left.planned, key = { "planned-" + it.key }) { planned ->
         PlannedLine(planned, left, amount = lessMoney(planned.inDefault ?: BigDecimal.ZERO, left), onOpen)
     }
+    if (left.dueLater.isNotEmpty()) {
+        item(key = "due-later") { PartNote(stringResource(R.string.card_due_later, formatList(left.dueLater.map { it.name }))) }
+    }
 }
 
 private fun LazyListScope.budgets(left: LeftUntilPayDay, onOpen: (route: Any) -> Unit) {
@@ -300,9 +303,13 @@ private fun PlannedLine(planned: PlannedMoney, left: LeftUntilPayDay, amount: St
         val category = when (val source = planned.source) {
             is PlannedMoney.Source.Rule -> source.category
             is PlannedMoney.Source.Entry -> source.category
-            is PlannedMoney.Source.Debt -> null
+            is PlannedMoney.Source.Debt, is PlannedMoney.Source.Card -> null
         }
-        val icon = category?.icon ?: if (planned.source is PlannedMoney.Source.Debt) "🤝" else "💰"
+        val icon = category?.icon ?: when (planned.source) {
+            is PlannedMoney.Source.Debt -> "🤝"
+            is PlannedMoney.Source.Card -> "💳"
+            else -> "💰"
+        }
         CategoryAvatar(icon = icon, colorHex = category?.color, size = 36.dp)
     }
 )
@@ -319,6 +326,7 @@ private fun PlannedMoney.route(today: Long): Any = when (val source = source) {
         }
     }
     is PlannedMoney.Source.Debt -> PersonDebtRoute(source.debt.id)
+    is PlannedMoney.Source.Card -> WalletDetailRoute(source.card.id)
 }
 
 private val PlannedMoney.key: String
@@ -326,6 +334,7 @@ private val PlannedMoney.key: String
         is PlannedMoney.Source.Rule -> "rule-" + source.rule.id
         is PlannedMoney.Source.Entry -> "entry-" + source.transaction.id
         is PlannedMoney.Source.Debt -> "debt-" + source.debt.id
+        is PlannedMoney.Source.Card -> "card-" + source.card.id + "-" + source.bill?.closingDay
     }
 
 /** What is taken away, with a minus in front. */

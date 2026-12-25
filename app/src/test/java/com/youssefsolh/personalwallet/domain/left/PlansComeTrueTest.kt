@@ -103,6 +103,10 @@ class PlansComeTrueTest {
             home.wallet("bank", anAmount(3000).toPlainString())
             home.wallet("shop", "0", isInTotal = false)
             home.goal("holiday", "0")
+            // Some people have never said when their card has to be paid
+            fun aCardDay() = if (random.nextInt(6) == 0) null else random.nextInt(1, 32)
+            home.card("card", aCardDay(), aCardDay())
+            home.spend(anAmount(200).toPlainString(), on = now.dropLast(8) + "01", from = "card")
             if (random.nextBoolean()) home.payDaySettings.setPayDay(PayDay.DayOfMonth(random.nextInt(1, 32)))
             if (random.nextInt(4) == 0) home.payDaySettings.setPayDay(PayDay.EveryWeeks(2, home.day(now) - random.nextInt(14)))
             for (category in listOf(Budget.ALL_SPENDING, "food", "fruit", "fuel", "rent").filter { random.nextInt(3) > 0 }) {
@@ -114,13 +118,15 @@ class PlansComeTrueTest {
             repeat(random.nextInt(1, 7)) { number ->
                 home.rule(
                     id = "r$number", amount = anAmount(200).toPlainString(), on = "2026-01-01",
-                    from = if (random.nextInt(5) == 0) "shop" else "bank",
+                    from = listOf("shop", "card", "card", "bank", "bank", "bank").random(random),
                     every = RecurrenceFrequency.entries.random(random), asksFirst = random.nextBoolean(),
                     category = listOf("food", "fruit", "bread", "fuel", "rent", "salary").random(random)
                 ) { copy(startDate = aDay(-50..30)) }
             }
             home.transfer("save", "12.34", "2026-01-10", from = "bank", to = "holiday")
             home.store.recurring["save"] = home.store.recurring.getValue("save").copy(startDate = aDay(-3..3))
+            home.transfer("autopay", anAmount(150).toPlainString(), "2026-01-10", from = "bank", to = "card")
+            home.store.recurring["autopay"] = home.store.recurring.getValue("autopay").copy(startDate = aDay(-3..12))
             repeat(random.nextInt(0, 10)) { home.spend(anAmount(100).toPlainString(), on = now.dropLast(8) + "10", category = "fruit") }
 
             val before = home.left(now)

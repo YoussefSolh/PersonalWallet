@@ -301,9 +301,9 @@ fun ruleAmount(row: RecurringRow): String {
     val rule = row.rule
     val unit = row.ownWallet?.unit ?: MoneyUnit(symbol = "")
     return if (rule.type == TransactionType.TRANSFER) {
-        formatMoney(rule.amount, unit)
+        formatMoney(rule.nextAmount, unit)
     } else {
-        formatSignedMoney(rule.amount, unit, rule.type == TransactionType.INCOME)
+        formatSignedMoney(rule.nextAmount, unit, rule.type == TransactionType.INCOME)
     }
 }
 

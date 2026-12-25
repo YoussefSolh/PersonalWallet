@@ -11,17 +11,18 @@ import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.presentation.cards.offersInstalments
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
+import java.math.BigDecimal
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
-import java.math.BigDecimal
 
 /*
  * An income or an expense that belongs to several categories, on the form of a transaction. The parts have to make up
@@ -70,9 +71,9 @@ class SplitActions(
 
 val AddTransactionUiState.isSplit: Boolean get() = parts.isNotEmpty() && type != TransactionType.TRANSFER
 
-/** Not a transfer, and not what the app has booked itself to correct a balance. */
+/** Not a transfer, not what the app has booked itself to correct a balance, and not what is paid in instalments. */
 val AddTransactionUiState.canBeSplit: Boolean
-    get() = type != TransactionType.TRANSFER && categoryId !in SystemCategories.ids
+    get() = type != TransactionType.TRANSFER && categoryId !in SystemCategories.ids && (instalments == null || !offersInstalments)
 
 val AddTransactionUiState.canHaveMoreParts: Boolean get() = parts.size < MAX_PARTS
 

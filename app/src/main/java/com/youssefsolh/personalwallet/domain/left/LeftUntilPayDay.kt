@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.util.CardBill
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -24,7 +25,7 @@ data class LeftUntilPayDay(
     /** The code of the default currency, and how its amounts are written. */
     val currency: String,
     val unit: MoneyUnit,
-    /** The wallets that count: not the savings goals, and none that the user leaves out of the total. */
+    /** The wallets that count: not savings goals or credit cards, and none that the user leaves out of the total. */
     val wallets: List<CountedWallet>,
     /** Goals with money in them and wallets that the user leaves out. */
     val notCounted: List<Wallet> = emptyList(),
@@ -38,7 +39,9 @@ data class LeftUntilPayDay(
      */
     val expected: List<PlannedMoney> = emptyList(),
     /** What is missing because its currency has no exchange rate. */
-    val withoutRate: WithoutRate = WithoutRate()
+    val withoutRate: WithoutRate = WithoutRate(),
+    /** Credit cards on which something is owed that has to be paid only after pay day. */
+    val dueLater: List<Wallet> = emptyList()
 ) {
     val money: BigDecimal = wallets.sumOf { it.amount }
     val plannedSum: BigDecimal = planned.sumOf { it.inDefault ?: BigDecimal.ZERO }
@@ -105,6 +108,9 @@ data class PlannedMoney(
         data class Entry(val transaction: Transaction, val category: Category?, val toWallet: Wallet?) : Source
 
         data class Debt(val debt: PersonDebt) : Source
+
+        /** The bill of a credit card. Null when nobody knows when it is due, and all that is owed counts. */
+        data class Card(val card: Wallet, val bill: CardBill?) : Source
     }
 }
 

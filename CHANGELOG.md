@@ -7,6 +7,13 @@ What each version means for the people who use the app. The form follows
 
 ### Added
 
+- Credit cards. A wallet can be a credit card, with a limit, a statement day and a due day if you like. Its
+  page shows what you owe, what is still available, the last bill with the day it is due and the next
+  one. "Pay the bill" fills in the amount. A wallet you have can become a card, and a wallet again.
+- Reminders of card bills, on the day they are due and, if you like, some days before.
+- "Left until pay day" plans the card bills that are due before that day.
+- An expense with a credit card can be paid in instalments. Each month one part is added, and the parts add
+  up to the price to the last cent. The rest can be paid at once from the page of the card.
 - A currency can have a second exchange rate, for countries with an official rate and another one that
   people really get. You type it, no update changes it, and a switch decides which of the two counts.
   A transfer between currencies offers what arrives at either rate.

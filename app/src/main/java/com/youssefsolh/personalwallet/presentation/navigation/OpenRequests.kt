@@ -35,7 +35,13 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
 
     /** Where the widgets with what is left until pay day and with the budgets lead. */
     LEFT({ LeftRoute }),
-    BUDGETS({ BudgetsRoute })
+    BUDGETS({ BudgetsRoute }),
+
+    /** One wallet, for the bill of a credit card. */
+    WALLET({ id -> id?.let { WalletDetailRoute(it) } }),
+
+    /** Where all wallets are. */
+    HOME({ HomeRoute })
 }
 
 /**

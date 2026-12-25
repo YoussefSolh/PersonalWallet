@@ -116,14 +116,14 @@ suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
     val typed = if (coin != toCoin && oneIn(2)) anyAmount(books.decimals(toCoin)) else null
     val arrives = typed ?: books.worth(amount, coin, toCoin)
     // A savings goal pays no fee
-    val fee = if (from["kind"] == "NORMAL" && oneIn(3)) anyAmount(books.decimals(coin)) else null
+    val fee = if (!from.isGoal && oneIn(3)) anyAmount(books.decimals(coin)) else null
     note("$amount $coin from ${from["name"]} to ${to["name"]}, ${typed?.toString() ?: "at the rate"} $toCoin")
     if (fee != null) note(", and a fee of $fee")
     val entry = Transaction(
         id = newId(), amount = amount, type = TransactionType.TRANSFER, description = anyText(), categoryId = SystemCategories.TRANSFER,
         fromWalletId = from.text("id"), toWalletId = to.text("id"),
         // Money for a goal is nobody's debt
-        isDebt = isDebt && from["kind"] == "NORMAL" && to["kind"] == "NORMAL", timestamp = anyMoment(),
+        isDebt = isDebt && !from.isGoal && !to.isGoal, timestamp = anyMoment(),
         createdAt = clock.now, updatedAt = clock.now, destinationAmount = typed
     )
     val changes = mapOf(from.text("id") to amount.negate() - (fee ?: BigDecimal.ZERO), to.text("id") to (arrives ?: BigDecimal.ZERO))
@@ -198,7 +198,7 @@ suspend fun Person.changeEntry() {
     val staysTransfer = entered.type == TransactionType.TRANSFER
     // The form also says what has really arrived, and what it has cost. Mostly nobody touches that
     val typed = if (staysTransfer && newCoin != arrivesIn && oneIn(3)) anyAmount(books.decimals(arrivesIn)) else null
-    val payer = books.wallet(entered.fromWalletId)?.takeIf { staysTransfer && it["kind"] == "NORMAL" }
+    val payer = books.wallet(entered.fromWalletId)?.takeIf { staysTransfer && !it.isGoal }
     val cost = when {
         payer == null -> BigDecimal.ZERO
         oneIn(3) -> if (oneIn(2)) BigDecimal.ZERO else anyAmount(books.decimals(newCoin))
@@ -234,13 +234,19 @@ suspend fun Person.changeEntry() {
         sameAmount -> stored.amountInDefaultCurrency
         else -> atTheRateOf(stored, stored.amountInDefaultCurrency, entered.amount, books, stored.defaultCurrency)
     }
+    // The fee also keeps the rate of its day, as long as the same wallet pays it
+    val worthOfCost = when {
+        storedFee == null || !sameWallets -> books.worth(cost, newCoin, books.default!!.text("code"))
+        cost.compareTo(storedFee.amount) == 0 -> storedFee.amountInDefaultCurrency
+        else -> atTheRateOf(storedFee, storedFee.amountInDefaultCurrency, cost, books, storedFee.defaultCurrency)
+    }
     val refusal = when {
         !sameLegs && stored.isDebt && stored.debtSettled -> DomainError.DEBT_SETTLED_CANNOT_EDIT
         !sameLegs && isSettlement -> DomainError.SETTLEMENT_CANNOT_EDIT
         arrives == null -> DomainError.NO_RATE_FOR_TRANSFER
         sameLegs && cost.signum() == 0 -> null
         isTooLarge(arrives) -> DomainError.AMOUNT_TOO_LARGE
-        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes)
+        else -> books.refusesAmount(entered.amount, newCoin, changes, worth) ?: books.refusesAmount(cost, newCoin, changes, worthOfCost)
     }
     // Zero takes a fee away, and is only said about a transfer that has one
     val fee = cost.takeIf { it.signum() > 0 || storedFee != null }

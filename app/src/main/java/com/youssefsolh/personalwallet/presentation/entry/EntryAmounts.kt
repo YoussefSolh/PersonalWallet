@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.atRecordedRate
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.fee.readFee
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
@@ -114,8 +115,8 @@ private val AddTransactionUiState.taken: BigDecimal?
 private val AddTransactionUiState.takesTooMuch: Boolean
     get() = taken?.let { taken -> available?.let { taken > it } } == true
 
-/** The balance of the wallet will go below zero. Allowed, but worth pointing out. */
-val AddTransactionUiState.overdraws: Boolean get() = takesTooMuch && sourceWallet?.isGoal == false
+/** The balance of the wallet will go below zero. Allowed, but worth pointing out, unless it is a credit card, which is meant for that. */
+val AddTransactionUiState.overdraws: Boolean get() = takesTooMuch && sourceWallet?.isGoal == false && sourceWallet?.isCard == false
 
 /** Unlike a wallet, a savings goal can't be overdrawn. A transfer that is stored like that can still be edited otherwise. */
 val AddTransactionUiState.takesMoreThanSaved: Boolean
@@ -129,9 +130,10 @@ val AddTransactionUiState.isBetweenEverydayWallets: Boolean
 /**
  * Whether the user can say if this is a debt: not once it has been settled, and not of what has settled
  * one. Money that is put aside for a goal is nobody's debt: when the goal is reached and closed, there
- * would be nothing left to pay it back with.
+ * would be nothing left to pay it back with. Nor is paying a credit card, or cash from one: the card knows what is owed.
  */
 val AddTransactionUiState.canBeDebt: Boolean
     get() = type == TransactionType.TRANSFER && otherWallets.isNotEmpty() &&
         isBetweenEverydayWallets &&
+        (isDebt || sourceWallet?.isCard != true && destinationWallet?.isCard != true) &&
         stored?.debtSettled != true && stored?.categoryId != SystemCategories.SETTLEMENT

@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -16,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.RuleSchedule
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -24,6 +26,7 @@ import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -35,7 +38,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditRecurringViewModelTest {
@@ -442,5 +444,26 @@ class EditRecurringViewModelTest {
 
     private companion object {
         const val DAY = 24L * 60 * 60 * 1000
+    }
+
+    @Test
+    fun `a purchase in instalments keeps its price and its dates, and stays in its currency`() = runTest(testDispatcher) {
+        val card = Wallet(id = "card", name = "Card", balance = BigDecimal("-10"), kind = WalletKind.CARD)
+        val euros = Wallet(id = "euros", name = "Euros", balance = BigDecimal("10"), currency = "EUR")
+        coEvery { getWallets() } returns flowOf(listOf(bank, card, euros))
+        val purchase = rent.copy(
+            amount = BigDecimal("33.33"), fromWalletId = "card", instalmentTotal = BigDecimal("133.34"),
+            endDate = RuleSchedule(start, RecurrenceFrequency.MONTHLY).lastOf(4)
+        )
+        coEvery { repository.getById("r1") } returns purchase
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.instalments).isEqualTo(purchase)
+        assertThat(state.walletChoices).containsExactly(bank, card)
+
+        viewModel.onDescriptionChanged("Bicycle")
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.update(match { it.copy(updatedAt = 0) == purchase.copy(description = "Bicycle", updatedAt = 0) }) }
     }
 }

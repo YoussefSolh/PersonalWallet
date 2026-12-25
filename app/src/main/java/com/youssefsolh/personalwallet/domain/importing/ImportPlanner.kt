@@ -4,12 +4,12 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.model.withNote
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.everyday
 import java.math.BigDecimal
 import java.util.Locale
 import java.util.TimeZone
@@ -38,7 +38,7 @@ class ImportPlanner(
     private val currencies = surroundings.currencies.associateBy { it.code }
 
     /** Savings goals are filled by transfers only, so nothing is imported into them. */
-    private val walletsById = surroundings.wallets.filter { it.kind == WalletKind.NORMAL }.associateBy { it.id }
+    private val walletsById = surroundings.wallets.everyday().associateBy { it.id }
     private val accountName = NameFromFile.of(fileName)
 
     /** The wallets of the file with the number of their entries, in the order they turn up. */

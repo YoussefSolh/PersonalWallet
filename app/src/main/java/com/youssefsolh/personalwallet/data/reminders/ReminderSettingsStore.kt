@@ -25,6 +25,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
             val changed = change(read(stored))
             stored[BILLS] = changed.bills
             stored[DEBTS] = changed.debts
+            stored[CARDS] = changed.cards
             stored[DAYS_BEFORE] = changed.daysBefore
             stored[ADDED] = changed.added
             stored[EVENING] = changed.evening
@@ -38,6 +39,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         return ReminderSettings(
             bills = stored[BILLS] ?: default.bills,
             debts = stored[DEBTS] ?: default.debts,
+            cards = stored[CARDS] ?: default.cards,
             daysBefore = stored[DAYS_BEFORE]?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: default.daysBefore,
             added = stored[ADDED] ?: default.added,
             evening = stored[EVENING] ?: default.evening,
@@ -61,6 +63,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
     private companion object {
         val BILLS = booleanPreferencesKey("reminders_bills")
         val DEBTS = booleanPreferencesKey("reminders_debts")
+        val CARDS = booleanPreferencesKey("reminders_cards")
         val DAYS_BEFORE = intPreferencesKey("reminders_days_before")
         val ADDED = booleanPreferencesKey("reminders_added")
         val EVENING = booleanPreferencesKey("reminders_evening")

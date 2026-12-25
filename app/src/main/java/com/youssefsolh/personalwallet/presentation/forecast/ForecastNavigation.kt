@@ -1,8 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.forecast
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +16,8 @@ import androidx.navigation.compose.composable
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import kotlinx.serialization.Serializable
 
 /** What the wallets may hold in the next twelve months. */
@@ -31,8 +33,8 @@ fun NavGraphBuilder.forecastScreens(navController: NavHostController) {
 /** The way there from the Planning tab. */
 @Composable
 fun ForecastLine(onOpen: () -> Unit) {
-    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().asButton()) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Card(onClick = opening(FORECAST, onOpen), modifier = Modifier.fillMaxWidth().asButton()) {
+        Column(modifier = Modifier.fillMaxWidth().markedWhileOpen(FORECAST).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(text = stringResource(R.string.forecast_title), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.forecast_line),
@@ -42,3 +44,6 @@ fun ForecastLine(onOpen: () -> Unit) {
         }
     }
 }
+
+/** The line in the list it is opened from. */
+private const val FORECAST = "forecast"

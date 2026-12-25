@@ -104,7 +104,7 @@ class ForecastCalculator(private val sources: ForecastSources) {
         if (direction == 0 || currency == null) return@flatMap emptyList()
         rule.openDates(until = LocalDays.start(until), limit = MOST_DATES).mapNotNull { (index, date) ->
             // Each date by itself, as it will be booked
-            inDefault(rule.amountOn(index), currency)?.let { Change(maxOf(LocalDays.number(date), today), it * BigDecimal(direction)) }
+            inDefault(rule.amountOf(index), currency)?.let { Change(maxOf(LocalDays.number(date), today), it * BigDecimal(direction)) }
         }
     }
 
@@ -167,7 +167,3 @@ class ForecastCalculator(private val sources: ForecastSources) {
             generateSequence(periods.month(periods.month(now).start - 1)) { periods.month(it.start - 1) }.take(PAST_MONTHS).toList().reversed()
     }
 }
-
-/** What the date with this number costs: the last instalment of a purchase takes what rounding has left over. */
-private fun RecurringTransaction.amountOn(index: Int): BigDecimal =
-    if (instalmentTotal == null || index + 1 != times) amount else instalmentTotal - amount * BigDecimal(index)

@@ -52,6 +52,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.util.CsvFormat
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.usecase.CardOverview
+import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.presentation.cards.CardActions
+import com.youssefsolh.personalwallet.presentation.cards.CardPart
+import com.youssefsolh.personalwallet.presentation.cards.CardViewModel
 import com.youssefsolh.personalwallet.presentation.home.FilterSheet
 import com.youssefsolh.personalwallet.presentation.home.FittingText
 import com.youssefsolh.personalwallet.presentation.home.MoneyList
@@ -97,14 +102,21 @@ fun WalletDetailScreen(
     onNavigateToEditTransaction: (String, String) -> Unit = { _, _ -> },
     onRepeatTransaction: (transactionId: String) -> Unit = {},
     onNavigateToDebts: () -> Unit = {},
+    onPayCard: (cardId: String) -> Unit = {},
+    onOpenRule: (ruleId: String) -> Unit = {},
     viewModel: WalletDetailViewModel = hiltViewModel(),
+    cardViewModel: CardViewModel = hiltViewModel(),
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val card by cardViewModel.card.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(walletId) { viewModel.loadWallet(walletId) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onShown()
+        cardViewModel.onShown(walletId)
+    }
     GoOnWhenSaved(state.walletDeleted, onNavigateBack)
 
     // A finished export is handed to the system's share sheet once
@@ -141,7 +153,14 @@ fun WalletDetailScreen(
         onAddTransaction = { onNavigateToAddTransaction(walletId) },
         onTransfer = { onNavigateToTransfer(walletId) },
         onEditWallet = { onNavigateToEditWallet(walletId) },
-        onCompare = { onNavigateToCompare(walletId) }
+        onCompare = { onNavigateToCompare(walletId) },
+        card = card,
+        cardActions = CardActions(
+            onPay = { onPayCard(walletId) },
+            onEdit = { onNavigateToEditWallet(walletId) },
+            onOpenPurchase = onOpenRule,
+            onPayOff = cardViewModel::payOff
+        )
     )
 }
 
@@ -160,7 +179,10 @@ fun WalletDetailContent(
     onAddTransaction: () -> Unit,
     onTransfer: () -> Unit,
     onEditWallet: () -> Unit,
-    onCompare: () -> Unit = {}
+    onCompare: () -> Unit = {},
+    /** How it stands when it is a credit card. */
+    card: CardOverview? = null,
+    cardActions: CardActions = CardActions()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -266,7 +288,7 @@ fun WalletDetailContent(
             ) {
                 SearchBar(state.list, controls, searchActions)
                 MoneyList(rememberListStateFor(state.list)) {
-                    item(key = "balance") { BalanceCard(wallet) }
+                    item(key = "balance") { if (card != null && wallet.isCard) CardPart(card, cardActions) else BalanceCard(wallet) }
                     foundTransactions(state.list, searchActions, onOpen = openTransaction::open, showWallet = false) {
                         EmptyState(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,

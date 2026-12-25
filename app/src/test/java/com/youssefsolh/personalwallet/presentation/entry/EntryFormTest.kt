@@ -99,7 +99,8 @@ class EntryFormTest {
         getEntryHabitsUseCase = mockk { coEvery { this@mockk(any()) } returns EntryHabits(listOf(coffee), now) },
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } answers { found } },
         currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
-        savedEntries = SavedEntries()
+        savedEntries = SavedEntries(),
+        instalmentsUseCase = mockk()
     )
 
     private var closed = 0
