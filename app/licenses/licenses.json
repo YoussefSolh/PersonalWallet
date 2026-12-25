@@ -84,7 +84,7 @@
       "name": "Material Symbols",
       "source": "github.com/google/material-design-icons",
       "license": "Apache License 2.0",
-      "notice": "Copyright Google LLC. The icons in the app. scripts/import_symbols.py has put their files into another form and taken out lines of no length."
+      "notice": "Copyright Google LLC. The icons in the app. scripts/import_symbols.py has put their files into another, shorter form."
     }
   ]
 }
