@@ -40,4 +40,5 @@
         <item quantity="one">आय का %1$s · %2$d लेन-देन</item>
         <item quantity="other">आय का %1$s · %2$d लेन-देन</item>
     </plurals>
+    <string name="pdf_shows_amounts">रिपोर्ट में सभी रकमें दिखती हैं, भले ही वे ऐप में छिपी हों।</string>
 </resources>

@@ -42,4 +42,5 @@
         <item quantity="many">%1$s des revenus · %2$d transactions</item>
         <item quantity="other">%1$s des revenus · %2$d transactions</item>
     </plurals>
+    <string name="pdf_shows_amounts">Le rapport montre tous les montants, même s\'ils sont masqués dans l\'application.</string>
 </resources>

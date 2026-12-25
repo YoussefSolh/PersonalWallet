@@ -55,4 +55,6 @@
         <item quantity="one">%1$s of income · %2$d transaction</item>
         <item quantity="other">%1$s of income · %2$d transactions</item>
     </plurals>
+    <!-- Only while the user hides the amounts in the app -->
+    <string name="pdf_shows_amounts">The report shows all amounts, although they are hidden in the app.</string>
 </resources>

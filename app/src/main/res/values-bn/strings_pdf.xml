@@ -40,4 +40,5 @@
         <item quantity="one">আয়ের %1$s · %2$dটি লেনদেন</item>
         <item quantity="other">আয়ের %1$s · %2$dটি লেনদেন</item>
     </plurals>
+    <string name="pdf_shows_amounts">অ্যাপে পরিমাণ লুকানো থাকলেও রিপোর্টে সব পরিমাণ দেখা যায়।</string>
 </resources>

@@ -48,4 +48,5 @@
         <item quantity="many">%1$s من الدخل · %2$d معاملة</item>
         <item quantity="other">%1$s من الدخل · %2$d معاملة</item>
     </plurals>
+    <string name="pdf_shows_amounts">يعرض التقرير كل المبالغ مع أنها مخفية في التطبيق.</string>
 </resources>

@@ -42,4 +42,5 @@
         <item quantity="many">%1$s de los ingresos · %2$d transacciones</item>
         <item quantity="other">%1$s de los ingresos · %2$d transacciones</item>
     </plurals>
+    <string name="pdf_shows_amounts">El informe muestra todos los importes, aunque estén ocultos en la app.</string>
 </resources>

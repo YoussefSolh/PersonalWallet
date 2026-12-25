@@ -44,4 +44,5 @@
         <item quantity="many">%1$s доходов · %2$d операций</item>
         <item quantity="other">%1$s доходов · %2$d операции</item>
     </plurals>
+    <string name="pdf_shows_amounts">В отчёте видны все суммы, хотя в приложении они скрыты.</string>
 </resources>

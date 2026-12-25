@@ -38,4 +38,5 @@
     <plurals name="reports_income_category_detail">
         <item quantity="other">占收入的 %1$s · %2$d 笔交易</item>
     </plurals>
+    <string name="pdf_shows_amounts">报表会显示所有金额，即使它们在应用中已隐藏。</string>
 </resources>

@@ -18,12 +18,16 @@ import com.youssefsolh.personalwallet.presentation.home.HomeContent
 import com.youssefsolh.personalwallet.presentation.home.SearchActions
 import com.youssefsolh.personalwallet.presentation.home.TransactionActions
 import com.youssefsolh.personalwallet.presentation.navigation.TopLevelTab
+import com.youssefsolh.personalwallet.presentation.pdf.PdfActions
+import com.youssefsolh.personalwallet.presentation.pdf.PdfContent
+import com.youssefsolh.personalwallet.presentation.pdf.PdfUiState
 import com.youssefsolh.personalwallet.presentation.planning.PlanningContent
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
+import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.testutil.ShownAmounts
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
@@ -51,6 +55,10 @@ class HiddenAmountsPicturesTest : ScreenPictures() {
 
     @Test
     fun home() = capture("hidden_home") { Home() }
+
+    /** The report itself has the amounts, and says so before it is made. */
+    @Test
+    fun pdf() = capture("hidden_pdf") { PdfContent(PdfUiState(period = ReportPeriod.YEAR, range = PdfSamples.year), PdfActions()) }
 
     @Test
     fun homeInArabic() = captureArabic("hidden_home") { Home() }

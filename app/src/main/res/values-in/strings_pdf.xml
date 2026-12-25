@@ -38,4 +38,5 @@
     <plurals name="reports_income_category_detail">
         <item quantity="other">%1$s dari pemasukan · %2$d transaksi</item>
     </plurals>
+    <string name="pdf_shows_amounts">Laporan menampilkan semua jumlah, meskipun disembunyikan di aplikasi.</string>
 </resources>

@@ -42,4 +42,5 @@
         <item quantity="many">%1$s das receitas · %2$d transações</item>
         <item quantity="other">%1$s das receitas · %2$d transações</item>
     </plurals>
+    <string name="pdf_shows_amounts">O relatório mostra todos os valores, mesmo que estejam ocultos no app.</string>
 </resources>

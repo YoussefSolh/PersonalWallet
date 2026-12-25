@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
@@ -54,6 +56,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 import com.youssefsolh.personalwallet.presentation.ui.screen.PeriodControls
@@ -157,6 +160,15 @@ fun PdfContent(state: PdfUiState, actions: PdfActions) {
     }
 }
 
+@Composable
+private fun Hint(icon: ImageVector, text: String) = Row(
+    modifier = Modifier.padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
+    horizontalArrangement = Arrangement.spacedBy(12.dp)
+) {
+    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    Text(text, style = MaterialTheme.typography.bodyMedium)
+}
+
 private enum class PdfDialog { DATES, WALLETS }
 
 @Composable
@@ -201,13 +213,8 @@ private fun ChoiceStep(state: PdfUiState, actions: PdfActions, modifier: Modifie
                 hint = stringResource(R.string.pdf_heading_hint),
                 onDone = { focus.clearFocus() }
             )
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(Icons.Default.LockOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.pdf_readable), style = MaterialTheme.typography.bodyMedium)
-            }
+            Hint(Icons.Default.LockOpen, stringResource(R.string.pdf_readable))
+            if (areAmountsHidden) Hint(Icons.Default.Visibility, stringResource(R.string.pdf_shows_amounts))
         }
     }
     when (dialog) {
