@@ -145,7 +145,9 @@ class SentenceExamTest {
             },
             defaultWalletId = "cash",
             decimalSeparator = decimal,
-            groupingSeparator = grouping
+            groupingSeparator = grouping,
+            // Only the English sentences are from the United States
+            monthFirst = zone == "America/New_York"
         )
         return Exam(head("language").single(), context, questions.map(::question))
     }
