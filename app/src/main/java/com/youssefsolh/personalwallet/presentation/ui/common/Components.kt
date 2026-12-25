@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.icons.PictureShape
 import com.youssefsolh.personalwallet.ui.HoldStartScreen
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -264,9 +264,6 @@ fun SectionHeading(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.semantics { heading() }
     )
 }
-
-/** For the small pictures at the start of a line. A share of the size, so that they look alike in every size. */
-val PictureShape = RoundedCornerShape(percent = 33)
 
 /** A category's emoji on its colour. The emoji is decoration; the name next to it is what gets read out. */
 @Composable

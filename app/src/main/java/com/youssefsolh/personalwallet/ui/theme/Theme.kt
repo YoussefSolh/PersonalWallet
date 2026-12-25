@@ -94,6 +94,7 @@ fun PersonalWalletTheme(
     CompositionLocalProvider(
         LocalMoneyColors provides if (darkTheme) DarkMoneyColors else LightMoneyColors,
         LocalChartColors provides if (darkTheme) DarkChartColors else LightChartColors,
+        LocalIsDark provides darkTheme,
         // With a keyboard: a ring around what has the focus. Material's own light shade is hard to see
         LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration
     ) {
