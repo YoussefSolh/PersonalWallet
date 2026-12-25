@@ -12,7 +12,8 @@ import org.junit.Test
 
 /**
  * Reads 200 sentences in each language, written by someone who did not know the rules of the reader,
- * and counts per field what is right, what is empty and what is wrong.
+ * and counts per field what is right, what is empty and what is wrong. A language that misses the
+ * goal is printed too, but must not be offered.
  *
  * The sentences are in `resources/sentences/<language>.txt`. A quarter of them is kept apart in
  * `sentences/last` and read only when the environment variable SENTENCES_LAST is set, so that
@@ -40,7 +41,11 @@ class SentenceExamTest {
     @Test
     fun `the sentences kept for the end`() {
         assumeTrue(System.getenv("SENTENCES_LAST") != null)
-        val misses = LANGUAGES.mapNotNull { language -> missed(language, grade(read("last/$language"))) }
+        val misses = LANGUAGES
+            // All of them are printed, so the question which are offered comes last
+            .map { language -> language to missed(language, grade(read("last/$language"))) }
+            .filter { (language, _) -> SentenceWords.isOffered(language) }
+            .mapNotNull { (_, missed) -> missed }
         assertTrue(misses.joinToString("; "), misses.isEmpty())
     }
 
@@ -57,7 +62,7 @@ class SentenceExamTest {
 
     private fun exam(language: String) {
         val missed = missed(language, grade(read(language)))
-        assertTrue(missed.orEmpty(), missed == null)
+        assertTrue(missed.orEmpty(), missed == null || !SentenceWords.isOffered(language))
     }
 
     /** The goal for amounts: 95 percent right, and not more than 1 percent wrong. */
@@ -146,8 +151,8 @@ class SentenceExamTest {
             defaultWalletId = "cash",
             decimalSeparator = decimal,
             groupingSeparator = grouping,
-            // Only the English sentences are from the United States
-            monthFirst = zone == "America/New_York"
+            // The United States and China write the month before the day
+            monthFirst = zone == "America/New_York" || zone == "Asia/Shanghai"
         )
         return Exam(head("language").single(), context, questions.map(::question))
     }
