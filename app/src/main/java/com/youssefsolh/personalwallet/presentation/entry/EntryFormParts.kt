@@ -63,11 +63,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardItem
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -135,9 +138,12 @@ fun WalletAndDay(
     wallet: Wallet?,
     wallets: List<Wallet>?,
     timestamp: Long,
-    onWalletSelected: (Wallet) -> Unit,
+    onWalletSelected: (Wallet, DebitCard?) -> Unit,
     onChooseDay: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What the money is paid with, when that is a card of the [wallet]. */
+    card: DebitCard? = null,
+    cards: List<DebitCard> = emptyList(),
     onOpen: () -> Unit = {}
 ) {
     val day = @Composable {
@@ -152,13 +158,13 @@ fun WalletAndDay(
         Box(modifier) { day() }
     } else if (LocalDensity.current.fontScale > LARGE_TEXT) {
         FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WalletButton(wallet, wallets, onWalletSelected, onOpen)
+            WalletButton(wallet, wallets, card, cards, onWalletSelected, onOpen)
             day()
         }
     } else {
         Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // A long name is cut short rather than pushing the day away
-            WalletButton(wallet, wallets, onWalletSelected, onOpen, Modifier.weight(1f, fill = false))
+            WalletButton(wallet, wallets, card, cards, onWalletSelected, onOpen, Modifier.weight(1f, fill = false))
             day()
         }
     }
@@ -171,7 +177,9 @@ internal const val LARGE_TEXT = 1.3f
 private fun WalletButton(
     wallet: Wallet?,
     wallets: List<Wallet>,
-    onSelected: (Wallet) -> Unit,
+    card: DebitCard?,
+    cards: List<DebitCard>,
+    onSelected: (Wallet, DebitCard?) -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -179,7 +187,7 @@ private fun WalletButton(
     Box(modifier) {
         ChoiceButton(
             label = stringResource(R.string.wallet_title_fallback),
-            value = wallet?.name ?: stringResource(R.string.wallet_select),
+            value = wallet?.let { walletAndCard(it.name, card?.name) } ?: stringResource(R.string.wallet_select),
             icon = Icons.Default.AccountBalanceWallet,
             onClick = {
                 onOpen()
@@ -200,16 +208,22 @@ private fun WalletButton(
                             )
                         }
                     },
-                    trailingIcon = if (choice.id == wallet?.id) {
+                    trailingIcon = if (choice.id == wallet?.id && card == null) {
                         { Icon(Icons.Default.Check, contentDescription = null) }
                     } else {
                         null
                     },
                     onClick = {
                         open = false
-                        onSelected(choice)
+                        onSelected(choice, null)
                     }
                 )
+                cards.filter { it.walletId == choice.id }.forEach { its ->
+                    DebitCardItem(its, choice, isSelected = its.id == card?.id) {
+                        open = false
+                        onSelected(choice, its)
+                    }
+                }
             }
         }
     }

@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
@@ -177,6 +178,7 @@ class FormMemoryTest {
             currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
             savedEntries = SavedEntries(),
             instalmentsUseCase = mockk(),
+            debitCardRepository = FakeDebitCards(),
             savedState = handle
         )
     }

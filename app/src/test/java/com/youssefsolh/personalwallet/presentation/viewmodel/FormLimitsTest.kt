@@ -36,6 +36,7 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -132,7 +133,7 @@ class FormLimitsTest {
             addTransaction, getCategories, getWallets, mockk(), mockk(), mockk(),
             mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
-            currencies, SavedEntries(), mockk()
+            currencies, SavedEntries(), mockk(), FakeDebitCards()
         )
         viewModel.start("cash", type)
         idle()

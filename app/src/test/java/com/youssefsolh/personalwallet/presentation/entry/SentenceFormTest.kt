@@ -2,12 +2,14 @@ package com.youssefsolh.personalwallet.presentation.entry
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.sentence.OtherKind
 import com.youssefsolh.personalwallet.domain.sentence.ReadSentence
+import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.ByHand
@@ -99,5 +101,30 @@ class SentenceFormTest {
         assertThat(filled.filledIn!!.canBeUndone(filled)).isTrue()
         assertThat(filled.filledIn!!.canBeUndone(filled.copy(timestamp = 1L))).isTrue()
         assertThat(filled.filledIn!!.canBeUndone(filled.copy(description = "x"))).isFalse()
+    }
+
+    @Test
+    fun `a debit card is named like a wallet, and the money leaves its account`() {
+        val visa = DebitCard("v", "euros", "Visa")
+        val withCards = form.copy(allDebitCards = listOf(visa, DebitCard("old", "cash", "Maestro", isActive = false)))
+        fun read(sentence: String, state: AddTransactionUiState = withCards): AddTransactionUiState {
+            val said = state.copy(sentence = sentence)
+            return said.filledWith(said.readSentence(SentenceReader(), SentenceWording("en"), emptyList(), now = 0), categoryId = null)
+        }
+        with(read("lunch 12.50 with my visa")) {
+            assertThat(sourceWalletId to debitCard).isEqualTo("euros" to visa)
+            assertThat(amount).isEqualTo("12.50")
+            assertThat(description).isEqualTo("lunch")
+        }
+        // One that is not used any more is only a word
+        assertThat(read("lunch 12.50 with maestro").debitCard).isNull()
+        // Without a word about it nothing changes, and another wallet has none of these cards
+        val chosen = withCards.copy(sourceWalletId = "euros", debitCardId = "v", byHand = ByHand(wallet = true))
+        assertThat(read("lunch 12.50", chosen).debitCard).isEqualTo(visa)
+        assertThat(read("lunch 12.50 cash", chosen).run { sourceWalletId to debitCard }).isEqualTo("cash" to null)
+        // The same card pays from two accounts
+        val both = withCards.copy(allDebitCards = listOf(visa, DebitCard("v2", "cash", "Visa")))
+        assertThat(read("lunch 12.50 with my visa", both).debitCard!!.id).isEqualTo("v2")
+        assertThat(read("lunch 12.50 euros with my visa", both).debitCard!!.id).isEqualTo("v")
     }
 }

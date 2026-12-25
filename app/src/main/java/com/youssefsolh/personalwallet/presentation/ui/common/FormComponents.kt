@@ -67,7 +67,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardItem
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
@@ -286,7 +289,11 @@ fun WalletDropdown(
     error: UiText? = null,
     enabled: Boolean = true,
     noneLabel: String? = null,
-    onNoneSelected: () -> Unit = {}
+    onNoneSelected: () -> Unit = {},
+    /** The cards that pay from these wallets. Each stands below its account. */
+    selectedCard: DebitCard? = null,
+    cards: List<DebitCard> = emptyList(),
+    onCardSelected: (Wallet, DebitCard) -> Unit = { _, _ -> }
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     // The field may be in a dialog. Its menu is another window
@@ -297,7 +304,7 @@ fun WalletDropdown(
         modifier = modifier.showsProblem(error)
     ) {
         OutlinedTextField(
-            value = selected?.name ?: noneLabel ?: stringResource(R.string.wallet_select),
+            value = selected?.let { walletAndCard(it.name, selectedCard?.name) } ?: noneLabel ?: stringResource(R.string.wallet_select),
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
@@ -341,6 +348,12 @@ fun WalletDropdown(
                         expanded = false
                     }
                 )
+                cards.filter { it.walletId == wallet.id }.forEach { card ->
+                    DebitCardItem(card, wallet, isSelected = card.id == selectedCard?.id) {
+                        onCardSelected(wallet, card)
+                        expanded = false
+                    }
+                }
             }
         }
     }

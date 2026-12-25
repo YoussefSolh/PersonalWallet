@@ -40,6 +40,7 @@ import com.youssefsolh.personalwallet.presentation.people.PersonPaymentViewModel
 import com.youssefsolh.personalwallet.presentation.people.PersonViewModel
 import com.youssefsolh.personalwallet.presentation.planning.BillViewModel
 import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
@@ -687,6 +688,7 @@ class UnsavedChangesTest {
         currencyRepository = currencies,
         savedEntries = SavedEntries(),
         instalmentsUseCase = mockk(),
+        debitCardRepository = FakeDebitCards(),
         savedState = handle
     ).apply(open)
 

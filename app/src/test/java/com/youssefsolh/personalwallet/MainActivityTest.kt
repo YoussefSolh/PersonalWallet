@@ -171,6 +171,7 @@ class MainActivityTest {
     /** Goes from Home to the form for a new wallet and types a name. */
     private fun beginWallet(name: String) {
         tap(R.string.dashboard_add_wallet)
+        tap(R.string.account_bank)
         waitFor(walletName)
         rule.onNode(walletName).performTextInput(name)
         rule.waitForIdle()
