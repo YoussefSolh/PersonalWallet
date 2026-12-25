@@ -1,8 +1,8 @@
 {
-  "name": "[App name]",
-  "developer": "[Developer name]",
-  "domain": "[domain].example",
-  "mail": "help@[domain].example",
+  "name": "Kesh & Sue's",
+  "developer": "Sam Sample",
+  "domain": "kesh-sue.org",
+  "mail": "help@kesh-sue.org",
   "repository": "https://github.com/[owner]/[repository]",
   "date": "[YYYY-MM-DD]",
   "play": ""
