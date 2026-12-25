@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -142,7 +143,7 @@ class PanesTest {
     private fun assertGone(vararg texts: String) = texts.forEach { rule.onNodeWithText(it).assertDoesNotExist() }
 
     @SuppressLint("RestrictedApi")
-    private fun pages(): Int = navigation.currentBackStack.value.count { it.destination !is androidx.navigation.NavGraph }
+    private fun pages(): Int = navigation.currentBackStack.value.count { it.destination !is NavGraph }
 
     @Test
     fun `just below the width for two panes a page covers the list, as it always did`() {
@@ -315,6 +316,16 @@ class PanesTest {
         go { popBackStack() }
         assertShown("Planning", NOTHING_OPEN)
         assertThat(navigation.currentDestination!!.hasRoute<PlanningRoute>()).isTrue()
+    }
+
+    @Test
+    fun `what was open beside a tab is there again when the tab is`() {
+        open(PlanningRoute, TransactionListRoute())
+        go { openTab(TopLevelTab.HOME) }
+        assertShown("Home")
+        assertGone("Planning", "What it was spent on")
+        go { openTab(TopLevelTab.PLANNING) }
+        assertShown("Planning", "What it was spent on")
     }
 
     private companion object {
