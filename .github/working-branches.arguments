@@ -1,0 +1,6 @@
+testDebugUnitTest
+-Ponefork
+--tests
+*.LockedCopyPicturesTest
+--tests
+*.CurrencyPicturesTest
