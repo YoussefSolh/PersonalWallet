@@ -1,4 +1,4 @@
-# Personal Wallet
+# Kesh & Sue's
 
 An Android app for keeping track of your own money: wallets in several currencies, income and
 expenses, budgets, reports and debts. It works without an account, has no ads and no tracking,
