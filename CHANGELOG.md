@@ -5,6 +5,15 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- A currency can have a second exchange rate, for countries with an official rate and another one that
+  people really get. You type it, no update changes it, and a switch decides which of the two counts.
+  A transfer between currencies offers what arrives at either rate.
+- The next twelve months: from Planning, a line and a table show what your balance may be at the end of
+  each month. They count recurring transactions and bills, debts with a due date and, if you like, an
+  average of your everyday spending.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

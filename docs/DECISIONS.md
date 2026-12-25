@@ -123,6 +123,28 @@ fine, but it should be made on purpose.
 - **There is no card** when it would only repeat the balance: nothing is planned before pay day, and
   there are no budgets.
 
+## The next twelve months
+
+- **It starts from the total of Home**, savings goals and credit cards included, and not from the wallets of
+  "Left until pay day". So saving and paying the bill of a card change nothing, and nothing can count twice: what is
+  owed on a card is a balance below zero, and instalments still to come are dates of a recurring expense.
+- **Everyday spending is an average of the last three full months**, without what recurring transactions have booked.
+  Those entries are not marked, so they are told by category and description, or by standing exactly on a date of the
+  rule. In doubt something is left out of the average: the rule counts by itself.
+- **The month somebody began in is not a full one.** Until there is one, there is no estimate, and the page says so.
+- **Overdue money from others is not counted.** Overdue debts of the user are, today.
+- **The lowest point is that of the ends of months.** A low between two of them is what "Left until pay day" is for.
+- **It never sounds certain:** amounts are "about", the line is dashed, and there is no advice.
+
+## Two exchange rates
+
+- **The first rate is the one that updates replace, the second belongs to the user.** Everything converts with the one
+  that is switched on (`Currency.rateInUse`), so there is no choice to make anywhere else but in a transfer.
+- **Changing the default currency keeps what everything is worth.** When the new default uses its second rate, the other
+  currencies get a second one as well, because their first ones have to stay comparable with online rates
+  (`countedFrom`). Those second rates are not updated online. Going back takes them away again.
+- **Restoring a backup never changes what counts.** A second rate that is missing here is added, but not switched on.
+
 ## Home and lists
 
 - **Home answers questions**, and a part that has nothing to say is not there. There is one notice
