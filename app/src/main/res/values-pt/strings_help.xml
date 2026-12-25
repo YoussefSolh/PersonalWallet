@@ -42,6 +42,16 @@
     <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
 
     <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_4_0">
+        <item>Um recibo, várias categorias: divida uma transação, e os relatórios e orçamentos contam cada parte.</item>
+        <item>Cartões de crédito com limite, fatura mensal e lembrete antes do vencimento. As compras podem ser pagas em parcelas.</item>
+        <item>Um relatório em PDF de um mês ou de um ano, para guardar, imprimir ou enviar.</item>
+        <item>Etiquetas como Férias, para encontrar tudo o que faz parte do mesmo assunto.</item>
+        <item>Uma visão dos próximos doze meses: qual será provavelmente o seu saldo.</item>
+        <item>Uma segunda taxa de câmbio para uma moeda. Você escolhe qual conta.</item>
+        <item>Novos widgets: quanto resta até o dia do pagamento e seus orçamentos.</item>
+        <item>No tablet, a lista e os detalhes ficam lado a lado.</item>
+    </string-array>
     <string-array name="whats_new_0_3_0">
         <item>Um novo início: o que você gastou neste mês, o que vence em breve e todas as transações em uma aba própria.</item>
         <item>Quanto resta até o dia do pagamento, depois das contas e dos orçamentos. O Início mostra, e um toque explica.</item>
