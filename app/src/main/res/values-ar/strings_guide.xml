@@ -37,7 +37,7 @@
     <string name="guide_expense_category">على ماذا كان؟ اضغط على الأنسب.</string>
     <string name="guide_expense_save">هذا كل شيء. اضغط على «%1$s».</string>
     <string name="guide_latest">هذا آخر ما سجّلته. اضغط عليه متى أردت تعديله أو حذفه.</string>
-    <string name="guide_total">وهذا ما تبقّى لديك في كل الأماكن معًا.</string>
+    <string name="guide_total">هذا مجموع ما لديك.</string>
     <string name="guide_remind">بعض ما سجّلته يجب دفعه في يوم محدد. هل تريد أن يذكّرك التطبيق قبل الموعد؟</string>
     <string name="guide_remind_kinds">هنا تختار بماذا يذكّرك التطبيق ومتى.</string>
     <!-- %1$s is the name of the manual -->

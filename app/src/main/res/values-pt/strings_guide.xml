@@ -23,7 +23,7 @@
     <string name="guide_tap_here">Toque aqui.</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">Quanto dinheiro você tem agora no bolso? Toque aqui para anotar.</string>
+    <string name="guide_purse">Quanto dinheiro vivo você tem agora? Toque aqui para anotar.</string>
     <string name="guide_purse_amount">Digite o valor. Pode ser aproximado; você corrige quando quiser.</string>
     <string name="guide_purse_save">Agora salve. Daqui em diante, o app faz as contas com você.</string>
     <string name="guide_elsewhere">Você tem dinheiro em outro lugar, como em uma conta no banco, em um cartão ou em outra moeda? Toque aqui para adicionar. O app chama de carteira cada lugar onde você guarda dinheiro.</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">Foi com o quê? Toque no que combina melhor.</string>
     <string name="guide_expense_save">É só isso. Toque em “%1$s”.</string>
     <string name="guide_latest">Aqui está o que você anotou por último. Toque quando quiser mudar ou apagar.</string>
-    <string name="guide_total">E isto é o que resta, em todos os lugares juntos.</string>
+    <string name="guide_total">Isto é o que você tem no total.</string>
     <string name="guide_remind">Parte do que você anotou tem dia certo para pagar. Quer receber um aviso antes?</string>
     <string name="guide_remind_kinds">Aqui você escolhe do que quer ser lembrado, e quando.</string>
     <!-- %1$s is the name of the manual -->
@@ -77,7 +77,7 @@
 
     <string name="manual_start_title">Primeiros passos</string>
     <string name="manual_start_summary">Como começar, e o que você ganha com isso</string>
-    <string name="manual_start_1">Anote quanto dinheiro você tem: no bolso, no banco, em um cartão. O app chama de carteira cada um desses lugares.</string>
+    <string name="manual_start_1">Anote quanto dinheiro você tem: em dinheiro vivo, no banco, em um cartão. O app chama de carteira cada um desses lugares.</string>
     <string name="manual_start_2">Sempre que gastar algo, toque em “%1$s”, digite o valor e toque em para que foi. Leva poucos segundos.</string>
     <string name="manual_start_3">Depois de alguns dias, “%1$s” mostra quanto resta e quanto você gastou neste mês. “%2$s” mostra com o quê.</string>
 
@@ -90,7 +90,7 @@
 
     <string name="manual_wallets_title">Contas, cartões e dinheiro</string>
     <string name="manual_wallets_summary">Uma carteira para cada lugar onde você guarda dinheiro</string>
-    <string name="manual_wallets_1">Na tela inicial, toque em “%1$s” para cada lugar onde você guarda dinheiro: o que está no bolso, uma conta no banco, um cartão de crédito.</string>
+    <string name="manual_wallets_1">Na tela inicial, toque em “%1$s” para cada lugar onde você guarda dinheiro: o dinheiro vivo, uma conta no banco, um cartão de crédito.</string>
     <string name="manual_wallets_2">O app não está conectado ao seu banco, então segue o que você anota. Confira de vez em quando com o extrato do banco. “%1$s”, no menu de uma carteira, ajuda nisso.</string>
     <string name="manual_wallets_3">Dinheiro que só passa de uma carteira sua para outra é uma transferência: escolha “%1$s” no título do formulário. Sacar dinheiro também é.</string>
     <string name="manual_wallets_4">A página de um cartão de crédito mostra quanto você deve e quando vence. Já pagou? Toque ali em “%1$s”, para o app ficar sabendo.</string>

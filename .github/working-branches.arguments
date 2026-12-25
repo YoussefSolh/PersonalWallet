@@ -1,0 +1,10 @@
+testDebugUnitTest
+--tests
+*presentation.guide.*
+--tests
+*GuidePicturesTest
+--tests
+*NamesInTextsTest
+--tests
+*FirstTourTest
+--continue

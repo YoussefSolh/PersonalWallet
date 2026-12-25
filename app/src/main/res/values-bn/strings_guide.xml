@@ -37,7 +37,7 @@
     <string name="guide_expense_category">কিসের জন্য? যেটি সবচেয়ে মেলে সেটিতে ট্যাপ করুন।</string>
     <string name="guide_expense_save">এটুকুই। “%1$s”-এ ট্যাপ করুন।</string>
     <string name="guide_latest">সবশেষে যা লিখেছেন তা এখানে। বদলাতে বা মুছতে চাইলে এতে ট্যাপ করুন।</string>
-    <string name="guide_total">আর সব জায়গা মিলিয়ে আপনার হাতে এত টাকা আছে।</string>
+    <string name="guide_total">সব মিলিয়ে আপনার এত টাকা আছে।</string>
     <string name="guide_remind">আপনি যা লিখেছেন তার কিছু নির্দিষ্ট দিনে দিতে হবে। আগে থেকে জানানো হোক, চান?</string>
     <string name="guide_remind_kinds">কী মনে করিয়ে দেওয়া হবে এবং কখন, তা এখানে বেছে নিন।</string>
     <!-- %1$s is the name of the manual -->

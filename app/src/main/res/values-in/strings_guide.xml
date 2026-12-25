@@ -23,7 +23,7 @@
     <string name="guide_tap_here">Ketuk di sini.</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">Berapa uang tunai yang Anda pegang saat ini? Ketuk di sini untuk mencatatnya.</string>
+    <string name="guide_purse">Berapa uang tunai Anda saat ini? Ketuk di sini untuk mencatatnya.</string>
     <string name="guide_purse_amount">Ketik jumlahnya. Perkiraan saja cukup, bisa Anda perbaiki kapan saja.</string>
     <string name="guide_purse_save">Sekarang simpan. Mulai dari sini, aplikasi ikut menghitung.</string>
     <string name="guide_elsewhere">Apakah Anda punya uang di tempat lain, misalnya di rekening bank, di kartu, atau dalam mata uang lain? Ketuk di sini untuk menambahkannya. Aplikasi menyebut setiap tempat menyimpan uang sebagai dompet.</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">Untuk apa? Ketuk yang paling cocok.</string>
     <string name="guide_expense_save">Itu saja. Ketuk “%1$s”.</string>
     <string name="guide_latest">Ini yang terakhir Anda catat. Ketuk kapan saja Anda ingin mengubah atau menghapusnya.</string>
-    <string name="guide_total">Dan ini sisa uang Anda, dari semua tempat digabungkan.</string>
+    <string name="guide_total">Ini jumlah semua uang Anda.</string>
     <string name="guide_remind">Sebagian yang Anda catat harus dibayar pada tanggal tertentu. Mau diberi tahu sebelumnya?</string>
     <string name="guide_remind_kinds">Di sini Anda pilih apa yang ingin diingatkan, dan kapan.</string>
     <!-- %1$s is the name of the manual -->

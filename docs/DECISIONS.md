@@ -325,7 +325,7 @@ fine, but it should be made on purpose.
   is the real one: what the user enters on the way is their own data. The tour never saves, changes or
   deletes anything, and it goes on when the user has done what it asked for.
 - **The first tour leads to something true about one's own money**, not past the features. A new app has
-  one wallet with nothing in it, so the first question is how much is in the purse. An expense before that
+  one wallet with nothing in it, so the first question is how much cash there is. An expense before that
   would take it below zero. Reports, planning and backups have a short tip on their own page instead, once.
 - **"Not now" goes on to the next step**, so that someone without an expense today sees the rest. The cross
   and Back end the tour. A form with something in it asks before it is closed, as it always does.
