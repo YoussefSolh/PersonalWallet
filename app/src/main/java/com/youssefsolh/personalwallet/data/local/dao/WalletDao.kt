@@ -47,7 +47,8 @@ interface WalletDao {
      * their ids stay, because an import can be undone as long as the wallets it brought are known.
      */
     @Query("""
-        UPDATE wallets SET name = '', balance = '0', openingBalance = '0', goalAmount = NULL, goalDate = NULL
+        UPDATE wallets SET name = '', balance = '0', openingBalance = '0', goalAmount = NULL, goalDate = NULL,
+            interestRate = NULL, lowBalance = NULL, openingOnBill = NULL
         WHERE isDeleted = 1 AND updatedAt < :deletedBefore AND name <> ''
     """)
     suspend fun emptyDeleted(deletedBefore: Long)

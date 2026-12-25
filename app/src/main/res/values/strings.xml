@@ -84,6 +84,7 @@
     <string name="category_income_salary">Salary</string>
     <string name="category_income_freelance">Freelance</string>
     <string name="category_income_investment">Investment</string>
+    <string name="category_income_interest">Interest</string>
     <string name="category_income_gift">Gift</string>
     <string name="category_income_bonus">Bonus</string>
     <string name="category_income_rental">Rental income</string>

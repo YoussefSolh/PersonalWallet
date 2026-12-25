@@ -33,7 +33,7 @@ private const val MAX_COLOR_LENGTH = 32
  * Numbers have been looked at before, when they were read; see [parseOutsideNumber].
  */
 fun BackupData.requireWithinLimits() {
-    listOf(wallets, categories, currencies, budgets, recurring, personDebts, debtPayments).forEach {
+    listOf(wallets, categories, currencies, budgets, recurring, personDebts, debtPayments, debitCards).forEach {
         require(it.size <= MAX_RECORDS) { "Too many records of one kind" }
     }
     requireDates(timestamp)
@@ -43,7 +43,7 @@ fun BackupData.requireWithinLimits() {
         requireDecimals(it.currencyDecimals)
     }
     transactions.forEach {
-        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.importId)
+        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.importId, it.debitCardId)
         requireIds(it.originalCurrency, it.defaultCurrency)
         requireDates(it.timestamp, it.createdAt, it.updatedAt)
     }
@@ -74,6 +74,10 @@ fun BackupData.requireWithinLimits() {
         requireIds(it.id, it.debtId, it.transactionId)
         requireDates(it.date, it.createdAt)
         requirePositive(it.amount)
+    }
+    debitCards.forEach {
+        requireIds(it.id, it.walletId)
+        requireDates(it.createdAt, it.updatedAt)
     }
     attachments.forEach {
         requireIds(it.id, it.recordId, it.fileName, it.fileKey, it.checksum)
@@ -121,6 +125,7 @@ fun BackupData.withTextsCut(): BackupData = copy(
     currencies = currencies.map {
         it.copy(name = it.name.cutTo(Limits.NAME_LENGTH), symbol = it.symbol.cutTo(Limits.SYMBOL_LENGTH))
     },
+    debitCards = debitCards.map { it.copy(name = it.name.cutTo(Limits.NAME_LENGTH)) },
     recurring = recurring.map { it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH)) },
     personDebts = personDebts.map {
         it.copy(person = it.person.cutTo(Limits.NAME_LENGTH), description = it.description.cutTo(Limits.DESCRIPTION_LENGTH))

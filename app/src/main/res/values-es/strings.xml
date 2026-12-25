@@ -83,6 +83,7 @@
     <string name="category_income_salary">Salario</string>
     <string name="category_income_freelance">Trabajo independiente</string>
     <string name="category_income_investment">Inversiones</string>
+    <string name="category_income_interest">Intereses</string>
     <string name="category_income_gift">Regalo</string>
     <string name="category_income_bonus">Bono</string>
     <string name="category_income_rental">Ingresos por alquiler</string>

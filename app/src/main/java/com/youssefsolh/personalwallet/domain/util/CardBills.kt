@@ -100,7 +100,8 @@ data class CardStanding(
  *   is owed stays the same.
  * - Whatever comes in counts against the oldest bill that is open: a payment, a refund, a correction. What is more
  *   than all of them is a credit for later purchases.
- * - What the card started with is a purchase of the day it was added, because nobody knows more about it.
+ * - What the card started with is a purchase of the day it was added, but for the part that the user has said to be
+ *   on the bill made before.
  * - What is written down for a later day belongs to the bill of that day.
  */
 object CardBills {
@@ -124,8 +125,22 @@ object CardBills {
         listOf(transaction).changesByWallet()[cardId]?.let { CardChange(LocalDays.number(transaction.timestamp), it) }
     }
 
-    /** What the card began with. That is never still to come, also when the clock was wrong on the day it was added. */
-    private fun startOf(card: Wallet, today: Long) = CardChange(minOf(LocalDays.number(card.createdAt), today), card.openingBalance)
+    /**
+     * What the card began with. That is never still to come, also when the clock was wrong on the day it was added.
+     * The part that the user has seen on a bill is on the last one made by then. A bill of that very day counts as made.
+     */
+    private fun startOf(card: Wallet, today: Long): List<CardChange> {
+        val day = minOf(LocalDays.number(card.createdAt), today)
+        val calendar = calendarOf(card)
+        val onBill = card.openingOnBill?.min(card.openingBalance.negate())?.takeIf { it.signum() > 0 }
+        if (calendar == null || onBill == null) return listOf(CardChange(day, card.openingBalance))
+        val billed = lastMadeBy(day, calendar)
+        return listOf(CardChange(billed, onBill.negate()), CardChange(day, card.openingBalance + onBill))
+    }
+
+    /** When the bill was made that somebody has in front of them on [day]. */
+    fun lastMadeBy(day: Long, calendar: CardCalendar): Long =
+        calendar.closingOf(day).let { if (it == day) it else calendar.closingBefore(it) }
 
     private fun bills(calendar: CardCalendar, changes: List<CardChange>, today: Long): List<CardBill> {
         val (purchases, payments) = changes.filter { it.amount.signum() != 0 }.partition { it.amount.signum() < 0 }

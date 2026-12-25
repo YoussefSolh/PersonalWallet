@@ -83,6 +83,7 @@
     <string name="category_income_salary">راتب</string>
     <string name="category_income_freelance">عمل حر</string>
     <string name="category_income_investment">استثمار</string>
+    <string name="category_income_interest">فوائد بنكية</string>
     <string name="category_income_gift">هدية</string>
     <string name="category_income_bonus">مكافأة</string>
     <string name="category_income_rental">دخل الإيجار</string>

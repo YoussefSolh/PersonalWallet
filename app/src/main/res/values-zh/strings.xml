@@ -83,6 +83,7 @@
     <string name="category_income_salary">工资</string>
     <string name="category_income_freelance">自由职业</string>
     <string name="category_income_investment">投资</string>
+    <string name="category_income_interest">利息</string>
     <string name="category_income_gift">礼金</string>
     <string name="category_income_bonus">奖金</string>
     <string name="category_income_rental">租金收入</string>
