@@ -241,9 +241,10 @@ def close_app():
 def load():
     """How much of the time the phone has computed for since it started, and how much there was, and the free memory in MB."""
     numbers = [int(number) for number in adb("shell", "head", "-n", "1", "/proc/stat").split()[1:9]]
-    memory = re.search(r"MemAvailable:\s+(\d+)", adb("shell", "cat", "/proc/meminfo"))
+    memory = dict(re.findall(r"^(\w+):\s+(\d+)", adb("shell", "cat", "/proc/meminfo"), re.M))
     idle = numbers[3] + numbers[4]
-    return sum(numbers) - idle, sum(numbers), int(memory[1]) // 1024
+    # Android 7 does not have the first of the two yet
+    return sum(numbers) - idle, sum(numbers), int(memory.get("MemAvailable") or memory.get("MemFree", 0)) // 1024
 
 
 def let_it_settle(limit=180):
