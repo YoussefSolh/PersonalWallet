@@ -1,0 +1,15 @@
+testDebugUnitTest
+--tests
+*EntryFormTest
+--tests
+*SentenceFormTest
+--tests
+*EntryPicturesTest
+--tests
+*HelpTextsTest
+--tests
+*WhatsNewTest
+--tests
+*UnsavedChangesTest
+--tests
+*AddTransactionViewModelTest
