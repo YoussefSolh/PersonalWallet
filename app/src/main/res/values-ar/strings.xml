@@ -425,23 +425,12 @@
     <string name="color_red">أحمر</string>
     <string name="color_pink">وردي</string>
     <string name="color_purple">بنفسجي</string>
-    <string name="color_deep_purple">بنفسجي غامق</string>
-    <string name="color_indigo">نيلي</string>
     <string name="color_blue">أزرق</string>
-    <string name="color_light_blue">أزرق فاتح</string>
-    <string name="color_cyan">سماوي</string>
     <string name="color_teal">أخضر مزرق</string>
     <string name="color_green">أخضر</string>
-    <string name="color_light_green">أخضر فاتح</string>
-    <string name="color_lime">ليموني</string>
     <string name="color_yellow">أصفر</string>
-    <string name="color_amber">كهرماني</string>
     <string name="color_orange">برتقالي</string>
-    <string name="color_deep_orange">برتقالي غامق</string>
-    <string name="color_brown">بني</string>
     <string name="color_gray">رمادي</string>
-    <string name="color_blue_gray">رمادي مزرق</string>
-    <string name="color_black">أسود</string>
     <string name="color_custom">مخصص</string>
 
     <!-- Currencies -->

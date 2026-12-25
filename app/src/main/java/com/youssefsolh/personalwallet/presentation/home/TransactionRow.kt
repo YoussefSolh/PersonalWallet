@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +23,6 @@ import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.presentation.tags.tagsInList
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
@@ -35,6 +31,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 import java.math.BigDecimal
 
@@ -144,7 +141,7 @@ fun TransactionRow(
         },
         amountColor = amountColor(row),
         note = date ?: whole ?: arrivedText(row),
-        marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),
+        marks = listOfNotNull(R.drawable.symbol_attach_file.takeIf { row.hasPhoto }, R.drawable.symbol_check.takeIf { showTick }),
         isChosen = isChosen,
         leading = if (showPicture) {
             { CategoryAvatar(icon = item.category?.icon ?: "💰", colorHex = item.category?.color, size = 36.dp) }

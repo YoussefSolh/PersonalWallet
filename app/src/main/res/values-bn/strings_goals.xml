@@ -83,8 +83,6 @@
     <string name="goal_submit">লক্ষ্য যোগ করুন</string>
     <string name="goal_name_label">নাম</string>
     <string name="goal_name_hint">যেমন: ছুটি</string>
-    <string name="goal_symbol_choose">একটি আইকন বেছে নিন</string>
-    <string name="goal_symbol_own">অথবা একটি ইমোজি লিখুন</string>
     <string name="goal_target_label">কত টাকা জমাতে চান</string>
     <string name="goal_currency_locked">এই লক্ষ্যে ট্রান্সফার আছে, তাই বদলানো যাবে না।</string>
     <string name="goal_currency_no_rate">এই মুদ্রার কোনো বিনিময় হার নেই, তাই লক্ষ্যটি মোট হিসাবে ধরা হবে না। সেটিংসে “মুদ্রা” থেকে হার লিখতে পারেন।</string>

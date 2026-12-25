@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,7 +41,6 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -55,6 +52,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.BudgetsViewModel
 import com.youssefsolh.personalwallet.ui.theme.chartColors
@@ -112,7 +110,7 @@ fun BudgetsContent(state: BudgetsUiState, actions: BudgetsActions, onNavigateBac
 
             // There are some, even when all of them are left out below
             overview.budgets.isEmpty() && overview.withoutRate.isEmpty() -> EmptyState(
-                icon = Icons.Default.Savings,
+                icon = R.drawable.symbol_savings,
                 title = stringResource(R.string.budgets_empty_title),
                 message = stringResource(R.string.budgets_none_message),
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
@@ -210,7 +208,7 @@ private fun BudgetRow(status: BudgetStatus, unit: MoneyUnit, onOpen: () -> Unit,
                     // Next to the numbers and not to the name, which needs the room when the text is large
                     IconButton(onClick = onEdit, modifier = Modifier.padding(end = 4.dp)) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
+                            painter = painterResource(R.drawable.symbol_edit),
                             contentDescription = stringResource(R.string.cd_category_edit, name),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )

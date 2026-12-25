@@ -9,9 +9,6 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedSecureTextField
@@ -21,8 +18,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalAutofillManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.editableText
@@ -100,7 +98,7 @@ private const val DOT = "\u2022"
 private fun ShowButton(isShown: Boolean, enabled: Boolean, onShownChange: (Boolean) -> Unit) {
     IconButton(onClick = { onShownChange(!isShown) }, enabled = enabled) {
         Icon(
-            imageVector = if (isShown) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+            painter = painterResource(if (isShown) R.drawable.symbol_visibility_off else R.drawable.symbol_visibility),
             contentDescription = stringResource(if (isShown) R.string.backup_password_hide else R.string.backup_password_show)
         )
     }

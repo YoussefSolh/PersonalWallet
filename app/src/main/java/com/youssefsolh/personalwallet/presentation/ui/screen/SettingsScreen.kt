@@ -68,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconStyleRow
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
@@ -178,7 +179,10 @@ fun SettingsScreen(
             MonthStartSetting()
             LeftSetting(onOpen = onNavigateToLeft)
         },
-        wallpaperColorsRow = { WallpaperColorsRow() }
+        lookRows = {
+            WallpaperColorsRow()
+            IconStyleRow()
+        }
     )
 }
 
@@ -191,7 +195,7 @@ fun SettingsContent(
     actions: SettingsActions,
     language: AppLanguage? = null,
     monthStart: @Composable () -> Unit = {},
-    wallpaperColorsRow: @Composable () -> Unit = {}
+    lookRows: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
@@ -251,7 +255,7 @@ fun SettingsContent(
                 subtitle = stringResource(themeLabel(state.themeMode)),
                 onClick = { dialog = SettingsDialog.THEME }
             )
-            wallpaperColorsRow()
+            lookRows()
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_lock),
                 subtitle = stringResource(
@@ -460,7 +464,7 @@ internal fun SettingsSwitchRow(
 
 /** Chooses one of a few options. Closes as soon as one is tapped. */
 @Composable
-private fun <T> ChoiceDialog(
+internal fun <T> ChoiceDialog(
     title: String,
     options: List<T>,
     selected: T,

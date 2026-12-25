@@ -421,23 +421,12 @@
     <string name="color_red">Красный</string>
     <string name="color_pink">Розовый</string>
     <string name="color_purple">Фиолетовый</string>
-    <string name="color_deep_purple">Тёмно-фиолетовый</string>
-    <string name="color_indigo">Индиго</string>
     <string name="color_blue">Синий</string>
-    <string name="color_light_blue">Голубой</string>
-    <string name="color_cyan">Бирюзовый</string>
     <string name="color_teal">Сине-зелёный</string>
     <string name="color_green">Зелёный</string>
-    <string name="color_light_green">Светло-зелёный</string>
-    <string name="color_lime">Лаймовый</string>
     <string name="color_yellow">Жёлтый</string>
-    <string name="color_amber">Янтарный</string>
     <string name="color_orange">Оранжевый</string>
-    <string name="color_deep_orange">Тёмно-оранжевый</string>
-    <string name="color_brown">Коричневый</string>
     <string name="color_gray">Серый</string>
-    <string name="color_blue_gray">Серо-голубой</string>
-    <string name="color_black">Чёрный</string>
     <string name="color_custom">Другой</string>
 
     <!-- Currencies -->

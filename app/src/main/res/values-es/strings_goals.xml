@@ -84,8 +84,6 @@
     <string name="goal_submit">Agregar meta</string>
     <string name="goal_name_label">Nombre</string>
     <string name="goal_name_hint">Por ejemplo: Vacaciones</string>
-    <string name="goal_symbol_choose">Elige un icono</string>
-    <string name="goal_symbol_own">O escribe un emoji</string>
     <string name="goal_target_label">Importe a reunir</string>
     <string name="goal_currency_locked">No se puede cambiar porque esta meta tiene transferencias.</string>
     <string name="goal_currency_no_rate">Esta moneda no tiene tipo de cambio, por eso la meta no se incluye en el total. Puedes definir uno en Ajustes, en “Monedas”.</string>

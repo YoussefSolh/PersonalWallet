@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.lockedcopy
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,10 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,9 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -167,7 +164,7 @@ private fun NewPassword(state: BackupLockUiState, actions: BackupLockActions, me
     ) {
         Text(stringResource(if (isFirst) R.string.backup_password_intro else R.string.backup_password_change_text))
         NoteCard(
-            icon = Icons.Default.Warning,
+            icon = R.drawable.symbol_warning,
             text = stringResource(R.string.backup_password_warning),
             container = MaterialTheme.colorScheme.tertiaryContainer
         )
@@ -248,7 +245,7 @@ private fun LockIsOn(state: BackupLockUiState, actions: BackupLockActions, onLea
     var turningOff by rememberSaveable { mutableStateOf(false) }
 
     NoteCard(
-        icon = Icons.Default.Lock,
+        icon = R.drawable.symbol_lock,
         title = stringResource(R.string.backup_password_on_title),
         text = stringResource(R.string.backup_password_on_text)
     )
@@ -283,7 +280,7 @@ private fun LockIsOn(state: BackupLockUiState, actions: BackupLockActions, onLea
 @Composable
 private fun KeyLost(state: BackupLockUiState, actions: BackupLockActions, onLeave: () -> Unit) {
     NoteCard(
-        icon = Icons.Default.Warning,
+        icon = R.drawable.symbol_warning,
         title = stringResource(R.string.backup_password_lost_title),
         text = stringResource(R.string.backup_password_lost_text),
         container = MaterialTheme.colorScheme.errorContainer
@@ -334,7 +331,7 @@ private fun Right() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(R.drawable.symbol_check_circle), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.backup_password_right))
     }
 }
@@ -351,11 +348,11 @@ private fun TypingEffect(vararg fields: TextFieldState, onTyping: () -> Unit) {
 }
 
 @Composable
-private fun NoteCard(icon: ImageVector, text: String, title: String? = null, container: Color = Color.Unspecified) {
+private fun NoteCard(@DrawableRes icon: Int, text: String, title: String? = null, container: Color = Color.Unspecified) {
     val colors = if (container == Color.Unspecified) CardDefaults.cardColors() else CardDefaults.cardColors(containerColor = container)
     Card(modifier = Modifier.fillMaxWidth(), colors = colors) {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(icon, contentDescription = null, tint = LocalContentColor.current)
+            Icon(painterResource(icon), contentDescription = null, tint = LocalContentColor.current)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (title != null) SectionHeading(title)
                 Text(text)
