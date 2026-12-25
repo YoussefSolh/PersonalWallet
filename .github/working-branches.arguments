@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*TransactionQueryTest
+--tests
+*QueryPlansTest
+--tests
+*ScreensAfterTenYearsTest
+--tests
+*domain.*
+--tests
+*RoomDataTest
+--tests
+*EntryHistoryTest
+--continue

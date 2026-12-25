@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import kotlinx.coroutines.flow.first
@@ -103,5 +104,23 @@ class SumTransactionsUseCaseTest {
 
         assertThat(found.count).isEqualTo(0)
         assertThat(listOf(found.moneyIn, found.moneyOut, found.moved).map { it.signum() }).containsExactly(0, 0, 0)
+    }
+
+    @Test
+    fun `in a list of categories only the parts in them count, as in the report`() = runTest {
+        put("market", TransactionType.EXPENSE, "3.01", from = "trip", category = "food")
+        store.transactions["market"] = store.transactions.getValue("market").copy(
+            parts = listOf(TransactionPart("food", BigDecimal("1.00")), TransactionPart("home", BigDecimal("2.01")))
+        )
+        val amounts = ReportAmounts(store.transactionRepository, store.walletRepository, store.currencyRepository)
+
+        for (categories in listOf(setOf("food"), setOf("home"), setOf("food", "home"), setOf("c", "home"))) {
+            val found = sums(TransactionFilter(type = TransactionType.EXPENSE, categoryIds = categories)).first()
+            val report = amounts.load(0, 1000, categories)
+            assertThat(found.moneyOut).isEqualTo(report.sum(report.rows))
+            assertThat(found.count).isEqualTo(report.count(report.rows))
+        }
+        assertAmount(sums(TransactionFilter(walletId = "trip", categoryIds = setOf("home"))).first().moneyOut, "2.01")
+        assertAmount(sums(TransactionFilter(walletId = "trip")).first().moneyOut, "5.01")
     }
 }
