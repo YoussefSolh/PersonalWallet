@@ -15,7 +15,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.After
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +22,7 @@ import kotlin.concurrent.thread
 
 /**
  * The real app in a window that becomes wide and narrow again, as on a phone that is unfolded and folded. The
- * emulator is a small phone. It gets a wide window by drawing everything smaller.
+ * emulator is a small phone. It is told that its screen is larger.
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -50,15 +49,15 @@ class TwoPanesTest {
 
     private fun shell(command: String) {
         val output = instrumentation.uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { stream -> stream.readBytes() }
     }
 
-    /** Only one setting is changed, so that the screen is built anew only once. */
-    private fun setDensity(density: String) = rebuildScreen(TIMEOUT_MS) { thread { shell("wm density $density") } }
+    /** In pixels, or "reset". */
+    private fun setSize(size: String) = rebuildScreen(TIMEOUT_MS) { thread { shell("wm size $size") } }
 
     @After
     fun setBack() {
-        if (isWide) shell("wm density reset")
+        if (isWide) shell("wm size reset")
     }
 
     private fun waitFor(matcher: SemanticsMatcher) = rule.waitFor(matcher, TIMEOUT_MS)
@@ -70,11 +69,6 @@ class TwoPanesTest {
 
     @Test
     fun settingsStayBesideWhatIsOpenedFromThem() {
-        val pixels = context.resources.displayMetrics.widthPixels
-        val density = pixels * 160 / WIDTH_DP
-        // Android draws nothing smaller than that
-        assumeTrue("The screen has too few pixels", density >= 72)
-
         // Another test may have set the app up before
         rule.waitUntil(TIMEOUT_MS) {
             listOf(R.string.first_start_begin, R.string.nav_settings).any { id ->
@@ -89,7 +83,8 @@ class TwoPanesTest {
         waitFor(button(R.string.settings_categories))
 
         isWide = true
-        setDensity(density.toString())
+        val density = context.resources.displayMetrics.density
+        setSize("${(WIDTH_DP * density).toInt()}x${(HEIGHT_DP * density).toInt()}")
         waitFor(hasText(text(R.string.panes_nothing_open)))
         open(R.string.settings_categories)
         waitFor(groceries())
@@ -99,7 +94,7 @@ class TwoPanesTest {
         waitFor(button(R.string.settings_categories))
 
         // Folded: what was open is there alone, and the way back leads to the list
-        setDensity("reset")
+        setSize("reset")
         isWide = false
         rule.waitUntilGone(button(R.string.settings_categories), TIMEOUT_MS)
         waitFor(button(R.string.action_back))
@@ -110,5 +105,6 @@ class TwoPanesTest {
     private companion object {
         const val TIMEOUT_MS = 20_000L
         const val WIDTH_DP = 900
+        const val HEIGHT_DP = 700
     }
 }
