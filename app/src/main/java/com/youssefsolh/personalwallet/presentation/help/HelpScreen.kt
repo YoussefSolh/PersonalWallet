@@ -58,6 +58,10 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     ),
     LOCK(R.string.help_lock_question, R.string.help_lock_answer, R.string.settings_lock),
     CURRENCY(R.string.help_currency_question, R.string.help_currency_answer, R.string.settings_title, R.string.settings_currencies),
+    SECOND_RATE(
+        R.string.help_second_rate_question, R.string.help_second_rate_answer,
+        R.string.settings_title, R.string.settings_currencies, R.string.second_rate_use
+    ),
     TRANSFER(R.string.help_transfer_question, R.string.help_transfer_answer),
     EXPORT(
         R.string.help_export_question, R.string.help_export_answer,

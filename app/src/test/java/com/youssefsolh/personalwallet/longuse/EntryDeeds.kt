@@ -43,7 +43,7 @@ private suspend fun Person.requireRecordOf(entryId: String, before: Books, coin:
     assertThat(stored["original_currency"]).isEqualTo(coin)
     assertThat(stored["default_currency"]).isEqualTo(default)
     assertWithMessage("Worth on its day").that(stored.number("amount_in_default_currency")).isEquivalentAccordingToCompareTo(worth ?: BigDecimal.ZERO)
-    val rate = if (worth == null) BigDecimal.ZERO else before.coins.getValue(coin).number("exchange_rate_to_default")
+    val rate = if (worth == null) BigDecimal.ZERO else before.rate(coin)!!
     assertWithMessage("Rate of its day").that(stored.number("exchange_rate")).isEquivalentAccordingToCompareTo(rate)
 }
 
@@ -244,6 +244,12 @@ private fun Person.atTheRateOf(stored: Transaction, converted: BigDecimal, amoun
         if (ofItsDay(stored.amount)?.compareTo(converted) == 0) return ofItsDay(amount)!!
     }
     if (code != null && books.worth(stored.amount, coin, code)?.compareTo(converted) == 0) return books.worth(amount, coin, code)!!
+    if (code != null && code != coin) {
+        // A tap on the form offers what arrives at either of the two rates
+        for (second in listOf(false, true)) {
+            if (books.worthAt(second, stored.amount, coin, code)?.compareTo(converted) == 0) return books.worthAt(second, amount, coin, code)!!
+        }
+    }
     return (converted * amount).divide(stored.amount, decimals, RoundingMode.HALF_UP)
 }
 

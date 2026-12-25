@@ -26,7 +26,8 @@ class AddCurrencyUseCase @Inject constructor(
             currencyRepository.insertCurrency(
                 if (isFirst) {
                     currency.copy(
-                        isDefault = true, exchangeRateToDefault = BigDecimal.ONE, isManualRate = false, lastRateUpdate = null
+                        isDefault = true, exchangeRateToDefault = BigDecimal.ONE, isManualRate = false, lastRateUpdate = null,
+                        secondRate = null, usesSecondRate = false
                     )
                 } else {
                     currency.copy(isDefault = false)

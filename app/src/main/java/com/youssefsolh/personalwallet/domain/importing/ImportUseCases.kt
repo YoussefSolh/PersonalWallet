@@ -229,7 +229,7 @@ class SaveImportUseCase @Inject constructor(
                 defaultCurrency = default?.code ?: wallet.currency,
                 amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO,
                 // Zero when there is no rate, so that nobody takes the amount for one in the default currency
-                exchangeRate = if (inDefault == null || currency == null) BigDecimal.ZERO else currency.exchangeRateToDefault,
+                exchangeRate = if (inDefault == null || currency == null) BigDecimal.ZERO else currency.rateInUse,
                 destinationAmount = if (entry.kind == EntryKind.TRANSFER) entry.receivedAmount ?: entry.amount else null,
                 importId = importId
             ).requireStorable()

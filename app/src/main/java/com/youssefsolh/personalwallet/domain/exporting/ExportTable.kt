@@ -72,6 +72,8 @@ enum class ExportColumn {
     DECIMALS,
     RATE,
     RATE_DATE,
+    SECOND_RATE,
+    USES_SECOND_RATE,
     IS_DEFAULT
 }
 

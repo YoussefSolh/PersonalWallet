@@ -83,9 +83,21 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         return BigDecimal(if (amount.signum() < 0) rounded.negate() else rounded, decimals)
     }
 
-    private fun rate(code: String): BigDecimal? {
+    /** The one that counts: the second one, when that is switched on, otherwise the first. */
+    fun rate(code: String): BigDecimal? {
+        val coin = coins[code] ?: return null
+        return if (coin.isSet("uses_second_rate")) coin.number("second_rate") else firstRate(code)
+    }
+
+    fun firstRate(code: String): BigDecimal? {
         val coin = coins[code] ?: return null
         return if (coin.isSet("is_default")) BigDecimal.ONE else coin.number("exchange_rate_to_default").takeIf { it.signum() > 0 }
+    }
+
+    /** What an amount is at the first rates, or at the second ones of those that have one. */
+    fun worthAt(second: Boolean, amount: BigDecimal, from: String, to: String): BigDecimal? {
+        fun rate(code: String) = coins[code]?.numberOrNull("second_rate")?.takeIf { second } ?: firstRate(code)
+        return converted(amount, rate(from) ?: return null, rate(to) ?: return null, coins.getValue(to).text("decimals").toInt())
     }
 
     private fun whole(number: BigDecimal): Pair<BigInteger, Int> =
@@ -160,6 +172,10 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             .isEquivalentAccordingToCompareTo(BigDecimal.ONE)
 
         val categories = this.categories.associateBy { it["id"] }
+        for (coin in coins.values.filter { it.isSet("uses_second_rate") }) {
+            assertWithMessage("Second rate in use").that(coin.number("second_rate").signum()).isEqualTo(1)
+        }
+        assertWithMessage("Second rate of the default currency").that(default["second_rate"]).isNull()
         for (wallet in wallets) requireThere(wallet, wallet["currency"] in coins, "its currency")
         for (entry in entries) {
             requireThere(entry, entry["categoryId"] in categories, "its category")

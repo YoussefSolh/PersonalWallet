@@ -396,7 +396,7 @@ class UnsavedChangesTest {
             .apply { start(code, isOwn) }
     }
 
-    private fun AddCurrencyUiState.fields() = listOf(isChoosing, code, name, symbol, decimals, rate, isUpdatedOnline)
+    private fun AddCurrencyUiState.fields() = listOf(isChoosing, code, name, symbol, decimals, rate, isUpdatedOnline, secondRate, usesSecondRate)
 
     @Test
     fun `the form for a currency from the list of all`() = check(
@@ -439,6 +439,22 @@ class UnsavedChangesTest {
         held = { uiState.value.fields() },
         change = { onRateChanged("0.95") },
         takeBack = { onRateChanged("0.92") },
+        save = { save() }
+    )
+
+    @Test
+    fun `the second rate of a currency`() = check(
+        open = { openCurrency(it, code = "EUR") },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() },
+        change = {
+            onSecondRateChanged("0.80")
+            onSecondRateUsed(true)
+        },
+        takeBack = {
+            onSecondRateChanged("")
+            onSecondRateUsed(false)
+        },
         save = { save() }
     )
 

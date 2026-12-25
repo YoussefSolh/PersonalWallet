@@ -146,6 +146,8 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.DECIMALS -> R.string.currency_decimals_label
     ExportColumn.RATE -> R.string.export_column_rate
     ExportColumn.RATE_DATE -> R.string.export_column_rate_date
+    ExportColumn.SECOND_RATE -> R.string.second_rate
+    ExportColumn.USES_SECOND_RATE -> R.string.export_column_uses_second_rate
 }
 
 @StringRes

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">Deuxième taux</string>
+    <string name="second_rate_label">Deuxième taux pour %2$d %1$s</string>
+    <string name="second_rate_hint">Vous pouvez laisser ce champ vide. Il sert pour une devise qui a un taux officiel et un autre que vous obtenez réellement. Les mises à jour en ligne ne le modifient jamais.</string>
+    <string name="second_rate_use">Convertir au deuxième taux</string>
+    <string name="second_rate_on">Les totaux, les rapports et les transferts utilisent le deuxième taux.</string>
+    <string name="second_rate_off">Les totaux, les rapports et les transferts utilisent le premier taux.</string>
+    <string name="second_rate_line">Deuxième taux : %1$s</string>
+    <string name="second_rate_choice_first">Au premier taux : %1$s</string>
+    <string name="second_rate_choice_second">Au deuxième taux : %1$s</string>
+    <string name="export_column_uses_second_rate">Convertie au deuxième taux</string>
+    <string name="help_second_rate_question">Ma devise a un taux officiel, mais j\'en obtiens un autre. Que faire ?</string>
+    <string name="help_second_rate_answer">Ouvrez la devise sous « %2$s » dans %1$s et saisissez un deuxième taux. L\'option « %3$s » décide lequel des deux compte pour les totaux et les rapports. Dans un transfert entre devises, vous pouvez choisir l\'un ou l\'autre d\'un simple appui. Vous seul modifiez le deuxième taux.</string>
+</resources>

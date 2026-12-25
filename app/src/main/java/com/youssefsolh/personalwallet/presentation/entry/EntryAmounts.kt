@@ -74,6 +74,14 @@ private fun AddTransactionUiState.convert(amount: BigDecimal): BigDecimal? {
     return if (from == null || to == null) null else from.convert(amount, to)
 }
 
+/** What arrives at the first rates and at the second ones, when that differs. */
+val AddTransactionUiState.arrivesAtBothRates: Pair<BigDecimal, BigDecimal>?
+    get() {
+        val amount = (readAmount() as? MoneyParser.Result.Ok)?.value?.takeIf { isBetweenCurrencies } ?: return null
+        val to = currencies.find { it.code == destinationWallet?.currency } ?: return null
+        return currencies.find { it.code == sourceWallet?.currency }?.convertAtBoth(amount, to)
+    }
+
 /** The text in the field for what arrived: what the user has typed, otherwise what is expected. */
 val AddTransactionUiState.received: String
     get() = receivedInput ?: expectedToArrive?.let { MoneyFormatter.plain(it, destinationWallet.decimals) }.orEmpty()

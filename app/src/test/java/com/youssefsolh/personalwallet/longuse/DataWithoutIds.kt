@@ -40,4 +40,6 @@ fun BackupData.withoutIds(): List<String> {
 
 /** The currencies as well, for comparing with an app that had none before. */
 fun BackupData.currenciesAsText(): List<String> =
-    currencies.map { it.copy(exchangeRateToDefault = it.exchangeRateToDefault.stripTrailingZeros()).toString() }.sorted()
+    currencies.map {
+        it.copy(exchangeRateToDefault = it.exchangeRateToDefault.stripTrailingZeros(), secondRate = it.secondRate?.stripTrailingZeros()).toString()
+    }.sorted()

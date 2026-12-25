@@ -274,8 +274,13 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.DECIMALS) { ExportCell.Number(BigDecimal(it.decimals)) }
         column(ExportColumn.IS_DEFAULT) { yesOrNo(it.isDefault) }
         column(ExportColumn.RATE) {
-            if (it.hasRate) ExportCell.Number(if (it.isDefault) BigDecimal.ONE else it.exchangeRateToDefault) else ExportCell.Empty
+            if (it.firstRate.signum() > 0) ExportCell.Number(it.firstRate) else ExportCell.Empty
         }
         column(ExportColumn.RATE_DATE) { dayCell(it.onlineSince) }
+        // Only in the file of somebody who has one
+        if (data.currencies.any { it.hasSecondRate }) {
+            column(ExportColumn.SECOND_RATE) { if (it.hasSecondRate) ExportCell.Number(it.secondRate!!) else ExportCell.Empty }
+            column(ExportColumn.USES_SECOND_RATE) { if (it.hasSecondRate) yesOrNo(it.usesSecondRate) else ExportCell.Empty }
+        }
     }
 }

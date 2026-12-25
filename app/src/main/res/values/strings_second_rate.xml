@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A second exchange rate of a currency: some countries have an official rate and another one that people get. -->
+<resources>
+    <string name="second_rate">Second rate</string>
+    <!-- %2$d is the number 1, %1$s the default currency: "Second rate for 1 USD" -->
+    <string name="second_rate_label">Second rate for %2$d %1$s</string>
+    <string name="second_rate_hint">You can leave this empty. It is for a currency with an official rate and another one that you really get. Online updates never change it.</string>
+    <!-- A switch: which of the two rates amounts are converted with -->
+    <string name="second_rate_use">Convert with the second rate</string>
+    <string name="second_rate_on">Totals, reports and transfers use the second rate.</string>
+    <string name="second_rate_off">Totals, reports and transfers use the first rate.</string>
+    <!-- In the list of currencies. %1$s: a rate like "1 USD = 0.92 EUR" -->
+    <string name="second_rate_line">Second rate: %1$s</string>
+    <!-- What arrives in the other wallet at the first rate. A tap enters it. %1$s: an amount -->
+    <string name="second_rate_choice_first">At the first rate: %1$s</string>
+    <string name="second_rate_choice_second">At the second rate: %1$s</string>
+    <!-- Column of an exported table, with yes or no -->
+    <string name="export_column_uses_second_rate">Converted with the second rate</string>
+    <string name="help_second_rate_question">My currency has an official rate, but I get another one. What can I do?</string>
+    <!-- %1$s: Settings, %2$s: Currencies, %3$s: the name of a switch -->
+    <string name="help_second_rate_answer">Open the currency under “%2$s” in %1$s and enter a second rate. The switch “%3$s” decides which of the two counts for totals and reports. In a transfer between currencies you can choose either one with a tap. The second rate is only changed by you.</string>
+</resources>
