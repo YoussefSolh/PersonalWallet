@@ -90,7 +90,8 @@ class PanesPicturesTest : ScreenPictures() {
                 // The pages are only there once the frame around them has been measured
                 navController.currentBackStackEntryFlow.first()
                 // As a tap on its line does
-                navController.currentBackStackEntry?.savedStateHandle?.set("open_line", OPEN)
+                val line = (details as? TransactionDetailsRoute)?.id
+                navController.currentBackStackEntry?.savedStateHandle?.set("open_line", line)
                 navController.navigate(details)
             }
         }
