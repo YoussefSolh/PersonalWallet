@@ -37,11 +37,13 @@ import com.youssefsolh.personalwallet.domain.util.BackupTraffic
 import com.youssefsolh.personalwallet.presentation.photos.AfterClosing
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.MemorySettings
+import io.mockk.Deregisterable
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.registerInstanceFactory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -130,14 +132,26 @@ class BackupViewModelTest {
         coEvery { keeper.save(any(), backup) } returns saved(isNew = true)
         every { userPreferences.isAutoBackupHeld() } returns false
         every { userPreferences.autoBackup(any()) } answers { automatic.map { it.getValue(firstArg()) } }
+        // MockK can't always make a function by itself: that depends on which tests ran before this one
+        functions = registerInstanceFactory<Function1<*, *>> { FunctionForAny() }
         coEvery { scheduler.change(any(), any()) } answers {
             val id = if (firstArg<String>() == DriveBackupTarget.NAME) "u" else FolderStorage.RECORD_ID
             automatic.value += id to secondArg<(AutoBackupSettings) -> AutoBackupSettings>()(automatic.value.getValue(id))
         }
     }
 
+    private lateinit var functions: Deregisterable
+
+    /** Each is another one, as MockK tells them apart. */
+    private class FunctionForAny : (AutoBackupSettings) -> AutoBackupSettings {
+        override fun invoke(settings: AutoBackupSettings) = settings
+    }
+
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        functions.deregister()
+        Dispatchers.resetMain()
+    }
 
     private fun saved(isNew: Boolean) = Result.success(BackupKeeper.Saved(mockk(), isNew))
     private fun <T> failure(error: DomainError) = Result.failure<T>(DomainException(error))
