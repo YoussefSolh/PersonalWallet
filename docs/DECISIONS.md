@@ -285,6 +285,31 @@ fine, but it should be made on purpose.
 - **The category** comes from the names of the categories first, then from earlier entries with the same or a
   similar description, if these agree.
 
+## The guide
+
+- **The tour runs on the real pages.** It darkens everything but the button it speaks of, and that button
+  is the real one: what the user enters on the way is their own data. The tour never saves, changes or
+  deletes anything, and it goes on when the user has done what it asked for.
+- **The first tour leads to something true about one's own money**, not past the features. A new app has
+  one wallet with nothing in it, so the first question is how much is in the purse. An expense before that
+  would take it below zero. Reports, planning and backups have a short tip on their own page instead, once.
+- **"Not now" goes on to the next step**, so that someone without an expense today sees the rest. The cross
+  and Back end the tour. A form with something in it asks before it is closed, as it always does.
+- **It is offered once**, after the first start or after a backup was restored into a new app. Whoever
+  updates knows the app already and finds the tours in the manual. "Delete all my data" makes the app new
+  again, and that includes the offer.
+- **What is not there is scrolled to or left out.** A step without a way in is not counted, so nobody
+  wonders where it has gone.
+- **A field goes on when it is left, or with "Next"**, never after some time. Somebody may still be thinking.
+- **When there is no room for the words and the button**, with large text or a keyboard on a phone held
+  sideways, the words come first and the button after them. The words never lie on the button.
+- **While the tour asks for one thing, nothing else can be reached**, neither by touch nor by a screen reader.
+- **The question about reminders** is only asked of someone who has a card or a bill, and only opens the
+  page. Android asks for the permission when a reminder is turned on there, not before.
+- **The manual** has the questions that were on the help page, each in one chapter. Its texts take the names
+  of buttons and pages from the app, so they can't differ. The small drawings are made of the app's own
+  parts and have no words, so they need no translation.
+
 ## Forms and deleting
 
 - **There is one form for income, expenses and transfers**, wherever it is opened from, so that
