@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.data.local.DatabaseOpener
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
@@ -56,6 +57,9 @@ object DatabaseModule {
 
     @Provides
     fun provideAttachmentDao(database: WalletDatabase): AttachmentDao = database.attachmentDao()
+
+    @Provides
+    fun provideDebitCardDao(database: WalletDatabase): DebitCardDao = database.debitCardDao()
 
     @Provides
     fun provideOwnerDao(database: WalletDatabase): OwnerDao = database.ownerDao()

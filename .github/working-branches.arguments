@@ -1,0 +1,11 @@
+testDebugUnitTest
+assembleDebugAndroidTest
+--tests
+*.data.*
+--tests
+*.domain.*
+--tests
+*.longuse.*
+--tests
+*MainActivityTest
+--continue

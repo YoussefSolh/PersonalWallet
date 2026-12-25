@@ -121,12 +121,12 @@ class OldVersionsTest {
         fun currency(code: String, rate: String, isDefault: Boolean = false) = insert(
             "currencies", "code" to code, "name" to code, "symbol" to code, "exchange_rate_to_default" to rate, "is_default" to if (isDefault) 1 else 0,
             "is_system_currency" to if (isDefault) 1 else 0, "is_manual_rate" to 0, "created_at" to 1L, "updated_at" to 1L, "last_rate_update" to 1L,
-            "decimals" to CurrencyDecimals.of(code)
+            "decimals" to CurrencyDecimals.of(code), "uses_second_rate" to 0
         )
 
         /** What the version itself put into a new database, for [owner] when a restore had been there. */
         fun builtIn(owner: String = "default") {
-            DefaultCategories.getDefaultCategories().forEach { category(it.id, it.name, owner, isBuiltIn = true, type = it.type.name) }
+            DefaultCategories.getDefaultCategories().filter { it.id != DefaultCategories.INTEREST }.forEach { category(it.id, it.name, owner, isBuiltIn = true, type = it.type.name) }
             if (number >= 8) {
                 SystemCategories.all().filter { number >= 10 || it.id !in SystemCategories.personDebtIds }
                     .forEach { category(it.id, it.name, "default", isBuiltIn = true, type = it.type.name) }
@@ -211,7 +211,7 @@ class OldVersionsTest {
 
     @Test
     fun `whatever was there arrives, and every balance follows from its history`() {
-        for (version in 1..11) {
+        for (version in 1..12) {
             val old = OldDatabase(version).apply { make { aYear() } }
             val before = old.rows()
             update(old).use { app ->
@@ -249,7 +249,7 @@ class OldVersionsTest {
 
     @Test
     fun `every entry can be changed and deleted afterwards, and every balance is right`() = runBlocking {
-        for (version in 1..11) {
+        for (version in 1..12) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 app.owner.id()
@@ -285,7 +285,7 @@ class OldVersionsTest {
 
     @Test
     fun `a backup of it brings the same into another phone and back`() = runBlocking {
-        for (version in 1..11) {
+        for (version in 1..12) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 val backup = BackupFormat.encode(app.backups.createBackup().getOrThrow())
@@ -337,20 +337,28 @@ class OldVersionsTest {
             "transactions" to listOf("importId", "isChecked"), "categories" to listOf("parentId"), "currencies" to listOf("decimals"),
             "budgets" to listOf("period", "startDate", "carriesOver"), "recurring" to listOf("endDate", "asksFirst")
         )
-        val newest = mapOf(
+        val fifth = mapOf(
             "wallets" to listOf("creditLimit", "statementDay", "dueDay"), "transactions" to listOf("parts", "tags"),
             "currencies" to listOf("secondRate", "usesSecondRate"), "recurring" to listOf("instalmentTotal")
         )
+        val newest = mapOf(
+            "wallets" to listOf(
+                "accountType", "interestRate", "interestEvery", "interestDay", "interestMonth", "isEveryday", "lowBalance", "cardReminders", "openingOnBill"
+            ),
+            "transactions" to listOf("debitCardId")
+        )
         val lists = listOf("budgets", "recurring", "personDebts", "debtPayments")
-        // The app of the eighth database wrote the second format, that of the tenth the third, and that of the eleventh the fourth
-        for ((version, format) in listOf(8 to "2", 10 to "3", 11 to "4")) {
+        // The app of the eighth database wrote the second format, that of the tenth the third, that of the eleventh the fourth, and that of the twelfth the fifth
+        for ((version, format) in listOf(8 to "2", 10 to "3", 11 to "4", 12 to "5")) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 val backup = app.backups.createBackup().getOrThrow()
                 val file = JSONObject(BackupFormat.encode(backup)).put("version", format).apply {
-                    if (format != "4") remove("attachments")
+                    remove("debitCards")
+                    if (format < "4") remove("attachments")
                     if (format == "2") lists.forEach(::remove)
-                    for ((list, fields) in newest.entries + if (format == "4") emptySet() else later.entries) {
+                    val unknown = newest.entries + (if (format < "5") fifth.entries else emptySet()) + if (format < "4") later.entries else emptySet()
+                    for ((list, fields) in unknown) {
                         val rows = optJSONArray(list) ?: continue
                         for (i in 0 until rows.length()) fields.forEach(rows.getJSONObject(i)::remove)
                     }
@@ -397,7 +405,7 @@ class OldVersionsTest {
     @Test
     fun `the built-in categories stay, whoever they belonged to`() = runBlocking {
         val builtIn = DefaultCategories.getDefaultCategories().map { it.id } + SystemCategories.ids
-        for (version in 2..10) {
+        for (version in 2..12) {
             val old = OldDatabase(version).apply {
                 make {
                     builtIn(owner = ME)
