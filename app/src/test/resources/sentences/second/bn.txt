@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language bn
+@zone Asia/Dhaka
+@now 2026-07-07T18:40
+@separators . ,
+@currency BDT ৳
+@currency USD $
+@currency EUR €
+@wallet cash BDT নগদ
+@wallet bank BDT ব্যাংক অ্যাকাউন্ট
+@wallet card BDT গোল্ড ভিসা
+@wallet usd USD ডলার
+@wallet eur EUR ইউরো
+@category +salary বেতন
+@category +freelance ফ্রিল্যান্স
+@category +investment বিনিয়োগ
+@category +gift উপহার
+@category +bonus বোনাস
+@category +rental ভাড়া থেকে আয়
+@category +refund রিফান্ড
+@category +other অন্যান্য আয়
+@category rent বাড়ি ভাড়া/হোম লোন
+@category food খাবার ও খাওয়াদাওয়া
+@category groceries মুদি ও বাজার
+@category transport যাতায়াত
+@category utilities ইউটিলিটি
+@category entertainment বিনোদন
+@category shopping কেনাকাটা
+@category health স্বাস্থ্য ও চিকিৎসা
+@category education শিক্ষা
+@category travel ভ্রমণ
+@category bills বিল
+@category fitness ফিটনেস ও খেলাধুলা
+@category pets পোষা প্রাণী
+@category home ঘর ও বাগান
+@category subscriptions সাবস্ক্রিপশন
+@category insurance বিমা
+@category personal_care ব্যক্তিগত যত্ন
+@category clothing জামাকাপড়
+@category fuel গাড়ির জ্বালানি
+@category internet ইন্টারনেট ও ফোন
+@category coffee কফি ও নাশতা
+@category gifts উপহার দেওয়া
+@category charity দান ও অনুদান
+@category car_maintenance গাড়ির রক্ষণাবেক্ষণ
+@category restaurants রেস্তোরাঁ ও বার
+@category loans ঋণ ও ধার
+@category savings সঞ্চয়
+@category children সন্তান ও শিশুযত্ন
+@category business ব্যবসার খরচ
+@category parking পার্কিং ও টোল
+@category laundry লন্ড্রি ও পরিচ্ছন্নতা
+@category books বই ও মিডিয়া
+@category furniture আসবাব ও যন্ত্রপাতি
+@category taxes কর
+@category other অন্যান্য খরচ
+@category dog কুকুর
+@category school স্কুল
+
+== numbers
+ডিনার ১৪৫০ ৪ জনের জন্য | 1450 | category=* | ~
+৩ জনের বিরিয়ানি ৬২০ | 620 | category=* | ~
+বার্গার ৩৮০ ২ বন্ধুর সাথে | 380 | category=* | ~
+পার্টি ৯৬০ ৩ জনে ভাগ | 960/- | category=* | ~
+কেডস ২৯০০ ২০% ছাড় | 2900/- | category=* | ~
+জ্যাকেট আগে ৩৬০০ এখন ১৯৫০ | 1950 | category=* | ~
+৩০% ছাড় চশমা ১৪২০ | 1420 | category=* | ~
+ব্যাগ ১৫৫০ থেকে ১০০ কুপন বাদ | - | category=* | ~
+৫০০ দিলাম ১৩০ ফেরত পেলাম | - | category=* | ~
+কলা ৭০ দিলাম ২০০ টাকার নোট | 70 | category=* | ~
+স্যান্ডউইচ ৯০ ওকে ১০০ দিলাম | 90 | category=* | ~
+স্যামসাং ২৪ গ্লাস ৩৪০ | 340 | category=* | ~
+ফ্রিজ মেরামত ১৩০০ বাসা নম্বর ২৭ | 1300 | category=* | ~
+ফ্ল্যাট ৯ পরিষ্কার ৬০০ | 600 | category=* | ~
+প্যান্ট ৮০০ মোজা ৮০ | - | category=* | ~
+পনির ১৬০ আর দই ৫০ | - | category=* | ~
+৫টা খাতা ২১০ | 210 | category=* | ~
+২১০ টাকায় ৫টা খাতা | 210 | currency=BDT/- category=* | ~
+৪টা মগ ৬০ করে | - | category=* | ~
+চাল ১০ কেজি ৬৮০ | 680 | category=* | ~
+680 চাল 10 কেজি | 680 | category=* | ~
+পানি ৬ বোতল ১.৫ লিটার ১২০ | 120 | category=* | ~
+রং ২ কৌটা ৫ লিটার ১৪৮০ নগদ | 1480 | wallet=cash category=* | ~
+পার্কিং ৩ ঘণ্টা ৬০ | 60 | category=* | ~
+হোটেল ২ রাত ৫১০০ গোল্ড ভিসা | 5100 | wallet=card category=* | ~
+
+== currencies
+ফেরি ৩৫ ব্রিটিশ পাউন্ড | 35 | currency=GBP/- category=* | ফেরি
+স্যান্ডউইচ £6.40 | 6.40 | currency=GBP/- category=* | স্যান্ডউইচ
+রামেন ১২০০ ইয়েন | 1200 | currency=JPY/- category=* | রামেন
+সিরাপ ১৪ কানাডিয়ান ডলার | 14 | currency=CAD/- category=* | সিরাপ
+চকলেট ৯ chf | 9 | currency=CHF/- category=* | চকলেট
+টিশার্ট ২৫ ডলার | 25 | currency=USD wallet=usd/- category=* | টিশার্ট
+আতর ৫০ রিয়াল | 50 | currency=SAR/QAR/OMR/- category=* | আতর (রিয়াল)
+শাল ৮০০ ভারতীয় রুপি | 800 | currency=INR/- category=* | শাল
+আইসক্রিম ৪ ইউরো | 4 | currency=EUR wallet=eur/- category=* | আইসক্রিম
+জাদুঘর €১২ নগদ | 12 | currency=EUR wallet=cash category=* | জাদুঘর
+
+== days
+নাটকের টিকিট ৮০০ আগামী শুক্রবার | 800 | category=* | নাটকের টিকিট (আগামী শুক্রবার)
+তেল বদল ৬৫০ আগামীকাল | 650 | category=* | তেল বদল (আগামীকাল)
+দর্জি ৪০০ আগামী পরশু | 400 | category=* | দর্জি (আগামী পরশু)
+পশু ডাক্তার ৭৫০ ৩ দিন পর | 750 | category=* | পশু ডাক্তার (৩ দিন পর)
+পশু ডাক্তার ৭৫০ গত শুক্রবার | 750 | day=2026-07-03 category=* | পশু ডাক্তার (গত)
+পিকনিক ২৩০ শনিবার | 230 | day=2026-07-04 category=* | পিকনিক
+পিকনিক ১২৩০ ২৮ জুন | 1230 | day=2026-06-28 category=* | পিকনিক
+চাবিওয়ালা ১১০ ৩ তারিখ | 110 | day=2026-07-03 category=* | চাবিওয়ালা
+ক্যাম্পিং ১৫০০ ৫ আগস্ট ২০২৬ | 1500 | day=2026-08-05 category=* | ক্যাম্পিং
+গতকাল ১৬০ গাড়ি ধোয়া | 160 | day=2026-07-06 category=* | গাড়ি ধোয়া
+
+== wages
+মালির বেতন ১২০০ | 1200 | category=* | ~
+আয়াকে বেতন দিলাম ৬০০০ | 6000 | category=* | ~
+ভাতিজার জন্য উপহার ৩৫০ | 350 | category=* | ~
+দারোয়ানকে বোনাস ৫০০ | 500 | category=* | ~
+গতকাল কাজের বুয়াকে ৮০০ বেতন দিয়েছি | 800 | day=2026-07-06 category=* | ~
+
+== ordinary
+ব্যাটারি ৮৭.৫০ | 87.50 | category=* | ব্যাটারি
+বাল্ব ১৩০ ব্যাংক অ্যাকাউন্ট | 130 | wallet=bank category=* | বাল্ব
+৳২২০ ফোন কভার | 220 | currency=BDT category=* | ফোন কভার
+ছাতা ২৭৬ নগদ গতকাল | 276 | wallet=cash day=2026-07-06 category=* | ছাতা
+ড্রাই ক্লিনিং ২৮০ গোল্ড ভিসা | 280 | wallet=card category=* | ড্রাই ক্লিনিং
+নতুন টেবিল ১১,৫০০ | 11500 | category=* | নতুন টেবিল
+নেলপলিশ ৬৩ আজ | 63 | day=2026-07-07 category=* | নেলপলিশ
+ত্রিশ টাকা বাস পাস | 30 | currency=BDT category=* | বাস পাস
+মোমবাতি ৯৯ #পার্টি | 99 | #পার্টি category=* | মোমবাতি
+শ্যাম্পু আর সাবান 124.50 | 124.50 | category=* | শ্যাম্পু আর সাবান

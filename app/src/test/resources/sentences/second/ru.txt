@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language ru
+@zone Asia/Vladivostok
+@now 2026-07-07T18:40
+@separators , U+00A0
+@currency RUB ₽
+@currency USD $
+@currency EUR €
+@wallet cash RUB Наличные
+@wallet bank RUB Счёт в банке
+@wallet card RUB Золотая карта
+@wallet usd USD Доллары
+@wallet eur EUR Евро
+@category +salary Зарплата
+@category +freelance Фриланс
+@category +investment Инвестиции
+@category +gift Подарок
+@category +bonus Премия
+@category +rental Доход от аренды
+@category +refund Возврат
+@category +other Другой доход
+@category rent Аренда и ипотека
+@category food Еда
+@category groceries Продукты
+@category transport Транспорт
+@category utilities Коммунальные услуги
+@category entertainment Развлечения
+@category shopping Покупки
+@category health Здоровье
+@category education Образование
+@category travel Путешествия
+@category bills Счета
+@category fitness Спорт и фитнес
+@category pets Питомцы
+@category home Дом и сад
+@category subscriptions Подписки
+@category insurance Страхование
+@category personal_care Уход за собой
+@category clothing Одежда
+@category fuel Топливо
+@category internet Интернет и связь
+@category coffee Кофе и перекусы
+@category gifts Подарки другим
+@category charity Благотворительность
+@category car_maintenance Обслуживание авто
+@category restaurants Рестораны и бары
+@category loans Кредиты и долги
+@category savings Сбережения
+@category children Дети
+@category business Рабочие расходы
+@category parking Парковка и платные дороги
+@category laundry Стирка и уборка
+@category books Книги и медиа
+@category furniture Мебель и техника
+@category taxes Налоги
+@category other Другой расход
+@category dog Собака
+@category school Школа
+
+== numbers
+ужин 4500 на 4 | 4500 | category=* | ~
+шашлык на 3 человек 2600 | 2600 | category=* | ~
+бургеры 1800 с 2 друзьями | 1800 | category=* | ~
+баня 3600 на троих 3 часа | 3600/- | category=* | ~
+кроссовки 9000 со скидкой 20% | 9000/- | category=* | ~
+пальто было 16000 стало 9500 | 9500 | category=* | ~
+скидка 30% очки 4200 | 4200 | category=* | ~
+рюкзак 5500 минус 500 по купону | - | category=* | ~
+дал 1000 сдача 340 | - | category=* | ~
+бананы 170 дал купюру 1000 | 170 | category=* | ~
+шаурма 290 дал 300 | 290 | category=* | ~
+стекло самсунг 24 890 | 890 | category=* | ~
+ремонт холодильника 3300 дом 27 | 3300 | category=* | ~
+квартира 9 уборка 2600 | 2600 | category=* | ~
+брюки 3000 носки 180 | - | category=* | ~
+сыр 460 и колбаса 350 | - | category=* | ~
+5 тетрадей 210 | 210 | category=* | ~
+210 за 5 тетрадей | 210 | category=* | ~
+4 кружки по 350 | - | category=* | ~
+рис 10 кг 980 | 980 | category=* | ~
+980 рис 10 кг | 980 | category=* | ~
+вода 6 бутылок 1,5 л 420 | 420 | category=* | ~
+краска 2 банки 5 литров 2480 наличные | 2480 | wallet=cash category=* | ~
+парковка 3 часа 240 | 240 | category=* | ~
+гостиница 2 ночи 7100 золотая карта | 7100 | wallet=card category=* | ~
+
+== currencies
+паром 35 фунтов стерлингов | 35 | currency=GBP/- category=* | паром
+сэндвич £6,40 | 6.40 | currency=GBP/- category=* | сэндвич
+рамен 1200 иен | 1200 | currency=JPY/- category=* | рамен
+сироп 14 канадских долларов | 14 | currency=CAD/- category=* | сироп
+шоколад 9 chf | 9 | currency=CHF/- category=* | шоколад
+трамвай pln 20 | 20 | currency=PLN/- category=* | трамвай
+футболка 25 долларов | 25 | currency=USD wallet=usd/- category=* | футболка
+кебаб 70 турецких лир | 70 | currency=TRY/- category=* | кебаб
+мороженое 4 евро | 4 | currency=EUR wallet=eur/- category=* | мороженое
+музей €12 наличные | 12 | currency=EUR wallet=cash category=* | музей
+
+== days
+билеты в театр 3800 в следующую пятницу | 3800 | category=* | билеты в театр (в следующую пятницу)
+замена масла 2650 завтра | 2650 | category=* | замена масла (завтра)
+швея 1400 послезавтра | 1400 | category=* | швея (послезавтра)
+ветеринар 1750 через 3 дня | 1750 | category=* | ветеринар (через 3 дня)
+ветеринар 1750 в прошлую пятницу | 1750 | day=2026-07-03 category=* | ветеринар (в прошлую)
+пикник 1230 суббота | 1230 | day=2026-07-04 category=* | пикник
+шашлыки 1230 28 июня | 1230 | day=2026-06-28 category=* | шашлыки
+слесарь 2100 3 числа | 2100 | day=2026-07-03 category=* | слесарь
+кемпинг 5500 5 августа 2026 | 5500 | day=2026-08-05 category=* | кемпинг
+вчера 600 мойка машины | 600 | day=2026-07-06 category=* | мойка машины
+
+== wages
+зарплата садовнику 4200 | 4200 | category=* | ~
+заплатила зарплату няне 16000 | 16000 | category=* | ~
+подарок племяннику 1350 | 1350 | category=* | ~
+премия консьержу 1500 | 1500 | category=* | ~
+вчера отдал 2800 зарплату уборщице | 2800 | day=2026-07-06 category=* | ~
+
+== ordinary
+батарейки 287,50 | 287.50 | category=* | батарейки
+лампочки 430 счёт в банке | 430 | wallet=bank category=* | лампочки
+890 ₽ чехол для телефона | 890 | currency=RUB category=* | чехол для телефона
+зонт 1176 наличные вчера | 1176 | wallet=cash day=2026-07-06 category=* | зонт
+химчистка 1280 золотая карта | 1280 | wallet=card category=* | химчистка
+новый стол 11 500 | 11500 | category=* | новый стол
+лак для ногтей 263 сегодня | 263 | day=2026-07-07 category=* | лак для ногтей
+тридцать рублей пакет | 30 | currency=RUB category=* | пакет
+свечи 399 #праздник | 399 | #праздник category=* | свечи
+шампунь и мыло 512,45 | 512.45 | category=* | шампунь и мыло

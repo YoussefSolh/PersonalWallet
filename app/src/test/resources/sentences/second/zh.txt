@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-07-07T18:40
+@separators . ,
+@currency CNY ¥
+@currency USD $
+@currency EUR €
+@wallet cash CNY 现金
+@wallet bank CNY 银行账户
+@wallet card CNY 金卡
+@wallet usd USD 美元
+@wallet eur EUR 欧元
+@category +salary 工资
+@category +freelance 自由职业
+@category +investment 投资
+@category +gift 礼金
+@category +bonus 奖金
+@category +rental 租金收入
+@category +refund 退款
+@category +other 其他收入
+@category rent 房租/房贷
+@category food 餐饮
+@category groceries 食品杂货
+@category transport 交通
+@category utilities 水电燃气
+@category entertainment 娱乐
+@category shopping 购物
+@category health 医疗健康
+@category education 教育
+@category travel 旅行
+@category bills 账单
+@category fitness 健身运动
+@category pets 宠物
+@category home 家居园艺
+@category subscriptions 订阅服务
+@category insurance 保险
+@category personal_care 个人护理
+@category clothing 服饰
+@category fuel 汽车加油
+@category internet 网络与话费
+@category coffee 咖啡零食
+@category gifts 送礼
+@category charity 慈善捐赠
+@category car_maintenance 汽车保养
+@category restaurants 餐厅与酒吧
+@category loans 贷款与债务
+@category savings 储蓄
+@category children 育儿
+@category business 商务支出
+@category parking 停车与过路费
+@category laundry 洗衣清洁
+@category books 图书影音
+@category furniture 家具家电
+@category taxes 税费
+@category other 其他支出
+@category dog 狗狗
+@category school 学校
+
+== numbers
+晚餐450 4个人 | 450 | category=* | ~
+3个人吃火锅262 | 262 | category=* | ~
+汉堡98和2个朋友 | 98 | category=* | ~
+烧烤360三人平分 | 360/- | category=* | ~
+运动鞋290打8折 | 290/- | category=* | ~
+大衣原价660现在395 | 395 | category=* | ~
+7折太阳镜142 | 142 | category=* | ~
+背包155减10优惠券 | - | category=* | ~
+给了50找回13 | - | category=* | ~
+香蕉17付了一张50 | 17 | category=* | ~
+三明治19给他20 | 19 | category=* | ~
+三星24钢化膜34 | 34 | category=* | ~
+修冰箱230 27号楼 | 230 | category=* | ~
+9号房打扫60 | 60 | category=* | ~
+裤子80袜子18 | - | category=* | ~
+奶酪26和火腿15 | - | category=* | ~
+5本笔记本61 | 61 | category=* | ~
+61块5本笔记本 | 61 | currency=CNY category=* | ~
+4个杯子每个16 | - | category=* | ~
+大米10公斤58 | 58 | category=* | ~
+58大米10公斤 | 58 | category=* | ~
+矿泉水6瓶1.5升14.2 | 14.20 | category=* | ~
+油漆2桶5升148现金 | 148 | wallet=cash category=* | ~
+停车3小时22 | 22 | category=* | ~
+住酒店2晚510金卡 | 510 | wallet=card category=* | ~
+
+== currencies
+渡轮35英镑 | 35 | currency=GBP/- category=* | 渡轮
+三明治£6.40 | 6.40 | currency=GBP/- category=* | 三明治
+拉面1200日元 | 1200 | currency=JPY/- category=* | 拉面
+枫糖浆14加元 | 14 | currency=CAD/- category=* | 枫糖浆
+巧克力9瑞士法郎 | 9 | currency=CHF/- category=* | 巧克力
+炸鸡18000韩元 | 18000 | currency=KRW/- category=* | 炸鸡
+T恤25美元 | 25 | currency=USD wallet=usd/- category=* | T恤
+蛋挞30港币 | 30 | currency=HKD/- category=* | 蛋挞
+冰淇淋4欧元 | 4 | currency=EUR wallet=eur/- category=* | 冰淇淋
+博物馆€12现金 | 12 | currency=EUR wallet=cash category=* | 博物馆
+
+== days
+下周五话剧票280 | 280 | category=* | (下周五)话剧票
+明天换机油265 | 265 | category=* | (明天)换机油
+后天裁缝40 | 40 | category=* | (后天)裁缝
+3天后宠物医院175 | 175 | category=* | (3天后)宠物医院
+上周五宠物医院175 | 175 | day=2026-07-03 category=* | 宠物医院
+周六野餐123 | 123 | day=2026-07-04 category=* | 野餐
+6月28日野餐123 | 123 | day=2026-06-28 category=* | 野餐
+3号开锁110 | 110 | day=2026-07-03 category=* | 开锁
+2026年8月5日露营150 | 150 | day=2026-08-05 category=* | 露营
+昨天洗车46 | 46 | day=2026-07-06 category=* | 洗车
+
+== wages
+园丁的工资320 | 320 | category=* | ~
+付保姆工资1600 | 1600 | category=* | ~
+给侄子的礼物85 | 85 | category=* | ~
+给保安发奖金150 | 150 | category=* | ~
+昨天给清洁工发了180工资 | 180 | day=2026-07-06 category=* | ~
+
+== ordinary
+电池18.7 | 18.70 | category=* | 电池
+灯泡43银行账户 | 43 | wallet=bank category=* | 灯泡
+¥32手机壳 | 32 | currency=CNY category=* | 手机壳
+昨天雨伞37.6现金 | 37.60 | wallet=cash day=2026-07-06 category=* | 雨伞
+干洗48金卡 | 48 | wallet=card category=* | 干洗
+新书桌1,150 | 1150 | category=* | 新书桌
+今天指甲油16.3 | 16.30 | day=2026-07-07 category=* | 指甲油
+三十块公交卡 | 30 | currency=CNY category=* | 公交卡
+蜡烛19.9 #聚会 | 19.90 | #聚会 category=* | 蜡烛
+洗发水和肥皂32.45 | 32.45 | category=* | 洗发水和肥皂

@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-07-07T18:40
+@separators , .
+@currency BRL R$
+@currency USD $
+@currency EUR €
+@wallet cash BRL Dinheiro
+@wallet bank BRL Conta bancária
+@wallet card BRL Visa Ouro
+@wallet usd USD Dólares
+@wallet eur EUR Euros
+@category +salary Salário
+@category +freelance Trabalho autônomo
+@category +investment Investimentos
+@category +gift Presente
+@category +bonus Bônus
+@category +rental Renda de aluguel
+@category +refund Reembolso
+@category +other Outras receitas
+@category rent Aluguel/Financiamento
+@category food Alimentação
+@category groceries Supermercado
+@category transport Transporte
+@category utilities Água, luz e gás
+@category entertainment Lazer
+@category shopping Compras
+@category health Saúde
+@category education Educação
+@category travel Viagens
+@category bills Contas
+@category fitness Academia e esportes
+@category pets Animais de estimação
+@category home Casa e jardim
+@category subscriptions Assinaturas
+@category insurance Seguros
+@category personal_care Cuidados pessoais
+@category clothing Roupas
+@category fuel Combustível
+@category internet Internet e telefone
+@category coffee Café e lanches
+@category gifts Presentes dados
+@category charity Caridade e doações
+@category car_maintenance Manutenção do carro
+@category restaurants Restaurantes e bares
+@category loans Empréstimos e dívidas
+@category savings Poupança
+@category children Filhos e creche
+@category business Despesas profissionais
+@category parking Estacionamento e pedágio
+@category laundry Lavanderia e limpeza
+@category books Livros e mídia
+@category furniture Móveis e eletrodomésticos
+@category taxes Impostos
+@category other Outras despesas
+@category dog Cachorro
+@category school Escola
+
+== numbers
+jantar 145 para 4 | 145 | category=* | ~
+rodízio para 3 pessoas 262 | 262 | category=* | ~
+hambúrguer 98 com 2 amigos | 98 | category=* | ~
+churrasco 96 dividido por 3 | 96/- | category=* | ~
+tênis 290 com 20% de desconto | 290/- | category=* | ~
+casaco era 360 agora 195 | 195 | category=* | ~
+30% off óculos de sol 142 | 142 | category=* | ~
+mochila 155 menos 10 do cupom | - | category=* | ~
+dei 50 e voltou 13 de troco | - | category=* | ~
+fruta 17 paguei com nota de 50 | 17 | category=* | ~
+sanduíche 19 dei 20 | 19 | category=* | ~
+película galaxy s24 34 | 34 | category=* | ~
+conserto geladeira 230 na casa 27 | 230 | category=* | ~
+apartamento 9 faxina 160 | 160 | category=* | ~
+calça 80 meia 18 | - | category=* | ~
+queijo 26 e presunto 15 | - | category=* | ~
+5 cadernos 61 | 61 | category=* | ~
+61 por 5 cadernos | 61 | category=* | ~
+4 canecas a 16 cada | - | category=* | ~
+arroz 10 kg 58 | 58 | category=* | ~
+58 arroz 10 kg | 58 | category=* | ~
+água 6 garrafas 1,5 l 14,20 | 14.20 | category=* | ~
+tinta 2 latas 5 litros 148 dinheiro | 148 | wallet=cash category=* | ~
+estacionamento 3 horas 22 | 22 | category=* | ~
+hotel 2 noites 510 visa ouro | 510 | wallet=card category=* | ~
+
+== currencies
+balsa 35 libras | 35 | currency=GBP/- category=* | balsa
+sanduíche £6,40 | 6.40 | currency=GBP/- category=* | sanduíche
+ramen 1200 ienes | 1200 | currency=JPY/- category=* | ramen
+xarope 14 dólares canadenses | 14 | currency=CAD/- category=* | xarope
+chocolate 9 chf | 9 | currency=CHF/- category=* | chocolate
+bonde pln 20 | 20 | currency=PLN/- category=* | bonde
+camiseta 25 dólares | 25 | currency=USD wallet=usd/- category=* | camiseta
+alfajor 900 pesos argentinos | 900 | currency=ARS/- category=* | alfajor
+gelado 4 euros | 4 | currency=EUR wallet=eur/- category=* | gelado
+museu €12 dinheiro | 12 | currency=EUR wallet=cash category=* | museu
+
+== days
+ingressos teatro 80 sexta que vem | 80 | category=* | ingressos teatro (sexta que vem)
+troca de óleo 165 amanhã | 165 | category=* | troca de óleo (amanhã)
+costureira 40 depois de amanhã | 40 | category=* | costureira (depois de amanhã)
+veterinário 175 daqui a 3 dias | 175 | category=* | veterinário (daqui a 3 dias)
+veterinário 175 sexta passada | 175 | day=2026-07-03 category=* | veterinário (passada)
+lanche 23 sábado | 23 | day=2026-07-04 category=* | lanche
+churrasco 123 28 de junho | 123 | day=2026-06-28 category=* | churrasco
+chaveiro 110 dia 3 | 110 | day=2026-07-03 category=* | chaveiro
+camping 150 5 de agosto de 2026 | 150 | day=2026-08-05 category=* | camping
+ontem 46 lavagem do carro | 46 | day=2026-07-06 category=* | lavagem do carro
+
+== wages
+salário do jardineiro 320 | 320 | category=* | ~
+paguei o salário da babá 1600 | 1600 | category=* | ~
+presente pro meu sobrinho 85 | 85 | category=* | ~
+bônus pro porteiro 150 | 150 | category=* | ~
+ontem paguei 180 de salário pra diarista | 180 | day=2026-07-06 category=* | ~
+
+== ordinary
+pilhas 18,75 | 18.75 | category=* | pilhas
+lâmpadas 43 conta bancária | 43 | wallet=bank category=* | lâmpadas
+R$ 32 capinha de celular | 32 | currency=BRL category=* | capinha de celular
+guarda-chuva 37,60 dinheiro ontem | 37.60 | wallet=cash day=2026-07-06 category=* | guarda-chuva
+lavanderia 48 visa ouro | 48 | wallet=card category=* | lavanderia
+mesa nova 1.150 | 1150 | category=* | mesa nova
+esmalte 6,30 hoje | 6.30 | day=2026-07-07 category=* | esmalte
+trinta reais bilhete único | 30 | currency=BRL category=* | bilhete único
+velas 19,99 #festa | 19.99 | #festa category=* | velas
+xampu e sabonete 32,45 | 32.45 | category=* | xampu e sabonete

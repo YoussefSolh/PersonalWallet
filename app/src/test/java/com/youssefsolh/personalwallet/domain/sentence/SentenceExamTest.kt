@@ -7,6 +7,7 @@ import java.time.ZoneId
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -18,9 +19,14 @@ import org.junit.Test
  * their author having seen one. Since then they only make sure that nothing gets worse: whether a later version
  * understands more takes sentences that nobody who works on the rules has read.
  *
+ * `sentences/second` has 60 more for each language, most of them with several numbers, for the rules that came later.
+ * They are read only when the environment variable SENTENCES_SECOND is set, until those rules are final. Lines with
+ * `==` say of what kind the sentences below them are.
+ *
  * A line is `sentence | amount | other fields | description`:
  * - `-` means that the field must stay empty, and `3.50/-` that both 3.50 and nothing are right;
  * - a field that is not written down must stay empty. Without `income`, an expense is right as well;
+ * - `category=*` allows every category that is not one for income, and none;
  * - `~` among the other fields: only the amount and the `other` kind, if it is there, are looked at;
  * - words of the description in brackets may stay or go, and `~` stands for any description.
  */
@@ -40,6 +46,32 @@ class SentenceExamTest {
     @Test
     fun `every language has 200 sentences, none of them twice`() {
         LANGUAGES.forEach { language -> assertEquals(language, 200, read(language).questions.distinctBy { it.text }.size) }
+    }
+
+    @Test
+    fun `the second 60 sentences`() {
+        assumeTrue(System.getenv("SENTENCES_SECOND") != null)
+        val missed = LANGUAGES.mapNotNull { language ->
+            val exam = read("second/$language")
+            val score = Score().also { grade(exam, it) }
+            println(score.report(language))
+            val kinds = exam.questions.groupBy { it.kind }.mapValues { (_, questions) ->
+                Score().also { grade(Exam(exam.language, exam.context, questions), it) }
+            }
+            kinds.forEach { (kind, part) -> println("$language, $kind: ${part.summary()}") }
+            val good = score.amounts[WRONG] <= SECOND_MOST_WRONG && kinds.getValue(ORDINARY).amounts[RIGHT] >= SECOND_ORDINARY_RIGHT
+            "$language: ${score.summary()}".takeIf { !good && SentenceWords.isOffered(language) }
+        }
+        assertTrue(missed.joinToString("; "), missed.isEmpty())
+    }
+
+    @Test
+    fun `the second sentences are 60 in each language, 10 of them ordinary, and none is among the first`() {
+        LANGUAGES.forEach { language ->
+            val second = read("second/$language").questions
+            assertEquals(language, 60, (second.map { it.text } - read(language).questions.map { it.text }.toSet()).distinct().size)
+            assertEquals(language, 10, second.count { it.kind == ORDINARY })
+        }
     }
 
     private fun exam(language: String) {
@@ -79,7 +111,8 @@ class SentenceExamTest {
     }
 
     private fun same(expected: String?, given: String?): Boolean {
-        if (expected == null || given == null) return expected == given
+        if (expected == null || given == null) return expected == given || expected == ANY_EXPENSE
+        if (expected == ANY_EXPENSE) return !given.startsWith("+")
         val number = expected.toBigDecimalOrNull() ?: return expected == given
         return given.toBigDecimalOrNull()?.compareTo(number) == 0
     }
@@ -96,7 +129,7 @@ class SentenceExamTest {
 
     private fun bare(text: String): String = text.lowercase().filterNot { it.isWhitespace() || it in MARKS }
 
-    private class Question(val text: String, val expected: Map<String, List<String?>>)
+    private class Question(val text: String, val kind: String, val expected: Map<String, List<String?>>)
 
     private class Exam(val language: String, val context: SentenceContext, val questions: List<Question>)
 
@@ -128,12 +161,16 @@ class SentenceExamTest {
             // The United States and China write the month before the day
             monthFirst = zone == "America/New_York" || zone == "Asia/Shanghai"
         )
-        return Exam(head("language").single(), context, questions.map(::question))
+        var kind = ""
+        val read = questions.mapNotNull { line ->
+            if (line.startsWith("==")) null.also { kind = line.drop(2).trim() } else question(line, kind)
+        }
+        return Exam(head("language").single(), context, read)
     }
 
     private fun separator(text: String): Char = if (text.startsWith("U+")) text.drop(2).toInt(16).toChar() else text.single()
 
-    private fun question(line: String): Question {
+    private fun question(line: String, kind: String): Question {
         val (text, amount, others, description) = line.split('|').map { it.trim() }
         val words = others.split(' ').filter { it.isNotEmpty() }
         val expected = linkedMapOf(AMOUNT to alternatives(amount))
@@ -150,7 +187,7 @@ class SentenceExamTest {
                 expected[word.substringBefore('=')] = alternatives(word.substringAfter('='))
             }
         }
-        return Question(text, expected)
+        return Question(text, kind, expected)
     }
 
     private fun alternatives(text: String): List<String?> = text.split('/').map { it.takeIf { value -> value != "-" } }
@@ -181,6 +218,12 @@ class SentenceExamTest {
         /** The goal for the amounts of 200 sentences: 95 percent right, and not more than 1 percent wrong. */
         const val LEAST_RIGHT = 190
         const val MOST_WRONG = 2
+
+        /** The goal for the amounts of the second 60, and of the 10 ordinary ones among them. */
+        const val SECOND_MOST_WRONG = 1
+        const val SECOND_ORDINARY_RIGHT = 9
+        const val ORDINARY = "ordinary"
+        const val ANY_EXPENSE = "*"
 
         const val RIGHT = 0
         const val EMPTY = 1

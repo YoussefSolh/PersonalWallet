@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2026-07-07T18:40
+@separators , .
+@currency IDR Rp
+@currency USD $
+@currency EUR €
+@wallet cash IDR Tunai
+@wallet bank IDR Rekening bank
+@wallet card IDR Visa Emas
+@wallet usd USD Dolar
+@wallet eur EUR Euro
+@category +salary Gaji
+@category +freelance Kerja lepas
+@category +investment Investasi
+@category +gift Hadiah
+@category +bonus Bonus
+@category +rental Pendapatan sewa
+@category +refund Pengembalian dana
+@category +other Pemasukan lain
+@category rent Sewa/KPR
+@category food Makan & minum
+@category groceries Belanja harian
+@category transport Transportasi
+@category utilities Listrik, air & gas
+@category entertainment Hiburan
+@category shopping Belanja
+@category health Kesehatan
+@category education Pendidikan
+@category travel Perjalanan
+@category bills Tagihan
+@category fitness Kebugaran & olahraga
+@category pets Hewan peliharaan
+@category home Rumah & taman
+@category subscriptions Langganan
+@category insurance Asuransi
+@category personal_care Perawatan diri
+@category clothing Pakaian
+@category fuel Bensin & BBM
+@category internet Internet & telepon
+@category coffee Kopi & camilan
+@category gifts Hadiah untuk orang lain
+@category charity Amal & donasi
+@category car_maintenance Perawatan mobil
+@category restaurants Restoran & bar
+@category loans Pinjaman & utang
+@category savings Tabungan
+@category children Anak & pengasuhan
+@category business Biaya usaha
+@category parking Parkir & tol
+@category laundry Laundry & kebersihan
+@category books Buku & media
+@category furniture Perabot & elektronik
+@category taxes Pajak
+@category other Pengeluaran lain
+@category dog Anjing
+@category school Sekolah
+
+== numbers
+makan malam 145.000 untuk 4 orang | 145000 | category=* | ~
+nasi padang buat 3 orang 96.000 | 96000 | category=* | ~
+burger 98rb sama 2 teman | 98000 | category=* | ~
+sate 96.000 bagi 3 | 96000/- | category=* | ~
+sepatu 290.000 diskon 20% | 290000/- | category=* | ~
+jaket dulu 360.000 sekarang 195.000 | 195000 | category=* | ~
+diskon 30% kacamata 142.000 | 142000 | category=* | ~
+tas 155.000 potong 10.000 kupon | - | category=* | ~
+kasih 50.000 kembalian 13.000 | - | category=* | ~
+pisang 17.000 bayar pakai uang 50.000 | 17000 | category=* | ~
+gado-gado 19rb kasih 20rb | 19000 | category=* | ~
+antigores galaxy s24 34.000 | 34000 | category=* | ~
+servis kulkas 230.000 rumah nomor 27 | 230000 | category=* | ~
+kamar 9 bersih-bersih 60.000 | 60000 | category=* | ~
+celana 80.000 kaus kaki 18.000 | - | category=* | ~
+keju 26rb dan sosis 15rb | - | category=* | ~
+5 buku catatan 61.000 | 61000 | category=* | ~
+61 ribu untuk 5 buku catatan | 61000 | category=* | ~
+4 gelas masing-masing 16.000 | - | category=* | ~
+beras 10 kg 148.000 | 148000 | category=* | ~
+148.000 beras 10 kg | 148000 | category=* | ~
+air 6 botol 1,5 liter 34.200 | 34200 | category=* | ~
+cat 2 kaleng 5 liter 248.000 tunai | 248000 | wallet=cash category=* | ~
+parkir 3 jam 12.000 | 12000 | category=* | ~
+hotel 2 malam 510.000 visa emas | 510000 | wallet=card category=* | ~
+
+== currencies
+feri 35 pound | 35 | currency=GBP/- category=* | feri
+roti lapis £6,40 | 6.40 | currency=GBP/- category=* | roti lapis
+ramen 1200 yen | 1200 | currency=JPY/- category=* | ramen
+sirup 14 dolar kanada | 14 | currency=CAD/- category=* | sirup
+cokelat 9 chf | 9 | currency=CHF/- category=* | cokelat
+kaos 25 dolar | 25 | currency=USD wallet=usd/- category=* | kaos
+satay 12 dolar singapura | 12 | currency=SGD/- category=* | satay
+teh tarik 3 ringgit | 3 | currency=MYR/- category=* | teh tarik
+kurma 30 riyal saudi | 30 | currency=SAR/- category=* | kurma
+museum €12 tunai | 12 | currency=EUR wallet=cash category=* | museum
+
+== days
+tiket teater 80.000 jumat depan | 80000 | category=* | tiket teater (jumat depan)
+ganti oli 65.000 besok | 65000 | category=* | ganti oli (besok)
+penjahit 40.000 lusa | 40000 | category=* | penjahit (lusa)
+dokter hewan 175.000 3 hari lagi | 175000 | category=* | dokter hewan (3 hari lagi)
+dokter hewan 175.000 jumat lalu | 175000 | day=2026-07-03 category=* | dokter hewan (lalu)
+piknik 23.000 sabtu | 23000 | day=2026-07-04 category=* | piknik
+piknik 123.000 28 juni | 123000 | day=2026-06-28 category=* | piknik
+tukang kunci 110.000 tanggal 3 | 110000 | day=2026-07-03 category=* | tukang kunci
+kemah 150.000 5 agustus 2026 | 150000 | day=2026-08-05 category=* | kemah
+kemarin 46.000 cuci mobil | 46000 | day=2026-07-06 category=* | cuci mobil
+
+== wages
+gaji tukang kebun 320.000 | 320000 | category=* | ~
+bayar gaji pengasuh 1.600.000 | 1600000 | category=* | ~
+hadiah untuk keponakan 85.000 | 85000 | category=* | ~
+bonus untuk satpam 150.000 | 150000 | category=* | ~
+kemarin bayar 180rb gaji pembantu | 180000 | day=2026-07-06 category=* | ~
+
+== ordinary
+baterai 18.700 | 18700 | category=* | baterai
+lampu 43.000 rekening bank | 43000 | wallet=bank category=* | lampu
+Rp32.000 casing hp | 32000 | currency=IDR category=* | casing hp
+payung 37.600 tunai kemarin | 37600 | wallet=cash day=2026-07-06 category=* | payung
+setrika 148.000 visa emas | 148000 | wallet=card category=* | setrika
+meja baru 1.150.000 | 1150000 | category=* | meja baru
+kutek 16.300 hari ini | 16300 | day=2026-07-07 category=* | kutek
+tiga puluh ribu kartu bus | 30000 | category=* | kartu bus
+lilin 19.900 #pesta | 19900 | #pesta category=* | lilin
+sampo dan sabun 32.400 | 32400 | category=* | sampo dan sabun

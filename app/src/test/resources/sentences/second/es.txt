@@ -1,0 +1,127 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language es
+@zone Europe/Madrid
+@now 2026-07-07T18:40
+@separators , .
+@currency EUR €
+@currency USD $
+@wallet cash EUR Efectivo
+@wallet bank EUR Cuenta bancaria
+@wallet card EUR Visa Oro
+@wallet usd USD Dólares
+@wallet eur EUR Euros
+@category +salary Salario
+@category +freelance Trabajo independiente
+@category +investment Inversiones
+@category +gift Regalo
+@category +bonus Bono
+@category +rental Ingresos por alquiler
+@category +refund Reembolso
+@category +other Otros ingresos
+@category rent Alquiler o hipoteca
+@category food Comida
+@category groceries Supermercado
+@category transport Transporte
+@category utilities Servicios básicos
+@category entertainment Entretenimiento
+@category shopping Compras
+@category health Salud y medicina
+@category education Educación
+@category travel Viajes
+@category bills Facturas
+@category fitness Ejercicio y deporte
+@category pets Mascotas
+@category home Hogar y jardín
+@category subscriptions Suscripciones
+@category insurance Seguros
+@category personal_care Cuidado personal
+@category clothing Ropa
+@category fuel Combustible
+@category internet Internet y teléfono
+@category coffee Café y snacks
+@category gifts Regalos a otros
+@category charity Donaciones
+@category car_maintenance Mantenimiento del vehículo
+@category restaurants Restaurantes y bares
+@category loans Préstamos y deudas
+@category savings Ahorro
+@category children Hijos y cuidado infantil
+@category business Gastos del negocio
+@category parking Estacionamiento y peajes
+@category laundry Lavandería y limpieza
+@category books Libros y multimedia
+@category furniture Muebles y electrodomésticos
+@category taxes Impuestos
+@category other Otros gastos
+@category dog Perro
+@category school Colegio
+
+== numbers
+cena 45 para 4 | 45 | category=* | ~
+paella para 3 personas 62 | 62 | category=* | ~
+hamburguesas 38 con 2 amigos | 38 | category=* | ~
+desayuno 96 entre 3 | 96/- | category=* | ~
+zapatillas 90 con 20% de descuento | 90/- | category=* | ~
+abrigo antes 160 ahora 95 | 95 | category=* | ~
+30% menos gafas de sol 42 | 42 | category=* | ~
+mochila 55 menos 10 del cupón | - | category=* | ~
+le di 50 y me devolvió 13 | - | category=* | ~
+fruta 7 pagué con un billete de 20 | 7 | category=* | ~
+bocadillo 9 le di 10 | 9 | category=* | ~
+protector galaxy s24 14 | 14 | category=* | ~
+arreglo nevera 130 en el número 27 | 130 | category=* | ~
+portal 9 limpieza 60 | 60 | category=* | ~
+pantalón 30 calcetines 8 | - | category=* | ~
+queso 6 y jamón 5 | - | category=* | ~
+5 cuadernos 11 | 11 | category=* | ~
+11 por 5 cuadernos | 11 | category=* | ~
+4 tazas a 6 cada una | - | category=* | ~
+arroz 10 kg 18 | 18 | category=* | ~
+18 arroz 10 kg | 18 | category=* | ~
+agua 6 botellas 1,5 l 4,20 | 4.20 | category=* | ~
+pintura 2 botes 5 litros 48 efectivo | 48 | wallet=cash category=* | ~
+parking 3 horas 12 | 12 | category=* | ~
+hotel 2 noches 210 visa oro | 210 | wallet=card category=* | ~
+
+== currencies
+ferry 35 libras | 35 | currency=GBP/- category=* | ferry
+sándwich £6,40 | 6.40 | currency=GBP/- category=* | sándwich
+ramen 1200 yenes | 1200 | currency=JPY/- category=* | ramen
+sirope 14 dólares canadienses | 14 | currency=CAD/- category=* | sirope
+chocolate 9 chf | 9 | currency=CHF/- category=* | chocolate
+tranvía pln 20 | 20 | currency=PLN/- category=* | tranvía
+camiseta 25 dólares | 25 | currency=USD wallet=usd/- category=* | camiseta
+tacos 180 pesos mexicanos | 180 | currency=MXN/- category=* | tacos
+kebab 70 liras turcas | 70 | currency=TRY/- category=* | kebab
+museo $12 efectivo | 12 | currency=USD/- wallet=cash category=* | museo
+
+== days
+entradas teatro 80 el próximo viernes | 80 | category=* | entradas teatro (el próximo viernes)
+cambio de aceite 65 mañana | 65 | category=* | cambio de aceite (mañana)
+modista 40 pasado mañana | 40 | category=* | modista (pasado mañana)
+veterinario 75 dentro de 3 días | 75 | category=* | veterinario (dentro de 3 días)
+veterinario 75 el viernes pasado | 75 | day=2026-07-03 category=* | veterinario (pasado)
+merienda 23 sábado | 23 | day=2026-07-04 category=* | merienda
+barbacoa 23 el 28 de junio | 23 | day=2026-06-28 category=* | barbacoa
+cerrajero 110 el día 3 | 110 | day=2026-07-03 category=* | cerrajero
+camping 150 5 de agosto de 2026 | 150 | day=2026-08-05 category=* | camping
+ayer 16 lavado del coche | 16 | day=2026-07-06 category=* | lavado del coche
+
+== wages
+sueldo del jardinero 120 | 120 | category=* | ~
+pagué el salario de la niñera 600 | 600 | category=* | ~
+regalo para mi sobrino 35 | 35 | category=* | ~
+aguinaldo para el portero 50 | 50 | category=* | ~
+ayer pagué 80 de sueldo a la limpiadora | 80 | day=2026-07-06 category=* | ~
+
+== ordinary
+pilas 8,75 | 8.75 | category=* | pilas
+bombillas 13 cuenta bancaria | 13 | wallet=bank category=* | bombillas
+22 € funda del móvil | 22 | currency=EUR wallet=eur/- category=* | funda del móvil
+paraguas 17,60 efectivo ayer | 17.60 | wallet=cash day=2026-07-06 category=* | paraguas
+tintorería 28 visa oro | 28 | wallet=card category=* | tintorería
+escritorio nuevo 1.150 | 1150 | category=* | escritorio nuevo
+esmalte de uñas 6,30 hoy | 6.30 | day=2026-07-07 category=* | esmalte de uñas
+treinta euros abono de autobús | 30 | currency=EUR wallet=eur/- category=* | abono de autobús
+velas 9,99 #fiesta | 9.99 | #fiesta category=* | velas
+champú y jabón 12,45 | 12.45 | category=* | champú y jabón
