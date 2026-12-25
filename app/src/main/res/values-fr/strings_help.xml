@@ -42,6 +42,16 @@
     <string name="contact_no_mail_message">Vous pouvez écrire à cette adresse depuis un autre appareil :</string>
 
     <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_4_0">
+        <item>Un ticket, plusieurs catégories\u00a0: répartissez une transaction, et les rapports et budgets comptent chaque part.</item>
+        <item>Des cartes de crédit avec plafond, facture mensuelle et rappel avant l\'échéance. Les achats peuvent être payés en plusieurs fois.</item>
+        <item>Un rapport PDF d\'un mois ou d\'une année, à garder, à imprimer ou à envoyer.</item>
+        <item>Des étiquettes comme Vacances, pour retrouver tout ce qui va ensemble.</item>
+        <item>Un aperçu des douze prochains mois\u00a0: quel sera probablement votre solde.</item>
+        <item>Un second taux de change pour une devise. Vous choisissez lequel compte.</item>
+        <item>De nouveaux widgets\u00a0: ce qu\'il reste jusqu\'à la paie, et vos budgets.</item>
+        <item>Sur une tablette, la liste et les détails sont côte à côte.</item>
+    </string-array>
     <string-array name="whats_new_0_3_0">
         <item>Un nouvel accueil : ce que vous avez dépensé ce mois-ci, ce qui arrive bientôt à échéance, et toutes les transactions dans leur propre onglet.</item>
         <item>Ce qu\'il vous reste jusqu\'au jour de paie, après les factures et les budgets. L\'accueil l\'affiche, et un appui l\'explique.</item>

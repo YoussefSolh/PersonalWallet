@@ -42,6 +42,16 @@
     <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
 
     <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_4_0">
+        <item>一张小票，多个类别：拆分交易后，报表和预算会分别计算每一部分。</item>
+        <item>信用卡：额度、每月账单，以及还款日前的提醒。购物还可以分期付款。</item>
+        <item>一个月或一年的 PDF 报告，可以保存、打印或发送。</item>
+        <item>度假之类的标签，帮你找到相关的所有记录。</item>
+        <item>展望未来十二个月：你的余额大概会是多少。</item>
+        <item>货币可以有第二个汇率，由你选择按哪个计算。</item>
+        <item>新的小部件：距发薪日还剩多少，以及你的预算。</item>
+        <item>在平板电脑上，列表和详情并排显示。</item>
+    </string-array>
     <string-array name="whats_new_0_3_0">
         <item>全新首页：本月花了多少、近期有哪些到期，所有交易也有了单独的标签页。</item>
         <item>扣除账单和预算后，发薪日前还有多少可用。首页会显示，点按即可查看计算过程。</item>
