@@ -44,6 +44,9 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_6_0">
         <item>De nouvelles icônes, dessinées dans un même style, pour les catégories, les objectifs d\'épargne et toute l\'application. Il y en a une centaine au choix, avec une recherche. Si vous préférez les emojis, vous pouvez les rétablir dans les paramètres.</item>
+        <item>Indiquez ce qu\'est chaque portefeuille : espèces, compte bancaire, compte d\'épargne, portefeuille électronique, etc.</item>
+        <item>Les cartes de débit appartiennent à votre compte bancaire. Ce que vous payez avec l\'une d\'elles sort du compte, et la transaction garde le nom de la carte.</item>
+        <item>Les comptes d\'épargne indiquent à peu près les intérêts à attendre et proposent de les saisir le jour venu.</item>
     </string-array>
     <string-array name="whats_new_0_5_0">
         <item>Saisissez une dépense en une phrase, comme « café 3,50 hier espèces ». L\'application remplit le formulaire et vous l\'enregistrez.</item>

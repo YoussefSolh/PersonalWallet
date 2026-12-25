@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -44,9 +45,19 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.util.CsvFormat
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.CardOverview
+import com.youssefsolh.personalwallet.domain.util.canHaveDebitCards
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.isLow
+import com.youssefsolh.personalwallet.presentation.accounts.AccountActions
+import com.youssefsolh.personalwallet.presentation.accounts.AccountDetails
+import com.youssefsolh.personalwallet.presentation.accounts.AccountPart
+import com.youssefsolh.personalwallet.presentation.accounts.AccountViewModel
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
+import com.youssefsolh.personalwallet.presentation.accounts.enterInterest
 import com.youssefsolh.personalwallet.presentation.cards.CardActions
 import com.youssefsolh.personalwallet.presentation.cards.CardPart
 import com.youssefsolh.personalwallet.presentation.cards.CardViewModel
@@ -97,18 +108,22 @@ fun WalletDetailScreen(
     onNavigateToDebts: () -> Unit = {},
     onPayCard: (cardId: String) -> Unit = {},
     onOpenRule: (ruleId: String) -> Unit = {},
+    onOpen: (route: Any) -> Unit = {},
     viewModel: WalletDetailViewModel = hiltViewModel(),
     cardViewModel: CardViewModel = hiltViewModel(),
+    accountViewModel: AccountViewModel = hiltViewModel(),
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val card by cardViewModel.card.collectAsStateWithLifecycle()
+    val account by accountViewModel.details.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(walletId) { viewModel.loadWallet(walletId) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.onShown()
         cardViewModel.onShown(walletId)
+        accountViewModel.onShown(walletId)
     }
     GoOnWhenSaved(state.walletDeleted, onNavigateBack)
 
@@ -153,11 +168,22 @@ fun WalletDetailScreen(
             onEdit = { onNavigateToEditWallet(walletId) },
             onOpenPurchase = onOpenRule,
             onPayOff = cardViewModel::payOff
+        ),
+        account = account,
+        accountActions = AccountActions(
+            onEnterInterest = { onOpen(enterInterest(walletId, it)) },
+            onOpenCard = { onOpen(DebitCardRoute(cardId = it.id)) },
+            onAddCard = { onOpen(DebitCardRoute(walletId = walletId)) },
+            onIsDebitCard = { onOpen(DebitCardRoute(insteadOf = walletId)) }
         )
     )
 }
 
 private const val LONG_NAME = 12
+
+/** Before there were debit cards, some people had to make a wallet of theirs. */
+private val Wallet.mayBeDebitCard: Boolean
+    get() = kind == WalletKind.NORMAL && (accountType == null || accountType == AccountType.PREPAID_CARD || accountType == AccountType.OTHER)
 
 private enum class WalletDialog { NONE, EXPORT, DELETE_WALLET }
 
@@ -175,7 +201,9 @@ fun WalletDetailContent(
     onCompare: () -> Unit = {},
     /** How it stands when it is a credit card. */
     card: CardOverview? = null,
-    cardActions: CardActions = CardActions()
+    cardActions: CardActions = CardActions(),
+    account: AccountDetails = AccountDetails(),
+    accountActions: AccountActions = AccountActions()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -236,6 +264,26 @@ fun WalletDetailContent(
                                         onEditWallet()
                                     }
                                 )
+                                if (wallet.canHaveDebitCards) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.debit_card_add)) },
+                                        leadingIcon = { Icon(painterResource(R.drawable.symbol_payment_card), contentDescription = null) },
+                                        onClick = {
+                                            menuOpen = false
+                                            accountActions.onAddCard()
+                                        }
+                                    )
+                                }
+                                if (wallet.mayBeDebitCard && account.cards.isEmpty()) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.debit_card_belongs)) },
+                                        leadingIcon = { Icon(painterResource(R.drawable.symbol_account_balance), contentDescription = null) },
+                                        onClick = {
+                                            menuOpen = false
+                                            accountActions.onIsDebitCard()
+                                        }
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_export)) },
                                     leadingIcon = { Icon(painterResource(R.drawable.symbol_download), contentDescription = null) },
@@ -282,6 +330,7 @@ fun WalletDetailContent(
                 SearchBar(state.list, controls, searchActions)
                 MoneyList(rememberListStateFor(state.list)) {
                     item(key = "balance") { if (card != null && wallet.isCard) CardPart(card, cardActions) else BalanceCard(wallet) }
+                    if (!wallet.isCard) item(key = "account") { AccountPart(account, wallet.unit, accountActions) }
                     foundTransactions(state.list, searchActions, onOpen = openTransaction::open, showWallet = false) {
                         EmptyState(
                             icon = R.drawable.symbol_receipt_long,
@@ -367,6 +416,16 @@ private fun BalanceCard(wallet: Wallet) {
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(text = wallet.currency, style = MaterialTheme.typography.bodyMedium)
+            wallet.lowBalance?.takeIf { wallet.isLow }?.let {
+                Text(
+                    text = stringResource(R.string.low_balance_note, formatMoney(it, wallet.unit)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (!wallet.isEveryday) {
+                Text(text = stringResource(R.string.everyday_not), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
             if (!wallet.isInTotal) {
                 Text(text = stringResource(R.string.wallet_not_in_total), style = MaterialTheme.typography.bodyMedium)
             }

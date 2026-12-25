@@ -5,10 +5,10 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 /** How much can still be spent until pay day. What the budgets still have is in [BudgetReservesTest]. */
 class LeftUntilPayDayTest {
@@ -67,6 +67,19 @@ class LeftUntilPayDayTest {
             assertAmount(amount, "750")
             assertThat(wallets.map { it.wallet.id }).containsExactly("bank", "credit card").inOrder()
             assertThat(notCounted.map { it.id }).containsExactly("shop", "holiday").inOrder()
+        }
+    }
+
+    @Test
+    fun `money that is not for every day does not count either, but what goes into it is planned`() = runTest {
+        home.wallet("bank", "1000")
+        home.wallet("savings", "5000")
+        home.change("savings") { it.copy(isEveryday = false) }
+        home.transfer("saving", "200", "2026-03-20", from = "bank", to = "savings")
+        with(home.left("2026-03-15")) {
+            assertAmount(money, "1000")
+            assertAmount(plannedSum, "200")
+            assertThat(notCounted.map { it.id }).containsExactly("savings")
         }
     }
 

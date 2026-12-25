@@ -20,6 +20,9 @@ import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.put
+import java.io.File
+import java.math.BigDecimal
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -30,9 +33,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
-import java.math.BigDecimal
-import java.util.Locale
 
 /** The file with everything, made from a real database and opened the way a spreadsheet does. */
 @RunWith(RobolectricTestRunner::class)
@@ -129,7 +129,9 @@ class ExportRoomTest {
         assertThat(exported.summary.rows[ExportTable.TRANSACTIONS]).isEqualTo(count)
         assertThat(transactions.rows.map { it.getValue("Date") + it.getValue("Time") }).isInOrder()
 
-        val text = files.values.joinToString("\n") { it.toString(Charsets.UTF_8) }
+        // The codes of some transactions are random, and can have any three digits in them
+        val code = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+        val text = files.values.joinToString("\n") { it.toString(Charsets.UTF_8) }.replace(code, "")
         for (word in listOf(ExportExample.SECRET, "Deleted again", "Goes with its wallet", "666")) assertThat(text).doesNotContain(word)
         // The wallet is gone and so are its expenses, but the transfer from it is a part of another wallet's history
         assertThat(files.table(ExportTable.WALLETS).rows.map { it["Wallet"] }).doesNotContain("Old account")

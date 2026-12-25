@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardFact
 import com.youssefsolh.personalwallet.presentation.fee.FeeFact
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
@@ -96,7 +97,10 @@ fun transactionActions(
         onDelete = viewModel::delete,
         onUndo = viewModel::undo,
         onMessageShown = viewModel::onMessageShown,
-        fee = { transaction -> FeeFact(transaction) },
+        fee = { transaction ->
+            DebitCardFact(transaction)
+            FeeFact(transaction)
+        },
         photos = { transactionId -> RecordPhotos(transactionId) }
     )
 }

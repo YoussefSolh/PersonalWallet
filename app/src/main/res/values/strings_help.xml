@@ -49,6 +49,9 @@
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_6_0">
         <item>New icons, drawn in one style, for categories, savings goals and the whole app. There are about 100 to choose from, with a search. If you prefer emoji, you can bring them back in the settings.</item>
+        <item>Say what each wallet is: cash, a bank account, a savings account, an e-wallet and more.</item>
+        <item>Debit cards belong to your bank account. What you pay with one leaves the account, and the transaction remembers the card.</item>
+        <item>Savings accounts show about how much interest to expect, and offer to enter it on the day.</item>
     </string-array>
     <string-array name="whats_new_0_5_0">
         <item>Enter an expense in one sentence, such as “coffee 3.50 yesterday cash”. The app fills in the form, and you save it.</item>

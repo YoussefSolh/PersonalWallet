@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a wallet is in real life, and a sentence about each kind -->
+    <string name="account_kind_title">What kind of wallet is it?</string>
+    <string name="account_kind_label">Kind</string>
+    <string name="account_kind_unknown">Not said yet</string>
+    <string name="account_cash">Cash</string>
+    <string name="account_cash_about">Notes and coins, in your pocket or at home.</string>
+    <string name="account_bank">Bank account</string>
+    <string name="account_bank_about">For your pay, your bills and your debit cards.</string>
+    <string name="account_credit_card_about">You buy now and pay the bill later.</string>
+    <string name="account_savings">Savings account</string>
+    <string name="account_savings_about">Money at a bank that earns interest.</string>
+    <string name="account_prepaid">Prepaid card</string>
+    <string name="account_prepaid_about">Only if you load money onto it. A card that takes from your bank account belongs to that account.</string>
+    <string name="account_e_wallet">E-wallet</string>
+    <string name="account_e_wallet_about">Money in an app or on your phone number.</string>
+    <string name="account_other">Something else</string>
+    <string name="account_other_about">Vouchers, points, a shared purse.</string>
+    <string name="everyday_title">Counts as everyday money</string>
+    <string name="everyday_message">Turn this off for money you put aside. It stays in the total, but “%1$s” leaves it out.</string>
+    <string name="everyday_not">Not counted as everyday money</string>
+
+    <!-- An amount the user wants to keep in an account -->
+    <string name="low_balance_label">Tell me when there is less than (optional)</string>
+    <string name="low_balance_hint">For example what your bank wants to stay in the account.</string>
+    <string name="low_balance_note">Less than the %1$s you want to keep here</string>
+
+    <!-- A savings account. The day is a day of the month, from 1 to 31 -->
+    <string name="interest_rate_label">Interest rate per year (optional)</string>
+    <string name="interest_rate_hint">With it, the app shows about how much interest to expect.</string>
+    <string name="error_interest_rate">Enter a rate above 0 and up to 100.</string>
+    <string name="interest_every_label">When is interest paid?</string>
+    <string name="interest_every_month">Every month</string>
+    <string name="interest_every_quarter">Every three months</string>
+    <string name="interest_every_year">Every year</string>
+    <string name="interest_month_label">In which month</string>
+    <string name="interest_months_label">In which months</string>
+    <string name="interest_day_label">Day of the month</string>
+    <string name="interest_day_hint">31 is always the last day of the month.</string>
+
+    <!-- The page of a savings account. %1$s is a date or an amount -->
+    <string name="interest_due">Interest of %1$s</string>
+    <string name="interest_next">Next interest, on %1$s</string>
+    <string name="interest_about">About %1$s</string>
+    <string name="interest_enter">Enter the interest</string>
+    <string name="interest_explained">About, before tax. Your bank may count differently. The app takes the balance at the end of each day, times the rate, divided by 365.</string>
+
+    <!-- A debit card belongs to an account and has no money of its own. In debit_card_of_account, %1$s is the account and %2$s the card -->
+    <string name="debit_card_title">Debit card</string>
+    <string name="debit_cards_title">Debit cards</string>
+    <string name="debit_card_about">It takes the money from your bank account, so you add it to that account.</string>
+    <string name="debit_card_of_account">%1$s – %2$s</string>
+    <string name="debit_card_add">Add a debit card</string>
+    <string name="debit_card_belongs">This card belongs to an account</string>
+    <string name="debit_card_explained">A debit card has no money of its own. What you pay with it comes out of the account. If it pays from two accounts, add it to each of them.</string>
+    <string name="debit_card_instead_of">From now on, choose this card when you pay with it: the money then leaves its account. The wallet “%1$s” stays as it is, with everything you have entered. The app moves nothing.</string>
+    <string name="debit_card_name_label">Name of the card</string>
+    <string name="debit_card_name_hint">For example, Visa</string>
+    <string name="debit_card_no_number">The app never needs the number of a card.</string>
+    <string name="debit_card_account_label">Pays from</string>
+    <string name="debit_card_expiry_label">Expires (optional)</string>
+    <string name="debit_card_expiry_hint">Month and year, as they stand on the card.</string>
+    <string name="debit_card_active_title">Offer it when I pay</string>
+    <string name="debit_card_active_message">Turn this off for a card that is blocked or that you no longer use.</string>
+    <string name="debit_card_not_used">Not offered any more</string>
+    <string name="debit_card_month">%1$s spent this month</string>
+    <string name="debit_card_expires">Expires %1$s</string>
+    <string name="debit_card_expired">Expired %1$s</string>
+    <string name="debit_card_take_out">Took out cash</string>
+    <string name="debit_card_delete">Delete card</string>
+    <string name="debit_card_needs_account">A debit card belongs to an account. Add your bank account first.</string>
+    <string name="debit_card_saved">%1$s is there now. When you enter an expense, you find it below its account.</string>
+    <string name="debit_card_save_failed">The card could not be saved. Please try again.</string>
+    <string name="error_debit_card_name">Enter a name for the card.</string>
+    <string name="error_debit_card_account">Choose the account it pays from.</string>
+    <string name="error_debit_card_expiry">Enter a month and a year, such as 11/28.</string>
+    <string name="error_debit_card_not_found">This card is no longer there.</string>
+
+    <!-- Adding a credit card on which something is owed. The dates are when the last bill was made and when it is due -->
+    <string name="card_on_bill_question">How much of this is on the bill already made?</string>
+    <string name="card_on_bill_dates">Made on %1$s, due on %2$s</string>
+    <string name="card_on_bill_all">All of it</string>
+    <string name="card_on_bill_part">A part</string>
+    <string name="card_on_bill_nothing">Nothing</string>
+    <string name="card_on_bill_amount">On that bill</string>
+    <string name="error_card_on_bill">Choose one, so that you are reminded of the right day.</string>
+    <string name="error_card_on_bill_too_much">This is more than you owe.</string>
+
+    <!-- Names of columns in exported tables -->
+    <string name="export_column_debit_card">Debit card</string>
+    <string name="export_column_account_type">Kind of wallet</string>
+    <string name="export_column_everyday">Everyday money</string>
+    <string name="export_column_low_balance">Low balance from</string>
+    <string name="export_column_interest_rate">Interest rate per year in percent</string>
+
+    <!-- Help. %1$s stands for the name of a choice in the app -->
+    <string name="help_debit_card_question">Where do I put my debit card?</string>
+    <string name="help_debit_card_answer">Open your bank account and choose “%1$s” in its menu. The card has no money of its own: what you pay with it leaves the account at once, and the transaction remembers the card. When you enter an expense, the card is below its account. Taking out cash is a transfer from the account to your cash. If you once made a wallet for the card, the menu of that wallet has “%2$s”.</string>
+    <string name="help_savings_question">What does the app do for a savings account?</string>
+    <string name="help_savings_answer">Edit the wallet, choose “%1$s” and enter the interest rate. The page of the account then shows about how much interest to expect. On the day it is due, you can enter it with one tap and correct the amount first. The app never enters it by itself. The money stays in the total, but does not count as everyday money unless you say so.</string>
+</resources>

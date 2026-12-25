@@ -54,7 +54,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
-import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.presentation.accounts.AccountKind
+import com.youssefsolh.personalwallet.presentation.accounts.accountIcon
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
@@ -83,9 +84,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountAvatar
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.icons.IconInShape
-import com.youssefsolh.personalwallet.presentation.ui.icons.quietColors
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
 
@@ -458,7 +458,7 @@ private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
 private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
     val balance = formatMoney(wallet.balance, wallet.unit)
     val notes = listOfNotNull(
-        stringResource(R.string.card_title).takeIf { wallet.isCard },
+        AccountKind.of(wallet)?.let { stringResource(it.title) },
         wallet.currency.takeIf { it != state.currencyCode },
         when {
             !wallet.isInTotal -> stringResource(R.string.wallet_not_in_total)
@@ -473,13 +473,7 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
         description = (listOf(wallet.name, stringResource(R.string.wallet_balance_value, balance)) + notes).joinToString(separator),
         onClick = onOpen,
         subtitle = notes.joinToString(" · "),
-        leading = {
-            IconInShape(
-                image = if (wallet.isCard) R.drawable.symbol_credit_card else R.drawable.symbol_account_balance_wallet,
-                colors = quietColors,
-                size = 36.dp
-            )
-        }
+        leading = { AccountAvatar(wallet.accountIcon, size = 36.dp) }
     )
 }
 

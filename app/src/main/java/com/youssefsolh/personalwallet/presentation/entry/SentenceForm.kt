@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.entry
 
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.sentence.NamedCategory
@@ -81,7 +82,7 @@ val AddTransactionUiState.offersSentence: Boolean
         !byHand.amount && !byHand.description && (chosenSuggestion != null || amount.isEmpty() && description.isEmpty())
 
 private fun AddTransactionUiState.contents(): List<Any?> = listOf(
-    type, amount, description, categoryId, parts, sourceWalletId, destinationWalletId, tags, instalments, ownDay
+    type, amount, description, categoryId, parts, sourceWalletId, debitCard?.id, destinationWalletId, tags, instalments, ownDay
 )
 
 /** The day the user or the sentence has set. Any other is today, and moves on with it. */
@@ -99,7 +100,7 @@ internal fun AddTransactionUiState.readSentence(reader: SentenceReader, wording:
         wording.language,
         SentenceContext(
             now = now,
-            wallets = allWallets.map { NamedWallet(it.id, it.name, it.currency) },
+            wallets = allWallets.map { NamedWallet(it.id, it.name, it.currency) } + namedCards(),
             categories = categories.map { NamedCategory(it.id, wording.nameOf(it), it.type) },
             currencies = currencies.map { NamedCurrency(it.code, it.symbol, it.decimals) } +
                 otherCurrencies.map { NamedCurrency(it.currency, it.currencySymbol, it.currencyDecimals) },
@@ -112,11 +113,32 @@ internal fun AddTransactionUiState.readSentence(reader: SentenceReader, wording:
     )
 }
 
+private const val CARD = "card:"
+
+/** "With my Visa" can be a debit card. Then the money leaves its account. */
+private fun AddTransactionUiState.namedCards(): List<NamedWallet> = debitCards.mapNotNull { card ->
+    allWallets.find { it.id == card.walletId }?.let { NamedWallet(CARD + card.id, card.name, it.currency, accountId = it.id) }
+}
+
+/**
+ * The account that was named, and the card if it was one. A card that pays from two accounts is there twice with the same
+ * name: then it is the one in the currency that was said, or else that of the wallet on the form.
+ */
+private fun AddTransactionUiState.paidWith(read: ReadSentence): Pair<String?, DebitCard?> {
+    val named = read.walletId?.removePrefix(CARD)?.takeIf { it != read.walletId }?.let { id -> debitCards.find { it.id == id } }
+        ?: return read.walletId to null
+    val same = debitCards.filter { it.name.forSearch() == named.name.forSearch() }
+    val card = same.firstOrNull { card -> read.currency != null && allWallets.any { it.id == card.walletId && it.currency == read.currency } }
+        ?: same.firstOrNull { it.walletId == sourceWalletId }
+        ?: named
+    return card.walletId to card
+}
+
 /** Says that a sentence is about something this form does not do, or null when it is an income or an expense. */
 internal fun AddTransactionUiState.whatElse(read: ReadSentence): UiText? = when {
     read.otherKind == OtherKind.DEBT -> uiText(R.string.sentence_is_debt, uiText(R.string.debts_title))
     // Money only gets into savings, and out again, by a transfer
-    read.otherKind == OtherKind.TRANSFER || read.walletId != null && allWallets.everyday().none { it.id == read.walletId } ->
+    read.otherKind == OtherKind.TRANSFER || read.walletId != null && allWallets.everyday().none { it.id == paidWith(read).first } ->
         uiText(R.string.sentence_is_transfer, uiText(R.string.type_transfer))
     else -> null
 }
@@ -141,7 +163,8 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
     val everyday = form.allWallets.everyday()
     val current = everyday.find { it.id == form.sourceWalletId }
     // "5 euros" without a wallet is meant for one with euros
-    val wallet = everyday.find { it.id == read.walletId }
+    val (walletId, card) = form.paidWith(read)
+    val wallet = everyday.find { it.id == walletId }
         ?: current.takeIf { read.currency == null || it?.currency == read.currency }
         ?: everyday.firstOrNull { it.currency == read.currency }
         ?: current
@@ -156,7 +179,7 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
         SentencePart.TYPE.takeIf { form.type != type },
         SentencePart.AMOUNT.takeIf { amount != null },
         SentencePart.DAY.takeIf { read.day != null },
-        SentencePart.WALLET.takeIf { wallet != null && (wallet.id == read.walletId || wallet.id != form.sourceWalletId) },
+        SentencePart.WALLET.takeIf { wallet != null && (wallet.id == walletId || wallet.id != form.sourceWalletId) },
         SentencePart.CATEGORY.takeIf { category != null },
         SentencePart.DESCRIPTION.takeIf { description.isNotEmpty() },
         SentencePart.TAGS.takeIf { read.tags.isNotEmpty() }
@@ -166,6 +189,7 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
         description = description.ifEmpty { form.description },
         categoryId = category ?: form.categoryId,
         sourceWalletId = wallet?.id ?: form.sourceWalletId,
+        debitCardId = if (wallet?.id == walletId) card?.id else form.debitCardId,
         timestamp = read.day?.let { PickerDates.fromPickerMillis(it * LocalDays.DAY_MILLIS, timeOfDayFrom = timestamp) } ?: timestamp,
         tags = (tags + read.tags).tidyTags(),
         byHand = form.byHand.copy(

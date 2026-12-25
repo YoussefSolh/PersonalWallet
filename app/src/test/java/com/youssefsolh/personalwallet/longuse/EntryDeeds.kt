@@ -13,9 +13,9 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
 import com.youssefsolh.personalwallet.domain.util.personKey
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.flow.first
 // Entries and debts: what somebody writes down, changes, deletes and takes back
 
 suspend fun Person.write(type: TransactionType) {
@@ -28,7 +28,7 @@ suspend fun Person.write(type: TransactionType) {
     val entry = Transaction(
         id = newId(), amount = amount, type = type, description = anyText(), categoryId = books.categoriesFor(type).pick()!!,
         fromWalletId = id.takeUnless { isIncome }, toWalletId = id.takeIf { isIncome }, timestamp = anyMoment(),
-        createdAt = clock.now, updatedAt = clock.now, tags = anyTags()
+        createdAt = clock.now, updatedAt = clock.now, tags = anyTags(), debitCardId = anyDebitCard(books, wallet)
     ).let { if (oneIn(3)) split(it, books) else it }
     note("$amount $coin, ${wallet["name"]}")
     val changes = mapOf(id to if (isIncome) amount else amount.negate())
@@ -36,6 +36,9 @@ suspend fun Person.write(type: TransactionType) {
     requireRecordOf(entry.id, books, coin)
     offerUndo(entry.id, books, previous = null)
 }
+
+/** Often a debit card of the wallet, if it has one. */
+private fun Person.anyDebitCard(books: Books, wallet: Books.Row): String? = books.debitCardsOf(wallet).pick()?.get("id")?.takeUnless { oneIn(4) }
 
 /** The same once more today, with its parts and tags. */
 suspend fun Person.repeatEntry() {
@@ -144,7 +147,7 @@ suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
         fromWalletId = from.text("id"), toWalletId = to.text("id"),
         // Money for a goal is nobody's debt
         isDebt = isDebt && !from.isGoal && !to.isGoal, timestamp = anyMoment(),
-        createdAt = clock.now, updatedAt = clock.now, destinationAmount = typed
+        createdAt = clock.now, updatedAt = clock.now, destinationAmount = typed, debitCardId = anyDebitCard(books, from)
     )
     val changes = mapOf(from.text("id") to amount.negate() - (fee ?: BigDecimal.ZERO), to.text("id") to (arrives ?: BigDecimal.ZERO))
     val refusal = when {
@@ -154,6 +157,8 @@ suspend fun Person.move(isDebt: Boolean = oneIn(3)) {
     expect(refusal, changes) { app.addTransaction(entry, fee) } ?: return
     requireRecordOf(entry.id, books, coin)
     requireFeeOf(entry.id, fee)
+    // What the bank takes for it is taken with the same card
+    books().let { after -> after.feeOf(after.entry(entry.id))?.let { assertThat(it["debitCardId"]).isEqualTo(entry.debitCardId) } }
     offerUndo(entry.id, books, previous = null)
 }
 

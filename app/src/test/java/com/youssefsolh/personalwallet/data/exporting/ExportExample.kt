@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
@@ -55,8 +56,8 @@ import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import io.mockk.coEvery
 import io.mockk.mockk
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.first
 
 /**
  * An app with a bit of everything, in a real database. All of it is entered the way the app does it,
@@ -82,13 +83,14 @@ class ExportExample(context: Application, private val time: FixedTime) {
     private val balances = WalletBalanceUpdater(wallets, currencies)
     val add = AddTransactionUseCase(transactions, balances, runner)
     private val delete = DeleteTransactionUseCase(transactions, balances, runner)
-    private val deleteWallet = DeleteWalletUseCase(wallets, transactions, runner)
+    private val debitCards = DebitCardRepositoryImpl(database.debitCardDao(), owner)
+    private val deleteWallet = DeleteWalletUseCase(wallets, transactions, debitCards, runner)
     private val goals = SavingsGoalUseCase(wallets, transactions, recurring, add, deleteWallet, balances, runner)
 
     val folder = ExportFolder(context)
     private val repository = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner)
     private val exportEverything = ExportEverythingUseCase(
-        repository, categories, currencies, budgets, recurring, debts, attachments, runner
+        repository, categories, currencies, budgets, recurring, debts, attachments, debitCards, runner
     )
 
     private val reportAmounts = ReportAmounts(transactions, wallets, currencies)
@@ -100,7 +102,7 @@ class ExportExample(context: Application, private val time: FixedTime) {
 
     fun exporter(words: ExportWords) = TablesExporter(folder, exportEverything) { words }
 
-    fun walletExporter(words: ExportWords) = CsvExporter(folder, repository, categories, currencies) { words }
+    fun walletExporter(words: ExportWords) = CsvExporter(folder, repository, categories, currencies, debitCards) { words }
 
     fun close() = database.close()
 

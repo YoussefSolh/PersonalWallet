@@ -12,13 +12,13 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.testdata.TenYears
 import com.youssefsolh.personalwallet.testdata.insertInto
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
 
 /**
  * How SQLite goes about every query in the code, with twenty thousand transactions in the database. One that looks at
@@ -90,6 +90,15 @@ class QueryPlansTest {
                 assertWithMessage("$state, $filter").that(plan.none { looksAtAllTransactions(it, sql.sql) }).isTrue()
                 assertWithMessage("$state, $filter: $plan").that(plan.count { "WalletId=?" in it }).isEqualTo(2)
             }
+        }
+    }
+
+    @Test
+    fun `what was paid with a debit card is found without looking at the rest`() = forEachStateOfKnowledge { state ->
+        val query = TransactionQuery(OWNER, TransactionFilter(type = TransactionType.EXPENSE, debitCardId = "a", start = 1L, end = 2L, onlyInReports = true))
+        for (sql in listOf(query.rows(limit = 200), query.amounts())) {
+            val plan = planOf(sql)
+            assertWithMessage("$state: $plan").that(plan.first()).contains("index_transactions_debitCardId (debitCardId=?")
         }
     }
 

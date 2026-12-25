@@ -348,6 +348,14 @@ fun FilterSheetContent(
                 Text(stringResource(R.string.filter_all_categories))
             }
         }
+        if (filters.debitCardId != null) {
+            // Set by the page of a card, and only to be taken away here
+            ChoiceChip(
+                selected = true,
+                onClick = { onFiltersChanged(filters.copy(debitCardId = null)) },
+                label = stringResource(R.string.debit_card_title)
+            )
+        }
         TagFilter(state.tags, filters.tag, onSelected = { onFiltersChanged(filters.copy(tag = it)) })
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             TextButton(onClick = { onFiltersChanged(ListFilters()) }, enabled = filters.count > 0) {

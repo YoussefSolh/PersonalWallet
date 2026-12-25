@@ -58,6 +58,8 @@ import androidx.navigation.createGraph
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
+import com.youssefsolh.personalwallet.presentation.accounts.accountScreens
 import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.cards.cardScreens
@@ -490,7 +492,8 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
                 onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } },
                 onPayCard = { cardId -> navController.from(entry) { navigate(PayCardRoute(cardId)) } },
-                onOpenRule = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
+                onOpenRule = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } },
+                onOpen = { route -> navController.from(entry) { navigate(route) } }
             )
         }
 
@@ -500,7 +503,11 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
                 newCurrencyCode = newCurrencyCode,
-                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null },
+                // The form gives way to the other one
+                onAddDebitCard = { insteadOf ->
+                    navController.from(entry) { navigate(DebitCardRoute(insteadOf = insteadOf)) { popUpTo<AddWalletRoute> { inclusive = true } } }
+                }
             )
         }
 
@@ -512,7 +519,11 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
                 newCurrencyCode = newCurrencyCode,
-                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null },
+                // The form gives way to the other one
+                onAddDebitCard = { insteadOf ->
+                    navController.from(entry) { navigate(DebitCardRoute(insteadOf = insteadOf)) { popUpTo<EditWalletRoute> { inclusive = true } } }
+                }
             )
         }
 
@@ -551,5 +562,6 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
         goals(navController)
 
         cardScreens(navController)
+        accountScreens(navController)
     }
 }

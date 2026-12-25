@@ -39,8 +39,11 @@ internal fun TransferFields(
         label = stringResource(R.string.transfer_from_label),
         selected = source,
         wallets = state.sourceWallets,
-        onSelected = actions.onWalletSelected,
-        modifier = modifier.fillMaxWidth()
+        onSelected = { actions.onWalletSelected(it, null) },
+        modifier = modifier.fillMaxWidth(),
+        selectedCard = state.debitCard,
+        cards = state.debitCards,
+        onCardSelected = actions.onWalletSelected
     )
     val available = state.available
     if (state.overdraws && source != null && available != null) {

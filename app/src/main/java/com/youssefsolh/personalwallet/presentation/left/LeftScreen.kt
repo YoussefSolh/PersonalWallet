@@ -48,6 +48,7 @@ import com.youssefsolh.personalwallet.domain.left.LeftUntilPayDay
 import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.left.PlannedMoney
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.presentation.accounts.accountIcon
 import com.youssefsolh.personalwallet.presentation.home.MoneyList
 import com.youssefsolh.personalwallet.presentation.home.MoneyRow
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
@@ -69,9 +70,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountAvatar
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.icons.IconInShape
-import com.youssefsolh.personalwallet.presentation.ui.icons.quietColors
 import java.math.BigDecimal
 
 /** What the page can ask for. */
@@ -212,7 +212,7 @@ private fun LazyListScope.wallets(left: LeftUntilPayDay, onOpen: (route: Any) ->
             notes = walletNotes(counted, left.currency),
             amount = formatMoney(counted.amount, left.unit),
             onClick = { onOpen(WalletDetailRoute(counted.wallet.id)) },
-            leading = { WalletIcon() }
+            leading = { AccountAvatar(counted.wallet.accountIcon, size = 36.dp) }
         )
     }
     val notCounted = left.notCounted
@@ -390,6 +390,3 @@ private fun Line(title: String, notes: List<String>, amount: String, onClick: ()
     subtitleLines = Int.MAX_VALUE,
     leading = leading
 )
-
-@Composable
-private fun WalletIcon() = IconInShape(R.drawable.symbol_account_balance_wallet, quietColors, size = 36.dp)

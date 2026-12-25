@@ -47,7 +47,8 @@ data class Finances(
 /**
  * Works out what is left until pay day, see [LeftUntilPayDay]. What counts, and what does not:
  *
- * - The money in the wallets that count towards the total, without savings goals: what is put aside
+ * - The money in the wallets that count towards the total, without savings goals and accounts that are not for
+ *   everyday spending: what is put aside
  *   is not there to be spent. What is written down for a later day has not happened yet.
  * - Every date of a recurring expense or a bill up to the day before pay day, those that are still
  *   waiting included. What is due on pay day itself is paid from the new money.
@@ -95,7 +96,7 @@ class LeftCalculator(private val finances: Finances) {
             wallets = known.mapNotNull { (wallet, amount) ->
                 amount?.let { CountedWallet(wallet, it, hasLaterEntries = wallet.id in laterChanges) }
             },
-            notCounted = finances.wallets.filter { if (it.isGoal) it.balance.signum() != 0 else !it.isInTotal },
+            notCounted = finances.wallets.filter { if (it.isGoal || it.isInTotal && !it.isEveryday && !it.isCard) it.balance.signum() != 0 else !it.isInTotal },
             dueLater = countedCards().filter { card -> owesAfter(card, lastDay) },
             planned = planned,
             budgets = BudgetReserves(
@@ -121,7 +122,7 @@ class LeftCalculator(private val finances: Finances) {
     private fun moneyToday(): List<Pair<Wallet, BigDecimal?>> = finances.wallets.filter { counts(it.id) }
         .map { it to inDefault(it.balance - (laterChanges[it.id] ?: BigDecimal.ZERO), it.currency) }
 
-    private fun counts(walletId: String?): Boolean = wallets[walletId]?.let { it.isInTotal && !it.isGoal && !it.isCard } ?: false
+    private fun counts(walletId: String?): Boolean = wallets[walletId]?.let { it.isInTotal && it.isEveryday && !it.isGoal && !it.isCard } ?: false
 
     /** Seen from all the wallets that count: money leaves them, comes into them, or does neither. */
     private enum class Direction { OUT, IN, NONE }

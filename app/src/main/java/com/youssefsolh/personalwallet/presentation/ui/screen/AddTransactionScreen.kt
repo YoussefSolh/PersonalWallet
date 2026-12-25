@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.cards.InstalmentOption
@@ -65,6 +66,7 @@ import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
 import com.youssefsolh.personalwallet.presentation.entry.FilledInCard
+import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
 import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceChip
 import com.youssefsolh.personalwallet.presentation.entry.SentenceField
@@ -109,7 +111,7 @@ class AddTransactionActions(
     val onAmountChanged: (String) -> Unit = {},
     val onDescriptionChanged: (String) -> Unit = {},
     val onCategorySelected: (Category) -> Unit = {},
-    val onWalletSelected: (Wallet) -> Unit = {},
+    val onWalletSelected: (Wallet, DebitCard?) -> Unit = { _, _ -> },
     val onDestinationSelected: (Wallet) -> Unit = {},
     val onReceivedChanged: (String) -> Unit = {},
     val onFeeChanged: (String) -> Unit = {},
@@ -140,6 +142,7 @@ fun AddTransactionScreen(
     repeatId: String? = null,
     transactionId: String? = null,
     foundAmount: String? = null,
+    prepared: PreparedEntry? = null,
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
     onUntouchedChanged: (Boolean) -> Unit = {},
@@ -152,7 +155,7 @@ fun AddTransactionScreen(
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnUntouchedChanged by rememberUpdatedState(onUntouchedChanged)
 
-    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId, foundAmount) }
+    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId, foundAmount, prepared) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
     LaunchedEffect(newCategoryId) {
         if (newCategoryId != null) {
@@ -169,7 +172,7 @@ fun AddTransactionScreen(
             onAmountChanged = viewModel::onAmountChanged,
             onDescriptionChanged = viewModel::onDescriptionChanged,
             onCategorySelected = viewModel::onCategorySelected,
-            onWalletSelected = viewModel::onWalletSelected,
+            onWalletSelected = viewModel::onPaidWith,
             onDestinationSelected = viewModel::onDestinationSelected,
             onReceivedChanged = viewModel::onReceivedChanged,
             onFeeChanged = viewModel::onFeeChanged,
@@ -432,6 +435,8 @@ private fun ColumnScope.EntryFields(
         wallets = state.sourceWallets.takeUnless { isTransfer },
         timestamp = state.timestamp,
         onWalletSelected = actions.onWalletSelected,
+        card = state.debitCard,
+        cards = state.debitCards,
         onChooseDay = {
             keyboard.stepAside()
             choosingDay = true

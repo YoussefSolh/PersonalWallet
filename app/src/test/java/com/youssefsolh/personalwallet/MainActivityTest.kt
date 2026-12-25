@@ -64,6 +64,8 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.spyk
 import io.mockk.unmockkObject
+import java.io.File
+import java.math.BigDecimal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -80,8 +82,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
-import java.io.File
-import java.math.BigDecimal
 
 /**
  * The app's one activity, started the way Android and other apps start it. Everything behind it
@@ -171,6 +171,7 @@ class MainActivityTest {
     /** Goes from Home to the form for a new wallet and types a name. */
     private fun beginWallet(name: String) {
         tap(R.string.dashboard_add_wallet)
+        tap(R.string.account_bank)
         waitFor(walletName)
         rule.onNode(walletName).performTextInput(name)
         rule.waitForIdle()

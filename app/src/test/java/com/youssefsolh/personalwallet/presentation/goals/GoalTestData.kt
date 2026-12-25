@@ -23,8 +23,8 @@ import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.flowOf
 
 /** The view models of the goals on the real rules, with the data in memory. */
 class GoalTestData {
@@ -38,7 +38,7 @@ class GoalTestData {
     }
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
-    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.runner)
+    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner)
     val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner
     )
