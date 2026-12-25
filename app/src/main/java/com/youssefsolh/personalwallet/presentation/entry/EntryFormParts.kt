@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.entry
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,12 +18,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
@@ -301,13 +304,15 @@ private fun RowScope.CategoryButton(category: Category, isSelected: Boolean, onC
             Box {
                 CategoryAvatar(icon = category.icon, colorHex = category.color, size = PICTURE)
                 if (isSelected) {
-                    // Not by colour alone
+                    // Not by colour alone. It has a ground of its own, or the lines of both icons would run together
                     Icon(
-                        painter = painterResource(R.drawable.symbol_check_circle),
+                        painter = painterResource(R.drawable.symbol_check_circle_filled),
                         contentDescription = null,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .size(16.dp),
+                            .offset(x = 6.dp, y = 4.dp)
+                            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+                            .size(18.dp),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }

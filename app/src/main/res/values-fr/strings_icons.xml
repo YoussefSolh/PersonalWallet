@@ -30,6 +30,7 @@
     <string name="icon_price_tag">Étiquette de prix</string>
     <string name="icon_form">Formulaire</string>
     <string name="icon_work">Mallette</string>
+    <string name="icon_scales">Balance</string>
     <string name="icon_handshake">Poignée de main</string>
     <string name="icon_donation">Don</string>
     <string name="icon_gift">Cadeau</string>
@@ -117,6 +118,7 @@
     <string name="icon_tree">Arbres</string>
     <string name="icon_flower">Fleur</string>
     <string name="icon_sun">Soleil</string>
+    <string name="icon_umbrella">Parapluie</string>
     <string name="icon_star">Étoile</string>
     <string name="icon_diamond">Bijoux</string>
 </resources>

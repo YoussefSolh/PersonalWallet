@@ -30,6 +30,7 @@
     <string name="icon_price_tag">بطاقة سعر</string>
     <string name="icon_form">استمارة</string>
     <string name="icon_work">حقيبة عمل</string>
+    <string name="icon_scales">ميزان</string>
     <string name="icon_handshake">مصافحة</string>
     <string name="icon_donation">تبرع</string>
     <string name="icon_gift">هدية</string>
@@ -117,6 +118,7 @@
     <string name="icon_tree">أشجار</string>
     <string name="icon_flower">زهرة</string>
     <string name="icon_sun">شمس</string>
+    <string name="icon_umbrella">مظلة</string>
     <string name="icon_star">نجمة</string>
     <string name="icon_diamond">مجوهرات</string>
 </resources>
