@@ -2,6 +2,9 @@ package com.youssefsolh.personalwallet.domain.model
 
 object DefaultCategories {
 
+    /** What a savings account pays. */
+    const val INTEREST = "income_interest"
+
     /**
      * The built-in categories most people need, the most common first. A new user finds the first
      * few as buttons on the form. The rest of the built-in ones wait under "All categories" until
@@ -13,7 +16,7 @@ object DefaultCategories {
         "expense_education", "expense_personal_care", "expense_travel", "expense_gifts", "expense_children",
         "expense_other",
         "income_salary", "income_freelance", "income_bonus", "income_gift", "income_refund", "income_rental",
-        "income_investment", "income_other"
+        "income_investment", "income_interest", "income_other"
     )
 
     /** Where an entry goes when no category was chosen. */
@@ -75,6 +78,14 @@ object DefaultCategories {
             name = "Refund",
             icon = "↩️",
             color = "#607D8B",
+            type = TransactionType.INCOME,
+            isDefault = true
+        ),
+        Category(
+            id = INTEREST,
+            name = "Interest",
+            icon = "🏦",
+            color = "#009688",
             type = TransactionType.INCOME,
             isDefault = true
         ),

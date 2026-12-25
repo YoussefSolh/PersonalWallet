@@ -22,11 +22,13 @@ import com.youssefsolh.personalwallet.data.local.dao.EntryHistoryDao
 import com.youssefsolh.personalwallet.data.local.dao.ExportDao
 import com.youssefsolh.personalwallet.data.local.dao.ImportDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
+import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.AttachmentEntity
 import com.youssefsolh.personalwallet.data.local.entity.CategoryEntity
 import com.youssefsolh.personalwallet.data.local.entity.CurrencyEntity
+import com.youssefsolh.personalwallet.data.local.entity.DebitCardEntity
 import com.youssefsolh.personalwallet.data.local.entity.TransactionEntity
 import com.youssefsolh.personalwallet.data.local.entity.WalletEntity
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
@@ -45,7 +47,8 @@ import kotlinx.coroutines.launch
         RecurringTransactionEntity::class,
         PersonDebtEntity::class,
         DebtPaymentEntity::class,
-        AttachmentEntity::class
+        AttachmentEntity::class,
+        DebitCardEntity::class
     ],
     version = WalletDatabase.VERSION,
     exportSchema = true
@@ -64,11 +67,12 @@ abstract class WalletDatabase : RoomDatabase() {
     abstract fun entryHistoryDao(): EntryHistoryDao
     abstract fun ownerDao(): OwnerDao
     abstract fun tagDao(): TagDao
+    abstract fun debitCardDao(): DebitCardDao
 
     companion object {
         private const val TAG = "WalletDatabase"
         const val DATABASE_NAME = "wallet_database"
-        const val VERSION = 12
+        const val VERSION = 13
 
         /**
          * What was read stays in memory up to this size. SQLite's own 2 MB are less than some years of transactions, so
@@ -136,9 +140,11 @@ abstract class WalletDatabase : RoomDatabase() {
                         db.query("PRAGMA cache_size = -$CACHE_KILOBYTES").use { it.moveToFirst() }
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                 .build()
         }
+
+        val MIGRATION_12_13: Migration = Migration12To13
 
         val MIGRATION_11_12: Migration = Migration11To12
 

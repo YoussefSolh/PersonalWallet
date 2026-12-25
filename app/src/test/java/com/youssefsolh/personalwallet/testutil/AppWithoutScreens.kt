@@ -108,7 +108,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
 
     val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
-        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
+        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
     )
     val owner = DataOwner(
         settings, File(folder, name).apply { mkdirs() }, FormerAccounts(context, settings, userData, database)
@@ -130,7 +130,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val lastImport = LastImportStoreImpl(settings, owner, FakeKeyVault())
     val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
-        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), userData, mockk(), mockk(), owner,
+        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), userData, mockk(), mockk(), owner,
         runner, preferences
     )
     val maintenance = RoomDataMaintenance(database)

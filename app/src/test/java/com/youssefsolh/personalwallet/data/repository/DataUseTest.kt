@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DataUse
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -34,7 +35,7 @@ class DataUseTest {
         .allowMainThreadQueries().build()
     private val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
     )
 
     @After
@@ -114,7 +115,8 @@ class DataUseTest {
             "payment" to { at ->
                 database.personDebtDao().insertPayment(DebtPayment("p", "d", BigDecimal.ONE, date = 1, transactionId = null, createdAt = at).toEntity(ALEX))
             },
-            "photo" to { database.attachmentDao().insert(Attachment("a", "t", "file", "key", "sum", size = 1, createdAt = it).toEntity(ALEX)) }
+            "photo" to { database.attachmentDao().insert(Attachment("a", "t", "file", "key", "sum", size = 1, createdAt = it).toEntity(ALEX)) },
+            "debit card" to { database.debitCardDao().insert(DebitCard("dc", "w", "Visa", createdAt = it, updatedAt = it).toEntity(ALEX)) }
         )
         var time = 1_000L
         for ((kind, change) in changes) {

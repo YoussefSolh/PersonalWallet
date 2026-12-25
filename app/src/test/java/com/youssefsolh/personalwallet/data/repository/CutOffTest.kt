@@ -54,7 +54,7 @@ class CutOffTest {
         val backups: BackupRepository = with(app.database) {
             BackupRepositoryImpl(
                 walletDao(), transactionDao(), categoryDao(), currencyDao(), budgetDao(), recurringTransactionDao(), personDebtDao(),
-                attachmentDao(), app.userData, mockk(), mockk(), app.owner, runner, times
+                attachmentDao(), debitCardDao(), app.userData, mockk(), mockk(), app.owner, runner, times
             )
         }
     }
