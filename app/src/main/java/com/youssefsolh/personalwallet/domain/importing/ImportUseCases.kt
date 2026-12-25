@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
+import com.youssefsolh.personalwallet.domain.util.TagSpelling
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import kotlinx.coroutines.NonCancellable
@@ -99,7 +100,8 @@ class SaveImportUseCase @Inject constructor(
             categoryIds = plan.categories.associate { category ->
                 category.use to ((category.choice as? CategoryChoice.Existing)?.categoryId ?: newCategories[category.use]?.id)
             },
-            currencies = currencies
+            currencies = currencies,
+            tagSpelling = TagSpelling(importRepository.getTags())
         )
         val chunks = plan.entries.chunked(CHUNK)
         chunks.forEachIndexed { index, chunk ->
@@ -200,7 +202,8 @@ class SaveImportUseCase @Inject constructor(
         private val now: Long,
         private val wallets: Map<FileWallet, Wallet>,
         private val categoryIds: Map<CategoryUse, String?>,
-        currencies: List<Currency>
+        currencies: List<Currency>,
+        private val tagSpelling: TagSpelling
     ) {
         private val byCode = currencies.associateBy { it.code }
         private val default = currencies.firstOrNull { it.isDefault }
@@ -231,7 +234,8 @@ class SaveImportUseCase @Inject constructor(
                 // Zero when there is no rate, so that nobody takes the amount for one in the default currency
                 exchangeRate = if (inDefault == null || currency == null) BigDecimal.ZERO else currency.exchangeRateToDefault,
                 destinationAmount = if (entry.kind == EntryKind.TRANSFER) entry.receivedAmount ?: entry.amount else null,
-                importId = importId
+                importId = importId,
+                tags = tagSpelling.of(entry.tags)
             ).requireStorable()
         }
 

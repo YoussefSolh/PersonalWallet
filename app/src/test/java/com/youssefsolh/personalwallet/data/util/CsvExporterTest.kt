@@ -67,14 +67,14 @@ class CsvExporterTest {
         val (name, text) = export("cash2", detailed = false)
         assertThat(name).matches("transactions_Cash_\\d{8}_\\d{6}\\.csv")
         val table = table(text)
-        assertThat(table.headings).containsExactly("Date", "Type", "Wallet", "Amount", "Currency", "Category", "Subcategory", "Description").inOrder()
+        assertThat(table.headings).containsExactly("Date", "Type", "Wallet", "Amount", "Currency", "Category", "Subcategory", "Description", "Tags").inOrder()
         // The first one settles a debt between the wallets, today
-        assertThat(table.rows.first().values.drop(1)).containsExactly("Transfer", "Cash (EUR)", "-10.00", "EUR", "Debt settlement", "", "").inOrder()
+        assertThat(table.rows.first().values.drop(1)).containsExactly("Transfer", "Cash (EUR)", "-10.00", "EUR", "Debt settlement", "", "", "").inOrder()
         assertThat(table.rows.drop(1).map { it.values.toList() }).containsExactly(
-            listOf("2026-02-14", "Debt", "Cash (EUR)", "20.50", "EUR", "Debt paid back to you", "", "Sam: Concert, \"front row\""),
-            listOf("2025-12-02", "Transfer", "Cash (EUR)", "10.00", "EUR", "Debt, settled", "", ""),
-            listOf("2025-12-01", "Transfer", "Cash (EUR)", "24.00", "EUR", "Debt", "", "Until Friday"),
-            listOf("2025-09-01", "Expense", "Cash (EUR)", "-9.99", "EUR", "Cigars", "", "A category that was deleted later")
+            listOf("2026-02-14", "Debt", "Cash (EUR)", "20.50", "EUR", "Debt paid back to you", "", "Sam: Concert, \"front row\"", ""),
+            listOf("2025-12-02", "Transfer", "Cash (EUR)", "10.00", "EUR", "Debt, settled", "", "", ""),
+            listOf("2025-12-01", "Transfer", "Cash (EUR)", "24.00", "EUR", "Debt", "", "Until Friday", ""),
+            listOf("2025-09-01", "Expense", "Cash (EUR)", "-9.99", "EUR", "Cigars", "", "A category that was deleted later", "Holiday 2027, '=1+1")
         ).inOrder()
     }
 
@@ -85,11 +85,11 @@ class CsvExporterTest {
         val table = table(text)
         assertThat(table.headings).containsExactly(
             "Date", "Time", "Type", "Wallet", "Amount", "Currency", "Category", "Subcategory", "Description", "Other wallet", "Amount in other wallet",
-            "Currency of other wallet", "Amount in default currency", "Default currency", "Transaction code"
+            "Currency of other wallet", "Amount in default currency", "Default currency", "Tags", "Transaction code"
         ).inOrder()
         // Money coming in is positive, and an incoming transfer has the credited amount
         assertThat(table.rows.last().values.toList()).containsExactly(
-            "2025-06-30", "17:45:00", "Transfer", "大阪 Trip", "41230", "JPY", "Transfer", "", "旅行 🍜", "Bank; \"old\", main", "-250.00", "EUR", "312.50", "USD", "t06"
+            "2025-06-30", "17:45:00", "Transfer", "大阪 Trip", "41230", "JPY", "Transfer", "", "旅行 🍜", "Bank; \"old\", main", "-250.00", "EUR", "312.50", "USD", "Holiday 2027", "t06"
         ).inOrder()
     }
 
@@ -109,7 +109,7 @@ class CsvExporterTest {
         RuntimeEnvironment.setQualifiers("+ru")
         // Russians write 12,50, so the columns are separated by something else
         val table = Spreadsheet("the wallet's file", export("points", detailed = false).second, separator = ';', decimalSign = ',')
-        assertThat(table.headings).containsExactly("Дата", "Тип", "Кошелёк", "Сумма", "Валюта", "Категория", "Подкатегория", "Описание").inOrder()
+        assertThat(table.headings).containsExactly("Дата", "Тип", "Кошелёк", "Сумма", "Валюта", "Категория", "Подкатегория", "Описание", "Метки").inOrder()
         assertThat(table.rows.map { it["Тип"] }.toSet()).containsExactly("Доход", "Расход")
     }
 }

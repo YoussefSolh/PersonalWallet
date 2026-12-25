@@ -56,6 +56,7 @@ class TransactionTable(
             row.inDefault?.let { ExportCell.Number(it, decimals.of(row.transaction.defaultCurrency)) } ?: ExportCell.Empty
         }
         column(ExportColumn.DEFAULT_CURRENCY) { textCell(if (it.inDefault == null) "" else it.transaction.defaultCurrency) }
+        column(ExportColumn.TAGS) { textCell(it.transaction.tags.joinToString(", ")) }
         if (photoNames != null) column(ExportColumn.PHOTOS) { textCell(photosOf(it.transaction, photoNames)) }
         column(ExportColumn.ID) { textCell(it.transaction.id) }
     }.only(columns + ExportColumn.PHOTOS)
@@ -132,13 +133,13 @@ class TransactionTable(
             ExportColumn.DATE, ExportColumn.TIME, ExportColumn.TYPE, ExportColumn.WALLET, ExportColumn.AMOUNT, ExportColumn.CURRENCY,
             ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION,
             ExportColumn.OTHER_WALLET, ExportColumn.OTHER_AMOUNT, ExportColumn.OTHER_CURRENCY,
-            ExportColumn.AMOUNT_IN_DEFAULT, ExportColumn.DEFAULT_CURRENCY
+            ExportColumn.AMOUNT_IN_DEFAULT, ExportColumn.DEFAULT_CURRENCY, ExportColumn.TAGS
         )
 
         /** For the short table of one wallet. */
         val BASIC: List<ExportColumn> = listOf(
             ExportColumn.DATE, ExportColumn.TYPE, ExportColumn.WALLET, ExportColumn.AMOUNT, ExportColumn.CURRENCY,
-            ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION
+            ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION, ExportColumn.TAGS
         )
 
         /**

@@ -54,6 +54,9 @@ interface ImportDao {
     """)
     suspend fun countEntriesOf(userId: String, importId: String): ImportCounts
 
+    @Query("SELECT DISTINCT tags FROM transactions INDEXED BY index_transactions_tags WHERE userId = :userId AND isDeleted = 0 AND tags > ''")
+    suspend fun getTags(userId: String): List<String>
+
     @Query("DELETE FROM transactions INDEXED BY index_transactions_importId WHERE userId = :userId AND importId = :importId")
     suspend fun deleteEntriesOf(userId: String, importId: String)
 
