@@ -236,8 +236,8 @@ class UnclearSentencesTest {
             repeat(1_500) {
                 val text = List(1 + random.nextInt(12)) { pool[random.nextInt(pool.size)] }.joinToString(if (random.nextInt(3) == 0) "" else " ")
                 val read = runCatching { SentenceReader().read(text, language, context()) }
-                assertWithMessage("$language: $text").that(read.exceptionOrNull()).isNull()
-                assertWithMessage("$language: $text").that(read.getOrThrow().amount?.signum() ?: 1).isEqualTo(1)
+                assertWithMessage("%s: %s", language, text).that(read.exceptionOrNull()).isNull()
+                assertWithMessage("%s: %s", language, text).that(read.getOrThrow().amount?.signum() ?: 1).isEqualTo(1)
             }
         }
     }
