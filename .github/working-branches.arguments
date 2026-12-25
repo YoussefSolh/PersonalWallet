@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*presentation.guide.*
+--tests
+*GuidePicturesTest
+--tests
+*HasDueDatesUseCaseTest
+--tests
+*presentation.help.*
+--tests
+*FirstDayTest
+--tests
+*MainActivityTest
+--continue
