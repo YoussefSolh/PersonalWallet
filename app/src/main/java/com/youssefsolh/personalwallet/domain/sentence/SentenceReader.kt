@@ -49,11 +49,11 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     fun read(): ReadSentence {
         val tags = takeTags()
         val days = findDays()
-        val isInFuture = DayFinder(vocabulary, context).isInFuture(tokens, isFree)
+        val future = DayFinder(vocabulary, context).findFuture(tokens, isFree)
         val wallets = names.wallets(
             tokens, isFree,
             isWord = { place -> tokens[place].isWord && days.none { place in it.first until it.end } && vocabulary.numbers.at(tokens, place) == null },
-            isCurrency = { place, length -> currencies.at(place)?.length == length && (isNumeric(place - 1) || isNumeric(place + length)) }
+            isCurrency = ::isInCurrency
         )
         val wallet = walletOf(wallets)
         val isSent = tokens.indices.any { vocabulary.sending.at(tokens, it) != null } && wallets.any { vocabulary.toWallet.before(tokens, it.first) != null }
@@ -62,14 +62,20 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val day = takeDay()
         val categories = names.categories(tokens, isFree)
         val isInName = { place: Int -> categories.any { it.isWhole && place in it.first until it.end } }
-        val otherKind = otherKind(isInName)
 
         val decimals = decimalsOf(spokenCurrency() ?: currencyOf(wallet?.id ?: context.defaultWalletId))
         val style = MoneyStyle(decimalSeparator = context.decimalSeparator, groupingSeparator = context.groupingSeparator)
         val numbers = NumberFinder(vocabulary) { readDigits(it, decimals, style) }.find(tokens, isFree)
-        val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree, isInName).find(numbers)
+        val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree,
+            isInName = { place -> isInName(place) || future.any { place in it } },
+            spacesInThousands = isSpaceUsual
+        ).find(numbers)
+        // Money that went over the counter and back is no transfer, no debt and no income
+        val isSettling = numbers.count { it.value != null } > 1 &&
+            with(vocabulary) { listOf(change, settling, handedOver) }.any { words -> tokens.indices.any { isFree(it) && words.at(tokens, it) != null } }
+        val otherKind = if (isSettling) null else otherKind(isInName)
 
-        val type = typeOf(amount)
+        val type = typeOf(amount, isSettling)
         val category = categoryOf(categories.filter { amount == null || it.end <= amount.first || it.first >= amount.end }, type)
         if (amount != null) takeAmount(amount)
 
@@ -83,24 +89,22 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             description = description(category),
             tags = tags,
             otherKind = otherKind ?: if (goesBetweenWallets) OtherKind.TRANSFER else null,
-            isInFuture = day == null && isInFuture
+            isInFuture = day == null && future.isNotEmpty()
         )
     }
 
+    /** Whether the user's region writes 1 200. */
+    private val isSpaceUsual get() = context.groupingSeparator?.isWhitespace() == true
+
     /** "1 200" is one number, whatever separates thousands in the region. In "line 42 350" and "at 8 120" they are two. */
     private fun joinThousands(tokens: List<Token>): List<Token> {
+        val currency = Phrases((vocabulary.currencies.map { it.first } + context.currencies.flatMap { listOf(it.code, it.symbol) }).map { it to Unit })
         val joined = mutableListOf<Token>()
-        val isSpaceUsual = context.groupingSeparator?.isWhitespace() == true
-        for (token in tokens) {
+        tokens.forEachIndexed { place, token ->
             val last = joined.lastOrNull()
-            val groups = last?.text?.split(' ').orEmpty()
-            val belongs = last != null && last.isNumber && token.isNumber && token.start == last.end + 1 &&
-                groups.all { group -> group.all { it.isDigit() } } && groups.first().length <= 3 && groups.drop(1).all { it.length == 3 } &&
-                groups.first().first().digitToInt() != 0 && LAST_THOUSANDS.matches(token.text) && !(last.isGlued && joined.getOrNull(joined.lastIndex - 1)?.kind == TokenKind.SIGN) &&
-                // "245 000" may be thousands, "245 350" may as well be a flight and its price
-                (groups.size > 1 || groups.first().length < 3 || token.text.startsWith("000") || isSpaceUsual && token.text.take(3).endsWith("00")) &&
-                wordsBeforeOtherNumbers.none { it.before(joined, joined.lastIndex) != null } && joined.getOrNull(joined.lastIndex - 1)?.isCode() != true
-            if (belongs) {
+            val isNext = last != null && last.isNumber && token.isNumber && !token.isGlued && THOUSANDS_BEGIN.matches(last.text) && THOUSANDS_GO_ON.matches(token.text) &&
+                !(last.isGlued && joined.getOrNull(joined.lastIndex - 1)?.kind == TokenKind.SIGN && joined[joined.lastIndex - 1].text !in OPENING)
+            if (isNext && areThousands(joined, token, hasCurrency = currency.at(tokens, place + 1) != null || currency.before(joined, joined.lastIndex) != null)) {
                 val text = last!!.text + " " + token.text
                 joined[joined.lastIndex] = Token(last.start, token.end, text, TokenKind.NUMBER, last.isGlued, listOf(text))
             } else {
@@ -110,8 +114,22 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return joined
     }
 
-    private val wordsBeforeOtherNumbers
-        get() = with(vocabulary) { listOf(numberedThings, sometimesNumbered, beforeTime, unclearBeforeTime, beforeDayNumber, months) }
+    /** Whether [next] goes on with the number at the end of [before]. */
+    private fun areThousands(before: List<Token>, next: Token, hasCurrency: Boolean): Boolean {
+        val place = before.lastIndex
+        val first = before[place].text
+        if (first.any { !it.isDigit() }) return true
+        val value = first.fold(0) { number, char -> number * 10 + char.digitToInt() }
+        // Nothing but thousands looks like this
+        val isRound = next.text.startsWith("000") || next.text.all { it.isDigit() } && next.text.length > 3
+        if (vocabulary.numberedThings.before(before, place) != null || before.getOrNull(place - 1)?.isCode() == true) return false
+        if (isRound) return true
+        val mayBeTime = value <= 24 && with(vocabulary) { listOf(beforeTime, unclearBeforeTime) }.any { it.before(before, place) != null }
+        val mayBeDay = value <= 31 && (vocabulary.beforeDayNumber.before(before, place) != null || vocabulary.words.dayAfterMonth && vocabulary.months.before(before, place) != null)
+        if (mayBeTime || mayBeDay || vocabulary.sometimesNumbered.before(before, place) != null) return false
+        // "245 350" may as well be a flight and its price
+        return first.length < 3 || isSpaceUsual && (hasCurrency || next.text.take(3).endsWith("00"))
+    }
 
     private fun take(first: Int, end: Int) = (first until end).forEach { taken[it] = true }
 
@@ -176,6 +194,12 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         currencies.at(place)?.takeIf { isFree(place) && (isNumeric(place - 1) || isNumeric(place + it.length)) }?.value
     }?.let(::codeOf)
 
+    /** Whether the tokens belong to the name of a currency beside a number: "dollars" in "20 Canadian dollars". */
+    private fun isInCurrency(place: Int, length: Int): Boolean = (maxOf(0, place - MOST_BETWEEN)..place).any { start ->
+        val end = start + (currencies.at(start)?.length ?: return@any false)
+        end >= place + length && (isNumeric(start - 1) || isNumeric(end))
+    }
+
     private fun isNumeric(place: Int): Boolean = tokens.getOrNull(place)?.isNumber == true || vocabulary.numbers.at(tokens, place) != null
 
     private fun currencyOf(walletId: String?): String? = context.wallets.find { it.id == walletId }?.currencyCode
@@ -201,8 +225,9 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     }
 
     /** When it is not sure that money came in, it was spent. */
-    private fun typeOf(amount: FoundAmount?): TransactionType? {
+    private fun typeOf(amount: FoundAmount?, isSettling: Boolean): TransactionType? {
         if (amount != null && isAdded(amount)) return TransactionType.INCOME
+        if (isSettling) return TransactionType.EXPENSE.takeIf { rangeOf(vocabulary.spending) != null }
         val income = rangeOf(vocabulary.income)
         val received = rangeOf(vocabulary.received)
         val wages = rangeOf(vocabulary.wages)
@@ -332,8 +357,14 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private companion object {
         const val PUNCTUATION = ".,;:!?-–—+=،؛؟。，、；：！？।~_/*"
-        /** Three digits, and maybe decimals. */
-        val LAST_THOUSANDS = Regex("\\d{3}([.,٫]\\d{1,2})?")
+        /** Up to three digits, and groups of three behind them. */
+        val THOUSANDS_BEGIN = Regex("[^\\D0]\\d{0,2}(\\s\\d{3})*")
+
+        /** Groups of three, and maybe decimals. */
+        val THOUSANDS_GO_ON = Regex("\\d{3}(\\s\\d{3})*([.,٫]\\d{1,2})?")
+
+        /** Signs that can stand right before an amount. */
+        val OPENING = setOf("$", "€", "£", "₽", "₹", "¥", "৳", "(", "+", "=")
 
         /** The words of a name between "paid" and "back". */
         const val MOST_BETWEEN = 3

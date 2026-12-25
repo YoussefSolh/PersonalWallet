@@ -16,6 +16,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,7 +70,7 @@ fun WhatsNewContent(onNavigateBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            WhatsNew.entries.forEach { entry ->
+            WhatsNew.shownIn(LocalConfiguration.current.locales[0].language).forEach { entry ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionHeading(stringResource(R.string.about_version, entry.version))
                     stringArrayResource(entry.points).forEach { Point(it) }

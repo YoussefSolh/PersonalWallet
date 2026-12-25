@@ -22,8 +22,8 @@ class UnclearSentencesTest {
     @Test
     fun `of two bare numbers neither is taken`() = check("en") {
         amounts(
-            "shoes 80 discount 20" to null, "groceries 50 gave 100" to null, "coffee 4 paid with 10" to null, "taxi 17 change 3" to null, "taxi 17, gave 20 got 3 back" to null,
-            "beer 5 at pier 39" to null, "80 for levis 501" to null, "coffee 3 cake 4" to null, "milk 2 bread 3 eggs 4" to null, "gas 40 on 5" to null, "20 lunch 5 coffee" to null,
+            "shoes 80 discount 20" to null, "shoes 80 coupon 20" to null, "shoes 50 euros coupon 20 euros" to null, "taxi 17 change 3" to null, "taxi 17, gave 20 got 3 back" to "17.00",
+            "beer 5 at pier 39" to null, "80 for levis 501" to "80.00", "coffee 3 cake 4" to null, "milk 2 bread 3 eggs 4" to null, "gas 40 on 5" to null, "20 lunch 5 coffee" to null,
             "dinner 60 at studio 54" to null, "coffee 3.50 and cake 4" to null, "shirts 3 at 10" to null, "3 for 10" to null, "taxi 17 change 3.50" to null, "train 40 coffee 5" to null, "car 5 k" to null
         )
     }
@@ -83,6 +83,99 @@ class UnclearSentencesTest {
         }
 
     @Test
+    fun `thousands with a space are one number, whatever the space`() {
+        val russia = context(NamedCurrency("RUB", "₽")).copy(decimalSeparator = ',', groupingSeparator = '\u00A0')
+        check("ru", russia) {
+            for (space in listOf(" ", "\u00A0", "\u202F", "\u2009")) amounts(
+                "аренда 35${space}000" to "35000.00", "аренда 125${space}350 рублей" to "125350.00", "за декабрь 35${space}000 рублями" to "35000.00", "ремонт около 12${space}000 руб" to "12000.00",
+                "машина 1${space}250${space}000 рублей" to "1250000.00", "аренда 35${space}350,50 руб." to "35350.50", "квартира 35${space}000" to "35000.00", "в среду 12${space}500 рублей ремонт" to "12500.00"
+            )
+            amounts("обед в 14 500" to null, "рейс 245 350" to null, "врач в 14 500 рублей" to null, "билет 245 350" to null)
+        }
+        val france = context(NamedCurrency("EUR", "€")).copy(decimalSeparator = ',', groupingSeparator = '\u202F')
+        check("fr", france) {
+            for (space in listOf(" ", "\u00A0", "\u202F")) amounts("loyer 1${space}250" to "1250.00", "voiture 12${space}350 euros" to "12350.00", "bateau 125${space}350 euros" to "125350.00", "loyer le 5 1${space}250,50 €" to "1250.50")
+        }
+    }
+
+    @Test
+    fun `the price of one is not what was paid`() {
+        val each = mapOf(
+            "en" to "3 pens 4 each", "ar" to "اقلام 4 للواحد", "es" to "bolis 4 cada uno", "fr" to "stylos 4 chacun", "pt" to "canetas 4 cada", "ru" to "ручки 4 за штуку", "id" to "pulpen 4 per biji",
+            "hi" to "पेन 4 प्रति पीस", "bn" to "কলম 4 প্রতিটা", "zh" to "笔每支4元"
+        )
+        for ((language, sentence) in each) check(language) { amounts(sentence to null) }
+        check("en") { amounts("rice 4 per kilo" to null, "2 nights at 95" to null, "2 coffees at 3.50" to null, "3 pens 4 at the shop" to "4.00", "rice 4/kg" to null, "3 pens 4 each total 12" to "12.00", "3 pens 4 each 12" to "12.00") }
+    }
+
+    @Test
+    fun `the note that was handed over is not the price`() {
+        val paid = mapOf(
+            "en" to listOf("coffee 4 paid with 10", "groceries 4 gave 100", "coffee 4 paid with a 50 note", "coffee 4 gave 10 change 6"), "ar" to listOf("قهوة 4 دفعت له 10", "قهوة 4 اديته 10"),
+            "es" to listOf("café 4 pagué con 10", "café 4 pagué con un billete de 10"), "fr" to listOf("café 4 payé avec 10", "café 4 payé avec un billet de 10"), "pt" to listOf("café 4 paguei com 10", "café 4 com uma nota de 10"),
+            "ru" to listOf("кофе 4 дал 10"), "id" to listOf("kopi 4 kasih 10", "kopi 4 bayar pakai uang 10"), "hi" to listOf("चाय 4 10 का नोट दिया"), "bn" to listOf("চা 4 10 টাকার নোট দিলাম"), "zh" to listOf("咖啡4元给了10元")
+        )
+        for ((language, list) in paid) check(language) { for (sentence in list) amounts(sentence to "4.00") }
+        check("en") { amounts("gave 10 change 6" to null, "groceries 80 paid 100 got 20 back" to "80.00", "coffee 10 gave 4" to null, "gave 20 to charity" to "20.00", "coffee 4 gave 10 change 5" to null) }
+    }
+
+    @Test
+    fun `what the wording makes certain`() = check("en") {
+        amounts(
+            "45 for 5 plates" to "45.00", "shoes was 80 now 60" to "60.00", "shoes 60 was 80" to "60.00", "shoes reduced from 80 to 60" to "60.00", "water 6x1.5l 4" to "4.00", "levis 501 80" to "80.00",
+            "rolls 3 rolls 6" to "6.00", "shoes was 60 now 80 or 90" to null
+        )
+    }
+
+    @Test
+    fun `another country's currency does not choose the wallet`() {
+        val wallets = listOf(NamedWallet("home", "Main", "EUR"), NamedWallet("dollars", "Dollars", "USD"), NamedWallet("es", "Dólares", "USD"), NamedWallet("ar", "دولار", "USD"), NamedWallet("ru", "Доллары", "USD"))
+        val sentences = mapOf(
+            "en" to listOf("lunch 20 canadian dollars", "lunch 20 singapore dollars"), "es" to listOf("cena 20 dólares canadienses"), "ar" to listOf("غداء 20 دولار كندي"), "ru" to listOf("обед 20 канадских долларов"),
+            "id" to listOf("makan 20 dolar singapura"), "fr" to listOf("dîner 20 dollars canadiens"), "pt" to listOf("jantar 20 dólares canadenses")
+        )
+        for ((language, list) in sentences) for (sentence in list) {
+            val read = SentenceReader().read(sentence, language, context(NamedCurrency("EUR", "€"), usd, wallets = wallets))
+            assertWithMessage(sentence).that(read.walletId).isNull()
+            assertWithMessage(sentence).that(read.currency).isAnyOf("CAD", "SGD")
+            assertWithMessage(sentence).that(read.description.split(' ')).hasSize(1)
+        }
+    }
+
+    @Test
+    fun `names of foreign currencies leave the description`() {
+        val sentences = mapOf(
+            "en" to listOf("lunch 20 malaysian ringgit", "lunch 20 thai baht", "lunch 20 japanese yen", "lunch 20 swiss francs", "lunch 20 polish zloty"), "es" to listOf("cena 20 yenes japoneses", "cena 20 francos suizos"),
+            "ru" to listOf("обед 20 японских иен", "обед 20 тайских бат"), "id" to listOf("makan 20 ringgit malaysia"), "ar" to listOf("غداء 20 ين ياباني", "غداء 20 بات تايلندي"), "hi" to listOf("खाना 20 जापानी येन"),
+            "fr" to listOf("dîner 20 yens japonais"), "pt" to listOf("jantar 20 ienes japoneses"), "bn" to listOf("খাবার 20 জাপানি ইয়েন"), "zh" to listOf("晚饭20马币")
+        )
+        for ((language, list) in sentences) for (sentence in list) {
+            val read = SentenceReader().read(sentence, language, context())
+            assertWithMessage(sentence).that(read.currency).isNotNull()
+            assertWithMessage(sentence).that(read.otherKind).isNull()
+            assertWithMessage(sentence).that(read.description).doesNotContain(" ")
+        }
+    }
+
+    @Test
+    fun `an everyday word is no currency`() {
+        assertThat(SentenceReader().read("gafas de sol 20", "es", context()).run { currency to description }).isEqualTo(null to "gafas de sol")
+        assertThat(SentenceReader().read("cerveza corona 3", "es", context()).run { currency to description }).isEqualTo(null to "cerveza corona")
+    }
+
+    @Test
+    fun `change is no transfer, no debt and no income`() {
+        val sentences = mapOf(
+            "en" to listOf("taxi 17 gave 20 got back 3", "coffee 4 got 6 change"), "ar" to listOf("تاكسي 17 ورجعلي 3 الباقي", "تاكسي 17 اديته 20 رجعلي 3"), "es" to listOf("taxi 17 me devolvió 3 de cambio", "taxi 17 di 20 me devolvieron 3")
+        )
+        for ((language, list) in sentences) for (sentence in list) {
+            val read = SentenceReader().read(sentence, language, context())
+            assertWithMessage(sentence).that(read.otherKind).isNull()
+            assertWithMessage(sentence).that(read.type).isNotEqualTo(INCOME)
+        }
+    }
+
+    @Test
     fun `there are no cents where the currency has none`() = check("en", context(NamedCurrency("LBP", "LL", 0), usd)) {
         amounts("gum 50 cents" to null, "gum 50c" to null, "coffee 350000" to "350000")
     }
@@ -90,14 +183,15 @@ class UnclearSentencesTest {
     @Test
     fun `a day to come is not a day in the past`() {
         val sentences = mapOf(
-            "en" to listOf("lunch 12 next friday", "tea 5 tomorrow"), "ar" to listOf("قهوة 5 بكرة", "قهوة 5 الجمعة الجاية"), "es" to listOf("cena 20 mañana", "cena 20 el próximo viernes"),
+            "en" to listOf("lunch 12 next friday", "tea 5 tomorrow", "lunch 12 day after tomorrow", "lunch 12 the day after tomorrow"), "ar" to listOf("قهوة 5 بكرة", "قهوة 5 الجمعة الجاية"), "es" to listOf("cena 20 mañana", "cena 20 el próximo viernes"),
             "fr" to listOf("dîner 20 demain", "dîner 20 vendredi prochain"), "pt" to listOf("jantar 20 amanhã", "jantar 20 na próxima sexta"), "ru" to listOf("ужин 20 завтра", "ужин 20 в следующую пятницу"),
-            "id" to listOf("makan 20 besok", "makan 20 jumat depan"), "hi" to listOf("खाना 20 अगले शुक्रवार"), "bn" to listOf("খাবার 20 আগামীকাল", "খাবার 20 আগামী শুক্রবার"), "zh" to listOf("晚饭20明天", "下周五晚饭20")
+            "id" to listOf("makan 20 besok", "makan 20 jumat depan"), "hi" to listOf("खाना 20 अगले शुक्रवार", "खाना 20 आने वाले कल", "खाना 20 आगामी कल", "खाना 20 आनेवाला कल"), "bn" to listOf("খাবার 20 আগামী পরশু", "খাবার 20 আগামীপরশু", "খাবার 20 আগামীকাল", "খাবার 20 আগামী শুক্রবার"), "zh" to listOf("晚饭20明天", "下周五晚饭20")
         )
         for ((language, list) in sentences) for (sentence in list) {
             val read = SentenceReader().read(sentence, language, context())
             assertThat(sentence to read.day).isEqualTo(sentence to null)
             assertThat(sentence to read.isInFuture).isEqualTo(sentence to true)
+            assertThat(sentence to read.amount?.toInt()).isIn(listOf(5, 12, 20).map { sentence to it })
         }
         assertThat(SentenceReader().read("tea 5 yesterday", "en", context()).isInFuture).isFalse()
         // "Mañana" is the morning as well

@@ -23,6 +23,8 @@ import com.youssefsolh.personalwallet.domain.util.tidyTags
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.withType
+import com.youssefsolh.personalwallet.presentation.viewmodel.withoutSuggestion
 
 /*
  * A new transaction written or spoken as a sentence, on the form of a transaction. The sentence fills in the form and
@@ -52,14 +54,20 @@ enum class SentencePart { TYPE, AMOUNT, DAY, WALLET, CATEGORY, DESCRIPTION, TAGS
 /** What has become of a sentence. */
 data class FilledIn(
     val parts: Set<SentencePart>,
-    /** Why the amount is open although the sentence had one. */
-    val note: UiText? = null,
     /** The form from before, with the sentence. */
     val before: AddTransactionUiState,
-    /** What the form had right after. As long as it still has, nothing is lost by going back. */
-    private val after: List<Any?>
+    /** The form right after, without this. */
+    private val after: AddTransactionUiState,
+    /** Why the amount needs a look: the sentence gave none that the form could take. */
+    private val aboutAmount: List<UiText> = emptyList(),
+    private val aboutDay: UiText? = null
 ) {
-    fun canBeUndone(state: AddTransactionUiState): Boolean = state.contents() == after
+    /** As long as the form has what it had right after, nothing is lost by going back. */
+    fun canBeUndone(state: AddTransactionUiState): Boolean = state.contents() == after.contents()
+
+    /** What the user has to look at, as long as they have not changed it. */
+    fun notesFor(state: AddTransactionUiState): List<UiText> =
+        aboutAmount.filter { state.amount == after.amount } + listOfNotNull(aboutDay.takeIf { state.ownDay == after.ownDay })
 }
 
 /**
@@ -71,8 +79,11 @@ val AddTransactionUiState.offersSentence: Boolean
         !byHand.amount && !byHand.description && (chosenSuggestion != null || amount.isEmpty() && description.isEmpty())
 
 private fun AddTransactionUiState.contents(): List<Any?> = listOf(
-    type, amount, description, categoryId, parts, sourceWalletId, destinationWalletId, tags, instalments, timestamp.takeIf { byHand.date }
+    type, amount, description, categoryId, parts, sourceWalletId, destinationWalletId, tags, instalments, ownDay
 )
+
+/** The day the user or the sentence has set. Any other is today, and moves on with it. */
+private val AddTransactionUiState.ownDay: Long? get() = timestamp.takeIf { byHand.date }
 
 internal fun AddTransactionUiState.withSentence(text: String?): AddTransactionUiState =
     copy(sentence = text?.cutTo(SentenceReader.MAX_LENGTH), sentenceNote = null)
@@ -93,7 +104,8 @@ internal fun AddTransactionUiState.readSentence(reader: SentenceReader, wording:
             defaultWalletId = sourceWalletId,
             decimalSeparator = style.decimalSeparator,
             groupingSeparator = style.groupingSeparator,
-            monthFirst = wording.monthFirst
+            monthFirst = wording.monthFirst,
+            type = type.takeUnless { it == TransactionType.TRANSFER }
         )
     )
 }
@@ -118,13 +130,14 @@ internal fun categoryFrom(earlier: List<PastEntry>, description: String): String
 }
 
 /**
- * The form with what was understood. What the sentence does not say stays as it was. [categoryId] is the category to
- * take, already looked up.
+ * The form with what was understood. What the sentence does not say stays as the user has set it, and what a suggestion
+ * had filled in goes. [categoryId] is the category to take, already looked up.
  */
 internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: String?): AddTransactionUiState {
-    val type = typeFor(read)
-    val everyday = allWallets.everyday()
-    val current = everyday.find { it.id == sourceWalletId }
+    // The user may have made another form of it while the field for the sentence was open
+    val form = withoutSuggestion().run { withType(typeFor(read)) }
+    val everyday = form.allWallets.everyday()
+    val current = everyday.find { it.id == form.sourceWalletId }
     // "5 euros" without a wallet is meant for one with euros
     val wallet = everyday.find { it.id == read.walletId }
         ?: current.takeIf { read.currency == null || it?.currency == read.currency }
@@ -134,38 +147,55 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
     val decimals = wallet?.currencyDecimals ?: 0
     val amount = read.amount?.takeIf { wallet != null && !isOtherCurrency && it.stripTrailingZeros().scale() <= decimals }
     val description = read.description.cutTo(Limits.DESCRIPTION_LENGTH)
+    // One in several categories keeps them
+    val category = categoryId.takeUnless { form.isSplit }
 
     val understood = setOfNotNull(
-        SentencePart.TYPE.takeIf { type != this.type },
+        SentencePart.TYPE.takeIf { form.type != type },
         SentencePart.AMOUNT.takeIf { amount != null },
         SentencePart.DAY.takeIf { read.day != null },
-        SentencePart.WALLET.takeIf { wallet != null && (wallet.id == read.walletId || wallet.id != sourceWalletId) },
-        SentencePart.CATEGORY.takeIf { categoryId != null },
+        SentencePart.WALLET.takeIf { wallet != null && (wallet.id == read.walletId || wallet.id != form.sourceWalletId) },
+        SentencePart.CATEGORY.takeIf { category != null },
         SentencePart.DESCRIPTION.takeIf { description.isNotEmpty() },
         SentencePart.TAGS.takeIf { read.tags.isNotEmpty() }
     )
-    val filled = copy(
-        type = type,
-        amount = if (amount != null) MoneyFormatter.plain(amount, decimals) else this.amount,
-        description = description.ifEmpty { this.description },
-        categoryId = categoryId ?: this.categoryId.takeIf { type == this.type },
-        sourceWalletId = wallet?.id ?: sourceWalletId,
+    val filled = form.copy(
+        amount = if (amount != null) MoneyFormatter.plain(amount, decimals) else form.amount,
+        description = description.ifEmpty { form.description },
+        categoryId = category ?: form.categoryId,
+        sourceWalletId = wallet?.id ?: form.sourceWalletId,
         timestamp = read.day?.let { PickerDates.fromPickerMillis(it * LocalDays.DAY_MILLIS, timeOfDayFrom = timestamp) } ?: timestamp,
         tags = (tags + read.tags).tidyTags(),
-        byHand = byHand.copy(
-            amount = byHand.amount || amount != null,
-            description = byHand.description || description.isNotEmpty(),
-            category = byHand.category && type == this.type || categoryId != null,
-            wallet = byHand.wallet || SentencePart.WALLET in understood,
+        byHand = form.byHand.copy(
+            amount = form.byHand.amount || amount != null,
+            description = form.byHand.description || description.isNotEmpty(),
+            category = form.byHand.category || category != null,
+            wallet = form.byHand.wallet || SentencePart.WALLET in understood,
             date = byHand.date || read.day != null
         ),
         sentence = null,
         sentenceNote = null,
-        chosenSuggestion = null,
+        filledIn = null,
         matches = emptyList(),
         amountError = null,
+        splitError = null,
         descriptionError = null
     )
-    val note = if (isOtherCurrency && read.amount != null) uiText(R.string.sentence_other_currency, read.currency.orEmpty()) else null
-    return filled.copy(filledIn = FilledIn(understood, note, before = copy(filledIn = null, sentenceNote = null), after = filled.contents()))
+    val aboutAmount = if (amount != null) emptyList() else listOfNotNull(
+        when {
+            isOtherCurrency && read.amount != null -> uiText(R.string.sentence_other_currency, read.currency.orEmpty())
+            filled.amount.isEmpty() -> uiText(R.string.sentence_amount_missing)
+            else -> null
+        },
+        uiText(R.string.sentence_amount_kept).takeIf { filled.amount.isNotEmpty() }
+    )
+    return filled.copy(
+        filledIn = FilledIn(
+            parts = understood,
+            before = copy(filledIn = null, sentenceNote = null),
+            after = filled,
+            aboutAmount = aboutAmount,
+            aboutDay = uiText(R.string.sentence_in_future).takeIf { read.isInFuture }
+        )
+    )
 }

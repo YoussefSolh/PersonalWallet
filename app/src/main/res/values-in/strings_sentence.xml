@@ -9,6 +9,8 @@
     <string name="sentence_understood">Diisi dari kalimat Anda</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">Jumlahnya kurang jelas. Silakan masukkan.</string>
+    <string name="sentence_amount_kept">Kalimatnya tidak menyebut jumlah yang jelas. Jumlah sebelumnya masih ada. Silakan periksa.</string>
+    <string name="sentence_in_future">Kalimatnya menyebut hari yang belum tiba. Tanggal tidak diubah. Silakan periksa.</string>
     <string name="sentence_other_currency">Jumlahnya dalam %1$s, tetapi mata uang dompet berbeda. Silakan masukkan jumlahnya.</string>
     <string name="sentence_is_transfer">Ini sepertinya transfer antar dompet. Kalimat hanya bisa mengisi pemasukan dan pengeluaran. Untuk transfer, pilih “%1$s” di atas.</string>
     <string name="sentence_is_debt">Ini sepertinya utang. Kalimat hanya bisa mengisi pemasukan dan pengeluaran. Utang ditambahkan di “%1$s”.</string>

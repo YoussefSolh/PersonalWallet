@@ -31,13 +31,25 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     }
 
     /** Whether a day to come is named: "tomorrow", "next Friday". Such a day is not taken, only noticed. */
-    fun isInFuture(tokens: List<Token>, isFree: (Int) -> Boolean): Boolean {
+    fun findFuture(tokens: List<Token>, isFree: (Int) -> Boolean): List<IntRange> {
         val days = find(tokens, isFree) { false }
-        return tokens.indices.any { place ->
-            val isTomorrow = vocabulary.tomorrow.at(tokens, place) != null && vocabulary.beforeNotTomorrow.before(tokens, place) == null
-            isFree(place) && days.none { place in it.first until it.end } && (isTomorrow || isNextWeekday(tokens, place))
+        return tokens.indices.filter { place -> isFree(place) && days.none { place in it.first until it.end } }.mapNotNull { place ->
+            val tomorrow = tomorrowAt(tokens, place)
+            when {
+                tomorrow != null -> place until place + tomorrow
+                isNextWeekday(tokens, place) || isNextDay(tokens, place) -> place..place
+                else -> null
+            }
         }
     }
+
+    /** The number of words that say "tomorrow" from [place] on. */
+    private fun tomorrowAt(tokens: List<Token>, place: Int): Int? =
+        vocabulary.tomorrow.at(tokens, place)?.length?.takeIf { vocabulary.beforeNotTomorrow.before(tokens, place) == null }
+
+    /** The Hindi word for yesterday is tomorrow behind "the coming". */
+    private fun isNextDay(tokens: List<Token>, place: Int): Boolean =
+        vocabulary.daysAgo.at(tokens, place)?.value?.let { it > 0 } == true && vocabulary.beforeNext.before(tokens, place) != null
 
     private fun isNextWeekday(tokens: List<Token>, place: Int): Boolean {
         val found = vocabulary.weekdays.at(tokens, place) ?: vocabulary.unclearWeekdays.at(tokens, place) ?: return false
@@ -49,16 +61,16 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         var place = 0
         while (place < tokens.size) {
             // With "last" or "morning" around it: in "senin kemarin" the second word is no day of its own
-            val day = if (isFree(place)) at(tokens, place, isFree, isCurrencyAt)?.let { withWordsAround(tokens, it, isFree) } else null
+            val day = if (isFree(place) && tomorrowAt(tokens, place) == null) at(tokens, place, isFree, isCurrencyAt)?.let { withWordsAround(tokens, it, isFree) } else null
             if (day != null) found += day
-            place = day?.end ?: (place + 1)
+            place = day?.end ?: (place + (tomorrowAt(tokens, place) ?: 1))
         }
         return found
     }
 
     private fun at(tokens: List<Token>, place: Int, isFree: (Int) -> Boolean, isCurrencyAt: (Int) -> Boolean): FoundDay? =
         ago(tokens, place)
-            ?: vocabulary.daysAgo.at(tokens, place)?.let { FoundDay(place, place + it.length, today - it.value) }
+            ?: vocabulary.daysAgo.at(tokens, place)?.takeUnless { isNextDay(tokens, place) }?.let { FoundDay(place, place + it.length, today - it.value) }
             ?: written(tokens, place)
             ?: writtenBehindWord(tokens, place)
             ?: withYearFirst(tokens, place, isCurrencyAt)

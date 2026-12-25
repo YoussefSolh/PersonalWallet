@@ -9,6 +9,8 @@
     <string name="sentence_understood">Preenchido com a sua frase</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">O valor não ficou claro. Digite-o, por favor.</string>
+    <string name="sentence_amount_kept">A frase não tinha um valor claro. O valor anterior continua lá. Confira-o, por favor.</string>
+    <string name="sentence_in_future">A frase fala de um dia que ainda não chegou. A data não foi alterada. Confira-a, por favor.</string>
     <string name="sentence_other_currency">O valor está em %1$s, mas a carteira tem outra moeda. Digite o valor, por favor.</string>
     <string name="sentence_is_transfer">Parece uma transferência entre carteiras. Uma frase só pode preencher receitas e despesas. Para uma transferência, escolha “%1$s” no alto.</string>
     <string name="sentence_is_debt">Parece uma dívida. Uma frase só pode preencher receitas e despesas. As dívidas são adicionadas em “%1$s”.</string>
