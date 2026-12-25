@@ -207,3 +207,53 @@ tren madrid 63 € 9 de marzo #trabajo | 63 | currency=EUR day=2026-03-09 #traba
 hipoteca 612,48 cuenta bancaria el dia 1 | 612.48 | day=2026-03-01 wallet=bank category=rent/- | hipoteca
 quince euros flores domingo | 15 | currency=EUR day=2026-03-15 | flores
 estanco 5,35 | 5.35 |  | estanco
+comida 12 | 12 | category=food | comida
+mercadona 43,27 tarjeta azul | 43.27 | wallet=blue | mercadona
+linea 6 metro 2 euros | 2 | currency=EUR | linea 6 metro
+pan y leche 3,15 efectivo | 3.15 | wallet=cash | pan y leche
+alquiler 750 | 750 | category=rent/- | alquiler
+alquiler 1.200 cuenta bancaria | 1200 | wallet=bank category=rent/- | alquiler
+alquiler 1 200 el día 1 | 1200 | day=2026-03-01 category=rent/- | alquiler
+peluquería 25 hoy | 25 | day=2026-03-18 | peluquería
+entradas de cine quince euros ayer | 15 | currency=EUR day=2026-03-17 | entradas de cine
+cuota gimnasio 30 cuenta bancaria | 30 | wallet=bank category=gym | cuota (gimnasio)
+comida del gato 14,99 | 14.99 | category=catfood | comida del gato
+nómina 1.850 cuenta bancaria | 1850 | income wallet=bank category=+salary/- | nómina
+he recibido 120 de reembolso zapatos | 120 | income category=+refund | (he recibido) (de) (reembolso) zapatos
+vendí la bici por 80 | 80 | income/- | (vendí) la bici (por)
+9,99 € | 9.99 | currency=EUR |
+funda iphone 15 20 | 20 |  | funda iphone 15
+6 huevos 1,89 | 1.89 |  | 6 huevos
+2 entradas 26€ | 26 | currency=EUR | 2 entradas
+2 kilos de naranjas 3,60 | 3.60 |  | 2 kilos de naranjas
+medio kilo de gambas 9,95 | 9.95 |  | medio kilo de gambas
+libro $12,99 | 12.99 | currency=USD/MXN/ARS/- category=books/- | libro
+sushi 3000 yenes | 3000 | currency=JPY/- | sushi
+cuaderno eur 5 | 5 | currency=EUR | cuaderno
+farmacia hace 2 días 17,35 | 17.35 | day=2026-03-16/- | farmacia (hace 2 días)
+churros 2,75 esta mañana | 2.75 | day=2026-03-18/- | churros (esta mañana)
+chicle 99 céntimos | 0.99/- | currency=EUR/- | chicle (99 céntimos)
+arreglo del coche 2 mil | 2000/- |  | arreglo del coche (mil)
+regalos 180 el 25 | 180 | day=2026-02-25 category=gifts/- | regalos
+antes de ayer 32 de fruta | 32 | day=2026-03-16 | (de) fruta
+zapatos de mila 34,90 | 34.90 | category=mila | zapatos (de mila)
+transporte 21,80 abono | 21.80 | category=transport | (transporte) abono
+cuidado personal 19 efectivo | 19 | wallet=cash category=personal_care | cuidado personal
+spotify 10,99 suscripciones | 10.99 | category=subscriptions | spotify (suscripciones)
+educación 95 matrícula | 95 | category=education | (educación) matrícula
+apunta 9 euros de helados | 9 | currency=EUR | (apunta) (de) helados
+veinticinco de comida | 25 | category=food | (de) comida
+tres euros con cincuenta pan | 3.50 | currency=EUR | pan
+un café y dos tostadas 5,80 | 5.80 | category=coffee/- | un café y dos tostadas
+camisa al 20 por ciento 24,00 | 24 |  | camisa al 20 por ciento
+cena 64 más 6 de propina | - |  | ~
+factura 2026-114 75€ | 75 | currency=EUR category=bills/- | factura 2026-114
+café: 1,80 | 1.80 | category=coffee/- | café
+café - 1,80 | 1.80 | category=coffee/- | café
+agua 41,20 del piso | 41.20 | wallet=joint | agua (del)
+pasar 200 de efectivo a cuenta bancaria | 200/- | ~ other=TRANSFER | ~
+presté 50 a tomás | 50/- | ~ other=DEBT | ~
+devolución de hacienda 640 cuenta bancaria | 640 | income/- wallet=bank category=+refund/- | devolución de hacienda
+viajes 540 vuelos a roma | 540 | category=travel | (viajes) vuelos a roma
+sofa cama 459 euros cuenta bancaria 28 de febrero | 459 | currency=EUR day=2026-02-28 wallet=bank | sofa cama
+pilas aa 4 uds 5,99 | 5.99 |  | pilas aa 4 uds

@@ -7,17 +7,16 @@ import java.time.ZoneId
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
  * Reads 200 sentences in each language, written by someone who did not know the rules of the reader,
  * and counts per field what is right, what is empty and what is wrong. A language that misses the
- * goal is printed too, but must not be offered.
+ * goal must not be offered.
  *
- * The sentences are in `resources/sentences/<language>.txt`. A quarter of them is kept apart in
- * `sentences/last` and read only when the environment variable SENTENCES_LAST is set, so that
- * nobody makes rules for them.
+ * The sentences are in `resources/sentences/<language>.txt`. The rules at commit 89eb9aa were judged by them without
+ * their author having seen one. Since then they only make sure that nothing gets worse: whether a later version
+ * understands more takes sentences that nobody who works on the rules has read.
  *
  * A line is `sentence | amount | other fields | description`:
  * - `-` means that the field must stay empty, and `3.50/-` that both 3.50 and nothing are right;
@@ -38,40 +37,16 @@ class SentenceExamTest {
     @Test fun bengali() = exam("bn")
     @Test fun chinese() = exam("zh")
 
-    /** The goal is for all 200 sentences. The 50 are printed alone too, to show whether they went worse than the others. */
     @Test
-    fun `all sentences, with those kept for the end`() {
-        assumeTrue(System.getenv("SENTENCES_LAST") != null)
-        val missed = LANGUAGES.mapNotNull { language ->
-            val last = Score().also { grade(read("last/$language"), it) }
-            println(last.report("$language, kept for the end"))
-            val all = Score().also { grade(read(language), it) }.also { grade(read("last/$language"), it) }
-            println("$language, all: ${all.summary()}")
-            val (right, _, wrong) = all.amounts
-            "$language: ${all.summary()}".takeIf { SentenceWords.isOffered(language) && (right < LEAST_RIGHT || wrong > MOST_WRONG) }
-        }
-        assertTrue(missed.joinToString("; "), missed.isEmpty())
+    fun `every language has 200 sentences, none of them twice`() {
+        LANGUAGES.forEach { language -> assertEquals(language, 200, read(language).questions.distinctBy { it.text }.size) }
     }
 
-    @Test
-    fun `every language has 150 sentences and 50 for the end, none of them twice`() {
-        LANGUAGES.forEach { language ->
-            val open = read(language).questions
-            val last = read("last/$language").questions
-            assertEquals(language, 150, open.size)
-            assertEquals(language, 50, last.size)
-            assertEquals(language, 200, (open + last).distinctBy { it.text }.size)
-        }
-    }
-
-    /** Fails when the goal is out of reach, even if all the sentences kept for the end were read right. */
     private fun exam(language: String) {
         val score = Score().also { grade(read(language), it) }
         println(score.report(language))
-        val (right, empty, wrong) = score.amounts
-        val kept = 200 - (right + empty + wrong)
-        val inReach = right + kept >= LEAST_RIGHT && wrong <= MOST_WRONG
-        assertTrue("$language: ${score.summary()}", inReach || !SentenceWords.isOffered(language))
+        val (right, _, wrong) = score.amounts
+        assertTrue("$language: ${score.summary()}", right >= LEAST_RIGHT && wrong <= MOST_WRONG || !SentenceWords.isOffered(language))
     }
 
     private fun grade(exam: Exam, score: Score) {

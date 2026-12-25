@@ -4,8 +4,8 @@ import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 
 internal val indonesianWords = SentenceWords(
     daysAgo = mapOf(
-        0 to "hari ini, tadi pagi, td pagi, td siang, td sore, td malam, tadi siang, tadi sore, tadi malam, pagi ini, siang ini, sore ini, malam ini",
-        1 to "kemarin, kemaren, kmrn, semalam, kemarin pagi, kemarin siang, kemarin sore, kemarin malam, hari kemarin",
+        0 to "hari ini, tadi pagi, td pagi, td siang, td sore, tadi siang, tadi sore, pagi ini, siang ini, sore ini, malam ini",
+        1 to "kemarin, tadi malam, td malam, kemaren, kmrn, semalam, kemarin pagi, kemarin siang, kemarin sore, kemarin malam, hari kemarin",
         2 to "kemarin lusa, kemaren lusa",
         7 to "seminggu lalu, seminggu yang lalu"
     ),
@@ -84,7 +84,7 @@ internal val indonesianWords = SentenceWords(
     payable = "biaya, biaya admin, admin, ongkos, fee",
     debt = "pinjam, meminjam, meminjamkan, pinjamkan, pinjemin, minjem, minjemin, pinjami, utang, hutang, ngutang, berutang, bayar utang, bayar hutang",
     debtPairs = "balikin=uang, kembalikan=uang",
-    beginnings = "tadi, barusan, baru saja, sekarang, saya, aku, gue, gw, bayar, beli, belanja, membeli, membayar, habis, menghabiskan, terima, menerima, dapat, dapet, untuk, buat, di, ke, dari, dengan, pakai, pake, dan, yang, " +
+    beginnings = "tadi, barusan, baru saja, sekarang, saya, aku, gue, gw, bayar, beli, membeli, membayar, habis, menghabiskan, terima, menerima, dapat, dapet, untuk, buat, di, ke, dari, dengan, pakai, pake, dan, yang, " +
         "tambah, tambahkan, catat, pengeluaran, pengeluaran untuk, tolong, juga, lalu, via, adalah, itu, sudah, udah, abis, keluar, seharga, uang, pesan, atau, jajan",
     endings = "tadi, barusan, baru saja, sekarang, untuk, buat, di, ke, dari, dengan, pakai, pake, dan, yang, seharga, harga, harganya, sebesar, senilai, bayar, dibayar, habis, abis, cuma, hanya, sekitar, kira-kira, saja, aja, via, tolong, ya, " +
         "kena, jadi, atau, totalnya, plus, pada"

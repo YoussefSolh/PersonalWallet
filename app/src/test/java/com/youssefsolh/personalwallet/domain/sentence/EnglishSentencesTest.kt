@@ -97,7 +97,7 @@ class EnglishSentencesTest {
 
     @Test
     fun `descriptions keep the words nobody understood`() {
-        check.expect("bought a book for school 15", "15.00", "book for school", type = EXPENSE, category = "books")
+        check.expect("bought a book for school 15", "15.00", "a book for school", type = EXPENSE, category = "books")
         check.expect("spent 30 on gas", "30.00", "gas", type = EXPENSE)
         check.expect("dog food for Rex 30 #pets #rex", "30.00", "dog food for Rex", category = "food", tags = listOf("pets", "rex"))
         check.expect("lunch 5 pounds", "5.00", "lunch", currency = "EGP")

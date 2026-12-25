@@ -42,7 +42,11 @@ internal class NameFinder(private val vocabulary: Vocabulary, private val contex
         val end = place + (name?.length ?: kind?.length ?: return@findAll null)
         val isAlone = isPaidWith || end == tokens.size || !isWord(end) || !isFree(end) || vocabulary.afterWallet.at(tokens, end) != null
         // "Card" can be the name of a wallet, but not in "a birthday card for mum"
-        if (kind?.length == end - place && !isAlone) return@findAll null
+        if (kind?.length == 1 && end == place + 1 && !isAlone) return@findAll null
+        // What the bank takes for itself is no more paid from the bank account than anything else
+        val before = place - (vocabulary.beforeWallet.before(tokens, place)?.length ?: 0)
+        val isFee = vocabulary.payable.at(tokens, end) != null || vocabulary.payable.before(tokens, place) != null || vocabulary.payable.before(tokens, before) != null
+        if (name == null && isFee) return@findAll null
         // A wallet and a category can have the same name
         if (name != null && (isPaidWith || categoryNames.at(tokens, place)?.length != name.length)) {
             return@findAll FoundName(name.value, place, end)

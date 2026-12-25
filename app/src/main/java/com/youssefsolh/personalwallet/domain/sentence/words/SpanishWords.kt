@@ -115,8 +115,8 @@ internal val spanishWords = SentenceWords(
     toWallet = "a, a mi, a la, al, en, en mi, en la, en el, a la cuenta",
     payable = "comisión, comisión por, comisión de, cargo, cargo por, tarifa de, comisión de la",
     debt = "presté, le presté, prestado, préstamo a, me prestó, me prestaron, pedí prestado, debe, me debe, debo, le debo, deuda, me devolvió, devolví, le devolví",
-    beginnings = "ahora, ahora mismo, recién, yo, he, hoy, pagué, gasté, compré, pagamos, gastamos, compramos, pedí, cobré, recibí, gané, me, me costó, y, por, en, a, al, de, del, para, con, el, la, los, las, un, una, unos, " +
-        "unas, mi, mis, fue, fueron, es, añadir, añade, agrega, agregar, apunta, anota, gasto, gasto de, gasto en, pago, pago de, pago del, pagado, gastado, comprado, compra de, compra, que, se, desde, " +
+    beginnings = "ahora, ahora mismo, recién, yo, he, hoy, pagué, gasté, compré, pagamos, gastamos, compramos, pedí, cobré, recibí, gané, me, me costó, y, por, en, a, al, de, del, para, con, " +
+        "mi, mis, fue, fueron, es, añadir, añade, agrega, agregar, apunta, anota, gasto, gasto de, gasto en, pago, pago de, pago del, pagado, gastado, comprado, compra de, compra, que, se, desde, " +
         "nuevo gasto, por favor, también, luego, ayer, usando, más, eh, o",
     endings = "ahora, ahora mismo, recién, por, en, a, al, de, del, para, con, y, el, la, los, las, un, una, unos, unas, mi, fue, fueron, me costó, me costaron, costó, costaron, cuesta, pagué, gasté, " +
         "que costó, que me costó, me salió, salió, son, solo, casi, como, desde, usando, por favor, que, me, más, pagado, y pagué, y gasté, era, o, eran"

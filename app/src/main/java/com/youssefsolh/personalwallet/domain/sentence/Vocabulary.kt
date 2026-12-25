@@ -60,7 +60,8 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val more = Phrases.of(words.more)
     val tips = Phrases.of(words.tips)
     val beforeUnpaid = Phrases.of(words.beforeUnpaid)
-    val afterUnpaid = Phrases.of(words.afterUnpaid)
+    val betweenUnpaid = Phrases.of(words.betweenUnpaid)
+    val times = Phrases.of(words.times)
     val between = Phrases.of(words.between)
     val or = Phrases.of(words.or)
     val nameJoins = Phrases.of(words.nameJoins)
@@ -78,7 +79,8 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
 
     /** "Canadian dollars" and "dollars canadiens", from the words for the country and those for its currency. */
     private fun currenciesOfCountries(): List<Pair<String, String>> = words.countries.flatMap { (code, countries) ->
-        val nouns = words.currencies.filterKeys { it != code && code in CurrencyFamilies.codesOf(it) }.values.flatMap { it.pieces() }
+        val nouns = (words.currencies.toList() + words.currenciesWithCountry.toList())
+            .filter { (name, _) -> name != code && code in CurrencyFamilies.codesOf(name) }.flatMap { (_, list) -> list.pieces() }
         countries.pieces().flatMap { country -> nouns.flatMap { listOf("$country $it" to code, "$it $country" to code) } }
     }
 

@@ -43,6 +43,7 @@ internal val englishWords = SentenceWords(
 
     currencies = mapOf(
         "dollar" to "dollar, dollars, buck, bucks",
+        "shekel" to "shekel, shekels",
         "euro" to "euro, euros",
         "pound" to "pound, pounds, quid, le, l.e",
         "rupee" to "rupee, rupees",
@@ -133,6 +134,7 @@ internal val englishWords = SentenceWords(
         "total was, altogether",
     afterAmount = "worth of, worth, in total, total, altogether, only, each, /-, /=",
     more = "plus, and tip, and a tip, and tax, and change",
+    times = "times",
     tips = "tip, tips, gratuity",
     beforeUnpaid = "instead of, instead of the, instead of the usual, rather than, not, down from, reduced from, normally, usually, originally, regular price, old price, used to be",
     between = "between",
@@ -151,7 +153,7 @@ internal val englishWords = SentenceWords(
     debt = "lent, lend, loaned, borrowed, borrow, owe, owes, owed, paid me back, pay me back, paid back, pay back, repaid",
     debtPairs = "paid=back, pay=back, gave=back, paying=back, pays=back",
     beginnings = "just now, right now, i, i've, ive, have, just, paid, spent, bought, purchased, ordered, got, received, earned, made, add, added, expense, and, for, on, at, of, " +
-        "to, in, from, with, by, my, the, a, an, some, was, is, it, it was, new expense, buy, pay, spend, please, then, also, about, using, via, " +
+        "to, in, from, with, by, my, some, was, is, it, it was, new expense, buy, pay, spend, please, then, also, about, using, via, " +
         "had, we, we had, went, cost, costs, i got, i bought, i paid, i spent, i had, i received, me, am, um, uh, so, plus",
     endings = "just now, right now, for, on, at, of, to, in, from, with, by, and, the, a, an, was, is, it, i, my, cost, costs, costed, using, via, only, about, around, paid, " +
         "spent, just, it cost, that was, it was, which was, came to, please, then, that, cost me, costing, plus, i paid, i spent, wallet, account, " +

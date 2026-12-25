@@ -1,7 +1,9 @@
 package com.youssefsolh.personalwallet.domain.sentence
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import java.io.File
 import org.junit.Test
 
@@ -46,5 +48,20 @@ class CategoryNamesTest {
             }
         }
         assertThat(problems).isEmpty()
+    }
+
+    /** What the field shows as an example, and the help repeats. */
+    @Test
+    fun `the example in each language is understood`() {
+        for ((language, folder) in folders) {
+            val texts = File("src/main/res/$folder/strings_sentence.xml").readText()
+            val example = Regex("<string name=\"sentence_example\">([^<]*)</string>").find(texts)!!.groupValues[1]
+            val read = SentenceReader().read(
+                example, language, SentenceContext(now = SentenceCheck.NOW, zone = SentenceCheck.CAIRO, decimalSeparator = if (language in setOf("es", "fr", "pt", "ru", "id")) ',' else '.')
+            )
+            assertWithMessage(example).that(read.amount).isNotNull()
+            assertWithMessage(example).that(read.day).isEqualTo(LocalDays.number(SentenceCheck.NOW, SentenceCheck.CAIRO) - 1)
+            assertWithMessage(example).that(read.description).isNotEmpty()
+        }
     }
 }

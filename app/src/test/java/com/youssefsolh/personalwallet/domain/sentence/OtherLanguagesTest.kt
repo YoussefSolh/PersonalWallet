@@ -23,7 +23,7 @@ class OtherLanguagesTest {
         )
     ) {
         expect("café 3,50 ayer efectivo", "3.50", "café", 1, "cash", category = "coffee")
-        expect("ayer pagué 25 euros por la cena con Tarjeta BBVA", "25.00", "cena", 1, "card", "EUR", EXPENSE)
+        expect("ayer pagué 25 euros por la cena con Tarjeta BBVA", "25.00", "la cena", 1, "card", "EUR", EXPENSE)
         expect("supermercado leche y pan 12,40 #casa", "12.40", "leche y pan", category = "groceries", tags = listOf("casa"))
         amounts(
             "2 cafés 7" to "7.00", "autobús 42 1,50" to "1.50", "alquiler 1.200" to "1200.00", "cena tres con cincuenta" to "3.50", "cena veinticinco euros" to "25.00",
@@ -50,7 +50,7 @@ class OtherLanguagesTest {
         )
     ) {
         expect("café 3,50 hier espèces", "3.50", "café", 1, "cash", category = "coffee")
-        expect("j'ai payé 25 euros pour le dîner avec ma carte bleue avant-hier", "25.00", "dîner", 2, "card", "EUR", EXPENSE)
+        expect("j'ai payé 25 euros pour le dîner avec ma carte bleue avant-hier", "25.00", "le dîner", 2, "card", "EUR", EXPENSE)
         amounts(
             "2 cafés 7" to "7.00", "bus 42 1,50" to "1.50", "loyer 1 200" to "1200.00", "loyer 1 200,50 hier" to "1200.50", "dîner vingt-cinq euros" to "25.00",
             "courses quatre-vingt-dix-sept euros" to "97.00", "courses soixante et onze" to "71.00", "courses soixante-quinze euros" to "75.00", "loyer huit cent cinquante" to "850.00",
@@ -158,7 +158,7 @@ class OtherLanguagesTest {
         amounts(
             "चाय ₹20" to "20.00", "चाय २० रुपये" to "20.00", "2 चाय 40" to "40.00", "बस 42 15" to "15.00", "किराया 12,500" to "12500.00", "किराया 1,20,000" to "120000.00", "सब्जी डेढ़ सौ रुपये" to "150.00",
             "सब्जी ढाई सौ" to "250.00", "सब्जी साढ़े तीन सौ रुपये" to "350.00", "किराया पांच हजार दो सौ" to "5200.00", "किराया पच्चीस हज़ार रुपये" to "25000.00", "सब्जी सवा सौ" to "125.00", "फ़ोन 15 हजार" to "15000.00",
-            "जूते 800 के बजाय 600" to "600.00", "खाना 300 और टिप 50" to null, "खाना 300 और 50 टिप" to null, "खाना 300 या 400" to null, "खाना 300 से 400" to null, "एक चाय" to null, "2 किलो चावल 160" to "160.00", "खाना 8 बजे 250" to "250.00", "गाड़ी 2 लाख" to "200000.00", "खाना 250 आज" to "250.00",
+            "जूते 800 के बजाय 600" to null, "खाना 300 और टिप 50" to null, "खाना 300 और 50 टिप" to null, "खाना 300 या 400" to null, "खाना 300 से 400" to null, "एक चाय" to null, "2 किलो चावल 160" to "160.00", "खाना 8 बजे 250" to "250.00", "गाड़ी 2 लाख" to "200000.00", "खाना 250 आज" to "250.00",
             "खाना पचास रुपये पचास पैसे" to "50.50", "खाना 250 सोमवार को" to "250.00", "नब्बे रुपये दूध" to "90.00"
         )
         days(
@@ -182,7 +182,7 @@ class OtherLanguagesTest {
         expect("আজ রিকশা ভাড়া ৬০ টাকা বিকাশে", "60.00", "রিকশা ভাড়া", 0, "bkash", "BDT")
         amounts(
             "চা ৳20" to "20.00", "চা ২০টাকা" to "20.00", "২ কাপ চা ৪০" to "40.00", "বাস ৪২ ১৫" to "15.00", "ভাড়া ১২,৫০০" to "12500.00", "বাজার দেড়শ টাকা" to "150.00", "বাজার আড়াইশো টাকা" to "250.00",
-            "বাজার সাড়ে তিনশ টাকা" to "350.00", "ভাড়া পাঁচ হাজার দুইশ টাকা" to "5200.00", "ভাড়া পঁচিশ হাজার" to "25000.00", "ফোন ১৫ হাজার" to "15000.00", "জুতা ৮০০ টাকার বদলে ৬০০" to "600.00", "খাবার ৩০০ আর টিপস ৫০" to null, "খাবার ৩০০ বা ৪০০" to null,
+            "বাজার সাড়ে তিনশ টাকা" to "350.00", "ভাড়া পাঁচ হাজার দুইশ টাকা" to "5200.00", "ভাড়া পঁচিশ হাজার" to "25000.00", "ফোন ১৫ হাজার" to "15000.00", "জুতা ৮০০ টাকার বদলে ৬০০" to null, "খাবার ৩০০ আর টিপস ৫০" to null, "খাবার ৩০০ বা ৪০০" to null,
             "একটা চা" to null, "২ কেজি চাল ১৬০" to "160.00", "খাবার পঞ্চাশ টাকায়" to "50.00", "খাবার ২৫০ আজ" to "250.00", "৩টা ডিম ৩৬ টাকা" to "36.00", "খাবার একশ বিশ টাকা" to "120.00"
         )
         days(

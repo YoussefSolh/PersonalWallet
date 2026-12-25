@@ -40,10 +40,11 @@ internal val frenchWords = SentenceWords(
         "CHF" to "francs suisses, franc suisse, chf",
         "dirham" to "dirham, dirhams, dh, dhs",
         "dinar" to "dinar, dinars, dt, da",
-        "pound" to "livre, livres",
+        "pound" to "livre sterling, livres sterling",
         "crown" to "couronne, couronnes",
         "yen" to "yen, yens"
     ),
+    currenciesWithCountry = mapOf("pound" to "livre, livres"),
     countries = mapOf(
         "USD" to "américains, américain",
         "CAD" to "canadiens, canadien",
@@ -107,8 +108,8 @@ internal val frenchWords = SentenceWords(
     toWallet = "à, à mon, à ma, sur, sur mon, sur ma, sur le, sur la, vers, vers mon, vers le, dans, dans mon, au, au compte",
     payable = "frais, frais de, commission, frais du, commission de",
     debt = "prêté, j'ai prêté, emprunté, j'ai emprunté, me doit, doit, je dois, dois, dette, m'a remboursé, j'ai remboursé, m'a prêté, remboursé à",
-    beginnings = "à l'instant, maintenant, tout à l'heure, je, j'ai, on a, ai, payé, dépensé, acheté, j'ai payé, j'ai dépensé, j'ai acheté, commandé, reçu, j'ai reçu, gagné, touché, réglé, et, pour, en, à, au, aux, de, du, des, d', la, " +
-        "le, les, l', un, une, mon, ma, mes, avec, par, sur, c'était, était, ajoute, ajouter, note, noter, dépense, dépense de, dépense pour, achat, achat de, achat d', nouvelle dépense, " +
+    beginnings = "à l'instant, maintenant, tout à l'heure, je, j'ai, on a, ai, payé, dépensé, acheté, j'ai payé, j'ai dépensé, j'ai acheté, reçu, j'ai reçu, gagné, touché, réglé, et, pour, en, à, au, aux, de, du, des, d', " +
+        "mon, ma, mes, avec, par, sur, c'était, était, ajoute, ajouter, note, noter, dépense, dépense de, dépense pour, achat, achat de, achat d', nouvelle dépense, " +
         "s'il te plaît, aussi, puis, depuis, via, plus, euh, ou, j'ai touché, j'ai gagné, paiement, paiement de, chez, dans",
     endings = "à l'instant, maintenant, tout à l'heure, pour, en, à, au, aux, de, du, des, d', la, le, les, un, une, mon, ma, avec, par, sur, et, était, c'était, coûte, a coûté, m'a coûté, coûté, payé, réglé, dépensé, ça fait, soit, environ, " +
         "seulement, juste, depuis, via, s'il te plaît, qui a coûté, qui m'a coûté, plus, ou, ça m'a coûté, j'ai payé, dans"

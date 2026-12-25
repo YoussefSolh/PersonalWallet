@@ -76,6 +76,8 @@ class SentenceWords(
 
     /** The words for a currency, or for all that share a name, see [CurrencyFamilies]. */
     val currencies: Map<String, String>,
+    /** Everyday words, such as "livre", that are a currency only together with a word of [countries]. */
+    val currenciesWithCountry: Map<String, String> = emptyMap(),
     /** Words for a country by the code of its currency, before or behind the currency: "Canadian" dollars. */
     val countries: Map<String, String> = emptyMap(),
     /** Hundredths, or thousandths where the currency has them. */
@@ -111,11 +113,16 @@ class SentenceWords(
     val afterAmount: String = "",
     /** After an amount: more comes on top, and nobody has said how much. */
     val more: String = "",
+    /** Between a price and how often it was paid: "3.50 times 2". */
+    val times: String = "",
     /** What is given on top of a price. With another amount, or after "and", nobody has said what it comes to. */
     val tips: String,
-    /** Before or behind an amount that was not paid: "12 instead of 15". */
+    /**
+     * "Instead of". In front of an amount it says that this one was not paid. Where it stands between two amounts, as in
+     * Hindi, people don't agree which of them it was, so then it is neither.
+     */
     val beforeUnpaid: String = "",
-    val afterUnpaid: String = "",
+    val betweenUnpaid: String = "",
     /** Before two amounts that are the ends of a range. */
     val between: String,
     /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */

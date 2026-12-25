@@ -39,6 +39,8 @@ internal class AmountFinder(
             if (candidates.any { number.first < it.end }) continue
             candidates += candidateOf(number, numbers) ?: continue
         }
+        // "Travel 7400 plane tickets": so many of them would be news. As long as there is no other amount it is the price
+        if (candidates.isEmpty()) candidates += numbers.filter(::isTooMany).mapNotNull { candidateOf(it, numbers, mayCount = false) }
         val paid = candidates.filterNot(::isUnpaid)
         val total = paid.filter(::isTotal).singleOrNull()
         if (isUnclear || total == null && (areCalculatedWith(paid) || hasTip(paid))) return null
@@ -51,13 +53,13 @@ internal class AmountFinder(
         return FoundAmount(chosen.first, chosen.end, value.setScale(decimals), chosen.currency)
     }
 
-    private fun candidateOf(number: FoundNumber, all: List<FoundNumber>): Candidate? {
+    private fun candidateOf(number: FoundNumber, all: List<FoundNumber>, mayCount: Boolean = true): Candidate? {
         val value = number.value ?: return null
         val after = currencies.at(tokens, number.end)?.takeIf { isFree(number.end) && !isInName(number.end) }?.takeUnless { belongsToNext(number, it.length, all) }
         val before = if (after == null) currencies.before(tokens, number.first)?.takeUnless { belongsToPrevious(number, it.length, all) } else null
         // "5 today": in Arabic the word for the day is in it, but it has been understood already
         val counted = vocabulary.countedThings.at(tokens, number.end)?.takeIf { isFree(number.end) && !isInName(number.end) && !isMultiplied(number.end, all) && !isTimeAt(number.end, all) }
-        val isCounted = counted != null && counted.length > (after?.length ?: 0) && !(before != null && counted.length == 1 && !tokens[number.end].isGlued)
+        val isCounted = mayCount && counted != null && counted.length > (after?.length ?: 0) && !(before != null && counted.length == 1 && !tokens[number.end].isGlued)
         if (isCounted || isNotAnAmount(number, hasCurrency = after != null || before != null || coinsAt(number.end, value) != null)) return null
 
         if (after != null || before != null) {
@@ -77,6 +79,13 @@ internal class AmountFinder(
         return Candidate(number, number.first, number.end, value, null, number.hasDecimals)
     }
 
+    private fun isTooMany(number: FoundNumber): Boolean {
+        val thing = tokens.getOrNull(number.end)?.takeIf { !it.isGlued && it.text.length > 3 } ?: return false
+        val value = number.value ?: return false
+        return vocabulary.countedThings.at(tokens, number.end) != null && thing.isWord &&
+            (value >= BigDecimal(1000) || !number.isWord && PRICE.containsMatchIn(tokens[number.first].text))
+    }
+
     /** "42 $3" has the sign of the 3. */
     private fun belongsToNext(number: FoundNumber, length: Int, all: List<FoundNumber>): Boolean {
         val next = all.find { it.first == number.end + length } ?: return false
@@ -85,7 +94,7 @@ internal class AmountFinder(
     }
 
     private fun belongsToPrevious(number: FoundNumber, length: Int, all: List<FoundNumber>): Boolean {
-        val previous = all.find { it.end == number.first - length } ?: return false
+        val previous = all.find { it.end == number.first - length && !isNotAnAmount(it, hasCurrency = true) } ?: return false
         return !belongsToNext(previous, length, all)
     }
 
@@ -127,7 +136,11 @@ internal class AmountFinder(
         if (previous != null && previous.text in TIMES && tokens.getOrNull(number.first - 2)?.isNumber == true) return false
         if (next != null && next.text in NEVER_AFTER_AMOUNTS) return true
         if (next != null && next.isGlued && next.text in LINKS && vocabulary.afterAmount.at(tokens, number.end) == null && tokens.getOrNull(number.end + 1)?.let { it.isGlued && !it.isSign() } == true) return true
-        if (tokens[number.first].isGlued && previous?.text in LINKS && previous!!.isGlued && tokens.getOrNull(number.first - 2)?.isSign() == false) return true
+        if (tokens[number.first].isGlued && previous?.text in LINKS && previous!!.isGlued) {
+            val first = tokens.getOrNull(number.first - 2)
+            // "8:30", but not "coffee:18"
+            if (first != null && if (previous.text in COLONS) first.isNumber else !first.isSign()) return true
+        }
         if (hasCurrency) return false
         if (!number.isWord) {
             val text = tokens[number.first].text
@@ -161,9 +174,10 @@ internal class AmountFinder(
             candidates.zipWithNext().any { (one, next) ->
                 next.first == one.end + 1 && tokens[one.end].text in CALCULATING || tokens[next.first].text in PLUS ||
                     vocabulary.or.at(tokens, one.end)?.length == next.first - one.end ||
-                    vocabulary.between.before(tokens, one.first) != null ||
+                    vocabulary.between.before(tokens, one.first) != null || vocabulary.betweenUnpaid.at(tokens, one.end) != null ||
                     // Of "3.50 x 2" the price is clear, though not what it comes to
-                    next.first == one.end + 1 && tokens[one.end].text in TIMES && isPrice(one) == isPrice(next)
+                    (next.first == one.end + 1 && tokens[one.end].text in TIMES || vocabulary.times.at(tokens, one.end)?.length == next.first - one.end) &&
+                    isPrice(one) == isPrice(next)
             }
 
     private fun isPrice(candidate: Candidate) = candidate.currency != null || candidate.hasDecimals
@@ -182,7 +196,9 @@ internal class AmountFinder(
         val unnamed = candidates.filterNot { isNumbered(it.number) }
         val possible = if (unnamed.size < 2) unnamed else unnamed.filterNot { isSometimesNumbered(it.number) || isYear(it) }
         // "1 200" where nobody writes thousands that way, "3 50" as speech gives it, or "at 12 15"
-        if (possible.zipWithNext().any { (one, next) -> one.end == next.first && !one.number.isWord && !next.number.isWord && !(isAtSomeTime(one) && next.value.toInt() > 59) }) {
+        if (possible.zipWithNext().any { (one, next) -> one.end == next.first && !one.number.isWord && !next.number.isWord && !(isAtSomeTime(one) && next.value.toInt() > 59) &&
+                    // "118 889.000": nobody writes a number and its thousands in two ways
+                    tokens[next.number.first].text.all { it.isDigit() } }) {
             return null
         }
         val left = if (possible.size < 2) possible else possible.filterNot(::isAtSomeTime)
@@ -190,9 +206,8 @@ internal class AmountFinder(
         return left.lastOrNull { !isFollowedByWord(it.end) }
     }
 
-    /** "12 instead of 15": in some languages it stands before the amount that was not paid, in others behind it. */
-    private fun isUnpaid(candidate: Candidate): Boolean =
-        vocabulary.beforeUnpaid.before(tokens, candidate.first) != null || vocabulary.afterUnpaid.at(tokens, candidate.end) != null
+    /** "12 instead of 15" */
+    private fun isUnpaid(candidate: Candidate): Boolean = vocabulary.beforeUnpaid.before(tokens, candidate.first) != null
 
     /** "20 and a tip" and "20 and 3 for the tip", but not "tip 3" or "20 with tip". */
     private fun hasTip(candidates: List<Candidate>): Boolean = tokens.indices.any { place ->
@@ -236,7 +251,7 @@ internal class AmountFinder(
         place < tokens.size && tokens[place].isWord && isFree(place) && !isSmallWord(place)
 
     private fun isSmallWord(place: Int): Boolean =
-        with(vocabulary) { listOf(beginnings, endings, beforeAmount, afterAmount, beforeWallet, afterWallet, or, more, afterUnpaid) }
+        with(vocabulary) { listOf(beginnings, endings, beforeAmount, afterAmount, beforeWallet, afterWallet, or, more, betweenUnpaid, times) }
             .any { it.at(tokens, place) != null }
 
     private fun isSmallWordBefore(place: Int): Boolean =
@@ -254,6 +269,10 @@ internal class AmountFinder(
         private val NEVER_AFTER_AMOUNTS = setOf("%", "٪", "％", "°", "×")
 
         /** Between two halves of something that is no amount: "8:30", "24/7", "7-eleven". */
+        private val COLONS = setOf(":", "：")
+
+        /** With two decimals, as prices are written. */
+        private val PRICE = Regex("[.,٫]\\d{2}$")
         private val LINKS = setOf(":", "：", "/", "-", "#")
         private val PLUS = setOf("+", "＋")
         private val CALCULATING = setOf("-", "−", "–", "/", "÷")

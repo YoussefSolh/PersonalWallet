@@ -207,3 +207,53 @@ yoga class twenty two dollars monday | 22 | currency=USD day=2026-03-16 | yoga c
 sent 50 to joint | 50/- | ~ other=TRANSFER | ~
 paid lena back 30 | 30/- | ~ other=DEBT | ~
 borrowed 100 from dad | 100/- | ~ other=DEBT | ~
+taxi $18 | 18 | currency=USD | taxi
+bus 42 3.50 | 3.50 |  | bus 42
+bus 42 $3 | 3 | currency=USD | bus 42
+rent 1200 | 1200 | category=rent/- | rent
+rent 1,200 bank account | 1200 | wallet=bank category=rent/- | rent
+haircut 25 today | 25 | day=2026-03-18 | haircut
+coffee three fifty | 3.50 | category=coffee/- | coffee
+lunch twelve dollars | 12 | currency=USD | lunch
+cat food 14.99 blue card yesterday | 14.99 | day=2026-03-17 wallet=blue category=catfood | cat food
+salary 3,200 bank account | 3200 | income wallet=bank category=+salary | salary
++50 birthday money | 50 | income | birthday money
+dinner between 20 and 30 | - |  | ~
+iphone 15 case 19.99 | 19.99 |  | iphone 15 case
+2 tickets $26 | 26 | currency=USD | 2 tickets
+4 tires 480 saturday bank account | 480 | day=2026-03-14 wallet=bank | 4 tires
+uber 14.75 last night | 14.75 | day=2026-03-17/- | uber (last night)
+hotel 320 #trip #lisbon | 320 | #trip #lisbon | hotel
+lunch 18 #client yesterday blue card | 18 | day=2026-03-17 wallet=blue #client | lunch
+train 42 € | 42 | currency=EUR | train
+souvenirs 23 travel cash | 23 | wallet=travel | souvenirs
+sushi 3000 yen | 3000 | currency=JPY/- | sushi
+notebook usd 5 | 5 | currency=USD | notebook
+lunch 11.25 yesteday | 11.25 | day=2026-03-17/- | lunch (yesteday)
+dentist 150 on the 5th | 150 | day=2026-03-05 | dentist
+dentist 150 on march 5 | 150 | day=2026-03-05 | dentist
+gifts 180 on the 25th | 180 | day=2026-02-25 category=gifts/- | gifts
+pharmacy 17.35 last thursday | 17.35 | day=2026-03-12/2026-03-05 | pharmacy (last)
+car maintenance 220 | 220 | category=car_maintenance | car maintenance
+personal care 19 cash | 19 | wallet=cash category=personal_care | personal care
+clothing 70 jeans | 70 | category=clothing | (clothing) jeans
+I spent 23 on lunch yesterday | 23 | day=2026-03-17 | (i spent on) lunch
+yesterday I paid 12.40 for stamps and envelopes | 12.40 | day=2026-03-17 | (i paid for) stamps and envelopes
+one coffee and two muffins 9.80 | 9.80 | category=coffee/- | one coffee and two muffins
+six pack of beer 11.99 | 11.99 |  | six pack of beer
+seven eleven 6.40 | 6.40 |  | seven eleven
+five guys 17.25 | 17.25 |  | five guys
+room 214 minibar 9 | 9 |  | room 214 minibar
+size 10 boots 129 | 129 |  | size 10 boots
+phone bill 38 bank account mar 10 | 38 | day=2026-03-10 wallet=bank category=bills/internet/- | phone bill
+COFFEE 4.25 CASH | 4.25 | wallet=cash category=coffee/- | coffee
+coffee 4.25. | 4.25 | category=coffee/- | coffee
+cashews 7.20 | 7.20 |  | cashews
+bank fee 5 | 5 | wallet=bank/- | (bank) fee
+sunday roast 45 | 45 | day=2026-03-15/- | (sunday) roast
+black friday tv 399 | 399 | day=2026-03-13/- | ~
+cash withdrawal fee 3 bank account | 3 | wallet=bank/cash | (cash) withdrawal fee
+interest 4.12 joint | 4.12 | income/- wallet=joint | interest
+utilities 133.07 | 133.07 | category=utilities | utilities
+gas and snacks 52.30 on wed | 52.30 | day=2026-03-11/2026-03-18/- category=fuel/coffee/- | gas and snacks (on wed)
+vending machine $1.25 cash today | 1.25 | currency=USD wallet=cash day=2026-03-18 | vending machine

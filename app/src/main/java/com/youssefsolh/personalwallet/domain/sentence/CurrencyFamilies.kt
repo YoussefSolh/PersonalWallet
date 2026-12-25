@@ -19,6 +19,7 @@ internal object CurrencyFamilies {
         "real" to listOf("BRL"),
         "ruble" to "RUB BYN".split(" "),
         "rupiah" to listOf("IDR"),
+        "shekel" to listOf("ILS"),
         "taka" to listOf("BDT"),
         "yuan" to listOf("CNY"),
         "yen" to listOf("JPY"),

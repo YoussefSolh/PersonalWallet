@@ -46,6 +46,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         ago(tokens, place)
             ?: vocabulary.daysAgo.at(tokens, place)?.let { FoundDay(place, place + it.length, today - it.value) }
             ?: written(tokens, place)
+            ?: writtenBehindWord(tokens, place)
             ?: withYearFirst(tokens, place, isCurrencyAt)
             ?: withMonth(tokens, place, isCurrencyAt)
             ?: ofThisMonth(tokens, place, isFree, isCurrencyAt)
@@ -70,6 +71,12 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         // "300 a week ago" is an amount and a day
         if (number !in 0..MOST_DAYS / unit.value) return null
         return FoundDay(place, end + (after?.length ?: 0), today - number.toLong() * unit.value)
+    }
+
+    /** "Le 05/03/2026" */
+    private fun writtenBehindWord(tokens: List<Token>, place: Int): FoundDay? {
+        val start = place + (vocabulary.beforeDayNumber.at(tokens, place)?.length ?: return null)
+        return if (start < tokens.size) written(tokens, start)?.let { FoundDay(place, it.end, it.day) } else null
     }
 
     /** "5/12", "05.12.2026" and "2026-12-05". */

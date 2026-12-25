@@ -107,6 +107,8 @@ internal class NumberFinder(
         }
         if (sum.isEmpty) return null
         if (words.lastDigitIsTenth) sum.finish()
+        // "A million two hundred" is 1,200,000 to some
+        if (sum.isUnclear) return FoundNumber(first, end, null, hasDecimals = false, isWord = !hasDigits)
         if (hasDigits && end == first + 1) {
             return FoundNumber(first, end, sum.total, hasDecimals = hasDecimalsIn(token.text, sum.total), isWord = false)
         }
@@ -169,6 +171,7 @@ internal class NumberFinder(
         private var hasPlainTen = false
         val hasScale: Boolean get() = smallestScale != null && group.signum() == 0
         val total: BigDecimal get() = done + group
+        val isUnclear: Boolean get() = smallestScale.let { it != null && it >= MILLION } && group.signum() > 0 && !words.lastDigitIsTenth
 
         fun start(value: BigDecimal) {
             group = value
@@ -264,5 +267,6 @@ internal class NumberFinder(
     private companion object {
         val HUNDRED: BigDecimal = BigDecimal(100)
         val THOUSAND: BigDecimal = BigDecimal(1000)
+        val MILLION: BigDecimal = BigDecimal(1_000_000)
     }
 }

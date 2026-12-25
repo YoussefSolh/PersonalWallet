@@ -110,7 +110,7 @@ internal val portugueseWords = SentenceWords(
     toWallet = "para, para a, para o, para minha, para meu, pra, pro, na, no, à, ao, na minha, no meu, para a conta, na conta",
     payable = "taxa, taxa de, tarifa, tarifa de, comissão, comissão de, taxa da, custo da",
     debt = "emprestei, emprestado, peguei emprestado, pedi emprestado, me emprestou, emprestou-me, me deve, deve, devo, dívida, devolvi, me devolveu, deve-me",
-    beginnings = "agora, agora mesmo, agora há pouco, eu, hoje, paguei, gastei, comprei, pagamos, gastamos, compramos, pedi, recebi, ganhei, e, por, em, no, na, nos, nas, a, à, ao, o, os, as, de, do, da, dos, das, para, pra, pro, com, um, uma, uns, umas, " +
+    beginnings = "agora, agora mesmo, agora há pouco, eu, hoje, paguei, gastei, comprei, pagamos, gastamos, compramos, pedi, recebi, ganhei, e, por, em, no, na, nos, nas, a, à, ao, de, do, da, dos, das, para, pra, pro, com, " +
         "meu, minha, foi, foram, adicionar, adiciona, adicione, anota, anotar, registrar, gasto, gasto de, gasto com, gastos com, pago, pagamento, pagamento de, pagamento do, pagamento da, compra, compra de, " +
         "novo gasto, nova despesa, despesa, despesa de, por favor, também, depois, usando, pelo, pela, mais, é, ou",
     endings = "agora, agora mesmo, agora há pouco, por, em, no, na, nos, nas, a, à, ao, o, os, as, de, do, da, dos, das, para, pra, com, e, um, uma, uns, meu, minha, foi, foram, me custou, custou, custaram, custa, deu, saiu, ficou, ficou em, saiu por, " +

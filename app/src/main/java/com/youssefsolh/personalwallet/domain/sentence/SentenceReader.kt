@@ -98,7 +98,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             val groups = last?.text?.split(' ').orEmpty()
             val belongs = last != null && last.isNumber && token.isNumber && token.start == last.end + 1 &&
                 groups.all { group -> group.all { it.isDigit() } } && groups.first().length <= 3 && groups.drop(1).all { it.length == 3 } &&
-                groups.first().first().digitToInt() != 0 && token.text.takeWhile { it.isDigit() }.length == 3 &&
+                groups.first().first().digitToInt() != 0 && LAST_THOUSANDS.matches(token.text) && !(last.isGlued && joined.getOrNull(joined.lastIndex - 1)?.kind == TokenKind.SIGN) &&
                 // "245 000" may be thousands, "245 350" may as well be a flight and its price
                 (groups.size > 1 || groups.first().length < 3 || token.text.startsWith("000") || isSpaceUsual && token.text.take(3).endsWith("00")) &&
                 wordsBeforeOtherNumbers.none { it.before(joined, joined.lastIndex) != null } && joined.getOrNull(joined.lastIndex - 1)?.isCode() != true
@@ -302,6 +302,9 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private companion object {
         const val PUNCTUATION = ".,;:!?-–—+=،؛؟。，、；：！？।~_/*"
+        /** Three digits, and maybe decimals. */
+        val LAST_THOUSANDS = Regex("\\d{3}([.,٫]\\d{1,2})?")
+
         /** The words of a name between "paid" and "back". */
         const val MOST_BETWEEN = 3
     }
