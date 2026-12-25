@@ -18,6 +18,12 @@ What each version means for the people who use the app. The form follows
 - It works in nine of the ten languages of the app; Russian is still missing. It understands digits and
   number words, on the phone and without the internet. The sentence is not kept.
 
+### Changed
+
+- The app is now called Pennyjot. For Android it is a new app, so it is installed next to the old one and
+  starts empty. Save a backup to a file in the old app, and choose "I have a backup" on the first screen of
+  the new one.
+
 ### Fixed
 
 - In "Recently deleted", a second tap on "Put back" at the wrong moment did the same again and could show a
