@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">Os próximos doze meses</string>
+    <string name="forecast_line">Como seu saldo pode evoluir</string>
+    <string name="forecast_end">Saldo em %1$s</string>
+    <string name="forecast_about">cerca de %1$s</string>
+    <string name="forecast_today_balance">Hoje: %1$s</string>
+    <string name="forecast_lowest">O mais baixo no fim de um mês: cerca de %1$s, em %2$s</string>
+    <string name="forecast_chart_title">Saldo no fim de cada mês</string>
+    <string name="forecast_chart_description">Gráfico de linha do seu saldo nos próximos doze meses. A visualização em tabela lista os valores.</string>
+    <string name="forecast_chart_hint">Toque no gráfico para ver um valor.</string>
+    <string name="forecast_readout">%1$s: cerca de %2$s</string>
+    <string name="forecast_today">Hoje</string>
+    <string name="forecast_flows">Entra: %1$s · Sai: %2$s</string>
+    <string name="forecast_estimate_title">Contar as despesas do dia a dia</string>
+    <string name="forecast_estimate_message">Uma estimativa: cerca de %1$s por mês. É a média de %2$s a %3$s, sem as transações recorrentes.</string>
+    <string name="forecast_estimate_missing">As despesas do dia a dia ainda não estão incluídas. O app precisa das despesas de um mês completo para estimá-las.</string>
+    <string name="forecast_no_income">Nenhuma receita é contada, porque não há receita recorrente no app.</string>
+    <string name="forecast_explained_title">O que está incluído</string>
+    <string name="forecast_explained">As carteiras do seu total, com o que se deve nos cartões de crédito. Transações recorrentes e contas, dívidas com vencimento e transações com data futura. O dinheiro que alguém já deveria ter devolvido a você não é contado.</string>
+    <string name="forecast_uncertain">Isto é calculado com o que você registrou. Ninguém sabe o que vai acontecer de verdade.</string>
+    <string name="forecast_no_wallets">Nenhuma carteira entra no seu total, então não há de onde partir.</string>
+    <string name="forecast_load_failed">Não foi possível calcular os próximos doze meses.</string>
+</resources>

@@ -36,6 +36,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         checkLists(books, random)
         checkBudgets(books)
         checkLeft(books)
+        checkForecast(books)
         checkTicks(books, random)
         checkDeleted(books)
     }
@@ -214,6 +215,47 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         assertSame("What is planned until $lastDay", left.plannedSum, worth(entries) + worth(rules) + worth(debts))
         assertSame("Left until pay day", left.amount, left.money - left.plannedSum - left.reserved)
         assertThat(left.reserved.signum()).isAtLeast(0)
+    }
+
+    /** Where the next twelve months lead, less what is only estimated. */
+    private suspend fun checkForecast(books: Books) {
+        val forecast = app.observeForecast { clock.now }.first()
+        val today = dayOf(clock.now)
+        val lastDay = dayOf(forecast.months.last().end)
+        assertThat(forecast.months).hasSize(13)
+        assertThat(lastDay).isAtLeast(today.plusYears(1))
+        fun counts(id: String?) = books.wallet(id)?.isSet("isInTotal") == true
+        fun worth(amount: BigDecimal, coin: String) = books.worth(amount, coin, books.defaultCode()) ?: BigDecimal.ZERO
+
+        val later = books.entries.filter { dayOf(it.time("timestamp")) > today }
+        val counted = books.wallets.filter { counts(it["id"]) }
+        val now = counted.map { wallet ->
+            worth(wallet.number("balance") - later.map { books.effect(it, wallet.text("id")) }.sum(), wallet.text("currency"))
+        }.sum()
+        assertSame("Money that is there today", forecast.balance, now)
+
+        val entries = later.filter { dayOf(it.time("timestamp")) <= lastDay }
+            .flatMap { entry -> counted.map { worth(books.effect(entry, it.text("id")), it.text("currency")) } }.sum()
+        val rules = books.mine("recurring_transactions")
+            .filter { rule -> listOfNotNull(rule["fromWalletId"], rule["toWalletId"]).all { books.wallet(it) != null } }
+            .map { rule ->
+                val leaves = rule["type"] != "INCOME" && counts(rule["fromWalletId"])
+                val arrives = rule["type"] != "EXPENSE" && counts(rule["toWalletId"])
+                val each = worth(rule.number("amount"), books.coinOf(rule))
+                if (leaves == arrives) BigDecimal.ZERO else BigDecimal(datesUntil(rule, lastDay)) * if (arrives) each else each.negate()
+            }.sum()
+        val debts = books.mine("person_debts").filter { debt -> debt["dueDate"]?.let { dayOf(it.toLong()) <= lastDay } == true }.map { debt ->
+            val paid = books.mine("debt_payments").filter { it["debtId"] == debt["id"] }.map { it.number("amount") }
+            val open = worth(debt.number("amount") - paid.sum(), debt.text("currency"))
+            when {
+                debt["direction"] == "BORROWED" -> open.negate()
+                dayOf(debt.time("dueDate")) < today -> BigDecimal.ZERO
+                else -> open
+            }
+        }.sum()
+        val estimated = forecast.months.map { it.estimated }.sum()
+        assertThat(estimated.signum()).isAtLeast(0)
+        assertSame("What there is on $lastDay", forecast.months.last().balance, now + entries + rules + debts - estimated)
     }
 
     /** Null when it follows an income. */

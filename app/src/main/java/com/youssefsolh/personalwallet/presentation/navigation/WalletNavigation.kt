@@ -72,6 +72,7 @@ import com.youssefsolh.personalwallet.presentation.entry.entryScreens
 import com.youssefsolh.personalwallet.presentation.entry.openForm
 import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
 import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
+import com.youssefsolh.personalwallet.presentation.forecast.forecastScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
@@ -409,6 +410,8 @@ private fun WalletNavHost(
         planningScreens(navController)
 
         leftScreens(navController)
+
+        forecastScreens(navController)
 
         people(navController)
 

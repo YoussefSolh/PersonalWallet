@@ -28,13 +28,29 @@ object ChartScale {
      */
     fun ticks(max: BigDecimal): List<BigDecimal> {
         if (max.signum() <= 0) return listOf(BigDecimal.ZERO, BigDecimal.ONE)
-        val roughStep = max.divide(BigDecimal(4), MathContext.DECIMAL64)
+        val step = stepFor(max)
+        val steps = max.divide(step, 0, RoundingMode.CEILING).toInt()
+        return (0..steps).map { step.multiply(BigDecimal(it)).stripTrailingZeros() }
+    }
+
+    /** The same for values that can be below zero, from the lowest line to the highest. Zero is always one of them. */
+    fun ticksBetween(min: BigDecimal, max: BigDecimal): List<BigDecimal> {
+        val low = min.min(BigDecimal.ZERO)
+        val high = max.max(BigDecimal.ZERO)
+        if (low.signum() == 0) return ticks(high)
+        val step = stepFor(high - low)
+        val first = low.divide(step, 0, RoundingMode.FLOOR).toInt()
+        val last = high.divide(step, 0, RoundingMode.CEILING).toInt()
+        return (first..last).map { step.multiply(BigDecimal(it)).stripTrailingZeros() }
+    }
+
+    /** A quarter of [length], made round. */
+    private fun stepFor(length: BigDecimal): BigDecimal {
+        val roughStep = length.divide(BigDecimal(4), MathContext.DECIMAL64)
         // The power of ten of the rough step's first digit: 275 gives 2, 0.0125 gives -2
         val exponent = roughStep.precision() - roughStep.scale() - 1
         val leading = roughStep.scaleByPowerOfTen(-exponent)
-        val step = ROUND_STEPS.first { leading <= it }.scaleByPowerOfTen(exponent)
-        val steps = max.divide(step, 0, RoundingMode.CEILING).toInt()
-        return (0..steps).map { step.multiply(BigDecimal(it)).stripTrailingZeros() }
+        return ROUND_STEPS.first { leading <= it }.scaleByPowerOfTen(exponent)
     }
 
     /**
@@ -57,6 +73,9 @@ object ChartScale {
     /** [value] counted in [magnitude]: 2,500 in thousands is 2.5. */
     fun inMagnitude(value: BigDecimal, magnitude: Magnitude): BigDecimal =
         value.divide(magnitude.divisor, MathContext.DECIMAL64).stripTrailingZeros()
+
+    /** How far up an axis from [bottom] to [top] this [value] is, from 0 to 1. */
+    fun fractionBetween(value: BigDecimal, bottom: BigDecimal, top: BigDecimal): Float = fraction(value - bottom, top - bottom)
 
     /** How far up the axis [value] is, from 0 at the bottom to 1 at [top]. */
     fun fraction(value: BigDecimal, top: BigDecimal): Float =
