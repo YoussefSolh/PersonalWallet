@@ -1,5 +1,11 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
+import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
+import com.youssefsolh.personalwallet.testutil.FakeCardPlans
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -56,6 +62,11 @@ class ReminderRunsTest {
         is Reminder.CardBill -> "${reminder.card.id} ${reminder.daysLeft}"
     }
 
+    private val alerts = FakeAlertStore()
+    private val cardReminders = CardRemindersUseCase(
+        ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
+        store.transactionRepository, settings, alerts, FakeCardPlans()
+    )
     private val runs = ReminderRuns(
         setUp,
         settings,
@@ -69,8 +80,9 @@ class ReminderRunsTest {
             store.runner,
             FakeDailyWork()
         ),
-        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk())),
+        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, cardReminders),
         WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),
+        ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts),
         notifier,
         chores,
         mockk<BalanceWidgetUpdater>(relaxed = true)
@@ -111,6 +123,23 @@ class ReminderRunsTest {
         assertThat(shown).containsExactly("added rent", "power 0", "ana 0").inOrder()
         assertThat(store.transactions.values.single().description).isEqualTo("rent")
         assertThat(chores.finished.value).isEqualTo(1)
+    }
+
+    @Test
+    fun `the bill of a card is mentioned once a day, and marks of what is over are forgotten`() = runTest {
+        store.addWallet("visa", "0")
+        store.wallets["visa"] = store.wallets.getValue("visa").copy(
+            kind = WalletKind.CARD, statementDay = 5, dueDay = 20, openingBalance = BigDecimal(-80), createdAt = time.at("2026-03-01")
+        )
+        val today = LocalDays.number(time.at("2026-03-20"))
+        val now = "card/visa/${LocalDays.number(time.at("2026-03-05"))}/$today"
+        alerts.clear(listOf("card/visa/1/2"))
+        alerts.markSeen(listOf("debt/paid/5", now))
+        runs.daily(time.at("2026-03-20T09:00"))
+        runs.daily(time.at("2026-03-20T18:00"))
+        assertThat(shown).containsExactly("visa 0")
+        assertThat(alerts.marks.value.cleared).isEmpty()
+        assertThat(alerts.marks.value.seen).containsExactly(now)
     }
 
     @Test

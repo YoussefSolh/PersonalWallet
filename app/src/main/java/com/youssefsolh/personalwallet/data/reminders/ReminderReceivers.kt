@@ -58,9 +58,15 @@ class ClockChangeReceiver : BroadcastReceiver() {
     }
 }
 
-/** Gets the taps on the buttons of a bill's notification. */
+/** Gets the taps on the buttons in the notifications of bills and of cards. */
 class ReminderActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == CARD_TOMORROW) {
+            val cardId = intent.getStringExtra(CARD) ?: return
+            val closingDay = intent.getLongExtra(CLOSING_DAY, -1)
+            finishAfter { dependencies(context).reminderAnswers().putOffCard(cardId, closingDay) }
+            return
+        }
         val action = ReminderAction.entries.firstOrNull { it.name == intent.action } ?: return
         val ruleId = intent.getStringExtra(RULE) ?: return
         val index = intent.getIntExtra(INDEX, -1)
@@ -70,6 +76,22 @@ class ReminderActionReceiver : BroadcastReceiver() {
     companion object {
         private const val RULE = "rule"
         private const val INDEX = "index"
+        private const val CARD_TOMORROW = "CARD_TOMORROW"
+        private const val CARD = "card"
+        private const val CLOSING_DAY = "closing_day"
+
+        /** Brings the bill of a card back on the next day. */
+        fun tomorrowIntent(context: Context, cardId: String, closingDay: Long): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, ReminderActionReceiver::class.java)
+                    .setAction(CARD_TOMORROW)
+                    .setData(Uri.fromParts("card", "$cardId/$closingDay", null))
+                    .putExtra(CARD, cardId)
+                    .putExtra(CLOSING_DAY, closingDay),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
         fun pendingIntent(context: Context, action: ReminderAction, ruleId: String, index: Int): PendingIntent =
             PendingIntent.getBroadcast(

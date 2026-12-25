@@ -1,0 +1,82 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
+import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import javax.inject.Inject
+
+/** The bills of credit cards, on the days of their plans. */
+class CardBillAlerts @Inject constructor(private val cardReminders: CardRemindersUseCase) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = cardReminders.observe(now).map { bills ->
+        bills.map { Alert(it.key, it.day, Alert.Subject.CardBill(it.bill)) }
+    }
+}
+
+/** Bills and recurring transactions whose day has come, until they are answered. */
+class BillAlerts @Inject constructor(private val getUpcoming: GetUpcomingUseCase) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = getUpcoming.observe(days = 0, now = now).map { entries ->
+        entries.filter { it.isWaiting }.map { entry ->
+            Alert("bill/${entry.rule.id}/${entry.rule.nextIndex}", LocalDays.number(entry.date), Alert.Subject.Bill(entry))
+        }
+    }
+}
+
+/** Debts with people from the due date on, and before it if the user wants to hear of them in advance. */
+class DebtAlerts @Inject constructor(
+    private val debtRepository: PersonDebtRepository,
+    private val currencyRepository: CurrencyRepository,
+    private val settings: ReminderStore
+) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = flow {
+        emitAll(
+            combine(debtRepository.getAll(), currencyRepository.getAllCurrencies(), settings.settings) { debts, currencies, settings ->
+                val today = LocalDays.number(now())
+                val units = currencies.associate { it.code to it.unit }
+                debts.mapNotNull { alert(it, units[it.debt.currency] ?: MoneyUnit.ofCode(it.debt.currency), today, settings.daysBefore) }
+            }
+        )
+    }
+
+    private fun alert(item: PersonDebtWithPayments, unit: MoneyUnit, today: Long, daysBefore: Int): Alert? {
+        val date = item.debt.dueDate?.takeUnless { item.isSettled } ?: return null
+        val due = LocalDays.number(date)
+        val day = listOf(due - daysBefore, due, due + 1).filter { it <= today }.maxOrNull() ?: return null
+        return Alert("debt/${item.debt.id}/$day", day, Alert.Subject.Debt(item, unit, date, daysLeft = (due - today).toInt()))
+    }
+}
+
+/** Budgets that are nearly used up, and once more when they are overspent. */
+class BudgetAlerts @Inject constructor(
+    private val budgetRepository: BudgetRepository,
+    private val walletRepository: WalletRepository,
+    private val getTightBudgets: GetTightBudgetsUseCase
+) : AlertSource {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observe(now: () -> Long): Flow<List<Alert>> = flow {
+        // Nothing can be spent without changing a wallet
+        emitAll(combine(budgetRepository.getBudgets(), walletRepository.getAllWallets()) { budgets, _ -> budgets.isNotEmpty() })
+    }.mapLatest { hasAny ->
+        if (!hasAny) return@mapLatest emptyList()
+        val moment = now()
+        val tight = getTightBudgets(moment).getOrThrow()
+        tight.budgets.map { status ->
+            Alert(
+                key = "budget/${status.budget.id}/${LocalDays.number(status.start)}/${if (status.isOver) "over" else "close"}",
+                day = LocalDays.number(moment),
+                subject = Alert.Subject.Budget(status, tight.unit)
+            )
+        }
+    }
+}

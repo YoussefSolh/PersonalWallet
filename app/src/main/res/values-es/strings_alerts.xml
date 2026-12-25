@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">Notificaciones</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="one">Notificaciones, %1$d nueva</item>
+        <item quantity="many">Notificaciones, %1$d nuevas</item>
+        <item quantity="other">Notificaciones, %1$d nuevas</item>
+    </plurals>
+    <string name="alerts_all">Todas las notificaciones</string>
+    <string name="alerts_new">Nueva</string>
+    <string name="alerts_clear_all">Quitar todas</string>
+    <string name="alerts_settings">Configurar recordatorios</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">Quitar: %1$s</string>
+    <string name="alerts_cleared">Quitado</string>
+    <string name="alerts_none_title">No hay nada que revisar ahora</string>
+    <string name="alerts_none_message">Aquí aparecen las tarjetas, facturas, deudas, presupuestos y copias que te necesitan.</string>
+    <string name="alerts_failed">No se pudo cargar todo, así que puede faltar algo aquí.</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">La app no puede recordarte estas tarjetas porque no sabe cuándo vencen: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">Escribir los días: %1$s</string>
+    <string name="alerts_not_allowed">Tu teléfono no permite que la app te envíe notificaciones, así que solo ves los recordatorios en la app.</string>
+    <string name="alerts_due_unknown">Falta el día límite de pago</string>
+    <string name="alerts_check_bank">¿Coincide el importe con el de tu banco?</string>
+    <string name="alerts_weekend">Ese día los bancos pueden estar cerrados.</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">Casi agotado: %1$s</string>
+    <string name="alerts_budget_over">Límite superado: %1$s</string>
+    <string name="alerts_backup_look">Toca para ver qué falla.</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">Ya la pagué</string>
+    <string name="alerts_tomorrow">Recordar mañana</string>
+    <string name="alerts_put_off">Te lo recordaremos mañana</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">Tarjetas de crédito, sin sonido</string>
+    <string name="notify_group_cards_urgent">Tarjetas de crédito, urgente</string>
+    <plurals name="notify_cards_more">
+        <item quantity="one">%1$d tarjeta por pagar</item>
+        <item quantity="many">%1$d de tarjetas por pagar</item>
+        <item quantity="other">%1$d tarjetas por pagar</item>
+    </plurals>
+    <string name="notify_test">Esto es una prueba</string>
+    <string name="notify_test_text">Así llegarán los recordatorios de tus tarjetas.</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">Como en todas las tarjetas</string>
+    <string name="plan_own">Diferente para esta tarjeta</string>
+    <string name="plan_cards_with_own">Tarjetas con ajustes propios</string>
+    <string name="plan_on">Recordarme los pagos</string>
+    <string name="plan_on_message">Hasta que esté pagado. Si sigue pendiente tras el día límite, te avisa una vez más.</string>
+    <string name="plan_when">Cuándo</string>
+    <string name="plan_on_the_day">El día límite</string>
+    <string name="plan_daily">Cada día hasta que esté pagado</string>
+    <string name="plan_daily_message">A partir del día límite</string>
+    <string name="plan_new_bill">Cuando hay un nuevo estado de cuenta</string>
+    <string name="plan_new_bill_nothing">No avisarme</string>
+    <string name="plan_new_bill_in_app">Mostrarlo en la app</string>
+    <string name="plan_new_bill_notify">Enviar también una notificación</string>
+    <string name="plan_how">Cómo</string>
+    <string name="plan_in_app">Solo en la app</string>
+    <string name="plan_in_app_message">Lo encuentras en la campana de Inicio.</string>
+    <string name="plan_quiet">Sin sonido</string>
+    <string name="plan_quiet_message">Una notificación que no suena</string>
+    <string name="plan_normal">Normal</string>
+    <string name="plan_normal_message">Una notificación con el sonido de tu teléfono</string>
+    <string name="plan_urgent">Urgente</string>
+    <string name="plan_urgent_message">También aparece sobre lo que estés haciendo en el teléfono.</string>
+    <string name="plan_off">Desactivado</string>
+    <string name="plan_test">Enviar una prueba</string>
+    <string name="plan_test_failed">Tu teléfono no deja pasar esta notificación. Revisa sus ajustes para la app.</string>
+    <string name="reminders_late_note">Tu teléfono puede mostrar un recordatorio un poco tarde, y mucho más tarde si llevas días sin abrir la app. Un widget de la app en la pantalla de inicio ayuda a evitarlo.</string>
+</resources>

@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -56,7 +57,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderKind
+import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
+import com.youssefsolh.personalwallet.presentation.alerts.LinkRow
+import com.youssefsolh.personalwallet.presentation.alerts.planSummary
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -75,11 +79,18 @@ class ReminderSettingsActions(
     val onAllow: () -> Unit = {},
     val onOpenPhoneSettings: () -> Unit = {},
     val onOpenKindSettings: (ReminderKind) -> Unit = {},
+    /** To the page about the bills of credit cards. */
+    val onOpenCards: () -> Unit = {},
+    val onSendTest: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
 @Composable
-fun ReminderSettingsScreen(onNavigateBack: () -> Unit, viewModel: ReminderSettingsViewModel = hiltViewModel()) {
+fun ReminderSettingsScreen(
+    onNavigateBack: () -> Unit,
+    onOpenCards: () -> Unit,
+    viewModel: ReminderSettingsViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.checkPhone() }
@@ -109,6 +120,8 @@ fun ReminderSettingsScreen(onNavigateBack: () -> Unit, viewModel: ReminderSettin
             },
             onOpenPhoneSettings = { openNotificationSettings(context) },
             onOpenKindSettings = { openNotificationSettings(context, it.channel) },
+            onOpenCards = onOpenCards,
+            onSendTest = viewModel::sendTest,
             onMessageShown = viewModel::clearMessage
         ),
         onNavigateBack = onNavigateBack
@@ -149,13 +162,14 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (state.isBlocked) BlockedCard(state.wasRefused, actions)
+            LinkRow(stringResource(R.string.reminders_cards), planSummary(settings.card), onClick = actions.onOpenCards)
             KindSwitch(ReminderKind.BILLS, R.string.reminders_bills, R.string.reminders_bills_message, state, actions)
             KindSwitch(ReminderKind.DEBTS, R.string.reminders_debts, R.string.reminders_debts_message, state, actions)
-            KindSwitch(ReminderKind.CARDS, R.string.reminders_cards, R.string.reminders_debts_message, state, actions)
-            if (settings.bills || settings.debts || settings.cards) {
-                ChoiceRow(R.string.reminders_time, timeText(settings.morningTime)) { dialog = ReminderDialog.MORNING_TIME }
+            if (settings.bills || settings.debts) {
                 ChoiceRow(R.string.reminders_before, daysBeforeText(settings.daysBefore)) { dialog = ReminderDialog.DAYS_BEFORE }
             }
+            // Also while all of these are off: a card can have a plan of its own
+            ChoiceRow(R.string.reminders_time, timeText(settings.morningTime)) { dialog = ReminderDialog.MORNING_TIME }
             HorizontalDivider()
             KindSwitch(ReminderKind.ADDED, R.string.reminders_added, R.string.reminders_added_message, state, actions)
             HorizontalDivider()
@@ -165,7 +179,13 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
             }
             HorizontalDivider()
             if (state.isAppLockOn) Note(R.string.reminders_lock_note)
-            Note(R.string.reminders_inexact_note)
+            Note(R.string.reminders_late_note)
+            // There is nothing to hear or to see for whoever wants to be told only in the app
+            if (settings.card.isOn && settings.card.kind != AlertKind.IN_APP) {
+                OutlinedButton(onClick = actions.onSendTest, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.plan_test))
+                }
+            }
         }
     }
 

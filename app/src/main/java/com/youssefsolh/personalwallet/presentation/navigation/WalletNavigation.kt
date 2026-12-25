@@ -62,6 +62,10 @@ import androidx.navigation.createGraph
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.alerts.CardRemindersLine
+import com.youssefsolh.personalwallet.presentation.alerts.CardsLaterRoute
+import com.youssefsolh.personalwallet.presentation.alerts.FirstDueDayQuestion
+import com.youssefsolh.personalwallet.presentation.alerts.alertScreens
 import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.cards.cardScreens
@@ -185,6 +189,10 @@ internal fun NavHostController.openRequested(route: Any) {
             if (top?.destination?.hasRoute<BillsLaterRoute>() == true) popUpTo<BillsLaterRoute> { inclusive = true }
         }
 
+        route == CardsLaterRoute -> navigate(route) {
+            if (top?.destination?.hasRoute<CardsLaterRoute>() == true) popUpTo<CardsLaterRoute> { inclusive = true }
+        }
+
         // The details of a transaction have nothing in them that could be lost
         route == TransactionsRoute && (top?.destination?.hasRoute<TransactionDetailsRoute>() == true ||
             TopLevelTab.entries.any { top?.destination?.isTab(it) == true }) ->
@@ -207,6 +215,7 @@ private fun NavBackStackEntry.shows(page: Any): Boolean = when (page) {
     is PersonDebtRoute -> isAt(page)
     is TransactionListRoute -> isAt(page)
     is WalletDetailRoute -> isAt(page)
+    is PayCardRoute -> isAt(page)
     else -> destination.hasRoute(page::class)
 }
 
@@ -274,6 +283,7 @@ fun WalletApp(
     // While the app is being set up there is nothing to open yet
     val isSetUp = currentDestination?.isBeforeHome == false
     if (isSetUp) AppShortcutsEffect()
+    if (isSetUp) FirstDueDayQuestion()
     // This runs only while the app is unlocked. The first screen is not there right away
     val request by OpenRequests.pending.collectAsState()
     val hasScreen = currentDestination != null
@@ -489,6 +499,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
                 onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } },
                 onPayCard = { cardId -> navController.from(entry) { navigate(PayCardRoute(cardId)) } },
+                cardReminders = { CardRemindersLine(route.walletId, onOpen = { page -> navController.from(entry) { navigate(page) } }) },
                 onOpenRule = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
             )
         }
@@ -550,5 +561,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
         goals(navController)
 
         cardScreens(navController)
+
+        alertScreens(navController)
     }
 }

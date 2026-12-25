@@ -105,7 +105,6 @@
     <string name="reminders_evening">সন্ধ্যায়</string>
     <string name="reminders_evening_message">যেদিন কোনো লেনদেন লেখা হয়নি, সেদিন জিজ্ঞাসা করে লেখার কিছু আছে কি না</string>
     <string name="reminders_lock_note">অ্যাপ লক চালু থাকলে নোটিফিকেশনে নাম বা টাকার পরিমাণ দেখানো হয় না।</string>
-    <string name="reminders_inexact_note">ব্যাটারি বাঁচাতে আপনার ফোন রিমাইন্ডার একটু দেরিতে দেখাতে পারে।</string>
     <string name="reminders_blocked_title">আপনার ফোন অ্যাপটিকে নোটিফিকেশন দিতে দিচ্ছে না</string>
     <string name="reminders_blocked_message">নোটিফিকেশনের অনুমতি দিলেই রিমাইন্ডার পাবেন।</string>
     <string name="reminders_refused_message">আপনার অনুমতি ছাড়া কোনো রিমাইন্ডার পাবেন না। যা কিছুর সময় হয়েছে, তা হোম ও পরিকল্পনায় দেখতে পাবেন। এটি বদলাতে ফোনের সেটিংসে নোটিফিকেশনের অনুমতি দিন।</string>

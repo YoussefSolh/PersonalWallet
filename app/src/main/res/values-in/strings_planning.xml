@@ -101,7 +101,6 @@
     <string name="reminders_evening">Di malam hari</string>
     <string name="reminders_evening_message">Bertanya apakah ada yang perlu dicatat, pada hari tanpa transaksi</string>
     <string name="reminders_lock_note">Saat kunci aplikasi aktif, notifikasi tidak menampilkan nama dan jumlah.</string>
-    <string name="reminders_inexact_note">Untuk menghemat baterai, ponsel Anda mungkin menampilkan pengingat sedikit terlambat.</string>
     <string name="reminders_blocked_title">Ponsel Anda tidak mengizinkan aplikasi mengirim notifikasi</string>
     <string name="reminders_blocked_message">Pengingat baru dapat sampai setelah Anda mengizinkan notifikasi.</string>
     <string name="reminders_refused_message">Tanpa izin Anda, pengingat tidak dapat sampai. Semua yang jatuh tempo tetap terlihat di Beranda dan di Rencana. Untuk mengubahnya, izinkan notifikasi di pengaturan ponsel Anda.</string>

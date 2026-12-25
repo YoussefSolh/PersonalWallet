@@ -104,6 +104,8 @@ fun WalletDetailScreen(
     onNavigateToDebts: () -> Unit = {},
     onPayCard: (cardId: String) -> Unit = {},
     onOpenRule: (ruleId: String) -> Unit = {},
+    /** On the page of a credit card: when its bills are mentioned. */
+    cardReminders: @Composable () -> Unit = {},
     viewModel: WalletDetailViewModel = hiltViewModel(),
     cardViewModel: CardViewModel = hiltViewModel(),
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
@@ -155,6 +157,7 @@ fun WalletDetailScreen(
         onEditWallet = { onNavigateToEditWallet(walletId) },
         onCompare = { onNavigateToCompare(walletId) },
         card = card,
+        cardReminders = cardReminders,
         cardActions = CardActions(
             onPay = { onPayCard(walletId) },
             onEdit = { onNavigateToEditWallet(walletId) },
@@ -182,6 +185,7 @@ fun WalletDetailContent(
     onCompare: () -> Unit = {},
     /** How it stands when it is a credit card. */
     card: CardOverview? = null,
+    cardReminders: @Composable () -> Unit = {},
     cardActions: CardActions = CardActions()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -289,6 +293,7 @@ fun WalletDetailContent(
                 SearchBar(state.list, controls, searchActions)
                 MoneyList(rememberListStateFor(state.list)) {
                     item(key = "balance") { if (card != null && wallet.isCard) CardPart(card, cardActions) else BalanceCard(wallet) }
+                    if (card != null && wallet.isCard) item(key = "reminders") { cardReminders() }
                     foundTransactions(state.list, searchActions, onOpen = openTransaction::open, showWallet = false) {
                         EmptyState(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,

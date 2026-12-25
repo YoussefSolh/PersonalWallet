@@ -121,7 +121,6 @@
     <string name="reminders_evening">في المساء</string>
     <string name="reminders_evening_message">يسألك إن كان لديك ما تسجّله، في الأيام التي بلا معاملات</string>
     <string name="reminders_lock_note">ما دام قفل التطبيق مفعّلًا، لا تُظهر الإشعارات أسماء ولا مبالغ.</string>
-    <string name="reminders_inexact_note">قد يتأخر التذكير قليلًا لأن هاتفك يوفّر البطارية.</string>
     <string name="reminders_blocked_title">هاتفك لا يسمح للتطبيق بإرسال إشعارات</string>
     <string name="reminders_blocked_message">لن تصلك التذكيرات إلا بعد السماح بالإشعارات.</string>
     <string name="reminders_refused_message">من دون إذنك لن يصلك أي تذكير. يمكنك دائمًا رؤية كل ما هو مستحق في الرئيسية وفي التخطيط. لتغيير ذلك، اسمح بالإشعارات في إعدادات هاتفك.</string>

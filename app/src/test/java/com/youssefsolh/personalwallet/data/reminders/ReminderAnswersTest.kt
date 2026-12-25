@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -35,6 +37,7 @@ class ReminderAnswersTest {
     private val planner: ReminderPlanner = mockk(relaxed = true)
     private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val chores = ChoreSignal()
+    private val alerts = FakeAlertStore()
     private val answers = ReminderAnswers(
         mockk<UserPreferences> { every { appLockEnabled } returns appLock },
         {
@@ -51,7 +54,8 @@ class ReminderAnswersTest {
         planner,
         notifier,
         chores,
-        mockk<BalanceWidgetUpdater>(relaxed = true)
+        mockk<BalanceWidgetUpdater>(relaxed = true),
+        alerts
     )
     private val now = time.at("2026-03-15T09:30")
 
@@ -83,6 +87,14 @@ class ReminderAnswersTest {
         answers.answer(ReminderAction.LATER, "power", 0, now)
         coVerify(exactly = 1) { planner.remindLater("power", 0, now) }
         verify { notifier.removeBill("power") }
+        assertThat(store.transactions).isEmpty()
+    }
+
+    @Test
+    fun `the bill of a card can wait until tomorrow, and nothing is booked`() = runTest {
+        answers.putOffCard("visa", 20_500, now)
+        assertThat(alerts.marks.value.putOff).containsExactly("card/visa/20500", LocalDays.number(time.at("2026-03-16")))
+        verify { notifier.removeCard("visa") }
         assertThat(store.transactions).isEmpty()
     }
 

@@ -109,7 +109,6 @@
     <string name="reminders_evening">Por la noche</string>
     <string name="reminders_evening_message">Te pregunta si hay algo que anotar, los días sin transacciones</string>
     <string name="reminders_lock_note">Con el bloqueo de la app activado, las notificaciones no muestran nombres ni importes.</string>
-    <string name="reminders_inexact_note">Para ahorrar batería, tu teléfono puede mostrar un recordatorio un poco más tarde.</string>
     <string name="reminders_blocked_title">Tu teléfono no permite que la app te envíe notificaciones</string>
     <string name="reminders_blocked_message">Los recordatorios solo te llegarán cuando permitas las notificaciones.</string>
     <string name="reminders_refused_message">Sin tu permiso no puede llegarte ningún recordatorio. En Inicio y en Planificación sigues viendo todo lo que vence. Para cambiarlo, permite las notificaciones en los ajustes de tu teléfono.</string>

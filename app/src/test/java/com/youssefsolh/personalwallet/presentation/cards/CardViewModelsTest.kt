@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -51,8 +52,9 @@ class CardViewModelsTest {
     private val savedEntries = SavedEntries()
     private val now = System.currentTimeMillis()
 
+    private val alerts = FakeAlertStore()
     private val pay = PayCardViewModel(
-        observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries
+        observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts
     )
     private val state get() = pay.uiState.value
 
@@ -201,7 +203,7 @@ class CardViewModelsTest {
         assertThat(state.transfer.amount).isEmpty()
 
         spend("30.00", daysAgo = 0)
-        val other = PayCardViewModel(observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries)
+        val other = PayCardViewModel(observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts)
         other.start("card")
         advanceUntilIdle()
         assertThat(other.uiState.value.payments).containsExactly(CardPayment.EVERYTHING)

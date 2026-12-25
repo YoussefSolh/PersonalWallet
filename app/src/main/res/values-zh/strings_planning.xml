@@ -101,7 +101,6 @@
     <string name="reminders_evening">晚间</string>
     <string name="reminders_evening_message">在没有交易记录的日子，询问是否有需要记录的内容</string>
     <string name="reminders_lock_note">应用锁开启时，通知不会显示名称和金额。</string>
-    <string name="reminders_inexact_note">为了省电，手机可能会稍晚一些显示提醒。</string>
     <string name="reminders_blocked_title">你的手机不允许此应用发送通知</string>
     <string name="reminders_blocked_message">允许通知后，你才能收到提醒。</string>
     <string name="reminders_refused_message">没有你的许可，提醒无法送达。你仍然可以在“首页”和“计划”中看到所有到期事项。如需更改，请在手机设置中允许通知。</string>

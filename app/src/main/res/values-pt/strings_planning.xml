@@ -109,7 +109,6 @@
     <string name="reminders_evening">À noite</string>
     <string name="reminders_evening_message">Pergunta se há algo para anotar, nos dias sem transações</string>
     <string name="reminders_lock_note">Com o bloqueio do app ativado, as notificações não mostram nomes nem valores.</string>
-    <string name="reminders_inexact_note">Para economizar bateria, seu celular pode mostrar um lembrete um pouco mais tarde.</string>
     <string name="reminders_blocked_title">Seu celular não permite que o app envie notificações</string>
     <string name="reminders_blocked_message">Os lembretes só chegam depois que você permitir as notificações.</string>
     <string name="reminders_refused_message">Sem a sua permissão, nenhum lembrete pode chegar. Você continua vendo tudo o que vence no Início e em Planejamento. Para mudar isso, permita as notificações nas configurações do seu celular.</string>

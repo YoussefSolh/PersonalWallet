@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">Notifications</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="one">Notifications, %1$d new</item>
+        <item quantity="other">Notifications, %1$d new</item>
+    </plurals>
+    <string name="alerts_all">All notifications</string>
+    <string name="alerts_new">New</string>
+    <string name="alerts_clear_all">Clear all</string>
+    <string name="alerts_settings">Set up reminders</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">Clear: %1$s</string>
+    <string name="alerts_cleared">Cleared</string>
+    <string name="alerts_none_title">Nothing to look at right now</string>
+    <string name="alerts_none_message">Card bills, bills, debts, budgets and backups that need you show up here.</string>
+    <string name="alerts_failed">Not everything could be loaded, so something may be missing here.</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">The app can\'t remind you of these bills, because it doesn\'t know when they are due: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">Enter the days: %1$s</string>
+    <string name="alerts_not_allowed">Your phone doesn\'t let the app notify you, so you see reminders only in the app.</string>
+    <string name="alerts_due_unknown">The due day is not entered</string>
+    <string name="alerts_check_bank">Does the amount match your bank?</string>
+    <string name="alerts_weekend">Banks may be closed that day.</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">Nearly used up: %1$s</string>
+    <string name="alerts_budget_over">Over the limit: %1$s</string>
+    <string name="alerts_backup_look">Tap to see what is wrong.</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">Already paid</string>
+    <string name="alerts_tomorrow">Remind me tomorrow</string>
+    <string name="alerts_put_off">You will be reminded tomorrow</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">Card bills, quiet</string>
+    <string name="notify_group_cards_urgent">Card bills, urgent</string>
+    <plurals name="notify_cards_more">
+        <item quantity="one">%1$d card bill to pay</item>
+        <item quantity="other">%1$d card bills to pay</item>
+    </plurals>
+    <string name="notify_test">This is a test</string>
+    <string name="notify_test_text">Reminders of card bills will come like this.</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">As for all cards</string>
+    <string name="plan_own">Different for this card</string>
+    <string name="plan_cards_with_own">Cards with their own settings</string>
+    <string name="plan_on">Remind me of the bills</string>
+    <string name="plan_on_message">Until a bill is paid. If it is still open after the due day, you hear of it once more.</string>
+    <string name="plan_when">When</string>
+    <string name="plan_on_the_day">On the due day</string>
+    <string name="plan_daily">Every day until it is paid</string>
+    <string name="plan_daily_message">From the due day on</string>
+    <string name="plan_new_bill">When a new bill is there</string>
+    <string name="plan_new_bill_nothing">Don\'t tell me</string>
+    <string name="plan_new_bill_in_app">Show it in the app</string>
+    <string name="plan_new_bill_notify">Send a notification too</string>
+    <string name="plan_how">How</string>
+    <string name="plan_in_app">Only in the app</string>
+    <string name="plan_in_app_message">You find it behind the bell on Home.</string>
+    <string name="plan_quiet">Quiet</string>
+    <string name="plan_quiet_message">A notification without a sound</string>
+    <string name="plan_normal">Normal</string>
+    <string name="plan_normal_message">A notification with the sound of your phone</string>
+    <string name="plan_urgent">Urgent</string>
+    <string name="plan_urgent_message">It also comes up over what you are doing on the phone.</string>
+    <string name="plan_off">Off</string>
+    <string name="plan_test">Send a test</string>
+    <string name="plan_test_failed">Your phone doesn\'t let this notification through. Look at its settings for the app.</string>
+    <string name="reminders_late_note">Your phone may deliver a reminder a little late, and much later when you have not opened the app for days. A widget of the app on your home screen helps against that.</string>
+</resources>

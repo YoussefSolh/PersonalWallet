@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,10 +66,16 @@ class ReminderSettingsViewModel @Inject constructor(
         when (kind) {
             ReminderKind.BILLS -> it.copy(bills = isOn)
             ReminderKind.DEBTS -> it.copy(debts = isOn)
-            ReminderKind.CARDS -> it.copy(cards = isOn)
+            ReminderKind.CARDS, ReminderKind.CARDS_QUIET, ReminderKind.CARDS_URGENT -> it.copy(card = it.card.copy(isOn = isOn))
             ReminderKind.ADDED -> it.copy(added = isOn)
             ReminderKind.EVENING -> it.copy(evening = isOn)
         }
+    }
+
+    /** Shows a notification of the kind that is chosen for the bills of cards. */
+    fun sendTest() {
+        val kind = _uiState.value.settings?.card?.kind ?: return
+        if (!notifier.showTest(kind)) _uiState.update { it.copy(message = uiText(R.string.plan_test_failed)) }
     }
 
     fun setDaysBefore(days: Int) = change { it.copy(daysBefore = days) }
@@ -108,7 +115,7 @@ data class ReminderSettingsUiState(
 fun ReminderSettings.isOn(kind: ReminderKind): Boolean = when (kind) {
     ReminderKind.BILLS -> bills
     ReminderKind.DEBTS -> debts
-    ReminderKind.CARDS -> cards
+    ReminderKind.CARDS, ReminderKind.CARDS_QUIET, ReminderKind.CARDS_URGENT -> card.isOn
     ReminderKind.ADDED -> added
     ReminderKind.EVENING -> evening
 }

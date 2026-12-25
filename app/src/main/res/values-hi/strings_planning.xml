@@ -105,7 +105,6 @@
     <string name="reminders_evening">शाम को</string>
     <string name="reminders_evening_message">जिस दिन कोई लेन-देन न हो, पूछता है कि क्या कुछ लिखना है</string>
     <string name="reminders_lock_note">ऐप लॉक चालू होने पर सूचनाओं में न नाम दिखते हैं, न रकम।</string>
-    <string name="reminders_inexact_note">बैटरी बचाने के लिए आपका फ़ोन रिमाइंडर थोड़ी देर से दिखा सकता है।</string>
     <string name="reminders_blocked_title">आपका फ़ोन ऐप को सूचनाएँ भेजने नहीं दे रहा है</string>
     <string name="reminders_blocked_message">सूचनाओं की अनुमति देने पर ही रिमाइंडर आप तक पहुँचेंगे।</string>
     <string name="reminders_refused_message">आपकी अनुमति के बिना कोई रिमाइंडर आप तक नहीं पहुँच सकता। जो भी देय है, वह आपको होम और प्लानिंग में दिखता रहेगा। इसे बदलने के लिए अपने फ़ोन की सेटिंग में सूचनाओं की अनुमति दें।</string>

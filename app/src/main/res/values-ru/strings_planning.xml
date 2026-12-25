@@ -113,7 +113,6 @@
     <string name="reminders_evening">Вечером</string>
     <string name="reminders_evening_message">Спрашивает, есть ли что записать, в дни без операций</string>
     <string name="reminders_lock_note">Когда включена блокировка приложения, в уведомлениях нет имён и сумм.</string>
-    <string name="reminders_inexact_note">Чтобы беречь заряд, телефон может показать напоминание немного позже.</string>
     <string name="reminders_blocked_title">Телефон не разрешает приложению присылать уведомления</string>
     <string name="reminders_blocked_message">Напоминания будут приходить только после того, как вы разрешите уведомления.</string>
     <string name="reminders_refused_message">Без вашего разрешения напоминания не придут. Всё, чему подошёл срок, по-прежнему видно на вкладках «Главная» и «Планы». Чтобы изменить это, разрешите уведомления в настройках телефона.</string>

@@ -109,7 +109,6 @@
     <string name="reminders_evening">Le soir</string>
     <string name="reminders_evening_message">Vous demande s\'il y a quelque chose à noter, les jours sans transaction</string>
     <string name="reminders_lock_note">Quand le verrouillage de l\'application est activé, les notifications n\'affichent ni noms ni montants.</string>
-    <string name="reminders_inexact_note">Pour économiser la batterie, votre téléphone peut afficher un rappel un peu plus tard.</string>
     <string name="reminders_blocked_title">Votre téléphone n\'autorise pas l\'application à vous envoyer des notifications</string>
     <string name="reminders_blocked_message">Les rappels ne vous parviendront que si vous autorisez les notifications.</string>
     <string name="reminders_refused_message">Sans votre autorisation, aucun rappel ne peut vous parvenir. Vous voyez toujours tout ce qui arrive à échéance sur l\'accueil et dans Planification. Pour changer cela, autorisez les notifications dans les paramètres de votre téléphone.</string>

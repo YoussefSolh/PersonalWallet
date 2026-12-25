@@ -59,11 +59,12 @@ fun PayCardScreen(
     cardId: String,
     onNavigateBack: () -> Unit,
     onAddWallet: () -> Unit,
+    closingDay: Long? = null,
     viewModel: PayCardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
-    LaunchedEffect(cardId) { viewModel.start(cardId) }
+    LaunchedEffect(cardId) { viewModel.start(cardId, closingDay) }
     GoOnWhenSaved(state.isSaved, onNavigateBack)
     val actions = remember(viewModel) {
         PayCardActions(

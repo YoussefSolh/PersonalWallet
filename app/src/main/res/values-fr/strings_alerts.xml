@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">Notifications</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="one">Notifications, %1$d nouvelle</item>
+        <item quantity="many">Notifications, %1$d nouvelles</item>
+        <item quantity="other">Notifications, %1$d nouvelles</item>
+    </plurals>
+    <string name="alerts_all">Toutes les notifications</string>
+    <string name="alerts_new">Nouveau</string>
+    <string name="alerts_clear_all">Tout effacer</string>
+    <string name="alerts_settings">Régler les rappels</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">Effacer : %1$s</string>
+    <string name="alerts_cleared">Effacé</string>
+    <string name="alerts_none_title">Rien à regarder pour le moment</string>
+    <string name="alerts_none_message">Les relevés de carte, factures, dettes, budgets et sauvegardes qui demandent votre attention apparaissent ici.</string>
+    <string name="alerts_failed">Tout n\'a pas pu être chargé, il peut donc manquer quelque chose ici.</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">L\'application ne peut pas vous rappeler ces relevés, car elle ne connaît pas leur échéance : %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">Saisir les jours : %1$s</string>
+    <string name="alerts_not_allowed">Votre téléphone n\'autorise pas les notifications de l\'application : vous ne voyez les rappels que dans l\'application.</string>
+    <string name="alerts_due_unknown">Le jour d\'échéance n\'est pas saisi</string>
+    <string name="alerts_check_bank">Le montant correspond-il à celui de votre banque ?</string>
+    <string name="alerts_weekend">Les banques peuvent être fermées ce jour-là.</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">Presque épuisé : %1$s</string>
+    <string name="alerts_budget_over">Limite dépassée : %1$s</string>
+    <string name="alerts_backup_look">Touchez pour voir ce qui ne va pas.</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">Déjà payé</string>
+    <string name="alerts_tomorrow">Me le rappeler demain</string>
+    <string name="alerts_put_off">Un rappel vous sera envoyé demain</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">Relevés de carte, sans son</string>
+    <string name="notify_group_cards_urgent">Relevés de carte, urgent</string>
+    <plurals name="notify_cards_more">
+        <item quantity="one">%1$d relevé de carte à payer</item>
+        <item quantity="many">%1$d de relevés de carte à payer</item>
+        <item quantity="other">%1$d relevés de carte à payer</item>
+    </plurals>
+    <string name="notify_test">Ceci est un test</string>
+    <string name="notify_test_text">Les rappels des relevés de carte arriveront ainsi.</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">Comme pour toutes les cartes</string>
+    <string name="plan_own">Différent pour cette carte</string>
+    <string name="plan_cards_with_own">Cartes avec leurs propres réglages</string>
+    <string name="plan_on">Me rappeler les relevés</string>
+    <string name="plan_on_message">Jusqu\'au paiement. Si un relevé reste ouvert après l\'échéance, vous en êtes averti une fois de plus.</string>
+    <string name="plan_when">Quand</string>
+    <string name="plan_on_the_day">Le jour de l\'échéance</string>
+    <string name="plan_daily">Chaque jour jusqu\'au paiement</string>
+    <string name="plan_daily_message">À partir du jour d\'échéance</string>
+    <string name="plan_new_bill">Quand un nouveau relevé est là</string>
+    <string name="plan_new_bill_nothing">Ne rien dire</string>
+    <string name="plan_new_bill_in_app">L\'afficher dans l\'application</string>
+    <string name="plan_new_bill_notify">Envoyer aussi une notification</string>
+    <string name="plan_how">Comment</string>
+    <string name="plan_in_app">Seulement dans l\'application</string>
+    <string name="plan_in_app_message">Vous le trouvez derrière la cloche de l\'accueil.</string>
+    <string name="plan_quiet">Sans son</string>
+    <string name="plan_quiet_message">Une notification silencieuse</string>
+    <string name="plan_normal">Normal</string>
+    <string name="plan_normal_message">Une notification avec le son de votre téléphone</string>
+    <string name="plan_urgent">Urgent</string>
+    <string name="plan_urgent_message">Elle apparaît aussi par-dessus ce que vous faites sur le téléphone.</string>
+    <string name="plan_off">Désactivé</string>
+    <string name="plan_test">Envoyer un test</string>
+    <string name="plan_test_failed">Votre téléphone bloque cette notification. Vérifiez ses paramètres pour l\'application.</string>
+    <string name="reminders_late_note">Votre téléphone peut afficher un rappel un peu en retard, et bien plus tard si vous n\'avez pas ouvert l\'application depuis des jours. Un widget de l\'application sur votre écran d\'accueil aide à l\'éviter.</string>
+</resources>

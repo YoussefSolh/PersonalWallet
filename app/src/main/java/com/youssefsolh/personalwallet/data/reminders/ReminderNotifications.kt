@@ -10,6 +10,9 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.presentation.amounts.withSpokenAmounts
+import com.youssefsolh.personalwallet.presentation.alerts.cardDueText
+import com.youssefsolh.personalwallet.presentation.alerts.cardHints
+import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
 import com.youssefsolh.personalwallet.presentation.planning.dueText
@@ -31,7 +34,7 @@ class ReminderNotifications(private val context: Context) {
 
     fun bill(reminder: Reminder.Bill, name: UiText, amount: String): NotificationCompat.Builder {
         val ruleId = reminder.rule.id
-        return builder(ReminderKind.BILLS, name.asString(localized), "${due(reminder)} · $amount", hidden = R.string.notify_locked_bill)
+        return builder(ReminderKind.BILLS, name.asString(localized), "${due(reminder.date, reminder.daysLeft)} · $amount", hidden = R.string.notify_locked_bill)
             .setContentIntent(open(OutsideScreen.BILL, ruleId))
             .addAction(
                 NotificationCompat.Action.Builder(
@@ -62,17 +65,51 @@ class ReminderNotifications(private val context: Context) {
             debt.person,
             amount
         )
-        return builder(ReminderKind.DEBTS, title, due(reminder), hidden = R.string.notify_locked_debt)
+        return builder(ReminderKind.DEBTS, title, due(reminder.date, reminder.daysLeft), hidden = R.string.notify_locked_debt)
             .setContentIntent(open(OutsideScreen.DEBT, debt.id))
     }
 
-    fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder =
-        builder(
-            ReminderKind.CARDS,
-            localized.getString(R.string.notify_card_bill, reminder.card.name, amount),
-            due(reminder),
+    fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder {
+        val due = cardDueText(reminder, locale).asString(localized)
+        return builder(cardGroup(reminder), cardTitle(reminder, amount), due, hidden = R.string.notify_locked_card)
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(speakable((listOf(due) + cardHints(reminder).map(::text)).joinToString("\n")))
+            )
+            .setContentIntent(open(OutsideScreen.WALLET, reminder.card.id))
+            .addAction(0, text(R.string.alerts_already_paid), open(OutsideScreen.PAY_CARD, PayCardRoute.idOf(reminder)))
+            .addAction(
+                NotificationCompat.Action.Builder(
+                    0, text(R.string.alerts_tomorrow), ReminderActionReceiver.tomorrowIntent(context, reminder.card.id, reminder.closingDay)
+                )
+                    .setAuthenticationRequired(true)
+                    .build()
+            )
+    }
+
+    /** Holds the bills of several cards together, and makes the one sound for all of them. The first is the loudest. */
+    fun cardSummary(reminders: List<Pair<Reminder.CardBill, String>>): NotificationCompat.Builder {
+        val lines = reminders.map { (reminder, amount) -> cardTitle(reminder, amount) }
+        return builder(
+            cardGroup(reminders.first().first),
+            plural(R.plurals.notify_cards_more, reminders.size),
+            lines.joinToString(text(R.string.list_separator)),
             hidden = R.string.notify_locked_card
-        ).setContentIntent(open(OutsideScreen.WALLET, reminder.card.id))
+        )
+            .setStyle(NotificationCompat.InboxStyle().also { style -> lines.take(MAX_LINES).forEach { style.addLine(speakable(it)) } })
+            .setGroupSummary(true)
+            .setContentIntent(open(OutsideScreen.ALERTS))
+    }
+
+    private fun cardTitle(reminder: Reminder.CardBill, amount: String): String =
+        localized.getString(R.string.notify_card_bill, reminder.card.name, amount)
+
+    private fun cardGroup(reminder: Reminder.CardBill): ReminderKind = ReminderKind.forCard(reminder.kind) ?: ReminderKind.CARDS
+
+    /** Shows what a reminder will be like. It names nothing, so app lock makes no difference. */
+    fun test(kind: ReminderKind): NotificationCompat.Builder =
+        builder(kind, text(R.string.notify_test), text(R.string.notify_test_text), hidden = null)
+            .setContentIntent(open(OutsideScreen.ALERTS))
 
     /** [entries] are the names and amounts of what was added by itself. */
     fun added(entries: List<Pair<UiText, String>>): NotificationCompat.Builder {
@@ -111,10 +148,13 @@ class ReminderNotifications(private val context: Context) {
     fun lockedDebts(): NotificationCompat.Builder =
         locked(ReminderKind.DEBTS, R.string.notify_locked_debt).setContentIntent(open(OutsideScreen.DEBTS))
 
+    /** The first one is the loudest. */
     fun lockedCards(reminders: List<Reminder.CardBill>): NotificationCompat.Builder {
-        val cardId = reminders.singleOrNull()?.card?.id
-        return locked(ReminderKind.CARDS, R.string.notify_locked_card)
-            .setContentIntent(if (cardId != null) open(OutsideScreen.WALLET, cardId) else open(OutsideScreen.HOME))
+        val single = reminders.singleOrNull()
+        return locked(cardGroup(reminders.first()), R.string.notify_locked_card)
+            .setContentIntent(if (single != null) open(OutsideScreen.WALLET, single.card.id) else open(OutsideScreen.ALERTS))
+            .apply { if (single != null) addAction(0, text(R.string.alerts_already_paid), open(OutsideScreen.PAY_CARD, PayCardRoute.idOf(single))) }
+            .addAction(0, text(R.string.alerts_tomorrow), open(OutsideScreen.CARDS_LATER))
     }
 
     fun lockedAdded(): NotificationCompat.Builder =
@@ -134,8 +174,7 @@ class ReminderNotifications(private val context: Context) {
             .setContentTitle(speakable(title))
             .setContentText(speakable(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            // For Android 7, which has no groups of notifications yet
-            .setPriority(if (kind == ReminderKind.ADDED) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(kind.priority)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .apply {
@@ -147,7 +186,7 @@ class ReminderNotifications(private val context: Context) {
                 }
             }
 
-    private fun due(reminder: Reminder): String = dueText(reminder.date, reminder.daysLeft, locale).asString(localized)
+    private fun due(date: Long, daysLeft: Int): String = dueText(date, daysLeft, locale).asString(localized)
 
     private fun text(@StringRes id: Int): String = localized.getString(id)
 

@@ -63,6 +63,10 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.presentation.alerts.AlertBell
+import com.youssefsolh.personalwallet.presentation.alerts.AlertCount
+import com.youssefsolh.personalwallet.presentation.alerts.AlertsRoute
+import com.youssefsolh.personalwallet.presentation.alerts.rememberAlertCount
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
@@ -123,7 +127,8 @@ fun HomeScreen(
         state = state,
         actions = HomeActions(onOpen, onOpenTab, viewModel::dismissNotice, viewModel::retry, hideAmountsViewModel::setHidden),
         transactionActions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts),
-        left = leftCard(onOpen)
+        left = leftCard(onOpen),
+        alerts = rememberAlertCount()
     )
 }
 
@@ -138,7 +143,8 @@ fun HomeContent(
     actions: HomeActions,
     transactionActions: TransactionActions,
     /** The card that says what is left until pay day. */
-    left: @Composable () -> Unit = {}
+    left: @Composable () -> Unit = {},
+    alerts: AlertCount = AlertCount()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val openTransaction = rememberOpenTransaction()
@@ -149,6 +155,7 @@ fun HomeContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    AlertBell(alerts.new, onClick = { actions.onOpen(AlertsRoute) })
                     IconButton(onClick = { actions.onOpen(SettingsRoute) }) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
                     }
@@ -175,6 +182,12 @@ fun HomeContent(
                     state.notice?.let { notice ->
                         item(key = "notice") {
                             NoticeCard(notice, onAction = { actions.onOpen(notice.destination) }, onDismiss = actions.onDismissNotice)
+                        }
+                        // The notice may be one of them, so it says nothing new before there are two
+                        if (alerts.all > 1) {
+                            item(key = "all-alerts") {
+                                ListButton(stringResource(R.string.alerts_all), onClick = { actions.onOpen(AlertsRoute) })
+                            }
                         }
                     }
                     if (state.isNew) {

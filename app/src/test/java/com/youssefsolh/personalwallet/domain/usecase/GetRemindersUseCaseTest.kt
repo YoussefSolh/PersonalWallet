@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
+import com.youssefsolh.personalwallet.domain.model.NewBill
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
+import com.youssefsolh.personalwallet.testutil.FakeCardPlans
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
@@ -27,9 +32,15 @@ class GetRemindersUseCaseTest {
     val time = FixedTime("Europe/Berlin")
 
     private val store = InMemoryWalletStore()
+    private val settings = FakeReminderStore()
+    private val alerts = FakeAlertStore()
+    private val plans = FakeCardPlans()
     private val getReminders = GetRemindersUseCase(
         store.recurringRepository, store.personDebtRepository,
-        ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk())
+        CardRemindersUseCase(
+            ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
+            store.transactionRepository, settings, alerts, plans
+        )
     )
     private val wasAnythingEntered = WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository)
 
@@ -57,7 +68,7 @@ class GetRemindersUseCaseTest {
         now: String,
         lastRun: String?,
         settings: ReminderSettings = ReminderSettings()
-    ): List<String> = getReminders(time.at(now), lastRun?.let { LocalDays.number(time.at(it)) }, settings).getOrThrow().map {
+    ): List<String> = this.settings.update { settings }.let { getReminders(time.at(now), lastRun?.let { LocalDays.number(time.at(it)) }, settings) }.getOrThrow().map {
         when (it) {
             is Reminder.Bill -> "${it.rule.id} ${it.index} ${it.daysLeft}"
             is Reminder.Debt -> "${it.debt.debt.id} ${it.daysLeft}"
@@ -173,15 +184,20 @@ class GetRemindersUseCaseTest {
         }
     }
 
+    /** What the versions before the plans did with these settings. */
+    private fun asBefore(daysBefore: Int = 0, cards: Boolean = true) =
+        ReminderSettings(daysBefore = daysBefore, card = CardReminderPlan.asBefore(cards, daysBefore))
+
     @Test
-    fun `the bill of a card is mentioned when it is due, and once more when it has passed`() = runTest {
+    fun `whoever has chosen settings before is reminded of the bill of a card as before`() = runTest {
         card(5, 20, "2026-03-01" to "80", "2026-03-10" to "30")
-        assertThat(reminders("2026-03-19T09:00", "2026-03-18")).isEmpty()
-        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
-        assertThat(reminders("2026-03-21T09:00", "2026-03-20")).containsExactly("card 80 -1")
-        assertThat(reminders("2026-03-22T09:00", "2026-03-21")).isEmpty()
-        assertThat(reminders("2026-03-17T09:00", "2026-03-16", ReminderSettings(daysBefore = 3))).containsExactly("card 80 3")
-        assertThat(reminders("2026-03-20T09:00", "2026-03-19", ReminderSettings(cards = false))).isEmpty()
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16", asBefore())).isEmpty()
+        assertThat(reminders("2026-03-19T09:00", "2026-03-18", asBefore())).isEmpty()
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19", asBefore())).containsExactly("card 80 0")
+        assertThat(reminders("2026-03-21T09:00", "2026-03-20", asBefore())).containsExactly("card 80 -1")
+        assertThat(reminders("2026-03-22T09:00", "2026-03-21", asBefore())).isEmpty()
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16", asBefore(daysBefore = 3))).containsExactly("card 80 3")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19", asBefore(cards = false))).isEmpty()
         // What was open before is asked for as well
         assertThat(reminders("2026-04-20T09:00", "2026-04-19")).containsExactly("card 110 0")
     }
@@ -190,11 +206,109 @@ class GetRemindersUseCaseTest {
     fun `a bill that is paid, or that is not made yet, is not mentioned`() = runTest {
         card(5, 20, "2026-03-01" to "80", "2026-03-06" to "30", "2026-03-12" to "+80")
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
-        assertThat(reminders("2026-04-04T09:00", "2026-04-03", ReminderSettings(daysBefore = 7))).isEmpty()
+        assertThat(reminders("2026-04-05T09:00", "2026-04-03", ReminderSettings(card = CardReminderPlan(newBill = NewBill.NOTIFY)))).isEmpty()
         card(5, null, "2026-03-01" to "80")
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
         card(null, 20, "2026-03-01" to "80")
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
+    }
+
+    @Test
+    fun `whoever has changed nothing hears of it three days before as well`() = runTest {
+        card(5, 20, "2026-03-01" to "80")
+        assertThat(reminders("2026-03-06T09:00", "2026-03-05")).isEmpty()
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16")).containsExactly("card 80 3")
+        assertThat(reminders("2026-03-18T09:00", "2026-03-17")).isEmpty()
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
+        // The phone was off for the first two
+        assertThat(reminders("2026-03-22T09:00", "2026-03-16")).containsExactly("card 80 -2")
+    }
+
+    @Test
+    fun `every day until it is paid, and then no more`() = runTest {
+        card(5, 20, "2026-03-01" to "80")
+        val daily = ReminderSettings(card = CardReminderPlan(untilPaid = true))
+        assertThat(reminders("2026-03-25T09:00", "2026-03-24", daily)).containsExactly("card 80 -5")
+        // Half of it is not all of it
+        card(5, 20, "2026-03-01" to "80", "2026-03-25" to "+40")
+        assertThat(reminders("2026-03-26T09:00", "2026-03-25", daily)).containsExactly("card 40 -6")
+        card(5, 20, "2026-03-01" to "80", "2026-03-25" to "+40", "2026-03-26" to "+40")
+        assertThat(reminders("2026-03-27T09:00", "2026-03-26", daily)).isEmpty()
+    }
+
+    @Test
+    fun `a card can have a plan of its own, and none for itself`() = runTest {
+        card(5, 20, "2026-03-01" to "80")
+        plans.set("card", CardReminderPlan(daysBefore = setOf(7)).toText())
+        assertThat(reminders("2026-03-13T09:00", "2026-03-12")).containsExactly("card 80 7")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
+        plans.set("card", CardReminderPlan(isOn = false).toText())
+        assertThat(reminders("2026-03-21T09:00", "2026-03-20")).isEmpty()
+        plans.set("card", "not a plan")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
+    }
+
+    @Test
+    fun `a bill that was answered is told of no more, as long as its payment is there`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-18" to "+30")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 50 0")
+        alerts.setAnswered(Reminder.CardBill.keyOf("card", LocalDays.number(time.at("2026-03-05"))), "card1")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
+        // The next bill is another one, and asks for what was left
+        store.transactions["later"] = store.transactions.getValue("card0").copy(id = "later", timestamp = time.at("2026-03-28"))
+        assertThat(reminders("2026-04-20T09:00", "2026-04-19")).containsExactly("card 130 0")
+        // Deleted again: nothing was paid
+        store.transactions["card1"] = store.transactions.getValue("card1").copy(isDeleted = true)
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
+    }
+
+    @Test
+    fun `one that was put off comes back once, unless it was paid`() = runTest {
+        card(5, 20, "2026-03-01" to "80")
+        alerts.putOff(listOf(Reminder.CardBill.keyOf("card", LocalDays.number(time.at("2026-03-05")))), LocalDays.number(time.at("2026-03-18")))
+        assertThat(reminders("2026-03-18T09:00", "2026-03-17")).containsExactly("card 80 2")
+        assertThat(reminders("2026-03-19T09:00", "2026-03-18")).isEmpty()
+        card(5, 20, "2026-03-01" to "80", "2026-03-17" to "+80")
+        assertThat(reminders("2026-03-18T09:00", "2026-03-17")).isEmpty()
+    }
+
+    @Test
+    fun `cleared in the app, it is not told again on the phone that day`() = runTest {
+        card(5, 20, "2026-03-01" to "80")
+        alerts.clear(listOf("card/card/${LocalDays.number(time.at("2026-03-05"))}/${LocalDays.number(time.at("2026-03-17"))}"))
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16")).isEmpty()
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
+    }
+
+    @Test
+    fun `the end of a short month, another time zone and the change of the clocks move no reminder`() = runTest {
+        // The 31st is the last day of every month
+        card(10, 31, "2026-02-01" to "80")
+        val onTheDay = ReminderSettings(card = CardReminderPlan(daysBefore = setOf(1, 0)))
+        assertThat(reminders("2026-02-27T09:00", "2026-02-26", onTheDay)).containsExactly("card 80 1")
+        assertThat(reminders("2026-02-28T09:00", "2026-02-27", onTheDay)).containsExactly("card 80 0")
+        assertThat(reminders("2026-03-01T09:00", "2026-02-28", onTheDay)).containsExactly("card 80 -1")
+        // Told in Berlin in the morning. The same evening in New York is the same day
+        time.moveTo("America/New_York")
+        assertThat(reminders("2026-02-28T05:00", "2026-02-28", onTheDay)).isEmpty()
+        time.moveTo("Europe/Berlin")
+        // The clocks go forward in the night to 29 March
+        store.transactions.clear()
+        card(10, 29, "2026-03-01" to "80")
+        assertThat(reminders("2026-03-28T00:30", "2026-03-27", onTheDay)).containsExactly("card 80 1")
+        assertThat(reminders("2026-03-29T03:00", "2026-03-28", onTheDay)).containsExactly("card 80 0")
+        assertThat(reminders("2026-03-29T23:30", "2026-03-29", onTheDay)).isEmpty()
+    }
+
+    @Test
+    fun `nothing is said about a day that nobody has entered`() = runTest {
+        card(5, null, "2026-03-01" to "80")
+        val bill = getReminders(
+            time.at("2026-03-06T09:00"), null,
+            ReminderSettings(card = CardReminderPlan(newBill = NewBill.NOTIFY)).also { settings.update { _ -> it } }
+        ).getOrThrow().single() as Reminder.CardBill
+        assertThat(bill.date).isNull()
+        assertThat(bill.daysLeft).isNull()
     }
 
     @Test

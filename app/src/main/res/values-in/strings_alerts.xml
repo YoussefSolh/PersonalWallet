@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">Notifikasi</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="other">Notifikasi, %1$d baru</item>
+    </plurals>
+    <string name="alerts_all">Semua notifikasi</string>
+    <string name="alerts_new">Baru</string>
+    <string name="alerts_clear_all">Hapus semua</string>
+    <string name="alerts_settings">Atur pengingat</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">Hapus: %1$s</string>
+    <string name="alerts_cleared">Dihapus</string>
+    <string name="alerts_none_title">Tidak ada yang perlu dilihat sekarang</string>
+    <string name="alerts_none_message">Tagihan kartu, tagihan lain, utang, anggaran, dan cadangan yang perlu perhatian Anda muncul di sini.</string>
+    <string name="alerts_failed">Tidak semuanya dapat dimuat, jadi mungkin ada yang kurang di sini.</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">Aplikasi tidak dapat mengingatkan tagihan ini karena tidak tahu kapan jatuh temponya: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">Masukkan tanggalnya: %1$s</string>
+    <string name="alerts_not_allowed">Ponsel Anda tidak mengizinkan aplikasi mengirim notifikasi, jadi pengingat hanya terlihat di dalam aplikasi.</string>
+    <string name="alerts_due_unknown">Tanggal jatuh tempo belum diisi</string>
+    <string name="alerts_check_bank">Apakah jumlahnya cocok dengan bank Anda?</string>
+    <string name="alerts_weekend">Bank mungkin tutup pada hari itu.</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">Hampir habis: %1$s</string>
+    <string name="alerts_budget_over">Melebihi batas: %1$s</string>
+    <string name="alerts_backup_look">Ketuk untuk melihat masalahnya.</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">Sudah dibayar</string>
+    <string name="alerts_tomorrow">Ingatkan besok</string>
+    <string name="alerts_put_off">Anda akan diingatkan besok</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">Tagihan kartu, tanpa suara</string>
+    <string name="notify_group_cards_urgent">Tagihan kartu, penting</string>
+    <plurals name="notify_cards_more">
+        <item quantity="other">%1$d tagihan kartu harus dibayar</item>
+    </plurals>
+    <string name="notify_test">Ini hanya uji coba</string>
+    <string name="notify_test_text">Pengingat tagihan kartu akan datang seperti ini.</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">Seperti semua kartu</string>
+    <string name="plan_own">Berbeda untuk kartu ini</string>
+    <string name="plan_cards_with_own">Kartu dengan pengaturan sendiri</string>
+    <string name="plan_on">Ingatkan saya soal tagihan</string>
+    <string name="plan_on_message">Sampai tagihan lunas. Jika masih terbuka setelah jatuh tempo, Anda diingatkan sekali lagi.</string>
+    <string name="plan_when">Kapan</string>
+    <string name="plan_on_the_day">Pada hari jatuh tempo</string>
+    <string name="plan_daily">Setiap hari sampai lunas</string>
+    <string name="plan_daily_message">Mulai hari jatuh tempo</string>
+    <string name="plan_new_bill">Saat ada tagihan baru</string>
+    <string name="plan_new_bill_nothing">Jangan beri tahu</string>
+    <string name="plan_new_bill_in_app">Tampilkan di aplikasi</string>
+    <string name="plan_new_bill_notify">Kirim notifikasi juga</string>
+    <string name="plan_how">Bagaimana</string>
+    <string name="plan_in_app">Hanya di aplikasi</string>
+    <string name="plan_in_app_message">Anda menemukannya di ikon lonceng di Beranda.</string>
+    <string name="plan_quiet">Tanpa suara</string>
+    <string name="plan_quiet_message">Notifikasi tanpa bunyi</string>
+    <string name="plan_normal">Biasa</string>
+    <string name="plan_normal_message">Notifikasi dengan bunyi ponsel Anda</string>
+    <string name="plan_urgent">Penting</string>
+    <string name="plan_urgent_message">Juga muncul di atas apa pun yang sedang Anda buka di ponsel.</string>
+    <string name="plan_off">Mati</string>
+    <string name="plan_test">Kirim uji coba</string>
+    <string name="plan_test_failed">Ponsel Anda tidak meloloskan notifikasi ini. Periksa pengaturan ponsel untuk aplikasi ini.</string>
+    <string name="reminders_late_note">Ponsel Anda mungkin menampilkan pengingat sedikit terlambat, dan jauh lebih lambat jika aplikasi tidak dibuka berhari-hari. Widget aplikasi di layar utama membantu mencegahnya.</string>
+</resources>

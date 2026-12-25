@@ -1,0 +1,174 @@
+package com.youssefsolh.personalwallet.presentation.alerts
+
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
+import com.youssefsolh.personalwallet.domain.util.Background
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.AlertStore
+import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.usecase.Alert
+import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** Everything the app has to tell, for the bell on Home and for the page behind it. */
+@HiltViewModel
+class AlertsViewModel @Inject constructor(
+    private val observeAlerts: ObserveAlertsUseCase,
+    private val store: AlertStore,
+    private val walletRepository: WalletRepository,
+    private val notifier: ReminderNotifier,
+    private val savedEntries: SavedEntries,
+    @Background private val background: CoroutineDispatcher,
+    private val savedState: SavedStateHandle = SavedStateHandle()
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(AlertsUiState())
+    val uiState: StateFlow<AlertsUiState> = _uiState.asStateFlow()
+
+    /** The time of day, so tests can set it. */
+    internal var now: () -> Long = System::currentTimeMillis
+
+    private val asked = MutableStateFlow(0)
+    private var wasShown = false
+
+    init {
+        observe()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observe() {
+        viewModelScope.launch {
+            asked.flatMapLatest { loaded() }.flowOn(background).collect { (loaded, isComplete) ->
+                // While it looks again, what is on the screen stays there
+                if (loaded.isLoading && !_uiState.value.isLoading) return@collect
+                _uiState.update { loaded.copy(isAllowed = it.isAllowed, newHere = it.newHere) }
+                if (isComplete) {
+                    // What was paid or cleared in the app is not to be found among the notifications of the phone either
+                    notifier.keepCards(loaded.alerts.mapNotNullTo(mutableSetOf()) { (it.subject as? Alert.Subject.CardBill)?.bill?.card?.id })
+                }
+            }
+        }
+    }
+
+    private fun loaded(): Flow<Pair<AlertsUiState, Boolean>> = combine(
+        observeAlerts(now) { e -> Log.w(TAG, "A part of the notifications failed", e) },
+        flow { emitAll(walletRepository.getAllWallets()) }
+    ) { alerts, wallets ->
+        AlertsUiState(
+            alerts = alerts.list,
+            cardsWithoutDays = wallets.filter { it.isCard && (it.statementDay == null || it.dueDay == null) },
+            today = now(),
+            isLoading = alerts.isLoading,
+            hasFailed = !alerts.isLoading && !alerts.isComplete
+        ) to alerts.isComplete
+    }.catch { e ->
+        Log.w(TAG, "Loading the notifications failed", e)
+        emit(AlertsUiState(today = now(), isLoading = false, hasFailed = true) to false)
+    }
+
+    /** Looks again when the screen comes to the front: a new day may have begun, or the phone's settings were changed. */
+    fun onShown() {
+        if (wasShown) asked.update { it + 1 }
+        wasShown = true
+        _uiState.update { it.copy(isAllowed = notifier.isAllowed()) }
+    }
+
+    /** The user looks at the list. What was new stays marked until the page is left. */
+    fun onSeen(alerts: List<Alert>) {
+        val new = alerts.filter { it.isNew }.map { it.key }
+        if (new.isEmpty()) return
+        _uiState.update { it.copy(newHere = it.newHere + new) }
+        write { store.markSeen(new) }
+    }
+
+    /** Whether to ask for the permission to notify, because the user has opened the page for the first time. */
+    suspend fun mayAsk(): Boolean {
+        if (notifier.isAllowed() || store.wasAsked()) return false
+        store.setAsked()
+        return true
+    }
+
+    fun clear(alerts: List<Alert>) {
+        val keys = alerts.map { it.key }
+        if (keys.isEmpty()) return
+        write {
+            store.clear(keys)
+            val store = store
+            savedEntries.announce(uiText(R.string.alerts_cleared), Undo { store.putBack(keys); true })
+        }
+    }
+
+    fun remindTomorrow(alert: Alert) = write { putOff(listOf(alert)) }
+
+    /** For the button in a notification while app lock is on. Once only, also when Android closes the app and the page comes back. */
+    fun putOffCards() {
+        if (savedState.get<Boolean>(PUT_OFF) == true) return
+        savedState[PUT_OFF] = true
+        write { putOff(observeAlerts(now).first { !it.isLoading }.list) }
+    }
+
+    private suspend fun putOff(alerts: List<Alert>) {
+        val bills = alerts.mapNotNull { alert -> (alert.subject as? Alert.Subject.CardBill)?.let { alert.key to it.bill } }
+        if (bills.isEmpty()) return
+        store.putOff(bills.map { (_, bill) -> bill.key }, LocalDays.number(now()) + 1)
+        store.clear(bills.map { (key, _) -> key })
+        savedEntries.announce(uiText(R.string.alerts_put_off))
+    }
+
+    private fun write(act: suspend () -> Unit) {
+        viewModelScope.launch {
+            resultOf { act() }.onFailure { e ->
+                Log.w(TAG, "Storing what was done with a notification failed", e)
+                savedEntries.announce(uiText(R.string.reminders_save_failed))
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "AlertsViewModel"
+        const val PUT_OFF = "put_off"
+    }
+}
+
+data class AlertsUiState(
+    val alerts: List<Alert> = emptyList(),
+    /** Keys of those that were new when the page was opened. */
+    val newHere: Set<String> = emptySet(),
+    /** Credit cards the app can't remind of, because it does not know when their bills are due. */
+    val cardsWithoutDays: List<Wallet> = emptyList(),
+    /** Any moment of the current day. */
+    val today: Long = 0L,
+    /** Whether the phone lets the app show notifications. */
+    val isAllowed: Boolean = true,
+    val isLoading: Boolean = true,
+    /** Some of it, or all, could not be read: an empty list does not mean that there is nothing. */
+    val hasFailed: Boolean = false
+) {
+    val newCount: Int get() = alerts.count { it.isNew }
+}

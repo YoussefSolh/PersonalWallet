@@ -2,6 +2,9 @@ package com.youssefsolh.personalwallet.presentation.navigation
 
 import android.os.SystemClock
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.alerts.AlertsRoute
+import com.youssefsolh.personalwallet.presentation.alerts.CardsLaterRoute
+import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
@@ -39,6 +42,15 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
 
     /** One wallet, for the bill of a credit card. */
     WALLET({ id -> id?.let { WalletDetailRoute(it) } }),
+
+    /** The transfer that pays the bill of a card, filled in. */
+    PAY_CARD({ id -> id?.let { PayCardRoute.fromId(it) } }),
+
+    /** The list of notifications. */
+    ALERTS({ AlertsRoute }),
+
+    /** The same, after "Remind me tomorrow" was tapped while app lock is on. */
+    CARDS_LATER({ CardsLaterRoute }),
 
     /** Where all wallets are. */
     HOME({ HomeRoute })
