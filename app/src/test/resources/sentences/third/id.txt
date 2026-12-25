@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2026-10-15T09:10
+@separators , .
+@currency IDR Rp
+@currency USD $
+@currency EUR €
+@wallet cash IDR Tunai
+@wallet bank IDR Rekening bank
+@wallet card IDR Visa Emas
+@wallet usd USD Dolar
+@wallet eur EUR Euro
+@category +salary Gaji
+@category +freelance Kerja lepas
+@category +investment Investasi
+@category +gift Hadiah
+@category +bonus Bonus
+@category +rental Pendapatan sewa
+@category +refund Pengembalian dana
+@category +other Pemasukan lain
+@category rent Sewa/KPR
+@category food Makan & minum
+@category groceries Belanja harian
+@category transport Transportasi
+@category utilities Listrik, air & gas
+@category entertainment Hiburan
+@category shopping Belanja
+@category health Kesehatan
+@category education Pendidikan
+@category travel Perjalanan
+@category bills Tagihan
+@category fitness Kebugaran & olahraga
+@category pets Hewan peliharaan
+@category home Rumah & taman
+@category subscriptions Langganan
+@category insurance Asuransi
+@category personal_care Perawatan diri
+@category clothing Pakaian
+@category fuel Bensin & BBM
+@category internet Internet & telepon
+@category coffee Kopi & camilan
+@category gifts Hadiah untuk orang lain
+@category charity Amal & donasi
+@category car_maintenance Perawatan mobil
+@category restaurants Restoran & bar
+@category loans Pinjaman & utang
+@category savings Tabungan
+@category children Anak & pengasuhan
+@category business Biaya usaha
+@category parking Parkir & tol
+@category laundry Laundry & kebersihan
+@category books Buku & media
+@category furniture Perabot & elektronik
+@category taxes Pajak
+@category other Pengeluaran lain
+@category dog Anjing
+@category school Sekolah
+
+== numbers
+beras premium 5 kg 78.500 | 78500 | category=* | ~
+kuota 15 gb 65rb | 65000 | category=* | ~
+indomie 5 bungkus 17.500 | 17500 | category=* | ~
+cicilan motor ke 4 875.000 | 875000 | category=* | ~
+kos kamar 12 1,2 juta | 1200000 | category=* | ~
+laundry 4,5 kg 31.500 | 31500 | category=* | ~
+nasi goreng 2 porsi level 3 44.000 | 44000 | category=* | ~
+gorengan 5 biji @2.000 | - | category=* | ~
+token listrik 100rb admin 2.500 | - | category=* | ~
+parkir motor 2rb mobil 5rb | - | category=* | ~
+dp 500rb sisa 1,5jt | - | category=* | ~
+kipas harga 150rb ditawar jadi 120rb | 120000 | category=* | ~
+pulsa 25.000 bayar 26.500 | 26500/- | category=* | ~
+tol 2 gerbang 31.500 | 31500 | category=* | ~
+ban ring 14 325.000 | 325000 | category=* | ~
+fotokopi 40 lembar 10.000 | 10000 | category=* | ~
+soto 2 mangkok es teh 2 gelas 46.000 | 46000 | category=* | ~
+spp kelas 5 350rb | 350000 | category=* | ~
+sandal nomor 39 45.000 | 45000 | category=* | ~
+gas 3 kg 2 tabung 44 ribu tunai | 44000 | wallet=cash category=* | ~
+kembalian 5.000 dari 50.000 | - | category=* | ~
+beli 2 gratis 1 sabun 32.900 | 32900 | category=* | ~
+obat 500 mg 10 tablet 8.500 | 8500 | category=* | ~
+17.000 cendol 2 gelas | 17000 | category=* | ~
+patungan futsal 10 orang total 400rb | 400000/- | category=* | ~
+
+== currencies
+bakmi di bangkok 90 baht | 90 | currency=THB/- category=* | bakmi di bangkok
+kopi susu 45.000 dong | 45000 | currency=VND/- category=* | kopi susu
+nonton konser SGD 88 | 88 | currency=SGD/- category=* | nonton konser
+hosting $7.49 visa emas | 7.49 | currency=USD wallet=card category=* | hosting
+air zamzam 15 riyal | 15 | currency=SAR/QAR/OMR/YER/- category=* | air zamzam (riyal)
+cilok korea 5000 won | 5000 | currency=KRW/- category=* | cilok korea
+pastel 2,50 euro | 2.50 | currency=EUR wallet=eur/- category=* | pastel
+boneka 30 dolar australia | 30 | currency=AUD/- category=* | boneka
+teh 12 yuan | 12 | currency=CNY/- category=* | teh
+karcis 6 ringgit malaysia | 6 | currency=MYR/- category=* | karcis
+
+== days
+kue tart 210rb buat minggu depan | 210000 | category=* | kue tart (buat) (minggu depan)
+rabu kemarin jamu 12.000 | 12000 | day=2026-10-14 category=* | jamu
+sol sepatu 35.000 senin | 35000 | day=2026-10-12 category=* | sol sepatu
+kemarin lusa bakar ikan 140 ribu | 140000 | day=2026-10-13 category=* | bakar ikan
+sewa tenda 600.000 bulan depan | 600000 | category=* | sewa tenda (bulan depan)
+bayar kursus 1,1 juta tanggal 9 | 1100000 | day=2026-10-09 category=* | (bayar) kursus
+seragam 275.000 11 oktober | 275000 | day=2026-10-11 category=* | seragam
+petasan 50.000 31 desember 2025 | 50000 | day=2025-12-31 category=* | petasan
+lontong 13rb tadi pagi | 13000 | day=2026-10-15/- category=* | lontong (tadi pagi)
+kerja bakti beli cat 90.000 hari sabtu | 90000 | day=2026-10-10 category=* | kerja bakti (beli) cat
+
+== wages
+upah tukang 3 hari 450.000 | 450000 | category=* | ~
+thr buat mbak 1,5 juta | 1500000 | category=* | ~
+kasih sopir uang lembur 75rb | 75000 | category=* | ~
+gajian karyawan warung 2.400.000 | 2400000 | category=* | ~
+kado ultah bos patungan 60 ribu | 60000 | category=* | ~
+
+== ordinary
+plester 8.500 | 8500 | category=* | plester
+rice cooker 389.000 rekening bank | 389000 | wallet=bank category=* | rice cooker
+lemari 1jt 250rb | 1250000 | category=* | lemari
+semen 62ribu | 62000 | category=* | semen
+sepeda anak 1,35 juta visa emas | 1350000 | wallet=card category=* | sepeda anak
+martabak Rp 45.000,- kemarin | 45000 | currency=IDR day=2026-10-14 category=* | martabak
+kerupuk 7 rb tunai | 7000 | wallet=cash category=* | kerupuk
+dua ratus lima puluh ribu rupiah helm | 250000 | currency=IDR category=* | helm
+mesin cuci 3.275.000 | 3275000 | category=* | mesin cuci
+bibit cabe 24k #kebun | 24000 | #kebun category=* | bibit cabe

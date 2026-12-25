@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language ru
+@zone Asia/Vladivostok
+@now 2026-10-15T09:10
+@separators , U+00A0
+@currency RUB ₽
+@currency USD $
+@currency EUR €
+@wallet cash RUB Наличные
+@wallet bank RUB Счёт в банке
+@wallet card RUB Золотая карта
+@wallet usd USD Доллары
+@wallet eur EUR Евро
+@category +salary Зарплата
+@category +freelance Фриланс
+@category +investment Инвестиции
+@category +gift Подарок
+@category +bonus Премия
+@category +rental Доход от аренды
+@category +refund Возврат
+@category +other Другой доход
+@category rent Аренда и ипотека
+@category food Еда
+@category groceries Продукты
+@category transport Транспорт
+@category utilities Коммунальные услуги
+@category entertainment Развлечения
+@category shopping Покупки
+@category health Здоровье
+@category education Образование
+@category travel Путешествия
+@category bills Счета
+@category fitness Спорт и фитнес
+@category pets Питомцы
+@category home Дом и сад
+@category subscriptions Подписки
+@category insurance Страхование
+@category personal_care Уход за собой
+@category clothing Одежда
+@category fuel Топливо
+@category internet Интернет и связь
+@category coffee Кофе и перекусы
+@category gifts Подарки другим
+@category charity Благотворительность
+@category car_maintenance Обслуживание авто
+@category restaurants Рестораны и бары
+@category loans Кредиты и долги
+@category savings Сбережения
+@category children Дети
+@category business Рабочие расходы
+@category parking Парковка и платные дороги
+@category laundry Стирка и уборка
+@category books Книги и медиа
+@category furniture Мебель и техника
+@category taxes Налоги
+@category other Другой расход
+@category dog Собака
+@category school Школа
+
+== numbers
+бензин 95 40 литров 2 380 | 2380 | category=* | ~
+молоко 2,5% 930 мл 94 | 94 | category=* | ~
+шины r16 4 шт 22 400 | 22400 | category=* | ~
+полка лакк 110 см 1 299 | 1299 | category=* | ~
+таблетки 500 мг 20 штук 317 | 317 | category=* | ~
+обед на двоих 1 840 | 1840 | category=* | ~
+маршрутка 187 45 рублей | 45 | currency=RUB category=* | ~
+садик 21 группа 3 500 | 3500 | category=* | ~
+пицца 35 см 749 | 749 | category=* | ~
+2 взрослых 1 детский билет в зоопарк 1 950 | 1950 | category=* | ~
+мандарины 260 р хурма 300 р | - | currency=RUB/- category=* | ~
+капучино 0,4 265 | 265 | category=* | ~
+бронь 3000 остаток 7000 | - | category=* | ~
+сдача с 5000 вышла 1260 | - | category=* | ~
+2 пачки пельменей по 189 итого 378 | 378 | category=* | ~
+носки 43 размер 5 пар 450 | 450 | category=* | ~
+пирожки 6 штук каждый 55 | - | category=* | ~
+окна 3 штуки 38 700 | 38700 | category=* | ~
+лампа 60 вт 75 | 75 | category=* | ~
+штраф 1000 со скидкой 50% | 1000/500/- | category=* | ~
+торговались с 4 тысяч до 3200 за самокат | 3200 | category=* | ~
+такси 412 и метро 64 | - | category=* | ~
+9 роз 1 350 наличные | 1350 | wallet=cash category=* | ~
+570 обои 3 рулона | 570 | category=* | ~
+интернет за 2 месяца 1 100 золотая карта | 1100 | wallet=card category=* | ~
+
+== currencies
+чай в стамбуле 45 лир | 45 | currency=TRY/- category=* | чай в стамбуле (лир)
+хинкали 28 лари | 28 | currency=GEL/- category=* | хинкали
+сувлаки 3,80 евро | 3.80 | currency=EUR wallet=eur/- category=* | сувлаки
+хостинг $7.49 золотая карта | 7.49 | currency=USD wallet=card category=* | хостинг
+бешбармак 4 500 тенге | 4500 | currency=KZT/- category=* | бешбармак
+открытка 2 швейцарских франка | 2 | currency=CHF/- category=* | открытка
+лапша 38 юаней | 38 | currency=CNY/- category=* | лапша
+сыр 11 byn | 11 | currency=BYN/- category=* | сыр
+массаж 600 бат | 600 | currency=THB/- category=* | массаж
+экскурсия 40 баксов | 40 | currency=USD/- wallet=usd/- category=* | экскурсия (баксов)
+
+== days
+каток 700 в эту субботу | 700 | day=2026-10-10/- category=* | каток (в эту) (субботу)
+позавчера плов 480 | 480 | day=2026-10-13 category=* | плов
+подстричь собаку 2 100 послезавтра | 2100 | category=* | подстричь собаку (послезавтра)
+химчистка ковра 3400 в понедельник | 3400 | day=2026-10-12 category=* | химчистка ковра
+стоянка 350 на следующей неделе | 350 | category=* | стоянка (на следующей неделе)
+взнос 1 750 до 1 ноября | 1750 | category=* | взнос (до 1 ноября)
+куртка 6 990 11 октября | 6990 | day=2026-10-11 category=* | куртка
+во вторник купила варежки за 540 | 540 | day=2026-10-13 category=* | (купила) варежки (за)
+ёлка 2800 27 декабря 2025 | 2800 | day=2025-12-27 category=* | ёлка
+сегодня с утра блины 260 | 260 | day=2026-10-15 category=* | (с утра) блины
+
+== wages
+отдала репетитору за месяц 9 600 | 9600 | category=* | ~
+зп сиделке 28 000 | 28000 | category=* | ~
+скинулись на подарок учительнице 700 | 700 | category=* | ~
+рассчитался с рабочими 45 тысяч | 45000 | category=* | ~
+премию курьеру дал 300 | 300 | category=* | ~
+
+== ordinary
+лейкопластырь 86 | 86 | category=* | лейкопластырь
+сапоги 7 490 счёт в банке | 7490 | wallet=bank category=* | сапоги
+матрас 18 тыс | 18000 | category=* | матрас
+гантели 2,5 тысячи | 2500 | category=* | гантели
+стиралка 34 990 р золотая карта | 34990 | currency=RUB wallet=card category=* | стиралка
+кинотеатр 1200р вчера | 1200 | currency=RUB day=2026-10-14 category=* | кинотеатр
+гречка 79,90 наличные | 79.90 | wallet=cash category=* | гречка
+три тысячи рублей ремонт зонта | 3000 | currency=RUB category=* | ремонт зонта
+телевизор 56 000 руб | 56000 | currency=RUB category=* | телевизор
+дача забор 112 300 #дача | 112300 | #дача category=* | дача забор

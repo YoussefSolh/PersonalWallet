@@ -18,9 +18,14 @@ import org.junit.Test
  * their author having seen one. Since then they only make sure that nothing gets worse: whether a later version
  * understands more takes sentences that nobody who works on the rules has read.
  *
+ * `sentences/second` has 60 more for each language, most of them with several numbers, which judged the rules at commit
+ * c34aeac. `sentences/third` has 60 for Russian and Indonesian, which missed the goal of the second, with thousands as
+ * people there write them; they judged commit 46fb7d4. Lines with `==` say of what kind the sentences below them are.
+ *
  * A line is `sentence | amount | other fields | description`:
  * - `-` means that the field must stay empty, and `3.50/-` that both 3.50 and nothing are right;
  * - a field that is not written down must stay empty. Without `income`, an expense is right as well;
+ * - `category=*` allows every category that is not one for income, and none;
  * - `~` among the other fields: only the amount and the `other` kind, if it is there, are looked at;
  * - words of the description in brackets may stay or go, and `~` stands for any description.
  */
@@ -42,11 +47,51 @@ class SentenceExamTest {
         LANGUAGES.forEach { language -> assertEquals(language, 200, read(language).questions.distinctBy { it.text }.size) }
     }
 
+    @Test
+    fun `the second 60 sentences`() {
+        examOfSixty("second", SECOND_LEAST_RIGHT)
+    }
+
+    @Test
+    fun `the third 60 sentences`() {
+        examOfSixty("third", THIRD_LEAST_RIGHT)
+    }
+
+    private fun examOfSixty(name: String, leastRight: Map<String, Int>) {
+        val missed = leastRight.mapNotNull { (language, least) ->
+            val exam = read("$name/$language")
+            val score = Score().also { grade(exam, it) }
+            println(score.report("$name, $language"))
+            val kinds = exam.questions.groupBy { it.kind }.mapValues { (_, questions) ->
+                Score().also { grade(Exam(exam.language, exam.context, questions), it) }
+            }
+            kinds.forEach { (kind, part) -> println("$name, $language, $kind: ${part.summary()}") }
+            val good = score.amounts[RIGHT] >= least && score.amounts[WRONG] <= MOST_WRONG_OF_SIXTY &&
+                kinds.getValue(ORDINARY).amounts[RIGHT] >= LEAST_ORDINARY_RIGHT
+            "$language: ${score.summary()}".takeIf { !good && SentenceWords.isOffered(language) }
+        }
+        assertTrue(missed.joinToString("; "), missed.isEmpty())
+    }
+
+    @Test
+    fun `the later sentences are 60 in each language, 10 of them ordinary, and none is there twice`() {
+        LANGUAGES.forEach { language ->
+            val names = listOf("second/$language") + if (language in THIRD_LEAST_RIGHT) listOf("third/$language") else emptyList()
+            val later = names.map { read(it).questions }
+            later.forEach { questions ->
+                assertEquals(language, 60, questions.size)
+                assertEquals(language, 10, questions.count { it.kind == ORDINARY })
+            }
+            val texts = (listOf(read(language).questions) + later).flatten().map { it.text }
+            assertEquals(language, texts.size, texts.distinct().size)
+        }
+    }
+
     private fun exam(language: String) {
         val score = Score().also { grade(read(language), it) }
         println(score.report(language))
         val (right, _, wrong) = score.amounts
-        assertTrue("$language: ${score.summary()}", right >= LEAST_RIGHT && wrong <= MOST_WRONG || !SentenceWords.isOffered(language))
+        assertTrue("$language: ${score.summary()}", right >= LEAST_RIGHT.getValue(language) && wrong <= MOST_WRONG || !SentenceWords.isOffered(language))
         MOST_MISSED.forEach { (field, most) ->
             // Indonesian says "makan siang" for lunch, and "makan" is a part of the name of a category
             val allowed = if (language == "id" && field == "category") 18 else most
@@ -84,7 +129,8 @@ class SentenceExamTest {
     }
 
     private fun same(expected: String?, given: String?): Boolean {
-        if (expected == null || given == null) return expected == given
+        if (expected == null || given == null) return expected == given || expected == ANY_EXPENSE
+        if (expected == ANY_EXPENSE) return !given.startsWith("+")
         val number = expected.toBigDecimalOrNull() ?: return expected == given
         return given.toBigDecimalOrNull()?.compareTo(number) == 0
     }
@@ -101,7 +147,7 @@ class SentenceExamTest {
 
     private fun bare(text: String): String = text.lowercase().filterNot { it.isWhitespace() || it in MARKS }
 
-    private class Question(val text: String, val expected: Map<String, List<String?>>)
+    private class Question(val text: String, val kind: String, val expected: Map<String, List<String?>>)
 
     private class Exam(val language: String, val context: SentenceContext, val questions: List<Question>)
 
@@ -133,12 +179,16 @@ class SentenceExamTest {
             // The United States and China write the month before the day
             monthFirst = zone == "America/New_York" || zone == "Asia/Shanghai"
         )
-        return Exam(head("language").single(), context, questions.map(::question))
+        var kind = ""
+        val read = questions.mapNotNull { line ->
+            if (line.startsWith("==")) null.also { kind = line.drop(2).trim() } else question(line, kind)
+        }
+        return Exam(head("language").single(), context, read)
     }
 
     private fun separator(text: String): Char = if (text.startsWith("U+")) text.drop(2).toInt(16).toChar() else text.single()
 
-    private fun question(line: String): Question {
+    private fun question(line: String, kind: String): Question {
         val (text, amount, others, description) = line.split('|').map { it.trim() }
         val words = others.split(' ').filter { it.isNotEmpty() }
         val expected = linkedMapOf(AMOUNT to alternatives(amount))
@@ -155,7 +205,7 @@ class SentenceExamTest {
                 expected[word.substringBefore('=')] = alternatives(word.substringAfter('='))
             }
         }
-        return Question(text, expected)
+        return Question(text, kind, expected)
     }
 
     private fun alternatives(text: String): List<String?> = text.split('/').map { it.takeIf { value -> value != "-" } }
@@ -185,9 +235,25 @@ class SentenceExamTest {
         const val AMOUNT = "amount"
         const val DESCRIPTION = "description"
 
-        /** The goal for the amounts of 200 sentences: 95 percent right, and not more than 1 percent wrong. */
-        const val LEAST_RIGHT = 190
+        /** The goal for the amounts of 200 sentences: not more than 1 percent wrong. */
         const val MOST_WRONG = 2
+
+        /** The goal for the amounts of the second and the third 60, and of the 10 ordinary ones among them. */
+        const val MOST_WRONG_OF_SIXTY = 1
+        const val LEAST_ORDINARY_RIGHT = 9
+
+        /** One amount less than was right at commit 46fb7d4, so that no later rule loses more without being noticed. */
+        val LEAST_RIGHT = mapOf(
+            "en" to 197, "ar" to 198, "es" to 197, "fr" to 197, "pt" to 198,
+            "ru" to 199, "id" to 199, "hi" to 198, "bn" to 197, "zh" to 199
+        )
+        val SECOND_LEAST_RIGHT = mapOf(
+            "en" to 58, "ar" to 55, "es" to 57, "fr" to 57, "pt" to 58,
+            "ru" to 57, "id" to 58, "hi" to 57, "bn" to 57, "zh" to 57
+        )
+        val THIRD_LEAST_RIGHT = mapOf("ru" to 50, "id" to 55)
+        const val ORDINARY = "ordinary"
+        const val ANY_EXPENSE = "*"
 
         /** How many of the other fields may be empty or wrong: about as many as there are. */
         val MOST_MISSED = mapOf("currency" to 3, "type" to 2, "day" to 2, "wallet" to 2, "category" to 6)

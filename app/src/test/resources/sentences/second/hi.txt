@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language hi
+@zone Asia/Kolkata
+@now 2026-07-07T18:40
+@separators . ,
+@currency INR ₹
+@currency USD $
+@currency EUR €
+@wallet cash INR नकद
+@wallet bank INR बैंक खाता
+@wallet card INR गोल्ड वीज़ा
+@wallet usd USD डॉलर
+@wallet eur EUR यूरो
+@category +salary वेतन
+@category +freelance फ़्रीलांस
+@category +investment निवेश
+@category +gift उपहार
+@category +bonus बोनस
+@category +rental किराए से आय
+@category +refund रिफ़ंड
+@category +other अन्य आय
+@category rent किराया/होम लोन
+@category food खाना-पीना
+@category groceries राशन और किराना
+@category transport आना-जाना
+@category utilities बिजली, पानी, गैस
+@category entertainment मनोरंजन
+@category shopping शॉपिंग
+@category health सेहत और इलाज
+@category education शिक्षा
+@category travel यात्रा
+@category bills बिल
+@category fitness फ़िटनेस और खेल
+@category pets पालतू जानवर
+@category home घर और बगीचा
+@category subscriptions सब्सक्रिप्शन
+@category insurance बीमा
+@category personal_care पर्सनल केयर
+@category clothing कपड़े
+@category fuel पेट्रोल और ईंधन
+@category internet इंटरनेट और फ़ोन
+@category coffee कॉफ़ी और स्नैक्स
+@category gifts दिए गए उपहार
+@category charity दान
+@category car_maintenance कार का रखरखाव
+@category restaurants रेस्टोरेंट और बार
+@category loans लोन और कर्ज़
+@category savings बचत
+@category children बच्चे और उनकी देखभाल
+@category business बिज़नेस के खर्च
+@category parking पार्किंग और टोल
+@category laundry लॉन्ड्री और सफ़ाई
+@category books किताबें और मीडिया
+@category furniture फ़र्नीचर और उपकरण
+@category taxes टैक्स
+@category other अन्य खर्च
+@category dog कुत्ता
+@category school स्कूल
+
+== numbers
+डिनर 1450 4 लोगों के लिए | 1450 | category=* | ~
+3 लोगों की थाली 620 | 620 | category=* | ~
+बर्गर 380 2 दोस्तों के साथ | 380 | category=* | ~
+पार्टी 960 3 में बांटा | 960/- | category=* | ~
+जूते 2900 20% छूट | 2900/- | category=* | ~
+जैकेट पहले 3600 अब 1950 | 1950 | category=* | ~
+30% छूट चश्मा 1420 | 1420 | category=* | ~
+बैग 1550 में से 100 कूपन कम | - | category=* | ~
+500 दिए 130 वापस मिले | - | category=* | ~
+केले 70 दिया 200 का नोट | 70 | category=* | ~
+सैंडविच 90 उसको 100 दिए | 90 | category=* | ~
+सैमसंग 24 स्क्रीन गार्ड 340 | 340 | category=* | ~
+फ्रिज ठीक कराया 1300 मकान नंबर 27 | 1300 | category=* | ~
+फ्लैट 9 सफाई 600 | 600 | category=* | ~
+पैंट 800 मोज़े 80 | - | category=* | ~
+पनीर 160 और दही 50 | - | category=* | ~
+5 कॉपियां 210 | 210 | category=* | ~
+210 में 5 कॉपियां | 210 | category=* | ~
+4 कप 60 का एक | - | category=* | ~
+चावल 10 किलो 680 | 680 | category=* | ~
+६८० चावल १० किलो | 680 | category=* | ~
+पानी 6 बोतल 1.5 लीटर 120 | 120 | category=* | ~
+पेंट 2 डिब्बे 5 लीटर 1480 नकद | 1480 | wallet=cash category=* | ~
+पार्किंग 3 घंटे 60 | 60 | category=* | ~
+hotel 2 रात 5100 गोल्ड वीज़ा | 5100 | wallet=card category=* | ~
+
+== currencies
+फेरी 35 ब्रिटिश पाउंड | 35 | currency=GBP/- category=* | फेरी
+सैंडविच £6.40 | 6.40 | currency=GBP/- category=* | सैंडविच
+रामेन 1200 येन | 1200 | currency=JPY/- category=* | रामेन
+सिरप 14 कनाडाई डॉलर | 14 | currency=CAD/- category=* | सिरप
+चॉकलेट 9 chf | 9 | currency=CHF/- category=* | चॉकलेट
+टीशर्ट 25 डॉलर | 25 | currency=USD wallet=usd/- category=* | टीशर्ट
+परफ्यूम 150 दिरहम | 150 | currency=AED/MAD/- category=* | परफ्यूम (दिरहम)
+मोमो 300 नेपाली रुपये | 300 | currency=NPR/- category=* | मोमो
+आइसक्रीम 4 यूरो | 4 | currency=EUR wallet=eur/- category=* | आइसक्रीम
+म्यूज़ियम €12 नकद | 12 | currency=EUR wallet=cash category=* | म्यूज़ियम
+
+== days
+नाटक के टिकट 800 अगले शुक्रवार | 800 | category=* | नाटक के टिकट (अगले शुक्रवार)
+तेल बदलवाना 650 आने वाले कल | 650 | category=* | तेल बदलवाना (आने वाले) (कल)
+दर्जी 400 अगले हफ्ते | 400 | category=* | दर्जी (अगले हफ्ते)
+जानवरों का डॉक्टर 750 3 दिन बाद | 750 | category=* | जानवरों का डॉक्टर (3 दिन बाद)
+जानवरों का डॉक्टर 750 पिछले शुक्रवार | 750 | day=2026-07-03 category=* | जानवरों का डॉक्टर (पिछले)
+पिकनिक 230 शनिवार | 230 | day=2026-07-04 category=* | पिकनिक
+पिकनिक 1230 28 जून को | 1230 | day=2026-06-28 category=* | पिकनिक
+चाबी वाला 110 3 तारीख | 110 | day=2026-07-03 category=* | चाबी वाला
+कैंपिंग 1500 5 अगस्त 2026 | 1500 | day=2026-08-05 category=* | कैंपिंग
+कल 160 गाड़ी धुलाई | 160 | day=2026-07-06 category=* | गाड़ी धुलाई
+
+== wages
+माली का वेतन 1200 | 1200 | category=* | ~
+आया को सैलरी दी 6000 | 6000 | category=* | ~
+भतीजे के लिए उपहार 350 | 350 | category=* | ~
+चौकीदार को बोनस 500 | 500 | category=* | ~
+कल कामवाली को 800 वेतन दिया | 800 | day=2026-07-06 category=* | ~
+
+== ordinary
+बैटरी 87.50 | 87.50 | category=* | बैटरी
+बल्ब 130 बैंक खाता | 130 | wallet=bank category=* | बल्ब
+₹220 फोन कवर | 220 | currency=INR category=* | फोन कवर
+छाता 276 नकद कल | 276 | wallet=cash day=2026-07-06 category=* | छाता
+ड्राई क्लीनिंग 280 गोल्ड वीज़ा | 280 | wallet=card category=* | ड्राई क्लीनिंग
+नई मेज़ 11,500 | 11500 | category=* | नई मेज़
+नेल पॉलिश 63 आज | 63 | day=2026-07-07 category=* | नेल पॉलिश
+तीस रुपये बस पास | 30 | currency=INR category=* | बस पास
+मोमबत्ती 99 #पार्टी | 99 | #पार्टी category=* | मोमबत्ती
+शैंपू और साबुन १२४.५० | 124.50 | category=* | शैंपू और साबुन
