@@ -62,13 +62,14 @@ class PdfWords(private val context: Context) {
         }
     }
 
-    /** The category of a transaction, and how much of it when it is only a part. */
-    fun share(share: PdfShare, unit: MoneyUnit): String {
-        val name = share.category.ifBlank { context.getString(R.string.category_unknown) }
-        if (share.amount == null) return own(name)
-        val what = if (share.description.isBlank()) own(name) else own(name) + " · " + own(share.description)
-        return readable(context.getString(R.string.people_label_and_amount, what, formatOpenly(share.amount, unit)))
+    /** The category of a transaction or of a part of it, with what the user wrote about that part. */
+    fun share(share: PdfShare): String {
+        val name = own(share.category.ifBlank { context.getString(R.string.category_unknown) })
+        return if (share.description.isBlank()) name else name + " · " + own(share.description)
     }
+
+    fun shareWithAmount(share: PdfShare, unit: MoneyUnit): String =
+        text(R.string.people_label_and_amount, share(share), formatOpenly(share.amount ?: BigDecimal.ZERO, unit))
 
     /** "12% more", or null when there was nothing before to measure against. */
     fun change(current: BigDecimal, before: BigDecimal): String? {

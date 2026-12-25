@@ -160,7 +160,7 @@ class WritePdfReportUseCaseTest {
     @Test
     fun `a wallet that did not exist yet is not in it`() = runBlocking<Unit> {
         val bank = app.allWallets().first { it.id == "points" }
-        app.database.walletDao().insertWallet(bank.copy(id = "new", name = "New", createdAt = time.at("2026-05-01")).toEntity("alex"))
+        app.database.walletDao().insertWallet(bank.copy(id = "new", name = "New", balance = BigDecimal("300"), createdAt = time.at("2026-05-01")).toEntity("alex"))
         assertThat(report(PdfChoice(year2025)).summary.wallets.map { it.name }).doesNotContain("New")
         assertThat(report(PdfChoice(year2026)).summary.wallets.map { it.name }).contains("New")
     }

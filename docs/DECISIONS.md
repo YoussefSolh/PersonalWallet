@@ -308,6 +308,25 @@ fine, but it should be made on purpose.
   Budgets count for all wallets together and stay out.
 - **A choice of time is only about the transactions.** Everything else goes into the file as it is
   now, and the wallets have their balance before and after that time.
+
+## Reports as PDF
+
+- **Made with Android's own `PdfDocument`**, without a library. It writes text as text, in every script
+  the phone has letters for. How well another app finds Arabic, Hindi or Bengali words in it depends on
+  that app: the file knows the shapes of the letters, and joined ones have no letter of their own.
+- **One piece of code draws the pages** (`ReportPainter`, `Sheet`), into the file and into the pictures of
+  the tests, because the tests on a computer can't write a PDF.
+- **The numbers are those of the reports page**, from `GetReportUseCase`. The balances are counted back
+  from today's, as in the tables of the export. So opening, money in, money out and closing always add up.
+- **Transfers are part of money in and money out** of a wallet, and never of income and expenses. The page says so.
+- **A report about some wallets names no others**, not even as the other side of a transfer.
+- **Amounts are there also while they are hidden in the app**, because somebody else has to read them.
+- **It says what it is**: made from what the user has noted, and not by a bank. It has no name in it that
+  the user has not written.
+- **A page is kept as what is drawn on it**, not as a picture, until all are there. Only then each one can say
+  how many there are, so whoever gets a print sees whether a page is missing.
+- **A4, or Letter in the countries that print on it.** Names wrap and are cut after some lines. Amounts are
+  never cut or broken: they get smaller.
 - **What an amount was worth in the default currency** is what was recorded on its day. Without a rate
   on that day the cell is empty; today's rate would only pretend to know.
 - **The app keeps no copy.** The file waits in its private folder until the page is closed, or for a day

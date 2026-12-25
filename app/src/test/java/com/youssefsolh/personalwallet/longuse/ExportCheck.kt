@@ -141,7 +141,7 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         assertThat(paper.summary.transactionCount).isEqualTo(expected.size)
         val names = WalletNames(app.exportRepository.getWalletsEvenIfDeleted(), "")
         for (id in ids.filter(::isShown)) {
-            val effects = books.entries.map { it.time("timestamp") to books.effect(it, id) }
+            val effects = books.entriesOf(id).map { it.time("timestamp") to books.effect(it, id) }
             val opening = books.wallet(id)!!.number("openingBalance") + effects.filter { it.first < period.start }.map { it.second }.sum()
             val inside = effects.filter { it.first in period.start..period.end }.map { it.second }
             val name = names.of(id)

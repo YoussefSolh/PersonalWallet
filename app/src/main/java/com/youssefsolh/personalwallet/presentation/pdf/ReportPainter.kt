@@ -7,10 +7,12 @@ import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.pdf.ReportPages
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.pdf.Paper
+import com.youssefsolh.personalwallet.domain.pdf.PdfShare
 import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
 import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
 import com.youssefsolh.personalwallet.domain.pdf.PdfWallet
@@ -130,7 +132,7 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
         for (step in report.buckets) {
             val name = words.period(ReportBuckets.Range(step.start, step.end), manyYears)
             val amounts = listOf(step.income, step.expense, step.income - step.expense)
-            sheet.row(listOf(Cell(name)) + amounts.map { Cell(words.amount(it, report.unit)) })
+            sheet.row(listOf(Cell(name)) + amounts.map { Cell(words.amount(it, report.unit)) }, hasTotalNext = step === report.buckets.last())
         }
         totalRow(listOf(report.totalIncome, report.totalExpense, report.net).map { words.amount(it, report.unit) })
         sheet.endTable()
@@ -209,26 +211,33 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
     override fun add(transactions: List<PdfTransaction>) {
         for (transaction in transactions) {
             if (transaction.changes.isEmpty()) continue
-            val unit = transaction.changes.first().unit
-            val isSplit = transaction.categories.size > 1
-            val categories = transaction.categories.joinToString("\n") { words.share(it, unit) }
+            val shares = transaction.categories.flatMap { sharesOf(it, transaction.changes.first().unit) }
             val changes = transaction.changes.map { Cell(words.own(it.wallet)) to Cell(words.amount(it.amount, it.unit)) }
             sheet.row(
                 listOf(
-                    Cell(words.day(transaction.time)),
-                    Cell(words.own(transaction.description).takeIf { transaction.description.isNotBlank() }.orEmpty(), mostLines = 4),
-                    Cell(categories, mostLines = if (isSplit) MOST_SHARE_LINES else 2),
+                    Cell(words.day(transaction.time), isWhole = true),
+                    transaction.description.takeIf { it.isNotBlank() }?.let { Cell(words.own(it), mostLines = 4) },
+                    shares.first(),
                     changes.first().first,
                     changes.first().second
                 ),
                 // A transfer changes two wallets, each with an amount of its own
                 more = changes.drop(1).map { (wallet, amount) -> listOf(null, null, null, wallet, amount) }
             )
+            shares.drop(1).forEach { sheet.row(listOf(null, null, it, null, null), isPart = true) }
         }
     }
 
+    /** A category, and when the transaction is split how much of it. That stands on its own where both don't fit on a line. */
+    private fun sharesOf(share: PdfShare, unit: MoneyUnit): List<Cell> {
+        val name = words.share(share)
+        val amount = share.amount ?: return listOf(Cell(name))
+        val both = words.shareWithAmount(share, unit)
+        return if (sheet.isShort(both, CATEGORY_COLUMN)) listOf(Cell(both)) else listOf(Cell(name), Cell(words.amount(amount, unit), isWhole = true))
+    }
+
     private companion object {
-        /** So a transaction in very many parts still fits on a page. */
-        const val MOST_SHARE_LINES = 40
+        /** Where the category stands in the list of transactions. */
+        const val CATEGORY_COLUMN = 2
     }
 }

@@ -192,7 +192,7 @@ and *share* means to pass it on to somebody else. This is everything that leaves
 | The address of the connected Google account | It comes from Google and stays on the phone |
 | The request for exchange rates | It holds nothing about the user. The service sees the internet address, but nobody uses it to find out where someone is, and only [such a use](https://support.google.com/googleplay/android-developer/answer/10787469) would count |
 | Notes about crashes | The app sends nothing. It hands a text to the user's own mail app, and the user decides. Google exempts what a user starts and expects |
-| Exports and backups in a folder | The same: the user starts it and chooses where |
+| Exports, reports as PDF and backups in a folder | The same: the user starts it and chooses where |
 | Entries, photos, names of people | They stay on the phone |
 
 **The open word is "accesses".** When a user restores a backup, the app reads it. Two readings are possible:
