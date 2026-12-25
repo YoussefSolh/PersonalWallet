@@ -211,24 +211,27 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
     override fun add(transactions: List<PdfTransaction>) {
         for (transaction in transactions) {
             if (transaction.changes.isEmpty()) continue
-            val shares = transaction.categories.flatMap { sharesOf(it, transaction.changes.first().unit) }
+            val shares = transaction.categories.map { sharesOf(it, transaction.changes.first().unit) }
             val changes = transaction.changes.map { Cell(words.own(it.wallet)) to Cell(words.amount(it.amount, it.unit)) }
             sheet.row(
                 listOf(
                     Cell(words.day(transaction.time), isWhole = true),
                     transaction.description.takeIf { it.isNotBlank() }?.let { Cell(words.own(it), mostLines = 4) },
-                    shares.first(),
+                    shares.first().first(),
                     changes.first().first,
                     changes.first().second
                 ),
                 // A transfer changes two wallets, each with an amount of its own
-                more = changes.drop(1).map { (wallet, amount) -> listOf(null, null, null, wallet, amount) }
+                more = shares.first().drop(1).map(::onlyCategory) +
+                    changes.drop(1).map { (wallet, amount) -> listOf(null, null, null, wallet, amount) }
             )
-            shares.drop(1).forEach { sheet.row(listOf(null, null, it, null, null), isPart = true) }
+            shares.drop(1).forEach { lines -> sheet.row(onlyCategory(lines.first()), lines.drop(1).map(::onlyCategory), isPart = true) }
         }
     }
 
-    /** A category, and when the transaction is split how much of it. That stands on its own where both don't fit on a line. */
+    private fun onlyCategory(cell: Cell): List<Cell?> = listOf(null, null, cell, null, null)
+
+    /** A category, and when the transaction is split how much of it: on a line of its own where both don't fit on one. */
     private fun sharesOf(share: PdfShare, unit: MoneyUnit): List<Cell> {
         val name = words.share(share)
         val amount = share.amount ?: return listOf(Cell(name))
