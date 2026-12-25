@@ -1,0 +1,83 @@
+package com.youssefsolh.personalwallet.domain.sentence
+
+import com.youssefsolh.personalwallet.domain.sentence.Phrases.Companion.pieces
+import java.math.BigDecimal
+
+/** A number word: its value, and whether it changes what stands before it. */
+internal class NumberWord(val value: BigDecimal, val kind: Kind) {
+    enum class Kind { PLAIN, TIMES, PLUS }
+}
+
+/** [SentenceWords] made ready for looking things up. It takes a moment, so it is kept for each language. */
+internal class Vocabulary private constructor(val words: SentenceWords) {
+    val tokenizer = Tokenizer(prefixes = keys(words.prefixes), suffixes = keys(words.suffixes))
+
+    val daysAgo = Phrases(words.daysAgo.flatMap { (days, list) -> list.pieces().map { it to days } })
+    val weekdays = Phrases.numbered(words.weekdays)
+    val unclearWeekdays = Phrases.numbered(words.unclearWeekdays)
+    val beforeDay = Phrases.of(words.beforeDay)
+    val afterDay = Phrases.of(words.afterDay)
+    val months = Phrases.numbered(words.months, first = 1)
+    val beforeDayNumber = Phrases.of(words.beforeDayNumber)
+    val afterDayNumber = Phrases.of(words.afterDayNumber)
+    val dayNumbers = Phrases(values(words.dayNumbers).map { (word, value) -> word to value.toInt() })
+    val betweenDayAndMonth = Phrases.of(words.betweenDayAndMonth)
+    val beforeAgo = Phrases.of(words.beforeAgo)
+    val afterAgo = Phrases.of(words.afterAgo)
+    val agoUnits = Phrases(words.dayWords.pieces().map { it to 1 } + words.weekWords.pieces().map { it to 7 })
+
+    val numbers = Phrases(values(words.numbers).map { (word, value) ->
+        word to when {
+            value.startsWith("x") -> NumberWord(BigDecimal(value.drop(1)), NumberWord.Kind.TIMES)
+            value.startsWith("+") -> NumberWord(BigDecimal(value.drop(1)), NumberWord.Kind.PLUS)
+            else -> NumberWord(BigDecimal(value), NumberWord.Kind.PLAIN)
+        }
+    })
+    val numberJoins = Phrases.of(words.numberJoins)
+    val fractionsAfter = Phrases(values(words.fractionsAfter).map { (word, value) -> word to BigDecimal(value) })
+    val fractionsBefore = Phrases(values(words.fractionsBefore).map { (word, value) -> word to BigDecimal(value) })
+    val pointWords = Phrases.of(words.pointWords)
+    val decimalJoins = Phrases.of(words.decimalJoins)
+
+    val currencies: List<Pair<String, String>> =
+        words.currencies.flatMap { (name, list) -> list.pieces().map { it to name } } + CurrencyFamilies.signs
+    val smallCoins = Phrases.of(words.smallCoins)
+    val tenthCoins = Phrases.of(words.tenthCoins)
+    val countedThings = Phrases.of(words.countedThings)
+    val numberedThings = Phrases.of(words.numberedThings)
+    val sometimesNumbered = Phrases.of(words.sometimesNumbered)
+    val beforeTime = Phrases.of(words.beforeTime)
+    val unclearBeforeTime = Phrases.of(words.unclearBeforeTime)
+    val afterTime = Phrases.of(words.afterTime)
+    val totals = Phrases.of(words.totals)
+
+    val beforeWallet = Phrases.of(words.beforeWallet)
+    val afterWallet = Phrases.of(words.afterWallet)
+    val kindsOfWallets = words.walletKinds + SentenceWords.walletBrands
+    val walletKinds = Phrases.numbered(kindsOfWallets)
+    val beforeAmount = Phrases.of(words.beforeAmount)
+    val afterAmount = Phrases.of(words.afterAmount)
+    val more = Phrases.of(words.more)
+    val or = Phrases.of(words.or)
+    val nameJoins = Phrases.of(words.nameJoins)
+    val spending = Phrases.of(words.spending)
+    val income = Phrases.of(words.income)
+    val incomeBeforeAmount = Phrases.of(words.incomeBeforeAmount)
+    val transfer = Phrases.of(words.transfer)
+    val payable = Phrases.of(words.payable)
+    val debt = Phrases.of(words.debt)
+    val beginnings = Phrases.of(words.beginnings)
+    val endings = Phrases.of(words.endings)
+
+    companion object {
+        private val known = java.util.concurrent.ConcurrentHashMap<String, Vocabulary>()
+
+        fun of(language: String): Vocabulary? =
+            known[language] ?: SentenceWords.of(language)?.let { words -> Vocabulary(words).also { known[language] = it } }
+
+        private fun keys(list: String): List<String> = list.pieces().map { with(Tokenizer) { it.toKey() } }
+
+        /** "one=1" as a pair. */
+        private fun values(list: String): List<Pair<String, String>> = list.pieces().map { it.substringBefore('=') to it.substringAfter('=') }
+    }
+}

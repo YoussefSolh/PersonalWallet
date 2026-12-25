@@ -25,7 +25,9 @@ data class SentenceContext(
     val defaultWalletId: String? = null,
     /** How numbers are written where the user lives. */
     val decimalSeparator: Char = '.',
-    val groupingSeparator: Char? = ','
+    val groupingSeparator: Char? = ',',
+    /** Whether 5/12 is the 12th of May where the user lives. Null leaves out a day that could be either. */
+    val monthFirst: Boolean? = null
 )
 
 /** What a sentence was about when it was not about an income or an expense. */
