@@ -39,6 +39,7 @@ data class FileEntry(
     /** Null when the file says nothing about it, and for transfers and balances. */
     val category: FileCategory? = null,
     val description: String = "",
+    val tags: List<String> = emptyList(),
     /** The id of the transaction, in an export of this app. */
     val id: String? = null
 )

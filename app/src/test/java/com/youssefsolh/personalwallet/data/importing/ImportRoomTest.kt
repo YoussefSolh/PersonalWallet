@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
 import com.youssefsolh.personalwallet.data.util.CsvFormat
@@ -332,6 +333,17 @@ class ImportRoomTest {
         val cash = wallets.getWalletById("cash")!!
         assertThat(cash.balance.plain() to cash.openingBalance.plain()).isEqualTo("300" to "300")
         assertBalancesAddUp()
+    }
+
+    @Test
+    fun `tags are written as they were before, and go with the import`() = runBlocking {
+        val tags = TagRepositoryImpl(database.tagDao(), owner)
+        import("Date,Description,Amount,Tags\n2026-01-15,Tea,-3,Trip\n".toByteArray())
+        val second = import("Date,Description,Amount,Tags\n2026-01-16,Bus,-4,\"TRIP, café\"\n2026-01-17,Bus,-5,Cafe\n".toByteArray())
+        suspend fun inUse() = tags.observeTags().first().associate { it.name to it.uses }
+        assertThat(inUse()).containsExactly("Trip", 2, "café", 2)
+        undo(second.id).getOrThrow()
+        assertThat(inUse()).containsExactly("Trip", 1)
     }
 
     @Test

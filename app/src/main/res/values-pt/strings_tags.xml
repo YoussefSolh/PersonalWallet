@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">Etiquetas</string>
+    <string name="tags_hint">Renomeie ou apague</string>
+    <string name="tags_load_failed">Não foi possível carregar as etiquetas.</string>
+    <string name="tags_empty_title">Ainda não há etiquetas</string>
+    <string name="tags_empty_message">Uma etiqueta reúne o que faz parte da mesma coisa, como uma viagem, em várias categorias e carteiras. Você adiciona etiquetas no formulário de uma transação.</string>
+    <string name="tag_add">Adicionar etiqueta</string>
+    <string name="tag_add_named">Adicionar “%1$s”</string>
+    <string name="tags_choose_title">Etiquetas</string>
+    <string name="tag_type_label">Buscar ou nova etiqueta</string>
+    <string name="tags_full">Uma transação pode ter até %1$d etiquetas.</string>
+    <string name="cd_tag_remove">Tirar a etiqueta %1$s</string>
+    <string name="cd_tag_open">Ver todas as transações com ela</string>
+    <string name="cd_tag_rename">Renomear a etiqueta %1$s</string>
+    <string name="cd_tag_delete">Apagar a etiqueta %1$s</string>
+    <string name="tag_rename_title">Renomear etiqueta</string>
+    <string name="tag_name_label">Nome da etiqueta</string>
+    <string name="tag_will_join">Já existe uma etiqueta “%1$s”. As duas vão virar uma só.</string>
+    <string name="tag_renamed">Etiqueta renomeada</string>
+    <string name="tags_joined">As duas etiquetas agora são uma só</string>
+    <string name="tag_deleted">Etiqueta apagada. As transações continuam.</string>
+    <string name="tag_change_failed">Não foi possível alterar a etiqueta.</string>
+    <string name="tag_filter">Etiqueta</string>
+    <string name="filter_all_tags">Todas as etiquetas</string>
+    <string name="export_column_tags">Etiquetas</string>
+    <string name="help_tags_question">Como vejo quanto custou uma viagem?</string>
+    <string name="help_tags_answer">Coloque a mesma etiqueta em tudo o que faz parte dela, com “%3$s” no formulário de uma transação, em qualquer categoria e carteira. Toque na etiqueta em uma transação, ou em “%2$s” nos %1$s, para ver tudo e quanto soma.</string>
+</resources>

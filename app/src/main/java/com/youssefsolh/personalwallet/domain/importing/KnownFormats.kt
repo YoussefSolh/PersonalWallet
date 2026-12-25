@@ -86,7 +86,9 @@ internal object KnownFormats {
         names = names(
             ImportField.DATE to "date", ImportField.CATEGORY to "category", ImportField.SUBCATEGORY to "subcategory",
             ImportField.AMOUNT to "amount", ImportField.CURRENCY to "currency", ImportField.WALLET to "wallet, account",
-            ImportField.DESCRIPTION to "display name, note", ImportField.MORE_DESCRIPTION to "note"
+            ImportField.DESCRIPTION to "display name, note", ImportField.MORE_DESCRIPTION to "note",
+            // A journey for example, with all that was spent on it: the same as a tag here
+            ImportField.TAGS to "event"
         ),
         matchesOtherwise = { it == listOf("id", "date", "category", "amount", "currency", "note", "wallet") }
     )
@@ -124,7 +126,8 @@ internal object KnownFormats {
             ImportField.TYPE to "type", ImportField.DATE to "date", ImportField.TIME to "set time", ImportField.AMOUNT to "amount",
             ImportField.CURRENCY to "currency", ImportField.CATEGORY to "category group, parent category, category type, category group name",
             ImportField.SUBCATEGORY to "category", ImportField.WALLET to "account",
-            ImportField.DESCRIPTION to "name, title, item or payee, item", ImportField.MORE_DESCRIPTION to "notes, note", ImportField.STATUS to "status"
+            ImportField.DESCRIPTION to "name, title, item or payee, item", ImportField.MORE_DESCRIPTION to "notes, note", ImportField.STATUS to "status",
+            ImportField.TAGS to "labels, label"
         )
     )
 
@@ -142,7 +145,7 @@ internal object KnownFormats {
         names = names(
             ImportField.DATE to "date, period", ImportField.WALLET to "account, accounts", ImportField.CATEGORY to "category",
             ImportField.SUBCATEGORY to "subcategory", ImportField.DESCRIPTION to "note", ImportField.MORE_DESCRIPTION to "description",
-            ImportField.TYPE to "income expense", ImportField.AMOUNT to "amount", ImportField.CURRENCY to "currency"
+            ImportField.TYPE to "income expense", ImportField.AMOUNT to "amount", ImportField.CURRENCY to "currency", ImportField.TAGS to "tag, tags"
         )
     )
 
@@ -156,7 +159,7 @@ internal object KnownFormats {
         names = names(
             ImportField.WALLET to "account", ImportField.CATEGORY to "category", ImportField.CURRENCY to "currency",
             ImportField.AMOUNT to "amount", ImportField.TYPE to "type", ImportField.DATE to "date", ImportField.IS_TRANSFER to "transfer",
-            ImportField.DESCRIPTION to "payee, note", ImportField.MORE_DESCRIPTION to "note"
+            ImportField.DESCRIPTION to "payee, note", ImportField.MORE_DESCRIPTION to "note", ImportField.TAGS to "labels"
         )
     )
 
@@ -169,7 +172,8 @@ internal object KnownFormats {
         marks = marks("date, wallet, type, category name, amount, currency, author", "date, wallet, type, category name, amount, currency, labels"),
         names = names(
             ImportField.DATE to "date", ImportField.WALLET to "wallet", ImportField.TYPE to "type", ImportField.CATEGORY to "category name",
-            ImportField.AMOUNT to "amount", ImportField.CURRENCY to "currency", ImportField.DESCRIPTION to "note"
+            ImportField.AMOUNT to "amount", ImportField.CURRENCY to "currency", ImportField.DESCRIPTION to "note",
+            ImportField.TAGS to "labels"
         )
     )
 
@@ -186,7 +190,8 @@ internal object KnownFormats {
         names = emptyMap(),
         positions = mapOf(
             ImportField.DATE to 0, ImportField.TYPE to 1, ImportField.WALLET to 2, ImportField.OTHER_WALLET to 3, ImportField.AMOUNT to 4,
-            ImportField.CURRENCY to 5, ImportField.OTHER_AMOUNT to 6, ImportField.OTHER_CURRENCY to 7, ImportField.DESCRIPTION to 9
+            ImportField.CURRENCY to 5, ImportField.OTHER_AMOUNT to 6, ImportField.OTHER_CURRENCY to 7, ImportField.TAGS to 8,
+            ImportField.DESCRIPTION to 9
         ),
         matchesOtherwise = { it.size == 10 && it[6] == it[4] + " 2" && it[7] == it[5] + " 2" }
     )

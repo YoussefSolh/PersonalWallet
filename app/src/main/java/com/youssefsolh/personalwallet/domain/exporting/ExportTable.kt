@@ -26,6 +26,9 @@ enum class ExportColumn {
     AMOUNT_IN_DEFAULT,
     DEFAULT_CURRENCY,
 
+    /** Separated by commas, which no tag has in it. */
+    TAGS,
+
     /** The names of the pictures that belong to it. */
     PHOTOS,
     ID,
