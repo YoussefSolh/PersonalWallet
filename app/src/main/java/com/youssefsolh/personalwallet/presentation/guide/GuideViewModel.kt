@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
@@ -49,21 +50,28 @@ class GuideViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, GuideFacts())
 
-    val isOfferOpen: StateFlow<Boolean> = memory.isOfferOpen.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    /** Writing it down takes a moment, and a tap in the meantime is already for the page. */
+    private val isOfferAnswered = MutableStateFlow(false)
+    val isOfferOpen: StateFlow<Boolean> = combine(memory.isOfferOpen, isOfferAnswered) { isOpen, isAnswered -> isOpen && !isAnswered }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val openTips: StateFlow<Set<GuideTip>> = memory.openTips.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     fun start(tour: GuideTour) {
         go(GuideProgress.start(tour, facts.value))
         // Whoever has found a tour does not have to be asked any more
-        remember { memory.onOfferAnswered() }
+        onLater()
     }
 
     fun onSetUp() {
         end()
+        isOfferAnswered.value = false
         remember { memory.onSetUp() }
     }
 
-    fun onLater() = remember { memory.onOfferAnswered() }
+    fun onLater() {
+        isOfferAnswered.value = true
+        remember { memory.onOfferAnswered() }
+    }
 
     fun onTipRead(tip: GuideTip) = remember { memory.onTipRead(tip) }
 

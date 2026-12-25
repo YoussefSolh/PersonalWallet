@@ -5,6 +5,15 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- A tour for the first start. It darkens the screen, shows the button it speaks of and goes on when you have
+  tapped it: how much is in your purse, where else you have money, a first expense, and what is left. Every
+  step can be left out with "Not now", and nothing is saved that you did not save yourself.
+- A manual in the settings, in place of the help page. It has short chapters with small drawings, a search,
+  all the questions of the help page, and "Show me", which starts a tour on the real pages.
+- Reports, Planning and the page for backups say once what they are good for, if the app is new to you.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

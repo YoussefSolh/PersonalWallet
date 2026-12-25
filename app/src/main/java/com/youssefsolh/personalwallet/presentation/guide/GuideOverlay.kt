@@ -46,15 +46,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
@@ -62,6 +58,8 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selectableGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
@@ -98,56 +96,51 @@ class GuideBubbleActions(val onGoOn: () -> Unit = {}, val onNotNow: () -> Unit =
 
 /**
  * Darkens the page but for [target], which stays free to be tapped, and says beside it what to do. When there is no
- * room for both, the words come first and the target after them. [target] is in the coordinates of the window.
+ * room for both, the words come first and the target after them. The overlay lies over the whole window, and [target] is
+ * where it is in there.
  */
 @Composable
 fun GuideOverlay(bubble: GuideBubble, target: Rect?, actions: GuideBubbleActions, modifier: Modifier = Modifier) {
-    GuideLayer(modifier) { free, origin ->
+    GuideLayer(modifier) { free, whole ->
         val density = LocalDensity.current
         val area = free.deflate(with(density) { MARGIN.roundToPx() })
-        val hole = target?.translate(-origin.left, -origin.top)
-            ?.let { IntRect(it.left.roundToInt(), it.top.roundToInt(), it.right.roundToInt(), it.bottom.roundToInt()) }
+        val hole = target?.let { IntRect(it.left.roundToInt(), it.top.roundToInt(), it.right.roundToInt(), it.bottom.roundToInt()) }
             ?.takeIf { it.overlaps(free) }?.intersect(free)
         // The user may have come here by turning the phone, after having read it
         var hasRead by rememberSaveable(bubble.key) { mutableStateOf(false) }
-        var sizes by remember(bubble, area.width, density) { mutableStateOf<BubbleSizes?>(null) }
-        val measured = sizes
-        if (measured == null) MeasuredBubble(bubble, area.width) { sizes = it }
-
+        val sizes = sizesOf(bubble, area.width)
         val gap = with(density) { GAP.roundToPx() }
-        val place = if (hole != null && measured != null) bubblePlace(area, hole, measured, gap) else null
+        val place = hole?.let { bubblePlace(area, it, sizes, gap) }
         val isSheet = hole == null || (place == null && !hasRead)
 
-        Darkness(hole.takeUnless { isSheet }, isFree = bubble.action != GuideAction.LOOK)
+        Darkness(whole, hole.takeUnless { isSheet }, isFree = bubble.action != GuideAction.LOOK)
         // After what is on the page, which may want to hear of Back as well
         key(bubble.key, hole != null) { BackHandler(onBack = actions.onEnd) }
 
-        if (measured != null) {
-            when {
-                isSheet -> Box(Modifier.placedIn(area), contentAlignment = Alignment.BottomCenter) {
-                    val isFirst = hole != null
-                    Bubble(
-                        bubble = bubble,
-                        actions = if (isFirst) GuideBubbleActions({ hasRead = true }, actions.onNotNow, actions.onEnd) else actions,
-                        goOn = if (isFirst) R.string.guide_show_place else bubble.goOn,
-                        modifier = Modifier.width(widthOf(measured.wide)),
-                        inside = Modifier.verticalScroll(rememberScrollState())
-                    )
-                }
-
-                place != null -> Bubble(
+        when {
+            isSheet -> Box(Modifier.placedIn(area), contentAlignment = Alignment.BottomCenter) {
+                val isFirst = hole != null
+                Bubble(
                     bubble = bubble,
-                    actions = actions,
-                    goOn = bubble.goOn,
-                    modifier = Modifier.absoluteOffset { place.topLeft }.width(widthOf(place.size))
+                    actions = if (isFirst) GuideBubbleActions({ hasRead = true }, actions.onNotNow, actions.onEnd) else actions,
+                    goOn = if (isFirst) R.string.guide_show_place else bubble.goOn,
+                    modifier = Modifier.width(widthOf(sizes.wide)),
+                    inside = Modifier.verticalScroll(rememberScrollState())
                 )
-
-                // It was read before. What is left are the ways on, at the side with more room
-                else -> Box(
-                    modifier = Modifier.placedIn(area),
-                    contentAlignment = if (hole.top - area.top > area.bottom - hole.bottom) Alignment.TopCenter else Alignment.BottomCenter
-                ) { OnlyButtons(bubble, actions) }
             }
+
+            place != null -> Bubble(
+                bubble = bubble,
+                actions = actions,
+                goOn = bubble.goOn,
+                modifier = Modifier.absoluteOffset { place.topLeft }.width(widthOf(place.size))
+            )
+
+            // It was read before. What is left are the ways on, at the side with more room
+            else -> Box(
+                modifier = Modifier.placedIn(area),
+                contentAlignment = if (hole.top - area.top > area.bottom - hole.bottom) Alignment.TopCenter else Alignment.BottomCenter
+            ) { OnlyButtons(bubble, actions) }
         }
     }
 }
@@ -173,10 +166,10 @@ fun GuideSheet(
     isQuestion: Boolean,
     modifier: Modifier = Modifier
 ) {
-    GuideLayer(modifier) { free, _ ->
+    GuideLayer(modifier) { free, whole ->
         val area = free.deflate(with(LocalDensity.current) { MARGIN.roundToPx() })
         if (isQuestion) {
-            Darkness(hole = null, isFree = false)
+            Darkness(whole, hole = null, isFree = false)
             BackHandler(onBack = onNo)
         }
         Box(Modifier.placedIn(area), contentAlignment = Alignment.BottomCenter) {
@@ -193,7 +186,7 @@ fun GuideSheet(
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
-                    Buttons {
+                    Buttons(Modifier.fillMaxWidth()) {
                         TextButton(onClick = onNo) { Text(stringResource(no)) }
                         Button(onClick = onYes) { Text(stringResource(yes)) }
                     }
@@ -203,10 +196,9 @@ fun GuideSheet(
     }
 }
 
-/** Over the whole window. [content] gets what the system's bars and the keyboard leave free, and where the layer itself is. */
+/** Over the whole window. [content] gets what the system's bars and the keyboard leave free of the [whole]. */
 @Composable
-private fun GuideLayer(modifier: Modifier, content: @Composable (free: IntRect, origin: Rect) -> Unit) {
-    var origin by remember { mutableStateOf<Rect?>(null) }
+private fun GuideLayer(modifier: Modifier, content: @Composable (free: IntRect, whole: IntSize) -> Unit) {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -214,21 +206,21 @@ private fun GuideLayer(modifier: Modifier, content: @Composable (free: IntRect, 
             .semantics {
                 isTraversalGroup = true
                 traversalIndex = -1f
-            }
-            .onGloballyPositioned { origin = it.boundsInRoot() },
+            },
         contentAlignment = AbsoluteAlignment.TopLeft
     ) {
         val density = LocalDensity.current
         val direction = LocalLayoutDirection.current
         val insets = WindowInsets.safeDrawing
+        val whole = IntSize(constraints.maxWidth, constraints.maxHeight)
         val free = IntRect(
             left = insets.getLeft(density, direction),
             top = insets.getTop(density),
-            right = constraints.maxWidth - insets.getRight(density, direction),
-            bottom = constraints.maxHeight - insets.getBottom(density)
+            right = whole.width - insets.getRight(density, direction),
+            bottom = whole.height - insets.getBottom(density)
         )
         val least = with(density) { (MARGIN * 4).roundToPx() }
-        origin?.let { if (free.width > least && free.height > least) content(free, it) }
+        if (free.width > least && free.height > least) content(free, whole)
     }
 }
 
@@ -237,7 +229,7 @@ private fun GuideLayer(modifier: Modifier, content: @Composable (free: IntRect, 
  * reader leaves out what is covered as a whole, so it finds what the tour speaks of and nothing else.
  */
 @Composable
-private fun Darkness(hole: IntRect?, isFree: Boolean) {
+private fun Darkness(whole: IntSize, hole: IntRect?, isFree: Boolean) {
     val edge = MaterialTheme.colorScheme.inversePrimary
     Canvas(modifier = Modifier.fillMaxSize()) {
         val path = Path().apply {
@@ -257,21 +249,20 @@ private fun Darkness(hole: IntRect?, isFree: Boolean) {
             drawPath(path, DARK)
         }
     }
-    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
-        val whole = IntRect(0, 0, constraints.maxWidth, constraints.maxHeight)
-        if (hole == null) {
-            Cover(whole)
-        } else {
-            Cover(IntRect(0, 0, whole.right, hole.top))
-            Cover(IntRect(0, hole.bottom, whole.right, whole.bottom))
-            Cover(IntRect(0, hole.top, hole.left, hole.bottom))
-            Cover(IntRect(hole.right, hole.top, whole.right, hole.bottom))
-            if (!isFree) Box(Modifier.placedIn(hole).catchTaps())
-        }
+    val right = whole.width
+    val bottom = whole.height
+    if (hole == null) {
+        Cover(IntRect(0, 0, right, bottom))
+    } else {
+        Cover(IntRect(0, 0, right, hole.top))
+        Cover(IntRect(0, hole.bottom, right, bottom))
+        Cover(IntRect(0, hole.top, hole.left, hole.bottom))
+        Cover(IntRect(hole.right, hole.top, right, hole.bottom))
+        if (!isFree) Box(Modifier.placedIn(hole).catchTaps())
     }
 }
 
-/** Has nothing to say itself, but Android takes what lies under it for covered. */
+/** Neither a finger nor a screen reader gets through it. Being a group makes it something that covers what lies below. */
 @Composable
 private fun Cover(part: IntRect) {
     if (part.width > 0 && part.height > 0) Box(Modifier.placedIn(part).catchTaps().semantics { selectableGroup() })
@@ -283,18 +274,46 @@ private fun Modifier.catchTaps(): Modifier = pointerInput(Unit) {
     }
 }
 
-/** Finds out how high the bubble gets, at both widths. Nothing of it can be seen or heard. */
+/**
+ * How large the bubble gets at both widths. Its place depends on that, and is known before it is drawn, so it never
+ * jumps from one place to another.
+ */
 @Composable
-private fun MeasuredBubble(bubble: GuideBubble, room: Int, onMeasured: (BubbleSizes) -> Unit) {
+private fun sizesOf(bubble: GuideBubble, room: Int): BubbleSizes {
+    val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val wide = minOf(room, with(density) { WIDEST.roundToPx() })
-    val narrow = minOf(room, with(density) { NARROW.roundToPx() })
-    Layout(
-        content = { repeat(2) { Box { Bubble(bubble, GuideBubbleActions(), bubble.goOn) } } },
-        modifier = Modifier.clearAndSetSemantics { }
-    ) { measurables, _ ->
-        val heights = listOf(wide, narrow).mapIndexed { index, width -> measurables[index].measure(Constraints.fixedWidth(width)).height }
-        layout(0, 0) { onMeasured(BubbleSizes(IntSize(wide, heights[0]), IntSize(narrow, heights[1]))) }
+    val type = MaterialTheme.typography
+    val labels = listOfNotNull(R.string.guide_not_now.takeIf { bubble.hasNotNow }, bubble.goOn).map { stringResource(it) }
+    return remember(bubble, room, density, type, labels) {
+        with(density) {
+            fun size(text: String, style: TextStyle, width: Int) =
+                measurer.measure(text, style, constraints = Constraints(maxWidth = width.coerceAtLeast(1)), density = density).size
+
+            fun heightAt(width: Int): Int {
+                val top = maxOf(TOUCH.roundToPx(), size(bubble.step.orEmpty(), type.labelLarge, width - (SIDE + TOUCH).roundToPx()).height)
+                val words = size(bubble.text, type.bodyLarge, width - (SIDE * 2).roundToPx()).height
+                val row = width - (BUTTONS_SIDE * 2).roundToPx()
+                // One below the other as soon as they do not fit side by side
+                var rows = 0
+                var left = 0
+                val buttons = labels.map { size(it, type.labelLarge, row) }
+                buttons.forEach { button ->
+                    // As much as Material has at most around the text of a button
+                    val needed = button.width + (BUTTON_AROUND * 2).roundToPx()
+                    if (rows == 0 || needed > left) {
+                        rows++
+                        left = row
+                    }
+                    left -= needed + BETWEEN_BUTTONS.roundToPx()
+                }
+                val high = maxOf(TOUCH.roundToPx(), (buttons.maxOfOrNull { it.height } ?: 0) + (BUTTON_ABOVE * 2).roundToPx())
+                return top + words + rows * high + (BUTTONS_ABOVE * 2).roundToPx()
+            }
+
+            val wide = minOf(room, WIDEST.roundToPx())
+            val narrow = minOf(room, NARROW.roundToPx())
+            BubbleSizes(IntSize(wide, heightAt(wide)), IntSize(narrow, heightAt(narrow)))
+        }
     }
 }
 
@@ -309,7 +328,7 @@ private fun Bubble(
 ) {
     BubbleSurface(modifier) {
         Column(modifier = inside.fillMaxWidth()) {
-            Row(modifier = Modifier.padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.padding(start = SIDE), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = bubble.step.orEmpty(),
                     style = MaterialTheme.typography.labelLarge,
@@ -321,9 +340,9 @@ private fun Bubble(
             Text(
                 text = bubble.text,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(horizontal = 20.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                modifier = Modifier.padding(horizontal = SIDE).semantics { liveRegion = LiveRegionMode.Polite }
             )
-            Buttons(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)) { WaysOn(bubble, actions, goOn) }
+            Buttons(Modifier.fillMaxWidth().padding(horizontal = BUTTONS_SIDE, vertical = BUTTONS_ABOVE)) { WaysOn(bubble, actions, goOn) }
         }
     }
 }
@@ -349,9 +368,9 @@ private fun CloseButton(onClick: () -> Unit) = IconButton(onClick = onClick) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Buttons(modifier: Modifier = Modifier, content: @Composable () -> Unit) = FlowRow(
+private fun Buttons(modifier: Modifier, content: @Composable () -> Unit) = FlowRow(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    horizontalArrangement = Arrangement.spacedBy(BETWEEN_BUTTONS, Alignment.End),
     itemVerticalAlignment = Alignment.CenterVertically
 ) { content() }
 
@@ -379,3 +398,12 @@ private val HOLE_CORNER = 12.dp
 private val HOLE_EDGE = 2.dp
 private val WIDEST = 420.dp
 private val NARROW = 280.dp
+
+// Inside the bubble
+private val SIDE = 20.dp
+private val TOUCH = 48.dp
+private val BUTTONS_SIDE = 12.dp
+private val BUTTONS_ABOVE = 8.dp
+private val BETWEEN_BUTTONS = 8.dp
+private val BUTTON_AROUND = 24.dp
+private val BUTTON_ABOVE = 8.dp
